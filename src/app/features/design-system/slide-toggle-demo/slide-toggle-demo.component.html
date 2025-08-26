@@ -1,0 +1,31 @@
+<app-block-info>
+	<div slotBlockTitle>Variant</div>
+	<div class="demo-block">
+		<app-input-slide-toggle [size]="'sm'" [title]="'Small'"></app-input-slide-toggle>
+		<app-input-slide-toggle [size]="'md'" [title]="'Large'"></app-input-slide-toggle>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Checked</div>
+	<div class="demo-block">
+		<app-input-slide-toggle [isChecked]="true" [size]="'sm'" [title]="'Small'"></app-input-slide-toggle>
+		<app-input-slide-toggle [isChecked]="true" [size]="'md'" [title]="'Large'"></app-input-slide-toggle>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Disabled</div>
+	<div class="demo-block">
+		<app-input-slide-toggle
+			[isChecked]="false"
+			[isDisable]="true"
+			[size]="'sm'"
+			[title]="'Small'"></app-input-slide-toggle>
+		<app-input-slide-toggle
+			[isChecked]="true"
+			[isDisable]="true"
+			[size]="'md'"
+			[title]="'Large'"></app-input-slide-toggle>
+	</div>
+</app-block-info>

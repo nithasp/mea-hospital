@@ -1,0 +1,77 @@
+<ng-container *transloco="let t; read: 'payerInsuranceManagement'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("basic_info") }}:</span>
+
+		<section class="col-span-2">
+			<span class="font-medium mx-2">{{ t("company_id") }}&nbsp;:</span>
+			<span>{{ viewModalData.company_id | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"> {{ t("tax_id") }}&nbsp;: </span>
+			<span>{{ viewModalData.tax_id | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"> {{ t("company_name") }}&nbsp;: </span>
+			<span>{{ viewModalData.company_name | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2">{{ t("payment_detail") }}&nbsp;:</span>
+			<span>{{ viewModalData.payment_detail | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2">{{ t("company_name_local") }}&nbsp;:</span>
+			<span>{{ viewModalData.company_name_local | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2">{{ t("credit_term") }}&nbsp;:</span>
+			<span>{{ viewModalData.credit_term | isEmpty }}</span>
+		</section>
+
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("active_status") }}:</span>
+
+		<section class="col-span-2 flex">
+			<div class="flex items-center w-1/2">
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusIcon]="'status'"
+					[activeStatusIconShow]="true"
+					[activeStatusText]="viewModalData.is_active === 1 ? t('active') : t('inactive')"
+					[activeStatus]="viewModalData.is_active === 1 ? statusEnum.active : statusEnum.inactive"
+					[isClickable]="false"></app-chip-status>
+
+				<section>
+					<span class="font-medium mx-2">{{ t("start_date") }}&nbsp;:</span>
+					<span>{{ viewModalData.start_date | isEmpty }}</span>
+				</section>
+			</div>
+		</section>
+	</div>
+
+	<section class="col-span-full mx-2 mt-4 space-y-4">
+		<div
+			class="grid grid-cols-4 gap-sm mx-2"
+			*ngFor="let contact of viewModalData.contact_details_list; let index = index">
+			<section>
+				<span class="font-medium mx-2">{{ t("contact_person") + " (" + (index + 1) + ")" }}&nbsp;:</span>
+				<span>{{ contact.contact_person | isEmpty }}</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2">{{ t("company_role") + " (" + (index + 1) + ")" }}&nbsp;:</span>
+				<span>{{ contact.company_role | isEmpty }}</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2">{{ t("mobile") + " (" + (index + 1) + ")" }}&nbsp;:</span>
+				<span>{{ contact.mobile_number | isEmpty }}</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2">{{ t("email") + " (" + (index + 1) + ")" }}&nbsp;:</span>
+				<span>{{ contact.email | isEmpty }}</span>
+			</section>
+		</div>
+	</section>
+</ng-container>

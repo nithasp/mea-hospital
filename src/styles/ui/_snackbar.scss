@@ -1,0 +1,107 @@
+:root {
+	.mat-mdc-snack-bar-container {
+		--mat-mdc-snack-bar-button-color: #6b7280;
+		--mdc-snackbar-container-color: var(--accent-900);
+		--mdc-snackbar-supporting-text-color: rgba(255, 255, 255, 0.87);
+		--mdc-snackbar-supporting-text-font: var(--font-default);
+		--mdc-snackbar-supporting-text-line-height: var(--body2-line-height);
+		--mdc-snackbar-supporting-text-size: var(--body2-font-size);
+		--mdc-snackbar-supporting-text-weight: 400;
+
+		// --status-bg: var(--status-neutral-bg-default);
+		// --status-fg: var(--status-neutral-fg-default);
+
+		.mdc-snackbar__surface {
+			width: var(--snackbar-width);
+			max-width: var(--snackbar-width);
+			border-radius: 6px;
+			box-shadow: 0px 4px 8px 3px rgba(0, 0, 0, 0.15), 0px 1px 3px rgba(0, 0, 0, 0.3);
+		}
+
+		// [snackbar Alert]
+		&.snackbar-alert {
+			.mdc-snackbar__surface {
+				background-color: var(--warn-500);
+			}
+
+			.snackbar-content {
+				@apply font-bold;
+				color: var(--warn-contrast);
+			}
+		}
+	}
+
+	.snackbar-root {
+		// @apply flex items-center gap-sm;
+		@apply flex flex-col gap-xs;
+
+		// [Status colors]
+		@each $status in $alert-status {
+			&.status-#{$status} {
+				--status-fg: var(--status-#{$status}-fg-default);
+			}
+		}
+
+		.snackbar-info {
+			@apply flex items-center gap-sm;
+		}
+
+		.snackbar-icon {
+			@apply relative inline-flex justify-center items-center flex-none rounded-full;
+			width: var(--snackbar-icon-wrapper-size);
+			height: var(--snackbar-icon-wrapper-size);
+			color: var(--status-fg);
+
+			&::before {
+				@apply content-blank absolute inset-0 opacity-10 rounded-full;
+				background-color: var(--status-fg);
+			}
+		}
+
+		.snackbar-content {
+			@apply flex-auto;
+		}
+
+		.snackbar-action {
+			@apply flex flex-col gap-base;
+
+			&:empty {
+				display: none;
+			}
+		}
+
+		&.with-action-row {
+			.snackbar-action {
+				@apply flex-row;
+				margin-bottom: -4px;
+
+				// [Adjust alignment with button size & padding]
+				margin-left: -8px;
+			}
+		}
+
+		// [only when combination of status icon and action row]
+		&.with-status.with-action-row {
+			.snackbar-action {
+				// [Adjust 12px column gap]
+				padding-left: calc(var(--snackbar-icon-wrapper-size) + 12px);
+			}
+		}
+	}
+
+	// [snackbar Alert]
+	.snackbar-alert {
+		.snackbar-info {
+			@apply items-start;
+		}
+
+		.mat-mdc-icon-button {
+			color: var(--warn-contrast);
+			background-color: var(--warn-600);
+		}
+
+		.snackbar-root.with-action-row .snackbar-action {
+			@apply ml-0 mb-0;
+		}
+	}
+}

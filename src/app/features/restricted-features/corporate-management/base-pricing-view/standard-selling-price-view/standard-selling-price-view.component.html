@@ -1,0 +1,62 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+  <div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("standard_pricing") }}:</span>
+
+
+    <section class="flex">
+			<span class="font-medium mx-2">{{ t("cost_price") }}&nbsp;:</span>
+			<span>{{viewModelData?.cost_price}}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("base_price") }}&nbsp;:</span>
+			<span>{{viewModelData?.base_price}}</span>
+		</section>
+
+    <section class="flex">
+			<span class="font-medium mx-2">{{ t("opd_price") }}&nbsp;:</span>
+			<span>{{viewModelData?.opd_price}}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("ipd_price") }}&nbsp;:</span>
+			<span>{{viewModelData?.ipd_price}}</span>
+		</section>
+
+
+    <section class="col-span-2">
+			<span class="font-medium mx-2">{{ t("income_type") }}&nbsp;:</span>
+			<span>{{viewModelData?.income_type}}</span>
+		</section>
+
+    <section class="flex">
+			<span class="font-medium mx-2">{{ t("bill_number") }}&nbsp;:</span>
+			<span>{{viewModelData?.bill_number}}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("bill_code") }}&nbsp;:</span>
+			<span>{{viewModelData?.bill_code}}</span>
+		</section>
+
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("condition") }}:</span>
+
+		<section class="flex items-center">
+			<span class="font-medium mx-2">{{ t("discount_applicable") }}&nbsp;:</span>
+			<app-chip-status
+			[size]="'sm'"
+			[activeStatusIcon]="'status'"
+			[activeStatusIconShow]="true"
+			[activeStatusText]="viewModelData?.have_discount ? t('off') : t('on')"
+			[activeStatus]="viewModelData?.have_discount ? statusEnum.inactive : statusEnum.active"
+			[isClickable]="false"></app-chip-status>
+		</section>
+		<section class="flex items-center">
+			<span class="font-medium mx-2">{{ t("vat_applicable") }}&nbsp;:</span>
+      <app-chip-status
+			[size]="'sm'"
+			[activeStatusIcon]="'status'"
+			[activeStatusIconShow]="true"
+			[activeStatusText]="viewModelData?.have_vat ? t('off') : t('on')"
+			[activeStatus]="viewModelData?.have_vat ? statusEnum.inactive : statusEnum.active"
+			[isClickable]="false"></app-chip-status>
+		</section>
+	</div>
+</ng-container>

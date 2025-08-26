@@ -1,0 +1,302 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+		<div class="grid grid-rows-[1fr_auto] h-full overflow-auto" [ngClass]="{ 'gap-md': this.isRowSelectable }">
+			<div class="h-full overflow-auto">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters-compact
+							[filterConfig]="filterConfig"
+							(filtersEmpty)="handleIsFilterEmpty($event)"
+							(filtersChanged)="handleFilters($event)"
+							[filterFormData]="sessionFilterData">
+							<div dynamicFilter *ngIf="organizationId">
+								<ng-container *ngIf="payerTypeData$ | async as payerTypeData">
+									<div class="flex flex-col gap-4">
+										<app-input-radio
+											[control]="payerTypeControl"
+											[label]="t('Payer Type')"
+											labelClass="!text-accent-500 text-title-root font-semibold"
+											[isGrid]="true"
+											[isGridCols]="1"
+											[data]="payerTypeData"
+											[classRoot]="'radio-input-box pt-3'"
+											[isSubscript]="false"
+											(selectionChanged)="paymentTypeSelectionChanged($event)">
+										</app-input-radio>
+
+										<app-select
+											#corpCompanyName
+											[isAsyncData]="true"
+											[apiCallV2]="companyNameFromApi"
+											[isV2Apis]="true"
+											[pageConfigV2]="companyNameFilter"
+											[elementId]="'cc-name'"
+											[isSearchable]="true"
+											[placeholder]="t('Company Name')"
+											[isReset]="companyResetFlag"
+											[isDisabled]="!payerTypeControl.value"
+											[isSubscript]="false"
+											(selectionChanged)="onCCCompanyChanged($event)">
+										</app-select>
+
+										<app-select
+											#corpplanName
+											[control]="paymentPlanControl"
+											[isAsyncData]="true"
+											[apiCallV2]="companyPlanApi"
+											[isV2Apis]="true"
+											[elementId]="'cc-plan'"
+											[isSearchable]="true"
+											[placeholder]="t('Plan Name')"
+											[isReset]="ccPlanResetFlag"
+											[isDisabled]="!companyControl.value"
+											[isSubscript]="false"
+											[isMultiple]="true">
+										</app-select>
+									</div>
+								</ng-container>
+							</div>
+						</app-page-filters-compact>
+						<ng-container *ngIf="cardActionTemplate">
+							<ng-container [ngTemplateOutlet]="cardActionTemplate"></ng-container>
+						</ng-container>
+					</div>
+					<app-customize-table
+						[cellTemplate]="{
+							profilePic: profilePicTemplate,
+							firstLastName: nameTemplate,
+							citizenPassportId: citizenPassportTemplate,
+							dob: dobUnknownTemplate,
+							paymentType: paymentTypeTemplate,
+							age: ageTemplate,
+							patientId: patientIdTemplate,
+							action: actionTemplate
+						}"
+						(responseReceived)="onResponseReceived($event)"
+						(rowSelectionChanged)="onPatientSelect($event)"
+						(rowCellClicked)="onTableRowClicked($event)"
+						(pageChanged)="pageChanged($event)"
+						[rowSelected]="rowSelected"
+						[hasSelectedRows]="true"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[isFilterEmpty]="isFilterEmpty"
+						[count$]="getPatientCount"
+						[data$]="getPatientList"
+						[triggerObs]="triggerObs"
+						[getAlertNoteCount]="true"
+						[isMultiSelectable]="isMultiRowSelectable"
+						[isRowSelectable]="isRowSelectable"
+						[rowSelectionComparatorFn]="rowSelectorComparatorFn"
+						[pageIndex]="pageNumber - 1"
+						[rowSelectionFormatter]="rowSelectionFormatter"
+						[tableConfig]="allPatientListTableConfig()"
+						[userPreferenceEnum]="userPreferenceEnum.PATIENT_REGISTRATION_PATIENTS_LISTING"
+						class="h-full overflow-auto"></app-customize-table>
+				</app-card>
+			</div>
+			<div class="flex justify-end space-x-3">
+				<ng-container *ngIf="(!isRowSelectable && !isMergePatient) || this.isRowSelectable">
+					<app-button (clicked)="onCancelMergePatient()" [variant]="'basic'" [color]="'primary'">
+						<span>{{ t("Cancel") }}</span>
+						<app-icon [icon]="'cancel'"></app-icon>
+					</app-button>
+				</ng-container>
+				<ng-container *ngIf="this.isRowSelectable">
+					<app-button
+						(clicked)="openMergePatientModal()"
+						[isDisabled]="!(this.selectedPatientForMerge.length > 1)"
+						[variant]="'flat'">
+						<span>{{ t("Merge") }}</span>
+						<app-icon [icon]="'merge'"></app-icon>
+					</app-button>
+				</ng-container>
+			</div>
+		</div>
+	</app-error-handler>
+
+	<ng-template #profilePicTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [isConceal]="row.isConcealPatient" [displayType]="'image'" [data]="row" [showDeceasedOn]="true"></app-person>
+	</ng-template>
+
+	<ng-template #nameTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center gap-base">
+			<app-person [isConceal]="row.isConcealPatient" [data]="row" [titleStyleClass]="'whitespace-nowrap'"></app-person>
+			<app-button
+				*ngIf="row.hasMerged"
+				[popoverTriggerFor]="mergePatientLogsPopover"
+				[popoverTriggerData]="{ data: row }"
+				[variant]="'icon'">
+				<app-icon [icon]="'info'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #paymentTypeTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[isClickable]="false"
+			[list]="row.paymentTypeChips"
+			[isConcealPatient]="row.isConcealPatient"
+			(chipItemClicked)="openPaymentTypeDetailDialog($event, row)"
+			size="md"
+			[isWrap]="false"></app-chip-set>
+	</ng-template>
+
+	<ng-template #paymentPlanTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[isClickable]="false"
+			[list]="row.paymentPlanChips"
+			[isConcealPatient]="row.isConcealPatient"
+			size="md"
+			[isWrap]="false"></app-chip-set>
+	</ng-template>
+
+	<ng-template #patientIdTemplate let-col="colDef" let-index="index" let-row>
+		{{ (row.patientRegistrationStatus === RegistrationStatusEnum.UNREGISTERED ? row?.tempHn : row?.patientId) | isEmpty }}
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<app-button
+			*ngIf="!isMergePatient && row.hasMerged"
+			[color]="'primary'"
+			[size]="'sm'"
+			(clicked)="openMergePatientModal(false, row.idUlid)">
+			<span class="font-semibold">{{ t("Unmerge") }}</span>
+		</app-button>
+		<ng-container *ngIf="!isRowSelectable && isMergePatient">
+			<div class="table-cta items-center">
+				<app-note-alert
+					[personDetail]="row"
+					[showFullHeight]="false"
+					[personId]="row.patientId"
+					[isMergeHistoryLog]="false"
+					[alertNoteCount]="row.alertNoteCount"
+					[selectedDrawerPanel]="patientDetailDrawerEnum.NOTE_ALERT"
+					[allowVisitRestriction]="false"></app-note-alert>
+				<app-button
+					[color]="'accent'"
+					[size]="'sm'"
+					[isDisabled]="
+						row.patientStatus === patientStatusEnum.DECEASED ||
+						row.isDeleting ||
+						row.patientRegistrationStatus === RegistrationStatusEnum.UNREGISTERED
+					"
+					(clicked)="createVisitRoute(row.idUlid)">
+					<app-icon [icon]="'calendar-add-on'"></app-icon>
+					<span class="text-accent-500 font-medium">{{ t("Create V.N.") }}</span>
+				</app-button>
+				<ng-container *ngIf="!row.isDeleting; else showLoader">
+					<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+						<app-icon [icon]="'more'"></app-icon>
+					</app-button>
+				</ng-container>
+				<ng-template #showLoader>
+					<app-loader-content [isLoading]="true" class="min-h-[5px]"></app-loader-content>
+				</ng-template>
+				<mat-menu #menuOptions="matMenu">
+					<!-- <app-button [routerLink]="'../' + row.idUlid + '/edit'" [variant]="'menuItem'">
+						<app-icon [icon]="'edit'" [size]="'sm'" class="text-primary-default"></app-icon>
+						<span class="text-accent-500 font-medium">{{ t("Edit") }}</span>
+					</app-button> -->
+					<app-button (clicked)="openDeletePatientDialog(row.idUlid, row)" [variant]="'menuItem'">
+						<app-icon [icon]="'delete'" [size]="'sm'" class="text-primary-default"></app-icon>
+						<span class="text-accent-500 font-medium">{{ t("Delete") }}</span>
+					</app-button>
+					<app-button (clicked)="onMergePatient(true, row)" [variant]="'menuItem'">
+						<app-icon [icon]="'merge'" [size]="'sm'" class="text-primary-default"></app-icon>
+						<span class="text-accent-500 font-medium">{{ t("Merge Patient") }}</span>
+					</app-button>
+					<app-button (clicked)="onMergePatient(false, undefined)" [variant]="'menuItem'">
+						<app-icon [icon]="'merge'" [size]="'sm'" class="text-primary-default"></app-icon>
+						<span class="text-accent-500 font-medium">{{ t("Unmerge Patient") }}</span>
+					</app-button>
+				</mat-menu>
+			</div>
+		</ng-container>
+	</ng-template>
+
+	<ng-template #status let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[list]="'Active'"
+			[size]="'md'"
+			[status]="'success'"
+			[isClickable]="false"
+			iconPrefix="status"></app-chip-set>
+	</ng-template>
+
+	<ng-template #noResultTemplate>
+		<app-block-empty
+			[title]="t('Search a patient to view patient details')"
+			[status]="'primary'"
+			[icon]="'patient'"
+			[iconStyle]="'flat'"
+			[iconSize]="'3xl'"></app-block-empty>
+	</ng-template>
+
+	<ng-template #citizenPassportTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			<span
+				>{{ row.citizenId | concealPatientInfo : row | isEmpty }} <br />
+				{{ row.passport | concealPatientInfo : row | isEmpty }}
+			</span>
+		</div>
+	</ng-template>
+
+	<ng-template #dobUnknownTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center gap-base">
+			<span class="whitespace-nowrap">{{ row.dob | formatDateTime | concealPatientInfo : row | isEmpty }} </span>
+			<app-text-badge
+				*ngIf="row.isBirthdayUnknown"
+				[status]="'error'"
+				[isRounded]="true"
+				[size]="'md'"
+				[tooltip]="t('Unknown')"
+				[tooltipPosition]="'above'">
+				<app-icon [icon]="'info'" [size]="'xs'"></app-icon>
+			</app-text-badge>
+		</div>
+	</ng-template>
+
+	<ng-template #ageTemplate let-col="colDef" let-index="index" let-row>
+		<app-age-info
+			[isTitleVisible]="false"
+			[displayFormat]="ageDisplayFormatEnum.YEAR_ONLY"
+			[dob]="row.dob"
+			[isConceal]="row.isConcealPatient"
+			[isNowrap]="true"></app-age-info>
+	</ng-template>
+
+	<ng-template #payerTypeFilterTemplate let-item let-control></ng-template>
+
+	<app-popover #mergePatientLogsPopover="popover" [classList]="'popover-form-field popover-table-detail'">
+		<ng-template popoverContent let-data="data">
+			<div class="bg-background px-xs py-xxs">
+				<span class="text-muted text-body4 font-bold">{{ t("Merged") }}</span>
+			</div>
+			<div class="p-xs">
+				<span class="text-body4">{{ t("Last updated by") }}</span>
+				<app-person
+					[nameDisplayType]="'firstLastName'"
+					[data]="data.mergePatientUpdatedBy"
+					[titleStyleClass]="'text-body4 font-semibold'">
+				</app-person>
+				<span class="text-body4">{{ t("on ") }}</span>
+				<span class="text-body4"
+					><strong>{{ data.mergePatientUpdatedAt }}</strong></span
+				>
+				<div class="mt-xs">
+					<app-note-alert
+						[title]="t('View log')"
+						[isButton]="true"
+						[isMergeHistoryLog]="true"
+						[allowVisitRestriction]="false"
+						[personDetail]="data"
+						[isViewHistoryLog]="true"
+						[historyType]="historyLogEnum.MERGE_PATIENT"
+						[organizationId]="organizationId"
+						[personId]="data?.idUlid"></app-note-alert>
+				</div>
+			</div>
+		</ng-template>
+	</app-popover>
+</ng-container>

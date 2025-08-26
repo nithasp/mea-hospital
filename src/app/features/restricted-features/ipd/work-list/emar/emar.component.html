@@ -1,0 +1,71 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<div class="p-4 mt-2">
+		<app-block-info *ngIf="!isLoading">
+			<div slotBlockTitle>
+        <span> {{ t("emar_title") }}&nbsp;:
+          </span>
+      </div>
+			<div slotBlockCta class="flex justify-between items-center gap-2">
+        <app-button [size]="'md'" [variant]="'icon'" [class]="'rounded-full bg-primary-100'">
+          <app-icon [icon]="'time'" [isCustomColor]="true" [ngClass]="'text-white rounded-full bg-primary-500 p-0.5'" [size]="'sm'"></app-icon>
+        </app-button>
+        <span class="font-normal">{{t('to_be_taken')}}</span>
+        <app-button [size]="'md'" [variant]="'icon'" [class]="'rounded-full bg-cyan-100'">
+          <app-icon [icon]="'check'" [isCustomColor]="true" [ngClass]="'text-white rounded-full bg-green-500 p-0.5'" [size]="'sm'"></app-icon>
+        </app-button>
+        <span class="font-normal">{{t('taken')}}</span>
+        <app-button [size]="'md'" [variant]="'icon'" [class]="'rounded-full bg-cyan-100'">
+          <app-icon [icon]="''" [size]="'sm'" ></app-icon>
+        </app-button>
+        <span class="font-normal">{{t('ongoing')}}</span>
+        <app-button [size]="'md'" [variant]="'icon'" [class]="'rounded-full bg-warn-100'">
+          <app-icon [icon]="'cross'" [isCustomColor]="true" [ngClass]="'text-white rounded-full bg-warn-500 p-0.5'" [size]="'sm'"></app-icon>
+        </app-button>        
+        <span class="font-normal">{{t('skipped')}}</span>
+        <app-button [size]="'md'" [variant]="'icon'" [class]="'rounded-full bg-accent-100'">
+          <app-icon [icon]="'time'" [isCustomColor]="true" [ngClass]="'text-white rounded-full bg-accent-300 p-0.5'" [size]="'sm'"></app-icon>
+        </app-button>
+        <span class="font-normal">{{t('missed')}}</span>
+        <app-button [size]="'md'" [variant]="'icon'" [class]="'rounded-full bg-accent-100'">
+          <app-icon [icon]="''" [size]="'sm'" ></app-icon>
+        </app-button>
+        <span class="font-normal">{{t('inactive')}}</span>
+			</div>
+		</app-block-info>
+
+    <div class="flex items-center justify-between gap-sm">
+      <div class="flex items-center p-sm">
+        <app-button elementId="decrease-date-btn" color="accent" size="sm" (clicked)="decreaseDate()">
+          <app-icon [icon]="'arrow-left'"></app-icon>
+        </app-button>
+      
+        <app-input-day-month-year [viewMode]="CalendarView.Day" [selectedDate]="viewDate" [isSingleTab]="true"
+        [minDate]="admissionStartDate" [maxDate]="todayDate" (dateChanged)="inputDateChanged($event)"></app-input-day-month-year>
+      
+        <app-button elementId="increase-date-btn" color="accent" size="sm" (clicked)="increaseDate()">
+          <app-icon [icon]="'arrow-right'"></app-icon>
+        </app-button>
+      </div>
+      <div class="flex p-sm">
+        <app-button [elementId]="'print_st'" [color]="'accent'" [size]="'sm'">
+          <app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+          <span> {{ t('print') }}</span>
+        </app-button>
+      </div>
+    </div>
+
+    <div class="pt-4" *ngIf="!isLoading; else loaderTemplate">
+      <app-emar-list *ngIf="emarListData.length > 0" [emarData]="emarListData" [emarStatus]="emarStatusEnum" 
+        (isUpdated)="reCall($event)" [date]="viewDate"></app-emar-list>
+    </div>
+    <ng-template #loaderTemplate>
+      <app-loader-content [isLoading]="true"></app-loader-content>
+    </ng-template>
+    <br>
+    <ng-container *ngIf="emarListData.length > 0 && !isLoading">
+      <app-update-at-info-v2 [updatedAt]="updatedAt" [updatedBy]="updatedByName">
+      </app-update-at-info-v2>
+    </ng-container>
+	</div>
+
+</ng-container>

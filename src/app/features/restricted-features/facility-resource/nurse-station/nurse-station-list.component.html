@@ -1,0 +1,82 @@
+<ng-container *transloco="let t; read: 'facilityResource'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Station Management") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Stations') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="loadNurseStationList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters
+							(filtersChanged)="handleFilters($event)"
+							(filtersEmpty)="isFilterEmpty = $event"
+							[filterConfig]="filterConfig"
+							[filterFormData]="sessionFilterData"
+							[listingTileEnum]="listingTileEnum.FACILITY_RESOURCE_NURSE_STATION">
+						</app-page-filters>
+						<div class="card-cta">
+							<app-button (clicked)="onAddNewNurseStationClick()" [elementId]="'eqp-add'" [color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("Add New Station") }}</span>
+							</app-button>
+						</div>
+					</div>
+
+					<app-generic-table
+						[cellTemplate]="{ preferOutlets: preferOutlets, status: statusTemplate, action: actionTemplate }"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="nurseStationData"
+						[elementId]="'eqp-list'"
+						[isFilterEmpty]="isFilterEmpty"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[length]="(totalItems$ | async) || totalItems"
+						[pageIndex]="pageNumber - 1"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+
+	<!-- Templates -->
+	<ng-template #preferOutlets let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			*ngIf="row.preferStationChips?.length > 0"
+			[isClickable]="false"
+			[list]="row.preferStationChips"
+			size="md"
+			[variant]="'basic'"></app-chip-set>
+		<div *ngIf="row.preferStationChips?.length === 0">{{ t("not_specify") }}</div>
+	</ng-template>
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="!!row.stationStatus ? t('Active') : t('Inactive')"
+			[activeStatus]="!!row.stationStatus ? statusEnum.active : statusEnum.inactive"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+			<app-icon [icon]="'more'"></app-icon>
+		</app-button>
+		<mat-menu #menuOptions="matMenu">
+			<app-button
+				(clicked)="onViewNurseStation(row)"
+				[elementId]="'station-view-' + index"
+				[size]="'md'"
+				[variant]="'menuItem'">
+				<app-icon [icon]="'eye-open'"></app-icon>
+				<span class="text-accent-500 font-semibold">{{ t("View") }}</span>
+			</app-button>
+			<app-button [variant]="'menuItem'" (clicked)="onEditNurseStation(true, row)">
+				<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("Edit") }}</span>
+			</app-button>
+		</mat-menu>
+	</ng-template>
+</ng-container>

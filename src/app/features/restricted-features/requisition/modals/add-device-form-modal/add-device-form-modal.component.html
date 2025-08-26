@@ -1,0 +1,110 @@
+<ng-container *transloco="let t; read: 'patientReferral'">
+	<app-modal [isLoading]="isProcessing" [templateFooter]="footer" [title]="t('บันทึกรายการเบิกอุปกรณ์')">
+		<form [formGroup]="addDeivceModalFormControl">
+			<div *ngIf="isCreateMode || isEditMode; else viewMode" class="grid-form grid-cols-2 gap-form">
+				<app-input-date
+					[control]="addDeivceModalFormControl.controls.receipt_date"
+					[label]="'วันที่ตามใบเสร็จ'"
+					[errorRequired]="'Date is required'"
+					[placeholder]="'วันที่ตามใบเสร็จ'"></app-input-date>
+				<app-select
+					[control]="addDeivceModalFormControl.controls.device_id"
+					class="col-span-2"
+					[isAsyncData]="false"
+					[isSearchable]="true"
+					[label]="'อุปกรณ์'"
+					[options]="devicesOption"
+					[placeholder]="'อุปกรณ์'">
+				</app-select>
+				<!-- <app-input-text
+					[control]="addDeivceModalFormControl.controls.device_amount"
+					[isDisabled]="true"
+					[type]="'number'"
+					[label]="'ราคา'"
+					[placeholder]="'ราคา'">
+					<div slotSuffix>บาท</div>
+				</app-input-text>
+				<app-input-text
+					[control]="addDeivceModalFormControl.controls.period_use"
+					[isDisabled]="true"
+					[type]="'number'"
+					[label]="'ระยะเวลาอุปกรณ์'"
+					[placeholder]="'ระยะเวลาอุปกรณ์'">
+					<div slotSuffix>ปี</div>
+				</app-input-text> -->
+
+				<app-text-info [title]="t('ราคา')">
+					{{
+						addDeivceModalFormControl.get("device_amount")?.getRawValue()
+							? numberToCurrency(addDeivceModalFormControl.get("device_amount")?.getRawValue())
+							: (null | isEmpty)
+					}}
+					บาท
+				</app-text-info>
+				<app-text-info [title]="t('ระยะเวลาอุปกรณ์')">
+					{{ addDeivceModalFormControl.get("period_use")?.getRawValue() | isEmpty }} ปี
+				</app-text-info>
+				<app-input-text
+					[control]="addDeivceModalFormControl.controls.expense_account"
+					[type]="'number'"
+					[label]="'จำนวนที่เบิกได้'"
+					[placeholder]="'จำนวนที่เบิกได้'">
+					<div slotSuffix>บาท</div>
+				</app-input-text>
+			</div>
+
+			<ng-template #viewMode>
+				<div class="grid-form grid-cols-2 gap-form">
+					<app-text-info [title]="t('วันที่ตามใบเสร็จ')">
+						{{
+							addDeivceModalFormControl.get("receipt_date")?.getRawValue()
+								? formatToThaiDate(addDeivceModalFormControl.get("receipt_date")?.getRawValue())
+								: (null | isEmpty)
+						}}
+					</app-text-info>
+					<app-text-info [title]="t('อุปกรณ์')">
+						{{ addDeivceModalFormControl.get("device_name")?.getRawValue() | isEmpty }}
+					</app-text-info>
+					<app-text-info [title]="t('ราคา')">
+						{{
+							addDeivceModalFormControl.get("device_amount")?.getRawValue()
+								? numberToCurrency(addDeivceModalFormControl.get("device_amount")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท
+					</app-text-info>
+					<app-text-info [title]="t('ระยะเวลาอุปกรณ์')">
+						{{ addDeivceModalFormControl.get("period_use")?.getRawValue() | isEmpty }} ปี
+					</app-text-info>
+					<app-text-info [title]="t('จำนวนที่เบิกได้')">
+						{{
+							addDeivceModalFormControl.get("expense_account")?.getRawValue()
+								? numberToCurrency(addDeivceModalFormControl.get("expense_account")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท
+					</app-text-info>
+				</div>
+			</ng-template>
+		</form>
+	</app-modal>
+	<ng-template #footer>
+		<div *ngIf="!isViewMode" class="width-100 flex justify-between">
+			<div>
+				<app-button *ngIf="!isCreateMode" (clicked)="onRemoveFromList()" type="button" [color]="'warn'">
+					<span>{{ t("Delete") }}</span>
+				</app-button>
+			</div>
+			<div slotBlockCta class="demo-block">
+				<app-button [mat-dialog-close]="false" type="button" variant="stroked">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+				<app-button (clicked)="onClickAddDeviceData()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

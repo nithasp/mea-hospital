@@ -1,0 +1,22 @@
+:host {
+	::ng-deep {
+		.face-pain-radio {
+			.mdc-radio {
+				@apply absolute bottom-4;
+
+			}
+
+			.mdc-label {
+				@apply p-0 m-0 #{!important};
+			}
+		}
+	}
+}
+
+.floating {
+	.divider {
+		height: 16px;
+		width: 4px;
+		background-color: var(--hr-darker);
+	}
+}

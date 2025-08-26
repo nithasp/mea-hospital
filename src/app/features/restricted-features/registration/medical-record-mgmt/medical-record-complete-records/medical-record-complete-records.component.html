@@ -1,0 +1,169 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<div class="grid grid-rows-[1fr_auto] h-full overflow-auto">
+		<div class="overflow-auto">
+			<app-error-handler (reloadPage)="loadData()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters-compact-tabs
+							[filterConfig]="filterConfig"
+							(filtersChanged)="handleFilters($event)"
+							(submitFilterChange)="submitFilterChange($event)"
+							[filterFormData]="sessionFilterData"
+							(filtersEmpty)="isFilterEmpty = $event"
+							[clearText]="t('Clear all selection')"></app-page-filters-compact-tabs>
+						<ng-container *ngIf="cardActionTemplate">
+							<ng-container [ngTemplateOutlet]="cardActionTemplate"></ng-container>
+						</ng-container>
+						<!-- <ng-container *ngIf="allowMultiple">
+							<div class="border-t border-hr-darker pt-xs px-md col-start-1 col-span-full -mx-md">
+								<div class="flex gap-x-md">
+									<app-flag
+										[size]="'lg'"
+										[icon]="'info'"
+										[status]="'info'"
+										[isBold]="false"
+										[title]="
+											t('Return Requests are now being selected to Receive', {
+												count: selectedRequests.length
+											})
+										"></app-flag>
+									<app-button (clicked)="manageMultipleSelection()" [variant]="'stroked'" [color]="'primary'">
+										<app-icon [icon]="'cancel'"></app-icon>
+										<span class="text-accent-default">{{ t("Cancel") }}</span>
+									</app-button>
+									<app-button
+										[isDisabled]="!selectedRequests.length"
+										(clicked)="updateStatusDialog(medicalRecordDocStatusEnum.RECEIVED)"
+										[variant]="'flat'"
+										[status]="'cyan'">
+										<app-icon [icon]="'check'" [size]="'lg'"></app-icon>
+										<span>{{ t("Receive") }}</span>
+									</app-button>
+								</div>
+							</div>
+						</ng-container> -->
+					</div>
+					<app-generic-table
+						[cellTemplate]="{
+							avatar: patientAvatarTemplate,
+							name: nameTemplate,
+							status: patientStatusTemplate,
+							action: patientActionTemplate,
+							startDate: requestStartDateTemplate,
+							endDate: requestEndDateTemplate,
+							durationOfBorrow: durationTemplate,
+							requester: requestedByNameTemplate,
+							approvedDate: approvedDateTemplate,
+              nurseOrWard : nurseStationOrWardTemplate
+						}"
+						(rowSelectionChanged)="rowSelectionChanged($event)"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="medicalRecordRequests"
+						[isLoading]="isLoading"
+						[isFilterEmpty]="isFilterEmpty"
+						[isRowHover]="true"
+						[rowSelected]="rowSelected"
+						[hasSelectedRows]="true"
+						[checkboxPosition]="'end'"
+						[isRowSelectable]="allowMultiple"
+						[rowSelectionFormatter]="rowSelectionFormatter"
+						[rowSelectionComparatorFn]="rowSelectorComparatorFn"
+						[isMultiSelectable]="allowMultiple"
+						[length]="(totalItems$ | async) || totalItems"
+						[pageIndex]="pageNumber - 1"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</div>
+	</div>
+
+	<ng-template #requestStartDateTemplate let-col="colDef" let-index="index" let-row>
+		<span>{{ row.startDate |formatDateTime:'DD-MM-yyyy, HH:mm':false | isEmpty }}</span>
+	</ng-template>
+	<ng-template #requestEndDateTemplate let-col="colDef" let-index="index" let-row>
+		<span>{{ row.endDate |formatDateTime:'DD-MM-yyyy, HH:mm':false| isEmpty }}</span>
+	</ng-template>
+
+	<ng-template #approvedDateTemplate let-col="colDef" let-index="index" let-row>
+		<span>{{ row.approvedDate |formatDateTime:'DD-MM-yyyy, HH:mm':false| isEmpty }}</span>
+	</ng-template>
+
+	<ng-template #durationTemplate let-col="colDef" let-index="index" let-row>
+		<span>{{ row.completeDuration == null ? '-' :
+		         row.completeDuration == 0 ? row.completeDuration + ' day' : 
+				 row.completeDuration == '1' ? row.completeDuration + ' day' : row.completeDuration + ' days'
+		 }}</span>
+	</ng-template>
+
+	<ng-template #patientAvatarTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [displayType]="'image'" [data]="row"></app-person>
+	</ng-template>
+	<ng-template #nameTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [data]="row.patientDetail"></app-person>
+	</ng-template>
+	<ng-template #requestedByNameTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [data]="row.requestedBy"></app-person>
+	</ng-template>
+	<ng-template #patientStatusTemplate let-col="colDef" let-index="index" let-row>
+		<!-- <app-chip-set [iconPrefix]="'status'" [list]="row.status" [size]="'md'" [status]="row.statusColor"></app-chip-set>] -->
+    <section 
+      class="flex items-center gap-x-xxs" 
+      [ngClass]="{
+        'text-warn-500': row.status === medicalRecordStatusEnum.REJECTED,
+        'text-cyan-500': row.status === medicalRecordStatusEnum.RETURNED
+      }"
+    >
+      <span class="font-medium">{{ row.status }}</span>
+      <app-icon 
+        [icon]="'info'" 
+        [message]="
+          t(row.status === medicalRecordStatusEnum.REJECTED ? 'rejected_by' : 'returned_by') + 
+          ': ' + 
+          (row.statusUpdatedBy.personDetail | nameTranslation) + 
+          ', ' +
+          t(row.status === medicalRecordStatusEnum.REJECTED ? 'rejected_at' : 'returned_at') +
+          ': ' +
+          (row.statusUpdatedAt | formatDateTime:'DD-MM-yyyy, HH:mm':false | isEmpty)
+        "
+      ></app-icon>
+    </section>
+	</ng-template>
+	<ng-template #medicalRecordRecordTypeFilterTemplate let-col="colDef" let-index="index" let-label="label">
+		<app-chip-set [iconPrefix]="'status'" [list]="label" [size]="'md'" [status]="'primary'"></app-chip-set>
+	</ng-template>
+	<ng-template #medicalRecordFilterStatusTemplate let-col="colDef" let-index="index" let-label="label">
+		<app-chip-set
+			[iconPrefix]="'status'"
+			[list]="label"
+			[size]="'md'"
+			[status]="getMedicalRecordStatusColor(label)"></app-chip-set>
+	</ng-template>
+	<ng-template #patientActionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center justify-end gap-xs">
+			<app-button variant="flat" color="accent" size="sm" (clicked)="openDetailsDialog(row)">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+			<app-button [variant]="'icon'" [size]="'md'" [color]="'accent'" [matMenuTriggerFor]="menuOptions">
+				<app-icon [icon]="'more'" [size]="'md'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu" class="mat-menu-option-icon">
+				<app-button (clicked)="onPrintMedicalInfo(row)" [variant]="'menuItem'">
+					<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+					<span>{{ t("Print") }}</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+  <ng-template #nurseStationOrWardTemplate let-col="colDef" let-index="index" let-row>
+    <span *ngIf="row.nurseStation; else showWard">{{ row.nurseStation }}</span>
+    <ng-template #showWard>
+        <span>{{ row.wardName || '-' }}</span>
+    </ng-template>
+</ng-template>
+</ng-container>
+<div [hidden]="true">
+	<app-medical-record-request-info-print
+		[id]="'requestInfo'"
+		[data]="currentMedicalRecord"></app-medical-record-request-info-print>
+</div>

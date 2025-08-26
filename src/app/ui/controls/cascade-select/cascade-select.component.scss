@@ -1,0 +1,18 @@
+.customer-label{
+  left: 1px;
+  background-color: white;
+  white-space: nowrap;
+  position: absolute;
+  top: -15px;
+  font-size: var(--body3-font-size);
+  line-height: var(--body3-line-height);
+  font-weight: var(--body3-font-weight);
+}
+
+:host {
+  ::ng-deep {
+    .mdc-label {
+      @apply p-2 #{!important};
+    }
+  }
+}

@@ -1,0 +1,59 @@
+.avatar {
+	&.size-xxxl {
+		width: var(--avatar-xxxl-size);
+		height: var(--avatar-xxxl-size);
+		font-size: var(--avatar-xxxl-font-size);
+	}
+
+	&.size-xxl {
+		width: var(--avatar-xxl-size);
+		height: var(--avatar-xxl-size);
+		font-size: var(--avatar-lg-font-size);
+	}
+
+	&.size-xl {
+		width: var(--avatar-xl-size);
+		height: var(--avatar-xl-size);
+		font-size: var(--avatar-lg-font-size);
+	}
+
+	&.size-lg {
+		width: var(--avatar-lg-size);
+		height: var(--avatar-lg-size);
+		font-size: var(--avatar-lg-font-size);
+	}
+
+	&.size-md {
+		width: var(--avatar-md-size);
+		height: var(--avatar-md-size);
+		font-size: var(--avatar-md-font-size);
+	}
+
+	&.size-sm {
+		width: var(--avatar-sm-size);
+		height: var(--avatar-sm-size);
+		font-size: var(--avatar-sm-font-size);
+	}
+
+	&.size-xs {
+		width: var(--avatar-xs-size);
+		height: var(--avatar-xs-size);
+		font-size: var(--avatar-xs-font-size);
+	}
+}
+
+.avatar-initials {
+	@apply flex justify-center items-center rounded-full;
+	@apply uppercase font-bold leading-none tracking-widest;
+	@apply bg-primary-50 text-primary-darker;
+}
+
+.avatar-rounded-none {
+	.avatar-initials {
+		@apply rounded-none;
+	}
+}
+
+.avatar-image {
+	@apply align-middle object-cover;
+}

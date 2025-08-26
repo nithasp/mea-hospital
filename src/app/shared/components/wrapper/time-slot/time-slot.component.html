@@ -1,0 +1,21 @@
+<ng-container *transloco="let t; read: 'shared'">
+  <ng-container *ngIf="isBreak;else slotContent">
+    <section class="bg-accent-200 text-accent-800 text-center h-6 flex items-center justify-center text-body4">
+      {{t("break_time")}} {{ slotLabel }}
+    </section>
+  </ng-container>
+
+  <ng-template #slotContent>
+    <section class="flex items-center gap-xxs justify-between">
+      <div class="flex items-center gap-xxs">
+        <app-icon [icon]="'status'" [classRoot]="statusClass"></app-icon>
+        <span class="text-body2">{{ slotLabel }}</span>
+      </div>
+
+      <div class="flex items-center gap-xxs text-accent-300">
+        <app-icon [size]="'xs'" [icon]="'doctor'"></app-icon>
+        <span>{{availableSlot}}/{{filledSlot}}</span>
+      </div>
+    </section>
+  </ng-template>
+</ng-container>

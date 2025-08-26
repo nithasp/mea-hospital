@@ -1,0 +1,200 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("corporate_management") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('corporate_management'), url: ['..'] },
+						{ label: t('medical_code_list'), url: ['/corporate-management/medical-code-list'] },
+						{
+							label: t('medical_code'),
+							url: ['/corporate-management/medical-code-list/medical-code', this.medicalCodeParentId],
+							queryParams: { name: this.parentName }
+						},
+						{ label: t('medical_code_details'), queryParams: { name: this.parentName } }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<section class="flex justify-between">
+				<section class="w-fit bg-white mb-4">
+					<app-button
+						[routerLink]="['/corporate-management/medical-code-list/medical-code', this.medicalCodeParentId]"
+						[queryParams]="{ name: this.parentName }"
+						[variant]="'stroked'">
+						<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+						<span class="text-black">{{ t("back") }}</span>
+					</app-button>
+				</section>
+				<section>
+					<app-button *ngIf="isEditMode" (clicked)="updateMedicalCodeChild()">
+						<app-icon [icon]="'save'"></app-icon>
+						<span>{{ t("save") }}</span>
+					</app-button>
+					<app-button *ngIf="!isEditMode" (clicked)="addMedicalCodeChild()">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("save") }}</span>
+					</app-button>
+				</section>
+			</section>
+			<ng-container *ngIf="!medicalCodeLoading; else showLoader">
+				<form [formGroup]="medicalCodeChildFormGroup">
+					<app-card>
+						<app-block-info>
+							<div slotBlockTitle>{{ t("medical_code_details") }}:</div>
+							<div class="grid-form grid-cols-4 gap-form">
+								<app-text-info [title]="t('code_list_name')">{{ this.parentName }}</app-text-info>
+								<app-input-text
+									[elementId]="'medco-code-id'"
+									[control]="medicalCodeChildFormGroup.controls.code_id"
+									[label]="t('code')"
+									[placeholder]="t('medical_child_enter_code')"></app-input-text>
+								<app-input-text
+									[elementId]="'medco-english-name'"
+									[control]="medicalCodeChildFormGroup.controls.english_name"
+									[label]="t('description')"
+									[placeholder]="t('medical_child_enter_name_en')"></app-input-text>
+								<app-text-info [title]="t('status_input')">
+									<app-input-slide-toggle
+										[elementId]="'medco-is-active'"
+										[control]="medicalCodeChildFormGroup.controls.is_active"
+										[isChecked]="true"
+										[size]="'md'"
+										[title]="
+											medicalCodeChildFormGroup.controls.is_active.value ? t('active') : t('inactive')
+										"></app-input-slide-toggle>
+								</app-text-info>
+								<app-input-text
+									[elementId]="'medco-regional-name'"
+									[control]="medicalCodeChildFormGroup.controls.regional_name"
+									[label]="t('description_reginal')"
+									[placeholder]="t('medical_child_enter_name_th')"></app-input-text>
+								<app-input-text
+									[elementId]="'medco-keyword-name'"
+									[control]="keyWordAddControl"
+									[label]="t('keyword')"
+									(blurEvent)="addkeyword()"
+									(keyupEnterEvent)="addkeyword()"
+									[placeholder]="t('medical_child_enter_keyword')"
+									class="w-full">
+								</app-input-text>
+								<section class="col-span-2">
+									<section class="flex items-center">
+										<ng-container
+											*ngFor="let keyword of this.keywordsFilter(this.keyWords) | slice : 0 : 4; let i = index">
+											<app-chip-set
+												[className]="'mx-2'"
+												(removedChip)="removeKeyWord(i)"
+												[isRemovable]="true"
+												[list]="keyword.keywords || ''"
+												[size]="'md'">
+											</app-chip-set>
+										</ng-container>
+										<app-button
+											[variant]="'icon'"
+											[popoverTriggerFor]="keywordsPopover"
+											popoverTriggerOn="click"
+											*ngIf="this.keyWords.length > 4"
+											(clicked)="openPopOver()">
+											<app-icon [classRoot]="'text-primary-default'" [icon]="'next'"></app-icon>
+										</app-button>
+										<app-popover
+											#keywordsPopover="popover"
+											[fixedWidth]="350"
+											[isPopoverVisible]="isPopoverOpen"
+											[isCustomHTML]="true"
+											[focusTrapAutoCaptureEnabled]="false"
+											[position]="['below', 'center']"
+											[classList]="'popover-radius-xs'">
+											<div class="m-0 py-xs px-md border-b border-hr">
+												<app-input-text
+													[elementId]="'keywordSearch'"
+													[isSubscript]="false"
+													[placeholder]="t('keyword_search')"
+													[control]="keyWordSearchControl">
+													<app-button [variant]="'icon'" slotPrefix>
+														<app-icon [icon]="'search'" [classRoot]="'text-accent-300'"></app-icon>
+													</app-button>
+												</app-input-text>
+											</div>
+											<div class="py-xs px-md border-b border-hr">
+												<span class="mb-2">
+													{{ t("keywords") }}
+												</span>
+												<ul class="h-[200px] overflow-y-auto">
+													<li
+														*ngFor="
+															let keyword of keyWordsTemp | filter : keyWordSearchControl?.value : 'keywords';
+															let i = index
+														">
+														<app-input-checkbox
+															[color]="'primary'"
+															[isChecked]="keyword.isChecked"
+															[label]="keyword.keywords || ''"
+															(selectionChanged)="updateSelectionValue($event, i)">
+														</app-input-checkbox>
+													</li>
+												</ul>
+											</div>
+											<div class="py-xs px-md flex flex-row justify-between">
+												<app-button [variant]="'flat'" (clicked)="clearSelection()">
+													{{ t("clear_selection") }}
+												</app-button>
+												<div class="flex flex-row gap-2">
+													<app-button [color]="'accent'" (clicked)="closeKeyWordPopOver('close')">
+														{{ t("cancel") }}
+													</app-button>
+													<app-button (clicked)="closeKeyWordPopOver('save')">
+														{{ t("apply") }}
+													</app-button>
+												</div>
+											</div>
+										</app-popover>
+									</section>
+								</section>
+							</div>
+						</app-block-info>
+					</app-card>
+					<app-card [classRoot]="'my-4'">
+						<app-block-info>
+							<div slotBlockTitle>{{ t("category") }}:</div>
+							<div class="grid-form grid-cols-4 gap-form">
+								<app-input-text
+									[elementId]="'medco-large-category'"
+									[control]="medicalCodeChildFormGroup.controls.large_category"
+									[label]="t('category_large')"
+									[placeholder]="t('medical_child_enter_category_large')"></app-input-text>
+								<app-input-text
+									[elementId]="'medco-medium-category'"
+									[control]="medicalCodeChildFormGroup.controls.medium_category"
+									[label]="t('category_medium')"
+									[placeholder]="t('medical_child_enter_category_medium')"></app-input-text>
+								<app-select
+									#chronicDiseaseDropDown
+									[apiCallV2]="getChronicDataApi"
+									[isV2Apis]="true"
+									[control]="medicalCodeChildFormGroup.controls.chronic_disease_id"
+									[isAsyncData]="true"
+									[pageConfigV2]="chornicDiseaseFilter"
+									[label]="t('chronic_disease_type')"
+									[placeholder]="t('medical_child_select_chronice_disease_type')"
+									class="w-full">
+								</app-select>
+								<app-button variant="basic" (clicked)="openChronicDiseaseModal()">
+									<app-icon [icon]="'add-new'"></app-icon>
+									{{ t("create_chronic_disease") }}
+								</app-button>
+							</div>
+						</app-block-info>
+					</app-card>
+					<app-update-at-info-v2 *ngIf="isEditMode" [updatedAt]="updated_at" [updatedBy]="updated_by">
+					</app-update-at-info-v2>
+				</form>
+			</ng-container>
+			<ng-template #showLoader>
+				<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+			</ng-template>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

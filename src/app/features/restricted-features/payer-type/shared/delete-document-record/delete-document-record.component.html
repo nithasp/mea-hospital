@@ -1,0 +1,20 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<app-dialog
+		[icon]="'delete'"
+		[status]="'error'"
+		[templateFooter]="footer"
+		[title]="t('doc_record_delete_title')"
+		[description]="t('doc_record_delete_dec')">
+	</app-dialog>
+
+	<ng-template #footer>
+		<app-button [type]="'button'" [variant]="'stroked'" (clicked)="closeDialog('cancel')">
+			<app-icon [icon]="'cancel'"></app-icon>
+			<span>{{ t("cancel") }}</span>
+		</app-button>
+		<app-button [color]="'warn'" (clicked)="closeDialog('delete')">
+			<app-icon [icon]="'delete'"></app-icon>
+			<span>{{ t("delete") }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,47 @@
+<ng-container *transloco="let t; read: 'shared'">
+  <app-profile-header  *ngIf="!isLoading && staffDetails.staffId; else loader">
+    <app-person [displayType]="'image'" [avatarSize]="'md'" [data]="staffDetails"></app-person>
+    <div class="flex flex-col text-accent-900 font-bold">
+      <span class="flex items-center space-x-2">
+        <app-chip-status
+            [size]="'md'"
+						[activeStatusText]="staffDetails.status ? t('Active') : t('Inactive')" 
+						[activeStatus]="staffDetails.status ? statusEnum.active : statusEnum.none"
+						[activeStatusIconShow]="true"
+						[isClickable]="false"></app-chip-status>
+        <app-icon [icon]="'doctor'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+        <app-person [data]="staffDetails" [nameDisplayType]="'fullNameWithInitialsEn'" [forceChange]="true"></app-person>
+      </span>
+      <span>
+        <app-chip-set [isClickable]="false" [list]="t('Staff ID') + ': ' + staffDetails.staffId" [size]="'md'"></app-chip-set>
+      </span>
+    </div>
+    <div class="flex flex-col border-r border-l border-accent-200 px-md">
+      <div class="profile-header-details">
+        <span class="text-label3">{{t('specialty')}}&nbsp;:</span>
+        <div class="flex">
+          <app-chip-set [list]="specializationValue"></app-chip-set>
+        </div>
+      </div>
+      <div class="profile-header-details">
+        <span class="text-label3">{{t('license_number')}}&nbsp;:</span>
+        <span class="text-label3">{{staffDetails.professionalNumber | isEmpty}}</span>
+      </div>
+    </div>
+    <div class="flex flex-col !bg-primary-highlight p-2">
+      <div class="profile-header-details ">
+        <span class="text-label3">
+          <ng-content select="[slotProfileNotes]"></ng-content>
+        </span>
+      </div>
+    </div>
+    <div slotProfileCTA>
+      <ng-content select="[slotProfileCTA]"></ng-content>
+    </div>
+  </app-profile-header>
+
+  <ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[50px]"></app-loader-content>
+	</ng-template>
+
+</ng-container>

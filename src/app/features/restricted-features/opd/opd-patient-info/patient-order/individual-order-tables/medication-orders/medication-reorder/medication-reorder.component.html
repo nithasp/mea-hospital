@@ -1,0 +1,175 @@
+<ng-container *transloco="let t; read: 'opd'">
+<app-individual-order-tables
+[isReorder]="true"
+[catalogId]="'medication'"
+[title]="'medication'"
+[titleIcon]="'capsule-pill'"
+[itemsCount]="rowsData.length"
+[mode]="mode">
+<ng-container slotTable>
+  <app-generic-form-table
+    class="mt-2 catalog-form-table"
+    [isLoading]="isLoading"
+    [columns]="columns"
+    [rawData]="formValues"
+    [formData]="rowsData"
+    [showPaginator]="false"
+    [isFullBorder]="true"
+    [isRowSelectable]="!isPreOrder"
+    [checkboxPosition]="'start'"
+    [isRowClickDisabled]="true"
+    (rowSelectionChanged)="tableRowClicked($event)"
+    [cellTemplate]="{
+      drug_item_id: medicationTemplate,
+      prescription_item: prescriptionTemplate,
+      duration: durationTemplate,
+      medication_quantity: quantityTemplate,
+      ordered_by: orderedByTemplate,
+      price: priceTemplate,
+  }">
+  </app-generic-form-table>
+</ng-container>
+</app-individual-order-tables>
+
+<ng-template #medicationTemplate let-col="colDef" let-index="index" let-row>
+  <div class="flex flex-col px-3">
+    <span class="text-body3">{{ row.controls.medication_item_name?.value }}</span>
+    <span class="text-primary-500 text-bold text-body4">{{ row.controls.medication_item_indication?.value }}</span>
+  </div>
+</ng-template>
+
+<ng-template #orderedByTemplate let-col="colDef" let-index="index" let-row>
+  {{ row.controls.created_by.value | isEmpty }}
+</ng-template>
+
+<ng-template #prescriptionTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container
+      *ngFor="
+        let medication of row.controls.prescription_item.controls as FormArray;
+        let templateIndex = index;
+        let isLast = last
+      ">
+      <section class="flex flex-row py-1">
+        <section class="flex justify-between items-center w-full gap-xs group">
+          <app-select
+            [isAsyncData]="true"
+            [control]="medication.controls.prescription_code_id"
+            [showHeaderTemplate]="true"
+            [excludeSelectedItems]="true"
+            [isV2Apis]="true"
+            [isDisabled]="true"
+            [apiCallV2]="prescriptionCodeApi"
+            [pageConfigV2]="prescriptionCodeFilter"
+            [isSearchable]="true"
+            [optionTemplateRef]="optionTemplateRef"
+            [headerTemplateRef]="prescriptionHeaderTemp"
+            [labelTemplateRef]="labelTemplateRef"
+            [classRoot]="'no-floating-placeholder borderless custom-label-auto-height'"
+            [showSideChecked]="true"
+            [placeholder]="t('search_prescription_code')"
+            [isClearable]="mode === 'add'"
+            class="flex-1"
+            [ngClass]="{ hidden: !!medication.controls.prescription_code_id.value }">
+            <ng-template #prescriptionHeaderTemp>
+              <span class="text-accent-400 text-body3">{{ t("prescription_code_template") }}</span>
+            </ng-template>
+
+            <ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+              <div class="flex flex-col my-1">
+                <span class="text-body3">{{ item.value }}</span>
+                <app-chip-set
+                  [isClickable]="false"
+                  [list]="formatKeywordData(item?.data)"
+                  [displayedChipCount]="formatKeywordData(item?.data).length"></app-chip-set>
+              </div>
+            </ng-template>
+
+            <ng-template let-index="index" let-item="data" let-search="search" ng-label-tmp #labelTemplateRef>
+              <div class="flex flex-col">
+                <span class="text-body3">{{ item.value }}</span>
+                <span class="text-primary-500 text-bold text-body4">{{ item?.data?.item_id }}</span>
+              </div>
+            </ng-template>
+          </app-select>
+
+          <app-edit-prescription-template
+            [ngClass]="{ hidden: !medication.controls.prescription_code_id.value }"
+            class="w-full"
+            [mode]="mode"
+            [isDisabled]="true"
+            [status]="row.controls.order_item_status.value"
+            [templateForm]="medication"
+            (clearItemClicked)="
+              medication.controls.prescription_code_id.setValue(null)
+            "></app-edit-prescription-template>
+
+  
+        </section>
+
+        <app-popover #popover="popover" [classList]="'popover-radius-sm popover-dark-bg'">
+          <div class="flex flex-col gap-sm p-1">
+            <div class="flex gap-xxs">
+              <app-icon [icon]="'status'" [classRoot]="'text-primary-default'"></app-icon>
+              {{ t("indication") + " : " }}
+            </div>
+            <span class="ml-2">{{ row.controls.medication_item_indication.value | isEmpty }}</span>
+          </div>
+          <div class="flex flex-col gap-sm p-1">
+            <div class="flex gap-xxs">
+              <app-icon [icon]="'status'" [classRoot]="'text-primary-default'"></app-icon>
+              {{ t("special_note") + " : " }}
+            </div>
+            <span class="ml-2">{{ row.controls.medication_item_special_note.value | isEmpty }}</span>
+          </div>
+        </app-popover>
+      </section>
+      <hr class="w-full mb-2" *ngIf="!isLast" />
+  </ng-container>
+</ng-template>
+
+<ng-template #durationTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+<ng-container
+  *ngFor="
+    let medication of row.controls.prescription_item.controls as FormArray;
+    let templateIndex = index;
+    let isLast = last
+  ">
+  <div class="!h-16 !max-h-16 mt-2">
+      {{ medication.controls.medication_item_duration.value }}
+    <section class="h-4 flex items-end">
+      <hr class="w-full" *ngIf="!isLast" />
+    </section>
+  </div>
+</ng-container>
+</ng-template>
+
+<ng-template #quantityTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+<ng-container
+  *ngFor="
+    let medication of row.controls.prescription_item.controls as FormArray;
+    let templateIndex = index;
+    let isLast = last
+  ">
+  <div class="!h-16 !max-h-16 mt-2">
+      {{ medication.controls.medication_item_quantity.value }}
+    <section class="h-4 flex items-end">
+      <hr class="w-full" *ngIf="!isLast" />
+    </section>
+  </div>
+</ng-container>
+
+<ng-template #quantityViewTemplate>
+  {{ row.controls.instruction.value }}
+</ng-template>
+</ng-template>
+
+<ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+<div class="flex flex-row justify-between">
+  <span>
+    {{ row.controls.price.value | formatPrice }}
+  </span>
+
+</div>
+</ng-template>
+</ng-container>
+

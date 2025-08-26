@@ -1,0 +1,95 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+  <section class="flex justify-between">
+    <section class="w-fit bg-white mb-4">
+      <app-button [routerLink]="'/corporate-management/pharmacy-catalog/pharmacy-item'" [variant]="'stroked'">
+        <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+        <span class="text-black">{{ t("back") }}</span>
+      </app-button>
+    </section>
+    <section class="w-full flex justify-end">
+      <app-button (click)="onSubmitPermission()">
+        <ng-container>
+          <app-icon [icon]="'save'"></app-icon>
+          <span>{{ t("save") }}</span>
+        </ng-container>
+      </app-button>
+    </section>
+  </section>
+
+  <app-card [classRoot]="'flex flex-col card-overflow-header'">
+    <app-block-info>
+      <form>
+        <div slotBlockTitle>{{ t("permission_control") }}</div>
+        <div class="grid-form grid-cols-2 gap-form mt-2">
+          <app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+            <div slotCardTitle class="flex justify-between w-full">
+              <span>{{ t("authorized_user") }}</span>
+              <div>
+                <app-input-slide-toggle
+                  [control]="pharmacyItemPermissionFormGroup.controls.authorized_user"
+                  [isChecked]="false"
+                  [isToggleGray]="true"
+                  [size]="'sm'"
+                  [elementId]="'notification_toggle'">
+                </app-input-slide-toggle>
+              </div>
+            </div>
+            <div slotCardContent>
+              <p class="text-label4 text-accent-400">
+                {{ t("authorized_user_tip") }}
+              </p>
+            </div>
+          </app-card-inner>
+          <app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 ml-4'">
+            <div slotCardTitle class="flex justify-between w-full">
+              <span>{{ t("authorized_patient") }}</span>
+              <div>
+                <app-input-slide-toggle
+                  [control]="pharmacyItemPermissionFormGroup.controls.authorized_patient"
+                  [isChecked]="false"
+                  [isToggleGray]="true"
+                  [size]="'sm'"
+                  [elementId]="'notification_toggle'">
+                </app-input-slide-toggle>
+              </div>
+            </div>
+            <div slotCardContent>
+              <p class="text-label4 text-accent-400">
+                {{ t("authorized_patient_tip") }}
+              </p>
+            </div>
+          </app-card-inner>
+          <div class="col-span-full flex justify-start items-center gap-sm">
+            <app-input-checkbox
+              [control]="pharmacyItemPermissionFormGroup.controls.notify_unauthorized_user"
+              [label]="t('unauthorized_user_order_required_reason_info')"
+              class="w-1/2">
+            </app-input-checkbox>
+          </div>
+        </div>
+      </form>
+    </app-block-info>
+  </app-card>
+
+  <app-card [classRoot]="'flex flex-col card-overflow-header mt-4 '">
+    <app-block-info>
+      <div slotBlockTitle>{{ t("permission_control") }}</div>
+      <ng-container *ngIf="tabSetup">
+        <app-tab-links [appearance]="'block'">
+          <ng-container *ngFor="let item of listingTabList">
+            <app-tab-link
+              [icon]="item.icon"
+              [link]="item.path"
+            >
+              <span>{{ t(item.tabName) }}</span>
+            </app-tab-link>
+          </ng-container>
+        </app-tab-links>
+        <router-outlet></router-outlet>
+      </ng-container>
+    </app-block-info>
+  </app-card>
+  <app-card>
+    <app-update-at-info-v2 [updatedAt]="updatedAt" [updatedBy]="updatedByName"> </app-update-at-info-v2>
+  </app-card>
+</ng-container>

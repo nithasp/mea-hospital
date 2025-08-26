@@ -1,0 +1,66 @@
+<ng-container *transloco="let t; read: 'setting'">
+	<app-modal
+		(submitted)="submit()"
+		[isLoading]="isSubmitting"
+		[title]="t('Hospital Information')"
+		[templateFooter]="footer">
+		<app-text-title>{{ t("Department Details") }}</app-text-title>
+		<form [formGroup]="formGroup">
+			<div class="grid-form grid-cols-2 gap-form">
+				<app-select
+					[isAsyncData]="false"
+					[label]="'ประเภทสถานพยาบาล *'"
+					[options]="hospitalTypes"
+					[placeholder]="'ประเภทสถานพยาบาล *'"
+					[control]="formGroup.controls.type"
+					[appearance]="'outline'"
+					class="w-full">
+				</app-select>
+				<app-input-text
+					[control]="formGroup.controls.code"
+					[label]="'รหัสสถานพยาบาล'"
+					[placeholder]="'รหัสสถานพยาบาล'"></app-input-text>
+				<app-input-text
+					[control]="formGroup.controls.name"
+					[label]="'ชื่อสถานพยาบาล'"
+					[placeholder]="'ชื่อสถานพยาบาล'"
+					class="col-span-2"></app-input-text>
+				<app-input-text
+					[control]="formGroup.controls.address"
+					[label]="'ที่อยู่'"
+					[placeholder]="'ที่อยู่'"
+					class="col-span-2"></app-input-text>
+				<app-input-text
+					[type]="'number'"
+					[control]="formGroup.controls.bedCount"
+					[label]="'จำนวนเตียง'"
+					[placeholder]="'จำนวนเตียง'"
+					class="col-span-1"></app-input-text>
+			</div>
+		</form>
+	</app-modal>
+
+	<ng-template #footer>
+		<div class="border-t border-hr flex p-sm w-full" [ngClass]="data.isEditMode ? 'justify-between' : 'justify-end'">
+			<app-button
+				[elementId]="'mod-del'"
+				[color]="isEnabled === 1 ? 'warn' : 'primary'"
+				*ngIf="data.isEditMode"
+				(click)="openUpdateStatusDialog()">
+				<app-icon [icon]="isEnabled === 1 ? 'cancel' : 'redo'"></app-icon>
+				<!-- <span>{{ isEnabled === 1 ? t("ยกเลิกการใช้งาน") : t("เปิดการใช้งาน") }}</span> -->
+				<span>{{ isEnabled === 1 ? t("Void") : t("Renew") }}</span>
+			</app-button>
+			<div>
+				<!-- <app-button [elementId]="'mod-can'" [mat-dialog-close]="false" [variant]="'basic'">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button> -->
+				<app-button [elementId]="'mod-save'" [type]="'submit'" (clicked)="submit()">
+					<span>{{ t("Save") }}</span>
+					<app-icon [icon]="'check'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

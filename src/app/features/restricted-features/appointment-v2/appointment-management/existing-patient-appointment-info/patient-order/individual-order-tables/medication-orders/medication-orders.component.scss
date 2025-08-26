@@ -1,0 +1,8 @@
+.stat-orders::before {
+	content: "";
+	width: 4px;
+	height: 58px;
+	position: relative;
+	left: -16px;
+	box-shadow: 2px 0 0 0 var(--warn-default) inset;
+}

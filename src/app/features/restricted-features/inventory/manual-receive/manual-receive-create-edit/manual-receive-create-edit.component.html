@@ -1,0 +1,313 @@
+<ng-container *transloco="let t; read: 'inventoryManual'">
+	<div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+		<section class="flex justify-between mb-4">
+			<section>
+				<app-button (clicked)="routeToBack()" [status]="'white'">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</section>
+
+			<section class="w-full flex justify-end gap-md">
+				<!-- !isEditMode -->
+				<app-button (clicked)="save()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</section>
+		</section>
+		<section>
+			<ng-container *ngIf="!isPageLoading; else loader">
+				<app-block-info [contentClass]="'bg-white'">
+					<div slotBlockTitle>{{ isEditMode ? t("edit_manual_receive") : t("new_manual_receive") }}{{ " :" }}</div>
+					<div class="grid grid-cols-4 gap-x-4 gap-y-6">
+						<app-text-info [title]="t('receive_no') + ' : '" [classRoot]="!isEditMode ? 'text-accent-400' : ''">
+							{{ isEditMode ? "MR23000010" : t("Received No. will be generated on Submit") }}
+						</app-text-info>
+						<app-text-info [title]="t('receive_date') + ' : '" [classRoot]="!isEditMode ? 'text-accent-400' : ''">
+							{{ isEditMode ? "YYYY-MM-DD" : t("Received Date will be generated on Submit") }}
+						</app-text-info>
+						<app-text-info [title]="t('stock_name') + ' : '" [classRoot]="!isEditMode ? 'text-accent-400' : ''">
+							{{ stockName }}
+						</app-text-info>
+
+						<app-select
+							[elementId]="'manual-receive-type'"
+							[placeholder]="t('manual_receive_type')"
+							[label]="t('manual_receive_type')"
+							[isRequired]="true"
+							[options]="manualReceiveType"
+							[control]="manualReceiveForm.controls.manual_receive_type"
+							[isSearchable]="false"
+							[isClearable]="false"
+							[isAsyncData]="false"></app-select>
+					</div>
+					<div class="grid grid-cols-2 gap-x-4 gap-y-6">
+						<div class="grid grid-cols-3 gap-x-4 gap-y-1">
+							<app-input-text
+								[placeholder]="t('from')"
+								[control]="manualReceiveForm.controls.receive_from"
+								[label]="t('from')">
+							</app-input-text>
+							<app-input-text
+								[placeholder]="t('ref_dispatch_no')"
+								[control]="manualReceiveForm.controls.ref_dispatch_no"
+								[label]="t('ref_dispatch_no')">
+							</app-input-text>
+							<app-select
+								[elementId]="'receive-by'"
+								[placeholder]="t('receive_by')"
+								[label]="t('receive_by')"
+								[apiCall]="StaffListApi"
+								[control]="manualReceiveForm.controls.received_by_uuid"
+								[isV2Apis]="false"
+								[isSearchable]="true"
+								[isClearable]="false"
+								[isAsyncData]="true"
+								(selectionChanged)="onStaffValueChanged($event)"></app-select>
+							<app-input-text
+								class="col-span-full"
+								[control]="manualReceiveForm.controls.received_note"
+								[placeholder]="t('receive_note')"
+								[label]="t('receive_note')">
+							</app-input-text>
+						</div>
+						<div>
+							<p class="text-h7 text-blue-900 col-span-full">{{ t("document_file") }}</p>
+							<app-file-upload-v2
+								(fileRemoved)="fileRemoved($event)"
+								(fileProcessed)="fileAdded($event)"
+								[uploadDocuments]="'Excel or PDF (Max file size - 2 MB)'"
+								[maxFileUploadSize]="'2MB'"
+								[control]="documentControl"
+								[isRequired]="false"
+								[allowMultiple]="false"
+								[uploadEndPoint]="uploadDocumentEnum.MANUAL_RECEIVE_FILES_UPLOAD"
+								type="default"></app-file-upload-v2>
+						</div>
+					</div>
+				</app-block-info>
+				<section class="block-info bg-white mt-1">
+					<section class="block-content">
+						<div class="flex items-center justify-between">
+							<p class="text-h7 text-blue-900">{{ t("manual_receive_items") + " :" }}</p>
+						</div>
+
+						<app-card [classRoot]="'mt-4 card-table generic-table'">
+							<app-generic-form-table
+								[class]="'max-h-[16rem]'"
+								[isLoading]="isLoading"
+								[columns]="columns"
+								[rawData]="formValues"
+								[formData]="rowsData"
+								[showPaginator]="false"
+								[cellTemplate]="{
+									id: idTemplate,
+									item_name: itemNameTemplate,
+									delete_row: deleteTemplate,
+									receive_qty: inputTemplate,
+									batch_no: batchTemplate,
+									mfd_date: mfdDateTemplate,
+									exp_date: expDateTemplate,
+									note: NoteTemplate
+								}">
+							</app-generic-form-table>
+						</app-card>
+
+						<ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+							<span>{{ index + 1 }}</span>
+						</ng-template>
+
+						<ng-template #itemNameTemplate let-col="colDef" let-index="index" let-row>
+							<div>
+								<app-select
+									#itemName
+									[elementId]="'item-name-' + index"
+									[size]="'sm'"
+									[control]="row.controls.inventory_item_info"
+									[isAsyncData]="true"
+									[isRequired]="true"
+									[isSubscript]="true"
+									[isV2Apis]="true"
+									[apiCallV2]="itemNameListApi"
+									[pageConfigV2]="itemNameFilter"
+									[labelTemplateRef]="labelTemplateRef"
+									[isSearchable]="true"
+									[setInitialValueAsDefault]="false"
+                  [isSubscript]="false"
+									[label]="t('item_id_name')"
+									[classRoot]="'no-floating-placeholder borderless'"
+									[placeholder]="t('item_id_name')"
+									(selectionChanged)="onItemNameValueChanged($event, index)">
+									<ng-template #labelTemplateRef ng-optgroup-tmp let-index="index" let-item="data" let-search="search">
+										{{ item.data?.item_id }} / {{ item.value }}
+									</ng-template>
+								</app-select>
+							</div>
+						</ng-template>
+
+						<ng-template #inputTemplate let-col="colDef" let-index="index" let-row>
+							<div>
+								<app-input-text
+									[elementId]="'required-qty-' + index"
+									[control]="row.controls.receive_qty"
+									[size]="'sm'"
+									[class]="'w-full'"
+									[type]="'number'"
+									[label]="t('qty')"
+									[isSubscript]="false">
+								</app-input-text>
+							</div>
+						</ng-template>
+
+						<ng-template #batchTemplate let-col="colDef" let-index="index" let-row>
+							<div>
+								<app-input-text
+									[elementId]="'batch-no-' + index"
+									[control]="row.controls.batch_info"
+									[size]="'sm'"
+									[class]="'w-full'"
+									[label]="t('batch_no')"
+									[isRequired]="true"
+									[isSubscript]="true">
+									<div *ngIf="row.controls.exp_date?.hasError('duplicateExpDate')" class="error-message">
+										{{ t("batch_info_exp_date_error") }}
+									</div>
+								</app-input-text>
+							</div>
+						</ng-template>
+
+						<ng-template #mfdDateTemplate let-col="colDef" let-index="index" let-row>
+							<div>
+								<app-input-date
+									[elementId]="'mfd-date-' + index"
+									[classField]="'input-w-sm'"
+									[control]="row.controls.mfd_date"
+									[suffixIconClass]="'text-primary-default'"
+									[isRequired]="true"
+									[isSubscript]="true"
+									[label]="t('mfd_date')">
+								</app-input-date>
+							</div>
+						</ng-template>
+
+						<ng-template #expDateTemplate let-col="colDef" let-index="index" let-row>
+							<div>
+								<app-input-date
+									[elementId]="'mfd-date-' + index"
+									[classField]="'input-w-sm'"
+									[control]="row.controls.exp_date"
+									[suffixIconClass]="'text-primary-default'"
+									[isRequired]="true"
+									[isSubscript]="true"
+									[minDate]="todayDate"
+									[label]="t('exp_date')">
+									<div *ngIf="row.controls.exp_date?.hasError('duplicateExpDate')" class="error-message">
+										{{ t("batch_info_exp_date_error") }}
+									</div>
+								</app-input-date>
+							</div>
+						</ng-template>
+
+						<ng-template #NoteTemplate let-col="colDef" let-index="index" let-row>
+							<app-button
+								[color]="'primary'"
+								[variant]="'dashed'"
+								[size]="'sm'"
+								[popoverTriggerFor]="popover3"
+								[classRoot]="'!bg-white !border-accent-300'"
+								popoverTriggerOn="click"
+								(clicked)="openNote(row, index)">
+								<app-icon [icon]="row?.note ? 'form-checked' : 'note'" [color]="'primary'"></app-icon>
+								<span>{{ row?.note ? t("view_note") : t("note") }}</span>
+							</app-button>
+
+							<app-popover
+								#popover3="popover"
+								[fixedWidth]="350"
+								[isCustomHTML]="true"
+								[isPopoverVisible]="isPopoverOpen"
+								[closeOnBackdropClick]="false"
+								[position]="['below', 'center']"
+								[classList]="''"
+								(clicked)="openNote(row, index)">
+								<div class="m-0 py-xs px-md border-b border-hr">
+									<div class="flex justify-between items-center">
+										<div class="flex justify-start items-center gap-3">
+											<span class="font-bold">{{ t("note") + ":" }}</span>
+										</div>
+										<div class="flex justify-start items-center">
+											<app-button [variant]="'icon'" slotPrefix (clicked)="isEdit = true">
+												<app-icon [icon]="'edit'" [classRoot]="'text-primary-default-300'"></app-icon>
+											</app-button>
+											<app-button [variant]="'icon'" slotPrefix (clicked)="closeNote()">
+												<app-icon [icon]="'cross'" [classRoot]="'text-accent-300'"></app-icon>
+											</app-button>
+										</div>
+									</div>
+								</div>
+
+								<div class="py-xs px-md" *ngIf="isEdit; else showRead">
+									<app-input-textarea
+										[elementId]="'note-' + index"
+										[control]="noteControl"
+										[label]="'Label'"
+										[placeholder]="'Input Text'"
+										(valueChanged)="noteChange($event)">
+									</app-input-textarea>
+								</div>
+
+								<ng-template #showRead>
+									<div class="py-xs px-md" *ngIf="!isEdit">
+										<span class="whitespace-pre-wrap">
+											{{ row.controls.note?.value | isEmpty }}
+										</span>
+									</div>
+								</ng-template>
+
+								<div class="flex justify-end items-center border-t border-hr" *ngIf="isEdit">
+									<div class="py-xxs px-md flex flex-row justify-end">
+										<div class="flex flex-row gap-2">
+											<app-button [size]="'sm'" [color]="'accent'" (clicked)="closeNote()">
+												{{ t("cancel") }}
+											</app-button>
+											<app-button [size]="'sm'" (clicked)="saveNote(index)" [isLoading]="isLoading">
+												{{ t("save") }}
+											</app-button>
+										</div>
+									</div>
+								</div>
+							</app-popover>
+						</ng-template>
+
+						<ng-template #deleteTemplate let-col="colDef" let-index="index" let-row>
+							<div *ngIf="index > 0">
+								<app-icon
+									(clicked)="removeRow(index, row.id)"
+									[icon]="'cross'"
+									[classRoot]="'text-primary-default cursor-pointer'">
+								</app-icon>
+							</div>
+						</ng-template>
+
+						<div class="flex justify-end mt-6">
+							<div class="multiple-entry-btn">
+								<span class="text-accent-400 flex items-center text-body3 border-r border-accent-200 pr-sm">
+									<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+									<span>{{ t("add_more_hint") }}.</span>
+								</span>
+								<app-button (clicked)="addRow()" [elementId]="'add-more'" [color]="'accent'">
+									<app-icon [icon]="'plus'"></app-icon>
+									<span>{{ t("add_more") }}</span>
+								</app-button>
+							</div>
+						</div>
+					</section>
+				</section>
+			</ng-container>
+			<ng-template #loader>
+				<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+			</ng-template>
+		</section>
+	</div>
+</ng-container>

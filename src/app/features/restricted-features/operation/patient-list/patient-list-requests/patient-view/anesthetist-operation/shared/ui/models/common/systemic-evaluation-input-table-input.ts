@@ -1,0 +1,20 @@
+export interface ISystemicEvaluationInputTableInput {
+	respiratoryStatus: boolean | null;
+	respiratoryAbnormalDescription: string | null;
+	cardiovascularStatus: boolean | null;
+	cardiovascularDescriptionAbnormalDescription: string | null;
+	neurologicStatus: boolean | null;
+	neurologicAbnormalDescription: string | null;
+	eyeEntStatus: boolean | null;
+	eyeEntAbnormalDescription: string | null;
+	giStatus: boolean | null;
+	giAbnormalDescription: string | null;
+	genitourinaryStatus: boolean | null;
+	genitourinaryAbnormalDescription: string | null;
+	endocrineAndMedtabolicStatus: boolean | null;
+	endocrineAndMedtabolicAbnormalDescription: string | null;
+	skinAndBreastStatus: boolean | null;
+	skinAndBreastAbnormalDescription: string | null;
+	immunologyAndHematologyStatus: boolean | null;
+	immunologyAndHematologyAbnormalDescription: string | null;
+}

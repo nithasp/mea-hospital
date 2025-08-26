@@ -1,0 +1,380 @@
+<div class="table-wrapper">
+	<mat-progress-bar *ngIf="isLoading" class="card-progress" mode="indeterminate"></mat-progress-bar>
+
+	<div class="generic-table-toolbar" *ngIf="showToolbar && toolbarType === 'toolbar'">
+		<div class="generic-table-toolbar-content">
+			<ng-template [ngIf]="toolbarTemplate" [ngIfElse]="defaultToolbarTemplate">
+				<ng-template [ngTemplateOutlet]="toolbarTemplate"></ng-template>
+			</ng-template>
+			<ng-template #defaultToolbarTemplate>
+				<div class="generic-table-toolbar-title" *ngIf="toolbarTitle">{{ toolbarTitle }}</div>
+			</ng-template>
+		</div>
+		<div class="generic-table-toolbar-actions">
+			<ng-container [ngTemplateOutlet]="columnsMenu"></ng-container>
+		</div>
+	</div>
+	<div class="generic-table-layout">
+		<div class="generic-table-content generic-table-layout">
+			<div #tableContainer [ngClass]="{ 'mat-table-with-data': !_hasNoResult }" class="mat-table-container">
+				<!-- TODO: need to add class "trigger-double" based on table-header height -->
+				<span class="customize-trigger" *ngIf="showToolbar && !isRowSelectable && toolbarType === 'inline'">
+					<ng-container [ngTemplateOutlet]="columnsMenu"></ng-container>
+				</span>
+				<table
+					(matSortChange)="_onSortChange($event)"
+					formArrayName="formArray"
+					[dataSource]="dataSource"
+					[matSortActive]="sortActive"
+					[id]="elementId ? elementId + '-tb' : 'tb'"
+					[matSortDirection]="sortDirection"
+					[matSortDisableClear]="isSortClearDisabled"
+					[matSortDisabled]="isSortDisabled"
+					[matSortStart]="sortStart"
+					[multiTemplateDataRows]="isExpandable"
+					[ngClass]="{
+						'mat-table-hover': isRowHover,
+						'mat-table-expandable': isExpandable,
+						'full-border': isFullBorder
+					}"
+					[trackBy]="trackBy"
+					mat-table
+					matSort>
+					<ng-container *ngIf="isRowSelectable && !isRowSelectionCheckboxHidden" matColumnDef="checkboxColumnDef">
+						<th *matHeaderCellDef class="generic-table-checkbox-cell {{ headerRowClass }}" mat-header-cell>
+							<mat-checkbox
+								(change)="$event ? _toggleMasterCheckbox() : null"
+								*ngIf="isMultiSelectable"
+								[checked]="rowSelection.hasValue() && _isAllSelected()"
+								[color]="'primary'"
+								[indeterminate]="rowHalfSelection.hasValue() || (rowSelection.hasValue() && !_isAllSelected())">
+							</mat-checkbox>
+						</th>
+
+						<td
+							*matCellDef="let row; let index = index; let dataIndex = dataIndex"
+							class="generic-table-checkbox-cell"
+							mat-cell>
+              <ng-container *ngIf="(checkedIconTemplate
+                && rowSelection.isSelected(_getSelect(row))
+                && rowSelectionFormatter.hideCheckbox
+                && rowSelectionFormatter.hideCheckbox(_getSelect(row), _getIndex(index, dataIndex)));">
+                <ng-container [ngTemplateOutlet]="checkedIconTemplate" [ngTemplateOutletContext]="{ $implicit: row }"></ng-container>
+              </ng-container>
+
+              <mat-checkbox
+                (change)="$event ? _toggleNormalCheckbox(_getSelect(row)) : null"
+                (click)="$event.stopPropagation()"
+                *ngIf="
+                  !(
+                    rowSelectionFormatter.hideCheckbox &&
+                    rowSelectionFormatter.hideCheckbox(_getSelect(row), _getIndex(index, dataIndex))
+                  )
+                "
+                [checked]="rowSelection.isSelected(_getSelect(row))"
+                [indeterminate]="rowHalfSelection.isSelected(index)"
+                [color]="'primary'"
+                [disabled]="
+                  rowSelectionFormatter.disabled &&
+                  rowSelectionFormatter.disabled(_getSelect(row), _getIndex(index, dataIndex))
+                ">
+              </mat-checkbox>
+						</td>
+						<td *matFooterCellDef class="generic-table-checkbox-cell" mat-footer-cell></td>
+					</ng-container>
+
+					<ng-container *ngFor="let col of columns">
+						<ng-container
+							[matColumnDef]="col.fieldId"
+							[stickyEnd]="col.pinned === 'right'"
+							[sticky]="col.pinned === 'left'">
+							<th
+								*matHeaderCellDef
+                class="{{ headerRowClass }}"
+								[class]="col | colClass "
+								[ngClass]="{
+									'mat-table-sticky-left': col.pinned === 'left',
+									'mat-table-sticky-right': col.pinned === 'right'
+								}"
+								[ngStyle]="{
+									width: col.width,
+									'min-width': col.width,
+									padding: col.padding,
+									left: col.left,
+									right: col.right,
+								}"
+								mat-header-cell>
+								<div class="mat-header-cell-inner">
+									<ng-template [ngIfElse]="headerTpl" [ngIf]="headerTemplate | isTemplateRef">
+										<ng-template
+											[ngTemplateOutletContext]="{
+												$implicit: col,
+												colDef: col
+											}"
+											[ngTemplateOutlet]="$any(headerTemplate)">
+										</ng-template>
+									</ng-template>
+									<ng-template #headerTpl>
+										<ng-template
+											[ngIfElse]="defaultHeaderTpl"
+											[ngIf]="$any(headerTemplate)?.[col.fieldId] | isTemplateRef">
+											<ng-template
+												[ngTemplateOutletContext]="{
+													$implicit: col,
+													colDef: col
+												}"
+												[ngTemplateOutlet]="$any(headerTemplate)[col.fieldId]">
+											</ng-template>
+										</ng-template>
+									</ng-template>
+									<ng-template #defaultHeaderTpl>
+										<div
+											[arrowPosition]="col.sortProp?.arrowPosition!"
+											[disableClear]="col.sortProp?.disableClear"
+											[disabled]="!col.sortable"
+											[mat-sort-header]="col.sortProp?.id || col.fieldId"
+											[start]="col.sortProp?.start!"
+											[ngStyle]="{
+												display: 'flex',
+												'justify-content': (col.columnLabel | async) === 'Plus' ? 'flex-end' : 'initial'
+											}">
+											<span *ngIf="col.showExpand && isExpandable" class="generic-table-expansion-placeholder"></span>
+
+											<span *ngIf="col.columnLabel | async as label; else multi">
+												<ng-container *ngIf="label === 'Plus'; else default">
+													<app-button (click)="ngOnSetting()" [color]="'primary'" [variant]="'icon'">
+														<app-icon [icon]="'plus'"></app-icon>
+													</app-button>
+												</ng-container>
+											</span>
+											<ng-template #multi>
+												<div class="text-left max-h-[40px]">
+													<div *ngFor="let mulCol of col.multiColumnLabel | async">
+														<span class="whitespace-nowrap">{{ mulCol }}</span>
+													</div>
+												</div>
+											</ng-template>
+											<ng-template #default>
+												<span>{{ col.columnLabel | async }}</span>
+											</ng-template>
+
+											<svg
+												*ngIf="col.sortable"
+												class="generic-table-icon mat-sort-header-icon"
+												fill="currentColor"
+												focusable="false"
+												height="24px"
+												viewBox="0 0 24 24"
+												width="24px">
+												<path d="M3,13H15V11H3M3,6V8H21V6M3,18H9V16H3V18Z"></path>
+											</svg>
+										</div>
+									</ng-template>
+								</div>
+							</th>
+
+							<td
+								*matCellDef="let row; let index = index; let dataIndex = dataIndex"
+								[class]="col | colClass : row : rowChangeRecord : rowChangeRecord?.currentValue"
+								[ngClass]="{
+									'mat-table-sticky-left': col.pinned === 'left',
+									'mat-table-sticky-right': col.pinned === 'right',
+									'hide-cell': isHideCell(index, col),
+									'white-bg': isGroupCol(col)
+								}"
+								[ngStyle]="{
+									width: col.width,
+									'min-width': col.minWidth,
+									left: col.left,
+									right: col.right,
+								}"
+								[rowSpan]="getColSpan(index, col)"
+								mat-cell>
+								<ng-template [ngIfElse]="cellTpl" [ngIf]="cellTemplate | isTemplateRef">
+									<ng-template
+										[ngTemplateOutletContext]="{
+											$implicit: row,
+											rowData: row,
+											index: _getIndex(index, dataIndex),
+											colDef: col
+										}"
+										[ngTemplateOutlet]="$any(cellTemplate)">
+									</ng-template>
+								</ng-template>
+								<ng-template #cellTpl>
+									<ng-template [ngIfElse]="colDefCellTpl" [ngIf]="$any(cellTemplate)?.[col.fieldId] | isTemplateRef">
+										<ng-template
+											[ngTemplateOutletContext]="{
+												$implicit: row,
+												rowData: row,
+												index: _getIndex(index, dataIndex),
+												colDef: col
+											}"
+											[ngTemplateOutlet]="$any(cellTemplate)[col.fieldId]">
+										</ng-template>
+									</ng-template>
+								</ng-template>
+								<ng-template #colDefCellTpl>
+									<ng-template
+										[ngIfElse]="defaultCellTpl"
+										[ngIf]="col.cellTemplate"
+										[ngTemplateOutletContext]="{
+											$implicit: row,
+											rowData: row,
+											index: _getIndex(index, dataIndex),
+											colDef: col
+										}"
+										[ngTemplateOutlet]="col.cellTemplate!">
+									</ng-template>
+								</ng-template>
+								<ng-template #defaultCellTpl>
+									<div class="{{ col.showExpand && isExpandable ? 'flex items-center gap-base' : '' }}">
+										<button
+											(toggleChange)="_onExpansionChange($event, row, col, dataIndex)"
+											*ngIf="col.showExpand && isExpandable"
+											[opened]="expansionRowStates[dataIndex]?.expanded"
+											class="generic-table-row-expand-button"
+											appGridExpansionToggle
+											mat-icon-button>
+											<svg
+												class="generic-table-icon generic-table-row-expand-icon"
+												fill="currentColor"
+												focusable="false"
+												height="24px"
+												viewBox="0 0 24 24"
+												width="24px">
+												<path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path>
+											</svg>
+										</button>
+
+										<app-table-cell
+											(rowDataChange)="_onRowDataChange($event)"
+											[sequence]="_getSequenceNumber(index)"
+											[colDef]="col"
+											[rowData]="row"></app-table-cell>
+									</div>
+								</ng-template>
+							</td>
+						</ng-container>
+					</ng-container>
+
+					<tr class="{{ headerRowClass }}" [hidden]="isHeaderHidden" *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row></tr>
+					<tr
+						(click)="_selectRow($event, row, _getIndex(index, dataIndex))"
+						*matRowDef="let row; let index = index; let dataIndex = dataIndex; columns: displayedColumns"
+						[class]="row | rowClass : index : dataIndex : rowClassFormatter"
+						[ngClass]="{
+							selected: rowSelection.isSelected(row),
+							'row-disabled': rowDisabler.disabled && rowDisabler.disabled(_getSelect(row), _getIndex(index, dataIndex))
+						}"
+						mat-row></tr>
+
+					<ng-container *ngIf="isExpandable">
+						<!-- Expanded Content Column - The expandable row is made up of this one column that spans across all columns -->
+						<ng-container matColumnDef="expansionColumnDef">
+							<td
+								*matCellDef="let row; let dataIndex = dataIndex"
+								[attr.colspan]="displayedColumns.length"
+								mat-cell
+								style="padding: 0">
+								<div
+									[@expansion]="expansionRowStates[dataIndex]?.expanded ? 'expanded' : 'collapsed'"
+									class="generic-table-expansion-detail">
+									<ng-template
+										[ngTemplateOutletContext]="{
+											$implicit: row,
+											rowData: row,
+											index: dataIndex,
+											expanded: expansionRowStates[dataIndex]?.expanded
+										}"
+										[ngTemplateOutlet]="expansionTemplate">
+									</ng-template>
+								</div>
+							</td>
+						</ng-container>
+
+						<tr
+							*matRowDef="let row; columns: ['expansionColumnDef']; let dataIndex = dataIndex"
+							[ngClass]="[
+								'generic-table-expansion',
+								expansionRowStates[dataIndex]?.expanded ? 'expanded' : 'collapsed'
+							]"
+							mat-row></tr>
+					</ng-container>
+				</table>
+			</div>
+			<div *ngIf="_hasNoResult" class="generic-table-no-result">
+				<ng-template [ngIfElse]="defaultNoResultTpl" [ngIf]="noResultTemplate">
+					<ng-container *ngIf="isFilterEmpty; else filterNotEmpty">
+						<ng-template [ngTemplateOutlet]="noResultTemplate"></ng-template>
+					</ng-container>
+				</ng-template>
+				<ng-template #defaultNoResultTpl>
+					<ng-container *ngIf="isFilterEmpty; else filterNotEmpty">
+						<app-block-empty icon="warning"></app-block-empty>
+					</ng-container>
+				</ng-template>
+				<ng-template #filterNotEmpty>
+					<ng-container *transloco="let t; read: 'ui'">
+						<app-block-empty [description]="t('Your search did not match any data. Please try again.')" icon="warning">
+						</app-block-empty>
+					</ng-container>
+				</ng-template>
+			</div>
+		</div>
+	</div>
+
+	<div class="generic-table-footer">
+		<div class="generic-table-pagination" *ngIf="showPaginator">
+			<ng-template [ngIfElse]="defaultPaginationTemplate" [ngIf]="paginationTemplate">
+				<ng-template [ngTemplateOutlet]="paginationTemplate"></ng-template>
+			</ng-template>
+			<ng-template #defaultPaginationTemplate>
+				<mat-paginator
+					appCustomPaginator
+					[itemCount]="length"
+					[isResultItemCountVisible]="isResultItemCountVisible"
+					(page)="_onPage($event)"
+					[class.mat-paginator-hidden]="!isPaginatorVisible"
+					[id]="elementId ? elementId + '-pg' : 'pg'"
+					[disabled]="isPaginationDisabled"
+					[hidePageSize]="isPageSizeHidden"
+					[length]="length"
+					[pageIndex]="pageIndex ? pageIndex : 0"
+					[pageSizeOptions]="pageSizeOptions"
+					[pageSize]="pageSize"
+					[showFirstLastButtons]="isPaginationActionVisible">
+				</mat-paginator>
+			</ng-template>
+		</div>
+	</div>
+</div>
+
+<ng-template #columnsMenu>
+	<app-table-column-menu
+		*ngIf="showColumnMenuButton"
+		#columnMenu
+		[columns]="columns"
+		[buttonText]="columnMenuButtonText"
+		[buttonType]="columnMenuButtonType"
+		[buttonColor]="columnMenuButtonColor"
+		[buttonClass]="columnMenuButtonClass"
+		[toolbarType]="toolbarType"
+		[buttonIcon]="columnMenuButtonIcon"
+		[columnChangeType]="columnChangeType"
+		[selectable]="columnHideable"
+		[selectableChecked]="columnHideableChecked"
+		[sortable]="columnSortable"
+		[pinnable]="columnPinnable"
+		[showHeader]="showColumnMenuHeader"
+		[headerText]="columnMenuHeaderText"
+		[headerTemplate]="columnMenuHeaderTemplate"
+		[headerTemplateCloseIconColor]="headerTemplateCloseIconColor"
+		[headerTemplateCloseIcon]="headerTemplateCloseIcon"
+		[showFooter]="showColumnMenuFooter"
+		[footerText]="columnMenuFooterText"
+		[footerTemplate]="columnMenuFooterTemplate"
+		[pinOptions]="columnPinOptions"
+		(columnChange)="_onColumnChange($event)">
+	</app-table-column-menu>
+</ng-template>

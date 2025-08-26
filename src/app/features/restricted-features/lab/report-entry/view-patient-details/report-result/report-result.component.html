@@ -1,0 +1,321 @@
+<ng-container>
+	<ng-container *ngIf="!isLoading; else loader">
+		<app-card>
+			<div class="report-results">
+				<div class="header">
+					<div>
+						<div class="header-title flex space-between">
+							<h3>Report</h3>
+							<div class="flex items-center">
+								<mat-form-field appearance="outline">
+									<mat-label>History:</mat-label>
+									<mat-select [(value)]="selectedReport" (selectionChange)="onReportSelectionChange($event)">
+										<mat-option *ngFor="let report of selectedReports" [value]="report">
+											{{ report.created_at | commonDateTime }}
+										</mat-option>
+									</mat-select>
+									<mat-hint *ngIf="false"></mat-hint>
+								</mat-form-field>
+
+								<app-button variant="icon" [color]="'accent'" [size]="'sm'" (click)="closeDialog()">
+									<app-icon icon="cross" [size]="'xs'"></app-icon>
+								</app-button>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="content-block-grid grid grid-cols-5 gap-0">
+					<div class="history-lists">
+						<app-history-list-menu [patientId]="patientId"></app-history-list-menu>
+					</div>
+					<div class="report-detail col-span-4">
+						<div class="content-detail">
+							<app-block-info class="report-items-list" [isBlockContent]="false">
+								<div slotBlockTitle>
+									<div class="flex items-center" *ngIf="examinationData">
+										Report : {{ examinationData?.lab_item.title }}
+										<app-icon
+											*ngIf="is_Reprocess"
+											class="ic-reprocess"
+											[icon]="'ic-repeat'"
+											[color]="'primary'"
+											[size]="'sm'"></app-icon>
+									</div>
+								</div>
+								<div slotBlockCta>
+									<!-- <app-button class="mr-2" variant="flat" [color]="'primary'" [size]="'sm'">
+										<app-icon icon="download" [size]="'xs'"></app-icon>
+										Download Report
+									</app-button> -->
+									<app-button variant="flat" [color]="'accent'" [size]="'sm'" (click)="openPrintReports()">
+										<app-icon icon="print" [size]="'xs'"></app-icon>
+										Print
+									</app-button>
+									<app-button class="ml-2" variant="flat" [color]="'primary'" [size]="'sm'" (click)="toggleEditMode()">
+										<app-icon icon="edit" [size]="'xs'"></app-icon>
+										Edit
+									</app-button>
+								</div>
+							</app-block-info>
+							<div class="grid grid-cols-3 gap-0" *ngIf="orderResult">
+								<div class="col-span-1 pl-4 pt-2 header-detail-title">
+									Investigation Class : {{ orderResult?.examination_detail.lab_class.title || "N/A" }}
+								</div>
+								<div class="col-span-1 pt-1 pt-2 header-detail-title flex items-center">
+									Severity :
+									<app-chip-status
+										[activeStatusText]="getSeverityStatusText(orderResult?.examination_detail.severity)"
+										[activeStatus]="getSeverityStatusValue(orderResult?.examination_detail.severity)"
+										[isClickable]="false">
+									</app-chip-status>
+								</div>
+								<div class="col-span-1 pr-4 pt-2 header-detail-title">
+									Order Date : {{ orderResult?.examination_detail.created_at | commonDateTime }}
+								</div>
+
+								<div class="col-span-1 pl-4 header-detail-title">
+									Order no : {{ orderResult?.examination_detail.id }}
+								</div>
+								<div class="col-span-1 header-detail-title">
+									Department:{{ orderResult?.examination_detail.examination.department_name }}
+								</div>
+								<div class="col-span-1 pr-4 header-detail-title">
+									Ordering Doctor : {{ orderResult?.examination_detail.requester_name }}
+								</div>
+
+								<div class="col-span-1 pl-4 header-detail-title">
+									Result Date : {{ latestReport?.created_at | commonDateTime }}
+								</div>
+								<div class="col-span-1 header-detail-title">Report by : {{ latestReport?.reported_by }}</div>
+								<div class="col-span-1 pt-2 pr-4 header-detail-title">
+									<div *ngIf="!isEditMode">Approved By : {{ latestReport?.approved_by || "N/A" }}</div>
+
+									<div *ngIf="isEditMode">
+										<mat-form-field appearance="outline">
+											<mat-label>Approved By:</mat-label>
+
+											<input matInput [formControl]="selectedApprove" placeholder="Enter doctor's name" />
+										</mat-form-field>
+									</div>
+								</div>
+							</div>
+							<div class="data-block-items">
+								<div class="grid grid-cols-6 gap-4 header-title-custom">
+									<!-- Header -->
+									<div *ngFor="let key of headerKeys" class="col-span-1 pl-2 pr-2 pt-1 pb-1">
+										{{ headerTitleMap[key] }}
+									</div>
+								</div>
+
+								<div>
+									<div *ngIf="!isEditMode">
+										<div *ngFor="let items of orderResult?.values; let i = index">
+											<div class="grid grid-cols-6 gap-0 details detail-row">
+												<div class="col-span-1 pl-2 pt-1 pb-1">{{ items?.item_id || "N/A" }}</div>
+
+												<!-- Fields from class_item -->
+												<div class="col-span-1 pl-2 pr-2 pt-1 pb-1">{{ items.item_name || "N/A" }}</div>
+												<div class="col-span-1 pl-2 pr-2 pt-1 pb-1">
+													<div *ngIf="!items.normal_range" class="flex items-center">
+														<span class="pr-1">
+															<app-chip-set [list]="items.value" size="md" status="neutral"></app-chip-set
+														></span>
+														<div *ngIf="items.evaluation">
+															<!-- {{ items.evaluation }} -->
+															<app-chip-set
+																*ngIf="items.evaluation === 'Normal'"
+																iconPrefix="priority-normal"
+																list="Normal"
+																size="md"
+																status="success"></app-chip-set>
+
+															<!-- Low Chip -->
+															<app-chip-set
+																*ngIf="items.evaluation === 'Abnormal'"
+																list="Low"
+																size="md"
+																status="neutral"></app-chip-set>
+
+															<!-- Critical Chip -->
+															<app-chip-set
+																*ngIf="items.evaluation === 'Critical'"
+																list="Critical"
+																size="md"
+																status="error"></app-chip-set>
+														</div>
+													</div>
+													<div *ngIf="items.normal_range" class="flex items-center">
+														<span class="pr-1">{{ items.value || "N/A" }}</span>
+														<!-- Normal Chip -->
+														<app-chip-set
+															*ngIf="getStatus(items) === 'normal'"
+															iconPrefix="priority-normal"
+															list="Normal"
+															size="md"
+															status="success"></app-chip-set>
+
+														<!-- Low Chip -->
+														<app-chip-set
+															*ngIf="getStatus(items) === 'low'"
+															iconPrefix="drop-down"
+															list="Low"
+															size="md"
+															status="yellow"></app-chip-set>
+
+														<!-- High Chip -->
+														<app-chip-set
+															*ngIf="getStatus(items) === 'high'"
+															iconPrefix="angle-up"
+															list="High"
+															size="md"
+															status="error"></app-chip-set>
+
+														<!-- Critical Chip -->
+														<app-chip-set
+															*ngIf="getStatus(items) === 'critical'"
+															iconPrefix="angle-double-up"
+															list="Critical"
+															size="md"
+															status="error"></app-chip-set>
+
+														<!-- Low Critical Chip -->
+														<app-chip-set
+															*ngIf="getStatus(items) === 'low_critical'"
+															iconPrefix="angle-double-down"
+															list="Critical"
+															size="md"
+															status="error"></app-chip-set>
+													</div>
+												</div>
+
+												<div class="col-span-1 pl-2 pr-2 pt-1 pb-1">{{ items.unit || "N/A" }}</div>
+												<div class="col-span-1 pl-2 pr-2 pt-1 pb-1">{{ items.normal_range || "N/A" }}</div>
+												<div class="col-span-1 pr-2 pt-1 pb-1">{{ items?.note || "N/A" }}</div>
+											</div>
+										</div>
+
+										<div class="data-block-items">
+											<div class="manual-upload h-100">
+												<div class="header-manual px-4">
+													<h3>Manual upload result :</h3>
+												</div>
+												<div class="items-area flex">
+													<div class="upload-content">
+														<app-upload-gallary
+															*ngIf="imageUrlsForGallery"
+															[isEditMode]="isEditMode"
+															[imageUrls]="imageUrlsForGallery"
+															(imageIdsChange)="onImageIdsChange($event)"></app-upload-gallary>
+													</div>
+													<div class="comment-note">
+														<!-- Comment Noted -->
+														<div class="header-manual">
+															<h3>Note:</h3>
+														</div>
+														<div class="col-span-1 pr-2 pt-1 pb-1">{{ noteEditorControl.value || "N/A" }}</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="report-editforms-mode" *ngIf="isEditMode">
+									<form [formGroup]="reportForm">
+										<div class="editforms" formArrayName="results">
+											<div *ngFor="let textGroup of values.controls; let i = index">
+												<div [formGroupName]="i" class="grid grid-cols-6 gap-0 details detail-row">
+													<input
+														formControlName="id"
+														[readonly]="true"
+														class="col-span-1 pl-2 pr-2 pt-1 pb-1 readonly" />
+													<input
+														formControlName="title"
+														[readonly]="true"
+														class="col-span-1 pl-2 pr-2 pt-1 pb-1 readonly" />
+													<!-- value -->
+													<input formControlName="value" class="col-span-1 pl-2 pr-2 pt-1 pb-1" />
+													<!-- value -->
+													<input
+														formControlName="unit"
+														[readonly]="true"
+														class="col-span-1 pl-2 pr-2 pt-1 pb-1 readonly" />
+													<input
+														formControlName="normal_range"
+														[readonly]="true"
+														class="col-span-1 pl-2 pr-2 pt-1 pb-1 readonly" />
+													<input formControlName="note" class="col-span-1 pr-2 pt-1 pb-1" />
+												</div>
+											</div>
+										</div>
+
+										<div class="data-block-items">
+											<div class="manual-upload">
+												<div class="header-manual">
+													<h3>Manual upload result :</h3>
+												</div>
+												<div class="items-area flex">
+													<div class="upload-content">
+														<app-upload-gallary
+															*ngIf="imageUrlsForGallery"
+															[isEditMode]="isEditMode"
+															[imageUrls]="imageUrlsForGallery"
+															(imageIdsChange)="onImageIdsChange($event)"></app-upload-gallary>
+													</div>
+													<div class="comment-note">
+														<!-- Comment Noted -->
+														<div>
+															<app-search-shortcut
+																[shortcutType]="shortcutEnum.NURSE_NOTE"
+																[isManageSize]="false"
+																[title]="'Nurse Note Shortcut'"
+																(shortcutNoteClick)="onShortcutNoteClick($event)"></app-search-shortcut>
+															<app-input-textarea
+																[control]="noteEditorControl"
+																[elementId]="noteEditorControl.value"
+																[label]="'comment'"
+																[placeholder]="'Note: Type something here...'">
+															</app-input-textarea>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</form>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- <div class="save-button-container">
+						<app-button variant="flat" [color]="'accent'" [size]="'sm'" (click)="(!isEditMode)"> Back </app-button>
+						<app-button class="ml-2" variant="flat" [color]="'primary'" [size]="'sm'" (click)="save()">
+							Save
+						</app-button>
+					</div> -->
+				</div>
+				<div class="flex footer-dialog py-3 justify-end pr-3" *ngIf="isEditMode">
+					<!-- [isLoading]="isSaveLoading"  -->
+					<app-button variant="flat" [color]="'accent'" [size]="'sm'" (click)="(!isEditMode)"> Back</app-button>
+					<app-button
+						[isLoading]="isSaveLoading"
+						class="ml-2"
+						variant="flat"
+						[color]="'primary'"
+						[size]="'sm'"
+						(click)="save()">
+						Save
+					</app-button>
+				</div>
+			</div>
+		</app-card>
+	</ng-container>
+
+	<ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="isLoading"></app-loader-content>
+	</ng-template>
+</ng-container>
+<!-- TODO:: refactor in reusable later
+        <app-report-items
+				[dataSource]="filteredLabData"
+				[dataHeader]="headerLabResults"
+				(rowEdited)="handleRowEdited($event)"></app-report-items> -->

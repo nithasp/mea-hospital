@@ -1,0 +1,88 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-info-layout
+		[addMultipleCard]="true"
+		(saveAll)="onSaveAll()"
+		[showMedicalRecords]="true"
+    [showCompleteVisit]="true"
+    [showTelemed]="isTelemedVisit"
+		[showMedProfile]="true"
+		[isLoading]="isSubmitting"
+		[completeButtonText]="
+			(visitDetail?.visitStatusValue === opdVisitStatusEnum.DOCTOR_COMPLETE &&
+				currentStaffType === opdStaffTypeEnum.DOCTOR &&
+				isDoctor) ||
+			visitDetail?.visitStatusValue === opdVisitStatusEnum.COMPLETED ||
+			isDoctor
+				? t('Completed')
+				: t('Complete')
+		">
+		<div class="grid grid-rows-[auto_1fr] gap-xs" *ngIf="!isLoading && !isSubmitting; else loader">
+			<div class="flex flex-col space-y-md">
+				<app-examination-appointment-note
+					[visitDetail]="visitDetail"
+					[isShowDoctor]="isShowDoctor"
+					[currentStaffType]="currentStaffType"
+					[organizationId]="organizationId"></app-examination-appointment-note>
+				<app-vital-signs
+					[visitDetail]="visitDetail"
+					[examinationNoteForm]="examinationNoteForm"
+					[examinationNoteDetail]="examinationNoteDetail"
+					[preferenceArray]="preferenceArray"
+					(columnChange)="onColumnChange($event)"></app-vital-signs>
+				<app-examin-nurse-note
+					[examinationNoteForm]="examinationNoteForm"
+					[examinationNoteDetail]="examinationNoteDetail"></app-examin-nurse-note>
+				<app-examine-chief-complaint
+					[examinationNoteForm]="examinationNoteForm"
+					[examinationNoteDetail]="examinationNoteDetail"></app-examine-chief-complaint>
+				<app-examination-review-tabs
+					[examinationNoteForm]="examinationNoteForm"
+					[examinationNoteDetail]="examinationNoteDetail"></app-examination-review-tabs>
+				<div class="flex gap-sm">
+					<div class="w-full">
+						<app-examination-diagnosis
+							class="w-1/2"
+							[diagnosisForms]="examinationNoteForm.controls.diagnosis"></app-examination-diagnosis>
+					</div>
+					<div class="w-full">
+						<app-block-info [isCustomContent]="true">
+							<div slotBlockTitle class="py-sm">
+								{{ selectedTabIndex ? t("progress_note") : t("doctor_note") }}&nbsp;: &nbsp;
+								<!--								<app-button [size]="'sm'" [color]="'accent'">-->
+								<!--									<app-icon [icon]="'note-history'" [size]="'sm'"></app-icon>-->
+								<!--									<span>{{ t("all_visits") }}</span>-->
+								<!--								</app-button>-->
+							</div>
+							<div slotBlockCta class="h-[34px]">
+								<app-tab
+									[classRoot]="'tab-boxed'"
+									[tabs]="tabs"
+									[tabIndex]="selectedTabIndex"
+									[getActiveTab]="true"
+									[tabHeaderClass]="'px-4'"
+									(currentActiveTab)="tabChanged($event)">
+								</app-tab>
+							</div>
+							<div class="flex flex-col">
+								<div *ngIf="selectedTabIndex !== 1">
+									<app-examination-doctor-note
+										[examinationNoteForm]="examinationNoteForm"
+										[examinationNoteDetail]="examinationNoteDetail"></app-examination-doctor-note>
+								</div>
+								<div *ngIf="selectedTabIndex !== 0">
+									<app-examination-progress-note
+										[examinationNoteForm]="examinationNoteForm"
+										[examinationNoteDetail]="examinationNoteDetail">
+									</app-examination-progress-note>
+								</div>
+							</div>
+						</app-block-info>
+					</div>
+				</div>
+			</div>
+		</div>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+		</ng-template>
+	</app-patient-info-layout>
+</ng-container>

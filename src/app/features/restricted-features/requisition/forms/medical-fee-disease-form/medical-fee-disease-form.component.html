@@ -1,0 +1,48 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-block-info>
+		<div slotBlockTitle>จำแนกค่าใช้จ่ายตามโรค</div>
+		<div *ngIf="!isViewMode" slotBlockCta class="demo-block">
+			<app-button (clicked)="openAddExpenseDisease('create')" [color]="'primary'" [size]="'sm'">
+				<app-icon [icon]="'plus'"></app-icon>
+			</app-button>
+		</div>
+		<app-table-base
+			[columns]="['ลำดับ', 'รหัสโรค', 'ชื่อโรค', 'จำนวนเงิน', '']"
+			[elementId]="'table-id'"
+			[classRoot]="'basic-table'">
+			<ng-container *ngIf="medicalFeesDiseaseList.length > 0; else noData">
+				<tr *ngFor="let rowData of medicalFeesDiseaseList; let i = index">
+					<td>{{ i + 1 | number }}</td>
+					<td>{{ rowData.disease_code | isEmpty }}</td>
+					<td>{{ rowData.disease_name | isEmpty }}</td>
+					<td>{{ rowData.amount ? numberToCurrency(rowData.amount) : (null | isEmpty) }}</td>
+					<td class="w-24">
+						<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+							<app-icon [icon]="'more'"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu">
+							<app-button (clicked)="openAddExpenseDisease('view', rowData)" [variant]="'menuItem'">
+								<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500 font-semibold">ดูรายละเอียด</span>
+							</app-button>
+							<app-button
+								*ngIf="isCreateMode || isEditMode"
+								(clicked)="openAddExpenseDisease('edit', rowData, i)"
+								[variant]="'menuItem'">
+								<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500 font-semibold">แก้ไข</span>
+							</app-button>
+						</mat-menu>
+					</td>
+				</tr>
+			</ng-container>
+			<ng-template #noData>
+				<tr>
+					<td colspan="7" class="text-center">
+						{{ t("No records found") }}
+					</td>
+				</tr>
+			</ng-template>
+		</app-table-base>
+	</app-block-info>
+</ng-container>

@@ -1,0 +1,203 @@
+<ng-container *transloco="let t; read: 'facilityResource'">
+	<app-card [classRoot]="'flex flex-col'">
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Room Details") }}</div>
+			<div slotBlockCta>
+				<app-button
+					*ngIf="hospitalRoomIdUlid && !isEditMode && !isLoading"
+					variant="icon"
+					[elementId]="'station-pencil'"
+					[routerLink]="'../edit'">
+					<app-icon icon="edit"></app-icon>
+				</app-button>
+				<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+					<app-icon [icon]="'more'"></app-icon>
+				</app-button>
+				<mat-menu #menuOptions="matMenu">
+					<app-button (clicked)="openDeleteModal()" [variant]="'menuItem'">
+						<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500">{{ t("Delete") }}</span>
+					</app-button>
+				</mat-menu>
+			</div>
+			<ng-container *ngIf="!isLoading; else loader">
+				<div
+					class=""
+					[ngClass]="
+						hospitalRoomIdUlid && !isEditMode ? 'grid grid-cols-4 gap-y-6 gap-x-4' : 'grid-form grid-cols-4 gap-form'
+					">
+					<ng-container *ngIf="hospitalRoomIdUlid && !isEditMode; else hospitalRoomForm">
+						<app-text-info [elementId]="'institution'" [title]="t('Institution-type')">
+							{{ hospitalRoomFormGroup.controls.parentMsoTypeLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'institution'" [title]="t('Hospital/Clinic')">
+							{{ hospitalRoomFormGroup.controls.institutionLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'room-code'" [title]="t('Room Code')" class="col-start-1">
+							{{ hospitalRoomFormGroup.controls.roomCode.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'room-name'" [title]="t('Room Name')">
+							{{ hospitalRoomFormGroup.controls.roomName.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'room-number'" [title]="t('Room #')">
+							{{ hospitalRoomFormGroup.controls.roomNumber.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'build'" [title]="t('Building')">
+							{{ hospitalRoomFormGroup.controls.buildingLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'floor'" [title]="t('Floor')">
+							{{ hospitalRoomFormGroup.controls.floorLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'department'" [title]="t('Department')">
+							{{ hospitalRoomFormGroup.controls.departmentLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'room-type'" [title]="t('Room Type')">
+							{{ hospitalRoomFormGroup.controls.roomTypeLabel.value | isEmpty }}
+						</app-text-info>
+						<hr class="col-span-full" />
+						<app-text-info [elementId]="'station'" [title]="t('Attach Station')">
+							<app-chip-set [list]="hospitalRoomFormGroup.controls.assignStationChip.value" size="md"></app-chip-set>
+						</app-text-info>
+						<hr class="col-span-full" />
+					</ng-container>
+
+					<ng-template #hospitalRoomForm>
+						<app-institution-type-wrapper
+							[parentMsoTypeId]="hospitalRoomFormGroup.controls.parentMsoTypeId"
+							[parentMsoTypeLabel]="hospitalRoomFormGroup.controls.parentMsoTypeLabel"
+							[institutionId]="hospitalRoomFormGroup.controls.institutionId"
+							[institutionIdLabel]="hospitalRoomFormGroup.controls.institutionLabel"
+							[isEditMode]="isEditMode"
+							[isInstitutionRequired]="true"
+							(institutionChanged)="setInstitution()"
+							class="col-span-2"></app-institution-type-wrapper>
+						<app-input-text
+							[control]="hospitalRoomFormGroup.controls.roomCode"
+							[elementId]="'room-code'"
+							[label]="t('Room Code')"
+							class="col-start-1"></app-input-text>
+						<app-input-text
+							[control]="hospitalRoomFormGroup.controls.roomName"
+							[elementId]="'room-name'"
+							[label]="t('Room Name')"></app-input-text>
+						<app-input-text
+							[control]="hospitalRoomFormGroup.controls.roomNumber"
+							[elementId]="'room-number'"
+							[label]="t('Room #')"></app-input-text>
+						<app-select
+							(selectionChanged)="setRoomType($event)"
+							[apiCall]="roomType"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[isRequired]="true"
+							[control]="hospitalRoomFormGroup.controls.roomTypeId"
+							[elementId]="'roomType'"
+							[placeholder]="t('Room Type')"></app-select>
+						<app-select
+							(selectionChanged)="setBuilding($event)"
+							[apiCall]="loadBuildings"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[control]="hospitalRoomFormGroup.controls.buildingId"
+							[elementId]="'building'"
+							[isReset]="buildingResetFlag"
+							[placeholder]="t('Building')"></app-select>
+						<app-select
+							(selectionChanged)="setBuildingFloor($event)"
+							[apiCall]="loadBuildingFloors"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[control]="hospitalRoomFormGroup.controls.floorId"
+							[elementId]="'floor'"
+							[isReset]="floorResetFlag"
+							[placeholder]="t('Floor')"></app-select>
+						<app-select
+							(selectionChanged)="setDepartment($event)"
+							[apiCall]="loadDepartments"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[isRequired]="true"
+							[control]="hospitalRoomFormGroup.controls.departmentId"
+							[elementId]="'department'"
+							[isReset]="departmentResetFlag"
+							[placeholder]="t('Department')"></app-select>
+
+						<hr class="gap-form-field col-span-full" />
+						<app-select
+							(selectionChanged)="setStation($event)"
+							[apiCall]="stations"
+							[isMultiple]="false"
+							[isAsyncData]="true"
+							[isPaginatedData]="false"
+							[isChipVisible]="true"
+							[control]="hospitalRoomFormGroup.controls.assignStationId"
+							[chipData]="hospitalRoomFormGroup.controls.assignStationChip.value"
+							[elementId]="'station'"
+							[placeholder]="t('Attach Station')"></app-select>
+						<hr class="gap-form-field col-span-full" />
+						<app-select
+							[apiCall]="equipments"
+							[isMultiple]="true"
+							(selectionChanged)="onAssignEquipmentChange($event)"
+							[isAsyncData]="true"
+							[isPaginatedData]="false"
+							[isChipVisible]="false"
+							[control]="hospitalRoomFormGroup.controls.assignEquipmentId"
+							[elementId]="'equipments'"
+							[placeholder]="t('Equipment')"></app-select>
+					</ng-template>
+					<app-text-info
+						*ngIf="hospitalRoomIdUlid && !isEditMode && hospitalRoomFormGroup.controls.assignEquipmentId.value?.length"
+						[elementId]="'equipment'"
+						[title]="t('Equipment')">
+					</app-text-info>
+					<app-text-info
+						*ngIf="hospitalRoomIdUlid && !isEditMode && !hospitalRoomFormGroup.controls.assignEquipmentId.value?.length"
+						[elementId]="'equipment'"
+						[title]="t('Equipment')">
+						{{ hospitalRoomFormGroup.controls.assignEquipmentId.value?.length | isEmpty }}
+					</app-text-info>
+					<app-card
+						[classRoot]="'card-table'"
+						class="col-span-full"
+						*ngIf="hospitalRoomFormGroup.controls.assignEquipmentId.value?.length">
+						<app-table-base
+							[columns]="[t('#'), t('Assigned Equipment'), t('Serial Number'), 'Equipment Type', '']"
+							[elementId]="'hos-room-table'"
+							[classRoot]="'basic-table'">
+							<tr *ngFor="let details of hospitalRoomFormGroup.controls.assignEquipmentTable.value; let i = index">
+								<td>{{ i + 1 | number }}</td>
+								<td>{{ details.equipmentName | isEmpty }}</td>
+								<td>{{ details.serialNumber | isEmpty }}</td>
+								<td>{{ details.type | isEmpty }}</td>
+
+								<td class="text-right">
+									<app-progress-status-wrapper
+										[errorMessage]="details.errorMessage"
+										[isSaved]="details.isSaved"
+										[isSaving]="details.isSaving">
+										<app-button
+											*ngIf="!hospitalRoomIdUlid || (hospitalRoomIdUlid && isEditMode)"
+											(clicked)="onDeleteClicked(i, details)"
+											[color]="'warn'"
+											[variant]="'icon'">
+											<app-icon [icon]="'delete'"></app-icon>
+										</app-button>
+									</app-progress-status-wrapper>
+								</td>
+							</tr>
+						</app-table-base>
+					</app-card>
+				</div>
+			</ng-container>
+		</app-block-info>
+	</app-card>
+
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+
+	<ng-template #noRecordsFound>
+		<app-block-empty icon="warning"></app-block-empty>
+	</ng-template>
+</ng-container>

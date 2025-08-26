@@ -1,0 +1,32 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<app-block-info>
+		<div slotBlockTitle>
+			<span>
+				{{ t("catalog_title", { name: catalogMasterFormControl.controls.catalog_name.value }) }}
+			</span>
+		</div>
+
+		<span class="font-medium text-primary-900 text-label2">{{ t("basic_info") }}:</span>
+
+		<div class="grid-form grid-cols-2 gap-form mt-2">
+			<app-input-textarea
+				[rows]="2"
+				[maxLength]="descMaxChar"
+				[isLength]="false"
+				[elementId]="'description_en'"
+				[control]="catalogMasterFormControl.controls.catalog_desc"
+				[label]="t('description_en')"
+				[placeholder]="t('description_en')">
+			</app-input-textarea>
+			<app-input-textarea
+				[rows]="2"
+				[maxLength]="descMaxChar"
+				[elementId]="'description_th'"
+				[control]="catalogMasterFormControl.controls.catalog_desc_local"
+				[isLength]="false"
+				[label]="t('description_th')"
+				[placeholder]="t('description_th')">
+			</app-input-textarea>
+		</div>
+	</app-block-info>
+</ng-container>

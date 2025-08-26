@@ -1,0 +1,140 @@
+<ng-container *transloco="let t; read: 'checkupProjectSetup'">
+  <app-block-info [classRoot]="'w-full'" [contentClass]="'bg-white flex flex-col gap-4'">
+    <div slotBlockTitle>
+      <span>{{t('employee_list')}}</span>
+    </div>
+    <section class="grid grid-cols-4">
+      <div class="flex gap-3 col-span-4">
+        <div class="w-[15%]">
+          <app-select [elementId]="'department'" [isMultiple]="true" [isAsyncData]="true" [showCheckbox]="true" 
+            [apiCallV2]="departmentList" [pageConfigV2]="departmentFilters"  [isV2Apis]="true" [isChipVisible]="false"
+            [label]="t('department')" [placeholder]="t('department')" [control]="filtersForm.controls.department">
+
+          </app-select>
+        </div>
+
+        <div class="w-[15%]">
+          <app-select [elementId]="'position'" [isMultiple]="true" [isAsyncData]="true" [showCheckbox]="true" 
+          [apiCallV2]="positionList" [pageConfigV2]="positionFilters" [isV2Apis]="true" [isChipVisible]="false"
+            [label]="t('position')" [placeholder]="t('position')" [control]="filtersForm.controls.position">
+          </app-select>
+        </div>
+
+        <div class="w-[15%]">
+          <app-select [elementId]="'c-level'" [isMultiple]="true" [isAsyncData]="true" [showCheckbox]="true"
+          [apiCallV2]="cLevelList" [pageConfigV2]="cLevelFilters" [isV2Apis]="true" [isChipVisible]="false"
+            [label]="t('c_level')" [placeholder]="t('c_level')" [control]="filtersForm.controls.c_level">
+          </app-select>
+        </div>
+
+        <div class="w-[15%]">
+          <app-select [elementId]="'sex'" [isAsyncData]="true" [apiCallV2]="genderList" [isV2Apis]="true" [isMultiple]="true" [isAsyncData]="true" [showCheckbox]="true"
+            [label]="t('sex')" [placeholder]="t('sex')" [isChipVisible]="false" [control]="filtersForm.controls.sex">
+          </app-select>
+        </div>
+
+        <div class="w-15% flex items-center gap-xs">
+          <div class="w-[100px]">
+            <app-input-text [type]="'number'"
+            [control]="filtersForm.controls.min_age"
+            [maskPattern]="'000'"
+            [minLimit]="0"
+            [classField]="'inc-dec-remover'"
+            (blurEvent)="onAgeBlur('MIN_VALUE')"
+				    [label]="t('min_age')"
+            ></app-input-text>
+          </div>
+        
+          <div class="w-[8%] mb-4 text-label1">
+            <span>to</span>
+          </div>
+          <div class="w-[100px]">
+            <app-input-text [type]="'number'"
+            [control]="filtersForm.controls.max_age"
+            [classField]="'inc-dec-remover'"
+            [minLimit]="0"
+            (blurEvent)="onAgeBlur('MAX_VALUE')"
+            [maskPattern]="'000'"
+				    [label]="t('max_age')"
+            ></app-input-text>
+          </div>
+        </div>
+
+        <div class="w-[5%]">
+          <app-button (clicked)="clearFilters()" [color]="'accent'" [isDisabled]="isDisabled || deleteAllBtnEnabled">
+            <app-icon [icon]="'undo'"></app-icon>
+            <span>{{t("clear")}}</span>
+          </app-button>
+        </div>
+
+        <div class="w-[5%]">
+          <app-button (clicked)="applyFilters()" [isDisabled]="(isDisabled && !filtersApplied) || deleteAllBtnEnabled">
+            <span>{{t("apply")}}</span>
+          </app-button>
+        </div>
+
+        <div class="w-[5%]" *ngIf="deleteAllBtnEnabled">
+          <app-button (clicked)="cancelDeleteAll()" [color]="'accent'">
+            <span>{{t("cancel")}}</span>
+          </app-button>
+        </div>
+
+        <div class="w-[5%]" *ngIf="deleteAllBtnEnabled">
+          <app-button [color]="'warn'" (clicked)="deleteAllConfirm()" [isDisabled]="selectedEmployeeIds.size == 0">
+            <app-icon [icon]="'delete'"></app-icon>
+            <span>{{t("delete")}}</span>
+          </app-button>
+        </div>
+
+        <div class="w-[5%]" *ngIf="!deleteAllBtnEnabled && employeeListAdded.length != 0">
+          <app-button (clicked)="deleteAll()" [variant]="'stroked'">
+            <app-icon [icon]="'delete'" [class]="'text-warn-default'" [isCustomColor]="true"></app-icon>
+            <span class="text-black">{{t("delete_all")}}</span>
+          </app-button>
+        </div>
+
+        
+
+      </div>
+
+      <div class="col-span-4 mt-2">
+        <app-generic-table [isLoading]="isLoading"
+          [elementId]="'employees-list'"
+          [isResultItemCountVisible]="true"
+          [length]="totalItems"
+          [columns]="columns"
+          [data]="employeeListAdded"
+          [isRowClickDisabled]="true"
+          [isRowSelectable]="deleteAllBtnEnabled"
+          [noResultTemplate]="noResultTemplate"
+          [pageIndex]="pageNumber - 1"
+          [isMultiSelectable]="deleteAllBtnEnabled"
+          [hasSelectedRows]="true"
+          (rowSelectionChanged)="rowResourceSelectionChanged($event)"
+          [cellTemplate]="{
+                action: actionTemplate
+          }"
+          (pageChanged)="pageChanged($event)">
+        
+        </app-generic-table>
+
+        <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+          <div *ngIf="!deleteAllBtnEnabled">
+            <app-button (clicked)="deleteEmployee([row.id])" [variant]="'stroked'" >
+              <app-icon class="text-warn-default" [icon]="'delete'" [isCustomColor]="true" ></app-icon>
+            </app-button>
+          </div>
+          
+        </ng-template>
+
+        <ng-template #noResultTemplate>
+          <app-block-empty [isDefault]="false" [title]="t('patient_list_empty_title')"
+          [description]="t('add_patient_description')">
+
+        </app-block-empty>
+        </ng-template>
+      </div>
+    </section>
+  </app-block-info>
+</ng-container>
+

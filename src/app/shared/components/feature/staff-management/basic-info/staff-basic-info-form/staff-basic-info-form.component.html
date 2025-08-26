@@ -1,0 +1,187 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="!isPopupView; else basicFormModal">
+		<div class="flex gap-form">
+			<div class="border-r border-r-hr pr-sm space-y-md">
+				<app-file-upload
+					[isEdit]="isProfileChanged"
+					[control]="basicDetailFormGroup.controls.logoDocIdUlid"
+					[uploadEndPoint]="uploadImageEnum.STAFF_PROFILE_PIC"
+					type="profile-pic"></app-file-upload>
+			</div>
+			<div class="grid-form grid-cols-4 gap-form flex-1">
+				<app-input-text
+					[control]="basicDetailFormGroup.controls.staffId"
+					[elementId]="'staff-bsc-id'"
+					[isRequired]="true"
+					[label]="t('Staff ID')"></app-input-text>
+
+				<app-input-text
+					*ngIf="staffType === StaffTypeEnum.DOCTOR"
+					[control]="basicDetailFormGroup.controls.professionalNumber"
+					[elementId]="'staff-prof-num'"
+					[isRequired]="true"
+					[label]="t('Professional Number')"
+					[placeholder]="t('Professional Number')"></app-input-text>
+
+				<ng-container [ngTemplateOutlet]="basicInfoForm"></ng-container>
+			</div>
+		</div>
+	</ng-container>
+
+	<ng-template #basicFormModal>
+		<div class="flex gap-form">
+			<div class="border-r border-r-hr pr-sm space-y-md">
+				<app-file-upload
+					[control]="basicDetailFormGroup.controls.logoDocIdUlid"
+					[uploadEndPoint]="uploadImageEnum.STAFF_PROFILE_PIC"
+					type="profile-pic"></app-file-upload>
+			</div>
+			<div class="grid-form grid-cols-3 gap-form flex-1">
+				<app-text-info [elementId]="'staff-uid'" [title]="t('Staff UID')" class="col-span-full">{{
+					basicDetailFormGroup.controls.staffUID.value | isEmpty
+				}}</app-text-info>
+				<app-input-text [control]="basicDetailFormGroup.controls.staffId" [label]="t('Staff ID')"></app-input-text>
+
+				<app-input-text
+					*ngIf="staffType === StaffTypeEnum.DOCTOR"
+					[control]="basicDetailFormGroup.controls.professionalNumber"
+					[elementId]="'staff-prof-num'"
+					[isRequired]="true"
+					[label]="t('Professional Number')"
+					[placeholder]="t('Professional Number')"></app-input-text>
+			</div>
+		</div>
+		<hr class="gap-primary" />
+		<div class="grid-form grid-cols-4 gap-form mt-lg">
+			<ng-container [ngTemplateOutlet]="basicInfoForm"></ng-container>
+		</div>
+	</ng-template>
+
+	<ng-template #basicInfoForm>
+		<app-master-select
+			(selectionChanged)="setInitials($event)"
+			[control]="basicDetailFormGroup.controls.titleTh"
+			[elementId]="'staff-ini-th'"
+			[isRequired]="true"
+			[label]="t('Title (TH)')"
+			[language]="language.THAI"
+			[isPaginatedData]="false"
+			[placeholder]="t('Title (TH)')"
+			[type]="masterDataEnum.INITIALS"
+			class="col-start-1"></app-master-select>
+		<app-input-text
+			(blurEvent)="onFirstNameThEnBlur()"
+			[control]="basicDetailFormGroup.controls.firstNameTh"
+			[elementId]="'staff-fname-th'"
+			[label]="t('First Name (TH)')"></app-input-text>
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.middleNameTh"
+			[elementId]="'staff-mname-th'"
+			[label]="t('Middle Name (TH)')"></app-input-text>
+
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.lastNameTh"
+			[elementId]="'staff-lname-th'"
+			[label]="t('Last Name (TH)')"></app-input-text>
+
+		<app-master-select
+			(selectionChanged)="setInitials($event, false)"
+			[control]="basicDetailFormGroup.controls.titleEn"
+			[elementId]="'staff-ini-en'"
+			[isRequired]="true"
+			[placeholder]="t('Title (EN)')"
+			[isPaginatedData]="false"
+			[type]="masterDataEnum.INITIALS"
+			class="col-start-1"></app-master-select>
+		<app-input-text
+			(blurEvent)="onFirstNameThEnBlur()"
+			[control]="basicDetailFormGroup.controls.firstNameEn"
+			[elementId]="'staff-fname-en'"
+			[label]="t('First Name (EN)')"></app-input-text>
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.middleNameEn"
+			[elementId]="'staff-mname-en'"
+			[label]="t('Middle Name (EN)')"></app-input-text>
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.lastNameEn"
+			[elementId]="'staff-lname-en'"
+			[label]="t('Last Name (EN)')"></app-input-text>
+		<app-input-date
+			(dateChanged)="setAge($event)"
+			[control]="basicDetailFormGroup.controls.dateOfBirth"
+			[elementId]="'staff-dob'"
+			[label]="t('Date of Birth')"
+			(dateReset)="resetAge()"
+			[maxDate]="todayDate"></app-input-date>
+
+		<app-input-formatted
+			[config]="ageConfig"
+			[control]="basicDetailFormGroup.controls.age"
+			[elementId]="'staff-age'"
+			[isDisabled]="true"
+			[label]="t('Age')"
+			[placeholder]="t('Enter Age')"
+			[type]="'age'"></app-input-formatted>
+		<app-master-select
+			[type]="masterDataEnum.GENDER"
+			[control]="basicDetailFormGroup.controls.administrativeSex"
+			[elementId]="'staff-gender'"
+			[label]="t('Administrative Sex')"
+			[placeholder]="t('Administrative Sex')"
+			class="w-full">
+		</app-master-select>
+		<app-master-select
+			[type]="masterDataEnum.BLOOD_GROUPS"
+			[control]="basicDetailFormGroup.controls.bloodGroup"
+			[elementId]="'staff-bld-grp'"
+			[label]="t('Blood Type')"
+			[placeholder]="t('Blood Type')">
+		</app-master-select>
+
+		<app-master-select
+			[type]="masterDataEnum.RH_FACTOR"
+			[control]="basicDetailFormGroup.controls.rhFactor"
+			[elementId]="'staff-bld-grp'"
+			[label]="t('RH Factor')"
+			[placeholder]="t('RH Factor')">
+		</app-master-select>
+
+		<app-master-select
+			(selectionChanged)="onNationalityChange($event)"
+			[type]="masterDataEnum.NATIONALITY"
+			[control]="basicDetailFormGroup.controls.nationality"
+			[elementId]="'staff-natnlty'"
+			[isRequired]="true"
+			[label]="t('Nationality')"
+			[placeholder]="t('Nationality')"
+			class="w-full">
+		</app-master-select>
+
+		<app-input-text
+			*ngIf="basicDetailFormGroup.controls.nationalityValue.value === nationalityEnum.OTHER"
+			[control]="basicDetailFormGroup.controls.otherNationalityLabel"
+			[elementId]="'staff-natnlty-othr'"
+			[label]="t('Other Nationality')">
+		</app-input-text>
+
+		<app-master-select
+			[type]="masterDataEnum.ETHNICITY"
+			[control]="basicDetailFormGroup.controls.ethnicity"
+			[elementId]="'staff-race'"
+			[isAsyncData]="true"
+			[label]="t('Ethnicity')"
+			[placeholder]="t('Ethnicity')"
+			class="w-full">
+		</app-master-select>
+
+		<app-master-select
+			[type]="masterDataEnum.RELIGION"
+			[control]="basicDetailFormGroup.controls.religion"
+			[elementId]="'staff-religion'"
+			[isAsyncData]="true"
+			[label]="t('Religion')"
+			[placeholder]="t('Religion')"
+			class="w-full">
+		</app-master-select>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,7 @@
+// chip-tag.component.scss
+mat-chip {
+  max-width: 100%; 
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

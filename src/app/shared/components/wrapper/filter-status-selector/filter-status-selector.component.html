@@ -1,0 +1,16 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div>
+		<app-text-title *ngIf="headerText" spacingBottom="10px" classRoot="text-accent-500">{{
+			headerText
+		}}</app-text-title>
+		<app-input-radio
+			(selectionChanged)="statusChanged($event)"
+			[label]="statusLabel"
+			[isRequired]="false"
+			[control]="control"
+			[data]="options"
+			[isSubscript]="false"
+			[isFilter]="true"
+			[isGrid]="true"></app-input-radio>
+	</div>
+</ng-container>

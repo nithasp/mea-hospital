@@ -1,0 +1,8 @@
+<div class="text-info-root {{ classRoot }}">
+	<small class="block {{ titleClass }} text-body3">{{ title }}</small>
+	<div [id]="elementId ? elementId + '-text' : 'text'" class="break-words">
+		<!-- [class.break-words]="isWrapText" -->
+		<ng-content></ng-content>
+	</div>
+</div>
+<div *ngIf="isSubscript" class="form-field-subscript-wrapper"></div>

@@ -1,0 +1,318 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="bg-white p-2">
+		<app-tab [tabs]="tabs" [tabIndex]="selectedTabIndex" [getActiveTab]="true" (currentActiveTab)="tabChanged($event)">
+		</app-tab>
+
+		<ng-template #tab1Label>
+			<div class="text-body2 cursor-pointer flex items-center gap-x-base">
+				<app-icon [icon]="'doctor'" [size]="'sm'"></app-icon>
+				<span>{{ t("physical_examination") }}</span>
+			</div>
+		</ng-template>
+		<ng-template #tab1Content>
+			<div *ngIf="isViewOnly; else editPhysicalExam">
+				<div *ngFor="let each of physicalExaminationArrayValues; let ind = index">
+					<div class="flex flex-col py-2">
+						<span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.physical_exam }}</span>
+					</div>
+					<app-update-at-info-v2 [border]="'!px-0'" [updatedAt]="each.updated_at" [updatedBy]="each.updated_by_name">
+					</app-update-at-info-v2>
+				</div>
+			</div>
+			<ng-template #editPhysicalExam>
+				<div *ngFor="let each of filteredPhysiscalExaminationNotes; let ind = index">
+					<div class="flex flex-col py-2">
+						<span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.physical_exam }}</span>
+					</div>
+					<app-update-at-info-v2 [border]="'!px-0'" [updatedAt]="each.updated_at" [updatedBy]="each.updated_by_name">
+					</app-update-at-info-v2>
+				</div>
+				<div *ngIf="physiscalExaminationFormArray.length">
+					<app-search-shortcut
+						[shortcutType]="shortcutEnum.PHYSICAL_EXAMINATION"
+						[isManageSize]="false"
+						[compactMode]="true"
+						[title]="t('Search Shortcut')"
+						(shortcutNoteClick)="onPhysiscalExaminationClick($event)">
+					</app-search-shortcut>
+					<div class="w-full">
+						<app-input-textarea
+							[control]="getFormControlByIndex(0, 'physical_exam')"
+							[maxLength]="300"
+							[label]="t('physical_examination')"
+							[rows]="5"
+							[placeholder]="t('enter_physical_examination')"></app-input-textarea>
+					</div>
+					<app-update-at-info-v2
+						[border]="'!px-0'"
+						[updatedAt]="loggedUserNotes?.updated_at"
+						[updatedBy]="loggedUserNotes?.updated_by_name">
+					</app-update-at-info-v2>
+				</div>
+				<div class="multiple-entry-btn" *ngIf="!isLoggedUserHaveNotes && !physiscalExaminationFormArray.length">
+					<span class="border-l-2 border-accent-200 h-6"></span>
+					<app-button [color]="'accent'" (clicked)="addNoteFormControl()">
+						<app-icon [icon]="'plus'"></app-icon>
+						<span>{{ t("add") }}</span>
+					</app-button>
+				</div>
+			</ng-template>
+		</ng-template>
+
+		<ng-template #tab2Label>
+			<div class="text-body2 cursor-pointer flex items-center gap-x-base">
+				<app-icon [icon]="'plan-details'" [size]="'sm'"></app-icon>
+				<span>{{ t("systematic_review") }}</span>
+			</div>
+		</ng-template>
+		<ng-template #tab2Content>
+			<div class="flex justify-around">
+				<div>
+					<div
+						class="flex justify-end items-baseline"
+						*ngFor="let each of systematicReviewOptions | slice : 0 : 7; let ind = index">
+						<span class="text-body2 p-4">{{ each.value }}&nbsp;:</span>
+						<div>
+							<app-input-radio
+								[isDisabled]="isViewOnly"
+								[isGrid]="true"
+								[isGridCols]="3"
+								[isTextNormal]="true"
+								[gridGap]="'sm'"
+								[data]="systematicReviewValueData"
+								[control]="getSystematicReviewFormControlByIndex(ind, 'value_id')">
+							</app-input-radio>
+						</div>
+						<div class="w-1/5">
+							<app-input-textarea
+								[isDisabled]="isViewOnly"
+								[control]="getSystematicReviewFormControlByIndex(ind, 'abnormal_note')"
+								[maxLength]="100"
+								[label]="t('abnormal_detail')"
+								[rows]="2"
+								[classField]="isAbnormalValueSelected(ind) ? '!invisible' : ''"
+								[placeholder]="t('Note')"></app-input-textarea>
+						</div>
+					</div>
+				</div>
+				<div>
+					<div
+						class="flex justify-end items-baseline"
+						*ngFor="let each of systematicReviewOptions | slice : 7 : 14; let ind = index">
+						<span class="text-body2 p-4">{{ each.value }}&nbsp;:</span>
+						<div>
+							<app-input-radio
+								[isDisabled]="isViewOnly"
+								[isGrid]="true"
+								[isGridCols]="3"
+								[isTextNormal]="true"
+								[gridGap]="'sm'"
+								[data]="systematicReviewValueData"
+								[control]="getSystematicReviewFormControlByIndex(ind + 7, 'value_id')">
+							</app-input-radio>
+						</div>
+						<div class="w-1/5">
+							<app-input-textarea
+								[isDisabled]="isViewOnly"
+								[control]="getSystematicReviewFormControlByIndex(ind + 7, 'abnormal_note')"
+								[maxLength]="100"
+								[label]="t('abnormal_detail')"
+								[rows]="2"
+								[classField]="isAbnormalValueSelected(ind + 7) ? '!invisible' : ''"
+								[placeholder]="t('Note')"></app-input-textarea>
+						</div>
+					</div>
+				</div>
+			</div>
+			<app-update-at-info-v2
+				[border]="'!px-0'"
+				[updatedAt]="systematicReviewUpdatedData.updated_at"
+				[updatedBy]="systematicReviewUpdatedData.updated_by_name">
+			</app-update-at-info-v2>
+		</ng-template>
+
+		<ng-template #tab3Label>
+			<div class="text-body2 cursor-pointer flex items-center gap-x-base">
+				<app-icon [icon]="'picture'" [size]="'sm'"></app-icon>
+				<span>{{ t("upload_template") }}</span>
+			</div>
+		</ng-template>
+		<ng-template #tab3Content>
+			<div>
+				<section class="mt-4" *ngFor="let eachImage of uploadedImageDetails; let ind = index">
+					<app-block-info-detail *ngIf="eachImage?.imageSource" [cardImg]="true" [size]="'no-padding'">
+						<div slotCardImg>
+							<img
+								[width]="200"
+								[height]="200"
+								[src]="eachImage?.imageSource"
+								class="cursor-pointer"
+								alt="image files"
+								(click)="openCanvasEditor(eachImage?.imageSource!,ind, eachImage.fileName)" />
+						</div>
+						<div class="flex flex-col">
+							<ng-container *ngIf="eachImage?.type === 'template';else imageNameTemplate">
+								<div class="flex flex-row gap-xs items-center">
+									<app-select
+										[isAsyncData]="false"
+										[options]="imageTemplateOptions"
+										[class]="'w-1/2'"
+										[isClearable]="false"
+										[isDisabled]="eachImage?.isLoading ?? false"
+										[classRoot]="'no-floating-placeholder'"
+										[placeholder]="t('select_template')"
+										[control]="getFormControl(ind, 'template_id')"
+										(selectionChanged)="selectTemplate($event, ind)"
+									></app-select>
+
+									<ng-container *ngIf="eachImage?.isLoading">
+										{{ t("uploading") + "..." }}
+										<app-loader></app-loader>
+									</ng-container>
+								</div>
+							</ng-container>
+
+							<ng-template #imageNameTemplate>
+								<app-text-title [classRoot]="'text-accent-800 text-body2'" [spacingBottom]="'5px'" [isSemiBold]="false">
+									{{ eachImage?.fileName | isEmpty }}
+								</app-text-title>
+							</ng-template>
+							<app-text-info [classRoot]="'text-body3'"
+								>{{ t("updated_by") }} {{ eachImage?.updatedBy | titlecase }}
+								{{ eachImage?.updatedAt | isEmpty }}
+							</app-text-info>
+						</div>
+						<div class="mr-sm border-l border-hr pl-xs" slotCardAction>
+							<app-progress-status-wrapper>
+								<app-button *ngIf="!isViewOnly" [variant]="'basic'" [isDisabled]="!eachImage?.imageSource" (clicked)="openCanvasEditor(eachImage?.imageSource!,ind, eachImage.fileName)">
+									<app-icon [icon]="'edit'"></app-icon>
+								</app-button>
+								<app-button [variant]="'basic'" [isDisabled]="!eachImage?.imageSource" (clicked)="openPreviewImage(eachImage?.imageSource)">
+									<app-icon [icon]="'eye-open'"></app-icon>
+								</app-button>
+								<app-button
+									*ngIf="!isViewOnly"
+									(clicked)="openDeleteModal(eachImage.id!, ind)"
+									[variant]="'basic'"
+									[color]="'warn'">
+									<app-icon [icon]="'delete'"></app-icon>
+								</app-button>
+							</app-progress-status-wrapper>
+						</div>
+					</app-block-info-detail>
+				</section>
+			</div>
+
+			<div class="flex flex-col bg-highlight p-2" *ngIf="!isViewOnly">
+				<div class="flex flex-col">
+					<ng-container *ngFor="let each of uploadedDataFormArray.controls; let ind = index">
+						<ng-container *ngIf="each?.value?.upload_type === 'template' && !each.value?.is_image_loaded">
+							<section
+								class="mt-4"
+								[ngClass]="{ 'pointer-events-none opacity-50 animate-pulse': each?.value?.isLoading }"
+							>
+								<app-block-info-detail [cardImg]="true" [size]="'no-padding'">
+									<div slotCardImg>
+									</div>
+									<div class="flex flex-col">
+										<div class="flex flex-row gap-xs items-center">
+											<app-select
+												[isAsyncData]="false"
+												[class]="'w-[130px]'"
+												[options]="imageTemplateOptions"
+												[isClearable]="false"
+												[classRoot]="'no-floating-placeholder'"
+												[placeholder]="t('select_template')"
+												[isDisabled]="each?.value?.isLoading ?? false"
+												[control]="getFormControl(ind, 'template_id')"
+												(selectionChanged)="selectTemplate($event,ind)"
+											></app-select>
+
+											<ng-container *ngIf="each?.value?.isLoading">
+												{{ t("uploading") + "..." }}
+												<app-loader></app-loader>
+											</ng-container>
+										</div>
+
+										<app-text-info [classRoot]="'text-body3'"
+											>{{ t("updated_by") }} -
+										</app-text-info>
+									</div>
+									<div class="mr-sm border-l border-hr pl-xs" slotCardAction>
+										<app-progress-status-wrapper>
+											<app-button [variant]="'basic'" [isDisabled]="true">
+												<app-icon [icon]="'eye-open'"></app-icon>
+											</app-button>
+											<app-button
+												*ngIf="!isViewOnly"
+												(clicked)="openDeleteModal(each.value.id, ind)"
+												[variant]="'basic'"
+												[color]="'warn'">
+												<app-icon [icon]="'delete'"></app-icon>
+											</app-button>
+										</app-progress-status-wrapper>
+									</div>
+								</app-block-info-detail>
+							</section>
+						</ng-container>
+						<ng-container *ngIf="!each.value?.is_image_loaded && each?.value?.upload_type === 'upload'">
+							<app-file-upload-v2
+								(fileUploadedFormControl)="fileUploaded($event, ind)"
+								(fileRemoved)="fileRemoved($event)"
+								[uploadEndPoint]="uploadImageEnum.EXAMINATION_NOTE_UPLOAD"
+								[classList]="'mt-2 w-full'"
+								[isRequired]="false"
+								[allowMultiple]="false"
+								[acceptedFileTypes]="['image/jpeg', 'image/png']"
+								[maxFileUploadSize]="'5MB'"
+								[uploadDocuments]="'JPG or PNG (Max file size - 5 MB)'"
+								[type]="'default'">
+							</app-file-upload-v2>
+
+							<ng-container *ngIf="(uploadedDataFormArray.value.length === 1 && !uploadedDataFormArray.value[0]?.id)">
+								<section class="flex flex-col items-center gap-xs">
+									<div class="flex flex-row items-center justify-center gap-xxs">
+										<hr class="w-28 border-accent-200" />
+										<span>{{ t("or") }}</span>
+										<hr class="w-28 border-accent-200" />
+									</div>
+									<app-button [classRoot]="'!bg-white !text-accent-500'" [size]="'md'" (clicked)="addImageRow('template')">
+										<span>{{ t("select_template") }}</span>
+									</app-button>
+								</section>
+							</ng-container>
+						</ng-container>
+					</ng-container>
+				</div>
+			</div>
+
+			<div class="flex w-full items-center justify-end gap-x-sm mt-4">
+				<hr class="flex-1" />
+				<div class="flex items-center gap-x-sm">
+					<span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+						<app-icon [classRoot]="'mr-[4px] text-primary-default'" [icon]="'info'"></app-icon>
+						<span>{{ t("add_more_upload_template") }}</span>
+					</span>
+					<app-button [color]="'accent'" [classRoot]="'!border-primary-default'" [matMenuTriggerFor]="menuOptions">
+						<app-icon [icon]="'plus'"></app-icon>
+						<span>{{ t("add_more") }}</span>
+					</app-button>
+					<mat-menu #menuOptions="matMenu">
+						<app-button [variant]="'menuItem'" (clicked)="addImageRow('upload')">
+							<span class="text-accent-500">{{ t("upload") }}</span>
+						</app-button>
+
+						<app-button [variant]="'menuItem'" (clicked)="addImageRow('template')">
+							<span class="text-accent-500">{{ t("template") }}</span>
+						</app-button>
+					</mat-menu>
+				</div>
+			</div>
+			<app-update-at-info-v2
+				[border]="'!px-0'"
+				[updatedAt]="uploadedImageDetails[0]?.updatedAt"
+				[updatedBy]="uploadedImageDetails[0]?.updatedBy">
+			</app-update-at-info-v2>
+		</ng-template>
+	</div>
+</ng-container>

@@ -1,0 +1,40 @@
+<ng-container *transloco="let t; read: 'corpRadiologyCatalog'">
+	<section class="flex justify-between">
+		<section class="w-fit bg-white mb-4">
+			<app-button [routerLink]="'/corporate-management/radiology-catalog/radiology-item'" [variant]="'stroked'">
+				<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-black">{{ t("back") }}</span>
+			</app-button>
+		</section>
+		<section>
+			<app-button (clicked)="onSubmitRadiologyItem()">
+				<ng-container *ngIf="isEdit; else addButton">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</ng-container>
+				<ng-template #addButton>
+					<app-icon [icon]="'add-new'"></app-icon>
+					<span>{{ t("add_pricing") }}</span>
+				</ng-template>
+			</app-button>
+		</section>
+	</section>
+	<ng-container *ngIf="radiologyItemFromGroup; else loader">
+		<app-base-info [baseInfoFormControl]="radiologyItemFromGroup" [keyWords]="keyWords"> </app-base-info>
+		<app-lab-status-conditions
+			#labStatusFrom
+			[disableHistory]="disableHistory"
+			[disableRequiredForm]="disableRequiredForm"
+			[labStatusConditionsFormControl]="radiologyItemFromGroup"
+			[historyCheckTimeUnit]="waitingTimeUnit">
+		</app-lab-status-conditions>
+		<app-reference-item [referenceItemFormControl]="radiologyItemFromGroup"> </app-reference-item>
+		<div *ngIf="isEdit" class="flex mb-5 w-full justify-between">
+			<app-update-at-info-v2 [updatedAt]="updatedAt" [updatedBy]="updatedByName" [isVerticalSmall]="true">
+			</app-update-at-info-v2>
+		</div>
+	</ng-container>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

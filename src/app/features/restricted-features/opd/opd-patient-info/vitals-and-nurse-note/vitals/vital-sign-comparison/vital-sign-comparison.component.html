@@ -1,0 +1,121 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Compare") }} :</div>
+		<div slotBlockCta>
+			<div class="flex items-center gap-md py-1">
+				<div class="flex items-center gap-xxs">
+					<span
+						class="stroked-button-tab"
+						(click)="viewMode = 'table'"
+						rel="table"
+						[ngClass]="{ active: viewMode === 'table' }">
+						<app-icon [icon]="'sort'" [size]="'sm'"></app-icon>
+						<span class="font-normal">{{ t("Table") }}</span>
+					</span>
+					<span
+						class="stroked-button-tab"
+						(click)="viewMode = 'chart'"
+						rel="chart"
+						[ngClass]="{ active: viewMode === 'chart' }">
+						<app-icon [icon]="'chart'" [size]="'sm'"></app-icon>
+						<span class="font-normal">{{ t("Chart") }}</span>
+					</span>
+				</div>
+				<app-button
+					tabindex="-1"
+					[size]="'sm'"
+					[variant]="'flat'"
+					[status]="'neutral'"
+					classRoot="square-action-button"
+					(clicked)="onHideComparison()">
+					<app-icon [icon]="'cross'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+		<div [ngSwitch]="viewMode">
+			<div id="table" *ngSwitchCase="'table'">
+				<app-generic-table
+					[cellTemplate]="{ dateTime: dateTemplate, bp: bpTemplate, map: mapTemplate }"
+					[columns]="columns"
+					[isPaginationOnFrontEnd]="true"
+					[length]="vitalBasicData.length"
+					[data]="vitalBasicData"></app-generic-table>
+			</div>
+			<div id="chart" *ngSwitchCase="'chart'">
+				<div class="flex justify-between">
+					<app-select
+						(selectionChanged)="handleSelectionChange($event)"
+						[control]="vitalSignParametersControl"
+						[isAsyncData]="false"
+						[isClearable]="false"
+						[isDisabled]="false"
+						[isInline]="true"
+						[isPaginatedData]="false"
+						[isSearchable]="false"
+						[size]="'sm'"
+						[options]="vitalSignParameters"
+						[isSubscript]="false"></app-select>
+
+					<div class="flex items-center gap-x-xs" *ngIf="vitalBasicData?.length">
+						<app-button
+							(clicked)="onDateChanged(opdChartDateRangeEnum.ONE_MONTH)"
+							[size]="'md'"
+							[variant]="'stroked'"
+							[classRoot]="'button-chart-filter'"
+							[customClass]="selectedDateRange == opdChartDateRangeEnum.ONE_MONTH ? 'filter-active' : ''"
+							>{{ t("1 Month") }}</app-button
+						>
+						<app-button
+							(clicked)="onDateChanged(opdChartDateRangeEnum.SIX_MONTH)"
+							[size]="'md'"
+							[variant]="'stroked'"
+							[classRoot]="'button-chart-filter'"
+							[customClass]="selectedDateRange == opdChartDateRangeEnum.SIX_MONTH ? 'filter-active' : ''"
+							>{{ t("6 Month") }}</app-button
+						>
+						<app-button
+							(clicked)="onDateChanged(opdChartDateRangeEnum.TWELVE_MONTH)"
+							[size]="'md'"
+							[variant]="'stroked'"
+							[classRoot]="'button-chart-filter'"
+							[customClass]="selectedDateRange == opdChartDateRangeEnum.TWELVE_MONTH ? 'filter-active' : ''"
+							>{{ t("12 Month") }}</app-button
+						>
+						<app-button
+							(clicked)="onAllSelected()"
+							[size]="'md'"
+							[variant]="'stroked'"
+							[classRoot]="'button-chart-filter'"
+							[customClass]="selectedDateRange == opdChartDateRangeEnum.ALL ? 'filter-active' : ''"
+							>{{ t("All") }}</app-button
+						>
+						<app-input-month
+							[isLabel]="false"
+							[isDisabled]="selectedDateRange === opdChartDateRangeEnum.ALL"
+							[isClearHidden]="selectedDateRange === opdChartDateRangeEnum.ALL"
+							(monthSelected)="onMonthSelected($event)"
+							[control]="inputMonthControl"
+							[isSubscript]="false"></app-input-month>
+					</div>
+				</div>
+				<app-line-chart [chartOption]="chartOption"></app-line-chart>
+			</div>
+		</div>
+	</app-block-info>
+
+	<ng-template #dateTemplate let-col="colDef" let-index="index" let-row>
+		{{ row.dateTime | commonDateTime : " " }}
+	</ng-template>
+
+	<ng-template #bpTemplate let-col="colDef" let-index="index" let-row>
+		{{
+			row.vitals?.systolic?.value || row.vitals?.diastolic?.value
+				? (row.vitals?.systolic?.value | isEmpty) + "/" + (row.vitals?.diastolic?.value | isEmpty)
+				: "-"
+		}}
+	</ng-template>
+
+	<ng-template #mapTemplate let-col="colDef" let-index="index" let-row>
+		{{ row.vitals?.map?.value | number : "1.2-2" }}
+	</ng-template>
+</ng-container>

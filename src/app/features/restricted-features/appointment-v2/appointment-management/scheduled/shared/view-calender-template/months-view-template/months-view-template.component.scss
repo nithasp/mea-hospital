@@ -1,0 +1,15 @@
+::ng-deep {
+  .month-view .header, .month-view .content {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+  
+  .day-slot {
+    padding: 15px;
+    border: 1px solid #ddd;
+  }
+  
+  .week {
+    display: contents;
+  }
+}

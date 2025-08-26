@@ -1,0 +1,29 @@
+@use "@angular/material" as mat;
+@use "./theme-brand" as themeBrand;
+@use "./utils-mat" as utils;
+
+@include mat.core();
+
+// ===================================================
+// [Apply themes to with classes/attributes]
+// ===================================================
+
+// --------------------
+// [Default/Light mode]
+// --------------------
+:root {
+	// [Default/Brand theme]
+	@include mat.all-component-themes(themeBrand.$brand-light-theme);
+	@include utils.theme-color(themeBrand.$brand-light-theme);
+}
+
+// --------------------
+// [Dark mode]
+// --------------------
+:root[data-color-mode="dark"] {
+	color-scheme: dark;
+
+	// [Default/Brand theme]
+	@include mat.all-component-colors(themeBrand.$brand-dark-theme);
+	@include utils.theme-color(themeBrand.$brand-dark-theme);
+}

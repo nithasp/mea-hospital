@@ -1,0 +1,125 @@
+<ng-container *transloco="let t; read: 'inventoryTransferStockOut'">
+  <app-card [classRoot]="'card-table'">
+
+    <app-block-info [isBlockContent]="false">
+      <span slotBlockTitle>{{ t("tr_stock_out_list") }}</span>
+    </app-block-info>
+
+    <div class="card-top-bar !pm-4">
+      <div class="flex items-center gap-xs">
+        <app-page-filters 
+          (filtersChanged)="handleFilters($event)" 
+          [filterConfig]="filterConfig" 
+          [filterFormData]="sessionFilterData" 
+          (filtersEmpty)="isFilterEmpty = $event" 
+          (filtersReset)="pageFilterReset($event)"
+          [listingTileEnum]="listingTileEnum.INVENTORY_TRANSFER_STOCK_OUT">
+        </app-page-filters>
+        <ng-container *ngIf="filtersComboList.length">
+          <app-filters-combo 
+            [activeFilter]="activeFilter" 
+            [filtersConfig]="filtersComboList"
+            [filtersReset]="resetBtnFilter.value" 
+            (filtersChanged)="handleComboFilters($event)">
+          </app-filters-combo>
+        </ng-container>
+      </div>
+    </div>
+
+      <app-generic-table 
+        [data]="transferStockOutList" 
+        [columns]="columns"
+        [isResultItemCountVisible]="true" 
+        [length]="totalItems"
+        [pageIndex]="pageNumber - 1" 
+        [showColumnMenuFooter]="true"
+        [isLoading]="isLoading"
+        [isFilterEmpty]="isFilterEmpty" 
+        (pageChanged)="pageChanged($event)" 
+        [cellTemplate]="{
+          id: idTemplate, 
+          transfer_request_no: transferReqNoTemplate, 
+          inventory_types: inventoryTypeTemplate,
+          tr_status: trStatusTemplate,
+          fulfillment_status: fulfillmentStatusTemplate,
+          action: actionTemplate
+        }">
+      </app-generic-table>
+    </app-card>
+
+    <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+      <span>{{ index + 1 }}</span>
+    </ng-template>
+
+    <ng-template #transferReqNoTemplate let-col="colDef" let-index="index" let-row>
+      <app-chip-status 
+        [popoverTriggerFor]="itemPopover" 
+        [popoverTriggerOn]="'hover'" 
+        [activeStatusText]="row.transfer_request_no ?? '-'"
+        [activeStatus]="row.priority === inventoryPriorityEnum.NORMAL ? statusEnum.accent : statusEnum.yellow"
+        [isClickable]="false"
+        [size]="'md'">
+      </app-chip-status>
+      
+      <app-popover #itemPopover="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+        <div class="bg-accent-600 px-2 py-1.5 rounded-xxs">
+          <ul class='marker:text-green list-outside list-disc ml-6 marker:text-primary-default text-white'>
+            <li *ngFor="let item of row.item_info">
+              {{ item.item_name | isEmpty }} x {{ item.item_quantity | isEmpty }}
+            </li>
+          </ul>
+        </div>
+      </app-popover>
+    </ng-template>
+  
+    <ng-template #inventoryTypeTemplate let-col="colDef" let-index="index" let-row>
+      <app-chip-set [list]="formatChipSet(row.inventory_types)" [displayedChipCount]="2" [size]="'md'"></app-chip-set>
+    </ng-template>
+
+    <ng-template #trStatusTemplate let-col="colDef" let-index="index" let-row>
+      <app-chip [popoverTriggerFor]="itemPopover" [popoverTriggerOn]="'hover'" [iconSuffix]="
+             [trStatusEnum.RECEIVE_REJECT, trStatusEnum.FORCE_COMPLETE].includes(row.tr_status) ? 'note' :
+             row.tr_status === trStatusEnum.CANCELLED ? 'info' :  ''"
+        [status]="statusColor.get(row.tr_status) ?? statusEnum.accent" [isClickable]="false" [size]="'md'">
+        <span class="inline-flex gap-1">
+          {{ row.tr_status }}
+        </span>
+      </app-chip>
+      <app-popover #itemPopover="popover"
+        [isPopoverVisible]="[trStatusEnum.RECEIVE_REJECT, trStatusEnum.FORCE_COMPLETE, trStatusEnum.CANCELLED].includes(row.tr_status)"
+        [isCustomHTML]="true" [panelClass]="'hide-arrow'" [position]="['after', 'below']">
+        <div class="bg-accent-600 px-2 py-1.5 rounded-xxs">
+          <div class="flex items-center">
+            <app-icon [icon]="'status'" [size]="'sm'"
+              [classRoot]="row.tr_status === trStatusEnum.FORCE_COMPLETE ? 'text-cyan-default' : 'text-warn-default'">
+            </app-icon>
+            <span class="text-white ">
+              {{ t("reason") }}:
+            </span>
+          </div>
+          <span class="text-white mt-1 ml-4">{{ row.reason | isEmpty }}</span>
+        </div>
+      </app-popover>
+    </ng-template>
+
+    <ng-template #fulfillmentStatusTemplate let-col="colDef" let-index="index" let-row>
+      <div class="flex items-center gap-1">
+        <app-icon [icon]="'status'" [size]="'sm'" *ngIf="row.fulfillment_status"
+          [classRoot]="iconColorMap.get(row.fulfillment_status) ?? 'text-yellow-default'"></app-icon>
+        <span>{{ row.fulfillment_status | isEmpty }}</span>
+      </div>
+    </ng-template>
+
+    <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+      <div class="inline-flex items-center gap-2">
+        <app-button [variant]="'flat'" [color]="'primary'" [size]="'sm'" (clicked)="routeToView(row)">
+          <span>{{ t("view") }}</span>
+        </app-button>
+        <app-button *ngIf="listingType !== listingTypeEnum.COMPLETE" [variant]="'flat'" [customClass]="'!bg-cyan-500'" [size]="'sm'"
+          (clicked)="routeToDispatch(row)">
+          <span>{{ t("dispatch") }}</span>
+        </app-button>
+      </div>
+    </ng-template>
+
+  </ng-container>

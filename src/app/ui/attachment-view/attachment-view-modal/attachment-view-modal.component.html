@@ -1,0 +1,29 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<app-modal
+		[isDefaultActionVisible]="false"
+		[title]="t('View Attachment')"
+		[classRoot]="'h-full'"
+		[showPrint]="data.showPrint && !currentAttachment?.isPDF"
+		(printImage)="printDocument()"
+		[titleSubHeader]="currentAttachment?.altText">
+		<div class="h-full overflow-hidden">
+			<div #swiperContainer class="swiper-container">
+				<div class="swiper-wrapper">
+					<div *ngFor="let attachment of data.attachments" class="swiper-slide">
+						<div class="swiper-zoom-container">
+							<ng-container *ngIf="attachment.isPDF">
+								<ngx-doc-viewer [url]="attachment.path" viewer="url" style="width: 100%; height: 100%"></ngx-doc-viewer>
+							</ng-container>
+							<ng-container *ngIf="!attachment.isPDF">
+								<img [id]="attachment.id" [src]="attachment.path" [alt]="'image-' + attachment.id" />
+							</ng-container>
+						</div>
+					</div>
+				</div>
+				<div #swiperNextButton class="swiper-button-next"></div>
+				<div #swiperPrevButton class="swiper-button-prev"></div>
+				<div #swiperPagination class="swiper-pagination"></div>
+			</div>
+		</div>
+	</app-modal>
+</ng-container>

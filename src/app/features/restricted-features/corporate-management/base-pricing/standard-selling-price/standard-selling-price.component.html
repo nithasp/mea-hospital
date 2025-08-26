@@ -1,0 +1,101 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+  <app-card [Rounder]="'0px'">
+    <app-block-info>
+      
+      <div slotBlockTitle>
+        <span>{{ t("pricing") + ":" }}</span>
+      </div>
+      
+      <div class="grid-form grid-cols-4 gap-2">
+        <div class="col-span-3">
+          <div class="grid-form grid-cols-2 gap-2 mt-2">
+            <span class="font-medium text-primary-900 text-label2">{{ t("standard_pricing") + ":" }}</span>
+            <div class="flex gap-lg pr-2 justify-end"
+              [ngClass]=" { 'text-right': !showInventoryPrice } ">
+              <app-input-slide-toggle [title]="t('inventary_price') + ':'"
+                [labelPosition]="'before'"
+                [size]="'sm'"
+                [control]="basePricingForm.controls.inventory_price_status"
+                (toggleChange)="inventoryPriceToggleChanged()"
+                ></app-input-slide-toggle>
+              <div class="w-1/4 flex justify-between font-medium text-primary-900 text-label2 bg-primary-highlight px-2 py-0.5"
+                *ngIf="showInventoryPrice">
+                <span>{{ t('price') + ' (' + currencySymbol + ')'+ ' :'}} </span>
+                <span>{{inventoryPrice}} </span>
+              </div>
+            </div>
+
+            <app-input-text [elementId]="'cost-price'"
+              [label]="t('cost_price')"
+              [placeholder]="t('cost_price')"
+              [control]="basePricingForm.controls.costPrice"
+              [maskPattern]="'999999.99'"
+              [isReadOnly]="showInventoryPrice"></app-input-text>
+            <app-input-text [elementId]="'base-price'"
+              [label]="t('base_price')"
+              [placeholder]="t('base_price')"
+              [control]="basePricingForm.controls.basedPrice"
+              [maskPattern]="'999999.99'"
+              [isReadOnly]="showInventoryPrice"></app-input-text>
+
+            <app-input-text [elementId]="'opd-price'"
+              [label]="t('opd_price')"
+              [placeholder]="t('opd_price')"
+              [control]="basePricingForm.controls.opdPrice"
+              [maskPattern]="'999999.99'"
+              [isReadOnly]="showInventoryPrice"></app-input-text>
+            <app-input-text [elementId]="'ipd-price'"
+              [label]="t('ipd_price')"
+              [placeholder]="t('ipd_price')"
+              [control]="basePricingForm.controls.ipdPrice"
+              [maskPattern]="'999999.99'"
+              [isReadOnly]="showInventoryPrice"></app-input-text>
+            <app-select [label]="t('income_type')"
+              [placeholder]="t('income_type')"
+              [isSearchable]="true"
+              [isAsyncData]="true"
+              [isV2Apis]="true"
+              [apiCallV2]="incomeTypeListApi"
+              [control]="basePricingForm.controls.incomeTypeId"
+              [isRequired]="true"></app-select>
+
+            <div class="flex gap-1">
+              <app-input-text class="w-1/2"
+                [elementId]="'bill-number'"
+                [label]="t('bill_number')"
+                [control]="basePricingForm.controls.billNumber"
+                [placeholder]="t('bill_number')"
+                [maskCustomPatterns]="maskPattern"
+                [maskPattern]="'B{100}'"></app-input-text>
+
+              <app-input-text class="w-1/2"
+                [elementId]="'bill_code'"
+                [label]="t('bill_code')"
+                [control]="basePricingForm.controls.billCode"
+                [placeholder]="t('bill_code')"
+                [maskCustomPatterns]="maskPattern"
+                [maskPattern]="'B{100}'"></app-input-text>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 gap-2 inverse-slide-toggle-bg">
+          <span class="font-medium text-primary-900 text-label2">{{ t("condition") + ":" }}</span>
+          <div>
+            <app-input-slide-toggle [isComplex]="true"
+              [complexlabelLeft]="t('yes')"
+              [complexlabelRight]="t('no')"
+              [control]="basePricingForm.controls.haveDiscount"
+              [title]="t('discount_applicable')"></app-input-slide-toggle>
+          </div>
+          <div class="mt-3">
+            <app-input-slide-toggle [isComplex]="true"
+              [complexlabelLeft]="t('yes')"
+              [complexlabelRight]="t('no')"
+              [control]="basePricingForm.controls.haveVat"
+              [title]="t('vat_applicable')"></app-input-slide-toggle>
+          </div>
+        </div>
+      </div>
+    </app-block-info>
+  </app-card>
+</ng-container>

@@ -1,0 +1,105 @@
+<ng-container>
+	<ng-container *ngIf="!isLoading; else loader">
+		<div class="print-wrapper">
+			<div class="header-content">
+				<h1>Print Sticker</h1>
+			</div>
+			<div class="header-content">
+				<p class="text-h7 px-4 py-1">
+					Language type :
+					<app-button
+						[classRoot]="'btn-text'"
+						[matMenuTriggerFor]="menuLanguage"
+						[size]="'sm'"
+						[variant]="'basic'"
+						color="accent">
+						{{ currentSelectedLang | isEmpty }}
+						<app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+					</app-button>
+					<mat-menu #menuLanguage="matMenu">
+						<app-button [variant]="'menuItem'" (click)="changeLanguage(languageEnum.ENGLISH)">
+							{{ languageEnum.ENGLISH }}
+						</app-button>
+						<app-button [variant]="'menuItem'" (click)="changeLanguage(languageEnum.THAI)">
+							{{ languageEnum.THAI }}
+						</app-button>
+					</mat-menu>
+				</p>
+			</div>
+			<div class="wrapper-container">
+				<div class="content-wrapper grid grid-cols-3 gap-2 gap-1 pr-1 px-2">
+					<div class="col-span-2">
+            <ng-container *ngIf="!isPdfLoading; else pdfloader">
+              <div class="printable" mat-dialog-content>
+                <div id="printable-area">
+                  <pdf-viewer
+                    *ngIf="sanitizedPdfUrls[this.selectItemIndex]"
+                    [src]="sanitizedPdfUrls[this.selectItemIndex]"
+                    [original-size]="false"
+                    [render-text]="true"
+                    style="display: block; width: 100%; height: 100%"></pdf-viewer>
+                  <!-- NOTE: need to convert this to a component -->
+                  <section class="flex items-center absolute bottom-[90px] w-[68%] left-0 justify-center">
+                    <div class="flex gap-xs items-center justify-end bg-white w-[96%] p-sm">
+                      <div>
+                        {{ "Page " + (selectItemIndex + 1) + " of " + totalPages }}
+                      </div>
+                      <app-button [variant]="'icon'" (clicked)="firstPage()" [isDisabled]="selectItemIndex === 0">
+                        <app-icon [classRoot]="'rotate-180'" [icon]="'page-last'"></app-icon>
+                      </app-button>
+                      <app-button [variant]="'icon'" (clicked)="prevPage()" [isDisabled]="selectItemIndex === 0">
+                        <app-icon [classRoot]="'rotate-180'" [icon]="'next'"></app-icon>
+                      </app-button>
+                      <app-button
+                        [variant]="'icon'"
+                        (clicked)="nextPage()"
+                        [isDisabled]="selectItemIndex + 1 === totalPages">
+                        <app-icon [icon]="'next'"></app-icon>
+                      </app-button>
+                      <app-button
+                        [variant]="'icon'"
+                        (clicked)="lastPage()"
+                        [isDisabled]="selectItemIndex + 1 === totalPages">
+                        <app-icon [icon]="'page-last'"></app-icon>
+                      </app-button>
+                    </div>
+                  </section>
+                </div>
+              </div>
+          </ng-container>
+					</div>
+					<div class="control-wrapper">
+						<ul>
+							<li
+								*ngFor="let meal of mealList; let i = index"
+								(click)="selectItem(i)"
+								[class.active-item]="selectItemIndex === i">
+								{{ meal.patient_name || "ไม่ทราบชื่อ" }}
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+			<div mat-dialog-actions align="end">
+				<app-button class="mr-1" mat-dialog-close [size]="'md'" [color]="'accent'">
+					<span>Cancel</span>
+				</app-button>
+				<app-button class="mr-1" [size]="'md'" (click)="printAllPdfs()">
+					<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+					<span>Print All ({{ mealList.length }})</span>
+				</app-button>
+				<app-button [size]="'md'" (click)="printPdf()" [color]="'accent'">
+					<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+					<span>Print</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-container>
+	<ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="isLoading"></app-loader-content>
+	</ng-template>
+
+  <ng-template #pdfloader>
+		<app-loader-content class="min-h-[300px]" [type]="'spinner'" class="" [color]="'primary'" [isLoading]="isPdfLoading"></app-loader-content>
+	</ng-template>
+</ng-container>

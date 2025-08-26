@@ -1,0 +1,215 @@
+<ng-container *transloco="let t; read: 'queue'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Monitor Configuration") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Monitor Setting') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<div class="flex flex-col gap-md">
+				<app-card [classRoot]="'flex flex-col'">
+					<app-block-info>
+						<div slotBlockTitle>{{ t("Set Monitor") }}</div>
+					</app-block-info>
+					<!-- id monitor for edit -->
+					<div class="w-1/6 px-6">
+						<app-input-text
+							[control]="monitorFormGroup.controls.idMonitor"
+							[isDisabled]="isEdit"
+							[isRequired]="true"
+							[elementId]="'monitor-id'"
+							[maxLength]="25"
+							[label]="t('ID Monitor')"></app-input-text>
+					</div>
+					<div class="flex">
+						<!-- template -->
+						<div class="w-1/2 mx-6">
+							<app-input-radio-with-img
+								[control]="monitorFormGroup.controls.template"
+								[data]="radioTemplate"
+								[elementId]="'template-monitor'"
+								[isSubscript]="true"
+								[label]="t('Template')"
+								[isGrid]="true"
+								[isRAdioAlign]="true"
+								[cssClass]="'p-6'"
+								[gridGap]="'11'"
+								[isGridCols]="2"></app-input-radio-with-img>
+						</div>
+						<!-- monitor details h-[573px]  -->
+						<div class="w-1/2 mx-6">
+							<span class="font-semibold">{{ t("Monitor Details") }}</span>
+							<!-- layout left -->
+							<div class="box-input border rounded p-3 my-4">
+								<div class="my-2">
+									<span class="font-semibold"> {{ t("Layout Left") }}</span>
+								</div>
+								<div class="grid grid-cols-2 gap-sm">
+									<app-select
+										[elementId]="'nurseStationLeft'"
+										[control]="monitorFormGroup.controls.leftNurseStation"
+										[apiCall]="nurseStationListApi"
+										[isAsyncData]="true"
+										[isPaginatedData]="true"
+										[isRequired]="true"
+										[placeholder]="t('Station')"
+										[isSearchable]="true"
+										[isSubscript]="false"
+										[isSetDefaultValue]="true"
+										(selectionChanged)="selectedStationChange($event, true)"></app-select>
+
+									<app-select
+										[elementId]="'counterLeft'"
+										[control]="monitorFormGroup.controls.leftServicesPoint"
+										[options]="optionCounter"
+										[isAsyncData]="false"
+										[isPaginatedData]="true"
+										[isRequired]="true"
+										[placeholder]="t('Service Point')"
+										[isMultiple]="true"
+										[isSearchable]="true"
+										[isSetDefaultValue]="true"
+										[isSubscript]="false"
+										(selectionChanged)="selectedStationChange($event, true)"></app-select>
+
+									<app-input-text
+										[elementId]="getTemplateFields()['title1Id'] || 'titleForStationNoLeft'"
+										[label]="getTemplateFields()['title1']"
+										[control]="monitorFormGroup.controls.leftTitleNurseStation"
+										[isRequired]="true"
+										[isSubscript]="false"></app-input-text>
+									<app-input-text
+										[control]="monitorFormGroup.controls.leftTitleForQueueNo"
+										[elementId]="getTemplateFields()['title2Id'] || 'titleForQueueNoLeft'"
+										[label]="getTemplateFields()['title2']"
+										[isRequired]="true"
+										[isSubscript]="false"></app-input-text>
+									<app-input-text
+										*ngIf="!checkTemplateNoFour()"
+										[elementId]="getTemplateFields()['title3Id'] || 'titleForServicePointNoLeft'"
+										[label]="getTemplateFields()['title3']"
+										[control]="monitorFormGroup.controls.leftTitleForServicesPoint"
+										[isRequired]="true"
+										[isSubscript]="false"></app-input-text>
+									<app-input-text
+										*ngIf="checkTemplateRight()"
+										[elementId]="getTemplateFields()['title4Id'] || 'titleForWaitingQNoLeft'"
+										[label]="getTemplateFields()['title4']"
+										[control]="monitorFormGroup.controls.leftTitleForWaitQueue"
+										[isSubscript]="false"></app-input-text>
+									<app-input-text
+										*ngIf="checkTemplateRight()"
+										[elementId]="getTemplateFields()['title5Id'] || 'titleForMissedQNoLeft'"
+										[label]="getTemplateFields()['title5']"
+										[control]="monitorFormGroup.controls.leftTitleForMissQueue"
+										[isSubscript]="false"></app-input-text>
+								</div>
+								<app-call-sound-setting [monitorForm]="monitorFormGroup" [LayoutSide]="'left'"></app-call-sound-setting>
+							</div>
+
+							<!-- layout Right -->
+							<div *ngIf="checkTemplateRight()" class="box-input border rounded p-3 my-4">
+								<div class="my-2">
+									<span class="font-semibold"> {{ t("Layout Right") }}</span>
+								</div>
+								<div class="grid grid-cols-2 gap-sm">
+									<app-select
+										[elementId]="'nurseStationRight'"
+										[control]="monitorFormGroup.controls.rightNurseStation"
+										[apiCall]="nurseStationListApi"
+										[isAsyncData]="true"
+										[isPaginatedData]="true"
+										[isRequired]="true"
+										[placeholder]="t('Station')"
+										[isMultiple]="false"
+										[appendTo]="false"
+										[isSearchable]="true"
+										[isSubscript]="false"
+										(selectionChanged)="selectedStationChange($event, false)"></app-select>
+
+									<app-select
+										[elementId]="'counterRight'"
+										[control]="monitorFormGroup.controls.rightServicesPoint"
+										[options]="optionCounter"
+										[isAsyncData]="false"
+										[isPaginatedData]="true"
+										[isRequired]="true"
+										[placeholder]="t('Service Point')"
+										[isMultiple]="true"
+										[isSearchable]="true"
+										[isSubscript]="false"></app-select>
+
+									<app-input-text
+										[elementId]="getTemplateFields()['title6Id'] || 'titleForStationNoRight'"
+										[label]="getTemplateFields()['title6']"
+										[control]="monitorFormGroup.controls.rightTitleNurseStation"
+										[isRequired]="true"
+										[isSubscript]="false"></app-input-text>
+									<app-input-text
+										[control]="monitorFormGroup.controls.rightTitleForQueueNo"
+										[elementId]="getTemplateFields()['title7Id'] || 'titleForQueueNoRight'"
+										[label]="getTemplateFields()['title7']"
+										[isRequired]="true"
+										[isSubscript]="false"></app-input-text>
+									<app-input-text
+										[elementId]="getTemplateFields()['title8Id'] || 'titleForServicePointNoRight'"
+										[label]="getTemplateFields()['title8']"
+										[control]="monitorFormGroup.controls.rightTitleForServicesPoint"
+										[isRequired]="true"
+										[isSubscript]="false"></app-input-text>
+									<app-input-text
+										[elementId]="'titleForWaitingQNoRight'"
+										[label]="t('Title for Wait Queue No. (9)')"
+										[control]="monitorFormGroup.controls.rightTitleForWaitQueue"
+										[isSubscript]="false"></app-input-text>
+									<app-input-text
+										[elementId]="'titleForMissedQNoRight'"
+										[label]="t('Title for Missed Queue No. (10)')"
+										[control]="monitorFormGroup.controls.rightTitleForMissQueue"
+										[isSubscript]="false"></app-input-text>
+								</div>
+
+								<app-call-sound-setting
+									[monitorForm]="monitorFormGroup"
+									[LayoutSide]="'right'"></app-call-sound-setting>
+							</div>
+							<!-- layout Footer -->
+							<div *ngIf="checkTemplateFooter()" class="box-input border rounded p-3 my-4">
+								<div class="my-2">
+									<span> {{ t("Layout Right") }}</span>
+								</div>
+								<div class="flex">
+									<div class="w-1/2 mx-3">
+										<app-input-text
+											[control]="monitorFormGroup.controls.leftTitleForWaitQueue"
+											[elementId]="getTemplateFields()['title4Id'] || 'titleForWaitCallQueueFooter'"
+											[label]="getTemplateFields()['title4']"></app-input-text>
+									</div>
+									<div class="w-1/2 mx-3">
+										<app-input-text
+											[control]="monitorFormGroup.controls.leftTitleForMissQueue"
+											[elementId]="getTemplateFields()['title5Id'] || 'titleForMissQueueFooter'"
+											[label]="getTemplateFields()['title5']"></app-input-text>
+									</div>
+								</div>
+							</div>
+							<!-- end layout Footer -->
+						</div>
+					</div>
+				</app-card>
+				<div class="actions flex justify-end gap-cta">
+					<app-button (clicked)="back()" [elementId]="'monitor-can'" type="button" variant="basic">
+						<app-icon [icon]="'cancel'"></app-icon>
+						<span>{{ t("Cancel") }}</span>
+					</app-button>
+					<app-button (clicked)="saveMonitor()" [elementId]="'monitor-edit'" type="button">
+						<span>{{ t("Save") }}</span>
+						<app-icon [icon]="'check'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

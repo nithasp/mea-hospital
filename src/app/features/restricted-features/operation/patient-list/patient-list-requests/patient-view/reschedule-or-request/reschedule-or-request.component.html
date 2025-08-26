@@ -1,0 +1,57 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<app-dialog
+		[icon]="'info'"
+		[status]="'danger'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('reschedule_or_request')"
+		[description]="t('reschedule_or_prompt')">
+	</app-dialog>
+
+	<ng-template #content>
+		<hr />
+		<div class="w-full">
+			<section class="grid grid-cols-2 gap-form">
+				<app-text-info [title]="t('patient_id')">
+					<span class="text-body2 text-accent-default">{{ data?.orRequestData?.patient_id | isEmpty }}</span>
+				</app-text-info>
+				<app-text-info [title]="t('patient_name')">
+					<span class="text-body2 text-accent-default">{{ data?.orRequestData?.patient_name | isEmpty }}</span>
+				</app-text-info>
+				<app-text-info [title]="t('request_number')">
+					<span class="text-body2 text-accent-default">{{ data?.orRequestData?.id | isEmpty }}</span>
+				</app-text-info>
+				<app-text-info [title]="t('request_source')">
+					<span class="text-body2 text-accent-default">{{ data?.orRequestData?.patient_type | isEmpty }}</span>
+				</app-text-info>
+				<hr class="col-span-full" />
+				<span class="col-span-full text-label2">{{ t("reschedule_date") }}</span>
+				<app-input-date
+					[control]="rescheduleDateControl"
+					[minDate]="todayDate"
+					[isClearHidden]="true"
+					[label]="t('operative_date') + ':'"
+					[placeholder]="t('operative_date')"></app-input-date>
+				<app-input-time
+					[control]="rescheduleTimeControl"
+					[label]="t('operative_time') + ':'"
+					[placeholder]="t('operative_time')"></app-input-time>
+				<hr class="col-span-full" />
+				<app-input-textarea
+					[placeholder]="t('enter_text')"
+					[label]="t('note')"
+					[isRequired]="true"
+					class="col-span-full"
+					[control]="rescheduleNoteControl"></app-input-textarea>
+			</section>
+		</div>
+		<hr />
+	</ng-template>
+	<ng-template #footer>
+		<div>
+			<app-button (clicked)="confirmReschedule()">
+				<span>{{ t("confirm") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

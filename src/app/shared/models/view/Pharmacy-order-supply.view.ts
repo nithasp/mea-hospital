@@ -1,0 +1,91 @@
+import { formatLocalDateTime } from "@shared/functions";
+import { ConcurrencyRequestV2 } from "../computed-classes/concurrencyV2";
+import { ICorpSupplyItem } from "../interfaces/http/ICorpSupplyItem";
+import { IEnumData } from "../interfaces/http/IEnumData";
+import { IPatientOrderOutlet, IPatientOrderStationOutlet } from "../interfaces/http/IPatientOrderOutlet";
+import { IPatientOrderSupply } from "../interfaces/http/IPatientOrderSupply";
+import { IPharmacyOrderSupply } from "../interfaces/http/IPharmacyOrderSupply";
+import { ISupplyType } from "../interfaces/http/ISupplyType";
+import { IUnit } from "../interfaces/http/IUnit";
+
+export class PharmacyOrderSupplyViewModel extends ConcurrencyRequestV2 {
+	order_id: number;
+	order_item_id: number;
+	supply_master: ICorpSupplyItem;
+	supply_type: ISupplyType;
+	supply_quantity: number;
+	instruction: string;
+	instruction_local: string;
+	outlet: IPatientOrderOutlet;
+	price: number;
+	supply_item_price: number;
+	order_reason: string;
+	order_alert: number;
+	order_item_status: string;
+	unit_id: IUnit;
+  pharmacy_status?: IEnumData;
+  return_reason: string;
+  return_quantity: number;
+  old_outlet: IPatientOrderOutlet;
+  start_date_time: string;
+  end_date_time: string;
+  is_off: string;
+  off_date_time: string;
+  off_by: string;
+  on_behalf: string;
+  can_revert_or_cancel: boolean;
+  ipd_reimbursement_price?: number;
+  opd_reimbursement_price?: number;
+  total_quantity?: number;
+  ipd_price?: number;
+  opd_price?: number;
+  self_pay?: boolean;
+  cancel_reason?:string;
+  station_detail: IPatientOrderStationOutlet;
+
+	static mapFromHttpModel(httpData: IPharmacyOrderSupply): PharmacyOrderSupplyViewModel {
+		const viewData = new PharmacyOrderSupplyViewModel();
+
+    viewData.is_active = httpData.is_active;
+		viewData.created_at = httpData?.created_at ? formatLocalDateTime(httpData?.created_at, "DD-MM-YYYY, hh:mm a") : "";
+		viewData.created_by = httpData.created_by;
+		viewData.created_by_name = httpData.created_by_name;
+		viewData.updated_at = httpData?.updated_at ? formatLocalDateTime(httpData?.updated_at, "DD-MM-YYYY, hh:mm a") : "";
+		viewData.updated_by = httpData.updated_by;
+		viewData.updated_by_name = httpData.updated_by_name;
+		viewData.order_id = httpData.order_id;
+		viewData.order_item_id = httpData.order_item_id;
+		viewData.supply_master = httpData.supply_master;
+		viewData.supply_type = httpData.supply_type;
+		viewData.supply_quantity = httpData.supply_quantity;
+		viewData.instruction = httpData.instruction;
+		viewData.instruction_local = httpData.instruction_local;
+		viewData.outlet = httpData.outlet;
+		viewData.price = httpData.price ?? (httpData.supply_master?.pricing?.opd_price ?? 0);
+		viewData.supply_item_price = (httpData.supply_master?.pricing?.opd_price ?? 0);
+		viewData.order_reason = httpData.order_reason;
+		viewData.order_alert = httpData.order_alert;
+		viewData.order_item_status = httpData.order_item_status;
+		viewData.unit_id = httpData.unit_id;
+    viewData.pharmacy_status = httpData.pharmacy_status;
+    viewData.return_reason = httpData.return_reason;
+    viewData.return_quantity = httpData.return_quantity;
+    viewData.old_outlet = httpData.old_outlet ?? {};
+    viewData.start_date_time = httpData.start_date_time;
+    viewData.end_date_time = httpData.end_date_time;
+    viewData.is_off = httpData.is_off;
+    viewData.off_date_time = httpData.off_date_time;
+    viewData.off_by = httpData.off_by;
+    viewData.on_behalf = httpData.on_behalf;
+    viewData.can_revert_or_cancel = httpData.can_revert_or_cancel;
+    viewData.self_pay = httpData?.self_pay ? true : false;
+    viewData.ipd_price = httpData?.item_ipd_price;
+    viewData.opd_price = httpData?.item_opd_price;
+    viewData.ipd_reimbursement_price = httpData?.ipd_reimbursement_price;
+    viewData.opd_reimbursement_price = httpData?.opd_reimbursement_price;
+    viewData.cancel_reason = httpData?.cancel_reason;
+    viewData.station_detail = httpData?.station_detail;
+
+		return viewData;
+	}
+}

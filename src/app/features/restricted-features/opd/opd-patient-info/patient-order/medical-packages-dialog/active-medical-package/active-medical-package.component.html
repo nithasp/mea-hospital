@@ -1,0 +1,80 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div class="flex flex-col active-medical-package [&_app-button]:hidden [&_[role='rowgroup']_app-button]:!block">
+    <div class="px-2">
+      <app-medication-orders *ngIf="!!form.controls.medication.controls.items.length"
+        [medicationForm]="form.controls.medication"
+        [mode]="mode"
+        [visitOrderType]="'OPD'"
+        [outletsList]="outletsList"
+        [isRowSelectable]="true"
+        [customColumns]="medicationOrderCustomColumns"
+        [isGetInitialPatchValue]="true"
+        [rowSelectionFormatter]="rowSelectionFormatter"
+        [isSinglePrescription]="true"
+        [disableAlerts]="isCompleted"
+        (rowSelectionChanged)="onRowSelectionChanged($event)"></app-medication-orders>
+    </div>
+
+    <div class="px-2">
+      <app-radiology-orders *ngIf="!!form.controls.radiology.controls.items.length"
+        [radiologyForm]="form.controls.radiology"
+        [mode]="mode"
+        [visitOrderType]="'OPD'"
+        [severityList]="severityList"
+        [isRowSelectable]="true"
+        [customColumns]="radiologyOrderCustomColumns"
+        [rowSelectionFormatter]="rowSelectionFormatter"
+        (rowSelectionChanged)="onRowSelectionChanged($event)"></app-radiology-orders>
+    </div>
+
+    <div class="px-2">
+      <app-lab-orders *ngIf="!!form.controls.lab.controls.items.length"
+        [labForm]="form.controls.lab"
+        [mode]="mode"
+        [visitOrderType]="'OPD'"
+        [severityList]="severityList"
+        [outletsList]="outletsList"
+        [isRowSelectable]="true"
+        [customColumns]="labOrderCustomColumns"
+        [rowSelectionFormatter]="rowSelectionFormatter"
+        (rowSelectionChanged)="onRowSelectionChanged($event)"></app-lab-orders>
+    </div>
+
+    <div class="px-2">
+      <app-procedure-order *ngIf="!!form.controls.procedure.controls.items.length"
+        [procedureForm]="form.controls.procedure"
+        [mode]="mode"
+        [visitOrderType]="'OPD'"
+        [severityList]="severityList"
+        [masterTypes]="masterTypes"
+        [staffTypes]="staffTypes"
+        [isRowSelectable]="true"
+        [customColumns]="procedureAndServiceOrderCustomColumns"
+        [rowSelectionFormatter]="rowSelectionFormatter"
+        (rowSelectionChanged)="onRowSelectionChanged($event)"></app-procedure-order>
+    </div>
+
+    <div class="px-2">
+      <app-supply-order *ngIf="!!form.controls.supply.controls.items.length"
+        [supplyForm]="form.controls.supply"
+        [mode]="mode"
+        [visitOrderType]="'OPD'"
+        [outletsList]="outletsList"
+        [isRowSelectable]="true"
+        [customColumns]="supplyOrderCustomColumns"
+        [rowSelectionFormatter]="rowSelectionFormatter"
+        (rowSelectionChanged)="onRowSelectionChanged($event)"></app-supply-order>
+    </div>
+
+    <div class="px-2">
+      <app-custom-order *ngIf="!!form.controls.custom.controls.items.length"
+        [customForm]="form.controls.custom"
+        [severityList]="severityList"
+        [shouldCheckHistory]="false"
+        [mode]="mode"
+        [masterTypes]="masterTypes"
+        [staffTypes]="staffTypes"
+        [rowSelectionFormatter]="rowSelectionFormatter"></app-custom-order>
+    </div>
+  </div>
+</ng-container>

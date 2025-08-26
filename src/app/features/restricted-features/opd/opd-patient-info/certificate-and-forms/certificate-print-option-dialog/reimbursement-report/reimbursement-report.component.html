@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" *transloco="let t; read: 'opd'">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Document</title>
+	</head>
+	<style>
+		@page {
+			margin: 5mm;
+		}
+
+		.block-space {
+			height: 20px;
+		}
+
+		.block-space-lg {
+			height: 40px;
+		}
+
+		@media print {
+			thead {
+				display: table-header-group;
+			}
+
+			tfoot {
+				display: table-footer-group;
+			}
+
+			body {
+				margin: 0;
+			}
+
+			.page-header,
+			.page-header-space {
+				height: 100px;
+			}
+
+			.block-space {
+				height: 20px;
+			}
+
+			.block-space-lg {
+				height: 40px;
+			}
+
+			.page-header {
+				position: fixed;
+				top: 0;
+				width: 100%;
+			}
+
+			.page-footer {
+				position: fixed;
+				bottom: 0;
+				width: 100%;
+				background: #fff;
+			}
+
+			.page-footer {
+				height: 50px;
+			}
+
+			.page-footer-space {
+				height: 30px;
+			}
+
+			.table-footer-space {
+				height: 5px;
+			}
+
+			.display-table-header-group {
+				display: table-header-group;
+			}
+
+			.page-break {
+				page-break-after: always;
+			}
+		}
+	</style>
+	<body style="background-color: #ffff; color: #262626">
+		<div>
+			<span style="font-family: 'IBM Plex Sans Thai', sans-serif">
+				<!-- Header Block -->
+				<div class="page-header">
+					<table cellpadding="3" style="border-collapse: collapse; width: 100%; padding: 0; table-layout: fixed">
+						<tbody>
+							<tr>
+								<td>
+									<div style="text-align: center">
+										<img
+											src="/assets/images/pat-rangsit-hospital.png"
+											alt=""
+											height="56"
+											width="162"
+											style="margin: 8px auto" />
+										<h1 style="font-size: 16px; margin: 0; font-weight: 500">ใบเสร็จรับเงิน</h1>
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<table style="width: 100%" cellpadding="0">
+					<thead>
+						<tr>
+							<td>
+								<div class="page-header-space"></div>
+							</td>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td style="page-break-inside: auto">
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td style="padding: 3px 10px; font-size: 12px">
+												<div style="display: flex; align-items: center; justify-content: center; gap: 16px">
+													<div><strong style="font-weight: 500">เลขที่ :</strong>129330</div>
+													<div>
+														<strong style="font-weight: 500">{{ t("Refer No :") }}</strong
+														>129330
+													</div>
+												</div>
+											</td>
+										</tr>
+										<tr>
+											<td style="padding: 3px 10px; font-size: 12px">
+												<div style="display: flex; align-items: center; justify-content: center; gap: 16px">
+													<div>
+														<strong style="font-weight: 500">ได้รับเงินจาก :</strong
+														><app-person [data]="currentPatientVisit.patientData"></app-person>
+													</div>
+													<div>
+														<strong style="font-weight: 500">เลขประจำตัวผู้ป่วย :</strong
+														>{{ currentPatientVisit.patientId }}
+													</div>
+												</div>
+											</td>
+										</tr>
+										<tr>
+											<td style="padding: 3px 10px; font-size: 12px">
+												<div style="display: flex; align-items: end; justify-content: start; gap: 8px">
+													<strong style="font-weight: 500">ซึ่งป่วยเป็นโรค :</strong>
+													<div style="flex-grow: 1; border-bottom: 1px dotted #262626">
+														{{ certFormData.diagnosis | isEmpty }}
+													</div>
+												</div>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+								<table style="width: 100%" cellpadding="0">
+									<thead>
+										<tr>
+											<td>
+												<div class="block-space"></div>
+											</td>
+										</tr>
+									</thead>
+								</table>
+								<!-- data table -->
+								<table style="width: 100%; border: 1px solid #262626; border-collapse: collapse; font-size: 12px">
+									<thead>
+										<tr>
+											<th rowspan="2" style="border: 1px solid #262626; border-collapse: collapse">รายการ</th>
+											<th colspan="2" style="border: 1px solid #262626; border-collapse: collapse; padding: 4px 0">
+												จำนวนเงิน (บาท) <br />
+												<span style="font-size: 10px; font-weight: 400">(ตามระเบียบกระทรวงการคลัง)</span>
+											</th>
+										</tr>
+										<tr>
+											<th style="border: 1px solid #262626; border-collapse: collapse; padding: 4px 0">เบิกไม่ได้</th>
+											<th style="border: 1px solid #262626; border-collapse: collapse; padding: 4px 0">เบิกได้</th>
+										</tr>
+									</thead>
+									<tbody style="page-break-inside: auto">
+										<tr style="page-break-inside: avoid" *ngFor="let settlement of certFormData.amountsControls">
+											<td
+												style="
+													padding: 14px 16px;
+													font-size: 12px;
+													border: 1px solid #262626;
+													border-collapse: collapse;
+												">
+												{{ settlement.title | isEmpty }}
+											</td>
+											<td
+												style="
+													padding: 14px 16px;
+													font-size: 12px;
+													text-align: center;
+													border: 1px solid #262626;
+													border-collapse: collapse;
+												">
+												{{ settlement.claimableAmount | isEmpty }}
+											</td>
+											<td
+												style="
+													padding: 14px 16px;
+													font-size: 12px;
+													text-align: center;
+													border: 1px solid #262626;
+													border-collapse: collapse;
+												">
+												{{ settlement.nonClaimableAmount | isEmpty }}
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr style="page-break-inside: avoid">
+											<td
+												style="
+													padding: 14px 16px;
+													font-size: 12px;
+													border: 1px solid #262626;
+													border-collapse: collapse;
+													text-align: right;
+												">
+												รวมเงิน
+											</td>
+											<td
+												style="
+													padding: 14px 16px;
+													font-size: 12px;
+													text-align: center;
+													border: 1px solid #262626;
+													border-collapse: collapse;
+												">
+												{{ certFormData.totalClaimableAmount | isEmpty }}
+											</td>
+											<td
+												style="
+													padding: 14px 16px;
+													font-size: 12px;
+													text-align: center;
+													border: 1px solid #262626;
+													border-collapse: collapse;
+												">
+												{{ certFormData.totalNonClaimableAmount | isEmpty }}
+											</td>
+										</tr>
+										<tr style="page-break-inside: avoid">
+											<td
+												style="
+													padding: 14px 16px;
+													font-size: 12px;
+													border: 1px solid #262626;
+													border-collapse: collapse;
+													text-align: right;
+												">
+												รวมเป็นเงินทั้งสิ้น
+											</td>
+											<td
+												colspan="2"
+												style="
+													padding: 14px 16px;
+													font-size: 12px;
+													text-align: center;
+													border: 1px solid #262626;
+													border-collapse: collapse;
+												">
+												{{ certFormData.totalAmount | isEmpty }} -/
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<table style="width: 100%" cellpadding="0">
+									<thead>
+										<tr>
+											<td>
+												<div class="block-space-lg"></div>
+											</td>
+										</tr>
+									</thead>
+								</table>
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td style="padding: 3px 10px; font-size: 12px">
+												<div style="display: flex; align-items: baseline; gap: 4px">
+													<strong style="font-weight: 500">ตัวอักษร :</strong>
+													<div style="flex-basis: 180px; flex-grow: 1">
+														<div style="display: flex; align-items: baseline; gap: 4px">
+															(
+															<div style="border-bottom: 1px dotted #262626; height: 20px; flex-grow: 1"></div>
+															)
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td style="padding: 3px 10px; font-size: 12px">
+												<div style="display: flex; align-items: center; gap: 16px">
+													<div style="flex: 0 0 32%">
+														<div style="display: flex; align-items: baseline; gap: 4px">
+															<strong style="font-weight: 500; flex-shrink: 0">ลงชื่อ :</strong>
+															<div style="flex-grow: 1">
+																<div style="display: flex; align-items: baseline; gap: 4px">
+																	(
+																	<img
+																		style="object-fit: scale-down; height: 60px; border-bottom: 1px dotted #262626"
+																		*ngIf="certFormData.doctorSign[0].signBase64"
+																		[src]="certFormData.doctorSign[0].signBase64"
+																		alt=""
+																		width="200"
+																		height="60" />
+																	<div
+																		*ngIf="!certFormData.doctorSign[0].signBase64"
+																		style="border-bottom: 1px dotted #262626; height: 20px; flex-grow: 1"></div>
+																	)
+																</div>
+															</div>
+														</div>
+														<div style="padding: 4px 0; font-size: 12px; font-weight: 400">
+															<p style="margin: 0; text-align: center">ผู้อำนวยการฝ่ายการแพทย์</p>
+														</div>
+													</div>
+													<div style="flex: 0 0 32%">
+														<div style="display: flex; align-items: baseline; gap: 4px">
+															<strong style="font-weight: 500; flex-shrink: 0">ลงชื่อ :</strong>
+															<div style="flex-grow: 1">
+																<div style="display: flex; align-items: baseline; gap: 4px">
+																	(
+																	<img
+																		*ngIf="certFormData.doctorSign[1].signBase64"
+																		[src]="certFormData.doctorSign[1].signBase64"
+																		alt=""
+																		width="200"
+																		height="60"
+																		style="object-fit: scale-down; height: 60px; border-bottom: 1px dotted #262626" />
+																	<div
+																		*ngIf="!certFormData.doctorSign[1].signBase64"
+																		style="border-bottom: 1px dotted #262626; height: 20px; flex-grow: 1"></div>
+																	)
+																</div>
+															</div>
+														</div>
+														<div style="display: flex; align-items: baseline; gap: 4px">
+															<strong style="font-weight: 400; flex-shrink: 0">ตำแหน่ง</strong>
+															<div style="flex-grow: 1">
+																<div style="display: flex; align-items: baseline; gap: 4px">
+																	<div style="border-bottom: 1px dotted #262626; height: 20px; flex-grow: 1">
+																		{{ certFormData.doctorSign[1].position | isEmpty : "" }}
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+													<div style="flex: 0 0 32%">
+														<div style="display: flex; align-items: baseline; gap: 4px">
+															<strong style="font-weight: 500; flex-shrink: 0">ลงชื่อ :</strong>
+															<div style="flex-grow: 1">
+																<div style="display: flex; align-items: baseline; gap: 4px">
+																	(
+																	<img
+																		style="object-fit: scale-down; height: 60px; border-bottom: 1px dotted #262626"
+																		*ngIf="certFormData.doctorSign[2].signBase64"
+																		[src]="certFormData.doctorSign[2].signBase64"
+																		alt=""
+																		width="200"
+																		height="60" />
+																	<div
+																		*ngIf="!certFormData.doctorSign[2].signBase64"
+																		style="border-bottom: 1px dotted #262626; height: 20px; flex-grow: 1"></div>
+																	)
+																</div>
+															</div>
+															<strong style="font-weight: 500; flex-shrink: 0">ผู้รับเงิน</strong>
+														</div>
+														<div>
+															<div style="border-bottom: 1px dotted #262626; height: 20px; flex-grow: 1">
+																{{ certFormData.doctorSign[2].position }}
+															</div>
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+										<tr>
+											<td style="padding: 3px 10px; font-size: 12px">
+												<div style="display: flex; justify-content: flex-end">
+													<div style="width: 250px">
+														<div style="display: flex; align-items: baseline; gap: 4px">
+															<strong style="font-weight: 400; flex-shrink: 0">ตำแหน่ง</strong>
+															<div style="flex-grow: 1">
+																<div style="display: flex; align-items: baseline; gap: 4px">
+																	<div style="border-bottom: 1px dotted #262626; height: 20px; flex-grow: 1"></div>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</span>
+		</div>
+	</body>
+</html>

@@ -1,0 +1,129 @@
+<section *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="!isCompactPatientInfo; else compactPatientInfo">
+		<div class="bg-card">
+			<app-block-info>
+				<div slotBlockTitle class="py-sm">{{ t("patient_info") + " : " }}</div>
+
+				<section class="grid grid-cols-3 gap-sm">
+					<div class="flex flex-col">
+						<span class="px-4 text-accent-400 text-body3">{{ t("Patient Name") + " : " }}</span>
+						<span class="px-4 py-1">
+              {{ currentVisitPatientInfo?.patientFullName | isEmpty }}</span>
+					</div>
+					<div class="flex flex-col">
+						<span class="px-4 text-accent-400 text-body3">{{ t("Patient ID") + " : " }}</span>
+						<span class="px-4">{{ currentVisitPatientInfo?.patientId | isEmpty }}</span>
+					</div>
+					<div class="flex flex-col">
+						<span class="px-4 text-accent-400 text-body3">{{ t("VN") + " : " }}</span>
+						<span class="px-4 py-1">{{ currentVisitPatientInfo?.visitId | isEmpty }}</span>
+					</div>
+
+					<div class="flex flex-col">
+						<span class="px-4 text-accent-400 text-body3">{{ t("Age") + " : " }}</span>
+						<div class="flex text-label3 whitespace-nowrap gap-x-base px-4 py-1">
+							<app-age-info
+								[isTitleVisible]="false"
+								[dob]="currentVisitPatientInfo.dateOfBirth"
+								[displayFormat]="ageDisplayFormatEnum.YEAR_WITH_SUFFIX"></app-age-info>
+							<span *ngIf="currentVisitPatientInfo.dateOfBirth">{{
+								currentVisitPatientInfo.dateOfBirth | commonDate
+							}}</span>
+						</div>
+					</div>
+
+					<div class="flex flex-col">
+						<span class="px-4 text-accent-400 text-body3">{{ t("Gender") + " : " }}</span>
+						<span class="px-4 py-1">{{ currentVisitPatientInfo?.gender | isEmpty }}</span>
+					</div>
+					<div class="px-4 py-1 w-80">
+						<app-input-date
+							[control]="patientInfoDateControl"
+							[label]="'Date'"
+							[errorRequired]="'Date is required'"
+							[placeholder]="'Select Date'"
+							[size]="'sm'"
+              (dateChanged)="handleSelectionChanged($event)"
+							[isDisabled]="isDateFilterApplied"
+							[isPickerHidden]="isDateFilterApplied"
+							[isClearHidden]="isDateFilterApplied"
+							[isSubscript]="false"></app-input-date>
+					</div>
+				</section>
+			</app-block-info>
+		</div>
+	</ng-container>
+
+	<ng-template #compactPatientInfo>
+  	<div class="bg-card">
+      <app-block-info>
+        <div slotBlockTitle class="py-sm">{{ t("patient_info") + " : " }}</div>
+        <div class="grid grid-cols-3 gap-7">
+          <div class="flex flex-col col-span-1">
+            <span class="px-4 text-accent-400 text-body3">{{ t("Patient Name") + " : " }}</span>
+            <span class="px-4 py-1">
+              {{ currentVisitPatientInfo|nameTranslation :'firstLastWithInitials' : true}}
+            </span>
+          </div>
+          <div class="flex flex-col col-span-2">
+            <span class="px-4 text-accent-400 text-body3">{{ t("Identification No") + " : " }}</span>
+            <span class="px-4 py-1">
+              {{ currentVisitPatientInfo?.patientData?.citizenId | isEmpty }}
+            </span>
+          </div>
+  
+          <div class="flex flex-col col-span-1">
+            <span class="px-4 text-accent-400 text-body3">{{ t("address_line_1") + " : " }}</span>
+            <span class="px-4 py-1">
+              {{ currentVisitPatientInfo?.addresses?.[0]?.addressLine1 | isEmpty }}
+            </span>
+          </div>
+          <div class="flex flex-col col-span-1">
+            <span class="px-4 text-accent-400 text-body3">{{ t("address_line_2") + " : " }}</span>
+            <span class="px-4 py-1">
+              {{ currentVisitPatientInfo?.addresses?.[0]?.addressLine2 | isEmpty }}
+            </span>
+          </div>
+          <div class="flex flex-col col-span-1">
+            <span class="px-4 text-accent-400 text-body3">{{ t("Sub-District") + " : " }}</span>
+            <span class="px-4 py-1">
+              {{ currentVisitPatientInfo?.addresses?.[0]?.subDistrictValue | isEmpty }}
+            </span>
+          </div>
+          <div class="flex flex-col col-span-1">
+            <span class="px-4 text-accent-400 text-body3">{{ t("District") + " : " }}</span>
+            <span class="px-4 py-1">
+              {{ currentVisitPatientInfo?.addresses?.[0]?.districtValue | isEmpty }}
+            </span>
+          </div>
+          <div class="flex flex-col col-span-1">
+            <span class="px-4 text-accent-400 text-body3">{{ t("Province") + " : " }}</span>
+            <span class="px-4 py-1">
+              {{ currentVisitPatientInfo?.addresses?.[0]?.provinceValue | isEmpty }}
+            </span>
+          </div>
+          <div class="flex flex-col col-span-1">
+            <span class="px-4 text-accent-400 text-body3">{{ t("Postal Code") + " : " }}</span>
+            <span class="px-4 py-1">
+              {{ currentVisitPatientInfo?.addresses?.[0]?.postalCode | isEmpty }}
+            </span>
+          </div>
+    
+          <div class="flex flex-col col-span-1">
+            <span class="px-4 text-accent-400 text-body3">{{ t("Phone no") + " : " }}</span>
+            <span class="px-4 py-1">
+              {{ getPrimaryContactNumber() }}
+            </span>
+          </div>
+                    <div class="flex flex-col col-span-2">
+            <span class="px-4 text-accent-400 text-body3">{{ t("Email") + " : " }}</span>
+            <span class="px-4 py-1">
+              {{ currentVisitPatientInfo?.contactDetails?.email | isEmpty }}
+            </span>
+          </div>
+        </div>
+      </app-block-info>
+    </div>
+    
+	</ng-template>
+</section>

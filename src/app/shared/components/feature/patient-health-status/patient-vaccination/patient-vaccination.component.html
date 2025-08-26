@@ -1,0 +1,47 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="!isLoading; else loader">
+		<ng-container *ngIf="vaccinationData?.length; else noRecordFound">
+			<div class="flex flex-col gap-y-sm">
+				<app-card-inner *ngFor="let vaccine of vaccinationData">
+					<div slotCardTitle>
+						<div class="flex flex-col">
+							<span class="text-label3"> {{ vaccine.vaccineName | isEmpty }} </span>
+							<div class="flex items-center gap-x-sm">
+								<span class="text-body3 text-accent-400">{{ vaccine.batchNum | isEmpty }}</span>
+								<app-chip-set [list]="vaccine.dose" [isClickable]="false"></app-chip-set>
+							</div>
+						</div>
+					</div>
+					<div slotCardContent>
+						<div class="grid grid-cols-2 gap-sm">
+							<app-text-info [title]="t('Age')">
+								<span class="text-body3">{{ vaccine.age | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Date of Vaccination')">
+								<span class="text-body3">{{ vaccine.vaccinatedAt | commonDate | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Route')">
+								<span class="text-body3">{{ vaccine.vaccinationRoute | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Source')">
+								<span class="text-body3">{{ vaccine.vaccinationSource | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Vaccination By')">
+								<span class="text-body3">{{ vaccine.vaccinatedBy | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Note')" class="col-start-1 col-span-2">
+								<span class="text-body3">{{ vaccine.note | isEmpty }}</span>
+							</app-text-info>
+						</div>
+					</div>
+				</app-card-inner>
+			</div>
+		</ng-container>
+	</ng-container>
+	<ng-template #noRecordFound>
+		<span> {{ t("No records available") }} </span>
+	</ng-template>
+</ng-container>
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+</ng-template>

@@ -1,0 +1,46 @@
+:root {
+	.mat-mdc-progress-bar {
+		--mdc-linear-progress-track-height: var(--loader-bar-height);
+	}
+
+	.card-progress {
+		@apply absolute top-0 w-full z-[110];
+	}
+
+	.bulk-upload-loader {
+		.mat-mdc-progress-bar {
+			--mdc-linear-progress-track-height: var(--loader-bulk-bar-height);
+			border-radius: var(--loader-bulk-bar-radius);
+
+			.mdc-linear-progress__buffer-bar {
+				background-color: var(--accent-300);
+			}
+		}
+
+		.mdc-linear-progress__bar-inner {
+			border-color: var(--green-500);
+		}
+	}
+}
+
+.loader-content-backdrop {
+	@apply content-blank block absolute inset-0 z-[1];
+	background-color: var(--loader-backdrop-bg);
+}
+
+.loader-content {
+	@apply relative block w-full h-full;
+
+	.loader-content-inner {
+		@apply flex justify-center items-center;
+		@apply absolute inset-0 z-[2];
+
+		.mat-mdc-spinner {
+			@apply relative;
+		}
+
+		.mat-mdc-progress-bar {
+			@apply absolute top-0 left-0 w-full;
+		}
+	}
+}

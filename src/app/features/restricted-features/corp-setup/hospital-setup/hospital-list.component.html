@@ -1,0 +1,78 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Hospital") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Hospitals') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="loadHospitalList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters
+							(filtersChanged)="handleFilters($event)"
+							[setDefaultValueAfterReset]="true"
+							[filterConfig]="filterConfig"
+							[filterFormData]="sessionFilterData"
+							(filtersEmpty)="isFilterEmpty = $event"
+							[listingTileEnum]="listingTileEnum.CORP_SETUP_HOSPITAL">
+						</app-page-filters>
+						<div class="card-cta">
+							<app-button (clicked)="onAddNewHospitalClick()" [elementId]="'hos-add'" [color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("Add New Hospital") }}</span>
+							</app-button>
+						</div>
+					</div>
+
+					<app-generic-table
+						[cellTemplate]="{ cityStateName: stateCityTemplate, action: hospitalActionTemplate, status: statusTemplate }"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[elementId]="'hos-list'"
+						[data]="hospitalData"
+						[pageIndex]="pageNumber - 1"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[isFilterEmpty]="isFilterEmpty"
+						[length]="(totalItems$ | async) || totalItems"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+
+	<ng-template #hospitalActionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta">
+			<app-button
+				(clicked)="onViewHospitalClick(row)"
+				[elementId]="'hos-view-' + index"
+				[size]="'md'"
+				[variant]="'icon'">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+			<!-- <app-button [color]="'accent'" [size]="'md'" [variant]="'icon'">
+        <app-icon [icon]="'more'"></app-icon>
+      </app-button> -->
+		</div>
+	</ng-template>
+	<ng-template #stateCityTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="!row.addresses[0]?.provinceValue && !row.addresses[0]?.districtValue"> -</ng-container>
+		<div class="flex flex-col">
+			<span class="whitespace-nowrap" *ngIf="row.addresses[0]?.provinceValue">
+				{{ row.addresses[0].provinceValue }}
+			</span>
+			<span class="whitespace-nowrap" *ngIf="row.addresses[0]?.districtValue">
+				{{ row.addresses[0].districtValue }}
+			</span>
+		</div>
+	</ng-template>
+  <ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="!!row.isActive ? t('Active') : t('Inactive')"
+			[activeStatus]="!!row.isActive ? statusEnum.active : statusEnum.inactive"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+</ng-container>

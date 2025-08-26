@@ -1,0 +1,40 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<div>
+		<section class="flex justify-between">
+			<section class="w-fit bg-white mb-4">
+				<app-button [routerLink]="'/corporate-management/nutrition-meal-catalog/nutrition-item'" [variant]="'stroked'">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</section>
+			<section>
+				<app-button *ngIf="this.nutritionItemId; else addButton" (clicked)="onSubmitNutritionItem()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("update") }}</span>
+				</app-button>
+        <ng-template #addButton>
+          <app-button (clicked)="onSubmitNutritionItem()">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("add_pricing") }}</span>
+					</app-button>
+        </ng-template>
+			</section>
+		</section>
+		<ng-container>
+			<app-basic-info [basicInfoFormControl]="basicInfoFormGroup" [keyWords]="keyWords"></app-basic-info>
+			<app-nutrition-ingredient
+				[ingredientFormControl]="basicInfoFormGroup"
+				[mode]="isEdit ? 'edit' : 'add'"></app-nutrition-ingredient>
+			<app-nutrition-roomgrade [roomGradeFormControl]="basicInfoFormGroup"></app-nutrition-roomgrade>
+			<app-nutrition-status [nutritionStatusFormControl]="basicInfoFormGroup"></app-nutrition-status>
+			<app-nutrition-reference-item 
+        [nutritionReferenceFormControl]="basicInfoFormGroup"
+        [updatedAt]="updatedAt"
+        [updatedByName]="updatedByName">
+      </app-nutrition-reference-item>
+		</ng-container>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</div>
+</ng-container>

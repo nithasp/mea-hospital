@@ -1,0 +1,31 @@
+<ng-template>
+	<div
+		(@transformPopover.done)="_onAnimationDone($event)"
+		*ngIf="isPopoverVisible"
+		(@transformPopover.start)="_onAnimationStart($event)"
+		(click)="_handleClick()"
+		(keydown)="_handleKeydown($event)"
+		(mouseleave)="_handleMouseLeave()"
+		(mouseover)="_handleMouseOver()"
+		[@transformPopover]="_panelAnimationState"
+		[attr.aria-describedby]="ariaDescribedby || null"
+		[attr.aria-label]="ariaLabel || null"
+		[attr.aria-labelledby]="ariaLabelledby || null"
+		[cdkTrapFocusAutoCapture]="focusTrapAutoCaptureEnabled"
+		[cdkTrapFocus]="focusTrapEnabled"
+		[id]="panelId"
+		[ngClass]="_classList"
+		class="custom-popover-panel"
+		role="dialog"
+		[ngStyle]="{
+			width: fixedWidth > 0 && fixedWidth + 'px',
+			height: fixedHeight > 0 && fixedHeight + 'px',
+			'max-width': fixedWidth > 0 && fixedWidth + 'px'
+		}"
+		tabindex="-1">
+		<div [ngClass]="{ 'custom-inner': isCustomHTML }" class="popover-content {{ customClass }}">
+			<ng-content></ng-content>
+		</div>
+		<div [ngStyle]="arrowStyles" class="custom-popover-direction-arrow"></div>
+	</div>
+</ng-template>

@@ -1,0 +1,33 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-modal [templateFooter]="footer" [title]="t('Select Health Reward')">
+		<form [formGroup]="formGroup">
+			<ng-container>
+				<div class="grid-form grid-cols-1 gap-form">
+					<app-input-text
+						[control]="formGroup.controls.amount"
+						[type]="'number'"
+						[label]="t('Amount to add')"
+						[placeholder]="t('Amount to add')">
+						<div slotSuffix>{{ t("piece") }}</div>
+					</app-input-text>
+				</div>
+			</ng-container>
+		</form>
+	</app-modal>
+	<ng-template #footer>
+		<div class="flex justify-between w-full">
+			<div>
+				<app-button [mat-dialog-close]="false" type="button" variant="stroked">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+			</div>
+			<div slotBlockCta class="demo-block">
+				<app-button (clicked)="handleAddStockReward()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-template></ng-container
+>

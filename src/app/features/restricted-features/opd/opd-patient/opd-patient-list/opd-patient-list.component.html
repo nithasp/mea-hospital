@@ -1,0 +1,707 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+		<div class="h-full overflow-auto">
+			<app-card [classRoot]="'card-table'">
+				<div class="card-top-bar">
+					<app-page-filters-compact
+						[filterConfig]="filterConfig"
+						(filtersChanged)="handleFilters($event)"
+						(filtersEmpty)="handleIsFilterEmpty($event)"
+						[filterFormData]="sessionFilterData"
+						(resetted)="pageFilterReset($event)"
+						[refreshPage]="true"></app-page-filters-compact>
+
+					<div class="card-cta">
+						<app-button
+							[classRoot]="'!px-4 !bg-primary-100'"
+							[color]="'primary'"
+							[size]="'md'"
+							[isLoading]="isShowNextQueueLoading"
+							[isDisabled]="isShowNextQueueLoading || isLoading"
+							(clicked)="onClickedNextQueue()">
+							<app-icon [icon]="'all-patient'" [classRoot]="'text-primary-600'"></app-icon>
+							<span [class]="'text-primary-600 font-medium'">{{ t("next_queue") }}</span>
+							<app-icon [icon]="'page-last'" [classRoot]="'text-primary-600'"></app-icon>
+						</app-button>
+
+						<app-button [classRoot]="'btn-icon'" [color]="'accent'" [size]="'md'" (clicked)="openScanPatientDialog()">
+							<app-icon [icon]="'barcode-scanner'"></app-icon>
+						</app-button>
+
+						<app-button [variant]="'stroked'" (clicked)="onLatestCheckedIn()" [isDisabled]="isLoading">
+							<app-icon [icon]="'user-focus'"></app-icon>
+							<span [class]="'font-medium'">{{ t("latest_checkin") }}</span>
+						</app-button>
+
+						<app-button (clicked)="onExcelPdfExport()" [variant]="'stroked'" [size]="'md'">
+							<app-icon [icon]="'excel'"></app-icon>
+						</app-button>
+						<!-- <app-button (clicked)="onExcelPdfExport(true)" [variant]="'stroked'" [size]="'md'">
+							<app-icon [icon]="'print'"></app-icon>
+						</app-button> -->
+						<app-input-date
+							[isLabel]="false"
+							(dateChanged)="onVisitDateChange($event)"
+							(dateReset)="onVisitDateReset()"
+							[control]="visitDateControl"
+							[isDisabled]="isDateFilterApplied"
+							[isPickerHidden]="isDateFilterApplied"
+							[isClearHidden]="isDateFilterApplied"
+							[placeholder]="'Select Date'"
+							[isSubscript]="false"></app-input-date>
+					</div>
+				</div>
+				<!-- new ui -->
+				<app-customize-table
+					[cellTemplate]="{
+						profilePic: profilePicTemplate,
+						patientName: nameTemplate,
+						patientId: patientIdTemplate,
+						visitNumber: visitAVVNTemplate,
+						visitType: visitTypeTemplate,
+						telephone: phoneNumberTemplate,
+						citizenId: citizenPassportTemplate,
+						age: ageTemplate,
+						lab: orderCountTemplate,
+						medicalPackage: medicalPackageTemplate,
+						allergyStatus: allergyStatusTemplate,
+						pregnantStatus: pregnantStatusTemplate,
+						chronicDisease: chronicDiseaseTemplate,
+						doctor: doctorNameTemplate,
+						patientJourney: patientJourneyTemplate,
+						paymentType: paymentTypeTemplate,
+						visitStatus: statusTemplate,
+						outstandingPayment: outstandingPaymentTemplate,
+						appointmentNote: appointmentNoteTemplate,
+						severity: severityTemplate,
+						investigation: investigationTemplate,
+						arrivedBy: arrivedByTemplate,
+						action: actionTemplate
+					}"
+					[hasSelectedRows]="true"
+					(responseReceived)="onResponseReceived($event)"
+					[count$]="getPatientCount.bind(this)"
+					[data$]="getPatientList.bind(this)"
+					[triggerObs]="triggerObs"
+					[getAlertNoteCount]="false"
+					[tableConfig]="setTableColumns()"
+					(pageChanged)="pageChanged($event)"
+					(updatedColumn)="updatedColumn($event)"
+					(sortChanged)="sortChanged($event)"
+					[columns]="columns"
+					[data]="appointmentData"
+					[showToolbar]="true"
+					[columnHideable]="true"
+					[columnSortable]="true"
+					[columnPinnable]="false"
+					[showColumnMenuHeader]="true"
+					[columnChangeType]="'submit'"
+					[columnMenuHeaderText]="t('Customize Table')"
+					[headerTemplateCloseIcon]="'cross'"
+					[headerTemplateCloseIconColor]="'accent'"
+					[showColumnMenuFooter]="true"
+					[elementId]="'opd-all-patient-list'"
+					[isFilterEmpty]="isFilterEmpty"
+					[pageIndex]="pageNumber - 1"
+					[userPreferenceEnum]="userPreferenceEnumType"
+					[rowClassFormatter]="functionRowClassFormatter"
+					class="h-full overflow-auto"></app-customize-table>
+			</app-card>
+		</div>
+	</app-error-handler>
+
+	<ng-template #patientIdTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			<div class="relative ml-2">
+				<div
+					*ngIf="row.visitType === appointmentTypeEnum.CONSULT"
+					class="border-l-primary-default border-l-4 -left-4 h-full absolute"></div>
+				<div>
+					{{ row.patientId | isEmpty }}
+				</div>
+			</div>
+		</div>
+	</ng-template>
+	<ng-template #visitAVVNTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			{{
+				row?.visitType === appointmentTypeEnum.CONSULT ? row?.opdPatientVisit?.visitNumber : (row.visitNumber | isEmpty)
+			}}
+		</div>
+	</ng-template>
+
+	<ng-template #investigationTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex gap-1">
+			<div class="flex items-center text-muted gap-1 p-1 bg-accent-100 rounded-[1px]">
+				<app-icon [icon]="'lab'" [classRoot]="'text-muted'"></app-icon>
+				<span>{{ row?.labProcessedOrderCount | isEmpty }} / {{ row?.labTotalOrderCount | isEmpty }}</span>
+			</div>
+			<div class="flex items-center text-muted gap-1 p-1 bg-accent-100 rounded-[1px]">
+				<app-icon [icon]="'radiology'"></app-icon>
+				<span>{{ row?.radioProcessedOrderCount | isEmpty }} / {{ row?.radioTotalOrderCount | isEmpty }}</span>
+			</div>
+		</div>
+	</ng-template>
+
+	<ng-template #profilePicTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [isConceal]="row.isConcealPatient" [displayType]="'image'" [data]="row"></app-person>
+	</ng-template>
+
+	<ng-template #nameTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center justify-between">
+			<app-person
+				[isConceal]="row.isConcealPatient"
+				[showTooltip]="true"
+				[data]="row"
+				[titleStyleClass]="'whitespace-nowrap'"
+				class="max-w-[240px] flex-grow-0"></app-person>
+			<div class="flex gap-x-xs items-center">
+				<app-button [variant]="'icon'" [size]="'sm'" (clicked)="patientDetailsDialog(row)">
+					<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+				</app-button>
+				<app-chip-set
+					*ngIf="row.isNewCase"
+					[status]="'cyan'"
+					[isClickable]="false"
+					[list]="'New'"
+					size="sm"></app-chip-set>
+				<app-chip-set
+					*ngIf="row.visitType === appointmentTypeEnum.CONSULT"
+					[status]="'pink'"
+					[isClickable]="false"
+					[list]="row.visitOrigin.label"
+					size="sm"></app-chip-set>
+			</div>
+		</div>
+	</ng-template>
+
+	<ng-template #visitTypeTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center gap-base">
+			<app-chip-set
+				[status]="row.visitTypeId"
+				[isClickable]="false"
+				[isConcealPatient]="row.isConcealPatient"
+				[list]="row.visitType"
+				size="md"></app-chip-set>
+			<!-- <ng-container
+				*ngIf="row.visitType === appointmentTypeEnum.CONSULT || row.visitType === appointmentTypeEnum.TRANSFER">
+				<app-chip-set
+					[status]="'none'"
+					[isClickable]="false"
+					[isConcealPatient]="row.isConcealPatient"
+					[list]="t('From') + ' : ' + row.originDepartmentName"
+					size="md"></app-chip-set>
+			</ng-container> -->
+		</div>
+	</ng-template>
+
+	<ng-template #citizenPassportTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			<span>
+				{{ row.citizenId | concealPatientInfo : row | isEmpty }} <br />
+				{{ row.passportId | concealPatientInfo : row | isEmpty }}
+			</span>
+		</div>
+	</ng-template>
+
+	<ng-template #phoneNumberTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			<span>
+				{{ row.phoneNumber | concealPatientInfo : row | isEmpty }}
+			</span>
+		</div>
+	</ng-template>
+
+	<ng-template #ageTemplate let-col="colDef" let-index="index" let-row>
+		<app-age-info
+			[ageInYears]="row.age"
+			[isTitleVisible]="false"
+			[isConceal]="row.isConcealPatient"
+			[isNowrap]="true"
+			[displayFormat]="ageDisplayFormatEnum.YEAR_ONLY"></app-age-info>
+	</ng-template>
+
+	<ng-template #orderCountTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex space-x-md items-center">
+			<ng-container
+				[ngTemplateOutlet]="orderBadgeContent"
+				[ngTemplateOutletContext]="{
+					icon: 'lab',
+					status: row.labStatus,
+					statusIcon: row.labStatusIcon,
+					poCount: row.labProcessedOrderCount,
+					count: row.labTotalOrderCount,
+				}"></ng-container>
+			<ng-container
+				[ngTemplateOutlet]="orderBadgeContent"
+				[ngTemplateOutletContext]="{
+					icon: 'radiology',
+					status: row.radioStatus,
+					statusIcon: row.radioStatusIcon,
+					poCount: row.radioProcessedOrderCount,
+					count: row.radioTotalOrderCount,
+				}"></ng-container>
+		</div>
+	</ng-template>
+
+	<ng-template #medicalPackageTemplate let-col="colDef" let-index="index" let-row>
+		<app-text-badge
+			[isDisabled]="!row.hasMedicalPackage"
+			[status]="'neutral'"
+			[size]="'md'"
+			[isClickable]="true"
+			[popoverTriggerDisabled]="!row.hasMedicalPackage"
+			[popoverTriggerFor]="medPkgPopover"
+			[popoverTriggerData]="{ row: row }"
+			[popoverTriggerOn]="'click'">
+			<!-- <span>{{ t("MP") }}</span> -->
+			<app-icon [icon]="'medical-package'" [size]="'xs'" [classRoot]="'text-cyan-default'"></app-icon>
+			<span class="font-normal text-body3">{{ row.hasMedicalPackage ? t("Active") : t("Inactive") }}</span>
+		</app-text-badge>
+	</ng-template>
+
+	<ng-template #allergyStatusTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="row.hasAllergy">
+			<app-text-badge
+				[popoverTriggerFor]="allergyPopover"
+				[popoverTriggerOn]="'click'"
+				[status]="'error'"
+				[size]="'md'"
+				[popoverTriggerDisabled]="row.isConcealPatient"
+				[popoverTriggerData]="{ row: row }"
+				[isClickable]="true">
+				<app-icon [icon]="'check-guard'" [size]="'xs'"></app-icon>
+				<span>{{ t("Allergy") }}</span>
+				<app-text-badge [isInverse]="true" [isRounded]="true" [status]="'error'" [size]="'xs'"
+					>{{ row.profileLevelPatientData?.allergyCount | number }}
+				</app-text-badge>
+			</app-text-badge>
+		</ng-container>
+		<ng-container *ngIf="!row.hasAllergy && !row.isAllergyNotKnown">
+			<app-text-badge [status]="'neutral'" [size]="'md'" [isClickable]="false">
+				<app-icon [isDisabled]="true" [icon]="'info'" [size]="'xs'"></app-icon>
+				<span class="text-accent-400">{{ t("Allergy") }}</span>
+			</app-text-badge>
+		</ng-container>
+		<ng-container *ngIf="row.isAllergyNotKnown">
+			<app-text-badge [status]="'neutral'" [size]="'md'" [isClickable]="false">
+				<app-icon class="text-warn-500" [icon]="'check-guard'" [size]="'xs'"></app-icon>
+				<span class="text-accent-400">{{ t("Allergy") }}</span>
+			</app-text-badge>
+		</ng-container>
+	</ng-template>
+
+	<ng-template #pregnantStatusTemplate let-col="colDef" let-index="index" let-row>
+		<app-text-badge
+			[status]="row.profileLevelPatientData?.isPregnant ? 'purple' : 'neutral'"
+			[size]="'md'"
+			[isClickable]="!!row.profileLevelPatientData?.isPregnant"
+			[popoverTriggerDisabled]="!row.profileLevelPatientData?.isPregnant"
+			[popoverTriggerData]="{ row: row }"
+			[popoverTriggerDisabled]="row.isConcealPatient"
+			[popoverTriggerFor]="pregnantPopover"
+			[popoverTriggerOn]="'click'">
+			<app-icon
+				[isDisabled]="!row.profileLevelPatientData?.isPregnant"
+				[icon]="row.profileLevelPatientData?.isPregnant ? 'check-guard' : 'info'"
+				[size]="'xs'"></app-icon>
+			<span [class.text-accent-400]="!row.profileLevelPatientData?.isPregnant">{{ t("Pregnant") }}</span>
+		</app-text-badge>
+		<!-- TODO: asked but no variant -->
+		<!-- <app-text-badge [status]="'neutral'" [size]="'md'" [isClickable]="false">
+				<app-icon class="text-purple-600" [icon]="'check-guard'" [size]="'xs'"></app-icon>
+				<span class="text-accent-400">{{ t("Pregnant") }}</span>
+			</app-text-badge> -->
+	</ng-template>
+
+	<ng-template #chronicDiseaseTemplate let-col="colDef" let-index="index" let-row>
+		<app-text-badge
+			[status]="row.hasChronicDisease ? 'danger' : 'neutral'"
+			[size]="'md'"
+			[isClickable]="row.hasChronicDisease"
+			[popoverTriggerDisabled]="!row.hasChronicDisease"
+			[popoverTriggerData]="{ row: row }"
+			[popoverTriggerDisabled]="row.isConcealPatient"
+			[popoverTriggerFor]="chronicDiseasePopover"
+			[popoverTriggerOn]="'click'">
+			<app-icon
+				[isDisabled]="!row.hasChronicDisease"
+				[icon]="row.hasChronicDisease ? 'check-guard' : 'info'"
+				[size]="'xs'"></app-icon>
+			<span class="whitespace-nowrap" [class.text-accent-400]="!row.hasChronicDisease">{{ t("Chronic Disease") }}</span>
+			<app-text-badge
+				*ngIf="row.hasChronicDisease"
+				[isInverse]="row.hasChronicDisease"
+				[isRounded]="row.hasChronicDisease"
+				[status]="row.hasChronicDisease ? 'danger' : 'info'"
+				[size]="'xs'"
+				>{{ row.profileLevelPatientData?.chronicDiseaseCount | number }}
+			</app-text-badge>
+		</app-text-badge>
+		<!-- TODO: asked but no variant -->
+		<!-- <app-text-badge [status]="'neutral'" [size]="'md'" [isClickable]="false">
+				<app-icon class="text-yellow-600" [icon]="'check-guard'" [size]="'xs'"></app-icon>
+				<span class="whitespace-nowrap text-accent-400">{{ t("Chronic Disease") }}</span>
+			</app-text-badge> -->
+	</ng-template>
+
+	<ng-template #patientJourneyTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center justify-between gap-x-md">
+			<span class="whitespace-nowrap">{{ row.firstPatientJourney | isEmpty }}</span>
+			<app-button
+				*ngIf="row.firstPatientJourney"
+				(clicked)="setSelectedVisitId(row)"
+				[variant]="'icon'"
+				[size]="'xs'"
+				[popoverTriggerFor]="patientJourney"
+				[popoverTriggerData]="{ data: row }"
+				[popoverTriggerOn]="'click'">
+				<app-icon [icon]="'drop-down'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #doctorNameTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center justify-between gap-x-md">
+			<ng-container *ngIf="row.doctor; else showWaitingText">
+				<app-person [data]="row.doctor" [titleStyleClass]="'whitespace-nowrap'"></app-person>
+			</ng-container>
+			<ng-template #showWaitingText>
+				<span>{{ t("Waiting") }}...</span>
+			</ng-template>
+			<app-button
+				*ngIf="currentStaffType === opdStaffTypeEnum.NURSE"
+				[variant]="'flat'"
+				[size]="'xs'"
+				[isDisabled]="
+					row.visitStatus === opdVisitStatusEnum.CHECKED_IN || row.visitStatus === opdVisitStatusEnum.DOCTOR_CHECKED_IN
+				"
+				[ngClass]="{
+					'pointer-events-none':
+						row.visitStatus === opdVisitStatusEnum.CHECKED_IN ||
+						row.visitStatus === opdVisitStatusEnum.DOCTOR_CHECKED_IN
+				}"
+				[popoverTriggerFor]="forwardToDoctor"
+				[popoverTriggerData]="{ data: row }"
+				[popoverTriggerOn]="'click'"
+				[isRounded]="true"
+				[classRoot]="'button-forward-doc'">
+				<app-icon [icon]="row.doctorStatusIcon" [size]="'xs'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #paymentTypeTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[isClickable]="true"
+			[list]="row.paymentPlanChips"
+			size="md"
+			[isWrap]="false"
+			(chipItemClicked)="paymentDetailsDialog($event, row.patientIdUlid)"></app-chip-set>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="currentStaffType === opdStaffTypeEnum.NURSE; else doctorStatusTemplate">
+			<app-chip-set
+				[list]="row.nurseVisitStatus"
+				[size]="'md'"
+				[status]="row.nurseVisitStatusColor"
+				[isClickable]="false"></app-chip-set>
+		</ng-container>
+
+		<ng-template #doctorStatusTemplate>
+			<app-chip-set
+				[list]="row.doctorVisitStatus"
+				[size]="'md'"
+				[status]="row.doctorVisitStatusColor"
+				[isClickable]="false"></app-chip-set>
+		</ng-template>
+	</ng-template>
+
+	<ng-template #outstandingPaymentTemplate let-col="colDef" let-index="index" let-row>
+		<div class="px-12">
+			<app-chip-set
+				[list]="row.outstandingPayment ? row.outstandingPayment : t('0')"
+				[size]="'md'"
+				[status]="row.outstandingPayment ? 'error' : 'success'"
+				[isClickable]="false"></app-chip-set>
+		</div>
+	</ng-template>
+
+	<ng-template #appointmentNoteTemplate let-col="colDef" let-index="index" let-row>
+		<app-button [popoverTriggerFor]="appointmentNotePopover" popoverTriggerOn="hover" [size]="'sm'" [variant]="'icon'">
+			<app-icon [icon]="'info'"></app-icon>
+		</app-button>
+
+		<app-popover
+			#appointmentNotePopover="popover"
+			[focusTrapAutoCaptureEnabled]="false"
+			[fixedWidth]="250"
+			[position]="['below', 'center']">
+			<div [innerHTML]="row.appointmentNote | sanitizeHtml | isEmpty"></div>
+		</app-popover>
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center gap-base justify-end">
+			<ng-container *ngIf="currentStaffType === opdStaffTypeEnum.DOCTOR; else nurseCheckinTemplate">
+				<app-button
+					(clicked)="patientCheckInn(row)"
+					[variant]="'dashed'"
+					[color]="'primary'"
+					[isDisabled]="
+						currentStaffType === opdStaffTypeEnum.DOCTOR && row.visitStatus !== opdVisitStatusEnum.FORWARD_TO_DOCTOR
+					"
+					[isLoading]="row.isCheckInPatient"
+					[size]="'sm'">
+					<span>{{ t("Start") }}</span>
+				</app-button>
+			</ng-container>
+
+			<ng-template #nurseCheckinTemplate>
+				<ng-container *ngIf="row.nurseCheckInDatetime; else showCheckInButton">
+					<p class="text-body3 font-semibold text-muted flex items-center px-sm">
+						<app-icon [icon]="'verify'" [size]="'sm'"></app-icon>
+						<span class="pl-1"> {{ row.nurseCheckInDatetime }} </span>
+					</p>
+				</ng-container>
+				<ng-template #showCheckInButton>
+					<app-button
+						(clicked)="patientCheckInn(row)"
+						[variant]="'dashed'"
+						[color]="'primary'"
+						[isDisabled]="
+							currentStaffType === opdStaffTypeEnum.NURSE && row.visitStatus !== opdVisitStatusEnum.CHECKED_IN
+						"
+						[isLoading]="row.isCheckInPatient"
+						[size]="'sm'">
+						<span>{{ t("Check-in") }}</span>
+					</app-button>
+				</ng-template>
+			</ng-template>
+			<ng-container
+				*ngIf="row.visitStatus === opdVisitStatusEnum.COMPLETED && currentStaffType === opdStaffTypeEnum.NURSE">
+				<app-button [variant]="'flat'" [color]="'accent'" [size]="'sm'">
+					<app-icon [isDisabled]="row.isBillPaid" [icon]="row.isBillPaid ? 'lock' : 'unlock'" [size]="'sm'"></app-icon>
+					<span class="text-primary-default">{{ t(row.isBillPaid ? "Lock" : "UnLock") }}</span>
+				</app-button>
+			</ng-container>
+			<ng-container>
+				<app-button
+					(clicked)="navigateToPatientData(row)"
+					*ngIf="!row.forwardedDoctor"
+					[variant]="'flat'"
+					[color]="'primary'"
+					[size]="'sm'">
+					<span>{{ t("View") }}</span>
+				</app-button>
+				<queue-action-button
+					[rowListData]="row"
+					[opdStaffType]="currentStaffType"
+					(queueAction)="queueActionEvent($event, row)"></queue-action-button>
+			</ng-container>
+		</div>
+	</ng-template>
+
+	<ng-template
+		#orderBadgeContent
+		let-icon="icon"
+		let-status="status"
+		let-statusIcon="statusIcon"
+		let-poCount="poCount"
+		let-count="count"
+		let-isNewCase="isNewCase">
+		<app-text-badge [status]="status">
+			<app-icon
+				[icon]="icon"
+				[size]="'xs'"
+				[ngClass]="{
+					'text-yellow-500': status === statusEnum.danger,
+					'text-accent-400': status === statusEnum.neutral
+				}"></app-icon>
+			<span
+				class="mt-[2px]"
+				[ngClass]="{
+					'text-yellow-500': status === statusEnum.danger,
+					'text-accent-400': status === statusEnum.neutral
+				}"
+				>{{ poCount | number | isEmpty }}/{{ count | number | isEmpty }}</span
+			>
+			<app-icon
+				[icon]="statusIcon"
+				[size]="'xs'"
+				[ngClass]="{
+					'text-primary-default': isNewCase,
+					'text-yellow-500': status === statusEnum.danger,
+					'text-accent-200': status === statusEnum.neutral
+				}"></app-icon>
+		</app-text-badge>
+	</ng-template>
+
+	<app-popover
+		#allergyPopover="popover"
+		[fixedWidth]="300"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'after']"
+		[panelClass]="'popover-disease'"
+		[elevation]="0"
+		[backdropClass]="'backdrop'">
+		<ng-template popoverContent let-row="row">
+			<app-allergy [patientId]="row.patientIdUlid">
+				<ng-container popoverCloseAction>
+					<app-button
+						(clicked)="allergyPopover.closed.emit()"
+						[variant]="'icon'"
+						[color]="'accent'"
+						[size]="'sm'"
+						class="inline-flex">
+						<app-icon [icon]="'cancel'" [size]="'sm'" class="text-accent-400"></app-icon>
+					</app-button>
+				</ng-container>
+			</app-allergy>
+		</ng-template>
+	</app-popover>
+
+	<app-popover
+		#pregnantPopover="popover"
+		[fixedWidth]="195"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'after']"
+		[panelClass]="'popover-disease'"
+		[elevation]="0"
+		[backdropClass]="'backdrop'">
+		<ng-template popoverContent let-row="row">
+			<app-pregnancy [patientId]="row.patientIdUlid">
+				<ng-container popoverCloseAction>
+					<app-button
+						(clicked)="pregnantPopover.closed.emit()"
+						[variant]="'icon'"
+						[color]="'accent'"
+						[size]="'sm'"
+						class="inline-flex">
+						<app-icon [icon]="'cancel'" [size]="'sm'" class="text-accent-400"></app-icon>
+					</app-button>
+				</ng-container>
+			</app-pregnancy>
+		</ng-template>
+	</app-popover>
+
+	<app-popover
+		#chronicDiseasePopover="popover"
+		[fixedWidth]="300"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'after']"
+		[panelClass]="'popover-disease'"
+		[elevation]="0"
+		[backdropClass]="'backdrop'">
+		<ng-template popoverContent let-row="row">
+			<app-chronic-disease [patientId]="row.patientIdUlid">
+				<ng-container popoverCloseAction>
+					<app-button
+						(clicked)="chronicDiseasePopover.closed.emit()"
+						[variant]="'icon'"
+						[color]="'accent'"
+						[size]="'sm'"
+						class="inline-flex">
+						<app-icon [icon]="'cancel'" [size]="'sm'" class="text-accent-400"></app-icon>
+					</app-button>
+				</ng-container>
+			</app-chronic-disease>
+		</ng-template>
+	</app-popover>
+
+	<app-popover
+		#medPkgPopover="popover"
+		[fixedWidth]="200"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'after']"
+		[panelClass]="'popover-disease'"
+		[elevation]="0"
+		[backdropClass]="'backdrop'">
+		<ng-template popoverContent let-row="row">
+			<div class="popover-header padding-h-sm">
+				<div class="flex items-center gap-2">
+					<span class="inline-flex items-center justify-center h-[26px] w-[26px] rounded-full bg-cyan-100">
+						<app-icon [icon]="'hn-number'" [size]="'sm'" class="text-accent-500"></app-icon>
+					</span>
+					<span class="text-purple-500">{{ t("Package Active") }}</span>
+				</div>
+				<app-button
+					(clicked)="medPkgPopover.closed.emit()"
+					[variant]="'icon'"
+					[color]="'accent'"
+					[size]="'sm'"
+					class="inline-flex">
+					<app-icon [icon]="'cancel'" [size]="'sm'" class="text-accent-400"></app-icon>
+				</app-button>
+			</div>
+			<div class="popover-body no-content-padding">
+				<div class="flex flex-col">
+					<div
+						*ngFor="let medPkg of row.medicalPackagesList; let last = last"
+						class="text-body3 px-3 py-3"
+						[ngClass]="{ 'border-b border-hr': !last }">
+						{{ medPkg }}
+					</div>
+				</div>
+			</div>
+		</ng-template>
+	</app-popover>
+
+	<app-popover
+		#forwardToDoctor="popover"
+		[fixedWidth]="355"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'before']"
+		[panelClass]="'popover-forward-doctor'"
+		[elevation]="0"
+		[backdropClass]="'backdrop'">
+		<ng-template popoverContent let-data="data">
+			<app-forward-to-doctor
+				[selectedDoctor]="data?.doctor?.idUlid"
+				[visitId]="data?.visitIdUlid"
+				[queueId]="data.queueId"
+				[queueSlot]="data.nurseStationQueueSlot"
+				[organizationId]="organizationId"
+				[stationUuid]="data.nurseStationId"
+				(doctorSelected)="onDoctorSelected($event, data)">
+			</app-forward-to-doctor>
+		</ng-template>
+	</app-popover>
+
+	<app-popover
+		#patientJourney="popover"
+		[fixedWidth]="180"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'before']"
+		[panelClass]="'popover-patient-journey'"
+		[elevation]="0"
+		[backdropClass]="'backdrop'">
+		<ng-template popoverContent let-data="data">
+			<app-patient-journey [visitId]="data?.visitIdUlid"></app-patient-journey>
+		</ng-template>
+	</app-popover>
+	<ng-template #severityTemplate let-col="colDef" let-index="index" let-row>
+		<div class="px-14">
+			<app-chip-set
+				[list]="
+					row.visitType === appointmentTypeEnum.CONSULT ? row?.opdPatientVisit?.severity?.label : row.severityValue
+				"
+				[size]="'md'"
+				[status]="getStatus(row)"
+				[isClickable]="false">
+			</app-chip-set>
+		</div>
+	</ng-template>
+	<ng-template #arrivedByTemplate let-col="colDef" let-index="index" let-row>
+		<span>{{
+			row.visitType === appointmentTypeEnum.CONSULT ? row?.opdPatientVisit?.arrivedBy?.label : row?.arrivedByLabel
+		}}</span>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,79 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<section class="flex justify-between">
+		<section class="w-fit bg-white mb-4">
+			<app-button [routerLink]="'/payer-type/company-contract-management'" [variant]="'stroked'">
+				<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-black">{{ t("Back") }}</span>
+			</app-button>
+		</section>
+		<section>
+			<app-button *ngIf="isEdit; else addButton" (clicked)="onSubmitCompanyItem()">
+				<app-icon [icon]="'save'"></app-icon>
+				<span>{{ t("Save") }}</span>
+			</app-button>
+			<ng-template #addButton>
+				<app-button (click)="onSubmitCompanyItem()">
+					<app-icon [icon]="'add-new'"></app-icon>
+					<span>{{ t("Add") }}</span>
+				</app-button>
+			</ng-template>
+		</section>
+	</section>
+	<ng-container *ngIf="!isLoading; else loader">
+		<app-card>
+			<app-block-info>
+				<div slotBlockTitle>
+					<span *ngIf="!isEdit; else editHeader">{{ t("Information") }}</span>
+					<ng-template #editHeader>
+						<span>{{ t("Edit Information") }} :</span></ng-template
+					>
+				</div>
+				<app-basic-info-form
+					[baseInfoFormControl]="basicItemFormGroup"
+					[companyItemId]="companyItemId"></app-basic-info-form>
+
+				<app-address-form-v2
+					[addressFormGroup]="basicItemFormGroup.controls.head_quarters"
+					[tittle]="t('head_quarters')"></app-address-form-v2>
+				<hr />
+				<app-address-form-v2
+					[addressFormGroup]="basicItemFormGroup.controls.business_office"
+					[tittle]="t('business_office')"></app-address-form-v2>
+				<hr />
+				<app-address-form-v2
+					[addressFormGroup]="basicItemFormGroup.controls.invoice_address"
+					[tittle]="t('invoice_address')"></app-address-form-v2>
+				<!-- <app-basic-info
+					[baseInfoFormControl]="basicItemFormGroup"
+					(formState)="handleFormSubmit($event)"></app-basic-info> -->
+				<!-- contact persons ? -->
+				<!-- address ? -->
+				<!-- <app-address-form-v2
+						[addressFormGroup]="basicItemFormGroup.controls.head_quarters"
+						[tittle]="t('headQuarters_address')"></app-address-form-v2>
+					<hr />
+					<app-address-form-v2
+						[addressFormGroup]="basicItemFormGroup.controls.business_office"
+						[tittle]="t('business_address')"></app-address-form-v2>
+					<hr />
+					<app-address-form-v2
+						[addressFormGroup]="basicItemFormGroup.controls.invoice_address"
+						[tittle]="t('invoice_address')"></app-address-form-v2> -->
+				<!-- address ? -->
+			</app-block-info>
+			<ng-container>
+				<hr />
+				<div class="w-full py-2">
+					<app-update-at-info-v2
+						[updatedAt]="updatedAt"
+						[updatedBy]="updatedByName"
+						[isVerticalSmall]="true"></app-update-at-info-v2>
+				</div>
+			</ng-container>
+		</app-card>
+	</ng-container>
+
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,71 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<app-generic-form-table
+		class="mt-4 catalog-form-table"
+		[isLoading]="isLoading"
+		[isFullBorder]="true"
+		[columns]="columns"
+		[rawData]="formValues"
+		[formData]="rowsData"
+		[length]="totalItems"
+		[isResultItemCountVisible]="true"
+		(pageChanged)="pageChanged($event)"
+		(sortChanged)="sortChanged($event)"
+		[cellTemplate]="{
+			frequency_name: inputTemplate,
+			frequency_name_local: inputTemplate,
+			quantity: inputTemplate,
+			ipd_standard_time: ipdStandardTimeInputTemplate,
+			is_active: statusTemplate
+
+		}">
+	</app-generic-form-table>
+
+	<div class="flex justify-end mt-6">
+		<div class="multiple-entry-btn">
+			<span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+				<span>{{ t("add_more_frequency") }}</span>
+			</span>
+			<app-button (clicked)="addRow()" [elementId]="'frequency-add-more'" [color]="'accent'">
+				<app-icon [icon]="'plus'"></app-icon>
+				<span>{{ t("add_more") }}</span>
+			</app-button>
+		</div>
+	</div>
+
+	<ng-template #inputTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			[control]="row.controls[col.fieldId]"
+      [placeholder]="t(col.fieldId) + ' *'"
+			[classField]="'borderless'"
+			[elementId]="'frequency-' + index"
+      [isRequired]="true"
+			(keyupEnterEvent)="addRow()">
+		</app-input-text>
+	</ng-template>
+
+  <ng-template #ipdStandardTimeInputTemplate let-col="colDef" let-index="index" let-row>
+      <app-ipd-standard-time [form]="row.controls[col.fieldId]"></app-ipd-standard-time>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex mt-1 justify-around h-14">
+			<app-input-slide-toggle
+				[control]="row.controls.is_active"
+				[isChecked]="row.controls.is_active.value"
+				[isToggleGray]="true"
+				[size]="'md'"
+				[title]="row.controls.is_active.value ? t('active') : t('inactive')"
+				[labelPosition]="'before'"
+				[elementId]="'is-active-' + index">
+			</app-input-slide-toggle>
+			<app-button
+				[variant]="'icon'"
+				[size]="'sm'"
+				*ngIf="formValues.length !== 1"
+				(clicked)="removeRow(index, row.controls.id.value)">
+				<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

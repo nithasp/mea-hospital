@@ -1,0 +1,14 @@
+.tabs-nav-menu {
+	.tab {
+		padding: 0.5rem;
+		margin: 0.5rem 0.25rem;
+		border-radius: 5px;
+		font-size: 12px;
+		cursor: pointer;
+
+		&.active {
+			background-color: #00a8ff;
+			color: #fff;
+		}
+	}
+}

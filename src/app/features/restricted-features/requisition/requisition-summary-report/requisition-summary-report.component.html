@@ -1,0 +1,67 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Requisition Report") }}</span>
+		</app-header>
+
+		<app-page>
+			<app-error-handler>
+				<app-card [classRoot]="'card-table'">
+					<div class="report-content">
+						<div class="layout">
+							<div class="flex items-baseline justify-center mb-3 mt-3">
+								<strong class="text-accent-500">ออกรายงานสรุปรายการเบิก</strong>
+							</div>
+							<form [formGroup]="formGroup">
+								<div class="grid grid-cols-2 gap-sm">
+									<app-select
+										[control]="formGroup.controls.referralTypes"
+										[isDisabled]="disableTypeOptions"
+										[isAsyncData]="false"
+										[label]="'ประเภทรายงาน'"
+										[isMultiple]="true"
+										[isChipVisible]="true"
+										(selectionChanged)="setChipReferralTypes($event)"
+										[chipData]="referralTypesChip"
+										[options]="referralTypeOptions"
+										class="col-span-2"
+										[placeholder]="'ประเภทรายงาน'"></app-select>
+
+									<app-input-date
+										[maxDate]="formGroup.controls.end_date.value"
+										[control]="formGroup.controls.start_date"
+										[label]="'ตั้งแต่วันที่'"
+										[errorRequired]="'Date is required'"
+										[placeholder]="'ตั้งแต่วันที่'"></app-input-date>
+									<app-input-date
+										[minDate]="formGroup.controls.start_date.value"
+										[control]="formGroup.controls.end_date"
+										[label]="'ถึงวันที่'"
+										[errorRequired]="'Date is required'"
+										[placeholder]="'ถึงวันที่'"></app-input-date>
+
+									<app-select
+										[control]="formGroup.controls.division"
+										[isAsyncData]="false"
+										[isSearchable]="true"
+										[label]="'ฝ่าย/สังกัด'"
+										[options]="divisionOptions"
+										class="col-span-2"
+										[placeholder]="'ฝ่าย/สังกัด'"></app-select>
+								</div>
+								<div class="flex justify-end gap-cta">
+									<app-button [color]="'accent'" (clicked)="cancelHandler()">
+										<span>{{ t("Cancel") }}</span>
+									</app-button>
+									<app-button (clicked)="submitHandler()">
+										<span>{{ t("Print Report") }}</span>
+									</app-button>
+								</div>
+							</form>
+						</div>
+					</div>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

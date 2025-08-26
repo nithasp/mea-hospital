@@ -1,0 +1,70 @@
+<ng-container>
+	<ng-container *ngIf="!isLoading; else loader">
+		<div class="print-wrapper">
+			<div class="header-content">
+				<p class="text-h5 px-4 py-1">Print</p>
+			</div>
+			<div class="header-content">
+				<p class="text-h7 px-4 py-1">
+					Language type :
+					<app-button
+						[classRoot]="'btn-text'"
+						[matMenuTriggerFor]="menuLanguage"
+						[size]="'sm'"
+						[variant]="'basic'"
+						color="accent">
+						{{ currentSelectedLang | isEmpty }}
+						<app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+					</app-button>
+					<mat-menu #menuLanguage="matMenu">
+						<app-button [variant]="'menuItem'" (click)="changeLanguage(languageEnum.ENGLISH)">
+							{{ languageEnum.ENGLISH }}
+						</app-button>
+						<app-button [variant]="'menuItem'" (click)="changeLanguage(languageEnum.THAI)">
+							{{ languageEnum.THAI }}
+						</app-button>
+					</mat-menu>
+				</p>
+			</div>
+
+			<div class="wrapper-container">
+				<div class="content-wrapper gap-2 gap-1 pr-1 px-2">
+					<ng-container *ngIf="!isPdfLoading; else pdfloader">
+						<div class="printable" mat-dialog-content>
+							<div id="printable-area">
+								<pdf-viewer
+									*ngIf="sanitizedPdfUrl"
+									[src]="sanitizedPdfUrl"
+									[original-size]="false"
+									[render-text]="true"
+									style="display: block; width: 100%; height: 480px"></pdf-viewer>
+							</div>
+						</div>
+					</ng-container>
+				</div>
+			</div>
+
+			<div mat-dialog-actions class="dialog-actions">
+				<app-button class="align-start mr-1" mat-dialog-close [size]="'md'" [color]="'accent'">
+					<app-icon [icon]="'cancel'" [size]="'sm'"></app-icon>
+					<span>Cancel</span>
+				</app-button>
+				<app-button class="align-end" [size]="'md'" (click)="printPdf()">
+					<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+					<span>Print</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-container>
+	<ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="isLoading"></app-loader-content>
+	</ng-template>
+
+	<ng-template #pdfloader>
+		<app-loader-content
+			class="min-h-[350px]"
+			[type]="'spinner'"
+			[color]="'primary'"
+			[isLoading]="isPdfLoading"></app-loader-content>
+	</ng-template>
+</ng-container>

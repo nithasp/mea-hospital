@@ -1,0 +1,112 @@
+<div class="maual-upload">
+	<div class="header">
+		<div class="header-title">
+			<h3>Report</h3>
+		</div>
+	</div>
+
+	<div class="report-wrapper">
+		<app-block-info class="report-items-list" [isBlockContent]="false">
+			<div slotBlockTitle>Report: {{ orderResult?.investigation_class?.title }}</div>
+			<!-- <div slotBlockCta>
+				<app-tab-links [appearance]="'boxed'">
+					<app-tab-link link="inLab" (click)="setActiveTab('inLab', $event)" [isActive]="activeTab === 'inLab'">
+						<span>IN LAB</span>
+					</app-tab-link>
+					<app-tab-link link="outLab" (click)="setActiveTab('outLab', $event)" [isActive]="activeTab === 'outLab'">
+						<span>OUT LAB</span>
+					</app-tab-link>
+				</app-tab-links>
+			</div> -->
+		</app-block-info>
+		<div class="grid grid-cols-3 gap-0" *ngIf="orderResult">
+			<div class="col-span-1 pl-4 pt-2 header-detail-title">Investigation Class: {{ orderResult?.title }}</div>
+			<div class="col-span-1 pt-1 pt-2 header-detail-title flex items-center">
+				Priority:
+				<app-chip-status
+					[activeStatusText]="getSeverityStatusText(orderResult.priority)"
+					[activeStatus]="getSeverityStatusValue(orderResult.priority)"
+					[isClickable]="false">
+				</app-chip-status>
+			</div>
+			<div class="col-span-1 pr-4 pt-2 header-detail-title">
+				Order Date: {{ orderResult?.created_at | commonDateTime }}
+			</div>
+
+			<div class="col-span-1 pl-4 header-detail-title">Order no: {{ orderResult?.id }}</div>
+			<div class="col-span-1 header-detail-title">Department: {{ orderResult?.examination?.department }}</div>
+			<div class="col-span-1 pr-4 header-detail-title">
+				Ordering Doctor:{{ orderResult?.examination?.requester_name }}
+			</div>
+
+			<div class="col-span-1 pl-4 header-detail-title">
+				Result Date:{{ orderResult?.investigation_class?.created_at | commonDateTime }}
+			</div>
+			<div class="col-span-1 header-detail-title">Report by: N/a</div>
+			<div class="col-span-1 pt-2 pr-4 header-detail-title">
+				<!-- <app-select
+					[isAsyncData]="false"
+					[label]="'Approved By'"
+					[options]="options"
+					[placeholder]="'Approved By'"
+					[formControl]="defaultSelected"
+					class="w-full">
+				</app-select> -->
+			</div>
+		</div>
+
+		<div class="data-block-items">
+			<div class="grid grid-cols-6 gap-4 header-title-custom">
+				<!-- Header -->
+				<div *ngFor="let key of headerKeys" class="col-span-1 pl-2 pr-2 pt-1 pb-1">
+					{{ headerTitleMap[key] }}
+				</div>
+				<!-- // Header -->
+			</div>
+			<form class="example-form" [formGroup]="ReportForms">
+				<div formArrayName="items">
+					<div
+						class="grid grid-cols-6 gap-0 details detail-row"
+						*ngFor="let itemControl of items.controls; let i = index"
+						[formGroupName]="i">
+						<div class="col-span-1 pl-2 pt-1 pb-1">{{ orderResult?.title }}</div>
+						<div class="col-span-1 pl-2 pr-2 pt-1 pb-1">{{ itemControl.get("title")?.value }}</div>
+						<div class="col-span-1 pl-2 pr-2 pt-1 pb-1">
+							<input formControlName="optional" placeholder="'00.00'" />
+							<!-- <app-input-text [control]="getControl('optional')" [elementId]="'optional'"></app-input-text> -->
+						</div>
+						<div class="col-span-1 pl-2 pr-2 pt-1 pb-1">{{ itemControl.get("unit")?.value }}</div>
+						<div class="col-span-1 pl-2 pr-2 pt-1 pb-1">{{ itemControl.get("normal_range")?.value }}</div>
+						<div class="col-span-1 pr-2 pt-1 pb-1">
+							<input formControlName="comment" placeholder="'comment'" />
+						</div>
+					</div>
+				</div>
+			</form>
+		</div>
+		<div class="data-block-items" (click)="fileInput.click()">
+			<div class="file-upload flex justify-center items-center border-dashed border-2">
+				<input type="file" #fileInput style="display: none" />
+				<div class="upload-instruction flex justify-center items-center">
+					<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+						<path
+							d="M15.0043 8.66627C14.5414 6.31742 12.4785 4.55408 10.0002 4.55408C8.03266 4.55408 6.32378 5.67063 5.47275 7.30462C3.42346 7.52248 1.83032 9.25859 1.83032 11.3623C1.83032 12.4457 2.2607 13.4848 3.02678 14.2508C3.79286 15.0169 4.83188 15.4473 5.91528 15.4473H14.766C15.2131 15.4473 15.6557 15.3593 16.0687 15.1882C16.4817 15.0171 16.857 14.7664 17.1731 14.4503C17.4892 14.1342 17.74 13.7589 17.911 13.3459C18.0821 12.9329 18.1702 12.4902 18.1702 12.0432C18.1702 10.2458 16.7745 8.78882 15.0043 8.66627ZM14.766 14.0857H5.91528C5.19302 14.0857 4.50033 13.7987 3.98961 13.288C3.4789 12.7773 3.19198 12.0846 3.19198 11.3623C3.19198 9.96665 4.23364 8.80244 5.61572 8.65946L6.3442 8.58457L6.68462 7.93779C7.3314 6.69187 8.59774 5.91573 10.0002 5.91573C11.784 5.91573 13.3227 7.18207 13.6699 8.93179L13.8742 9.95303L14.9158 10.0279C15.9779 10.096 16.8085 10.9879 16.8085 12.0432C16.8085 12.5849 16.5933 13.1044 16.2103 13.4874C15.8272 13.8705 15.3077 14.0857 14.766 14.0857ZM7.27694 10.6815H9.01305V12.724H10.9874V10.6815H12.7236L10.0002 7.95821L7.27694 10.6815Z"
+							fill="#00A8FF" />
+					</svg>
+					<span class="text-primary-default mr-1 font-bold"> Drag & Drop files here or</span>
+					<span>Click to Upload</span>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="flex footer-dialog py-3 justify-end pr-3">
+		<app-button class="mr-2" (click)="save()" [isLoading]="isSaveLoading" [color]="'primary'">
+			<span>Save</span>
+		</app-button>
+
+		<app-button (click)="closeDialog()" [color]="'accent'">
+			<span>Close</span>
+		</app-button>
+	</div>
+</div>

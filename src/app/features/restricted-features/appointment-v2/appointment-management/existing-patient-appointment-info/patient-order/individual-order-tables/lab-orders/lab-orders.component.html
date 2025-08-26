@@ -1,0 +1,288 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="my-2">
+		<ng-container [ngSwitch]="checkHistoryFlag">
+			<ng-container *ngSwitchCase="1">
+				<app-flag
+					*ngIf="notifyFlagVisible"
+					[status]="'yellow'"
+					[icon]="'info'"
+					[title]="t('duplicate_order_same_visit', { item: checkedItemName })"
+					[classTitle]="'text-accent-default'"
+					[isBold]="false"
+					[isClosable]="true"
+					(closeClicked)="notifyFlagVisible = false"></app-flag>
+			</ng-container>
+
+			<ng-container *ngSwitchCase="-1">
+				<app-flag
+					*ngIf="notifyFlagVisible"
+					[status]="'error'"
+					[icon]="'info'"
+					[title]="t('document_attached', { document_name: '' })"
+					[classTitle]="'text-accent-default'"
+					[isBold]="false"></app-flag>
+			</ng-container>
+		</ng-container>
+	</div>
+	<app-individual-order-tables
+		[title]="'lab'"
+		[itemsCount]="rowsData.length"
+		[titleIcon]="'erlenmeyer-flask'"
+		[catalogId]="'lab'"
+		[mode]="mode"
+		(addRowClicked)="addRow()"
+		(deleteRowClicked)="deleteRow($event)"
+		(deleteCatalogClicked)="deleteCatalog($event)">
+		<ng-container slotTable>
+			<app-generic-form-table
+				class="mt-2 catalog-form-table"
+				[isLoading]="isLoading"
+				[columns]="columns"
+				[rawData]="formValues"
+				[formData]="rowsData"
+				[showPaginator]="false"
+				[isFullBorder]="true"
+				[cellTemplate]="{
+					investigation_name: investigationNameTemplate,
+					child_item: childItemTemplate,
+					instruction: instructionTemplate,
+					severity: severityTemplate,
+					turnaround: turnaroundTemplate,
+					order_item_id: orderNoTemplate,
+					price: priceTemplate,
+					ordered_by: orderedByTemplate,
+				
+				}">
+			</app-generic-form-table>
+			<!-- outlet_id: outletTemplate -->
+		</ng-container>
+	</app-individual-order-tables>
+	<ng-template #investigationNameTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container
+			*ngIf="
+				row.controls.order_item_status.value === patientOrderStatus.PENDING || !row.controls.order_item_status.value;
+				else viewInvestigationName
+			">
+			<div class="flex items-center gap-x-sm">
+				<ng-container [ngSwitch]="row.controls.order_alert.value">
+					<ng-container *ngSwitchCase="1">
+						<app-icon
+							[icon]="'info'"
+							[mode]="'popover'"
+							[popoverTriggerOn]="'hover'"
+							[message]="t('duplicate_order_tt')"
+							[popoverClass]="'popover-radius-sm popover-dark-bg'"
+							[popoverPrefixIcon]="'status'"
+							[popoverPrefixIconClass]="'text-yellow-default'"
+							class="rounded-full p-1 bg-yellow-100"
+							[classRoot]="'text-yellow-default'"></app-icon>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="-1">
+						<app-icon
+							[icon]="'info'"
+							[mode]="'popover'"
+							[popoverTriggerOn]="'hover'"
+							[message]="t('blocked_order_tt')"
+							[popoverClass]="'popover-radius-sm popover-dark-bg'"
+							[popoverPrefixIcon]="'status'"
+							[popoverPrefixIconClass]="'text-red-default'"
+							class="rounded-full p-1 bg-red-100"
+							[classRoot]="'text-red-default'"></app-icon>
+					</ng-container>
+				</ng-container>
+
+				<app-select
+					[elementId]="col.fieldId + index"
+					[control]="row.controls.lab_item_id"
+					[isSearchable]="true"
+					[isEditableSearchTerm]="true"
+					[isAsyncData]="true"
+					[apiCallV2]="investigationNameOptions"
+					[isV2Apis]="true"
+					[pageConfigV2]="investigationNameFilter"
+					[isRequired]="false"
+					[isClearable]="false"
+					[showSideChecked]="true"
+					[isChipVisible]="false"
+					[isSetDefaultValue]="false"
+					[setInitialValueAsDefault]="false"
+					[groupBy]="SelectLabClassGroupBy"
+					[optionTemplateRef]="optionTemplateRef"
+					[labelTemplateRef]="labelTemplateRef"
+					(selectionChanged)="selectionChanged($event, index)"
+					[classRoot]="'no-floating-placeholder borderless custom-label-auto-height'"
+					[label]="t('investigation_name')"
+					class="flex-1">
+					<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+						<div class="flex flex-row items-center justify-between">
+							<span>{{ item.data.item_name_english }}</span>
+							<span class="text-primary-default font-semibold text-body4 py-2 truncate">{{ item.data.item_id }}</span>
+						</div>
+					</ng-template>
+
+					<ng-template let-index="index" let-item="data" let-search="search" ng-label-tmp #labelTemplateRef>
+						<div class="flex flex-col">
+							<span class="text-body3">{{ item?.data?.item_name_english }}</span>
+							<span class="text-primary-500 text-bold text-body4">{{ item?.data?.item_id }}</span>
+						</div>
+					</ng-template>
+				</app-select>
+			</div>
+		</ng-container>
+
+		<ng-template #viewInvestigationName>
+			<div class="flex flex-col px-3">
+				<span class="text-body3">{{ row.controls.lab_item_name.value }}</span>
+				<span class="text-primary-500 text-bold text-body4">{{ row.controls.lab_item_id_no.value }}</span>
+			</div>
+		</ng-template>
+	</ng-template>
+
+	<ng-template #orderedByTemplate let-col="colDef" let-index="index" let-row>
+		{{ row.controls.created_by.value | isEmpty }}
+	</ng-template>
+
+	<ng-template #childItemTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set [isClickable]="false" [list]="formatChildItem(row.controls.child_item.value)" [size]="'md'">
+		</app-chip-set>
+	</ng-template>
+
+	<ng-template #instructionTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+		<ng-container
+			*ngIf="
+				mode === 'add' ||
+					row.controls.order_item_status.value === patientOrderStatus.PENDING ||
+					!row.controls.order_item_status.value;
+				else instructionViewTemplate
+			">
+			<app-editable-table-cell
+				[control]="row.controls.instruction"
+				(onBlurEvent)="valueUpdated(index)"></app-editable-table-cell>
+		</ng-container>
+
+		<ng-template #instructionViewTemplate>
+			{{ row.controls.instruction.value }}
+		</ng-template>
+	</ng-template>
+
+	<ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-row justify-between">
+			<span>
+				{{ row.controls.price.value | formatPrice }}
+			</span>
+			<div class="grid grid-cols-2">
+				<ng-container [ngSwitch]="row.controls.order_item_status.value">
+					<ng-container *ngSwitchCase="patientOrderStatus.PENDING">
+						<app-icon [icon]="'order-pending-filled'" [classRoot]="'text-yellow-default'"></app-icon>
+						<app-delete-patient-order
+							[mode]="mode"
+							[orderItemId]="row.controls.order_item_id.value"
+							[module]="'lab'"
+							(deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="patientOrderStatus.CONFIRMED">
+						<app-icon class="col-span-full" [icon]="'check-circle'" [classRoot]="'text-cyan-default'"></app-icon>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="patientOrderStatus.CANCELLED">
+						<app-button class="col-span-full" [variant]="'icon'" [status]="'error'" [size]="'sm'">
+							<app-icon [icon]="'info'" [size]="'sm'"></app-icon>
+						</app-button>
+					</ng-container>
+
+					<ng-container *ngSwitchDefault>
+						<app-delete-patient-order
+							*ngIf="mode === 'edit' || rowsData.length > 1"
+							[mode]="mode"
+							[orderItemId]="row.controls.order_item_id.value"
+							[module]="'lab'"
+							(deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+					</ng-container>
+				</ng-container>
+			</div>
+		</div>
+	</ng-template>
+
+	<ng-template #severityTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container
+			*ngIf="
+				mode === 'add' ||
+					row.controls.order_item_status.value === patientOrderStatus.PENDING ||
+					!row.controls.order_item_status.value;
+				else severityViewTemplate
+			">
+			<ng-container *ngIf="!!severityList.length">
+				<app-chip-status
+					[list]="severityList"
+					[size]="'md'"
+					[activeStatusText]="getActiveSeverity(row.controls.severity_id.value).value"
+					[activeStatus]="getActiveSeverity(row.controls.severity_id.value).status ?? 'success'"
+					[activeStatusIconShow]="true"
+					[activeStatusIcon]="getActiveSeverity(row.controls.severity_id.value).iconPrefix ?? 'priority-normal'"
+					(selectionChanged)="changeSeverity($event, index)">
+				</app-chip-status>
+			</ng-container>
+		</ng-container>
+
+		<ng-template #severityViewTemplate>
+			<app-chip-status
+				[size]="'md'"
+				[isClickable]="false"
+				[activeStatusText]="getActiveSeverity(row.controls.severity_id.value)?.value ?? 0"
+				[activeStatus]="getActiveSeverity(row.controls.severity_id.value)?.status ?? 'success'"
+				[activeStatusIconShow]="true"
+				[activeStatusIcon]="getActiveSeverity(row.controls.severity_id.value)?.iconPrefix ?? 'priority-normal'"
+				(selectionChanged)="changeSeverity($event, index)">
+			</app-chip-status>
+		</ng-template>
+	</ng-template>
+
+	<ng-template #orderNoTemplate let-col="colDef" let-index="index" let-row>
+		{{ row.controls.order_id.value }}
+	</ng-template>
+
+	<ng-template #turnaroundTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center gap-1">
+			<span>
+				{{ row.controls.turn_around_time.value }}
+			</span>
+			<span>
+				{{ row.controls.turn_around_time_unit_name.value }}
+			</span>
+		</div>
+	</ng-template>
+
+	<!-- Outlet Field hide UAT req. -->
+	<!-- <ng-template #outletTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container
+			*ngIf="
+				mode === 'add' ||
+					row.controls.order_item_status.value === patientOrderStatus.PENDING ||
+					!row.controls.order_item_status.value;
+				else OutletIdViewTemplate
+			">
+			<ng-container>
+				<app-select
+					[elementId]="col.fieldId + index"
+					[control]="row.controls.outlet_id"
+					[isSearchable]="true"
+					[isAsyncData]="false"
+					[options]="outletsList"
+					[isRequired]="false"
+					[isClearable]="false"
+					[showSideChecked]="true"
+					[isSetDefaultValue]="mode === 'add'"
+					[setInitialValueAsDefault]="mode === 'add'"
+					[isChipVisible]="false"
+					[label]="t('outlet')">
+				</app-select>
+			</ng-container>
+		</ng-container>
+
+		<ng-template #OutletIdViewTemplate>
+			{{ row.controls.outlet_name.value }}
+		</ng-template>
+	</ng-template> -->
+</ng-container>

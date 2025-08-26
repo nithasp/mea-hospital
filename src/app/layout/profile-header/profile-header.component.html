@@ -1,0 +1,11 @@
+<ng-container *transloco="let t">
+	<div class="app-profile-header {{classRoot}}">
+		<div class="flex space-x-4 items-center">
+			<div class="header-placeholder-img flex-shrink-0">
+				<ng-content select="[slotProfileImage]"></ng-content>
+			</div>
+			<ng-content></ng-content>
+		</div>
+		<ng-content select="[slotProfileCTA]"></ng-content>
+	</div>
+</ng-container>

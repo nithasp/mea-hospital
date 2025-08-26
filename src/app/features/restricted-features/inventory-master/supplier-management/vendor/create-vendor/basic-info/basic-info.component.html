@@ -1,0 +1,213 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+	<p class="font-bold text-primary-900 text-label2 mb-4">{{ t("company_info") }} :</p>
+	<div class="grid-form grid-cols-2 gap-form">
+		<ng-container *ngIf="viewMode && viewData; else formDefault">
+			<app-text-info [elementId]="'vendor-id'" [isSubscript]="true" [title]="t('vendor_id') + ':'" class="col-start-1">
+				<span class="text-accent-900"> {{ viewData.vendor_id | isEmpty }}</span>
+			</app-text-info>
+			<app-text-info
+				[elementId]="'vendor-name'"
+				[isSubscript]="true"
+				[title]="t('vendor_name') + ':'"
+				class="col-start-1">
+				<span class="text-accent-900"> {{ viewData.vendor_name | isEmpty }}</span>
+			</app-text-info>
+			<app-text-info
+				[elementId]="'vendor-name-local'"
+				[isSubscript]="true"
+				[title]="t('vendor_name_local') + ':'"
+				class="col-auto">
+				<span class="text-accent-900"> {{ viewData.vendor_name_local | isEmpty }}</span>
+			</app-text-info>
+
+			<app-text-info
+				[elementId]="'company-reg'"
+				[isSubscript]="true"
+				[title]="t('company_registeration_no') + ':'"
+				class="col-auto">
+				<span class="text-accent-900"> {{ viewData.company_registration_number | isEmpty }}</span>
+			</app-text-info>
+
+			<app-text-info
+				[elementId]="'company-type'"
+				[isSubscript]="true"
+				[title]="t('company_type') + ':'"
+				class="col-auto">
+				<span class="text-accent-900"> {{ viewData.company_type?.company_type_name | isEmpty }}</span>
+			</app-text-info>
+
+			<app-text-info
+				[elementId]="'business-cat'"
+				[isSubscript]="true"
+				[title]="t('business_catagory') + ':'"
+				class="col-auto">
+				<span class="text-accent-900"> {{ viewData.business_category?.business_category_name | isEmpty }}</span>
+			</app-text-info>
+
+			<app-text-info
+				[elementId]="'tax-payor-no'"
+				[isSubscript]="true"
+				[title]="t('tax_payor_no') + ':'"
+				class="col-auto">
+				<span class="text-accent-900"> {{ viewData.tax_payer_number | isEmpty }}</span>
+			</app-text-info>
+
+			<app-text-info [elementId]="'email'" [isSubscript]="true" [title]="t('email') + ':'" class="col-auto">
+				<span class="text-accent-900"> {{ viewData.email | isEmpty }}</span>
+			</app-text-info>
+
+			<app-text-info [elementId]="'website'" [isSubscript]="true" [title]="t('website') + ':'" class="col-auto">
+				<span class="text-accent-900"> {{ viewData.website | isEmpty }}</span>
+			</app-text-info>
+
+			<app-text-info
+				[elementId]="'telephone-ex'"
+				[isSubscript]="true"
+				[title]="t('telephone_ex') + ':'"
+				class="col-auto">
+				<span class="text-accent-900"> {{ viewData.telephone_number | isEmpty }}</span>
+			</app-text-info>
+
+			<app-text-info [elementId]="'mobile-no'" [isSubscript]="true" [title]="t('mobile_no') + ':'" class="col-auto">
+				<span class="text-accent-900"> {{ viewData.mobile_phone | isEmpty }}</span>
+			</app-text-info>
+
+			<app-text-info [elementId]="'fax-no'" [isSubscript]="true" [title]="t('fax_no_ex') + ':'" class="col-auto">
+				<span class="text-accent-900"> {{ viewData.fax_number | isEmpty }}</span>
+			</app-text-info>
+
+			<div>
+				<div class="flex flex-col justify-end">
+					<app-text-info [elementId]="'fax-no'" [isSubscript]="true" [title]="t('location') + ':'" class="col-auto">
+						<span class="text-accent-900"> {{ viewData.location?.name || (viewData.location | isEmpty) }}</span>
+					</app-text-info>
+				</div>
+			</div>
+
+			<app-text-info
+				[elementId]="'supplier-no'"
+				[isSubscript]="true"
+				[title]="t('supplier_note') + ':'"
+				class="col-span-full">
+				<span class="text-accent-900"> {{ viewData.supplier_note | isEmpty }}</span>
+			</app-text-info>
+		</ng-container>
+		<ng-template #formDefault>
+			<app-input-text
+				[isRequired]="true"
+				[control]="VendorForm.controls.vendor_id"
+				[elementId]="'vendor-id'"
+				[label]="t('vendor_id') + ':'"
+				class="col-start-1"></app-input-text>
+			<app-input-text
+				[isRequired]="true"
+				[control]="VendorForm.controls.vendor_name"
+				[elementId]="'vendor-name'"
+				[label]="t('vendor_name') + ':'"
+				class="col-start-1"></app-input-text>
+
+			<app-input-text
+				[isRequired]="true"
+				[control]="VendorForm.controls.vendor_name_local"
+				[elementId]="'vendor-name-local'"
+				[label]="t('vendor_name_local') + ':'"
+				class="col-auto"></app-input-text>
+
+			<app-input-text
+				[elementId]="'company-reg'"
+				[control]="VendorForm.controls.company_registration_number"
+				[label]="t('company_registeration_no') + ':'"
+				class="col-auto"></app-input-text>
+
+			<!-- [classRoot]="'borderless'" -->
+			<app-select
+				[elementId]="'company-type'"
+				[options]="companytypeOptions"
+				[control]="VendorForm.controls.company_type"
+				[isAsyncData]="false"
+				[isMultiple]="false"
+				[isSearchable]="false"
+				[size]="'md'"
+				[label]="t('company_type') + ':'"
+				class="w-full"
+				[placeholder]="t('company_type')"
+				[isSetDefaultValue]="true"
+				(getInitialValueSet)="selectionChanges($event, 'company_type')"
+				(selectionChanged)="selectionChanges($event)">
+			</app-select>
+
+			<app-select
+				[elementId]="'business-cat'"
+				[options]="businessCategoryOptions"
+				[control]="VendorForm.controls.business_category"
+				[size]="'md'"
+				[label]="t('business_catagory') + ':'"
+				[isAsyncData]="false"
+				[isMultiple]="false"
+				[isSearchable]="false"
+				class="w-full"
+				[placeholder]="t('business_catagory') + ':'"
+				[isSetDefaultValue]="true"
+				(getInitialValueSet)="selectionChanges($event, 'business_catagory')"
+				(selectionChanged)="selectionChanges($event)">
+			</app-select>
+
+			<app-input-text
+				[type]="'number'"
+				[control]="VendorForm.controls.taxpayer_number"
+				[elementId]="'tax-payor-no'"
+				[label]="t('tax_payor_no') + ':'"
+				class="col-auto"></app-input-text>
+
+			<app-input-text
+				[control]="VendorForm.controls.email"
+				[elementId]="'email'"
+				[label]="t('email') + ':'"
+				class="col-auto"></app-input-text>
+			<app-input-text
+				[control]="VendorForm.controls.website"
+				[elementId]="'website'"
+				[label]="t('website') + ':'"
+				class="col-auto"></app-input-text>
+
+			<app-input-text
+				[control]="VendorForm.controls.telephone_number"
+				[elementId]="'tel-ex'"
+				[label]="t('telephone_ex') + ':'"
+				class="col-auto"></app-input-text>
+			<app-input-text
+				[control]="VendorForm.controls.mobile_phone"
+				[elementId]="'mobile-no'"
+				[label]="t('mobile_no') + ':'"
+				class="col-auto"></app-input-text>
+
+			<app-input-text
+				[control]="VendorForm.controls.fax_number"
+				[elementId]="'fax-no'"
+				[label]="t('fax_no_ex') + ':'"
+				class="col-auto"></app-input-text>
+			<div>
+				<div class="flex flex-col justify-end">
+					<app-text-info [elementId]="'fax-no'" [isSubscript]="true" [title]="t('location') + ':'" class="col-auto">
+						<div class="inline-flex flex-wrap gap-2">
+							<app-input-radio
+								[data]="locationOptions"
+								[control]="VendorForm.controls.location"
+								[isBlock]="false"
+								[isSubscript]="false"
+								(selectionChanged)="selectionChanges($event, 'location')"></app-input-radio>
+						</div>
+					</app-text-info>
+				</div>
+			</div>
+
+			<app-input-textarea
+				class="col-span-full"
+				[elementId]="'supplier-no'"
+				[control]="VendorForm.controls.supplier_note"
+				[label]="t('supplier_note') + ':'"
+				[placeholder]="t('supplier_note')"
+				[maxLength]="300"></app-input-textarea>
+		</ng-template>
+	</div>
+</ng-container>

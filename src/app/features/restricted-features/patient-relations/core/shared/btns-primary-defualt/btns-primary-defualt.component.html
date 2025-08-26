@@ -1,0 +1,5 @@
+<button [ngClass]="btnClass" (click)="handleClick()">
+	<img *ngIf="!isLoading && iconPath" [src]="iconPath" [class]="iconClass" />
+	<span *ngIf="!isLoading" class="text-md">{{ label }}</span>
+	<span *ngIf="isLoading" class="text-md">Loading...</span>
+</button>

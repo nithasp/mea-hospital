@@ -1,0 +1,79 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-dialog
+		[icon]="'info'"
+		[status]="'error'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t(data.title)">
+	</app-dialog>
+
+	<!-- [Content template] -->
+	<ng-template #content>
+		<app-accordion [classRoot]="'!gap-0 border-l-2 border-warn-default rounded-xxs'" [isMulti]="false">
+			<ng-container *ngFor="let row of rowsData.controls as FormGroup; let index = index">
+				<app-expansion-panel [toggleButtonClass]="'!border-0 !margin-0 !pl-xs'" [expanded]="openedIndex === index">
+					<div class="flex items-center gap-xs" slotTitle>
+						<app-button
+							[variant]="'icon'"
+							[size]="'sm'"
+							[isRounded]="true"
+							[status]="row.controls.notify_type.value == 1 ? 'danger' : 'error'">
+							<app-icon [icon]="row.controls.icon.value ?? 'doctor'" [size]="'sm'" class="text-warn-default"></app-icon>
+						</app-button>
+            <ng-container *ngIf="row.controls.title.value;else messageTemplate">
+              <span class="text-h6 text-accent-800">{{ row.controls.title.value }}</span>
+            </ng-container>
+
+            <ng-template #messageTemplate>
+              <span class="text-h6 text-accent-800">{{ row.controls.notify_message.value }}</span>
+            </ng-template>
+						
+						<ng-container *ngIf="row.controls.severity.value">
+							<app-chip-status
+								[activeStatusText]="row.controls.severity.value"
+                [activeStatusIcon]="getSeverityIcon(row.controls.severity.value)"
+								[activeStatusIconShow]="true"
+								[activeStatus]="getSeverityStatus(row.controls.severity.value)"
+								[isClickable]="false">
+							</app-chip-status>
+						</ng-container>
+					</div>
+
+					<section class="flex flex-col gap-xs">
+            <ng-container *ngIf="row.controls.title.value;">
+              <span class="text-accent-800">{{ row.controls.notify_message.value }}</span>
+            </ng-container>
+
+						<span class="text-accent-800">{{ t("continue_to_order_info") }}</span>
+						<app-input-textarea
+							[isRequired]="true"
+							[control]="row.controls.order_reason"
+							[label]="t('supporting_reason_in_order')"
+							[placeholder]="t('supporting_reason_in_order')"></app-input-textarea>
+
+            <ng-container *ngIf="row.controls.additional_message.value">
+              <div class="bg-warn-100 p-2 rounded">
+                <div class="text-label3">
+                  {{ t("drug_interaction_alert_note") }}    
+                </div>
+                <span class="text-body3">
+                  {{ row.controls.additional_message.value }}    
+                </span>
+              </div>
+            </ng-container>
+					</section>
+				</app-expansion-panel>
+			</ng-container>
+		</app-accordion>
+	</ng-template>
+
+	<!-- [Footer template] -->
+	<ng-template #footer>
+		<app-button (clicked)="saveReason()">
+			<span>{{ t("continue_ordering") }}</span>
+		</app-button>
+		<app-button [mat-dialog-close]="false" [color]="'accent'" type="button" variant="stroked">
+			<span>{{ t("Cancel") }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

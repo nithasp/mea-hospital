@@ -1,0 +1,95 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1">{{ t("basic_info") }}:</span>
+
+  
+		<section class="col-span-2">
+			<span class="font-medium">{{ actionName === "item" ? t("nutrition_item_id") : t("group_id") }}&nbsp;:</span>
+			<span>{{ viewModalData.item_id }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium"
+				>{{ actionName === "item" ? t("nutrition_item_name") : t("nutrition_group_name") }}&nbsp;:</span
+			>
+			<span>{{ viewModalData.item_name_english }}</span>
+		</section>
+		<section>
+			<span class="font-medium">{{ t("unit") }}&nbsp;:</span>
+			<span>{{ viewModalData.unit_english_obj.unit_english }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium"
+				>{{ actionName === "item" ? t("nutrition_item_name_local") : t("nutrition_group_name_local") }}&nbsp;:</span
+			>
+			<span>{{ viewModalData.item_name_local | isEmpty }}</span>
+		</section>
+		<section>
+			<span class="font-medium">{{ t("unit_local") }}&nbsp;:</span>
+			<span>{{ viewModalData.unit_local_obj.unit_local | isEmpty }}</span>
+		</section>
+
+		<section class="col-span-2 flex items-center">
+			<span class="font-medium">{{ t("keyword") }}:</span>
+			<span>
+				<app-chip-set
+					[isClickable]="false"
+					[size]="'md'"
+					[list]="formatKeyWords(viewModalData)"
+					[displayedChipCount]="getChipDisplayCount(viewModalData.search_keyword)">
+				</app-chip-set>
+			</span>
+		</section>
+	</div>
+
+	<hr class="col-span-full gap-primary" />
+
+	<div class="form-view-drawer mt-4">
+		<section>
+			<span class="font-medium">{{ t("nutrition_category") }}&nbsp;:</span>
+			<span>{{ viewModalData?.category?.category_name | isEmpty }}</span>
+		</section>
+		<section>
+			<span class="font-medium">{{ t("nutrition_sub_category") }}&nbsp;:</span>
+			<span>{{ viewModalData?.sub_category?.category_name | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium">{{ t("total_calorie") }}&nbsp;:</span>
+			<span>{{ viewModalData?.total_calorie | isEmpty }}</span>
+		</section>
+    <section class="flex">
+			<span class="font-medium">{{ t("halal_status") }}&nbsp;:</span>
+      <app-chip-status
+				[classRoot]="'mx-2'"
+				[size]="'md'"
+				[activeStatusIcon]="'status'"
+				[activeStatusIconShow]="true"
+				[activeStatusText]="viewModalData.halal_status ? t('on') : t('off')"
+				[activeStatus]="viewModalData.halal_status ? statusEnum.cyan : statusEnum.inactive"
+				[isClickable]="false"></app-chip-status>
+		</section>
+
+    <section class="col-span-2 flex flex-col">
+			<span class="font-medium">{{ t("order_notification_message") }}&nbsp;:</span>
+			<span >{{ viewModalData.order_confirm_text | isEmpty }}</span>
+		</section>
+    <section>
+			<span class="font-medium w-1/4">{{ t("instruction") }}&nbsp;:</span>
+			<span>{{ viewModalData?.instruction_english | isEmpty }}</span>
+		</section>
+    <section>
+			<span class="font-medium w-1/4">{{ t("instruction_local") }}&nbsp;:</span>
+			<span>{{ viewModalData?.instruction_local | isEmpty }}</span>
+		</section>
+    <section>
+			<span class="font-medium w-1/4">{{ t("instruction_local") }}&nbsp;:</span>
+			<span>{{ viewModalData?.description_english | isEmpty }}</span>
+		</section>
+    <section>
+			<span class="font-medium w-1/4">{{ t("instruction_local") }}&nbsp;:</span>
+			<span>{{ viewModalData?.description_local | isEmpty }}</span>
+		</section>
+	</div>
+</ng-container>

@@ -1,0 +1,189 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+  <app-drawer #drawerCreateSchedulePlan [classRoot]="'!w-[40%]'" [contentClass]="'grid'" [isDrawerHeader]="false" [isAutoFocus]="false">
+    <div class="flex justify-between items-center h-10 gap-xs py-2 px-4">
+      <div>
+        <p class="text-h6">{{ t("edit_schedule") }}</p>
+      </div>
+      <div>
+        <app-button [variant]="'icon'" [color]="'primary'" [size]="'md'" (clicked)="toggleDrawer()">
+          <app-icon [icon]="'cancel'"></app-icon>
+        </app-button>
+      </div>
+    </div>
+    <hr class="w-full" />
+
+    <div class="px-2">
+
+      <div class="col-span-2 py-xs px-md">
+        <div> {{t('schedule')}} </div>
+        <span class="text-label2"> {{ scheduleViewModal?.schedule_name | isEmpty }} </span>
+      </div>
+
+      <div class="col-span-2 py-xs px-md flex flex-row justify-between">
+        <div>
+          <div> {{t('hospital_clinic')}} </div>
+          <span class="text-label2"> {{ scheduleViewModal?.hospital_name | isEmpty }} </span>
+        </div>
+        <div class="w-[50%]">
+          <div>  {{t('plan_type')}} </div>
+          <span class="text-label2"> {{ scheduleViewModal?.schedule_master_obj?.plan_type?.name | isEmpty }} </span>
+        </div>
+      </div>
+
+      <div class="col-span-2 py-xs px-md flex flex-row justify-between">
+        <div>
+          <div> {{t('department')}} </div>
+          <span class="text-label2"> {{ scheduleViewModal?.department_name | isEmpty }}  </span>
+        </div>
+        <div class="w-[50%]">
+          <div> {{t('station')}} </div>
+          <span class="text-label2"> {{ scheduleViewModal?.station_name | isEmpty }} </span>
+        </div>
+      </div>
+
+			<div class="col-span-2 py-xs px-md">
+				<app-select
+					class="col-span-full"
+					[isRequired]="false"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[control]="editSchedulePlanForm.controls.room_uuid"
+					[isReload]="reloadRoom"
+					[apiCall]="hospitalRoomListApi"
+					[label]="t('room')"
+					[placeholder]="t('room')"
+				></app-select>
+			</div>
+    </div>
+
+    <div class="col-span-full pt-4">
+      <span class="text-body2 ml-4">{{t('services_day')}}&nbsp;:</span>
+      <div class="max-h-[24rem] overflow-auto">
+        <app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-2'">
+          <div slotCardContent>
+            <div class="flex gap-sm items-center">
+              <!-- [excludeItems]="getOtherSelectedDays(ind)" -->
+
+              <app-input-date
+                [elementId]="'service-date'"
+                [class]="'w-[95%] bg-white'"
+                [control]="editSchedulePlanForm.controls.service_date"
+                [minDate]="todayDate"
+                [isRequired]="true"
+                [isSubscript]="false"
+                [customDisplayFormat]="'DD/MM/YYYY'"
+                [label]="t('day')"
+                [placeholder]="t('day')">
+              </app-input-date>
+            </div>
+            <section class="flex flex-col gap-xs">
+              <div class="flex gap-sm items-center pt-4">
+                <app-input-time
+                  [class]="'w-[40%] bg-white'"
+                  [isRequired]="true"
+                  [format]="24"
+                  [minTime]="currentTime"
+									[isDisabled]="editSchedulePlanForm.controls.is_full_day.value ?? false"
+                  [label]="t('service_start')"
+                  [placeholder]="t('service_start')"
+                  [isSubscript]="false"
+                  [control]="editSchedulePlanForm.controls.start_time">
+                </app-input-time>
+                <app-input-time
+                  [class]="'w-[40%] bg-white'"
+                  [isRequired]="true"
+                  [label]="t('service_end')"
+                  [minTime]="editSchedulePlanForm.controls.start_time.value"
+									[isDisabled]="editSchedulePlanForm.controls.is_full_day.value ?? false"
+                  [format]="24"
+                  [placeholder]="t('service_end')"
+                  [isSubscript]="false"
+                  [control]="editSchedulePlanForm.controls.end_time">
+                </app-input-time>
+
+								<app-input-slide-toggle
+									[labelPosition]="'before'"
+									[title]="t('all_day')"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[control]="editSchedulePlanForm.controls.is_full_day"
+									(toggleChange)="showItemToggle($event)">
+								</app-input-slide-toggle>
+              </div>
+            </section>
+          </div>
+        </app-card-inner>
+      </div>
+
+			<ng-container *ngIf="!isStation">
+				<section class="grid-form grid-cols-2 gap-sm p-4">
+					<app-select
+						[elementId]="'slot-duration'"
+						[options]="slotDurationOptions"
+						[isAsyncData]="false"
+						[isRequired]="true"
+						[control]="editSchedulePlanForm.controls.slot_duration"
+						[label]="t('slot_duration')"
+						[placeholder]="t('slot_duration')"
+						(selectionChanged)="setSelectedSlot($event)">
+					</app-select>
+					<app-input-text
+						[elementId]="'allowed-patients'"
+						[type]="'number'"
+						[classField]="'inc-dec-remover'"
+						[control]="editSchedulePlanForm.controls.allowed_patients"
+						[placeholder]="t('allowed_patients')"
+						[label]="t('allowed_patients')">
+					</app-input-text>
+				</section>
+
+				<div class="col-span-2 py-xs px-md">
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'" [class]="'col-span-full pb-2'">
+						<div slotCardTitle class="flex justify-between w-full py-1.5">
+							<span>{{ t('allow_overbook') }}</span>
+							<app-input-slide-toggle
+								[isChecked]="false"
+								[isDisable]="true"
+								[isToggleGray]="true"
+								[isChecked]="!!editSchedulePlanForm.controls.allow_over_book.value"
+								[control]="editSchedulePlanForm.controls.allow_over_book"
+								[size]="'sm'"
+								[elementId]="'toggle-allow-over-book'">
+							</app-input-slide-toggle>
+						</div>
+					</app-card-inner>
+				</div>
+			</ng-container>
+
+      <div class="col-span-2 py-xs px-md mt-4">
+        <app-input-textarea
+          [control]="editSchedulePlanForm.controls.note"
+          [maxLength]="300"
+          [label]="t('note')"
+          [rows]="3"
+          [class]="'col-span-full'"
+          [isSubscript]="false"
+          [placeholder]="t('note')">
+        </app-input-textarea>
+      </div>
+    </div>
+
+    <section>
+      <div class="w-full flex px-6 py-2 justify-end ">
+        <span class="text-lable-4">{{t('edit_schedule_plan_info1')}}&nbsp;"<span class="font-semibold">{{t('confirm')}}</span>"</span>
+      </div>
+      <div class="w-full flex px-6 py-2 justify-end ">
+        <span class="text-lable-4">{{t('edit_schedule_plan_info2')}}&nbsp;"</span>
+      </div>
+
+      <div [class]="'flex w-full px-6 py-2 justify-end gap-md'">
+        <app-button [color]="'accent'" [variant]="'flat'" (clicked)="toggleDrawer()" [isDisabled]="isSubmitting">
+          <span class="text-accent-500">{{ t("cancel") }}</span>
+        </app-button>
+        <app-button [variant]="'flat'" (clicked)="checkAppointemnt()" [isLoading]="isSubmitting">
+          <span>{{ t("save") }}</span>
+        </app-button>
+      </div>
+    </section>
+  </app-drawer>
+</ng-container>

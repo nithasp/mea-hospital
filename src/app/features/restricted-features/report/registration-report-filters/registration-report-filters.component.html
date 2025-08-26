@@ -1,0 +1,100 @@
+<ng-container *transloco="let t; read: 'report'">
+  <ng-container *ngIf="!isLoading; else loaderTemplate">
+    <form *ngIf="registrationReportFiltersForm.controls as controls" class="flex flex-col gap-4 w-full"
+      [formGroup]="registrationReportFiltersForm">
+      <div class="grid grid-cols-3 gap-4">
+        <div class="flex flex-col gap-4">
+          <div class="inline-flex items-center gap-2 h-6">
+            <label for="registration-date" class="text-label3 text-primary-900">{{ t('registration_date') + ' : '
+              }}</label>
+            <app-input-radio elementId="registration-date" [control]="controls.dateType" [data]="dateChoicesRadioData"
+              [isTextNormal]="true" [isSubscript]="false">
+            </app-input-radio>
+          </div>
+          <div [ngSwitch]="controls.dateType.value">
+            <ng-container *ngSwitchCase="'Current Date'">
+              <ng-container
+                [ngTemplateOutletContext]="{ control: controls.requestedExactDate, label: t('exact_date'), id: 'appointment-date', isSubscript: true }"
+                [ngTemplateOutlet]="exactDateTemplate">
+              </ng-container>
+            </ng-container>
+            <ng-container *ngSwitchCase="'Date Range'">
+              <ng-container
+                [ngTemplateOutletContext]="{ control: controls.requestedDateRange, label: t('select_date_range'), id: 'appointment-date-range', isSubscript: true }"
+                [ngTemplateOutlet]="dateRangeTemplate">
+              </ng-container>
+            </ng-container>
+          </div>
+        </div>
+
+        <ng-container [ngSwitch]="reportType">
+          <ng-container *ngSwitchCase="REPORT_OPTIONS.ALL_REGISTERED_PATIENT_REPORT">
+            <div class="flex flex-col gap-4 col-start-1">
+              <div class="inline-flex items-center gap-2 h-6">
+                <label for="last-visit-date" class="text-label3 text-primary-900">{{ t('last_visit_date') + ' : '
+                  }}</label>
+              </div>
+              <ng-container
+                [ngTemplateOutletContext]="{ control: controls.lastVisitDate, label: t('exact_date'), id: 'last-visit-date' }"
+                [ngTemplateOutlet]="exactDateTemplate">
+              </ng-container>
+            </div>
+          </ng-container>
+          <ng-container *ngSwitchCase="REPORT_OPTIONS.MEDICAL_RECORD_BORROW_AND_RETURN_REPORT">
+            <div class="flex flex-col gap-4">
+              <div class="inline-flex items-center gap-2 h-6">
+                <label for="approved-date" class="text-label3 text-primary-900">{{ t('approved_date') + ' : '
+                  }}</label>
+              </div>
+              <ng-container
+                [ngTemplateOutletContext]="{ control: controls.approvedDate, label: t('exact_date'), id: 'approved-date' }"
+                [ngTemplateOutlet]="exactDateTemplate">
+              </ng-container>
+            </div>
+
+            <div class="flex flex-col gap-4 col-start-1">
+              <div class="inline-flex items-center gap-2 h-6">
+                <label for="return-date" class="text-label3 text-primary-900">{{ t('return_date') + ' : '
+                  }}</label>
+              </div>
+              <ng-container
+                [ngTemplateOutletContext]="{ control: controls.returnDate, label: t('exact_date'), id: 'return-date' }"
+                [ngTemplateOutlet]="exactDateTemplate">
+              </ng-container>
+            </div>
+
+            <div class="flex flex-col col-span-2 justify-end">
+              <label for="location-fields" class="text-label3 text-primary-900">{{ t('request_status') + ' : '
+                }}</label>
+              <div class="inline-flex gap-4 items-center">
+                <app-input-checkbox class="whitespace-nowrap" elementId="request-status-all"
+                  [control]="controls.requestStatusAll" [label]="t('all')"></app-input-checkbox>
+                <ng-container formArrayName="requestStatuses"
+                  *ngFor="let requestStatusForm of controls.requestStatuses.controls; let index = index">
+                  <app-input-checkbox *ngIf="currentLanguage$ | async as currentLanguage" class="whitespace-nowrap"
+                    [elementId]="'request-status-' + index" [control]="requestStatusForm.controls.checked"
+                    [label]="currentLanguage === TranslationLanguageEnum.THAI ? requestStatusForm.value.metaData!.thaiLabel : requestStatusForm.value.metaData!.label"></app-input-checkbox>
+                </ng-container>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+      </div>
+
+      <ng-template #dateRangeTemplate let-control="control" let-label="label" let-id="id" let-isSubscript="isSubscript">
+        <app-input-date-range class="{{ isSubscript ? 'relative' : '' }}" [elementId]="id" [label]="label + ' : '"
+          [control]="control" [maxDate]="control.value | getOneYearMaxDate" [isSubscript]="isSubscript ?? false"></app-input-date-range>
+      </ng-template>
+
+      <ng-template #exactDateTemplate let-control="control" let-label="label" let-id="id" let-isSubscript="isSubscript">
+        <app-input-date class="{{ isSubscript ? 'relative' : '' }}" elementId="id" suffixIcon="calendar-add-on"
+          [control]="control" [label]="label + ' : '" [maxDate]="todayDate" [isSubscript]="isSubscript ?? false">
+        </app-input-date>
+      </ng-template>
+    </form>
+  </ng-container>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="isLoading" [color]="'primary'" [class]="'min-h-[200px]'"></app-loader-content>
+  </ng-template>
+</ng-container>

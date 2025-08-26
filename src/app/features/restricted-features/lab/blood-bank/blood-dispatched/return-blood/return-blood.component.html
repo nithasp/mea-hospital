@@ -1,0 +1,47 @@
+<section *transloco="let t; read: 'labBloodBank'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'blood'"
+		[status]="'purple'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('return_blood')"
+		[description]="t('return_blood_desc')">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<form class="border-y border-hr pt-3" [formGroup]="bloodReturnForm">
+			<div class="flex flex-col gap-form mt-2">
+				<app-input-date
+					[elementId]="'return-date'"
+					[control]="bloodReturnForm.controls.return_date"
+					[minDate]="todayDate"
+					[label]="t('return_date') + ' :'">
+				</app-input-date>
+				<app-input-textarea
+					[rows]="4"
+					[maxLength]="noteMaxChar"
+					[elementId]="'reason'"
+					[isLength]="false"
+					[label]="t('reason') + ' :'"
+					[control]="bloodReturnForm.controls.return_note"
+					[placeholder]="t('reason') + ' :'">
+				</app-input-textarea>
+			</div>
+		</form>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex w-full mb-5 mr-4 justify-end">
+			<section class="flex gap-cta">
+				<app-button (clicked)="openDisposePanel()" [color]="'accent'">
+					<span>{{ t("dispose") }}</span>
+				</app-button>
+				<app-button (clicked)="returnBloodStock()" [isDisabled]="isLoading" [status]="'purple'">
+					<app-icon [icon]="'add-new'"></app-icon>
+					<span>{{ t("return") }}</span>
+				</app-button>
+			</section>
+		</div>
+	</ng-template>
+</section>

@@ -1,0 +1,28 @@
+<app-block-info>
+	<div slotBlockTitle>Single-line</div>
+	<div class="demo-block">
+		<app-button (clicked)="openSnackBar(msgShort)">Basic</app-button>
+		<app-button (clicked)="openSnackBarAction(msgShort)">with Action</app-button>
+		<app-button (clicked)="openSnackBarActionRow(msgShort)">with Status & Action</app-button>
+		<app-button (clicked)="openSnackBarStatus(msgShort)">Status & Action</app-button>
+		<app-button (clicked)="openSnackBarActionRowStatus(msgShort)">Status & Action Row</app-button>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Multi-line</div>
+	<div class="demo-block">
+		<app-button (clicked)="openSnackBar(msgLong)">Basic</app-button>
+		<app-button (clicked)="openSnackBarAction(msgLong)">with Action</app-button>
+		<app-button (clicked)="openSnackBarActionRow(msgLong)">with Status & Action</app-button>
+		<app-button (clicked)="openSnackBarStatus(msgLong)">Status & Action</app-button>
+		<app-button (clicked)="openSnackBarActionRowStatus(msgLong)">Status & Action Row</app-button>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Alert</div>
+	<div class="demo-block">
+		<app-button (clicked)="openSnackBarAlert(msgAlert)">Alert with Action</app-button>
+	</div>
+</app-block-info>

@@ -1,0 +1,16 @@
+# Stage 1: Build Angular application
+FROM node:18 as build-step
+WORKDIR /app
+COPY package.json ./
+RUN npm install --force
+COPY . .
+RUN yarn build --configuration uat-pmc
+
+
+# Stage 2: Serve application with Express.js
+FROM node:18
+WORKDIR /app
+COPY --from=build-step /app/dist ./dist
+COPY ./proxy-server ./
+RUN npm ci
+CMD [ "node", "server.js" ]

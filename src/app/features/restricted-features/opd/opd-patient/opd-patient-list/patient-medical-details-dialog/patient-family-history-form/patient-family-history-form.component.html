@@ -1,0 +1,167 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-container *ngIf="!isLoading; else loader">
+		<div class="grid grid-cols-4 gap-form">
+			<div>
+				<app-input-text
+          #fatherdisease
+					(blurEvent)="addFatherData()"
+					[control]="patientFamilyHistoryForm.controls.fatherDiseaseTitle"
+          (keyupEnterEvent)="focusNextField(motherdisease)"
+					[placeholder]="t('Disease of Father')"
+					[label]="t('Disease of Father')"></app-input-text>
+				<div *ngIf="diseaseOfFather?.length">
+					<ng-container>
+						<div class="flex flex-wrap item-center gap-xs">
+							<app-chip
+								*ngFor="let disease of diseaseOfFather"
+								(removedChip)="deleteDataInFatherChip(disease)"
+								[value]="disease"
+								[isRemovable]="true">
+								{{ disease }}</app-chip
+							>
+						</div>
+					</ng-container>
+				</div>
+			</div>
+			<div>
+				<app-input-text
+          #motherdisease
+					(blurEvent)="addMotherData()"
+					[control]="patientFamilyHistoryForm.controls.motherDiseaseTitle"
+					(keyupEnterEvent)="focusNextField(siblingsdisease)"
+					[placeholder]="t('Disease of Mother')"
+					[label]="t('Disease of Mother')"></app-input-text>
+				<div *ngIf="diseaseOfMother?.length">
+					<ng-container>
+						<div class="flex flex-wrap item-center gap-xs">
+							<app-chip
+								*ngFor="let disease of diseaseOfMother"
+								(removedChip)="deleteDataInMotherChip(disease)"
+								[value]="disease"
+								[isRemovable]="true">
+								{{ disease }}</app-chip
+							>
+						</div>
+					</ng-container>
+				</div>
+			</div>
+			<div>
+				<app-input-text
+          #siblingsdisease
+					(blurEvent)="addSiblingData()"
+					[control]="patientFamilyHistoryForm.controls.siblingDiseaseTitle"
+					(keyupEnterEvent)="focusNextField(othersdisease)"
+					[label]="t('Disease of Siblings')"
+					[placeholder]="t('Disease of Siblings')"></app-input-text>
+				<div *ngIf="diseaseOfSibling?.length">
+					<ng-container>
+						<div class="flex flex-wrap item-center gap-xs">
+							<app-chip
+								*ngFor="let disease of diseaseOfSibling"
+								(removedChip)="deleteDataInSiblingChip(disease)"
+								[value]="disease"
+								[isRemovable]="true">
+								{{ disease }}</app-chip
+							>
+						</div>
+					</ng-container>
+				</div>
+			</div>
+			<div>
+				<app-input-text
+          #othersdisease
+					(blurEvent)="addOtherData()"
+					[control]="patientFamilyHistoryForm.controls.otherDiseaseTitle"
+					[label]="t('Disease of Other')"
+					[placeholder]="t('Disease of Other')"></app-input-text>
+				<div *ngIf="diseaseOfOther?.length">
+					<ng-container>
+						<div class="flex flex-wrap item-center gap-xs">
+							<app-chip
+								*ngFor="let disease of diseaseOfOther"
+								[value]="disease"
+								(removedChip)="deleteDataInOtherChip(disease)"
+								[isRemovable]="true">
+								{{ disease }}
+							</app-chip>
+						</div>
+					</ng-container>
+				</div>
+			</div>
+			<!--<div>
+			<app-select
+				(selectionChanged)="setDiseaseOfFather($event)"
+				(selectionChipRemoved)="removedDiseaseOfFatherChip($event)"
+				[control]="patientFamilyHistoryForm.controls.diseaseOfFather"
+				[chipData]="patientFamilyHistoryForm.controls.diseaseOfFatherChips.value"
+				[isAsyncData]="false"
+				[isMultiple]="true"
+				[label]="t('Disease of Father')"
+				[options]="options"
+				[placeholder]="t('Disease of Father')"
+				[isSearchable]="true"
+				class="w-full">
+			</app-select>
+		</div>
+		<div>
+			<app-select
+				(selectionChanged)="setDiseaseOfMother($event)"
+				(selectionChipRemoved)="removedDiseaseOfMotherChip($event)"
+				[control]="patientFamilyHistoryForm.controls.diseaseOfMother"
+				[chipData]="patientFamilyHistoryForm.controls.diseaseOfMotherChips.value"
+				[isAsyncData]="false"
+				[isMultiple]="true"
+				[isSearchable]="true"
+				[label]="t('Disease of Mother')"
+				[options]="options"
+				[placeholder]="t('Disease of Mother')"
+				class="w-full">
+			</app-select>
+		</div>
+		<div>
+			<app-select
+				(selectionChanged)="setDiseaseOfSiblings($event)"
+				(selectionChipRemoved)="removedDiseaseOfSiblingsChip($event)"
+				[control]="patientFamilyHistoryForm.controls.diseaseOfSiblings"
+				[chipData]="patientFamilyHistoryForm.controls.diseaseOfSiblingsChips.value"
+				[isAsyncData]="false"
+				[label]="t('Disease of Siblings')"
+				[options]="options"
+				[placeholder]="t('Disease of Siblings')"
+				[isSearchable]="true"
+				class="w-full">
+			</app-select>
+		</div>
+		<div>
+			<app-select
+				(selectionChanged)="setDiseaseOfOther($event)"
+				(selectionChipRemoved)="removedDiseaseOfOtherChip($event)"
+				[control]="patientFamilyHistoryForm.controls.diseaseOfOther"
+				[chipData]="patientFamilyHistoryForm.controls.diseaseOfOtherChips.value"
+				[isAsyncData]="false"
+				[label]="t('Disease of Other')"
+				[options]="options"
+				[placeholder]="t('Disease of Other')"
+				[isSearchable]="true"
+				class="w-full">
+			</app-select>
+		</div>-->
+			<div class="col-span-full mt-sm">
+				<app-input-textarea
+					[control]="patientFamilyHistoryForm.controls.note"
+					[label]="t('Note')"
+					[placeholder]="t('Note')"></app-input-textarea>
+			</div>
+		</div>
+		<app-entity-updated-at-info
+			class="block"
+			[borderColor]="'border-transparent'"
+			[isHorizontalSmall]="true"
+			[isVerticalSmall]="true"
+			[updatedAt]="patientFamilyHistoryViewModel.updatedAt || ''"
+			[updatedBy]="patientFamilyHistoryViewModel.updatedBy || updatedByValue"></app-entity-updated-at-info>
+	</ng-container>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,30 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-staff-wrapper>
+		<app-card [classRoot]="'flex flex-col'">
+			<ng-container *ngIf="!isLoading; else loader">
+				<app-qualification-block
+					(dataUpdated)="setUpdatedData($event)"
+					[isEditMode]="true"
+					[savedQualifications]="staffQualificationData?.qualifications || []"
+					[organizationId]="companyDetails.idUlid"
+					[staffQualificationId]="staffQualificationData?.idUlid"
+					[staffId]="staffId"></app-qualification-block>
+
+				<app-certificate-block
+					(dataUpdated)="setUpdatedData($event)"
+					[isEditMode]="true"
+					[savedCertificates]="staffQualificationData?.certificates || []"
+					[organizationId]="companyDetails.idUlid"
+					[staffQualificationId]="staffQualificationData?.idUlid"
+					[staffId]="staffId"></app-certificate-block>
+
+				<app-entity-updated-at-info
+					[updatedAt]="latestUpdatedAt"
+					[updatedBy]="latestUpdatedBy"></app-entity-updated-at-info>
+			</ng-container>
+		</app-card>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+		</ng-template>
+	</app-staff-wrapper>
+</ng-container>

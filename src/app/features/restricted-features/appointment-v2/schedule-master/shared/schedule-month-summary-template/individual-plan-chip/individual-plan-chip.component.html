@@ -1,0 +1,38 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+	<div class="bg-white text-accent-400 rounded-xxs px-1 py-1 truncate" [popoverTriggerFor]="planPopover"
+			 popoverTriggerOn="click" (click)="openPopover($event)" [matTooltip]="plan.schedule_name">
+		{{ plan.schedule_name }}
+	</div>
+
+	<app-popover
+		#planPopover="popover"
+		[fixedWidth]="175"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'center']"
+		[isPopoverVisible]="isPopoverOpen"
+		[classList]="'popover-radius-xs'">
+		<section class="p-xs text-accent-400">
+			<div class="flex justify-between">
+				<span>{{ plan.department_name }}</span>
+				<app-icon [icon]="'cancel'" [classRoot]="'text-accent-300 cursor-pointer'"
+									(click)="closePopover($event)"></app-icon>
+			</div>
+
+			<div class="flex justify-between items-center py-2">
+				<div class="flex items-center gap-x-xs">
+					<app-icon [icon]="'time'"></app-icon>
+					{{ t("slot") }}
+				</div>
+
+				<span>{{ (plan.total) }}</span>
+			</div>
+			<ng-container *ngFor="let time of plan.time_slots; let i = index">
+				<div class="border border-accent-300 p-1 flex items-center gap-xxs rounded-xxs" [ngClass]="{'mt-2': i !== 0}">
+					<app-icon [icon]="'status'" [classRoot]="'text-cyan-default'"></app-icon>
+					<span>{{ (time?.start_time | commonTime: "HH:mm") + " - " + (time?.end_time | commonTime: "HH:mm") }}</span>
+				</div>
+			</ng-container>
+		</section>
+	</app-popover>
+</ng-container>

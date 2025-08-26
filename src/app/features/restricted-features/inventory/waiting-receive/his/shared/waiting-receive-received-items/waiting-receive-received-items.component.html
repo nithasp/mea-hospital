@@ -1,0 +1,48 @@
+<ng-container *transloco="let t; read: 'inventoryWaitingReceive'">
+  <section class="mt-2 rounded border-l-4 border-blue-500">
+    <section class="block-info bg-white">
+      <section class="block-content">
+        <div class="flex">
+          <div class="flex-none border-r border-accent-300 p-1">
+            <p><span class="text-h7 text-blue-900"> {{ t('receiving_no') + ' :'}}</span><span
+                class="text-h7 text-primary-default"> {{ receivedItemDetails?.receiving_no | isEmpty }}</span> </p>
+          </div>
+          <div class="flex-initial border-r border-accent-300 p-1">
+            <p><span class="text-h7 text-blue-900"> {{ t('received_date') + ' :'}}</span><span
+                class="text-h7 text-primary-default"> {{ receivedDate | isEmpty }}</span> </p>
+          </div>
+          <div class="flex-initial p-1">
+            <p><span class="text-h7 text-blue-900"> {{ t('received_by') }}</span><span
+                class="text-h7 text-primary-default"> {{ receivedItemDetails?.received_by_name | isEmpty }}</span> </p>
+          </div>
+        </div>
+        <app-card [classRoot]="'mt-4 card-table generic-table'">
+          <app-generic-table [cellTemplate]="{
+               id: idTemplate                        
+              }" 
+              [columns]="receivedColumns" 
+              [data]="receivedItemList"   
+              [isLoading]="isLoading"         
+              [showPaginator]="false"
+              >
+          </app-generic-table>
+        </app-card>
+
+        <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+          <span>{{ index + 1 }}</span>
+        </ng-template>
+        <ng-template #receiveStatusTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip-status [size]="'md'" [activeStatusIcon]="'status'" [activeStatusIconShow]="true"
+            [activeStatusText]="t('received')" [activeStatus]="statusEnum.cyan" [isClickable]="false">
+          </app-chip-status>
+        </ng-template>
+
+        <ng-template #batchTemplate let-col="colDef" let-index="index" let-row>
+          <div class="flex gap-1 items-center">{{ row.batch }} <app-icon [icon]="'history'" [size]="'xs'"
+              [classRoot]="'text-primary-default'" class="flex-none"></app-icon></div>
+        </ng-template>
+
+      </section>
+    </section>
+  </section>
+</ng-container>

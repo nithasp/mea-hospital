@@ -1,0 +1,78 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+  <section class="block-info">
+		<section class="block-content">
+        <p class="font-bold text-primary-900 text-label2 mb-4">{{ t("company") }} :</p>
+
+        <div class="grid-form grid-cols-2 gap-form-sm mt-2">
+          
+          <app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+            <div slotCardTitle class="flex justify-between w-full">
+              <span>{{ t("active_status") }} :</span>
+              <div>
+                <app-input-slide-toggle 
+                  [elementId]="'company-status'"
+                  [control]="supplierForm.controls.company_status" 
+                  [isToggleGray]="true" 
+                  [size]="'sm'">
+                </app-input-slide-toggle>
+              </div>
+            </div>
+            <div slotCardContent class="">
+              <section class="grid-cols-1 gap-form grid-form">
+                <app-input-date 
+                  [isRequired]="true" 
+                  [elementId]="'create-date'"  
+                  [classRoot]="'w-full'" 
+                  [class]="'!bg-white'"
+                  [control]="supplierForm.controls.create_date" 
+                  [label]="t('create_date')"
+                  (dateChanged)="onCreateDateChanged()">
+                </app-input-date>
+              </section>
+            </div>
+          </app-card-inner>
+
+          <div>
+            <app-input-text 
+              [elementId]="'ref-code'"
+              [control]="supplierForm.controls.reference_code" 
+              [label]="t('reference_code') + ':'" >
+            </app-input-text>
+
+            <app-select
+              [elementId]="'company-remark'" 
+              [apiCallV2]="companyRemarkListApi"
+              [control]="supplierForm.controls.company_remark"
+              [isV2Apis]="true"
+              [pageConfigV2]="companyRemarkFilter"
+              [isAsyncData]="true"
+              [label]="t('company_remark') + ' :'"
+              [placeholder]="t('company_remark') + ' :'"
+              [isSearchable]="true"
+              [isMultiple]="false" 
+              [size]="'md'" >
+            </app-select>
+          </div>
+
+          <app-input-text 
+            [elementId]="'erp-sup-code'"
+            [control]="supplierForm.controls.erp_supplier_code"
+            [label]="t('erp_supplier_code') + ':'">
+          </app-input-text>
+          
+          <app-input-text 
+            [elementId]="'maint-field'"
+            [control]="supplierForm.controls.main_field" 
+            [label]="t('maint_field') + ':'">
+          </app-input-text>
+
+          <app-input-text
+            [elementId]="'customer-id'" 
+            [control]="supplierForm.controls.customer_id" 
+            [label]="t('customer_id') + ':'">
+          </app-input-text>
+
+        </div>
+      </section>
+  </section>
+</ng-container>

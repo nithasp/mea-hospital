@@ -1,0 +1,38 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ isViewMode ? t("View ") : t("Add ") }} {{ t(staffType) }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Staff Management'), url: ['..', '..', '..'] },
+						{ label: t(staffType) }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<div class="mb-sm" slotPageSubHeader *ngIf="isViewMode">
+				<app-tab-links [appearance]="'boxed'" class="inline-flex">
+					<app-tab-link link="../basic-info">
+						<span>{{ t("Basic Info") }}</span>
+					</app-tab-link>
+					<app-tab-link link="../identification">
+						<span>{{ t("Identification") }}</span>
+					</app-tab-link>
+					<app-tab-link link="../qualification">
+						<span>{{ t("Qualifications") }}</span>
+					</app-tab-link>
+					<app-tab-link link="../assign">
+						<span>{{ t("Staff Position") }}</span>
+					</app-tab-link>
+				</app-tab-links>
+			</div>
+			<div class="mb-sm" slotPageSubHeader *ngIf="!isViewMode">
+				<div class="flex justify-center">
+					<app-stepper [steps]="stepperSteps"></app-stepper>
+				</div>
+			</div>
+			<ng-content></ng-content>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

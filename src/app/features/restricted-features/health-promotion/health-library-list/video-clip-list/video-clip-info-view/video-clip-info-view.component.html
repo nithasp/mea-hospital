@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Video Clip") }}</div>
+		<div class="grid-form grid-cols-4 gap-form flex-1">
+			<app-text-info class="col-span-3 mb-3" [title]="t('Article Title')">
+				{{ formGroupVideoClip.get("title")?.getRawValue() | isEmpty }}
+			</app-text-info>
+			<app-text-info class="mb-3" [title]="t('Status')">
+				{{ renderStatusName(formGroupVideoClip.get("status")?.getRawValue()) | isEmpty }}
+			</app-text-info>
+			<app-text-info class="col-span-2 mb-3" [title]="t('Description')">
+				{{ formGroupVideoClip.get("description")?.getRawValue() | isEmpty }}
+			</app-text-info>
+      <app-text-info class="col-span-1 mb-3" [title]="t('user_groups')">
+        {{ formGroupVideoClip.get("level_name")?.getRawValue() | isEmpty }}
+      </app-text-info>
+			<app-text-info class="col-span-1 mb-3" [title]="t('MEA Coin Amount')">
+				{{ formGroupVideoClip.get("mea_coin")?.getRawValue() | isEmpty }}
+			</app-text-info>
+		</div>
+		<div class="grid-form grid-cols-5 gap-form flex-1 mt-2">
+			<app-text-info class="mb-3" [title]="t('Start Publish Date')">
+				{{ convertDateTimeToBuddhistFormat(formGroupVideoClip.get("start_date")?.getRawValue()) | isEmpty }}
+			</app-text-info>
+			<app-text-info class="mb-3" [title]="t('Start Publish Time')">
+				{{ formGroupVideoClip.get("start_publish_time")?.getRawValue() | isEmpty }}
+			</app-text-info>
+			<app-text-info class="mb-3" [title]="t('End Publish Date')">
+				{{ convertDateTimeToBuddhistFormat(formGroupVideoClip.get("end_date")?.getRawValue()) | isEmpty }}
+			</app-text-info>
+			<app-text-info class="mb-3" [title]="t('End Publish Time')">
+				{{ formGroupVideoClip.get("end_publish_time")?.getRawValue() | isEmpty }}
+			</app-text-info>
+			<app-text-info class="mb-3" [title]="t('Publishing Schedule')">
+				<app-input-checkbox
+					[control]="formGroupVideoClip.controls.flag"
+					[isDisabled]="true"
+					[color]="'primary'"
+					[isChecked]="false"
+					[label]="t('Never Expires')"></app-input-checkbox>
+			</app-text-info>
+			<app-text-info class="col-span-full mb-3" [title]="t('Destination Link')">
+				<a href="{{ formGroupVideoClip.get('link_video')?.getRawValue() | isEmpty }}" target="_blank">{{
+					formGroupVideoClip.get("link_video")?.getRawValue() | isEmpty
+				}}</a>
+			</app-text-info>
+			<div class="preview-youtube col-span-full mb-3">
+				<img class="youtube-img" [src]="previewYoutubeLink" />
+			</div>
+		</div>
+	</app-block-info>
+</ng-container>

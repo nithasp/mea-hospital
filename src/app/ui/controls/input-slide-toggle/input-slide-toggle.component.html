@@ -1,0 +1,31 @@
+<div class="slide-toggle-root" [class.slide-bg-gray]="isComplex">
+	<ng-container *ngIf="isComplex; else defaultToggle">
+		<div *ngIf="isTitle" class="font-medium text-primary-900 text-label2 my-1 text-center">{{ title }}</div>
+		<div class="flex justify-between items-center">
+			<span class="ml-sm">{{ complexlabelLeft }}</span>
+			<mat-slide-toggle
+				[formControl]="control"
+				[checked]="isChecked"
+				[color]="color"
+				(change)="onChange($event)"
+				[disabled]="isDisabled"
+				class="size-{{ size }} {{ classRoot }}">
+			</mat-slide-toggle>
+			<span class="ml-sm">{{ complexlabelRight }}</span>
+		</div>
+	</ng-container>
+	<ng-template #defaultToggle>
+		<mat-slide-toggle
+			[formControl]="control"
+			[checked]="isChecked"
+			[color]="color"
+			(change)="onChange($event)"
+			[disabled]="isDisabled"
+			class="size-{{ size }} {{ classRoot }}"
+			[class.slide-toggle-gray]="isToggleGray"
+			[class.wider-slide-toggle-gray]="isWiderToggle"
+			[labelPosition]="labelPosition"
+			><span *ngIf="isTitle" class="text-muted ml-sm {{labelClass}}">{{ title }}</span></mat-slide-toggle
+		>
+	</ng-template>
+</div>

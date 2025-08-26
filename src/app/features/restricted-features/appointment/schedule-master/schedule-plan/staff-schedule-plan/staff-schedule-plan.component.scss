@@ -1,0 +1,10 @@
+.bg-white-button {
+	width: fit-content;
+	background-color: #ffffff;
+}
+
+:ng-deep .off-duty-btn .mdc-button {
+	border-radius: 4px;
+	background: #0061b7 !important;
+	--mdc-filled-button-container-color: #0061b7 !important;
+}

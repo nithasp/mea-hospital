@@ -1,0 +1,105 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-modal [templateFooter]="footer" [title]="t('Select Health Mission')">
+		<form [formGroup]="formGroupSelectMission">
+			<ng-container>
+				<div class="grid-form grid-cols-1 gap-form">
+					<app-select
+						[control]="formGroupSelectMission.controls.mission_id"
+						[isAsyncData]="false"
+						[label]="t('Health Missions')"
+						[options]="missionOptions"
+						[isSearchable]="true"
+						(selectionChanged)="onChangeSelectedMission($event)"
+						[placeholder]="t('Health Missions')">
+					</app-select>
+				</div>
+				<app-block-info>
+					<div slotBlockTitle>
+						{{ t("Selected Health Mission") }}
+					</div>
+					<div class="flex gap-form">
+						<div class="profile-layout border-r border-r-hr pr-sm space-y-md">
+							<app-avatar [src]="pictureMission" [size]="'xxxl'" slotProfileImage></app-avatar>
+						</div>
+						<div class="grid-form grid-cols-2 gap-form flex-1">
+							<app-text-info class="mb-7" [title]="t('Mission Name')">
+								{{ formGroupSelectMission.get("title")?.getRawValue() | isEmpty }}
+							</app-text-info>
+							<app-text-info class="mb-7" [title]="t('Status')">
+								{{ formGroupSelectMission.get("status_name")?.getRawValue() | isEmpty }}
+							</app-text-info>
+							<app-text-info class="mb-7" [title]="t('Description')">
+								{{ formGroupSelectMission.get("detail")?.getRawValue() | isEmpty }}
+							</app-text-info>
+							<app-text-info class="mb-7" [title]="formGroupSelectMission.get('type_reward_name')?.getRawValue()">
+								{{ formGroupSelectMission.get("amount_coin")?.getRawValue() | isEmpty }}
+							</app-text-info>
+						</div>
+					</div>
+					<div class="grid-form grid-cols-3 gap-form flex-1 mt-7">
+						<app-text-info class="mb-7" [title]="t('Mission Conditions')">
+							{{ formGroupSelectMission.get("mission_condition_name")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-7" [title]="t('Amount')">
+							{{ formGroupSelectMission.get("amount")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-7" [title]="t('Mission Type')">
+							{{ formGroupSelectMission.get("business_type_name")?.getRawValue() | isEmpty }}
+						</app-text-info>
+					</div>
+				</app-block-info>
+				<app-block-info>
+					<div slotBlockTitle>{{ t("Requirements") }}</div>
+					<div class="grid-form grid-cols-3 gap-form">
+						<app-select
+							[control]="formGroupSelectMission.controls.member_level"
+							[isMultiple]="true"
+							[isAsyncData]="false"
+							[label]="t('Levels That Can Participate')"
+							[options]="memberLevelOptions"
+							[isSearchable]="true"
+							[placeholder]="t('Levels That Can Participate')">
+						</app-select>
+						<app-select
+							*ngIf="data.seasonTypeId === 3 || data.seasonTypeIdGetDetail === 3"
+							[control]="formGroupSelectMission.controls.special_officer"
+							[isAsyncData]="false"
+							[isMultiple]="true"
+							[label]="t('Choose a Special Officer')"
+							[options]="specialOfficerOptions"
+							[isSearchable]="true"
+							[placeholder]="t('Choose a Special Officer')"
+							(selectionChanged)="handleSpecialOfficerChanged($event)"
+							(selectionChipRemoved)="handleSpecialOfficerChanged($event)">
+						</app-select>
+						<app-input-text
+							*ngIf="data.seasonTypeId === 3 || data.seasonTypeIdGetDetail === 3"
+							[type]="'number'"
+							[control]="formGroupSelectMission.controls.average_mission"
+							[label]="t('Average number of missions completed')"
+							[placeholder]="t('Average number of missions completed')"
+							[ngClass]="isAverageNumberOfMissionsDisabled ? 'opacity-50 pointer-events-none' : ''">
+							<div slotSuffix>%</div>
+						</app-input-text>
+					</div>
+				</app-block-info>
+			</ng-container>
+		</form>
+	</app-modal>
+	<ng-template #footer>
+		<div class="width-100 flex justify-between">
+			<div>
+				<app-button [mat-dialog-close]="false" type="button" variant="stroked">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+			</div>
+			<div slotBlockCta class="demo-block">
+				<app-button (clicked)="handleAddHealthMission()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-template></ng-container
+>

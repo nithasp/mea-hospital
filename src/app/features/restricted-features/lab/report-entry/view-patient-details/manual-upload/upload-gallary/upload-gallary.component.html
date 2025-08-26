@@ -1,0 +1,92 @@
+<div class="upload-container">
+	<div class="upload-image">
+		<div class="preview">
+			<div class="image-container" [style.width.px]="imageWidth" [style.height.px]="imageHeight">
+				<div class="NoResult" *ngIf="!previewImages[currentImageIndex]">
+					<span>No Result</span>
+				</div>
+				<!-- <img
+					*ngIf="previewImages[currentImageIndex]"
+					[src]="previewImages[currentImageIndex]"
+					alt="Selected Image Preview"
+					#imageElement /> -->
+				<ng-container *ngIf="previewImages[currentImageIndex]">
+					<app-image-preview-v2
+						#imgPreview
+						[isAsync]="true"
+						[filePath]="previewImages[currentImageIndex]"
+						[params]="previewImages[currentImageIndex]"
+						[apiCall]="fetchFile"
+						[width]="'100%'"
+						[height]="'100%'"
+						[styles]="{ transform: 'scale(' + zoomLevel + ')' }"
+						[imageClass]="'object-contain'"
+						(mousemove)="onMouseMove($event)"
+						(mouseleave)="onMouseLeave()"></app-image-preview-v2>
+				</ng-container>
+			</div>
+		</div>
+		<div class="gallery">
+			<div class="thumbnails" style="display: flex; overflow-x: hidden">
+				<ng-container *ngIf="previewImages.length > 0; else noImages">
+					<ng-container *ngFor="let image of previewImages; let i = index">
+						<app-image-preview-v2
+							[isAsync]="true"
+							[params]="image"
+							[apiCall]="fetchFile"
+							[filePath]="image"
+							[width]="'64px'"
+							[height]="'58px'"
+							[imageClass]="'object-contain cursor-pointer'"
+							(onClick)="currentImageIndex = i"></app-image-preview-v2>
+					</ng-container>
+				</ng-container>
+				<ng-template #noImages>
+					<ng-container *ngFor="let image of Array(6); let i = index">
+						<div class="thumbnail-container">
+							<span></span>
+						</div>
+					</ng-container>
+				</ng-template>
+			</div>
+		</div>
+
+		<div class="action-box">
+			<span class="pagination-text"> Page {{ currentImageIndex + 1 }} of {{ previewImages.length }}</span>
+			<div class="image-slider">
+				<app-icon
+					icon="pagination-prev"
+					(click)="goToFirstImage()"
+					[ngClass]="{ 'text-primary-default': !isFirstImage() }"></app-icon>
+				<app-icon
+					icon="next"
+					(click)="previousImage()"
+					class="previous-icon"
+					[ngClass]="{ 'text-primary-default': !isFirstImage() }"></app-icon>
+				<app-icon icon="next" (click)="nextImage()" [ngClass]="{ 'text-primary-default': !isLastImage() }"></app-icon>
+				<app-icon
+					icon="pagination-next"
+					(click)="goToLastImage()"
+					[ngClass]="{ 'text-primary-default': !isLastImage() }"></app-icon>
+			</div>
+		</div>
+		<div
+			(click)="fileInput.click()"
+			*ngIf="isEditMode"
+			class="file-upload flex justify-center items-center border-dashed border-2"
+			(dragover)="preventDefault($event)"
+			(dragleave)="onDragLeave($event)"
+			(drop)="onFileDropped($event)">
+			<input type="file" #fileInput (change)="onFileSelected($event)" style="display: none" />
+			<div class="upload-instruction flex justify-center items-center">
+				<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+					<path
+						d="M15.0043 8.66627C14.5414 6.31742 12.4785 4.55408 10.0002 4.55408C8.03266 4.55408 6.32378 5.67063 5.47275 7.30462C3.42346 7.52248 1.83032 9.25859 1.83032 11.3623C1.83032 12.4457 2.2607 13.4848 3.02678 14.2508C3.79286 15.0169 4.83188 15.4473 5.91528 15.4473H14.766C15.2131 15.4473 15.6557 15.3593 16.0687 15.1882C16.4817 15.0171 16.857 14.7664 17.1731 14.4503C17.4892 14.1342 17.74 13.7589 17.911 13.3459C18.0821 12.9329 18.1702 12.4902 18.1702 12.0432C18.1702 10.2458 16.7745 8.78882 15.0043 8.66627ZM14.766 14.0857H5.91528C5.19302 14.0857 4.50033 13.7987 3.98961 13.288C3.4789 12.7773 3.19198 12.0846 3.19198 11.3623C3.19198 9.96665 4.23364 8.80244 5.61572 8.65946L6.3442 8.58457L6.68462 7.93779C7.3314 6.69187 8.59774 5.91573 10.0002 5.91573C11.784 5.91573 13.3227 7.18207 13.6699 8.93179L13.8742 9.95303L14.9158 10.0279C15.9779 10.096 16.8085 10.9879 16.8085 12.0432C16.8085 12.5849 16.5933 13.1044 16.2103 13.4874C15.8272 13.8705 15.3077 14.0857 14.766 14.0857ZM7.27694 10.6815H9.01305V12.724H10.9874V10.6815H12.7236L10.0002 7.95821L7.27694 10.6815Z"
+						fill="#00A8FF" />
+				</svg>
+				<span class="text-primary-default mr-1 font-bold"> Drag & Drop files here or</span>
+				<span>Click to Upload</span>
+			</div>
+		</div>
+	</div>
+</div>

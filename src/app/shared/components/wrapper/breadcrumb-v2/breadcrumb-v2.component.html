@@ -1,0 +1,13 @@
+<span slotHeaderTitle>{{ breadcrumbData.headerTitle | async }}</span>
+<ng-container>
+	<div slotHeaderBreadcrumb>
+		<div class="flex gap-base text-accent-500 font-normal text-label4">
+			<ng-container *ngFor="let eachItem of breadcrumbData.items; let last = last">
+				<a [routerLink]="eachItem.url || '.'" [queryParams]="eachItem.queryParams">{{ eachItem.label | async }}</a>
+				<ng-container *ngIf="!last">
+					<span class="text-accent-300">/</span>
+				</ng-container>
+			</ng-container>
+		</div>
+	</div>
+</ng-container>

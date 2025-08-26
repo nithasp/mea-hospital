@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<form (ngSubmit)="updateHISInstallationDetails()" [formGroup]="hisInstallationDetailFormGroup">
+		<app-modal [isLoading]="isSubmitting" [title]="t('Edit HIS Installation')">
+			<div class="grid-form grid-cols-3 gap-form">
+				<app-input-text
+					[control]="hisInstallationDetailFormGroup.controls.systemId"
+					[elementId]="'system-id'"
+					[label]="t('System Id')"></app-input-text>
+				<app-input-text
+					[control]="hisInstallationDetailFormGroup.controls.systemName"
+					[elementId]="'system-name'"
+					[label]="t('System Name')"></app-input-text>
+				<app-input-text
+					[control]="hisInstallationDetailFormGroup.controls.systemVersion"
+					[elementId]="'system-version'"
+					[label]="t('System Version')"></app-input-text>
+				<app-input-textarea
+					[control]="hisInstallationDetailFormGroup.controls.description"
+					[elementId]="'inst-description'"
+					[label]="t('Description')"
+					class="col-span-full"></app-input-textarea>
+			</div>
+		</app-modal>
+	</form>
+</ng-container>

@@ -1,0 +1,538 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+    <div *ngIf="!isLoading && billingPaymentData; else loading"
+      class="flex flex-col items-center {{ isView && !isPayor ? '' : 'gap-4' }}">
+      <app-block-info class="w-full" [isBlockContent]="false" [isTitleGrow]="true">
+        <div slotBlockTitle class="inline-flex items-center justify-between w-full">{{ t("billing_payment") }}
+          <div *ngIf="isView && !isPayor"
+            class="inline-flex items-center gap-1 text-h7 {{ isBillPaid ? 'text-cyan-600' : 'text-accent-400' }}">
+            <app-icon [icon]="'verified'" [classRoot]="isBillPaid ? 'text-cyan-600' : 'text-accent-400'"
+              [size]="'lg'"></app-icon>
+            {{ t("transaction_completed") }}
+          </div>
+        </div>
+
+        <div *ngIf="currentOPDVisit$ | async as currentOPDVisit"
+          class="inline-flex items-center {{ isView && !isPayor ? 'bg-highlight' : 'bg-white' }} gap-2 p-4 ps-3 border-l-4
+          {{ outstandingVisitDetails! && visitUUID !== billingPaymentData?.outstanding_status?.current_visit_uuid ? 'border-primary-default' : 'border-transparent'}} w-full">
+          <ng-container *ngIf="activeLanguage$ | async as activeLanguage">
+            <app-icon [icon]="module === BillingModuleEnum.OPD_BILLING ? 'ic-opd' : 'ic-ipd'" [size]="'lg'"
+              [classRoot]="module === BillingModuleEnum.OPD_BILLING ? 'text-primary-default' : 'text-warn-default'"></app-icon>
+            <ng-container *ngIf="module === BillingModuleEnum.OPD_BILLING; else dateRangeTemplate">
+              <div class="text-label2 text-accent-600"> {{ currentOPDVisit.date | formatDateTime }} </div>
+              <div class="text-label3 text-accent-600"> {{ currentOPDVisit.date | formatDateTime: '(' +
+                TIME_PAYLOAD_FORMAT + ')' }}
+              </div>
+            </ng-container>
+            <ng-template #dateRangeTemplate>
+              <div class="text-label4 text-accent-600"> {{ (admissionDate + ' - ' + todayDate) }}
+              </div>
+            </ng-template>
+            <app-chip-set
+              [list]="(module === BillingModuleEnum.OPD_BILLING ? 'VN' : 'AN') + ' #' + (admissionRef ?? currentOPDVisit.visitId)"
+              [size]="'md'" [status]="'primary'"></app-chip-set>
+            <app-chip-set *ngIf="visitStatus()" [list]="visitStatus()" [size]="'md'"
+              [status]="statusColor.get(visitStatus()!) ?? 'primary'" [iconPrefix]="'status'"></app-chip-set>
+
+            <div *ngIf="isPayor" class="text-label4 text-accent-600"> {{ module === BillingModuleEnum.OPD_BILLING ?
+              t("station") :
+              t("ward")
+              }} : {{
+              (module === BillingModuleEnum.OPD_BILLING ? (currentOPDVisit.nurseStationValue) :
+              (admissionData?.bookedBed?.bed_info?.room_info?.ward?.ward_name)) |
+              isEmpty }}
+            </div>
+
+            <div class="text-label4 text-accent-600"> {{ t("doctor") }} : {{ (module === BillingModuleEnum.OPD_BILLING ?
+              (activeLanguage === TranslationLanguageEnum.ENGLISH ? currentOPDVisit.doctorNameEng :
+              currentOPDVisit.doctorName) :
+              (admissionData?.doctor_name)) |
+              isEmpty
+              }}
+            </div>
+            <div class="inline-flex items-center gap-2 flex-grow">
+              <div class="h-6 w-[1px] bg-hr-darker"></div>
+              <app-button [color]="'accent'" [size]="'sm'" (clicked)="printVisitOrderSummary()">
+                <app-icon [icon]="'print'"></app-icon>
+                {{ module === BillingModuleEnum.OPD_BILLING ? t('visit_order_summary') : t('admit_order_summary') }}
+              </app-button>
+              <app-button *ngIf="isView && !isPayor" [color]="'accent'" [size]="'sm'"
+                (clicked)="openTransactionHistoryDialog()">
+                <app-icon [icon]="'reschedule'"></app-icon>
+                {{ t('transaction_history') }}
+              </app-button>
+              <app-button *ngIf="!isView" [color]="'accent'" [size]="'sm'" [isDisabled]="isBillPaid"
+                (clicked)="openDepositModal()">
+                <app-icon [icon]="'payment-info'"></app-icon>
+                {{ t("deposit") }}
+              </app-button>
+            </div>
+            <ng-container *ngIf="isPayor">
+              <div class="ms-6 text-h6 text-accent-600">
+                {{ billingPaymentData.totalVisitAmount | formatPrice }}
+              </div>
+            </ng-container>
+            <ng-container *ngIf="!isPayor">
+              <div
+                *ngIf="!billingPaymentData?.outstanding_status || visitUUID !== billingPaymentData?.outstanding_status?.current_visit_uuid"
+                class="ms-6 text-h6 text-accent-600">
+                {{ billingPaymentData.totalVisitAmount | formatPrice }}
+              </div>
+              <div
+                *ngIf="billingPaymentData?.outstanding_status && visitUUID === billingPaymentData?.outstanding_status?.current_visit_uuid"
+                class="flex justify-between items-center gap-x-2">
+                <app-icon [icon]="'payment-info'" [class]="isBillPaid ? 'text-accent-600' : 'text-warn-default'" />
+                <span class="text-h6 {{ isBillPaid ? 'text-accent-600' : 'text-warn-default' }}">
+                  {{ (billingPaymentData?.outstanding_status?.amount ?? 0) | formatPrice }}
+                </span>
+                <span class="text-label2 {{ isBillPaid ? 'text-accent-600' : 'text-accent-300' }}">/</span>
+                <span class="text-label2 {{ isBillPaid ? 'text-accent-600' : 'text-accent-300' }}">{{
+                  (billingPaymentData?.outstanding_status?.total_billable_amount ?? 0) |
+                  formatPrice }}</span>
+              </div>
+            </ng-container>
+          </ng-container>
+        </div>
+
+        <section
+          *ngIf="!isView && outstandingVisitDetails! && visitUUID !== billingPaymentData?.outstanding_status?.current_visit_uuid"
+          class="w-full {{ isView ? 'bg-highlight' : 'bg-white' }}">
+          <section class="inline-flex items-center justify-end text-accent-400 gap-3 p-4 w-full">
+            <div slotTitle class="inline-flex items-center gap-2 flex-grow">
+              <ng-container *ngIf="activeLanguage$ | async as activeLanguage">
+                <app-icon [icon]="'ic-opd'" [size]="'lg'" [classRoot]="'text-primary-default'"></app-icon>
+                <div class="text-label2 text-accent-600"> {{ outstandingVisitDetails.date | formatDateTime }}
+                </div>
+                <div class="text-label3 text-accent-600"> {{ outstandingVisitDetails.date | formatDateTime: '(' +
+                  TIME_PAYLOAD_FORMAT + ')' }}
+                </div>
+                <app-chip-set [list]="'VN #' + outstandingVisitDetails.visitId" [size]="'md'"
+                  [status]="'primary'"></app-chip-set>
+                <app-chip-set [list]="outstandingVisitStatus()" [size]="'md'"
+                  [status]="statusColor.get(outstandingVisitStatus()) ?? 'primary'"
+                  [iconPrefix]="'status'"></app-chip-set>
+                <div class="text-label4 text-accent-600"> {{ t("station") }} : {{
+                  outstandingVisitDetails.nurseStationValue | isEmpty }}
+                </div>
+                <div class="text-label4 text-accent-600"> {{ t("doctor") }} : {{ (activeLanguage ===
+                  TranslationLanguageEnum.ENGLISH ? outstandingVisitDetails.doctorNameEng :
+                  outstandingVisitDetails.doctorName) |
+                  isEmpty
+                  }}
+                </div>
+                <div class="inline-flex items-center gap-2 flex-grow">
+                  <div class="h-6 w-[1px] bg-hr-darker"></div>
+                  <app-button [color]="'accent'" [size]="'sm'">
+                    <app-icon [icon]="'print'"></app-icon>
+                    {{ module === BillingModuleEnum.OPD_BILLING ? t("visit_order_summary") : t('admit_order_summary') }}
+                  </app-button>
+                  <app-button [color]="'accent'" [size]="'sm'" (clicked)="openDepositModal()" [isDisabled]="true">
+                    <app-icon [icon]="'payment-info'"></app-icon>
+                    {{ t("deposit") }}
+                  </app-button>
+                </div>
+                <div class="flex justify-between items-center gap-x-2">
+                  <app-icon *ngIf="!isBillPaid" [icon]="'payment-info'" [class]="'text-warn-default'" />
+                  <span class="text-h6 {{ isBillPaid ? 'text-accent-600' : 'text-warn-default' }}">
+                    {{ (billingPaymentData?.outstanding_status?.amount ?? 0) | formatPrice }}
+                  </span>
+                  <span class="text-label2 {{ isBillPaid ? 'text-accent-600' : 'text-accent-300' }}">/</span>
+                  <span class="text-label2 {{ isBillPaid ? 'text-accent-600' : 'text-accent-300' }}">{{
+                    (billingPaymentData?.outstanding_status?.total_billable_amount ?? 0) |
+                    formatPrice }}</span>
+                </div>
+              </ng-container>
+            </div>
+          </section>
+        </section>
+      </app-block-info>
+
+      <section class="{{ isView && !isPayor ? 'bg-highlight' : 'bg-white' }} w-full flex flex-col">
+        <app-generic-table [columns]="paymentAcceptedColumns" [data]="billingPaymentData.incomeTypeResponses"
+          [elementId]="'payment-accepted'" [showPaginator]="false" [isFullBorder]="true"
+          [headerTemplate]="headerTemplate" [cellTemplate]="cellTemplate" [expansionTemplate]="itemDetailTemplate"
+          [isExpandable]="true">
+          <ng-container *ngIf="billingPaymentData.incomeTypeResponses.length">
+            <tr customTopHeaderRow mat-header-row *matHeaderRowDef="headerRowColumns" class="py-2 px-4"></tr>
+            <tr customBottomHeaderRow mat-footer-row *matFooterRowDef="bottomRowColumns" class="py-2 px-4"></tr>
+          </ng-container>
+
+          <ng-container customColumns>
+            <ng-container matColumnDef="title">
+              <th mat-header-cell *matHeaderCellDef class="{{ isView && !isPayor ? '!bg-highlight' : '!bg-white' }}"
+                [attr.colspan]="5">
+                <div class="inline-flex items-center gap-2 text-blue-900 text-h7">
+                  {{ t('payment_accepted_list') }}
+
+                  <span *ngIf="module !== BillingModuleEnum.OPD_BILLING && !isPayor"
+                    class="text-label3 text-accent-default">
+                    {{ t('transaction_date') + ' : ' + (billingPaymentData.visitSummaryFromDate + ' - ' +
+                    billingPaymentData.visitSummaryToDate) }}
+                  </span>
+
+                  <app-button *ngIf="!isView" [color]="'accent'" [size]="'sm'" (clicked)="printStatement()">
+                    <app-icon [icon]="'print'" [size]="'xs'"></app-icon>
+                    {{ t('statement') }}
+                  </app-button>
+
+                  <app-button *ngIf="isPayorInvoice" [color]="'accent'" [size]="'sm'" (clicked)="printStatement()">
+                    <app-icon [icon]="'print'" [size]="'xs'"></app-icon>
+                    {{ t('statement') }}
+                  </app-button>
+                </div>
+              </th>
+            </ng-container>
+
+            <ng-container matColumnDef="footer-total">
+              <td mat-footer-cell *matFooterCellDef class="!text-h6"> {{ t("total") + ' : ' }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="footer-total-amount">
+              <ng-container *ngIf="!isPayorInvoice">
+                <td mat-footer-cell *matFooterCellDef class="!text-end"> {{
+                  billingPaymentData.totalAmount | formatPrice
+                  }}
+                </td>
+              </ng-container>
+
+              <ng-container *ngIf="isPayorInvoice">
+                <td mat-footer-cell *matFooterCellDef class="!text-end"> {{
+                  billingPaymentData.totalAmountWithoutOutstanding | formatPrice
+                  }}
+                </td>
+              </ng-container>
+            </ng-container>
+
+            <ng-container matColumnDef="footer-total-discount">
+              <td mat-footer-cell *matFooterCellDef class="!text-end"> {{ billingPaymentData.totalDiscount ? '-' : '' }}
+                {{ billingPaymentData.totalDiscount | formatPrice }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="footer-total-round">
+              <td mat-footer-cell *matFooterCellDef class="!text-end"> {{ ((billingPaymentData.totalRound ?? 0) > 0) ?
+                '+' : '' }} {{
+                billingPaymentData.totalRound | formatPrice }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="footer-total-billable-amount">
+              <td mat-footer-cell *matFooterCellDef class="!text-end"> {{ billingPaymentData.totalBillableAmount |
+                formatPrice }} </td>
+            </ng-container>
+
+            <ng-container *ngFor="let item of billingPaymentData.planColumnList">
+              <ng-container [matColumnDef]="'footer' + '-' + item.planName">
+                <td mat-footer-cell *matFooterCellDef class="!text-end !text-h7"> {{ item.total | formatPrice }} </td>
+              </ng-container>
+            </ng-container>
+
+            <ng-container *ngFor="let item of billingPaymentData.planColumnList; let isLast = last">
+              <ng-container [ngSwitch]="item.type">
+                <!-- <ng-container *ngSwitchCase="PaymentTypeEnum.CORPORATE_COMPANY_CONTRACT_SHORT_CODE">
+                  <ng-container [matColumnDef]="'header-' + item.planName">
+                    <th mat-header-cell *matHeaderCellDef class="{{ isView ? '!bg-highlight' : '!bg-white' }}">
+                      <div *ngIf="item.isRegisterDebtor"
+                        class="inline-flex items-center gap-1 text-accent-400 w-full justify-end">
+                        <app-icon [icon]="billingPaymentData.isCompleted ? 'check-circle' : 'pending'" [size]="'xs'"
+                          [classRoot]="billingPaymentData.isCompleted ? 'text-cyan-600' : 'text-yellow-default'"></app-icon>
+                        {{ t('register_debtor') }}
+                      </div>
+                    </th>
+                  </ng-container>
+                </ng-container> -->
+                <ng-container *ngSwitchCase="PaymentTypeEnum.SELF_PAY_SHORT_CODE">
+                  <ng-container [matColumnDef]="'header-' + item.planName">
+                    <th mat-header-cell *matHeaderCellDef
+                      class="{{ isView && !isPayor ? '!bg-highlight' : '!bg-white' }}">
+                      <ng-container *ngIf="module === BillingModuleEnum.OPD_BILLING && !isPayor">
+                        <ng-container
+                          *ngIf="isView ? !isBillPaid : !billingPaymentData.isCompleted && visitStatus() !== BillingOpdListTypeEnum.ONGOING">
+                          <app-button class="flex w-full justify-end" [color]="'warn'" [size]="'sm'"
+                            [isDisabled]="(outstandingVisitDetails! && visitUUID !== billingPaymentData?.outstanding_status?.current_visit_uuid) || (billingPaymentData.billPatientActualRemainingTotal <= 0)"
+                            (clicked)="isView ? clickedBillPaid() : openOutStanding()">
+                            {{ t("outstanding") }}
+                          </app-button>
+                        </ng-container>
+                        <ng-container
+                          *ngIf="isBillPaid && visitUUID === billingPaymentData?.outstanding_status?.current_visit_uuid">
+                          <div class="inline-flex items-center gap-1 text-accent-400 w-full justify-end">
+                            <app-icon [icon]="'check-circle'" [size]="'xs'" [classRoot]="'text-cyan-600'"></app-icon>
+                            {{ t("outstanding") }}
+                          </div>
+                        </ng-container>
+                      </ng-container>
+                    </th>
+                  </ng-container>
+                </ng-container>
+                <ng-container *ngSwitchDefault>
+                  <ng-container [matColumnDef]="'header-' + item.planName">
+                    <th mat-header-cell *matHeaderCellDef
+                      class="{{ isView && !isPayor ? '!bg-highlight' : '!bg-white' }}">
+                      <ng-container *ngIf="!item.selfPay">
+                        <div *ngIf="!isView" class="inline-flex items-center gap-2 w-full justify-end">
+                          <div *ngIf="item.isRegisterDebtor"
+                            class="inline-flex items-center gap-1 text-accent-400 w-full justify-end">
+                            <app-icon [icon]="billingPaymentData.isCompleted ? 'check-circle' : 'pending'" [size]="'xs'"
+                              [classRoot]="billingPaymentData.isCompleted ? 'text-cyan-600' : 'text-yellow-default'"></app-icon>
+                            {{ t('register_debtor') }}
+                          </div>
+                          <ng-container *ngIf="!item.isRegisterDebtor">
+                            <app-button [variant]="'dashed'" [size]="'sm'" [status]="'primary'">
+                              <app-icon [icon]="'form-management'" [size]="'xs'"></app-icon>
+                            </app-button>
+                            <app-button [size]="'sm'" [variant]="billingPaymentData.isCompleted ? 'dashed' : 'flat'"
+                              [classRoot]="'!border-primary-500'">
+                              {{ t("invoice") }}
+                            </app-button>
+                          </ng-container>
+                        </div>
+                        <div *ngIf="isView && !isPayor && isBillPaid"
+                          class="inline-flex items-center gap-1 text-accent-400 w-full justify-end">
+                          <ng-container *ngIf="item.isRegisterDebtor">
+                            <app-icon [icon]="'check-circle'" [size]="'xs'" [classRoot]="'text-cyan-600'"></app-icon>
+                            {{ t('register_debtor') }}
+                          </ng-container>
+                          <ng-container *ngIf="!item.isRegisterDebtor">
+                            <app-icon [icon]="'check-circle'" [size]="'xs'" [classRoot]="'text-cyan-600'"></app-icon>
+                            {{ t("invoice") }}
+                          </ng-container>
+                        </div>
+                        <div *ngIf="isPayor" class="inline-flex items-center gap-2 w-full justify-end">
+                          <div *ngIf="item.isRegisterDebtor"
+                            class="inline-flex items-center gap-1 text-accent-400 w-full justify-end">
+                            <app-icon [icon]="billingPaymentData.isCompleted ? 'check-circle' : 'pending'" [size]="'xs'"
+                              [classRoot]="billingPaymentData.isCompleted ? 'text-cyan-600' : 'text-yellow-default'"></app-icon>
+                            {{ t('register_debtor') }}
+                          </div>
+                          <ng-container *ngIf="!item.isRegisterDebtor">
+                            <ng-container *ngIf="isPayorInvoice">
+                              <app-button *ngIf="isShowFormManagementButton" [variant]="'dashed'" [size]="'sm'"
+                                [status]="'primary'">
+                                <app-icon [icon]="'form-management-done'" [size]="'xs'"></app-icon>
+                              </app-button>
+                              <app-button [size]="'sm'" [variant]="billingPaymentData.isCompleted ? 'dashed' : 'flat'"
+                                [classRoot]="'!border-primary-500'" [status]="'primary'">
+                                <app-icon [icon]="'print-done'" [size]="'xs'" />
+                                <span class="text-black">{{ t("invoice") }}</span>
+                              </app-button>
+                            </ng-container>
+
+                            <ng-container *ngIf="!isPayorInvoice">
+                              <app-button [variant]="'dashed'" [size]="'sm'" [status]="'primary'">
+                                <app-icon [icon]="'form-management'" [size]="'xs'"></app-icon>
+                              </app-button>
+                              <app-button [size]="'sm'" [variant]="billingPaymentData.isCompleted ? 'dashed' : 'flat'"
+                                [classRoot]="'!border-primary-500'">
+                                {{ t("invoice") }}
+                              </app-button>
+                            </ng-container>
+                          </ng-container>
+                        </div>
+                      </ng-container>
+                      <ng-container *ngIf="module === BillingModuleEnum.OPD_BILLING && !isPayor">
+                        <ng-container
+                          *ngIf="item.selfPay && isLast && visitStatus() !== BillingOpdListTypeEnum.ONGOING">
+                          <ng-container *ngIf="isView ? !isBillPaid : !billingPaymentData.isCompleted">
+                            <app-button class="flex w-full justify-end" [color]="'warn'" [size]="'sm'"
+                              [isDisabled]="(outstandingVisitDetails! && visitUUID !== billingPaymentData?.outstanding_status?.current_visit_uuid) || (billingPaymentData.billPatientActualRemainingTotal <= 0)"
+                              (clicked)="isView ? clickedBillPaid() : openOutStanding()">
+                              {{ t("outstanding") }}
+                            </app-button>
+                          </ng-container>
+                          <ng-container
+                            *ngIf="isBillPaid && visitUUID === billingPaymentData?.outstanding_status?.current_visit_uuid">
+                            <div class="inline-flex items-center gap-1 text-accent-400 w-full justify-end">
+                              <app-icon [icon]="'check-circle'" [size]="'xs'" [classRoot]="'text-cyan-600'"></app-icon>
+                              {{ t("outstanding") }}
+                            </div>
+                          </ng-container>
+                        </ng-container>
+                      </ng-container>
+                    </th>
+                  </ng-container>
+                </ng-container>
+              </ng-container>
+            </ng-container>
+          </ng-container>
+        </app-generic-table>
+
+        <ng-template #itemDetailTemplate let-col="colDef" let-index="index" let-row>
+          <app-generic-table [data]="row.items" [columns]="incomeTypeTableColumns" [showPaginator]="false"
+            [elementId]="'income-type-item-list'" [length]="row.items.length">
+          </app-generic-table>
+        </ng-template>
+      </section>
+
+      <section *ngIf="!isPayor" class="{{ isView ? 'bg-highlight' : 'bg-white' }} w-full flex-col flex">
+        <div class="inline-flex border-b border-hr">
+          <div class="m-4 py-1 px-2 bg-highlight inline-flex justify-between flex-grow gap-4">
+            <div *ngIf="!isEditNote()" class="text-body3 flex-grow">
+              <span class="text-label3">{{ t("billing_note") + ' : ' }}</span>
+              {{ billingNoteControl.value ?? "-" }}
+            </div>
+            <app-input-textarea *ngIf="isEditNote()" class="w-full" [control]="billingNoteControl"
+              [label]="t('billing_note') + ' : '" [placeholder]="t('billing_note')"
+              [isSubscript]="false"></app-input-textarea>
+            <app-button *ngIf="!isView" [size]="'sm'" [color]="'accent'" (clicked)="onEditBillNote()"
+              [isLoading]="isSavingBillingNote()" [isDisabled]="!billingId || isSavingBillingNote()">
+              <app-icon [icon]="'edit'" [classRoot]="'text-primary-default'" [size]="'xs'"></app-icon>
+            </app-button>
+          </div>
+          <table class="table-base w-[30%] full-border">
+            <tbody>
+              <tr>
+                <td class="!text-h7 text-end"> {{ t("patient_pay_total_baht") }}</td>
+                <td class="!text-h7 text-end"> {{ billingPaymentData.billPatientPayTotal | formatPrice }}</td>
+              </tr>
+              <tr>
+                <td class="!text-h7 text-end"> {{ t("deposit_total_baht") }}</td>
+                <td class="!text-h7 text-end"> {{ billingPaymentData.totalDepositAmount | formatPrice }}</td>
+              </tr>
+              <tr
+                *ngIf="!isView && isBillPaid && billingPaymentData?.outstanding_status && visitUUID !== billingPaymentData?.outstanding_status?.current_visit_uuid">
+                <td class="!text-h7 text-end"> {{ t("outstanding_baht") }}</td>
+                <td class="!text-h7 text-end"> {{ (billingPaymentData?.outstanding_status?.amount ?? 0) | formatPrice }}
+                </td>
+              </tr>
+              <tr>
+                <td
+                  class="!text-h7 text-end {{ isView || isBillPaid || billingPaymentData.billPatientActualRemainingTotal <= 0 ? '' : '!text-warn-500' }}">
+                  {{
+                  t("remaining_amount_baht") }}</td>
+                <td
+                  class="!text-h7 text-end {{ isView || isBillPaid || billingPaymentData.billPatientActualRemainingTotal <= 0 ? '' : '!text-warn-500 bg-warn-100' }}">
+                  {{
+                  (isBillPaid ? 0 : billingPaymentData.billPatientActualRemainingTotal) | formatPrice }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div *ngIf="isView && !isPayor"
+          class="px-4 py-2 inline-flex justify-end items-center text-accent-400 text-label3 gap-1 h-10">
+          <ng-container *ngIf="isBillPaid">
+            <app-icon [icon]="'check-circle'" [classRoot]="'text-cyan-600'"></app-icon>
+            {{ t("receipt") }}
+          </ng-container>
+        </div>
+
+        <div *ngIf="!isView" class="px-4 py-2 inline-flex justify-between items-center">
+          <div class="inline-flex items-center gap-2">
+            <app-button [color]="'accent'" [size]="'sm'"
+              [isDisabled]="isLoading || !billingPaymentData.isCompleted || (isBillPaid && billingPaymentData && visitUUID === billingPaymentData?.outstanding_status?.current_visit_uuid && billingPaymentData?.outstanding_status?.status === OutstandingStatusEnum.MERGEBILL_WITH_OUTSTANDING)"
+              (clicked)="openReconcileBillPayment()">
+              {{ t("reconcile_bill_payment") }}
+            </app-button>
+            <app-button [color]="'accent'" [size]="'sm'" [isLoading]="isReconcilePreparedBillLoading"
+              [isDisabled]="isLoading || isReconcilePreparedBillLoading || billingPaymentData.isCompleted"
+              (clicked)="openReconcilePreparedBillDialogComponent()">
+              {{ t("reconcile_prepare_bill") }}
+            </app-button>
+          </div>
+          <div class="flex mr-2 gap-2">
+            <div *ngIf="billingPaymentData.isCompleted && !isBillPaid" class="flex items-center"
+              [popoverTriggerOn]="'hover'" [popoverTriggerFor]="infoPopover">
+              <app-icon [icon]="'payment-info'" [classRoot]="'text-warn-default'"></app-icon>
+              <span class="underline text-warn-default font-bold">
+                {{ t("outstanding") }}
+              </span>
+            </div>
+
+            <app-popover #infoPopover="popover" [isCustomHTML]="true" [classList]="'popover-radius-md popover-dark-bg'"
+              [fixedWidth]="500">
+              <div>
+                <div class="flex gap-2 p-2">
+                  <span>{{billingPaymentData.outstanding_status?.date}} {{ t("by") }}
+                    {{billingPaymentData?.outstanding_status?.created_by}} </span>
+                </div>
+                <div class="flex gap-2 p-2">
+                  <span> {{ t("reason") }}: {{ billingPaymentData.outstanding_status?.reason }} </span>
+                </div>
+              </div>
+            </app-popover>
+
+            <div *ngIf="billingPaymentData.billPatientActualRemainingTotal < 0 && isBillPaid"
+              class="inline-flex gap-1 items-center text-accent-400 whitespace-nowrap">
+              <app-button [color]="'accent'" [size]="'sm'" (clicked)="printRefundSlip()">
+                <app-icon [classRoot]="'text-cyan-default'" [size]="'xs'" [icon]="'print'" />
+              </app-button>
+              {{ t("refund_slip") }}
+            </div>
+
+            <div
+              *ngIf="isBillPaid && billingPaymentData?.outstanding_status && visitUUID !== billingPaymentData?.outstanding_status?.current_visit_uuid"
+              class="inline-flex items-center gap-1 text-cyan-default text-label2 w-full justify-end">
+              <app-icon [icon]="'check-circle'" [classRoot]="'text-cyan-default'"></app-icon>
+              {{ t("outstanding") }}
+            </div>
+
+            <app-button *ngIf="billingPaymentData.isCompleted && isBillPaid && billingPaymentData.isSelfPayPlanExist" [variant]="'basic'"
+              (clicked)="reprintReceipt()">
+              <app-icon [classRoot]="'text-cyan-default'" [icon]="'lock'"></app-icon>
+              <span [class]="'!underline text-cyan-default text-label2'">{{t('receipt_generated')}}</span>
+            </app-button>
+
+            <app-button class="ml-2" *ngIf="!billingPaymentData.isCompleted" [size]="'md'"
+              [isDisabled]="(billingPaymentData.billPatientActualRemainingTotal < 0 && visitStatus() === BillingOpdListTypeEnum.ONGOING)"
+              (clicked)="clickedBillPaid()">
+              {{ t("bill_payment") }}
+            </app-button>
+          </div>
+        </div>
+      </section>
+
+      <section *ngIf="!isPayor" class="inline-flex w-full {{ isView ? 'mt-4' : '' }}">
+        <app-button [color]="'accent'" [size]="'md'" (clicked)="backToPrepareBill()">
+          <app-icon icon="arrow-left" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+          {{ billingId ? t("back") : t("back_to_patient_list") }}
+        </app-button>
+      </section>
+    </div>
+  </app-error-handler>
+
+  <ng-template #loading>
+    <div class="min-h-[220px] bg-white w-full flex items-center">
+      <app-loader-content [isLoading]="true"></app-loader-content>
+    </div>
+  </ng-template>
+
+  <ng-template #planAndReimbursableHeaderTemplate let-col="colDef" let-index="index" let-row>
+    <div class="flex flex-col w-full px-2.5 py-1">
+      <div class="px-2 py-1 border-b border-hr inline-flex gap-1.5 justify-end whitespace-nowrap">
+        {{ col.meta.planName }}
+        <app-text-badge [status]="'primary'" [size]="'sm'"> {{ col.meta.type }} </app-text-badge>
+      </div>
+      <div
+        class="px-2 py-1 inline-flex gap-1.5 justify-end items-center whitespace-nowrap {{ (col.meta.coverageAmount ? col.meta.coverageAmount < col.meta.total : false) ? 'text-warn-500' : '' }}">
+        <app-chip-set *ngIf="col.meta.coverageAmount ? col.meta.coverageAmount < col.meta.total : false"
+          [iconSuffix]="'info'" [list]="t('over')" [size]="'sm'" [status]="'error'" [tooltipText]="t('test')"
+          [popoverTriggerFor]="popover2" popoverTriggerOn="hover"></app-chip-set>
+
+        {{ col.meta.reimbursable ? col.meta.selfPay ? t("self_pay_reimbursable") : t("reimbursable") :
+        t('non_reimbursable') }}
+      </div>
+    </div>
+
+    <app-popover #popover2="popover" [isCustomHTML]="true" [fixedWidth]="188">
+      <div class="flex flex-col w-full p-2 gap-2">
+        <h1 class="text-label3 text-accent-500">{{ t("coverage_amount_baht") }}</h1>
+
+        <div class="inline-flex items-center w-full justify-between gap-2">
+          <div class="text-label2 px-2 py-1 rounded-xxs bg-warn-100 text-warn-500 flex-grow"> {{ col.meta.total |
+            formatPrice }}
+          </div>
+          /
+          <div class="text-label2 px-2 py-1 rounded-xxs bg-accent-100 text-accent-400 flex-grow"> {{
+            col.meta.coverageAmount | formatPrice }}
+          </div>
+        </div>
+
+        <div class="inline-flex px-2 py-1 items-center w-full justify-between bg-warn-100 text-warn-500 text-label3">
+          {{ t("Over coverage") + " : " }}
+          <span>
+            {{ (col.meta.total - col.meta.coverageAmount ) | formatPrice }}
+          </span>
+        </div>
+      </div>
+    </app-popover>
+  </ng-template>
+</ng-container>

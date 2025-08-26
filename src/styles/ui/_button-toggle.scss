@@ -1,0 +1,49 @@
+:root {
+	.mat-button-toggle-group {
+		&.mat-button-toggle-group-appearance-standard {
+			@apply border-0 rounded-none;
+			.mat-button-toggle-appearance-standard {
+				@apply bg-accent-200 border border-accent-200 text-accent-400;
+				.mat-button-toggle-button {
+					.mat-button-toggle-label-content {
+						@apply px-[5px] leading-none py-base;
+					}
+				}
+
+				&.mat-button-toggle-checked {
+					@apply bg-primary-highlight text-primary-default border border-primary-default;
+				}
+
+				&:first-of-type {
+					@apply rounded-l;
+				}
+
+				&:last-of-type {
+					@apply rounded-r;
+				}
+			}
+
+			&.queue-button-toggle-group {
+				@apply gap-x-base;
+				.mat-button-toggle-appearance-standard {
+					@apply rounded text-accent-default;
+					.mat-button-toggle-button {
+						.mat-button-toggle-label-content {
+							@apply px-xxs py-base;
+						}
+					}
+
+					&.mat-button-toggle-checked {
+						@apply bg-primary-default text-primary-contrast border-blue-300;
+					}
+				}
+			}
+		}
+
+		&.button-toggle-group-hide-checked-icon {
+			.mat-pseudo-checkbox {
+				@apply hidden;
+			}
+		}
+	}
+}

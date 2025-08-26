@@ -1,0 +1,11 @@
+app-button.walk-chart-button::ng-deep {
+	button.mdc-button {
+		@apply bg-white text-black;
+	}
+}
+
+app-button.walk-chart-button.active::ng-deep {
+	button.mdc-button {
+		@apply bg-[#00A8FF] text-white;
+	}
+}

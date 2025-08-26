@@ -1,0 +1,133 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<app-dialog
+		[templateContent]="content"
+		[templateFooter]="footer"
+    [title]="t('Medication administration record')"
+    [isTitleWithIcon]="true"
+    [icon]="'pharmacy-dispense'"></app-dialog>
+
+    <ng-template #content>
+
+      <div class="flex">
+        <app-text-info class="mr-6" [title]="t('Date:')">{{ todayDate }}</app-text-info>
+        <app-text-info class="ml-6" [title]="t('Time:')">{{ this.data?.value?.frequency_time.split(":").slice(0, 2).join(":") ?? "" }}</app-text-info>
+      </div>
+
+      <div>
+        <app-flag *ngIf="isDue" [icon]="'info'" [isClosable]="true" [isBold]="false" [status]="'danger'"
+          [title]="'After given this medication to the patient ,please double-check with it with another healthcare professional'"></app-flag>
+        <app-flag *ngIf="isHad" [icon]="'info'" [isClosable]="true" [isBold]="false" [status]="'error'"
+          [title]="'After given this medication to the patient ,please double-check with it with another healthcare professional'"></app-flag>
+      </div>
+      <div>
+        <app-generic-table
+          [columns]="columns"
+          [data]="tableData"
+          [showPaginator]="false"
+          [cellTemplate]="{
+            medication_name: medicationTemplate,
+            prescription_template: prescription_template,
+            order_type: orderTypeTemplate
+          }">
+        </app-generic-table>
+      </div>
+
+
+      <div class="grid-form grid-cols-2 gap-x-1">
+        <app-select
+          #first
+          [control]="firstNurse"
+          [isAsyncData]="true"
+          [isMultiple]="false"
+          [apiCall]="getNurses"
+          [placeholder]="t('Primary Nurse')"
+          [isRequired]="true"
+          [isSearchable]="true">
+        </app-select>
+
+        <app-select
+          #secondary
+          [control]="secondaryNurse"
+          [isAsyncData]="true"
+          [isMultiple]="false"
+          [isRequired]="isHad || isDue ? true : false"
+          [apiCall]="getNurses"
+          [placeholder]="t('Secondary Nurse')"
+          [isSearchable]="true">
+        </app-select>
+      </div>
+
+
+      <div>
+        <app-input-textarea
+          [label]="t('Note')"
+          [control]="notes"
+          [placeholder]="t('Enter your note here...')"
+          class="col-span-full">
+        </app-input-textarea>
+      </div>
+
+
+      <ng-template #medicationTemplate>
+        <div class="flex items-center gap-1">
+          <app-icon [icon]="'info'" *ngIf="isDue"  [popoverTriggerFor]="popover1"
+           [classRoot]="'text-yellow-default'"></app-icon>
+          <app-icon [icon]="'info'" *ngIf="isHad" [popoverTriggerFor]="popover11"
+           [classRoot]="'text-warn-default'"></app-icon>
+           <app-popover #popover1="popover"> {{'DUE'}}</app-popover>
+           <app-popover #popover11="popover"> {{'HAD'}}</app-popover>
+          <span>{{data?.viewData?.drug_item_id?.item_name}}</span>
+        </div>
+      </ng-template>
+
+      <ng-template #prescription_template>
+        <span *ngFor="let prescription of data?.viewData?.prescription_item">
+          {{ prescription.intake_id?.intake_name }}/{{prescription.intake_options[0].intake_option_id.option_name}}/{{ prescription.frequency_id?.frequency_name }}
+        </span>
+      </ng-template>
+
+      <ng-template #orderTypeTemplate let-col="colDef" let-index="index" let-row>
+        <ng-container>
+          <app-chip-status
+            [list]="orderTypeList"
+            [activeStatusText]="data?.viewData?.order_type?.name"
+			      [activeStatus]="data?.viewData?.order_type?.name"
+						[isClickable]="false"
+            [size]="'md'"
+            [activeStatus]="data?.viewData?.order_type?.name | formatOrderTypeStatus">
+          </app-chip-status>
+        </ng-container>
+      </ng-template>
+    </ng-template>
+
+  <ng-template #footer>
+    <div class="absolute left-4 flex items-center gap-x-sm" *ngIf="isShowCheckbox">
+      <app-input-checkbox elementId="ongoing" *ngIf="isHideCheckbox" [isDisabled]="isOngoing" [control]="onGoing" (selectionChanged)="toggleAll($event)"
+       class="px-2" [label]="t('Ongoing')"></app-input-checkbox>
+      <div class="flex gap-1" *ngIf="isOngoing">
+          <div class="flex gap-1">
+            <span class="text-muted">{{"Date :"}}</span>
+            <span class="text-body2">{{todayDate}}</span>
+          </div>
+          <div class="flex gap-1">
+            <span class="text-muted">{{"Time :"}}</span>
+            <span class="text-body2">{{currentTime}}</span>
+          </div>
+      </div>
+    </div>
+		<div class="flex items-center justify-end gap-x-sm" *ngIf="!isOngoing">
+			<app-button [variant]="'flat'" [status]="'neutral'" [isDisabled]="isShowSkip" (clicked)="openConfirmSkipDialog()">
+				<app-icon [icon]="'decline-status'" [isLoading]="isSkipLoading" [size]="'sm'" [class]="'rounded-full text-warn-100'" [ngClass]="'text-white rounded bg-warn-500'" ></app-icon>
+				<span class="text-accent-default">{{t("skip")}}</span>
+			</app-button>
+			<app-button (clicked)="taken()" [isLoading]="isLoading">
+				<span>{{ t("taken") }}</span>
+			</app-button>
+		</div>
+    <div class="flex items-center justify-end gap-x-sm" *ngIf="isOngoing">
+      <app-button (clicked)="onGoingComplete()" [isLoading]="isLoading">
+				<span>{{ t("Complete") }}</span>
+			</app-button>
+    </div>
+	</ng-template>
+</ng-container>

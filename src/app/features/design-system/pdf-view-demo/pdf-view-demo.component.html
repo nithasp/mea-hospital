@@ -1,0 +1,39 @@
+<app-block-info>
+	<div slotBlockTitle>Image Viewer</div>
+	<div class="demo-block">
+		<div [class]="'h-[calc(100vh-18.5rem)] w-full'" id="printable-area">
+			<ng-container *ngIf="!isLoading">
+				<pdf-viewer
+					#pdfViewerComp
+					class="w-full"
+					[src]="pdfUrl"
+					[fit-to-page]="true"
+					[show-all]="false"
+					[ngStyle]="{ height: 'inherit' }"
+					[(page)]="currentPage"
+					(after-load-complete)="getTotalPages()"></pdf-viewer>
+
+				<!-- NOTE: need to convert this to a component -->
+				<section class="flex items-center absolute bottom-[90px] left-0 w-full justify-center">
+					<div class="flex gap-xs items-center justify-end bg-white w-[96%] p-sm">
+						<div>
+							{{ "Page " + currentPage + " of " + totalPages }}
+						</div>
+						<app-button [variant]="'icon'" (clicked)="lastPage()" [isDisabled]="currentPage == 1">
+							<app-icon [classRoot]="'rotate-180'" [icon]="'page-last'"></app-icon>
+						</app-button>
+						<app-button [variant]="'icon'" (clicked)="prevPage()" [isDisabled]="currentPage == 1">
+							<app-icon [classRoot]="'rotate-180'" [icon]="'next'"></app-icon>
+						</app-button>
+						<app-button [variant]="'icon'" (clicked)="nextPage()" [isDisabled]="currentPage == totalPages">
+							<app-icon [icon]="'next'"></app-icon>
+						</app-button>
+						<app-button [variant]="'icon'" (clicked)="firstPage()" [isDisabled]="currentPage == totalPages">
+							<app-icon [icon]="'page-last'"></app-icon>
+						</app-button>
+					</div>
+				</section>
+			</ng-container>
+		</div>
+	</div>
+</app-block-info>

@@ -1,0 +1,223 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-info-layout
+		[showMedicalRecords]="true"
+		[showDischarge]="true"
+		[addMultipleCard]="true"
+		[isLoading]="isSubmitting"
+		[addCardTemplate]="addCardTemplate"
+		[dischargeTypeTemplate]="dischargeTypeTemplate"
+		(saveAll)="onSaveAll()">
+        <!-- TODO : this pice of code hide for this card AV-2302  -->
+		<!-- <div slotHeaderLeft>
+			<div class="flex items-center gap-base">
+				<span
+					class="text-ellipsis whitespace-nowrap overflow-hidden leading-none"
+					matTooltip="Latest Auto Save (Draft) : {{ lastUpdatedAt | commonDateTime }} "
+					matTooltipClass="whitespace-nowrap tooltip-mw-none"
+					>{{ t("Auto Save") }}
+				</span>
+				<app-icon [icon]="'verify-check'" class="text-cyan-default"></app-icon>
+			</div>
+		</div> -->
+		<div class="flex flex-col space-y-md">
+			<div class="flex items-center space-x-xs">
+				<span class="text-accent-900">{{ t("Doctor") }}:</span>
+				<app-input-slide-toggle [size]="'sm'" [isToggleGray]="true"></app-input-slide-toggle>
+			</div>
+
+			<div class="bg-card">
+				<app-block-info>
+					<div slotBlockTitle>{{ t("Chief Complaint") }} :</div>
+					<div slotBlockCta>
+						<div class="flex space-x-xxs items-center">
+							<span class="text-accent-800 font-medium text-body3">{{ t("Provided by") }}</span>
+							<app-input-slide-toggle [size]="'sm'"></app-input-slide-toggle>
+						</div>
+					</div>
+					<div>
+						<app-search-shortcut
+							*ngIf="currentStaffType === opdStaffEnum.DOCTOR"
+							[shortcutType]="shortcutEnum.CHIEF_COMPLAINT"
+							[isManageSize]="false"
+							[title]="t('Chief Complaint Shortcut')"
+							(shortcutNoteClick)="onShortcutNoteClick($event)"></app-search-shortcut>
+
+						<div class="col-span-full mt-md">
+							<app-input-textarea
+								[label]="t('Cheif Complaint :')"
+								[placeholder]="t('Enter Text')"
+								[isLength]="false"
+								[control]="chiefComplaintForm.controls.chiefComplaint"></app-input-textarea>
+						</div>
+						<div class="col-span-full">
+							<app-input-textarea
+								[label]="t('Present illness :')"
+								[placeholder]="t('Enter Text')"
+								[isLength]="false"
+								[control]="chiefComplaintForm.controls.presentIllness"></app-input-textarea>
+						</div>
+					</div>
+				</app-block-info>
+				<app-entity-updated-at-info
+					[updatedAt]="chiefComplaintAndPresentIllnessData?.chiefComplaintUpdatedAt"
+					[updatedBy]="chiefComplaintAndPresentIllnessData?.chiefComplaintUpdatedBy"></app-entity-updated-at-info>
+			</div>
+
+			<div class="bg-white">
+				<app-physical-examination
+					[physicalExaminationData]="examinationData.physicalExamination"></app-physical-examination>
+			</div>
+			<div>
+				<app-diagnosis [diagnosisData]="examinationData.diagnosis" #diagnosisComponentRef></app-diagnosis>
+			</div>
+
+			<div class="bg-white">
+				<app-progress-note
+					[progressNoteData]="examinationData.progressNote"
+					#progressNoteComponentRef></app-progress-note>
+			</div>
+		</div>
+
+		<ng-template #addCardTemplate>
+			<div class="add-card-menu-content" (click)="$event.stopPropagation()">
+				<div class="add-card-menu-header">
+					<div class="flex items-start justify-between">
+						<div class="flex items-center gap-x-md">
+							<div class="status-circle status-info">
+								<span class="status-circle inner-circle">
+									<app-icon [icon]="'form-checked'" [size]="'xl'"></app-icon>
+								</span>
+							</div>
+							<h1 class="text-h5 font-semibold text-accent-default">{{ t("Add Card") }}</h1>
+						</div>
+						<app-button [type]="'button'" [variant]="'icon'" [status]="'white'" [size]="'sm'" (click)="closeMenu()">
+							<app-icon [icon]="'cross'"></app-icon>
+						</app-button>
+					</div>
+					<div>
+						<app-group-select-search
+							[size]="'sm'"
+							[classRoot]="'bg-accent-100'"
+							class="w-full"></app-group-select-search>
+					</div>
+				</div>
+				<div class="add-card-menu-body">
+					<div class="flex items-center gap-x-base">
+						<div>
+							<app-input-checkbox [color]="'primary'" [isChecked]="false"></app-input-checkbox>
+						</div>
+						<div class="grow flex items-center bg-accent-100 gap-x-base py-2 px-3">
+							<div class="inline-flex">
+								<app-icon [icon]="'star-outline'"></app-icon>
+							</div>
+							<app-text-badge [status]="'primary'">
+								<span class="text-primary-default">{{ t("Category type") }}</span>
+							</app-text-badge>
+							<h2 class="text-body2 text-accent-default">{{ t("Progress Note") }}</h2>
+						</div>
+					</div>
+					<div class="flex items-center gap-x-base">
+						<div>
+							<app-input-checkbox [color]="'primary'" [isChecked]="true"></app-input-checkbox>
+						</div>
+						<div class="grow flex items-center bg-accent-100 gap-x-base py-2 px-3">
+							<div class="inline-flex">
+								<app-icon [icon]="'star-fill'" [classRoot]="'text-yellow-default'"></app-icon>
+							</div>
+							<app-text-badge [status]="'primary'">
+								<span class="text-primary-default">{{ t("Category type") }}</span>
+							</app-text-badge>
+							<h2 class="text-body2 text-accent-default">{{ t("ESI Score") }}</h2>
+						</div>
+					</div>
+					<div class="flex items-center gap-x-base">
+						<div>
+							<app-input-checkbox [color]="'primary'" [isChecked]="false"></app-input-checkbox>
+						</div>
+						<div class="grow flex items-center bg-accent-100 gap-x-base py-2 px-3">
+							<div class="inline-flex">
+								<app-icon [icon]="'star-outline'"></app-icon>
+							</div>
+							<app-text-badge [status]="'primary'">
+								<span class="text-primary-default">{{ t("Category type") }}</span>
+							</app-text-badge>
+							<h2 class="text-body2 text-accent-default">{{ t("Assessment #1") }}</h2>
+						</div>
+					</div>
+					<div class="flex items-center gap-x-base">
+						<div>
+							<app-input-checkbox [color]="'primary'" [isChecked]="false"></app-input-checkbox>
+						</div>
+						<div class="grow flex items-center bg-accent-100 gap-x-base py-2 px-3">
+							<div class="inline-flex">
+								<app-icon [icon]="'star-outline'"></app-icon>
+							</div>
+							<app-text-badge [status]="'primary'">
+								<span class="text-primary-default">{{ t("Category type") }}</span>
+							</app-text-badge>
+							<h2 class="text-body2 text-accent-default">{{ t("Assessment #2") }}</h2>
+						</div>
+					</div>
+					<div class="flex items-center gap-x-base">
+						<div>
+							<app-input-checkbox [color]="'primary'" [isChecked]="false"></app-input-checkbox>
+						</div>
+						<div class="grow flex items-center bg-accent-100 gap-x-base py-2 px-3">
+							<div class="inline-flex">
+								<app-icon [icon]="'star-outline'"></app-icon>
+							</div>
+							<app-text-badge [status]="'primary'">
+								<span class="text-primary-default">{{ t("Category type") }}</span>
+							</app-text-badge>
+							<h2 class="text-body2 text-accent-default">{{ t("Assessment #3") }}</h2>
+						</div>
+					</div>
+					<div class="flex items-center gap-x-base">
+						<div>
+							<app-input-checkbox [color]="'primary'" [isChecked]="false"></app-input-checkbox>
+						</div>
+						<div class="grow flex items-center bg-accent-100 gap-x-base py-2 px-3">
+							<div class="inline-flex">
+								<app-icon [icon]="'star-outline'"></app-icon>
+							</div>
+							<app-text-badge [status]="'primary'">
+								<span class="text-primary-default">{{ t("Category type") }}</span>
+							</app-text-badge>
+							<h2 class="text-body2 text-accent-default">{{ t("Assessment #4") }}</h2>
+						</div>
+					</div>
+				</div>
+				<div class="add-card-menu-footer">
+					<app-button (click)="closeMenu()" [color]="'accent'" [elementId]="'menu-cancel-btn'">
+						<app-icon [icon]="'add-new'" [size]="'md'"></app-icon>
+						<span class="text-accent-500 font-medium">{{ t("Cancel") }}</span>
+					</app-button>
+					<app-button [elementId]="'menu-submit-btn'">
+						<span class="font-medium">{{ t("Save") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</ng-template>
+
+		<ng-template #dischargeTypeTemplate>
+			<div class="py-4">
+				<div class="px-4 flex flex-col gap-xs">
+					<h1 class="text-body1 font-semibold">{{ t("Discharge Type") }} :</h1>
+					<div>
+						<app-select
+							[isAsyncData]="false"
+							[label]="'label'"
+							[options]="dischargeOptions"
+							[placeholder]="t('Reason:')"
+							class="w-full">
+						</app-select>
+					</div>
+				</div>
+				<div class="flex items-center justify-end gap-x-sm border-t border-hr pt-4 px-4">
+					<app-button color="accent">{{ t("Cancel") }}</app-button>
+					<app-button color="primary">{{ t("Confirm") }}</app-button>
+				</div>
+			</div>
+		</ng-template>
+	</app-patient-info-layout>
+</ng-container>

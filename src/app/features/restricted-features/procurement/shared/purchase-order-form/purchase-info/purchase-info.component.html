@@ -1,0 +1,299 @@
+<ng-container *transloco="let t; read: 'procurement'">
+  <section class="page-content-wrapper grid grid-rows-[auto_1fr]">
+    <section *ngIf="form.controls as controls">
+      <app-block-info [contentClass]="'bg-white'">
+        <div slotBlockTitle>{{ t("purchase_info") + ":" }}</div>
+        <div class="grid grid-cols-4 gap-x-4 gap-y-sm">
+          <ng-container [ngSwitch]="isNewForm">
+            <ng-container *ngSwitchCase="true">
+              <app-input-text [control]="controls.pr_no"
+                [isSubscript]="false"
+                [placeholder]="t('pr_no')"
+                [label]="t('pr_no') + ' : '">
+              </app-input-text>
+
+              <app-select [elementId]="'purchase-type'"
+                [control]="controls.pr_type_id"
+                [placeholder]="t('pr_type') + ' : '"
+                [label]="t('pr_type') + ' : '"
+                [isSearchable]="true"
+                [isClearable]="false"
+                [isAsyncData]="true"
+                [apiCall]="prTypeListApi"
+                [isSetDefaultValue]="true"
+                [setInitialValueAsDefault]="true"
+                [isSubscript]="false"></app-select>
+
+              <app-select [elementId]="'receiving-stock'"
+                [control]="controls.stock_id"
+                [placeholder]="t('receiving_stock') + ' : '"
+                [label]="t('receiving_stock') + ' : '"
+                [isSearchable]="true"
+                [isClearable]="false"
+                [isAsyncData]="true"
+                [apiCallV2]="stockOverviewListApi"
+                [isV2Apis]="true"
+                [isSetDefaultValue]="true"
+                [setInitialValueAsDefault]="true"
+                [isSubscript]="false"
+                [isRequired]="true"></app-select>
+
+              <app-input-text [control]="controls.cost_center"
+                [isSubscript]="false"
+                [placeholder]="t('cost_center')"
+                [label]="t('cost_center') + ' : '">
+              </app-input-text>
+            </ng-container>
+            <ng-container *ngSwitchDefault>
+              <ng-container [ngSwitch]="true">
+                <ng-container *ngSwitchCase="(controls.meta_data.value?.pr_details ?? []).length > 1">
+                  <app-table-base class="col-span-full"
+                    [columns]="['#', t('pr_no'), t('pr_note')]"
+                    [elementId]="'pr-table'"
+                    [classRoot]="'basic-table full-border'">
+                    <tr *ngFor="let item of controls.meta_data.value!.pr_details; let i = index">
+                      <td class="w-[5%]">
+                        {{ i + 1 }}
+                      </td>
+                      <td class="w-[15%]">
+                        {{ item.pr_number }}
+                      </td>
+                      <td>
+                        {{ item.pr_note | isEmpty }}
+                      </td>
+                    </tr>
+                  </app-table-base>
+                </ng-container>
+                <ng-container *ngSwitchDefault>
+                  <app-text-info [title]="t('pr_no') + ' : '"
+                    [titleClass]="'text-blue-900 font-semibold'">
+                    {{ (controls.pr_no.value ?? controls.meta_data.value!.pr_details.at(0)?.pr_number) | isEmpty }}
+                  </app-text-info>
+                </ng-container>
+              </ng-container>
+
+              <div class="grid grid-cols-3 {{ controls.meta_data.value!.pr_details.length > 1 ? 'col-span-full' : 'col-span-3' }}">
+                <app-text-info [title]="t('pr_type') + ' : '"
+                  [titleClass]="'text-blue-900 font-semibold'">
+                  {{ controls.meta_data.value!.pr_details.at(0)!.pr_type }}
+                </app-text-info>
+
+                <app-text-info [title]="t('stock') + ' : '"
+                  [titleClass]="'text-blue-900 font-semibold'">
+                  {{ controls.meta_data.value!.pr_details.at(0)!.stock }}
+                </app-text-info>
+
+                <ng-container [ngSwitch]="isDisabled">
+                  <ng-container *ngSwitchCase="true">
+                    <app-text-info [title]="t('cost_center') + ' : '"
+                      [titleClass]="'text-blue-900 font-semibold'">
+                      {{ controls.cost_center.value | isEmpty }}
+                    </app-text-info>
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    <app-input-text [control]="controls.cost_center"
+                      [isSubscript]="false"
+                      [placeholder]="t('cost_center')"
+                      [label]="t('cost_center') + ' : '">
+                    </app-input-text>
+                  </ng-container>
+                </ng-container>
+              </div>
+
+              <div *ngIf="controls.meta_data.value!.pr_details.length === 1"
+                class="col-span-full">
+                <app-text-info [title]="t('pr_note') + ' : '"
+                  [titleClass]="'text-blue-900 font-semibold'">
+                  {{ controls.meta_data.value!.pr_details.at(0)!.pr_note | isEmpty }}
+                </app-text-info>
+              </div>
+            </ng-container>
+          </ng-container>
+
+          <ng-container [ngSwitch]="isDisabled">
+            <ng-container *ngSwitchCase="true">
+              <app-text-info [title]="t('budget_type') + ' : '"
+                [titleClass]="'text-blue-900 font-semibold'">
+                {{ controls.budget_type.value | isEmpty }}
+              </app-text-info>
+
+              <app-text-info [title]="t('budget_sub_type') + ' : '"
+                [titleClass]="'text-blue-900 font-semibold'">
+                {{ controls.budget_sub_type.value | isEmpty }}
+              </app-text-info>
+
+              <app-text-info [title]="t('total_budget') + ' : '"
+                [titleClass]="'text-blue-900 font-semibold'">
+                {{ controls.total_budget.value | isEmpty }}
+              </app-text-info>
+            </ng-container>
+            <ng-container *ngSwitchDefault>
+              <app-input-text [control]="controls.budget_type"
+                [isSubscript]="false"
+                [placeholder]="t('budget_type')"
+                [label]="t('budget_type') + ' : '">
+              </app-input-text>
+
+              <app-input-text [control]="controls.budget_sub_type"
+                [isSubscript]="false"
+                [placeholder]="t('budget_sub_type')"
+                [label]="t('budget_sub_type') + ' : '">
+              </app-input-text>
+
+              <app-input-text [control]="controls.total_budget"
+                [maskPattern]="'999999.99'"
+                [isSubscript]="false"
+                [placeholder]="t('total_budget')"
+                [label]="t('total_budget') + ' : '">
+              </app-input-text>
+            </ng-container>
+          </ng-container>
+
+          <div class="!bg-yellow-100 px-xs">
+            <app-text-info [title]="t('remaining_budget') + ' : '"
+              [titleClass]="'text-blue-900 font-semibold'">
+              {{ controls.meta_data.value?.pr_details ? (controls.meta_data.value!.pr_details.at(0)!.remaining_budget | isEmpty) : "-" }}
+            </app-text-info>
+          </div>
+
+          <ng-container [ngSwitch]="isDisabled">
+            <ng-container *ngSwitchCase="true">
+              <app-text-info [title]="t('purchase_type') + ' : '"
+                [titleClass]="'text-blue-900 font-semibold'">
+                {{ controls.purchase_type.value | isEmpty }}
+              </app-text-info>
+
+              <app-text-info [title]="t('po_type') + ' : '"
+                [titleClass]="'text-blue-900 font-semibold'">
+                {{ controls.po_type.value | isEmpty }}
+              </app-text-info>
+
+              <app-text-info [title]="t('project') + ' : '"
+                [titleClass]="'text-blue-900 font-semibold'">
+                {{ controls.project.value | isEmpty }}
+              </app-text-info>
+            </ng-container>
+            <ng-container *ngSwitchDefault>
+              <app-select [elementId]="'purchase-type'"
+                [control]="controls.purchase_type_id"
+                [placeholder]="t('purchase_type') + ' : '"
+                [label]="t('purchase_type') + ' : '"
+                [isSearchable]="true"
+                [isClearable]="false"
+                [isAsyncData]="true"
+                [isV2Apis]="true"
+                [apiCallV2]="purchaseTypeApi"
+                [isSetDefaultValue]="true"
+                [setInitialValueAsDefault]="true"
+                [isSubscript]="false"></app-select>
+
+              <app-select [elementId]="'select-po-type'"
+                [isAsyncData]="true"
+                [isSetDefaultValue]="true"
+                [isRequired]="true"
+                [control]="controls.po_type_id"
+                [apiCall]="poTypeListApi"
+                [label]="t('po_type') + ' : '"
+                [placeholder]="t('po_type') + ' : '"
+                [isClearable]="false"
+                [setInitialValueAsDefault]="true"
+                (getInitialValueSet)="onPoTypeChange($event)"
+                (selectionChanged)="onPoTypeChange($event)">
+              </app-select>
+
+              <app-select [elementId]="'project'"
+                [control]="controls.project_id"
+                [placeholder]="t('project') + ' : '"
+                [label]="t('project') + ' : '"
+                [isSearchable]="true"
+                [isClearable]="false"
+                [isAsyncData]="true"
+                [isV2Apis]="true"
+                [apiCallV2]="projectApi"
+                [isSetDefaultValue]="true"
+                [setInitialValueAsDefault]="true"
+                [isSubscript]="false"></app-select>
+            </ng-container>
+          </ng-container>
+
+          <div class="flex items-center">
+            <p class="text-body3 font-semibold pr-2">{{ t("priority") + " :" }}</p>
+            <app-input-radio *ngIf="priorityType$ | async as priorityType"
+              [control]="controls.priority_id"
+              [isGrid]="true"
+              [isGridCols]="2"
+              [isTextNormal]="true"
+              [gridGap]="'sm'"
+              [isRadioChip]="true"
+              [cssClass]="'radio-light'"
+              [data]="priorityType"
+              [isSubscript]="false"
+              [isDisabled]="isDisabled"
+              classRoot="!m-auto"
+              class="w-auto">
+            </app-input-radio>
+          </div>
+
+          <ng-container [ngSwitch]="isDisabled">
+            <ng-container *ngSwitchCase="true">
+              <app-text-info [title]="t('create_by') + ' : '"
+                [titleClass]="'text-blue-900 font-semibold'">
+                {{ controls.create_by.value | isEmpty }}
+              </app-text-info>
+            </ng-container>
+            <ng-container *ngSwitchDefault>
+              <app-select [control]="controls.created_by_id"
+                [elementId]="'create-by'"
+                [placeholder]="t('create_by') + ' : '"
+                [label]="t('create_by') + ' : '"
+                [apiCall]="staffListApi"
+                [isSearchable]="true"
+                [isClearable]="false"
+                [isAsyncData]="true"
+                [isSetDefaultValue]="true"
+                [setInitialValueAsDefault]="true"></app-select>
+            </ng-container>
+          </ng-container>
+        </div>
+      </app-block-info>
+
+      <section class="block-info bg-white mt-1"
+        *ngIf="(controls.meta_data.value?.new_items ?? []).length && !(controls.meta_data.value?.existing_items ?? []).length">
+        <section class="block-content">
+          <div class="flex items-center justify-between mb-sm">
+            <p class="text-h7 text-blue-900">{{ t("new_item_info") + " :" }}</p>
+          </div>
+          <app-card [classRoot]="'rounded-full !border-dashed !border-[2px] !border-blue-500 !bg-blue-100 p-sm'">
+            <app-generic-table [cellTemplate]="{ row_index: indexTemplate, note: noteTemplate }"
+              [columns]="columns()"
+              [elementId]="'new-item-list'"
+              [data]="controls.meta_data.value!.new_items"
+              [showPaginator]="false">
+            </app-generic-table>
+
+            <ng-template #indexTemplate
+              let-col="colDef"
+              let-index="index"
+              let-row>
+              {{ index + 1 }}
+            </ng-template>
+
+            <ng-template #noteTemplate
+              let-col="colDef"
+              let-index="index"
+              let-row>
+              <app-note-popover [notes]="row.note | isEmpty"
+                [noteFilledIcon]="'note'"
+                [isOnlyView]="true"
+                [noteDefaultClass]="'!border-primary-500'"
+                [noteFilledClass]="''"
+                [noteBtnVariant]="'flat'"
+                [btnText]="t('note')">
+              </app-note-popover>
+            </ng-template>
+          </app-card>
+        </section>
+      </section>
+    </section>
+  </section>
+</ng-container>

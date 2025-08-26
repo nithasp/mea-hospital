@@ -1,0 +1,84 @@
+<ng-container *transloco="let t; read: 'procurement'">
+  <ng-container *ngIf="!isLoading(); else loading">
+    <app-error-handler (reloadPage)="onPageReload()"
+      [errorHandlerConfig]="errorHandlerConfig">
+      <div *ngIf="procurementIncomingPrForm.controls as controls"
+        class="flex flex-col gap-2">
+        <section class="flex justify-between mb-4">
+          <section>
+            <app-button (clicked)="routeToBack()"
+              [status]="'white'">
+              <app-icon icon="arrow-left"
+                [classRoot]="'text-primary-default'"></app-icon>
+              <span class="text-black">{{ t("back") }}</span>
+            </app-button>
+          </section>
+
+          <section *ngIf="poStatus() !== POStatusEnum.CANCELLED"
+            class="w-full flex justify-end">
+            <div class="flex justify-between gap-sm">
+              <app-button *ngIf="poStatus() !== POStatusEnum.SENT_TO_VENDOR"
+                [color]="'warn'"
+                [isLoading]="isSaving()"
+                [isDisabled]="isSaving() || !canCancel()"
+                (clicked)="onCancel()">
+                <app-icon [icon]="'cancel'"></app-icon>
+                <span>{{ t("cancel_po") }}</span>
+              </app-button>
+
+              <app-button [classRoot]="'!bg-white'"
+                [isLoading]="isSaving()"
+                [isDisabled]="isSaving()"
+                (clicked)="onPrint()">
+                <app-icon [icon]="'print'"
+                  [classRoot]="canPrint() ? '!text-primary-default' : '!text-accent-300'"></app-icon>
+                <span [ngClass]="canPrint() ? 'text-accent-500' : 'text-accent-300'">{{ t("print_po") }}</span>
+              </app-button>
+
+              <app-button class="{{ poStatus() === POStatusEnum.SENT_TO_VENDOR ? 'pointer-events-none' : '' }}"
+                [classRoot]="poStatus() === POStatusEnum.SENT_TO_VENDOR ? '!bg-yellow-200' : ''"
+                [isLoading]="isSaving()"
+                [isDisabled]="isSaving()"
+                [status]="'yellow'"
+                (clicked)="onSendToVendor()">
+                <app-icon class="{{ poStatus() === POStatusEnum.SENT_TO_VENDOR ? 'text-yellow-600' : '' }}"
+                  [icon]="poStatus() === POStatusEnum.SENT_TO_VENDOR ? 'check-circle' : 'vector'"></app-icon>
+                <span class="{{ poStatus() === POStatusEnum.SENT_TO_VENDOR ? 'text-yellow-600' : '' }}">{{ t("send_to_vendor") }}</span>
+              </app-button>
+
+              <app-button *ngIf="poStatus() !== POStatusEnum.SENT_TO_VENDOR"
+                [isLoading]="isSaving()"
+                [isDisabled]="isSaving()"
+                (clicked)="onSave()">
+                <app-icon [icon]="'save'"></app-icon>
+                <span>{{ t("save") }}</span>
+              </app-button>
+            </div>
+          </section>
+        </section>
+
+        <app-purchase-info [form]="procurementIncomingPrForm"
+          [isNewForm]="isNewItem()"
+          [isDisabled]="poStatus() === POStatusEnum.CANCELLED"
+          (poTypeSelected)="onPoTypeChanged($event)"></app-purchase-info>
+
+        <ng-container *ngFor="let poForm of controls.po_list.controls; let index = index">
+          <app-po-info-card [order]="index + 1"
+            [form]="poForm"
+            [selectedPoType]="selectedPoType()"
+            [vatCharge]="vatCharge()!"
+            [isNewForm]="isNewItem() || poForm.value.is_new_item!"
+            [newItemFreshnessId]="newItemFreshnessId"
+            [isDisabled]="poStatus() === POStatusEnum.CANCELLED"
+            [stockId]="controls.stock_id.value!"
+            [inventoryTypeEnumData]="inventoryTypeEnumData()"></app-po-info-card>
+        </ng-container>
+      </div>
+    </app-error-handler>
+  </ng-container>
+
+  <ng-template #loading>
+    <app-loader-content [isLoading]="true"
+      class="bg-white min-h-[220px] col-span-2"></app-loader-content>
+  </ng-template>
+</ng-container>

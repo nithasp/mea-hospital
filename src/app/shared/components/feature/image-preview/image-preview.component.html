@@ -1,0 +1,19 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="isLoading || isImageError; else imageTemplate">
+		<div
+			[ngStyle]="{ width: width, height: height }"
+			class="bg-accent-lighter shadow-sm {{ !isImageError ? 'animate-pulse' : 'flex items-center justify-center' }}">
+			<ng-container *ngIf="isImageError">
+				{{ t(isImageError) }}
+			</ng-container>
+		</div>
+	</ng-container>
+
+	<ng-template #imageTemplate>
+		<img
+			[src]="filePath"
+			[alt]="altText"
+			[ngStyle]="{ 'max-width': width, width: width, height: height }"
+			class="{{ imageClass }} shadow-sm" />
+	</ng-template>
+</ng-container>

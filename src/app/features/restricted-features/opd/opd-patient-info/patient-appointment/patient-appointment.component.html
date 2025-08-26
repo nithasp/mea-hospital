@@ -1,0 +1,59 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-container *ngIf="!isLoading; else loaderTemplate">
+		<app-patient-info-layout
+			[showMedicalRecords]="true"
+			[showCompleteVisit]="true"
+			[isLoading]="isLoading"
+			(saveAll)="onSaveAll()">
+			<ng-container *ngIf="!isViewOnly">
+				<section class="max-h-[50vh] overflow-auto pb-4">
+					<div class="mb-2" *ngFor="let eachAppointment of patientAppointmentsByVisits; let ind = index">
+						<app-patient-appointment-accordion-list
+							[appointmentTypeEnumOptions]="appointmentTypeOptions"
+							[leadSourceEnumOptions]="leadSourceOptions"
+							[patientAppointmentView]="eachAppointment"
+							(editEventEmit)="editEventEmit(eachAppointment, ind)"
+							(deleteEventEmit)="deleteEventEmit(eachAppointment, ind)"
+							(printEventEmit)="openPrintModal(eachAppointment)">
+						</app-patient-appointment-accordion-list>
+					</div>
+				</section>
+			</ng-container>
+
+			<div class="flex flex-col space-y-md">
+				<div *ngIf="!isLoading && !isViewOnly">
+					<app-appointment-create-form
+						#appointmentCreateEditComponent
+						[formState$]="formState$"
+						[selectedPatientAppIndex]="selectedPatientAppIndex"
+						[appointmentTypeEnumOptions]="appointmentTypeOptions"
+						[leadSourceEnumOptions]="leadSourceOptions"
+						[appointmentSourceOptions]="appointmentSourceOptions"
+						[patientAppointmentForm]="patientAppointmentForm"
+						[patientOrderForm]="patientOrderForm"
+            [reloadTimeSlot]="reloadTimeSlot"
+            [appointmentStatuses]="appointmentStatus"
+            [principalDiagnosis]="principalDiagnosis"
+						(submitPatientAppointment)="submitPatientAppointment($event)"></app-appointment-create-form>
+				</div>
+				<div *ngIf="!isLoading && !loadingListTable">
+					<app-appointment-list
+						(listPrintEmit)="openPrintModal($event)"
+						(listCancelEmit)="openCancelAppointment($event)"
+						(appointmentListEditEmit)="appointmentListEditEmit($event)"></app-appointment-list>
+				</div>
+			</div>
+		</app-patient-info-layout>
+	</ng-container>
+	<ng-template #loaderTemplate>
+		<app-loader-content [isLoading]="true" [classRoot]="'h-40'"></app-loader-content>
+	</ng-template>
+</ng-container>
+
+<div>
+	<app-appointment-list-edit
+    #appointmentListEditComponent
+    [principalDiagnosis]="principalDiagnosis"
+    (listUpdateEmit)="patientAppointmentListRefresh()"
+  ></app-appointment-list-edit>
+</div>

@@ -1,0 +1,116 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-card [classRoot]="'flex flex-col card-overflow-header'">
+		<form [formGroup]="quizTestDetailForm">
+			<app-block-info *ngIf="!isViewMode; else viewMode">
+				<div slotBlockTitle>{{ t("Add Quiz Test") }}</div>
+				<div class="grid-form grid-cols-4 gap-form flex-1">
+					<app-input-text
+						[control]="quizTestDetailForm.controls.title"
+						class="col-span-3"
+						[label]="t('Quiz Test Title')"></app-input-text>
+					<app-select
+						[control]="quizTestDetailForm.controls.status"
+						[isAsyncData]="false"
+						[label]="t('Status')"
+						[options]="statusOptions"
+						[placeholder]="t('Status')"></app-select>
+					<app-input-text
+						[control]="quizTestDetailForm.controls.description"
+						class="col-span-3"
+						[label]="t('Description')"
+						[placeholder]="t('Description')"></app-input-text>
+					<app-input-text
+						[control]="quizTestDetailForm.controls.mea_coin"
+						[type]="'number'"
+						[hint]="t('MEA Coin Help Text')"
+						[minLimit]="0"
+						[label]="t('MEA Coin Amount')"
+						[placeholder]="t('MEA Coin Amount')"></app-input-text>
+				</div>
+				<div class="grid-form grid-cols-5 gap-form flex-1 mt-2">
+					<app-input-date
+            [maxDate]="quizTestDetailForm.controls.end_date.value"
+						[isDisabled]="isDisabledDateAndTime"
+						[control]="quizTestDetailForm.controls.start_date"
+						[label]="t('Start Publish Date')"
+						[errorRequired]="'Date is required'"
+						[placeholder]="t('Start Publish Date')"></app-input-date>
+					<app-input-time
+						[isDisabled]="isDisabledDateAndTime"
+						[control]="quizTestDetailForm.controls.start_publish_time"
+						[format]="24"
+						[label]="t('Start Publish Time')"
+						[errorRequired]="'Time is required'"
+						[placeholder]="t('Start Publish Time')"></app-input-time>
+					<app-input-date
+            [minDate]="quizTestDetailForm.controls.start_date.value"
+						[isDisabled]="isDisabledDateAndTime"
+						[control]="quizTestDetailForm.controls.end_date"
+						[label]="t('End Publish Date')"
+						[errorRequired]="'Date is required'"
+						[placeholder]="t('End Publish Date')"></app-input-date>
+					<app-input-time
+						[isDisabled]="isDisabledDateAndTime"
+						[control]="quizTestDetailForm.controls.end_publish_time"
+						[format]="24"
+						[label]="t('End Publish Time')"
+						[errorRequired]="'Time is required'"
+						[placeholder]="t('End Publish Time')"></app-input-time>
+					<app-text-info [title]="t('Publishing Schedule')">
+						<app-input-checkbox
+							[control]="quizTestDetailForm.controls.flag"
+							[color]="'primary'"
+							[label]="t('Never Expires')"></app-input-checkbox>
+					</app-text-info>
+				</div>
+			</app-block-info>
+			<ng-template #viewMode>
+				<app-detail-form-tab-view [quizTestDetailForm]="quizTestDetailForm" [statusOptions]="statusOptions">
+				</app-detail-form-tab-view>
+			</ng-template>
+			<app-block-info>
+				<div slotBlockTitle>{{ t("Score Criteria") }}</div>
+				<div class="grid-form grid-cols-4 gap-form flex-1">
+					<app-text-info [title]="t('Total Number of Items')">
+						<div class="flex justify-between">
+							<span>{{ quizTestDetailForm.get("number_of_tests")?.getRawValue() | isEmpty }}</span
+							><span>ข้อ</span>
+						</div>
+					</app-text-info>
+					<app-text-info [title]="t('Maximum Number of MEA Coins')">
+						<div class="flex justify-between">
+							<span>{{ quizTestDetailForm.get("number_of_coin")?.getRawValue() | isEmpty }}</span
+							><span>Coin</span>
+						</div>
+					</app-text-info>
+				</div>
+			</app-block-info>
+			<div class="block-content">
+				<app-generic-table
+					[cellTemplate]="{ action: action }"
+					[showPaginator]="false"
+					[elementId]="'rubric-list'"
+					[columns]="columns"
+					[data]="rubricList"
+					[isLoading]="isLoading"
+					[isRowHover]="true"
+					(onColumnChange)="openAddRubric()"></app-generic-table>
+			</div>
+		</form>
+	</app-card>
+	<ng-template #action class="w-24" let-index="index" let-row>
+		<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+			<app-icon [icon]="'more'"></app-icon>
+		</app-button>
+		<mat-menu #menuOptions="matMenu">
+			<app-button (clicked)="handleClickViewRubric(index)" [variant]="'menuItem'">
+				<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500 font-semibold">ดู</span>
+			</app-button>
+			<app-button (clicked)="handleClickDeleteRubric(index)" [variant]="'menuItem'">
+				<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500 font-semibold">ลบ</span>
+			</app-button>
+		</mat-menu>
+	</ng-template>
+</ng-container>

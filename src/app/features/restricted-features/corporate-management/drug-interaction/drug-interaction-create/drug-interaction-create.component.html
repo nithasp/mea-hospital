@@ -1,0 +1,142 @@
+<ng-container *transloco="let t; read: 'corpDrugInteraction'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+		</app-header>
+		<app-page>
+			<section class="flex justify-between">
+				<section class="w-fit bg-white mb-4">
+					<app-button (clicked)="routeToBack()" [variant]="'stroked'">
+						<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+						<span class="text-black">{{ t("back") }}</span>
+					</app-button>
+				</section>
+				<section>
+					<app-button (clicked)="onSubmitInfo()" *ngIf="this.corpItemId; else addButton">
+						<app-icon [icon]="'save'"></app-icon>
+						<span>{{ t("save") }}</span>
+					</app-button>
+					<ng-template #addButton>
+						<app-button (clicked)="onSubmitInfo()">
+							<app-icon [icon]="'add-new'"></app-icon>
+							<span>{{ t("add") }}</span>
+						</app-button>
+					</ng-template>
+				</section>
+			</section>
+			<section class="bg-white">
+				<ng-container *ngIf="!isLoading; else loader">
+					<app-block-info>
+						<div slotBlockTitle>
+							<span>{{ t("new_drug_interaction") }}</span>
+						</div>
+						<div class="grid-form grid-cols-6 gap-form mt-2">
+							<div class="col-span-6 mb-2">
+								<span class="font-medium text-primary-900"> {{ t("basic_info") }}: </span>
+							</div>
+
+							<div class="col-span-3">
+								<app-input-text
+									[elementId]="'drug_interaction_id'"
+									[isRequired]="true"
+									[label]="t('interaction_id')"
+									[isSubscript]="false"
+									[control]="corpInfoFormGroup.controls.drug_interaction_id"
+									[placeholder]="t('interaction_id')">
+								</app-input-text>
+							</div>
+							<div class="col-span-2">
+								<app-input-radio
+									[elementId]="'drug_interaction_type'"
+									[label]="t('interaction_type')"
+									[data]="radioData"
+									[isRequired]="true"
+									[control]="corpInfoFormGroup.controls.drug_interaction_type"
+									[isGrid]="true"
+									[isGridCols]="2"></app-input-radio>
+							</div>
+							<div class="col-span-1">
+								<app-select
+									[elementId]="'drug_severity'"
+									[isAsyncData]="false"
+									[label]="'label'"
+									[isRequired]="true"
+									[control]="corpInfoFormGroup.controls.drug_severity"
+									[options]="severityOptions"
+									[placeholder]="'Drug Severity'">
+								</app-select>
+							</div>
+
+							<div class="col-span-6 mb-2">
+								<span class="font-medium text-primary-900"> {{ t("interaction_item_details") }}: </span>
+							</div>
+
+							<div class="col-span-1">
+								<app-text-info [title]="t('item_id_one')">{{ itemOneId }}</app-text-info>
+							</div>
+							<div class="col-span-2">
+								<app-select
+									[control]="corpInfoFormGroup.controls.drug_item_name_a"
+									[elementId]="'drug_item_name_a'"
+									[isRequired]="true"
+									[isSearchable]="true"
+									[isAsyncData]="true"
+                  [isV2Apis]="true"
+                  [apiCallV2]="getDrugItems"
+                  [pageConfigV2]="itemNameFilter"
+                  [excludeSelectedItems]="true"
+                  [excludeItems]="[corpInfoFormGroup.controls.drug_item_name_b.value]"
+									[label]="'label'"
+									[placeholder]="t('item_name_one_th')"
+									(selectionChanged)="onItemOneChange($event)">
+								</app-select>
+							</div>
+
+							<div class="col-span-1">
+								<app-text-info [title]="t('item_id_two')">{{ itemTwoId }}</app-text-info>
+							</div>
+							<div class="col-span-2">
+								<app-select
+									[control]="corpInfoFormGroup.controls.drug_item_name_b"
+									[elementId]="'drug_item_name_b'"
+									[isRequired]="true"
+									[isSearchable]="true"
+									[isAsyncData]="true"
+                  [isV2Apis]="true"
+                  [apiCallV2]="getDrugItems"
+                  [pageConfigV2]="itemNameFilter"
+                  [excludeSelectedItems]="true"
+                  [excludeItems]="[corpInfoFormGroup.controls.drug_item_name_a.value]"
+									[label]="'label'"
+									[placeholder]="t('item_name_two_th')"
+									(selectionChanged)="onItemTwoChange($event)">
+								</app-select>
+							</div>
+
+							<div class="col-span-3">
+								<app-input-textarea
+									[label]="t('note')"
+									[control]="corpInfoFormGroup.controls.drug_description"></app-input-textarea>
+							</div>
+
+							<div class="col-span-3">
+								<app-active-status-toggle-control
+                  [isFullHeight]="true"
+									[dateControl]="corpInfoFormGroup.controls.start_date"
+									[isActiveControl]="corpInfoFormGroup.controls.is_active"
+									(triggerValidity)="updateValidity()"></app-active-status-toggle-control>
+							</div>
+						</div>
+					</app-block-info>
+				</ng-container>
+				<ng-template #loader>
+					<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+				</ng-template>
+				<app-update-at-info-v2
+					[updatedAt]="updatedAt"
+					[updatedBy]="updatedBy"
+					[border]="'border-t'"></app-update-at-info-v2>
+			</section>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

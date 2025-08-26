@@ -1,0 +1,146 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-block-info [contentClass]="'bg-white'">
+		<div slotBlockTitle class="py-sm">{{ t("emergency") + " : " }}</div>
+
+		<div slotBlockCta class="flex gap-x-sm">
+			<app-button [color]="'accent'" [size]="'sm'" (clicked)="openPrintDialog()">
+				<app-icon [icon]="'print'" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-body3 text-accent-default">{{ t("emergency_summary") }}</span>
+			</app-button>
+		</div>
+		<section class="grid grid-cols-6 gap-form">
+			<ng-container *ngIf="isViewOnly; else formTemplate">
+				<div class="col-span-2 flex flex-row gap-xs">
+					<app-text-info class="w-1/2" [title]="t('start_date') + ' :'">
+						{{ emergencyAndAccidentViewModel.start_date | isEmpty }}
+					</app-text-info>
+					<app-text-info class="w-1/2" [title]="t('start_time') + ' :'">
+						{{ emergencyAndAccidentViewModel.start_time | isEmpty }}
+					</app-text-info>
+				</div>
+
+				<app-text-info [title]="t('priority') + ' :'">
+					{{ (emergencyAndAccidentViewModel.priority?.name | translateData : emergencyAndAccidentViewModel.priority?.name_local) | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('arrive_by') + ' :'">
+					{{ (emergencyAndAccidentViewModel.arrived_by.med_label | translateData: emergencyAndAccidentViewModel.arrived_by.med_thai_label) | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('patient_status') + ' :'">
+					{{ emergencyAndAccidentViewModel.patient_status | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('accompanied_by') + ' :'">
+					{{ emergencyAndAccidentViewModel.accompanied_by | isEmpty }}
+				</app-text-info>
+
+				<div class="col-span-2 flex flex-row gap-xxs">
+					<app-text-info [title]="t('emergency_type') + ' :'">
+						<ng-container *ngFor="let type of emergencyAndAccidentViewModel.emergency_type; let isLast = last">
+							{{ (type.name | translateData: type.name_local) + (!isLast ? "," : "") }}
+						</ng-container>
+					</app-text-info>
+				</div>
+
+				<div class="col-span-2 flex flex-row gap-xs">
+					<app-text-info class="w-1/2" [title]="t('end_date') + ' :'">
+						{{ emergencyAndAccidentViewModel.end_date | isEmpty }}
+					</app-text-info>
+					<app-text-info class="w-1/2" [title]="t('end_time') + ' :'">
+						{{ emergencyAndAccidentViewModel.end_time | isEmpty }}
+					</app-text-info>
+				</div>
+
+				<app-text-info [title]="t('patient_status_after_er') + ' :'">
+					{{ (emergencyAndAccidentViewModel?.emergency_patient_status?.med_label ?? "") | translateData: (emergencyAndAccidentViewModel.emergency_patient_status?.med_thai_label ?? "") | isEmpty }}
+				</app-text-info>
+			</ng-container>
+
+			<ng-template #formTemplate>
+				<div class="col-span-2 flex flex-row gap-xs">
+					<app-input-date
+						class="w-1/2"
+						[label]="t('start_date') + ' :'"
+						[isClearHidden]="true"
+						[minDate]="visitStartDate"
+						[maxDate]="currentDate"
+						[control]="emergencyAndAccidentForm.controls.start_date"
+					></app-input-date>
+
+					<app-input-time
+						class="w-1/2"
+						[label]="t('start_time') + ' :'"
+						[maxTime]="maxTime(emergencyAndAccidentForm.controls.start_date.value)"
+						[control]="emergencyAndAccidentForm.controls.start_time"
+					></app-input-time>
+						<!-- [minTime]="visitStartTime" -->
+				</div>
+
+				<app-input-radio
+					class="col-span-2"
+					[label]="t('select_priority')"
+					[control]="emergencyAndAccidentForm.controls.priority"
+					[data]="priorityEnum"
+				></app-input-radio>
+
+				<app-master-select
+					class="col-span-2"
+					[placeholder]="t('arrive_by')"
+					[type]="masterDataEnum.ARRIVAL_STATUS"
+					[control]="emergencyAndAccidentForm.controls.arrived_by"
+				></app-master-select>
+
+				<app-input-text
+					class="col-span-2"
+					[label]="t('patient_status') + ' :'"
+					[placeholder]="t('patient_status')"
+					[control]="emergencyAndAccidentForm.controls.patient_status"
+				></app-input-text>
+
+				<app-input-text
+					class="col-span-2"
+					[label]="t('accompanied_by') + ' :'"
+					[placeholder]="t('accompanied_by')"
+					[control]="emergencyAndAccidentForm.controls.accompanied_by"
+				></app-input-text>
+
+				<div class="col-span-2 flex flex-row gap-xxs">
+					<ng-container *ngFor="let type of emergencyTypeEnum">
+						<app-input-checkbox
+							[label]="$any(type.value) | translateData: $any(type.thaiValue)"
+							[isChecked]="isEmergencyTpeChecked(type.id)"
+							(selectionChanged)="updateEmergencyTypeControl(type.id, $event)"
+						></app-input-checkbox>
+					</ng-container>
+				</div>
+
+				<div class="col-span-2 flex flex-row gap-xs">
+					<app-input-date
+						class="w-1/2"
+						[label]="t('end_date') + ' :'"
+						[isClearHidden]="true"
+						[minDate]="emergencyAndAccidentForm.controls.start_date.value ?? visitStartDate"
+						[maxDate]="currentDate"
+						[control]="emergencyAndAccidentForm.controls.end_date"
+					></app-input-date>
+					<!-- [minTime]="visitStartTime" -->
+					<app-input-time
+						class="w-1/2"
+						[label]="t('end_time') + ' :'"
+						[minTime]="minEndTime"
+						[maxTime]="maxTime(emergencyAndAccidentForm.controls.end_date.value)"
+						[control]="emergencyAndAccidentForm.controls.end_time"
+					></app-input-time>
+				</div>
+
+				<app-master-select
+					class="col-span-2"
+					[placeholder]="t('patient_status_after_er')"
+					[type]="masterDataEnum.VISIT_COMPLETE_REASON"
+					[control]="emergencyAndAccidentForm.controls.emergency_patient_status"
+				></app-master-select>
+			</ng-template>
+		</section>
+	</app-block-info>
+</ng-container>

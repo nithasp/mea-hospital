@@ -1,0 +1,44 @@
+<ng-container *transloco="let t; read: 'corpRadiologyCatalog'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("basic_info") }}:</span>
+
+		<section class="col-span-2">
+			<span class="font-medium mx-2">{{ t("item_id") }}&nbsp;:</span>
+			<span>{{ viewModalData.item_id }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2">{{ t("item_name") }}&nbsp;:</span>
+			<span>{{ viewModalData.item_name_english | isEmpty }}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("unit") }}&nbsp;:</span>
+			<span>{{ viewModalData.unit_english_obj.unit_english | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2">{{ t("item_name_th") }}&nbsp;:</span>
+			<span>{{ viewModalData.item_name_local | isEmpty }}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("unit_th") }}&nbsp;:</span>
+			<span>{{ viewModalData.unit_local_obj.unit_local | isEmpty }}</span>
+		</section>
+
+		<section class="col-span-2 flex items-center">
+			<span class="font-medium mx-2">{{ t("keyword") }}:</span>
+			<span>
+				<app-chip-set
+					[isClickable]="false"
+					[size]="'md'"
+					[list]="formatKeyWords(viewModalData)"
+					[displayedChipCount]="getChipDisplayCount(viewModalData.search_keyword)">
+				</app-chip-set>
+			</span>
+		</section>
+	</div>
+
+	<hr class="col-span-full gap-primary" />
+
+	<div class="form-view-drawer mt-4"></div>
+</ng-container>

@@ -1,0 +1,125 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t(staffType) | isEmpty }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[{ label: t('Staff Management'), url: ['..'] }, { label: t(staffType) }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="loadStaffList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters
+							(filtersChanged)="handleFilters($event)"
+							[filterConfig]="filterConfig"
+							[setDefaultValueAfterReset]="true"
+							[filterFormData]="sessionFilterData"
+							(filtersEmpty)="isFilterEmpty = $event"
+							[listingTileEnum]="listingTile"></app-page-filters>
+						<div class="card-cta">
+							<app-bulk-import
+								(dataUpdated)="loadStaffList()"
+								[isDisabled]="!organizationId"
+								[type]="socketDomainEnum.STAFF"
+								[url]="staffBulkImportUrl"
+								[color]="'accent'"></app-bulk-import>
+							<app-button (clicked)="onAddNewClick()" [color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("Add") }} {{ t(staffType) }}</span>
+							</app-button>
+						</div>
+					</div>
+
+					<app-generic-table
+						[cellTemplate]="{
+							avatar: staffAvatarTemplate,
+							name: staffNameTemplate,
+							genderAge: genderAgeTemplate,
+							idCard: idCardTemplate,
+							registrationNo: registrationTemplate,
+							position: positionTemplate,
+							Degree: degreeTemplate,
+							empStartEndDate: empStartEndDateTemplate,
+							status: statusTemplate,
+							action: staffActionTemplate
+						}"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="staffData"
+						[isLoading]="isLoading"
+						[isFilterEmpty]="isFilterEmpty"
+						[isRowHover]="true"
+						[length]="(totalItems$ | async) || totalItems"
+						[pageIndex]="pageNumber - 1"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+
+	<ng-template #staffAvatarTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [displayType]="'image'" [data]="row"></app-person>
+	</ng-template>
+	<ng-template #staffNameTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [data]="row"></app-person>
+	</ng-template>
+	<ng-template #registration let-col="colDef" let-index="index" let-row>
+		<app-chip-set [isClickable]="false" [list]="row.registrationNoChips" size="md" [variant]="'basic'"></app-chip-set>
+	</ng-template>
+	<ng-template #position let-col="colDef" let-index="index" let-row>
+		<app-chip-set [isClickable]="false" [list]="row.positionsChips" size="md" [variant]="'basic'"></app-chip-set>
+	</ng-template>
+	<ng-template #degree let-col="colDef" let-index="index" let-row>
+		<app-chip-set [isClickable]="false" [list]="row.degreeChips" size="md" [variant]="'basic'"></app-chip-set>
+	</ng-template>
+	<ng-template #genderAgeTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			<span
+				>{{ row.gender | isEmpty }} <br />
+				<app-age-info
+					[dob]="row.dob"
+					[isTitleVisible]="false"
+					[displayFormat]="ageDisplayFormatEnum.YEAR_ONLY"></app-age-info>
+			</span>
+		</div>
+	</ng-template>
+	<ng-template #idCardTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			<span
+				>{{ row.nationalId | isEmpty }} <br />
+				<span class="text-muted">{{ row.nationalIdValue | isEmpty }}</span></span
+			>
+		</div>
+	</ng-template>
+
+	<ng-template #empStartEndDateTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			<span
+				>{{ row.employmentStartDate | commonDate | isEmpty }} <br />
+				<span class="text-muted">{{ row.employmentEndDate | commonDate | isEmpty }}</span></span
+			>
+		</div>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="row.status !== null; else showDash">
+			<app-chip-status
+				[activeStatusText]="!!row.status ? t('Active') : t('Inactive')"
+				[activeStatus]="!!row.status ? statusEnum.active : statusEnum.inactive"
+				[isClickable]="false"></app-chip-status>
+		</ng-container>
+		<ng-template #showDash>
+			<span>-</span>
+		</ng-template>
+	</ng-template>
+	<ng-template #staffActionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta">
+			<app-button (clicked)="onViewClick(row)" [size]="'md'" [variant]="'icon'">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

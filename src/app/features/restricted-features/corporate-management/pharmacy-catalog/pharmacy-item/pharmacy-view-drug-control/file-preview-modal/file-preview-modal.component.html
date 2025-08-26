@@ -1,0 +1,46 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<app-modal
+		[title]="t('uploaded_document')"
+		[isContentPaddingNone]="true"
+		[templateFooter]="footer"
+		[isDefaultActionVisible]="true"
+		[isContentScrollable]="true">
+		<div class="w-full overflow-auto">
+			<div class="grid grid-cols-6 bg-accent-200 h-full overflow-auto">
+				<div class="p-sm col-span-4 overflow-auto h-full">
+					<h4 class="text-h6 text-black">{{ t("Preview") }}: {{ data.file_name | isEmpty }}</h4>
+					<img [src]="imageSrc" alt="" />
+				</div>
+				<div class="flex flex-col bg-primary-contrast col-span-2 h-full overflow-auto min-h-[420px]">
+					<div class="flex flex-col space-y-sm p-md">
+						<h6 class="text-h6 text-black">{{ t("uploaded_details") }}:</h6>
+						<h5 class="text-accent-500 text-body3">
+							<span>{{ t("uploaded_on") }}</span>
+						</h5>
+						<h5 class="text-accent-500 text-body3">
+							<span>{{ FileUploadTime | isEmpty }}</span>
+						</h5>
+						<h5 class="text-accent-500 text-body3">
+							<span>{{ t("uploaded_by") }}</span>
+						</h5>
+						<h5 class="text-accent-500 text-body3">
+							<span>{{ data.fileInfo.uploaded_by_name | isEmpty }}</span>
+						</h5>
+					</div>
+				</div>
+			</div>
+		</div>
+	</app-modal>
+
+	<ng-template #footer>
+		<ng-container>
+			<app-button type="button" [variant]="'stroked'" [color]="'accent'" (clicked)="downloadDocument()">
+				<span>{{ t("download") }}</span>
+			</app-button>
+			<app-button (clicked)="onPrintDocument()">
+				<app-icon [icon]="'print'"></app-icon>
+				<span>{{ t("print") }}</span>
+			</app-button>
+		</ng-container>
+	</ng-template>
+</ng-container>

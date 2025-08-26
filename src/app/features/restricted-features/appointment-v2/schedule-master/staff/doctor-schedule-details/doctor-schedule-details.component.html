@@ -1,0 +1,151 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+	<app-page>
+		<app-sub-header slotPageHeader [classRoot]="'sub-header-profile'">
+			<app-staff-banner [staffUID]="staffUlId" (staffBannerResponse)="staffBannerResponse($event)">
+				<div slotProfileNotes>
+					<div class="flex justify-between items-center gap-md">
+						<span *ngIf="!showNoteTextArea">{{ t("general_notes") }}&nbsp;: {{ staffDetails.note | isEmpty }}</span>
+						<app-button [variant]="'icon'" [size]="'sm'" (click)="showNoteTextArea = true" *ngIf="!showNoteTextArea">
+							<app-icon [icon]="'edit'"></app-icon>
+						</app-button>
+						<div *ngIf="showNoteTextArea" class="w-[40vw]">
+							<app-input-textarea
+								[control]="staffNoteControl"
+								[maxLength]="300"
+								[label]="t('general_notes')"
+								[isSubscript]="false"
+								[rows]="1"
+								[isLength]="false"
+								[placeholder]="t('general_notes')"></app-input-textarea>
+						</div>
+						<app-button [variant]="'icon'" [size]="'sm'" (click)="updateStaffNotes()" *ngIf="showNoteTextArea">
+							<app-icon [icon]="'true'"></app-icon>
+						</app-button>
+						<app-button
+							[variant]="'icon'"
+							[size]="'sm'"
+							[color]="'warn'"
+							(click)="showNoteTextArea = false"
+							*ngIf="showNoteTextArea">
+							<app-icon [icon]="'false'"></app-icon>
+						</app-button>
+					</div>
+				</div>
+			</app-staff-banner>
+		</app-sub-header>
+
+		<div class="flex items-baseline justify-between mt-3 mx-4" slotPageHeader>
+			<div class="flex gap-xs">
+				<app-card *ngFor="let eachTab of tabInfo">
+					<div class="!py-1.5 !px-2 !flex align-center !border-0">
+						<div class="p-2">
+							<app-icon
+								[class]="'!rounded-full !p-1.5 !text-white ' + eachTab.iconClass"
+								[icon]="eachTab.icon"
+								[size]="'sm'"></app-icon>
+						</div>
+						<div class="flex flex-col gap-1">
+							<span class="text-label3">{{ eachTab.title | async }}</span>
+							<span class="text-h6">{{ eachTab.count }}</span>
+						</div>
+					</div>
+				</app-card>
+			</div>
+
+			<div class="flex" *ngIf="staffDetails.staffId">
+				<div class="mx-1">
+					<app-button [variant]="'flat'" [classRoot]="'!bg-primary-800'" (clicked)="openOffDuty(staffDetails)">
+						<app-icon [icon]="'decline'"></app-icon>
+						<span>{{ t("off_duty") }}</span>
+					</app-button>
+				</div>
+				<div class="mx-1">
+					<app-button [variant]="'flat'" [classRoot]="'!bg-white'" (clicked)="openScheduleList()">
+						<app-icon [icon]="'reschedule'" [classRoot]="'!text-primary-500'"></app-icon>
+						<span class="text-accent-500">{{ t("schedule_list") }}</span>
+					</app-button>
+				</div>
+				<div class="mx-1">
+					<app-button [variant]="'flat'" (clicked)="openCreateSchedule()">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("create") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</div>
+
+		<div class="flex flex-col space-y-md" [ngClass]="{ hidden: isBannerLoading }">
+			<app-card [classRoot]="'p-md'">
+				<app-schedule-calendar
+					class="w-full"
+					[viewSelectionMode]="'tab'"
+					[events]="eventData"
+					[isLoading]="isLoading"
+					[allowMultiplePerDay]="false"
+					[showThreeDaysView]="false"
+					[initialView]="calenderInitialView"
+					[dateSelection]="service_date_object"
+					[showListView]="true"
+					[allowNewEvent]="false"
+					[dateSelectionOnLeft]="true"
+					[listViewTemplate]="listViewTemplate"
+					[eventsViewTemplateRef]="eventsViewTemp"
+					[monthCellTemplateRef]="monthCellTemp"
+					(dateChanges)="handleDateChange($event)"
+					(eventAdded)="eventAdded($event)"></app-schedule-calendar>
+			</app-card>
+
+			<ng-template #listViewTemplate let-data="data" let-locale="locale">
+				<app-schedule-month-list [scheduleData]="data" [locale]="locale" (aptCountClicked)="openAptPatientList($event)"></app-schedule-month-list>
+			</ng-template>
+
+			<ng-template #eventsViewTemp let-data="data" let-mode="mode" let-locale="locale">
+				<ng-container *ngIf="!data?.event?.allDay; else allDayTemplate">
+					<app-schedule-single-event-template
+						[scheduleData]="data"
+						[viewMode]="mode"
+						(eventClicked)="eventClicked($event)"
+						(onDutyClicked)="onDutyChange('')"
+						(aptCountClicked)="openAptPatientList($event)"></app-schedule-single-event-template>
+				</ng-container>
+
+				<ng-template #allDayTemplate>
+					<app-schedule-all-day-event-template
+							[scheduleData]="data"
+							[locale]="locale"
+					></app-schedule-all-day-event-template>
+				</ng-template>
+			</ng-template>
+
+			<ng-template #monthCellTemp let-data="data" let-locale="locale">
+				<app-schedule-month-summary-template
+					class="h-full"
+					[scheduleData]="data"
+					[locale]="locale"
+          (aptCountClicked)="openAptPatientList($event)"></app-schedule-month-summary-template>
+			</ng-template>
+		</div>
+	</app-page>
+</ng-container>
+
+<div>
+	<app-create-schedule (onPlanAdd)="loadAppointmentsAndHolidays()" #createScheduleComponent> </app-create-schedule>
+	<app-view-schedule
+		(editedSchedule)="onEditSchedule($event)"
+		(editedSchedulePlan)="onEditSchedulePlan($event)"
+		(deleteSchedule)="onDeleteSchedule()"
+		(dutySet)="onDutyChange('toggle')"
+		#ViewScheduleComponent>
+	</app-view-schedule>
+
+	<app-view-schedule-master
+		(editedSchedule)="onEditSchedule($event, true)"
+		(deleteSchedule)="onDeleteSchedule()"
+		#ViewScheduleMasterComponent>
+	</app-view-schedule-master>
+
+	<app-schedule-list [staffType]="'doctor'" (onRouteToView)="routeToViewFromSchList($event)" #scheduleListComponent>
+	</app-schedule-list>
+	<app-edit-schedule-plan (updatedSchedulePlan)="onUpdatedSchedulePlan()" #EditSchedulePlanComponent>
+	</app-edit-schedule-plan>
+</div>

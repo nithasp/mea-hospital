@@ -1,0 +1,78 @@
+<ng-container *transloco="let t; read: 'inventoryStockBalance'">
+  <app-card>
+    <app-block-info>
+      <div slotBlockTitle>
+        <span>{{ t("item_detail") }}</span>
+      </div>
+
+      <section class="mx-4 grid grid-cols-7 gap-y-4">
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('inventory_type') + ' : '"
+          >
+          {{viewModelData?.inventory_type_name | isEmpty }}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-5">
+          <app-text-info
+          [title]="t('item_name') + ' : '"
+          >
+          {{viewModelData?.item_name | isEmpty }}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('active_status')"
+          >
+          <app-chip-status [activeStatusText]="viewModelData?.is_active ? 'Active' : 'Inactive'"
+          [activeStatus]="viewModelData?.is_active ? statusEnum.active : statusEnum.inactive"
+          [isClickable]="false"></app-chip-status>
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('location') + ' : '"
+          >
+          {{viewModelData?.location | isEmpty }}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-6">
+          <app-text-info
+          [title]="t('stock_level_setting') + ' : '"
+          >
+          {{viewModelData?.stock_level_name | isEmpty }}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-2">
+          <app-text-info
+          [title]="t('min_stock_level') + ' : '"
+          >
+          {{viewModelData?.min_stock_level | isEmpty }}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-2">
+          <app-text-info
+          [title]="t('reorder') + ' : '"
+          >
+          {{viewModelData?.reorder_stock_level | isEmpty }}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-3">
+          <app-text-info
+          [title]="t('max_stock_level') + ' : '"
+          >
+          {{viewModelData?.max_stock_level | isEmpty }}
+          </app-text-info>
+        </section>
+
+      </section>
+    </app-block-info>
+  </app-card>
+</ng-container>

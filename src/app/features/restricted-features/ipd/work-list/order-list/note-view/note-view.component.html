@@ -1,0 +1,21 @@
+<ng-container *transloco="let t; read: 'ipd'">
+<app-dialog
+[icon]="'note'"
+[templateContent]="content"
+[templateFooter]="footer"
+[title]="t('view_note')"
+>
+</app-dialog>
+
+<ng-template #content>
+  <span>
+    {{data.note}}
+  </span>
+</ng-template>
+
+<ng-template #footer>
+<app-button (clicked)="onClose()" [color]="'accent'" type="button">
+  <span>{{ t("close") }}</span>
+</app-button>
+</ng-template>
+</ng-container>

@@ -1,0 +1,74 @@
+<ng-container *transloco="let t; read: 'setting'">
+  <app-page>
+    <app-error-handler [errorHandlerConfig]="errorHandlerConfig">
+      <app-card [classRoot]="'card-table'">
+        <div class="card-top-bar">
+          <div class="flex items-center">
+            <app-page-filters (filtersChanged)="handleFilters($event)" [filterConfig]="filterConfig"
+              (filtersReset)="clearTypeFilter(false)" [filterFormData]="sessionFilterData"
+              (filtersEmpty)="isFilterEmpty = $event"
+              [listingTileEnum]="listingTileEnum.ROOM_TYPE">
+            </app-page-filters>
+            <div class="mx-2">
+              <app-input-slide-toggle
+                [control]="showIsActive"
+                [title]="t('active_status_only')"
+                (toggleChange)="isShowActiveList()"></app-input-slide-toggle>
+            </div>
+          </div>
+          <div class="card-cta">
+            <app-button [color]="'primary'" (clicked)="openRoomTypeModal(false)">
+              <app-icon [icon]="'add-new'"></app-icon>
+              <span>{{ t('Add New') }}</span>
+            </app-button>
+          </div>
+        </div>
+
+        <app-generic-table
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="roomTypeListData"
+						[isFilterEmpty]="isFilterEmpty"
+						[isResultItemCountVisible]="true"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[length]="totalItems"
+						[pageIndex]="pageNumber - 1">
+					</app-generic-table>
+      </app-card>
+    </app-error-handler>
+  </app-page>
+
+  <ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+    <app-chip-status [size]="'md'" [activeStatusIcon]="'status'" [activeStatusIconShow]="true"
+      [activeStatusText]="row.is_active == 1 ? t('Active') : t('Inactive')"
+      [activeStatus]="row.is_active == 1 ? statusEnum.active : statusEnum.inactive"
+      [isClickable]="false"></app-chip-status>
+  </ng-template>
+
+  <ng-template #viewActionTemplate let-col="colDef" let-index="index" let-row>
+    <app-button [isDisabled]="row.is_active == -1" (clicked)="onViewActionClick(row)" [size]="'sm'" [color]="'primary'">
+      <app-icon [icon]="'plan-details'"></app-icon>
+      <span>{{ t('View') }}</span>
+    </app-button>
+  </ng-template>
+
+  <ng-template #menuActionTemplate let-col="colDef" let-index="index" let-row>
+    <app-button *ngIf="row.is_active != -1" [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+      <app-icon [icon]="'more'"></app-icon>
+    </app-button>
+    <mat-menu #menuOptions="matMenu">
+      <app-button [variant]="'menuItem'" (clicked)="openRoomTypeModal(true, row.id)">
+        <app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+        <span class="text-accent-500">{{ t("Edit") }}</span>
+      </app-button>
+    </mat-menu>
+  </ng-template>
+</ng-container>
+
+<div>
+	<app-view-room-type
+		#viewRoomTypeComponent
+		(drawerActionButtons)="roomTypeViewActionEvent($event)"></app-view-room-type>
+</div>

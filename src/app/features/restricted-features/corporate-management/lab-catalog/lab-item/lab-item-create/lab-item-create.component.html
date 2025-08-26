@@ -1,0 +1,56 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<div>
+		<section class="flex justify-between">
+			<section class="w-fit bg-white mb-4">
+				<app-button [routerLink]="'/corporate-management/lab-catalog/lab-item'" [variant]="'stroked'">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</section>
+			<section>
+				<app-button *ngIf="this.labItemId; else addButton" (clicked)="onSubmitLabItem()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+				<ng-template #addButton>
+					<app-button (clicked)="onSubmitLabItem()">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("add_pricing") }}</span>
+					</app-button>
+				</ng-template>
+			</section>
+		</section>
+		<ng-container *ngIf="labItemFormGroup; else loader">
+			<app-base-info
+				[baseInfoFormControl]="labItemFormGroup"
+				[actionsName]="'ITEM'"
+				[waitingTimeUnit]="waitingTimeUnit"
+				[keyWords]="this.keyWords"></app-base-info>
+			<app-lab-result
+				[labResultRawData]="tableFormData"
+				[labItemId]="labItemId"
+				[labItemFormControl]="labItemFormGroup"
+				(tableDataChanged)="resultDataChanged($event)"
+				(labResultBulkDelete)="labResultBulkDeleteIds.push($event)"
+				(labResultRecordDelete)="labResultRecordDeleteIds.push($event)">
+			</app-lab-result>
+			<app-lab-status-conditions
+				[disableHistory]="this.disableHistory"
+				[actionsName]="'ITEM'"
+				[labStatusConditionsFormControl]="labItemFormGroup"
+				[historyCheckTimeUnit]="waitingTimeUnit"></app-lab-status-conditions>
+			<app-reference-item [referenceItemFormControl]="labItemFormGroup" [actionsName]="'ITEM'"></app-reference-item>
+
+			<div *ngIf="labItemId" class="flex mb-5 w-full justify-between">
+				<app-update-at-info-v2
+					[updatedAt]="updatedAt"
+					[updatedBy]="updatedByName"
+					[isVerticalSmall]="true"></app-update-at-info-v2>
+			</div>
+		</ng-container>
+
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</div>
+</ng-container>

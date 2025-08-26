@@ -1,0 +1,92 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-block-info [contentClass]="'bg-white'">
+		<div slotBlockTitle class="py-sm">{{ t("emergency") + " : " }}</div>
+
+		<section class="grid grid-cols-1 gap-form">
+			<ng-container *ngIf="isViewOnly; else formTemplate">
+				<div class="flex flex-row gap-xs items-baseline">
+					<app-text-info class="w-1/6" [title]="t('accident') + ' :'">
+						<app-chip [iconPrefix]="'status'" [status]="emergencyAndAccidentViewModel.accident ? 'success' : 'error'">
+							{{ emergencyAndAccidentViewModel.accident ? t("ON") : t("off") }}
+						</app-chip>
+					</app-text-info>
+
+					<app-text-info [title]="t('Location') + ' :'">
+						{{ emergencyAndAccidentViewModel.location | isEmpty }}
+					</app-text-info>
+				</div>
+
+				<div class="flex flex-row gap-xs items-end">
+					<app-text-info class="w-1/6" [title]="t('helmet_use') + ' :'">
+						{{ (emergencyAndAccidentViewModel.helmet_use?.name | translateData : emergencyAndAccidentViewModel.helmet_use?.name_local) | isEmpty }}
+					</app-text-info>
+
+					<app-text-info [title]="t('note') + ' :'">
+						{{ emergencyAndAccidentViewModel.helmet_note | isEmpty }}
+					</app-text-info>
+				</div>
+
+				<div class="flex flex-row gap-xs items-end">
+					<app-text-info class="w-1/6" [title]="t('alcohol_consumption') + ' :'">
+						{{ (emergencyAndAccidentViewModel.alcohol_consumption?.name | translateData : emergencyAndAccidentViewModel.alcohol_consumption?.name_local) | isEmpty }}
+					</app-text-info>
+
+					<app-text-info [title]="t('note') + ' :'">
+						{{ emergencyAndAccidentViewModel.alcohol_note | isEmpty }}
+					</app-text-info>
+				</div>
+			</ng-container>
+
+			<ng-template #formTemplate>
+				<div class="flex flex-row gap-xs items-baseline">
+					<app-input-checkbox
+						[label]="t('accident')"
+						[control]="emergencyAndAccidentForm.controls.accident"
+					></app-input-checkbox>
+
+					<app-input-text
+						[label]="t('Location')"
+						[placeholder]="t('Location')"
+						[isDisabled]="!emergencyAndAccidentForm.controls.accident.value"
+						[control]="emergencyAndAccidentForm.controls.location"
+					></app-input-text>
+				</div>
+
+				<div class="flex flex-row gap-xs items-end">
+					<app-input-radio
+						[label]="t('helmet_use')"
+						[isDisabled]="!emergencyAndAccidentForm.controls.accident.value"
+						[control]="emergencyAndAccidentForm.controls.helmet_use"
+						[data]="emergencyAccidentStatus"
+					></app-input-radio>
+
+					<app-input-textarea
+						[label]="t('note')"
+						[placeholder]="t('note')"
+						[rows]="1"
+						[isDisabled]="!emergencyAndAccidentForm.controls.accident.value"
+						[control]="emergencyAndAccidentForm.controls.helmet_note"
+					></app-input-textarea>
+				</div>
+
+				<div class="flex flex-row gap-xs items-end">
+					<app-input-radio
+						[label]="t('alcohol_consumption')"
+						[isDisabled]="!emergencyAndAccidentForm.controls.accident.value"
+						[control]="emergencyAndAccidentForm.controls.alcohol_consumption"
+						[data]="emergencyAccidentStatus"
+					></app-input-radio>
+
+					<app-input-textarea
+						[label]="t('note')"
+						[placeholder]="t('note')"
+						[rows]="1"
+						[isDisabled]="!emergencyAndAccidentForm.controls.accident.value"
+						[control]="emergencyAndAccidentForm.controls.alcohol_note"
+					></app-input-textarea>
+				</div>
+			</ng-template>
+		</section>
+
+	</app-block-info>
+</ng-container>

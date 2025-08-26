@@ -1,0 +1,479 @@
+<form [formGroup]="postOperationForm" (ngSubmit)="save()" *ngIf="postOperationForm.controls as control">
+  <app-block-info [isBlockContent]="false">
+    <div slotBlockTitle>{{ "Post-Operation" }}</div>
+    <div slotBlockCta>
+      <!-- <app-button [color]="'accent'" [size]="'sm'" class="px-2" type="submit">
+				<app-icon [icon]="'save'"></app-icon>
+				<span>{{ "Save" }}</span>
+			</app-button>
+			<app-button [color]="'accent'" [size]="'sm'">
+				<app-icon [icon]="'print'"></app-icon>
+				<span>{{ "Print" }}</span>
+			</app-button> -->
+    </div>
+
+    <div class="w-full flex flex-col">
+      <div class="flex px-4 py-2 flex-row gap-4">
+        <ng-container *ngIf="control.postOperativesDiagnosisChild.value">
+          <app-cascade-select [parentControl]="control.postOperativesDiagnosisParent"
+            [placeholder]="'--Search pre-operative diagnosis--'" [parentTitle]="'Pre-operative Diagnosis'"
+            [parentApi]="medicalCodeParent" [parentDefaultSelectedValue]="control.postOperativesDiagnosisParent.value"
+            [childDefaultSelectedValue]="control.postOperativesDiagnosisChild.value" [childApi]="medicalCodeChlid"
+            [isChildSearchable]="true" [childFilters]="medicalCodeChlidFilter" [isChildSelectionMultiple]="true"
+            [parentFilters]="medicalCodeParentFilter" [childOptionTemplateRef]="diagnosisCascadeTemplate"
+            class="w-full">
+          </app-cascade-select>
+        </ng-container>
+        <app-input-text [control]="control.performOperation" [type]="'text'" [label]="'Performed Operation'"
+          [placeholder]="'Input performed operation'" [classField]="'borderless input-w-sm inc-dec-remover'"
+          [isSubscript]="false" class="w-full">
+        </app-input-text>
+      </div>
+
+      <div class="flex px-4 py-2 flex-col gap-4">
+        <label class="text-primary-900">ASA physical status :</label>
+        <app-input-radio class="flex items-center" [control]="control.asaPhysicalStatus" [isGrid]="true"
+          [isGridCols]="12" [gridGap]="'xl'" [data]="asaPhysicalStatus" [isTextNormal]="true"
+          [isSubscript]="false"></app-input-radio>
+      </div>
+
+      <div class="flex px-4 py-2 flex-row gap-4">
+        <label class="text-primary-900">Breathing status :</label>
+        <app-input-radio [control]="control.breathingStatus" [isGrid]="true" [isGridCols]="2" [gridGap]="'xl'"
+          [data]="breathingStatus" [isTextNormal]="true" [isSubscript]="false"></app-input-radio>
+      </div>
+
+      <app-accordion class="px-4 py-2">
+        <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+          <div slotTitle class="text-blue-900 font-semibold text-base">Technique :</div>
+          <div class="flex px-4 py-2 flex-row gap-4">
+            <label class="text-primary-900">Airway :</label>
+            <app-input-checkbox [control]="control.noneAirway" [color]="'primary'" [isChecked]="false" [label]="'None'"
+              class="whitespace-nowrap"></app-input-checkbox>
+            <app-input-checkbox [control]="control.oralAirway" [color]="'primary'" [isChecked]="false"
+              [label]="'Oral airway'" class="whitespace-nowrap"></app-input-checkbox>
+            <app-input-checkbox [control]="control.nasalAirway" [color]="'primary'" [isChecked]="false"
+              [label]="'Nasal airway'" class="whitespace-nowrap"></app-input-checkbox>
+            <app-input-checkbox [control]="control.trachTubeAirway" [color]="'primary'" [isChecked]="false"
+              [label]="'Trach. tube'" class="whitespace-nowrap"></app-input-checkbox>
+            <app-input-checkbox [control]="control.endotrachealTubeAirway" [color]="'primary'" [isChecked]="false"
+              [label]="'Endotracheal tube'" class="whitespace-nowrap"></app-input-checkbox>
+          </div>
+
+          <div class="flex px-4 py-2 flex-col gap-4">
+            <label class="text-primary-900">Type of anesthesia :</label>
+            <div class="flex flex-col gap-2">
+              <app-input-radio [control]="control.typeOfAnesthesia" [cssClass]="'radio-form-field flex-grow'"
+                [radioGroupClass]="'!grid-cols-2 !gap-2'" [classRoot]="'w-full'" [data]="typeOfAnesthesia"
+                [isTextNormal]="true" [isSubscript]="false" [isGrid]="true"
+                class="flex items-center flex-grow type-of-anesthesia-radio"
+                [labelTemplateRef]="typeOfAnesthesiaTemplate">
+                <ng-template #typeOfAnesthesiaTemplate let-item="item">
+                  <ng-container [ngSwitch]="true">
+                    <ng-container *ngSwitchCase="item.label === 'GA-template'">
+                      <div class="flex flex-col gap-2 flex-grow">
+                        <div class="flex flex-col gap-1 pl-2 [&>*]:h-9">
+                          <app-input-checkbox [control]="control.gaInhalation" [color]="'primary'" [isChecked]="false"
+                            [label]="'Inhalation'" class="whitespace-nowrap px-[34px]"></app-input-checkbox>
+                          <div class="flex flex-row gap-1 pl-[54px] items-center">
+                            <app-input-checkbox [control]="control.gaInhalationUnderMask" [color]="'primary'"
+                              [isChecked]="false" [label]="'Undermask'"
+                              class="whitespace-nowrap pl-[34px] flex-grow"></app-input-checkbox>
+                            <app-input-checkbox [control]="control.gaInhalationLma" [color]="'primary'"
+                              [isChecked]="false" [label]="'LMA'"
+                              class="whitespace-nowrap flex-grow"></app-input-checkbox>
+                            <app-input-checkbox [control]="control.gaInhalationEndotracheal" [color]="'primary'"
+                              [isChecked]="false" [label]="'Endotracheal'"
+                              class="whitespace-nowrap flex-grow"></app-input-checkbox>
+                          </div>
+                          <app-input-checkbox [control]="control.gaTiva" [color]="'primary'" [isChecked]="false"
+                            [label]="'TIVA'" class="whitespace-nowrap px-[34px]"></app-input-checkbox>
+                          <app-input-checkbox [control]="control.gaIntramuscular" [color]="'primary'"
+                            [isChecked]="false" [label]="'Intramuscular'"
+                            class="whitespace-nowrap px-[34px]"></app-input-checkbox>
+                        </div>
+                      </div>
+                    </ng-container>
+                    <ng-container *ngSwitchCase="item.label === 'RA-template'">
+                      <div class="flex flex-col gap-2 flex-grow">
+                        <div class="flex flex-col gap-1 pl-2 [&>*]:h-9">
+                          <app-input-checkbox [control]="control.raSpinalBlock" [color]="'primary'" [isChecked]="false"
+                            [label]="'Spinal block'" class="whitespace-nowrap px-[34px]"></app-input-checkbox>
+                          <app-input-checkbox [control]="control.raEpiduralBlock" [color]="'primary'"
+                            [isChecked]="false" [label]="'Epidural block'"
+                            class="whitespace-nowrap px-[34px]"></app-input-checkbox>
+                          <div class="flex flex-row gap-1 pl-[54px]">
+                            <app-input-checkbox [control]="control.raEpiduralBlockThoracic" [color]="'primary'"
+                              [isChecked]="false" [label]="'T : Thoracic'"
+                              class="whitespace-nowrap pl-[34px] flex-grow"></app-input-checkbox>
+                            <app-input-checkbox [control]="control.raEpiduralBlockLumbar" [color]="'primary'"
+                              [isChecked]="false" [label]="'L : Lumbar'"
+                              class="whitespace-nowrap flex-grow"></app-input-checkbox>
+                            <app-input-checkbox [control]="control.raEpiduralBlockCervical" [color]="'primary'"
+                              [isChecked]="false" [label]="'C : Cervical'"
+                              class="whitespace-nowrap flex-grow"></app-input-checkbox>
+                          </div>
+                          <app-input-checkbox [control]="control.raBrachialPlexusBlock" [color]="'primary'"
+                            [isChecked]="false" [label]="'Brachial plexus block'"
+                            class="whitespace-nowrap px-[34px]"></app-input-checkbox>
+                          <app-input-checkbox [control]="control.raIntravenousRegionalBlock" [color]="'primary'"
+                            [isChecked]="false" [label]="'Intravenous regional block'"
+                            class="whitespace-nowrap px-[34px]"></app-input-checkbox>
+                        </div>
+                      </div>
+                    </ng-container>
+                    <ng-container *ngSwitchCase="item.label === 'RA-template-detail'">
+                      <div class="flex px-6 py-2 flex-col gap-4">
+                        <label class="text-primary-900">RA</label>
+                        <div class="flex flex-row gap-4">
+                          <app-input-text [control]="control.raApproach" [type]="'text'" [label]="'Approach'"
+                            [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                            [isSubscript]="false" class="w-full">
+                          </app-input-text>
+                          <app-input-text [control]="control.raSite" [type]="'text'" [label]="'Site'"
+                            [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                            [isSubscript]="false" class="w-full">
+                          </app-input-text>
+                          <app-input-text [control]="control.raAgent" [type]="'text'" [label]="'Agent / Conc. / Amount'"
+                            [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                            [isSubscript]="false" class="w-full">
+                          </app-input-text>
+                        </div>
+
+                        <label class="text-primary-900">Needle</label>
+                        <div class="flex flex-row gap-4">
+                          <app-input-text [control]="control.raNeedleSize" [type]="'number'" [label]="'Size'"
+                            [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                            [isSubscript]="false" [suffixTemplate]="cmSizeTemplate" class="w-full">
+                          </app-input-text>
+                          <app-input-text [control]="control.raNeedleBevel" [type]="'text'" [label]="'Bevel'"
+                            [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                            [isSubscript]="false" class="w-full">
+                          </app-input-text>
+                          <app-input-text [control]="control.raNeedleDepth" [type]="'number'" [label]="'Depth'"
+                            [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                            [isSubscript]="false" [suffixTemplate]="depthSizeTemplate" class="w-full">
+                          </app-input-text>
+                        </div>
+
+                        <label class="text-primary-900">Catheter</label>
+                        <div class="flex flex-row gap-4">
+                          <app-input-text [control]="control.raCatheterSize" [type]="'number'" [label]="'Size'"
+                            [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                            [isSubscript]="false" [suffixTemplate]="cmSizeTemplate" class="w-full">
+                          </app-input-text>
+                          <app-input-text [control]="control.raCatheterType" [type]="'text'" [label]="'Type'"
+                            [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                            [isSubscript]="false" class="w-full">
+                          </app-input-text>
+                          <app-input-text [control]="control.raCatheterDepth" [type]="'number'" [label]="'Depth'"
+                            [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                            [isSubscript]="false" [suffixTemplate]="depthSizeTemplate" class="w-full">
+                          </app-input-text>
+                        </div>
+
+                        <div class="flex flex-row gap-4">
+                          <div class="flex flex-col gap-4 flex-grow">
+                            <label class="text-primary-900">Attempt</label>
+                            <app-input-text [control]="control.raAttempt" [type]="'text'" [label]="'Attempt'"
+                              [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                              [isSubscript]="false" class="w-full">
+                            </app-input-text>
+                          </div>
+                          <div class="flex flex-col gap-4 flex-grow">
+                            <label class="text-primary-900">CSF</label>
+                            <app-input-text [control]="control.raClearity" [type]="'text'" [label]="'Clearity'"
+                              [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                              [isSubscript]="false" class="w-full">
+                            </app-input-text>
+                          </div>
+                        </div>
+
+                        <div class="flex flex-col gap-4">
+                          <label class="text-primary-900">Analgesic</label>
+                          <app-input-text [control]="control.raAnalgesicLevel" [type]="'text'" [label]="'Level'"
+                            [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                            [isSubscript]="false" class="w-full">
+                          </app-input-text>
+                        </div>
+                      </div>
+                    </ng-container>
+                    <ng-container *ngSwitchCase="item.value === 'Combined GA + RA'">
+                      <div class="flex flex-col gap-2 relative">
+                        <label>
+                          {{ item.label }}
+                        </label>
+                        <div class="flex flex-row gap-2.5 p-1 pl-16 absolute top-9">
+                          <app-input-checkbox [control]="control.combinedGaRaPlanned" [color]="'primary'"
+                            [isChecked]="false" [label]="'Planned'" class="whitespace-nowrap"></app-input-checkbox>
+                          <app-input-checkbox [control]="control.combinedGaRaFailled" [color]="'primary'"
+                            [isChecked]="false" [label]="'Failed'" class="whitespace-nowrap"></app-input-checkbox>
+                          <app-input-checkbox [control]="control.combinedGaRaInadequateRa" [color]="'primary'"
+                            [isChecked]="false" [label]="'Inadequate RA'"
+                            class="whitespace-nowrap"></app-input-checkbox>
+                        </div>
+                      </div>
+
+                    </ng-container>
+                    <ng-container *ngSwitchCase="item.value === 'Other'">
+                      <app-input-text [control]="control.raTypeOfAnesthesiaOtherDescription" [type]="'text'"
+                        [label]="'Other'" [placeholder]="'Input Text'"
+                        [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false" class="w-full h-9">
+                      </app-input-text>
+                    </ng-container>
+                    <ng-container *ngSwitchDefault>
+                      <span class="flex items-center h-9">
+                        {{ item.label }}
+                      </span>
+                    </ng-container>
+                  </ng-container>
+                </ng-template>
+              </app-input-radio>
+            </div>
+          </div>
+        </app-expansion-panel>
+      </app-accordion>
+
+      <hr />
+
+      <app-accordion class="px-4 py-2">
+        <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+          <div slotTitle class="text-blue-900 font-semibold text-base">Anesthetic Agents:</div>
+          <div class="px-4 py-2">
+            <app-input-textarea [control]="control.anesthetistAgents" [label]="'Anesthetic Agent :'"
+              [placeholder]="'Input Anesthetic Agent'"></app-input-textarea>
+          </div>
+        </app-expansion-panel>
+      </app-accordion>
+
+      <app-accordion class="px-4 py-2">
+        <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+          <div slotTitle class="text-blue-900 font-semibold text-base">Intra-Operative intake / Output :</div>
+          <div class="px-4 py-3 grid grid-cols-2 gap-4">
+            <div class="flex flex-row gap-6 items-center">
+              <label class="whitespace-nowrap w-24">
+                Fluid
+              </label>
+              <app-input-text [control]="control.intraOperativeIntakeAndOutputFluid" [type]="'number'" [label]="'Fluid'"
+                [placeholder]="'0'" [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+                [suffixTemplate]="liquidCapacityTemplate" class="w-full">
+              </app-input-text>
+            </div>
+            <div class="flex flex-row gap-6 items-center">
+              <label class="whitespace-nowrap w-24">
+                Blood loss
+              </label>
+              <app-input-text [control]="control.intraOperativeIntakeAndOutputBloodLoss" [type]="'number'"
+                [label]="'Blood loss'" [placeholder]="'0'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                [isSubscript]="false" [suffixTemplate]="liquidCapacityTemplate" class="w-full">
+              </app-input-text>
+            </div>
+            <div class="flex flex-row gap-6 items-center">
+              <label class="whitespace-nowrap w-24">
+                Blood
+              </label>
+              <app-input-text [control]="control.intraOperativeIntakeAndOutputBlood" [type]="'number'" [label]="'Blood'"
+                [placeholder]="'0'" [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+                [suffixTemplate]="liquidCapacityTemplate" class="w-full">
+              </app-input-text>
+            </div>
+            <div class="flex flex-row gap-6 items-center">
+              <label class="whitespace-nowrap w-24">
+                Drain
+              </label>
+              <app-input-text [control]="control.intraOperativeIntakeAndOutputDrain" [type]="'number'" [label]="'Drain'"
+                [placeholder]="'0'" [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+                [suffixTemplate]="liquidCapacityTemplate" class="w-full">
+              </app-input-text>
+            </div>
+            <div class="flex flex-row gap-6 items-center col-start-2">
+              <label class="whitespace-nowrap w-24">
+                Urine
+              </label>
+              <app-input-text [control]="control.intraOperativeIntakeAndOutputUrine" [type]="'number'" [label]="'Urine'"
+                [placeholder]="'0'" [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+                [suffixTemplate]="liquidCapacityTemplate" class="w-full">
+              </app-input-text>
+            </div>
+          </div>
+        </app-expansion-panel>
+      </app-accordion>
+
+      <app-accordion class="px-4 py-2">
+        <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+          <div slotTitle class="text-blue-900 font-semibold text-base">Remarks & adverse events :</div>
+          <div class="px-4 py-2">
+            <app-input-textarea [control]="control.remarksAdverseEvents" [label]="'Remarks & adverse events :'"
+              [placeholder]="'Input Remarks & adverse events'"></app-input-textarea>
+          </div>
+        </app-expansion-panel>
+      </app-accordion>
+
+      <app-accordion class="px-4 py-2">
+        <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+          <div slotTitle class="text-blue-900 font-semibold text-base">Vital Sign</div>
+          <div class="px-4 py-2">
+            <app-vital-sign-input-table
+              [data]="control.vitalSignData.value | mapVitalSignDataToInputTable"></app-vital-sign-input-table>
+          </div>
+        </app-expansion-panel>
+      </app-accordion>
+
+      <app-accordion class="px-4 py-2">
+        <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+          <div slotTitle class="flex flex-row justify-between w-full items-center">
+            <span class="text-blue-900 font-semibold text-base">Monitoring</span>
+            <app-button [size]="'md'" [status]="'white'" (clicked)="addMonitoringTableTimeSlot()">
+              <app-icon class="text-primary-default" [icon]="'add-new'"></app-icon>
+              <span>Add Time slot</span>
+            </app-button>
+          </div>
+          <div class="px-4 py-2">
+            <app-intake-and-output-input-table [data]="
+								control.intakeMonitoringData.value
+									| mapMonitoringDataToIntakeAndOutputInputTable : control.outputMonitoringData.value
+							"></app-intake-and-output-input-table>
+          </div>
+        </app-expansion-panel>
+      </app-accordion>
+
+      <div class="flex p-4 gap-2 flex-col">
+        <label class="text-primary-900">Nursing Care :</label>
+        <div class="grid grid-cols-5 py-2 items-center h-9">
+          <app-input-checkbox [control]="control.nursingCareObserverRrAndVs" [color]="'primary'" [isChecked]="false"
+            [label]="'Observer RR & V/S'" class="whitespace-nowrap"></app-input-checkbox>
+          <app-input-checkbox [control]="control.nursingCareFallPrevention" [color]="'primary'" [isChecked]="false"
+            [label]="'Fall prevention'" class="whitespace-nowrap"></app-input-checkbox>
+          <app-input-checkbox [control]="control.nursingCarePainAssessment" [color]="'primary'" [isChecked]="false"
+            [label]="'Pain assessment'" class="whitespace-nowrap"></app-input-checkbox>
+          <app-input-checkbox [control]="control.nursingCarePespiratoryCare" [color]="'primary'" [isChecked]="false"
+            [label]="'Pespiratory care'" class="whitespace-nowrap col-span-2"></app-input-checkbox>
+          <app-input-checkbox [control]="control.nursingCareKeepWarm" [color]="'primary'" [isChecked]="false"
+            [label]="'Keep Warm'" class="whitespace-nowrap"></app-input-checkbox>
+          <app-input-checkbox [control]="control.nursingCarePositionManagement" [color]="'primary'" [isChecked]="false"
+            [label]="'Position Management'" class="whitespace-nowrap"></app-input-checkbox>
+          <div class="flex flex-row gap-8 py-2 items-center col-span-3">
+            <app-input-checkbox [control]="control.nursingCareOthers" [color]="'primary'" [isChecked]="false"
+              [label]="'Others'" class="whitespace-nowrap"></app-input-checkbox>
+            <app-input-text [control]="control.nursingCareOthersDescription" [type]="'text'" [label]="'Other'"
+              [placeholder]="'Enter others here'" [classField]="'borderless input-w-sm inc-dec-remover'"
+              [isSubscript]="false" class="w-72 pl-2">
+            </app-input-text>
+          </div>
+        </div>
+        <div class="flex flex-row py-2 items-center"></div>
+      </div>
+
+      <div class="flex p-4 gap-2 flex-col">
+        <label class="text-primary-900">Monitors :</label>
+        <div class="flex flex-row gap-8 items-center">
+          <app-input-checkbox [control]="control.monitorsNibp" [color]="'primary'" [isChecked]="false" [label]="'NIBP'"
+            class="whitespace-nowrap"></app-input-checkbox>
+          <app-input-checkbox [control]="control.monitorsUrine" [color]="'primary'" [isChecked]="false"
+            [label]="'Urine'" class="whitespace-nowrap"></app-input-checkbox>
+          <app-input-checkbox [control]="control.monitorsEcg" [color]="'primary'" [isChecked]="false" [label]="'ECG'"
+            class="whitespace-nowrap"></app-input-checkbox>
+          <app-input-checkbox [control]="control.monitorsSpo2" [color]="'primary'" [isChecked]="false" [label]="'SpO2'"
+            class="whitespace-nowrap"></app-input-checkbox>
+          <app-input-checkbox [control]="control.monitorsTemp" [color]="'primary'" [isChecked]="false" [label]="'Temp'"
+            class="whitespace-nowrap"></app-input-checkbox>
+          <div class="flex flex-row gap-8 py-2 items-center">
+            <app-input-checkbox [control]="control.monitorsOthers" [color]="'primary'" [isChecked]="false"
+              [label]="'Others'" class="whitespace-nowrap"></app-input-checkbox>
+            <app-input-text [control]="control.monitorsOthersDescription" [type]="'text'" [label]="'Other'"
+              [placeholder]="'Enter others here'" [classField]="'borderless input-w-sm inc-dec-remover'"
+              [isSubscript]="false" class="w-72">
+            </app-input-text>
+          </div>
+        </div>
+      </div>
+
+      <app-accordion class="px-4 py-2">
+        <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+          <div slotTitle class="text-blue-900 font-semibold text-base">Medication :</div>
+          <div class="px-4 py-2">
+            <app-input-textarea [control]="control.medication" [label]="'Medication'"
+              [placeholder]="'Input Medication'"></app-input-textarea>
+          </div>
+        </app-expansion-panel>
+      </app-accordion>
+
+      <hr />
+
+      <app-accordion class="px-4 py-2">
+        <div slotTitle class="text-blue-900 font-semibold text-base">Post Anesthetic Recovery Score :</div>
+        <div class="px-4 py-2 flex flex-col gap-4">
+          <app-anesthetist-recovery-score-first #anesthetistRecoveryScoreFirstComponentRef
+            [vitalTypeConfig]="vitalTypeConfigScoreFirst" [vitalUnitConfig]="vitalUnitConfigScoreFirst"
+            [vitalApiData]="vitalDetailsScoreFirst" (vitalGroupRemoved)="onBasicVitalSignRemovedScoreFirst($event)"
+            (vitalComparisonData)="handleComparisonDataChangeScoreFirst($event)"></app-anesthetist-recovery-score-first>
+
+          <app-anesthetist-recovery-score-second #anesthetistRecoveryScoreSecondComponentRef
+            [vitalTypeConfig]="vitalTypeConfigScoreSecond" [vitalUnitConfig]="vitalUnitConfigScoreSecond"
+            [vitalApiData]="vitalDetailsScoreSecond" (vitalGroupRemoved)="onBasicVitalSignRemovedScoreSecond($event)"
+            (vitalComparisonData)="
+							handleComparisonDataChangeScoreSecond($event)
+						"></app-anesthetist-recovery-score-second>
+        </div>
+      </app-accordion>
+
+      <app-accordion class="px-4 py-2">
+        <div slotTitle class="text-blue-900 font-semibold text-base">Problems / Remarks :</div>
+        <div class="px-4 py-2 flex flex-col gap-4">
+          <app-anesthetist-recovery-remark #anesthetistRecoveryRemarkComponentRef
+            [vitalTypeConfig]="vitalTypeConfigRemark" [vitalUnitConfig]="vitalUnitConfigRemark"
+            [vitalApiData]="vitalDetailsRemark" (vitalGroupRemoved)="onBasicVitalSignRemovedRemark($event)"
+            (vitalComparisonData)="handleComparisonDataChangeRemark($event)"></app-anesthetist-recovery-remark>
+        </div>
+      </app-accordion>
+
+      <app-accordion class="px-4 py-2">
+        <div slotTitle class="text-blue-900 font-semibold text-base">Post anesthesia visit :</div>
+        <div class="px-4 py-2 flex flex-col gap-2">
+          <app-input-radio class="flex items-center" [control]="control.postAnesthesiaVisitType" [isGrid]="true"
+            [isGridCols]="2" [gridGap]="'xl'" [data]="postAnesthesiaVisitType" [isTextNormal]="true"
+            [isSubscript]="false"></app-input-radio>
+          <ng-container *ngIf="control.postAnesthesiaVisitComplicationsChild.value">
+            <app-cascade-select [parentControl]="control.postAnesthesiaVisitComplicationsParent"
+              [childControl]="control.postAnesthesiaVisitComplicationsChild" [placeholder]="'--Search complications--'"
+              [parentTitle]="'Complications :'" [parentApi]="medicalCodeParent"
+              [parentDefaultSelectedValue]="control.postAnesthesiaVisitComplicationsParent.value"
+              [childDefaultSelectedValue]="control.postAnesthesiaVisitComplicationsChild.value"
+              [childApi]="medicalCodeChlid" [isChildSearchable]="true" [childFilters]="medicalCodeChlidFilter"
+              [isChildSelectionMultiple]="true" [parentFilters]="medicalCodeParentFilter"
+              [childOptionTemplateRef]="diagnosisCascadeTemplate" class="w-full">
+
+            </app-cascade-select>
+          </ng-container>
+          <div class="flex flex-row gap-2">
+            <app-input-date [control]="control.postAnesthesiaVisitDate" [label]="'Date :'" [placeholder]="'--'"
+              [isSubscript]="false"></app-input-date>
+            <app-input-time [control]="control.postAnesthesiaVisitTime" [format]="24"
+              [label]="'Time :'"></app-input-time>
+            <app-input-text [control]="control.postAnesthesiaVisitCode" [type]="'text'" [label]="'Code :'"
+              [placeholder]="'Input text'" [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false">
+            </app-input-text>
+          </div>
+        </div>
+      </app-accordion>
+      <hr />
+      <app-update-at-info-v2 *ngIf="postUpdateAt" [updatedAt]="postUpdateAt" [updatedBy]="postUpdatedByName"> </app-update-at-info-v2>
+    </div>
+  </app-block-info>
+</form>
+
+<ng-template #cmSizeTemplate>
+  <span class="mr-2"> G </span>
+</ng-template>
+<ng-template #liquidCapacityTemplate>
+  <span class="mr-2"> mL </span>
+</ng-template>
+<ng-template #depthSizeTemplate>
+  <span class="mr-2"> cm </span>
+</ng-template>
+<ng-template let-item="data" #diagnosisCascadeTemplate>
+  <div class="flex flex-col gap-xxs">
+    <span>{{ item.id }}</span>
+    <app-text-badge [status]="'primary'">{{ item.value }}</app-text-badge>
+  </div>
+</ng-template>

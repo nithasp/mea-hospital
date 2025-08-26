@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<form [formGroup]="nutritionStatusFormControl">
+		<mat-card class="my-4 p-3">
+			<div class="grid-form grid-cols-2 gap-form">
+				<section>
+					<span class="font-medium text-primary-900 text-label2">{{ t("status") }}:</span>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-4'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("active_status") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+                  [control]="nutritionStatusFormControl.controls.is_active"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'active_status_toggle'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent class="mt-4">
+							<section class="grid-cols-1 gap-form grid-form">
+								<app-input-date
+                  [isRequired]="true"
+                  [control]="nutritionStatusFormControl.controls.start_date"
+									[classRoot]="'w-full '"
+									class="!bg-[#ffff]"
+									[elementId]="'start-dt'"
+									[label]="t('start_date')"
+									[maxDate]="startMaxDate">
+								</app-input-date>
+							</section>
+						</div>
+					</app-card-inner>
+				</section>
+				<section>
+					<span class="font-medium text-primary-900 text-label2">{{ t("billing_details") }}:</span>
+					<div class="mt-4">
+						<app-select
+              [isV2Apis]="true"
+							[pageConfigV2]="accountCodeFilter"
+							[apiCallV2]="accountCodeFilterApi"
+              [control]="nutritionStatusFormControl.controls.account_code_id"
+							[isAsyncData]="true"
+							[label]="t('account_code')"
+							[placeholder]="t('account_code')"
+							[isSearchable]="true"></app-select>
+					</div>
+				</section>
+			</div>
+		</mat-card>
+	</form>
+</ng-container>

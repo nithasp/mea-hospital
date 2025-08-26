@@ -1,0 +1,86 @@
+<ng-container *transloco="let t; read: 'inventoryPurchaseRequest'">
+  <app-dialog [status]="'danger'" [icon]="'star-fill'" [templateContent]="content" [templateFooter]="footer"
+    [title]="t('favorites')" [isTitleWithIcon]="true" [templateHeader]="templateHeader"
+    [dialogContentClass]="'border border-accent-200 h-[65vh]'">
+  </app-dialog>
+
+  <ng-template #templateHeader>
+    <p>{{ t("see_all_of_your_favorites_and_create_the_new_ones_here") }}</p>
+  </ng-template>
+
+  <ng-template #content>
+    <div class="w-full h-[56vh] gap-3 flex flex-col">
+      <ng-container [ngSwitch]="mode()">
+        <ng-container *ngSwitchCase="ModeEnum.FORM">
+          <app-favorite-form [favoriteItem]="selectedItem()" (formAdded)="backToFavoriteList()"></app-favorite-form>
+        </ng-container>
+        <ng-container *ngSwitchDefault>
+          <app-input-text class="w-1/4" [control]="searchControl" [classField]="'bg-accent-100'"
+            [placeholder]="t('search_here')" [isSubscript]="false">
+            <app-icon class="text-primary-default mx-1" slotPrefix [icon]="'search'" [size]="'lg'"></app-icon>
+          </app-input-text>
+
+          <hr class="border-hr-darker">
+
+          <h1 class="text-label1 text-accent-default">
+            {{ t("all_favorites") + " : " }}
+          </h1>
+
+          <app-generic-table [columns]="columns()" [data]="favoriteList()" [length]="totalItems()"
+            [isLoading]="isLoading()" [pageIndex]="pageNumber - 1" [isResultItemCountVisible]="true"
+            [isRowSelectable]="true" [isRowClickDisabled]="true" (pageChanged)="pageChanged($event)"
+            [cellTemplate]="{ purchase_request_items : purchaseOrderItemsTemplate }"
+            (rowSelectionChanged)="rowSelectionChanged($event)">
+          </app-generic-table>
+
+          <ng-template #purchaseOrderItemsTemplate let-col="colDef" let-index="index" let-row>
+            <div class="inline-flex items-center justify-between w-full">
+              <app-chip-set [displayedChipCount]="3" [list]="row.purchase_request_item_chips" [size]="'md'"
+                [iconColor]="'text-primary-default'"></app-chip-set>
+
+              <div class="inline-flex items-center gap-2">
+                <app-button [variant]="'stroked'" [size]="'sm'" (clicked)="onEditItem(row)">
+                  <app-icon [icon]="'edit'" [size]="'xs'"></app-icon>
+                </app-button>
+                <app-button [variant]="'stroked'" [size]="'sm'">
+                  <app-icon [icon]="'delete'" [size]="'xs'" [classRoot]="'text-warn-default'"></app-icon>
+                </app-button>
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+      </ng-container>
+    </div>
+  </ng-template>
+
+  <ng-template #footer>
+    <ng-container [ngSwitch]="mode()">
+      <ng-container *ngSwitchCase="ModeEnum.FORM">
+        <app-button [color]="'accent'" (clicked)="backToFavoriteList()">
+          <app-icon [icon]="'arrow-left'" [size]="'md'"></app-icon>
+          {{ t("back_to_favorites") }}
+        </app-button>
+
+        <app-button *ngIf="!selectedItem()" (clicked)="submitFavoriteItem()">
+          <app-icon [icon]="'add-new'" [size]="'md'"></app-icon>
+          {{ t("create_new") }}
+        </app-button>
+
+        <app-button *ngIf="selectedItem()" (clicked)="submitFavoriteItem()">
+          <app-icon [icon]="'save'" [size]="'md'"></app-icon>
+          {{ t("save_change") }}
+        </app-button>
+      </ng-container>
+      <ng-container *ngSwitchDefault>
+        <app-button [color]="'accent'" (clicked)="createNewFavorite()">
+          <app-icon [icon]="'add-new'" [size]="'md'"></app-icon>
+          {{ t("create_new") }}
+        </app-button>
+
+        <app-button [isDisabled]="!selectedItems().length" (clicked)="onSelect()">
+          {{ selectedItems().length ? t("select_count", { count: selectedItems().length }) : t("select") }}
+        </app-button>
+      </ng-container>
+    </ng-container>
+  </ng-template>
+</ng-container>

@@ -1,0 +1,306 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<ng-container *ngIf="organizationId; else loader">
+		<div class="grid-form grid-cols-2 gap-form">
+			<ng-container *ngIf="isEditAllowed">
+				<app-select
+					(selectionChanged)="onBillingCodeChange($event)"
+					[isAsyncData]="true"
+					[isV2Apis]="true"
+					[apiCallV2]="billingCodeApi"
+					[isSearchable]="true"
+					[pageConfigV2]="billingCodeFilter"
+					[isSetDefaultValue]="true"
+					[control]="billingCodeControl"
+					[elementId]="'bill-code'"
+					[placeholder]="t('Billing Codes')"></app-select>
+			</ng-container>
+
+			<app-patient-medical-benefit-card
+				(deleteClicked)="deleteClickHandler($event)"
+				(editClicked)="editClickHandler($event)"
+				(selectionChange)="selectionChangeHandler($event)"
+				(priorityChange)="priorityChangeHandler($event)"
+				[editIndex]="editIndex"
+				[formData]="locallyAddedBenefits"
+				[isEditAllowed]="isEditAllowed"
+				[isCreateVisitTab]="isCreateVisitTab"
+				[isDragAllowed]="isEditAllowed"
+				[isMassAdd]="isMassAdd"
+				[isEditPatient]="!!medicalBenefitDetails?.length"
+				[isEditPlan]="isEditPlan"
+				mode="edit"
+				class="col-span-full"></app-patient-medical-benefit-card>
+
+			<ng-container *ngIf="isEditAllowed">
+				<hr *ngIf="locallyAddedBenefits.length" class="col-span-full" />
+
+				<app-form-action-wrapper
+					(formAdded)="addNewForm($event)"
+					(formReset)="resetForm()"
+					[validatorFnConfig]="
+						isCompanyContractSelected ? patientMedicalContractFormValue : patientMedicalBenefitFormValue
+					"
+					[editIndex]="editIndex"
+					[group]="isCompanyContractSelected ? companyContractFormGroup : insuranceFormGroup"
+					[showAddMoreOption]="showAddMoreOption"
+					class="col-span-full">
+					<div class="flex flex-col space-y-3 mb-5" form>
+						<div class="grid-form grid-cols-2 gap-form">
+							<ng-container *ngIf="idUlid; else payerTypeSelection">
+								<app-text-info [title]="t('Payer Type')" [classRoot]="'mb-2.5'">{{
+										patientMedicalBenefitFormGroup.controls.paymentTypeValue.value | isEmpty
+									}}
+								</app-text-info>
+							</ng-container>
+							<ng-template #payerTypeSelection>
+								<app-select
+									(selectionChanged)="paymentTypeSelectionChanged($event)"
+									[apiCall]="paymentTypes"
+									[isAsyncData]="true"
+									[control]="patientMedicalBenefitFormGroup.controls.paymentTypeId"
+									[elementId]="'med-benefit-type'"
+									[isClearable]="false"
+									[isReset]="payerTypeToggle"
+									[placeholder]="t('Payer Type')"></app-select>
+							</ng-template>
+
+							<ng-container *ngIf="isCompanyContractSelected">
+								<ng-container [ngTemplateOutlet]="companyContractForm"></ng-container>
+							</ng-container>
+
+							<ng-container *ngIf="isInsuranceSelected">
+								<ng-container [ngTemplateOutlet]="insuranceForm"></ng-container>
+							</ng-container>
+
+							<ng-container *ngIf="isGovermentSelected">
+								<ng-container [ngTemplateOutlet]="govermentForm"></ng-container>
+							</ng-container>
+						</div>
+
+						<app-input-textarea
+							[control]="patientMedicalBenefitFormGroup.controls.note"
+							[elementId]="'med-benefit-note'"
+							[label]="t('Note')"
+							[placeholder]="t(placeholderText)"
+							class="col-span-full"></app-input-textarea>
+
+						<ng-container *ngIf="govermentNameList?.length!=0 && payerTypeLink && isGovermentSelected">
+							<div class="flex">
+								<span class="mr-2">{{ t("payer_type_link") }}&nbsp;:</span>
+								<div class="flex">
+									<span><a href="{{ payerTypeLink | isEmpty }}" class="text-primary-default inline-flex"
+													 target="_blank"><app-icon [classRoot]="'text-primary-default mr-1'"
+																										 [icon]="'arrow-outward'"> </app-icon>
+										{{ payerTypeLink | isEmpty }}</a></span>
+								</div>
+							</div>
+						</ng-container>
+
+						<div>
+							<app-file-upload
+								(fileAdded)="fileProcessed($event)"
+								[control]="patientMedicalBenefitFormGroup.controls.document"
+								[isEdit]="imageEdit"
+								[isRequired]="true"
+								[isReset]="imageReset"
+								(fileRemoved)="fileRemoved($event)"
+								[allowMultiple]="true"
+								[uploadDocuments]="t('JPG or PNG')"
+								[uploadEndPoint]="uploadImageEnum.PATIENT"
+								type="default"
+								class="col-span-full"></app-file-upload>
+						</div>
+					</div>
+				</app-form-action-wrapper>
+			</ng-container>
+
+			<ng-template #companyContractForm>
+				<ng-container *ngIf="idUlid; else ccSelectionFields">
+					<app-text-info [title]="t('Company Name')" [classRoot]="'mb-2.5'">
+						{{ companyContractFormGroup.controls.companyName.value | isEmpty }}
+					</app-text-info>
+					<app-text-info [title]="t('Plan Name')" [classRoot]="'mb-2.5'">
+						{{ companyContractFormGroup.controls.companyPlanName.value | isEmpty }}
+					</app-text-info>
+				</ng-container>
+				<ng-template #ccSelectionFields>
+					<app-select
+						#corpcompanyName
+						[isAsyncData]="true"
+						(selectionChanged)="onCCCompanyChanged($event)"
+						[apiCallV2]="companyNameFromApi"
+						[isV2Apis]="true"
+						[pageConfigV2]="companyNameFilter"
+						[elementId]="'cc-name'"
+						[isSearchable]="true"
+						[isRequired]="true"
+						[placeholder]="t('Company Name')"></app-select>
+
+					<app-select
+						#corpplanName
+						(selectionChanged)="onCCCompanyPlanChanged($event)"
+						[options]="corporatePlanList"
+						[isAsyncData]="false"
+						[control]="companyContractFormGroup.controls.companyPlanId"
+						[elementId]="'cc-plan'"
+						[isSearchable]="false"
+						[isReset]="ccPlanResetFlag"
+						[isRequired]="true"
+						[placeholder]="t('Plan Name')"></app-select>
+				</ng-template>
+
+				<ng-container *ngIf="isCreateVisitTab && idUlid; else ccOtherFields">
+					<app-text-info [title]="t('Employee ID')" [classRoot]="'mb-2.5'">
+						{{ companyContractFormGroup.controls.employeeId.value | isEmpty }}
+					</app-text-info>
+					<app-text-info [title]="t('Validity Start Date')" [classRoot]="'mb-2.5'">
+						{{ companyContractFormGroup.controls.validityStartDate.value | commonDate | isEmpty }}
+					</app-text-info>
+					<app-text-info [title]="t('Validity End Date')" [classRoot]="'mb-2.5'">
+						{{ companyContractFormGroup.controls.validityEndDate.value | commonDate | isEmpty }}
+					</app-text-info>
+				</ng-container>
+				<ng-template #ccOtherFields>
+					<app-input-text
+						[control]="companyContractFormGroup.controls.employeeId"
+						[elementId]="'cc-emp-id'"
+						[label]="t('Employee ID')"></app-input-text>
+					<app-input-date
+						[control]="companyContractFormGroup.controls.validityStartDate"
+						[elementId]="'cc-start-dt'"
+						[label]="t('Validity Start Date')"></app-input-date>
+
+					<app-input-date
+						[control]="companyContractFormGroup.controls.validityEndDate"
+						[elementId]="'cc-end-dt'"
+						[label]="t('Validity End Date')"
+						[minDate]="companyContractFormGroup.controls.validityStartDate.value"></app-input-date>
+				</ng-template>
+				<app-input-text
+					[control]="companyContractFormGroup.controls.coverageAmount"
+					[elementId]="'cc-cvg-amt'"
+					[label]="t('Coverage Amount')"></app-input-text>
+			</ng-template>
+
+			<ng-template #insuranceForm>
+				<ng-container *ngIf="idUlid; else insSelectionFields">
+					<app-text-info [title]="t('Insurance Company Name')" [classRoot]="'mb-2.5'">
+						{{ insuranceFormGroup.controls.insuranceCompanyName.value | isEmpty }}
+					</app-text-info>
+
+					<app-text-info [title]="t('Plan Name')" [classRoot]="'mb-2.5'">
+						{{ insuranceFormGroup.controls.planName.value | isEmpty }}
+					</app-text-info>
+				</ng-container>
+				<ng-template #insSelectionFields>
+					<app-select
+						#insuranceCompanyName
+						(selectionChanged)="onInsCompanyChanged($event)"
+						[apiCallV2]="insuranceNameFromApi"
+						[isV2Apis]="true"
+						[pageConfigV2]="insuranceNameFilter"
+						[elementId]="'ins-cmp-name'"
+						[isAsyncData]="true"
+						[isPaginatedData]="false"
+						[isSearchable]="true"
+						[isRequired]="true"
+						[placeholder]="t('Insurance Company Name')"></app-select>
+
+					<!-- <app-select
+						(selectionChanged)="onInsContractChanged($event)"
+						[apiCall]="insuranceContracts"
+						[control]="insuranceFormGroup.controls.contractId"
+						[elementId]="'ins-ct-name'"
+						[isAsyncData]="true"
+						[isPaginatedData]="false"
+						[isRequired]="true"
+						[isSearchable]="true"
+						[isDependent]="true"
+						[isReset]="insContractResetFlag"
+						[placeholder]="t('Contract Name')"></app-select> -->
+
+					<app-select
+						#insuranceplanName
+						(selectionChanged)="onInsPlanChanged($event)"
+						[control]="insuranceFormGroup.controls.planId"
+						[elementId]="'ins-plan-name'"
+						[options]="insurancePlanList"
+						[isAsyncData]="false"
+						[isRequired]="true"
+						[isSearchable]="false"
+						[isReset]="insPlanResetFlag"
+						[placeholder]="t('Plan Name')"></app-select>
+				</ng-template>
+
+				<ng-container *ngIf="isCreateVisitTab && idUlid; else insOtherFields">
+					<app-text-info [title]="t('Validity Start Date')" [classRoot]="'mb-2.5'">
+						{{ insuranceFormGroup.controls.validityStartDate.value | commonDate | isEmpty }}
+					</app-text-info>
+					<app-text-info [title]="t('Validity End Date')" [classRoot]="'mb-2.5'">
+						{{ insuranceFormGroup.controls.validityEndDate.value | commonDate | isEmpty }}
+					</app-text-info>
+				</ng-container>
+				<ng-template #insOtherFields>
+					<app-input-date
+						[control]="insuranceFormGroup.controls.validityStartDate"
+						[elementId]="'ins-start-dt'"
+						[label]="t('Validity Start Date')"></app-input-date>
+
+					<app-input-date
+						[control]="insuranceFormGroup.controls.validityEndDate"
+						[elementId]="'ins-end-dt'"
+						[label]="t('Validity End Date')"
+						[minDate]="insuranceFormGroup.controls.validityStartDate.value"></app-input-date>
+				</ng-template>
+				<app-input-text
+					[control]="insuranceFormGroup.controls.coverageAmount"
+					[elementId]="'cc-cvg-amt'"
+					[label]="t('Coverage Amount')"></app-input-text>
+			</ng-template>
+
+			<ng-template #govermentForm>
+				<ng-container *ngIf="idUlid; else insSelectionFields">
+					<app-text-info [title]="t('Insurance Company Name')" [classRoot]="'mb-2.5'">
+						{{ govermentContractFormGroup.controls.governmentName.value | isEmpty }}
+					</app-text-info>
+					<app-text-info [title]="t('Plan Name')" [classRoot]="'mb-2.5'">
+						{{ govermentContractFormGroup.controls.planName.value | isEmpty }}
+					</app-text-info>
+				</ng-container>
+				<ng-template #insSelectionFields>
+					<app-select
+						#govermentName
+						[apiCallV2]="govertmentNameFromApi"
+						[pageConfigV2]="govermentNameFilter"
+						[isV2Apis]="true"
+						[elementId]="'ins-cmp-name'"
+						[isAsyncData]="true"
+						[isPaginatedData]="false"
+						[isSearchable]="true"
+						[isRequired]="true"
+						(selectionChanged)="onGovtNameChanged($event)"
+						[placeholder]="t('Government Name')"></app-select>
+
+					<app-select
+						#govtplanName
+						[control]="govermentContractFormGroup.controls.planId"
+						[elementId]="'govt-plan-name'"
+						[options]="govermentPlanList"
+						[isAsyncData]="false"
+						[isPaginatedData]="false"
+						[isRequired]="true"
+						[isSearchable]="false"
+						(selectionChanged)="onGovtPlanChanged($event)"
+						[isReset]="insPlanResetFlag"
+						[placeholder]="t('Plan Name')"></app-select>
+				</ng-template>
+			</ng-template>
+		</div>
+	</ng-container>
+
+	<ng-template #loader>
+		<app-card [classRoot]="'flex flex-col card-overflow-header'">
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</app-card>
+	</ng-template>
+</ng-container>

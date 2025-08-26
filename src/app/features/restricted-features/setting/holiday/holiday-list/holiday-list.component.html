@@ -1,0 +1,93 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<div class="h-full overflow-auto">
+		<app-error-handler (reloadPage)="getHolidayListData()" [errorHandlerConfig]="errorHandlerConfig">
+			<app-card [classRoot]="'card-table'">
+				<div class="card-top-bar">
+					<app-page-filters-compact
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						(filtersChanged)="handleFilters($event)"
+						(filtersEmpty)="isFilterEmpty = $event"
+						[listingTileEnum]="listingTileEnum.GENERAL_ADMIN_HOLIDAY"></app-page-filters-compact>
+					<div class="card-cta">
+						<app-button (click)="openAddHolidayDialog()" [elementId]="'holiday-add'" [color]="'accent'">
+							<app-icon [icon]="'add-new'"></app-icon>
+							<span class="font-semibold">{{ t("Add New") }}</span>
+						</app-button>
+					</div>
+				</div>
+
+				<app-generic-table
+					[cellTemplate]="{
+						holidayDate: holidayDateTemplate,
+						institution: institutionTemplate,
+						statusLabel: statusLabelTemplate,
+						note: noteTemplate,
+						action: actionTemplate
+					}"
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					[columns]="columns"
+					[data]="holidayViewData"
+					[isFilterEmpty]="isFilterEmpty"
+					[isLoading]="isFetchingData"
+					[length]="(totalItems$ | async) || totalItems"
+					[pageIndex]="pageNumber - 1"></app-generic-table>
+			</app-card>
+			<ng-template #institutionTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-set [list]="row.institutionChipData" [size]="'md'"></app-chip-set>
+			</ng-template>
+			<ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex items-center justify-between gap-2">
+					<span class="line-clamp-1">{{ row.note | isEmpty }}</span>
+				</div>
+			</ng-template>
+			<ng-template #holidayDateTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex items-center justify-between gap-2">
+					<span
+						>{{ row.holidayDate | commonDate | isEmpty }}
+						<ng-container *ngIf="row.isPeriodDate">
+							{{ " - " }} <span>{{ row.holidayListEndDate | isEmpty }}</span>
+						</ng-container></span
+					>
+				</div>
+			</ng-template>
+			<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex items-center gap-2">
+					<app-button
+						[color]="'accent'"
+						[size]="'md'"
+						(click)="openAddHolidayDialog(true, row.holidayIdUlid)"
+						[elementId]="'holiday-edit'">
+						<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					</app-button>
+					<app-button
+						[status]="row.status ? 'none' : 'success'"
+						[variant]="'stroked'"
+						[size]="'md'"
+						(click)="openInactiveHolidayDialog(row.status, row.holidayIdUlid)"
+						[elementId]="'holiday-inactive'">
+						<app-icon [icon]="row.status ? 'history' : 'appointment'" [size]="'sm'"></app-icon>
+					</app-button>
+				</div>
+			</ng-template>
+
+			<ng-template #statusTemplateRef let-col="colDef" let-index="index" let-label="label">
+				<app-chip-set
+					[iconPrefix]="'status'"
+					[list]="label"
+					[size]="'md'"
+					[status]="getStatusTemplaeteColor(label)"></app-chip-set>
+			</ng-template>
+			<ng-template #statusLabelTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-set
+					[iconPrefix]="'status'"
+					[list]="row.statusLabel"
+					[size]="'md'"
+					[showToolTip]="true"
+					[variant]="'flat'"
+					[status]="getStatusTemplaeteColor(row.statusLabel)"></app-chip-set>
+			</ng-template>
+		</app-error-handler>
+	</div>
+</ng-container>

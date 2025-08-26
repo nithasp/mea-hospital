@@ -1,0 +1,85 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-container *ngIf="monitoringInputTableForm">
+		<table
+			mat-table
+			[dataSource]="dataSource"
+			class="mat-elevation-z8"
+			*ngIf="displayedColumns$ | async as displayedColumns">
+			<ng-container *ngFor="let column of displayedColumns; index as index">
+				<ng-container [ngSwitch]="true">
+					<ng-container
+						[matColumnDef]="column"
+						*ngSwitchCase="index === 0 || index === displayedColumns.length - 2"
+						sticky>
+						<ng-container [ngSwitch]="true">
+							<ng-container *ngSwitchCase="index === 0">
+								<th  class="!text-center" mat-header-cell *matHeaderCellDef>{{ tableName }}</th>
+								<td mat-cell *matCellDef="let element" class="sticky-column">
+									<app-input-text
+										[type]="'text'"
+										[control]="element.controls.data"
+										[placeholder]="tableName"
+										[classField]="'borderless input-w-sm inc-dec-remover'"
+										[elementId]="'monitor-input-table-data-' + index"
+										[isReadOnly]="index === displayedColumns.length - 2"
+										[isSubscript]="false">
+									</app-input-text>
+								</td>
+							</ng-container>
+							<ng-container *ngSwitchCase="index === displayedColumns.length - 2">
+								<th class="!text-center" mat-header-cell *matHeaderCellDef>Total Fluid</th>
+								<td mat-cell *matCellDef="let element" class="sticky-column !text-center">
+									<div class="input-style">
+										{{ element.controls.values.value | sumArrayNumber | number : "1.2-2" }}
+									</div>
+								</td>
+							</ng-container>
+						</ng-container>
+					</ng-container>
+
+          <ng-container matColumnDef="action" *ngSwitchCase="index === displayedColumns.length - 1">
+            <th class="!text-center w-16" mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let row; let rowIndex = index" class="table-cta">
+              <app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+                <app-icon [icon]="'more'"></app-icon>
+              </app-button>
+              <mat-menu #menuOptions="matMenu">
+                <app-button (clicked)="deleteRow(rowIndex)" [variant]="'menuItem'">
+                  <app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+                  <span class="text-accent-500 font-semibold">Delete</span>
+                </app-button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+					<ng-container [matColumnDef]="column" *ngSwitchDefault>
+						<th mat-header-cell *matHeaderCellDef>
+							<app-input-time
+								[control]="monitoringInputTableForm.controls.times.controls[index - 1]"
+								[isLabel]="false"
+								[classField]="'borderless input-w-sm inc-dec-remover'"
+								[elementId]="'monitor-input-table-header-' + index"
+								[isSubscript]="false"
+								[placeholder]="t(tableName + ' time')"
+								[format]="24"></app-input-time>
+						</th>
+						<td mat-cell *matCellDef="let element">
+							<app-input-text
+								[type]="'number'"
+								[control]="element.controls.values.controls[index - 1]"
+								[placeholder]="'0'"
+								[classField]="'borderless input-w-sm inc-dec-remover'"
+								[elementId]="'monitor-input-table-data-' + index"
+								[isSubscript]="false">
+							</app-input-text>
+						</td>
+					</ng-container>
+				</ng-container>
+			</ng-container>
+
+      
+			<tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+			<tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+		</table>
+	</ng-container>
+</ng-container>

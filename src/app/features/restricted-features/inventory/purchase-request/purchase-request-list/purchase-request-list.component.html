@@ -1,0 +1,104 @@
+<ng-container *transloco="let t; read: 'inventoryPurchaseRequest'">
+  <app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+    <app-block-info [classRoot]="'w-full'" [contentClass]="'bg-white flex flex-col gap-4'">
+      <div slotBlockTitle>
+        <span>{{t('purchase_request_list')}}</span>
+      </div>
+      <div class="inline-flex items-center justify-between w-full">
+        <div class="inline-flex gap-2 items-center">
+          <app-page-filters [filterConfig]="filterConfigSearch" [showFilterRefresh]="false" (filtersChanged)="handleFiltersSearch($event)"
+        ></app-page-filters>
+          <ng-container *ngIf="filtersComboList$ | async as filtersComboList">
+            <app-filters-combo [filtersConfig]="filtersComboList"
+              (filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+          </ng-container>
+        </div>
+        <div class="inline-flex gap-2 items-center">
+          <app-button elementId="add-new" [color]="'accent'" [size]="'md'" (clicked)="onAdd()">
+            <app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+            <span class="text-accent-500">{{ t('add_new') }}</span>
+          </app-button>
+        </div>
+      </div>
+
+      <app-card classRoot="card-table">
+        <app-generic-table 
+          [data]="purchaseRequestList"
+          [isLoading]="isLoading"
+          [elementId]="'purchase-request-list'"
+          [isResultItemCountVisible]="true"
+          [length]="totalItems" 
+          [pageIndex]="pageNumber - 1"
+          (pageChanged)="pageChanged($event)"
+          [columns]="modifiedColumns"></app-generic-table>
+
+        <ng-template #prNoTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip-status
+          [popoverTriggerFor]="popover1" popoverTriggerOn="hover"
+			[activeStatusText]="row.pr_no"
+			[activeStatus]="row.priority_name === priority.URGENT ? statusEnum.yellow : statusEnum.none"
+			[isClickable]="false"></app-chip-status>
+          <app-popover #popover1="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+            <div *ngIf="row?.pr_text.length > 0" class="bg-accent-600 px-2 py-1.5 rounded-xxs">
+              <ul class='marker:text-green list-outside list-disc ml-6 marker:text-primary-default text-white'>
+                <li *ngFor="let item of row.pr_text">
+                  {{ item | isEmpty }}
+                </li>
+              </ul>
+            </div>
+
+            <div *ngIf="!row.pr_text.length" class="bg-accent-600 px-2 py-1.5 rounded-xxs">
+              <span class="text-white">{{t('no_items_added')}}</span>
+            </div>
+          </app-popover>
+        </ng-template>
+
+        <ng-template #inventoryTypeTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip-set [list]="row.inventory_types" [displayedChipCount]="2"></app-chip-set>
+        </ng-template>
+        <ng-template #prNoteTemplate let-col="colDef" let-index="index" let-row>
+          <app-note-popover
+					[btnText]="t('view_note')"
+					[isOnlyView]="true"
+					[notes]="row?.pr_notes ?? '-'"
+          [isDisabled]="!row?.pr_notes"
+					[isShortcutRequired]="false"
+					[noteDefaultClass]="''">
+				</app-note-popover>
+        </ng-template>
+
+        <ng-template #prStatusTemplate let-col="colDef" let-index="index" let-row>
+
+            <app-chip [iconSuffix]="[prStatusEnum.CANCELLED].includes(row?.pr_status) ? 'note' :''"
+                [popoverTriggerFor]="reasonPopover" 
+                [popoverTriggerOn]="'hover'"
+              [status]="statusColor.get(row?.pr_status) ?? statusEnum.accent" [isClickable]="false" [size]="'md'">
+              <span class="inline-flex gap-1">
+                {{ row?.pr_status }}
+              </span>
+            </app-chip>
+            <app-popover #reasonPopover="popover" [position]="['after', 'center']" [isPopoverVisible]="[prStatusEnum.CANCELLED].includes(row?.pr_status)"
+              [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+              <div class="bg-accent-600 px-2 p-1.5 rounded-xxs">
+                <div class="flex items-center">
+                  <app-icon [icon]="'status'" [size]="'sm'" [classRoot]="'text-warn-default'"></app-icon>
+                  <span class="text-white">{{ row?.cancel_note | isEmpty }}</span>
+                </div>
+              </div>
+            </app-popover>
+        </ng-template>
+
+        <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+          <div class="inline-flex items-center">
+            <app-button [variant]="'flat'" [color]="'primary'" [size]="'sm'" (clicked)="viewPR(row?.id)">
+					      <span>{{ t("view") }}</span>
+				    </app-button>
+          </div>
+        </ng-template>
+       
+      </app-card>
+
+
+    </app-block-info>
+  </app-error-handler>
+</ng-container>

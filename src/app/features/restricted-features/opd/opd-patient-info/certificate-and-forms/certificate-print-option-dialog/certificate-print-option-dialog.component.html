@@ -1,0 +1,87 @@
+<app-modal
+	[title]="'Print Options'"
+	[isContentPaddingNone]="true"
+	[templateFooter]="footer"
+	[isDefaultActionVisible]="true"
+	[isContentScrollable]="true">
+	<div class="w-full overflow-auto">
+		<div class="grid grid-cols-[1fr_173px] bg-accent-200 h-full overflow-auto">
+			<div class="flex flex-col h-full overflow-auto">
+				<div class="h-full overflow-auto grid grid-rows-[auto_1fr_auto] gap-y-sm">
+					<div class="pt-md px-md flex items-center justify-between">
+						<h4 class="text-h6 text-accent-default">Preview</h4>
+						<div>
+							<!-- TODO:add language picker -->
+							<app-button
+								[classRoot]="'btn-text'"
+								[matMenuTriggerFor]="menuLanguage"
+								[size]="'sm'"
+								[variant]="'basic'"
+								color="accent">
+								{{ currentSelectedLang | isEmpty }}
+								<app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+							</app-button>
+							<mat-menu #menuLanguage="matMenu">
+								<app-button [variant]="'menuItem'" (clicked)="onEnglishLangSelected()">English (UK)</app-button>
+								<app-button [variant]="'menuItem'" (clicked)="onThaiLangSelected()">Thai</app-button>
+							</mat-menu>
+						</div>
+					</div>
+					<div class="overflow-auto h-full px-4">
+						<app-card [classRoot]="'h-full p-sm'" id="selected-cert-and-form">
+							<!-- TODO: Please conditionally below span & component tag -->
+							<!-- <span class="inline-block m-auto">Document Preview</span> -->
+							<ng-container *ngIf="data.certFormType === opdCertificateFormEnum.REFERRAL">
+								<app-referral-form-report
+									[certFormData]="data.certFormData"
+									[currentPatientVisit]="currentPatientVisit"></app-referral-form-report>
+							</ng-container>
+							<ng-container *ngIf="data.certFormType === opdCertificateFormEnum.REIMBURSEMENT">
+								<app-reimbursement-report
+									[certFormData]="data.certFormData"
+									[currentPatientVisit]="currentPatientVisit"></app-reimbursement-report>
+							</ng-container>
+							<ng-container *ngIf="data.certFormType === opdCertificateFormEnum.MEDICAL_CERT_MEA">
+								<app-medical-certificate-report
+									[certFormData]="data.certFormData"
+									[currentPatientVisit]="currentPatientVisit"></app-medical-certificate-report>
+							</ng-container>
+						</app-card>
+					</div>
+					<div class="p-md pt-0" *ngIf="data.isMultiple">
+						<div class="bg-white py-sm px-md rounded-xxs">
+							<!-- TODO:Pagination add here -->
+							<p class="text-center">Pagination</p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="overflow-auto h-full menu-sidebar" *ngIf="data.isMultiple">
+				<div class="h-full overflow-auto p-2 bg-card side-menu certificate-side-menu">
+					<ul class="menu-list">
+						<li
+							*ngFor="let menu of navigationMenu"
+							class="menu-item"
+							routerLinkActive="active"
+							[queryParamsHandling]="'merge'"
+							[routerLink]="null">
+							<a class="menu-link" target="_self">
+								<span>
+									<span [innerHTML]="menu.label" class="menu-text"></span>
+								</span>
+							</a>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</app-modal>
+
+<ng-template #footer>
+	<ng-container>
+		<app-button [size]="'md'" classRoot="w-24" (clicked)="printCertificateAndForm()">
+			<span>Print</span>
+		</app-button>
+	</ng-container>
+</ng-template>

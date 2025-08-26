@@ -1,0 +1,89 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("ipd_prescription_template") }}:</span>
+
+		<section class="col-span-2">
+			<span class="font-medium mx-2">{{ t("Prescription_code") }}&nbsp;:</span>
+			<span>{{ viewModalData.prescription_templates.ipd_prescription.prescription_code }}</span>
+		</section>
+
+		<section class="col-span-2 flex items-center">
+			<span class="font-medium mx-2">{{ t("preview") }}:</span>
+			<span class="flex">
+				<app-chip-set
+					[isClickable]="false"
+					[size]="'md'"
+					[list]="actionDetails"
+					[displayedChipCount]="actionDetails.length">
+				</app-chip-set>
+				<app-chip-set
+					[isClickable]="false"
+					class="ml-2"
+					[size]="'md'"
+					[list]="dispensingQuantity"
+					[displayedChipCount]="dispensingQuantity.length">
+				</app-chip-set>
+				<app-chip-set
+					[isClickable]="false"
+					class="ml-2"
+					[size]="'md'"
+					[list]="frequency"
+					[displayedChipCount]="frequency.length">
+				</app-chip-set>
+				<app-chip-set
+					[isClickable]="false"
+					class="ml-2"
+					[size]="'md'"
+					[list]="intakeOption"
+					[displayedChipCount]="intakeOption.length">
+				</app-chip-set>
+				<app-chip-set
+					[isClickable]="false"
+					class="ml-2"
+					[size]="'md'"
+					[list]="dispenseEvery"
+					[displayedChipCount]="dispenseEvery.length">
+				</app-chip-set>
+			</span>
+		</section>
+		<section class="col-span-2 flex items-center">
+			<span class="font-medium mx-2">{{ t("preview_th") }}:</span>
+			<span class="flex">
+				<app-chip-set
+					[isClickable]="false"
+					[size]="'md'"
+					[list]="actionDetailsLocal"
+					[displayedChipCount]="actionDetailsLocal.length">
+				</app-chip-set>
+				<app-chip-set
+					class="ml-2"
+					[isClickable]="false"
+					[size]="'md'"
+					[list]="dispensingQuantity"
+					[displayedChipCount]="dispensingQuantity.length">
+				</app-chip-set>
+				<app-chip-set
+					class="ml-2"
+					[isClickable]="false"
+					[size]="'md'"
+					[list]="frequencyLocal"
+					[displayedChipCount]="frequencyLocal.length">
+				</app-chip-set>
+				<app-chip-set
+					class="ml-2"
+					[isClickable]="false"
+					[size]="'md'"
+					[list]="intakeOptionLocal"
+					[displayedChipCount]="intakeOptionLocal.length">
+				</app-chip-set>
+				<app-chip-set
+					[isClickable]="false"
+					class="ml-2"
+					[size]="'md'"
+					[list]="dispenseEveryLocal"
+					[displayedChipCount]="dispenseEveryLocal.length">
+				</app-chip-set>
+			</span>
+		</section>
+	</div>
+</ng-container>

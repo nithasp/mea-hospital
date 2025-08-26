@@ -1,0 +1,94 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+  <app-error-handler (reloadPage)="loadContactPersonList()">
+    <section class="flex mb-4">
+      <div class="bg-white">
+        <app-button [elementId]="'supplier-back'" [variant]="'stroked'" [routerLink]="['../../']">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </div>
+    </section>
+    <app-card classRoot="card-table">
+      <app-block-info [classRoot]="'w-full'" [contentClass]="'bg-white flex flex-col gap-4'">
+        <div slotBlockTitle>
+          <span>{{ t("contact_person") }}</span>
+        </div>
+        <div class="inline-flex items-center justify-between w-full">
+          <div class="inline-flex gap-2 items-center">
+
+          </div>
+          <div class="inline-flex gap-2 items-center">
+            <app-button elementId="add-new" [color]="'accent'" [size]="'md'" (clicked)="onAddNew()">
+              <app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+              <span class="text-accent-500">{{ t('add_new') }}</span>
+            </app-button>
+          </div>
+        </div>
+      </app-block-info>    
+      <app-generic-table [data]="contactList" [columns]="columns"
+          [cellTemplate]="{action: actionTemplate, status: statusTemplate, is_pinned:pinnedTemplate, profile_image:profilePicTemplate,
+            start_date:startDateTemplate
+          }" 
+          [elementId]="'contact-person-item-list'"
+          [isResultItemCountVisible]="true" 
+          [length]="totalItems" 
+          [pageIndex]="pageNumber - 1"
+          [showColumnMenuFooter]="true" 
+          [isLoading]="isLoading" 
+          (pageChanged)="pageChanged($event)">
+      </app-generic-table>
+    </app-card>
+  </app-error-handler>
+  <ng-template #pinnedTemplate let-col="colDef" let-index="index" let-row>
+    <app-button *ngIf="row.is_active" [variant]="'basic'" class="hover:bg-slate-50" [tooltip]="t('pin_to')">
+      <app-icon [icon]="'pin'" (clicked)="pinContactPerson(row)"
+        [classRoot]="row.is_pinned ? 'text-yellow-500' : 'text-primary-900'" [size]="'lg'">
+      </app-icon>
+    </app-button>
+  </ng-template>   
+  <ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+    <app-chip-status
+    [size]="'md'"
+    [activeStatusIcon]="'status'"
+    [activeStatusIconShow]="true"
+    [activeStatusText]="row.is_active ? t('active') : t('inactive')"
+    [activeStatus]="row.is_active ? statusEnum.active : statusEnum.accent"
+    [isClickable]="false">
+  </app-chip-status>
+  </ng-template> 
+  <ng-template #profilePicTemplate let-col="colDef" let-index="index" let-row>
+    <app-avatar
+      [classRoot]="'border border-accent-200'"
+      [initials]="row.person_name?.charAt(0)"
+      [size]="'md'"
+      [src_V2]="row.profile_image"
+      [isImageV2]="true"
+      [isRounded]="true">
+    </app-avatar>
+  </ng-template>   
+  <ng-template #startDateTemplate let-col="colDef" let-index="index" let-row>
+    {{row.start_date | date: 'dd-MM-yyyy' | isEmpty}}
+  </ng-template> 
+  <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+      <div class="inline-flex items-center">
+          <app-button [color]="'accent'" [size]="'sm'" (clicked)="onViewAndEdit(row,'view')">
+              <app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+          </app-button>
+          <app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+              <app-icon [icon]="'more'"></app-icon>
+          </app-button>
+          <mat-menu #menuOptions="matMenu">
+              <app-button [variant]="'menuItem'" (clicked)="onViewAndEdit(row,'edit')">
+                  <app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+                  <span class="text-accent-500 text-label3">{{ t('edit') }}</span>
+              </app-button>
+              <app-button [variant]="'menuItem'" (clicked)="openDeleteModal(row)">
+                  <app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+                  <span class="text-accent-500 text-label3">{{ t('delete') }}</span>
+              </app-button>
+          </mat-menu>
+      </div>
+  </ng-template>    
+</ng-container>
+      
+  

@@ -1,0 +1,131 @@
+<ng-container *transloco="let t; read: 'patientReferral'">
+	<app-modal [isLoading]="isProcessing" [templateFooter]="footer" [title]="t('บันทึกข้อมูลใบเสร็จ')">
+		<form [formGroup]="addReceiptModalFormControl">
+			<div *ngIf="isCreateMode || isEditMode; else viewMode" class="grid-form grid-cols-2 gap-form">
+				<app-input-text
+					[control]="addReceiptModalFormControl.controls.receipt_no"
+					[label]="'เลขที่ใบเสร็จ'"
+					[placeholder]="'เลขที่ใบเสร็จ'"></app-input-text>
+				<app-input-date
+					[minDate]="isInvoice ? null : minReceiptDate"
+					[maxDate]="docReceiveDate"
+					[control]="addReceiptModalFormControl.controls.receipt_date"
+					[label]="'วันที่ออกใบเสร็จ'"
+					[errorRequired]="'Date is required'"
+					[errorInvalidDate]="getErrorInvalidDateText(addReceiptModalFormControl.controls.receipt_date.getRawValue())"
+					[placeholder]="'วันที่ออกใบเสร็จ'"></app-input-date>
+				<app-input-text
+					[control]="addReceiptModalFormControl.controls.receipt_amount"
+					[type]="'number'"
+					[label]="'จำนวนเงินทั้งหมด'"
+					[placeholder]="'จำนวนเงินทั้งหมด'"></app-input-text>
+				<app-input-text
+					[control]="addReceiptModalFormControl.controls.doctor_fees"
+					[type]="'number'"
+					[label]="'ค่าแพทย์ D/F'"
+					[minLimit]="0"
+					[placeholder]="'ค่าแพทย์ D/F'"></app-input-text>
+				<app-input-text
+					[control]="addReceiptModalFormControl.controls.expense_account"
+					[type]="'number'"
+					[label]="'จำนวนเงินที่เบิกได้'"
+					[placeholder]="'จำนวนเงินที่เบิกได้'"></app-input-text>
+				<app-input-text
+					[control]="addReceiptModalFormControl.controls.dentistry_fee"
+					[type]="'number'"
+					[label]="'ค่าทันตกรรม'"
+					[minLimit]="0"
+					[placeholder]="'ค่าทันตกรรม'"></app-input-text>
+				<app-input-text
+					[control]="addReceiptModalFormControl.controls.dialysis_fee"
+					[type]="'number'"
+					[label]="'ค่าล้างไต'"
+					[minLimit]="0"
+					[placeholder]="'ค่าล้างไต'"></app-input-text>
+				<app-input-text
+					[control]="addReceiptModalFormControl.controls.count_dialysis"
+					(blurEvent)="onBlurCountDialysis($event)"
+					[isInteger]="true"
+					[type]="'number'"
+					[label]="'จำนวนครั้งที่ล้างไต'"
+					[minLimit]="0"
+					[placeholder]="'จำนวนครั้งที่ล้างไต'"></app-input-text>
+			</div>
+
+			<ng-template #viewMode>
+				<div class="grid grid-cols-2 gap-y-md gap-x-md">
+					<app-text-info [title]="t('เลขที่ใบเสร็จ')">{{
+						addReceiptModalFormControl.get("receipt_no")?.getRawValue() | isEmpty
+					}}</app-text-info>
+					<app-text-info [title]="t('วันที่ออกใบเสร็จ')">{{
+						addReceiptModalFormControl.get("receipt_date")?.getRawValue()
+							? formatToThaiDate(addReceiptModalFormControl.get("receipt_date")?.getRawValue())
+							: (null | isEmpty)
+					}}</app-text-info>
+					<app-text-info [title]="t('จำนวนเงินทั้งหมด')"
+						>{{
+							addReceiptModalFormControl.get("receipt_amount")?.getRawValue()
+								? numberToCurrency(addReceiptModalFormControl.get("receipt_amount")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท</app-text-info
+					>
+					<app-text-info [title]="t('ค่าแพทย์ D/F')"
+						>{{
+							addReceiptModalFormControl.get("doctor_fees")?.getRawValue()
+								? numberToCurrency(addReceiptModalFormControl.get("doctor_fees")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท</app-text-info
+					>
+					<app-text-info [title]="t('จำนวนเงินที่เบิกได้')"
+						>{{
+							addReceiptModalFormControl.get("expense_account")?.getRawValue()
+								? numberToCurrency(addReceiptModalFormControl.get("expense_account")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท</app-text-info
+					>
+					<app-text-info [title]="t('ค่าทันตกรรม')"
+						>{{
+							addReceiptModalFormControl.get("dentistry_fee")?.getRawValue()
+								? numberToCurrency(addReceiptModalFormControl.get("dentistry_fee")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท</app-text-info
+					>
+					<app-text-info [title]="t('ค่าล้างไต')"
+						>{{
+							addReceiptModalFormControl.get("dialysis_fee")?.getRawValue()
+								? numberToCurrency(addReceiptModalFormControl.get("dialysis_fee")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท</app-text-info
+					>
+					<app-text-info [title]="t('จำนวนครั้งที่ล้างไต')">{{
+						addReceiptModalFormControl.get("count_dialysis")?.getRawValue() | isEmpty
+					}}</app-text-info>
+				</div>
+			</ng-template>
+		</form>
+	</app-modal>
+	<ng-template #footer>
+		<div *ngIf="!isViewMode" class="width-100 flex justify-between">
+			<div>
+				<app-button *ngIf="!isCreateMode" (clicked)="onRemoveFromList()" type="button" [color]="'warn'">
+					<span>{{ t("Delete") }}</span>
+				</app-button>
+			</div>
+			<div slotBlockCta class="demo-block">
+				<app-button [mat-dialog-close]="false" type="button" variant="stroked">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+				<app-button (clicked)="onClickAddReceiptData()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

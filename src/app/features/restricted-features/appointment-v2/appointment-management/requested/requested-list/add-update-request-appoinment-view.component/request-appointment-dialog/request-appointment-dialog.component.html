@@ -1,0 +1,390 @@
+<ng-container *transloco="let t; read: 'appointmentManagement'">
+	<form [formGroup]="appointmentDetailForm"
+		*ngIf="appointmentDetailForm.controls as control">
+		<app-dialog [templateContent]="content"
+			[templateFooter]="footer"
+			[templateSubHeader]="header"
+			[isDialogHeader]="false"
+			[dialogContentClass]="'border border-accent-200'"
+			[isLoading]="isLoading">
+		</app-dialog>
+
+		<ng-template #header>
+			<div class="flex items-center space-x-sm">
+				<div class="w-14 h-14 bg-[--status-blue-bg-light-50] rounded-full flex justify-center items-center">
+					<span class="w-10 h-10 bg-blue-100 rounded-full flex justify-center items-center">
+						<app-icon [icon]="'calendar-add-on'"
+							[size]="'xl'"
+							[classRoot]="'text-primary-default'"></app-icon>
+					</span>
+				</div>
+				<h5 class="text-h5 text-accent-800">{{ t("title_appointment_detail") }}</h5>
+			</div>
+		</ng-template>
+
+		<ng-template #content>
+			<ng-container *ngIf="isLoading; else viewTemplate">
+				<app-loader-content [isLoading]="true" class="min-h-[300px]"></app-loader-content>
+			</ng-container>
+
+			<ng-template #viewTemplate>
+				<div class="flex flex-col gap-4">
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+						<ng-container [ngSwitch]="true">
+							<ng-container *ngSwitchCase="mode === MODE.CREATE && !currentAppointmentId">
+								<div class="flax my-2 border-b border-hr w-full pb-2">
+									<h4 class="text-h6 text-accent-600">
+										{{ formatAppendDelimiterTitle(appointmentData.stationName, appointmentData.doctorName ?? "-") }}
+									</h4>
+									<p class="text-accent-500">
+										{{ formatAppendDelimiterTitle(appointmentData.hospitalName, appointmentData.departmanetName ?? "-") }}
+									</p>
+								</div>
+								<div class="flax my-2 border-b border-hr w-full pb-2"></div>
+							</ng-container>
+
+							<ng-container *ngSwitchCase="mode === MODE.VIEW">
+								<div class="col-span-2">
+									<h1 class="text-accent-400 font-semibold">
+										{{ control.stationName.value ?? "-" }} | {{ control.doctorName.value ?? "-" }}
+									</h1>
+								</div>
+
+								<div class="col-span-2 pb-2">
+									<h2 class="text-accent-600">
+										{{ control.hospitalName.value ?? "-" }} | {{ control.departmentName.value ?? "-" }}
+									</h2>
+								</div>
+
+								<hr class="col-span-2 pb-2" />
+							</ng-container>
+
+							<ng-container *ngSwitchDefault>
+								<app-select [elementId]="'select-hospital'"
+									[control]="control.hospitalUuid"
+									[isAsyncData]="true"
+									[isSetDefaultValue]="true"
+									[isRequired]="true"
+									[apiCall]="hospitalListApi"
+									[label]="t('hospital_clinic')"
+									[placeholder]="t('hospital_clinic')"
+									(selectionChanged)="hospitalSelectionChanges($event)">
+								</app-select>
+								<app-select #departmentSelect
+									[elementId]="'select-department'"
+									[control]="control.departmentUuid"
+									[isAsyncData]="true"
+									[isSetDefaultValue]="true"
+									[isRequired]="true"
+									[apiCall]="departmentListApi"
+									[label]="t('department')"
+									[isSearchable]="true"
+									[placeholder]="t('department')"
+									(selectionChanged)="departmentSelectionChanges($event)">
+								</app-select>
+
+								<app-select #stationSelect
+									[elementId]="'select-station'"
+									[control]="control.stationUuid"
+									[defaultSelectionValue]="(appointmentDetailForm.controls.stationName.value ?? '').toString()"
+									[isAsyncData]="true"
+									[isSetDefaultValue]="true"
+									[apiCall]="stationListApi"
+									[label]="t('station')"
+									[placeholder]="t('station')"
+									(getInitialValueSet)="setNurseStationInitialValue($event)"
+									(selectionChanged)="stationSelectionChanges($event)">
+								</app-select>
+								<app-select #doctorSelect
+									[elementId]="'select-doctor'"
+									[isClearable]="false"
+									[isAsyncData]="true"
+									[isSearchable]="true"
+									[isSetDefaultValue]="true"
+									[control]="control.doctorUuid"
+									[apiCall]="doctorListApi"
+									[label]="t('doctor')"
+									[placeholder]="t('doctor')"
+									(selectionChanged)="doctorSelectionChanges($event)">
+								</app-select>
+							</ng-container>
+						</ng-container>
+
+						<div class="inline-flex gap-2 col-span-2 pb-2">
+							<app-icon [icon]="'date-range'"
+								[size]="'xl'"
+								[classRoot]="'text-primary-default'"></app-icon>
+							<p class="text-accent-600">{{ t("appointment_date_and_time") }}</p>
+						</div>
+
+						<ng-container [ngSwitch]="mode">
+							<ng-container *ngSwitchCase="MODE.VIEW">
+								<div class="inline-flex gap-10 col-span-2 pb-5 mb-0.5 ps-2">
+									<p class="text-accent-600">{{ control.appointmentDate.value | date : "dd-MM-yyyy" }}</p>
+									<p class="text-accent-600 flex-1">
+										{{ control.appointmentStartTime.value }}-{{ control.appointmentEndTime.value }}
+									</p>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchDefault>
+								<app-input-date [control]="control.appointmentDate"
+									[elementId]="'admit-date'"
+									[label]="t('date')"
+									[isRequired]="true"
+									[minDate]="MODE.UPDATE ? currentDate : null"
+									suffixIcon="appointment"
+									suffixIconClass="text-primary-default"
+									[isDisabled]="!control.doctorUuid.value && !control.stationUuid.value"
+									[dateClass]="dateClass"
+									[dateFilterFn]="filterDate"
+									[isCustomHeader]="true"
+									[customFooterComponent]="datePickerFooter"
+									(monthNavigate)="monthChanged($event)"
+									(dateChanged)="onDateChanges($event)">
+								</app-input-date>
+
+								<app-select #timeSlotSelect
+									[isDisabled]="control.appointmentDate.invalid || !control.appointmentDate.value"
+									[isAsyncData]="true"
+									[showHeaderTemplate]="true"
+									[headerTemplateRef]="headerTemplate"
+									[optionTemplateRef]="timeSlotTemplate"
+									[isClearable]="false"
+									[size]="'md'"
+									[isPaginatedData]="false"
+									[isRequired]="true"
+									[apiCall]="timeSlotListApi"
+									[control]="control.appointmentTimeSlot"
+									[classRoot]="'clock-selector'"
+									[elementId]="'appointment-time-slot'"
+									[label]="t('select_slot')"
+									[placeholder]="t('select_time_slot')"
+									(selectionChanged)="appointmentTimeSlotChanges($event)">
+								</app-select>
+
+								<ng-template #headerTemplate>
+									<section class="flex items-center gap-xxs h-10">
+										<app-icon [classRoot]="'text-accent-400'"
+											[icon]="'time'"></app-icon>
+										<span class="text-accent-400 text-body3">{{t("doctors_slot")}}</span>
+									</section>
+								</ng-template>
+
+								<ng-template let-index="index"
+									let-item="data"
+									let-search="search"
+									ng-option-tmp
+									#timeSlotTemplate>
+									<app-time-slot [slotLabel]="item.value"
+										[isBreak]="item.data.is_break"
+										[availableSlot]="item.data?.available_count ?? 0"
+										[filledSlot]="item.data?.filled_count ?? 0"
+										[statusClass]="item?.data.status ?? 'text-primary-default'">
+									</app-time-slot>
+								</ng-template>
+							</ng-container>
+						</ng-container>
+
+						<ng-container *ngIf="mode === MODE.CREATE && !currentAppointmentId">
+							<app-input-radio class="col-span-2"
+								[control]="control.patientType"
+								[isGrid]="true"
+								[isGridCols]="2"
+								[gridGap]="'xl'"
+								[data]="patientTypeChoices"
+								[isTextNormal]="true"
+								[label]="t('appointment_type')">
+							</app-input-radio>
+						</ng-container>
+
+						<ng-container [ngSwitch]="control.patientType.value">
+							<ng-container *ngSwitchCase="PATIENT_TYPE.EXISTING">
+								<div class="col-span-full">
+									<app-appointment-existing-patient-list [registrationStatusId]="656"
+										[appointmentStatus]="'scheduled'"
+										[patientAppointmentData]="appointmentDetailForm.value"
+										[matDialog]="_matDialogRef">
+									</app-appointment-existing-patient-list>
+								</div>
+							</ng-container>
+
+							<ng-container *ngSwitchDefault>
+								<div class="col-span-2">
+									<app-input-text [control]="control.patientId"
+										[elementId]="'patient-id'"
+										[isDisabled]="mode === MODE.VIEW?false:true"
+										[label]="t('patient_id')"
+										[isReadOnly]="mode === MODE.VIEW"
+										[classField]="mode === MODE.VIEW ? 'borderless pointer-events-none' : ''">
+									</app-input-text>
+								</div>
+
+								<div class="col-span-1 md:col-span-2">
+									<app-select [apiCall]="titleListEng"
+										[control]="control.titleId"
+										[elementId]="'select-title'"
+										[isAsyncData]="true"
+										[isPaginatedData]="false"
+										[placeholder]="t('title')"
+										[isSearchable]="true"
+										[classRoot]="mode === MODE.VIEW ? 'borderless pointer-events-none' : ''"
+										[hideArrow]="mode === MODE.VIEW"
+										[isClearable]="mode !== MODE.VIEW"
+										(selectionChanged)="titleChanges($event)">
+									</app-select>
+								</div>
+
+								<div class="col-span-1 md:col-span-2">
+									<app-input-text [control]="control.firstName"
+										[elementId]="'first-name'"
+										[isRequired]="true"
+										[label]="t('first_name')"
+										[maxLength]="50"
+										[isReadOnly]="mode === MODE.VIEW"
+										[classField]="mode === MODE.VIEW ? 'borderless pointer-events-none' : ''">
+									</app-input-text>
+								</div>
+
+								<div class="col-span-1 md:col-span-2">
+									<app-input-text [control]="control.middleName"
+										[elementId]="'middle-name'"
+										[label]="t('middle_name')"
+										[maxLength]="50"
+										[isReadOnly]="mode === MODE.VIEW"
+										[classField]="mode === MODE.VIEW ? 'borderless pointer-events-none' : ''">
+									</app-input-text>
+								</div>
+
+								<div class="col-span-1 md:col-span-2">
+									<app-input-text [control]="control.lastName"
+										[elementId]="'last-name'"
+										[isRequired]="true"
+										[label]="t('last_name')"
+										[maxLength]="50"
+										[isReadOnly]="mode === MODE.VIEW"
+										[classField]="mode === MODE.VIEW ? 'borderless pointer-events-none' : ''">
+									</app-input-text>
+								</div>
+
+								<div class="col-span-2 md:col-span-2">
+									<div class="mt-4">
+										<ng-container [ngSwitch]="mode">
+											<ng-container *ngSwitchCase="MODE.VIEW">
+												<div class="pb-5 mb-0.5 ps-4 flex flex-col">
+													<label class="h-4.5"
+														for="phone-number-with-country-code">{{ t("tel") }}</label>
+													<p id="phone-number-with-country-code">
+														{{ control.phoneNumberWithCountryCode.value | isEmpty }}
+													</p>
+												</div>
+											</ng-container>
+											<ng-container *ngSwitchDefault>
+												<div class="col-span-2">
+													<app-input-tel class="col-span-2 pb-3"
+														(countryChanged)="setCountryCodeForPhoneNumber($event)"
+														[control]="control.phoneNumberWithCountryCode"
+														[elementId]="'country-phone-number'"
+														[preferredCountries]="['th']"
+														[errorPhoneNumberFormat]="t('invalid_phone_number_format')"
+														[label]="t('tel')">
+													</app-input-tel>
+												</div>
+											</ng-container>
+										</ng-container>
+									</div>
+								</div>
+
+								<div class="col-span-1 md:col-span-2">
+									<app-select [elementId]="'select-appointment-type'"
+										[isAsyncData]="true"
+										[isSetDefaultValue]="true"
+										[isRequired]="true"
+										[control]="control.appointmentType"
+										[apiCall]="appointmentTypeListApi"
+										[label]="t('appointment_type')"
+										[placeholder]="t('appointment_type')"
+										[classRoot]="mode === MODE.VIEW ? 'borderless pointer-events-none' : ''"
+										[hideArrow]="mode === MODE.VIEW"
+										[isClearable]="mode !== MODE.VIEW">
+									</app-select>
+								</div>
+
+								<div class="col-span-1 md:col-span-2">
+									<app-input-text [elementId]="'station-contact-no'"
+										[control]="control.stationContactNo"
+										[label]="t('station-contact-no')"
+										[isReadOnly]="mode === MODE.VIEW"
+										[classField]="mode === MODE.VIEW ? 'borderless pointer-events-none' : ''"
+										[isSubscript]="false">
+									</app-input-text>
+								</div>
+
+								<div class="col-span-2 md:col-span-2">
+									<div class="mt-4">
+										<ng-container [ngSwitch]="mode">
+											<ng-container *ngSwitchCase="MODE.VIEW">
+												<app-input-text class="col-span-2 mt-4"
+													[elementId]="'appointment-note'"
+													[control]="control.appointmentNote"
+													[label]="t('appointment_note')"
+													[isReadOnly]="true"
+													[classField]="'borderless pointer-events-none'">
+												</app-input-text>
+											</ng-container>
+											<ng-container *ngSwitchDefault>
+												<app-input-textarea class="col-span-2 mt-4"
+													[elementId]="'appointment-note'"
+													[control]="control.appointmentNote"
+													[label]="t('appointment_note')"
+													[placeholder]="t('input_appointment_note')">
+												</app-input-textarea>
+											</ng-container>
+										</ng-container>
+									</div>
+								</div>
+							</ng-container>
+						</ng-container>
+					</div>
+				</div>
+			</ng-template>
+		</ng-template>
+
+		<ng-template #footer>
+			<div class="flex justify-between items-center w-full">
+				<app-button type="button"
+					[color]="'none'"
+					[status]="'none'"
+					(clicked)="onClose()">
+					<span>{{ t("back") }}</span>
+				</app-button>
+
+				<div class="flex space-x-2">
+					<app-button type="button"
+						(clicked)="onReject()"
+						[color]="'warn'"
+						[isDisabled]="isLoading"
+						[status]="'none'">
+						<span>{{ t("reject") }}</span>
+					</app-button>
+
+					<app-button
+						[color]="'primary'"
+						[status]="'cyan'"
+						[isDisabled]="isLoading || !control.doctorUuid.value"
+						(clicked)="saveConfirm()"
+					>
+						<app-icon [icon]="'check-light'"></app-icon>
+						<span>{{ (mode === MODE.VIEW) ? t("confirm") : t("save_confirm")}}</span>
+					</app-button>
+					<app-button [color]="'primary'"
+						[status]="'cyan'"
+						(clicked)="saveEdit()"
+						[isDisabled]="isLoading">
+            <app-icon [icon]="mode === MODE.VIEW ? 'edit' : ''"></app-icon>
+						<span>{{(mode === MODE.VIEW) ? t("edit") : t("save") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</ng-template>
+	</form>
+</ng-container>

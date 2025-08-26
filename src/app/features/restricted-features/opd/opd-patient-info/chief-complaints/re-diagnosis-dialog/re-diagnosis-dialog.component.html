@@ -1,0 +1,237 @@
+<app-dialog
+	[icon]="'form-checked'"
+	[isTitleWithIcon]="true"
+	[templateHeader]="headerTemplate"
+	[templateContent]="contentTemplate"
+	[templateFooter]="footerTemplate"
+	[templateSubHeader]="subHeaderTemplate"
+	[isContentScrollGrid]="true"></app-dialog>
+
+<ng-template #headerTemplate>
+	<div>
+		<h1 class="text-accent-default text-h5">Re-Diagnosis</h1>
+		<h2 class="text-body2">See all Visits</h2>
+	</div>
+</ng-template>
+
+<ng-template #subHeaderTemplate>
+	<div class="flex items-center justify-between mt-lg">
+		<div class="basis-80">
+			<app-group-select-search [size]="'sm'" [classRoot]="'bg-accent-100'" class="w-full"></app-group-select-search>
+		</div>
+		<div>
+			<app-button [variant]="'stroked'" [size]="'md'" [status]="'info'" [matMenuTriggerFor]="menu">
+				<span class="text-accent-default">All Visits</span>
+				<app-icon [icon]="'tune'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+			</app-button>
+		</div>
+	</div>
+</ng-template>
+
+<ng-template #contentTemplate>
+	<div class="pb-sm space-y-md">
+		<div>
+			<div class="flex items-center gap-x-xxs bg-primary-highlight py-2 px-4">
+				<span class="text-body5 h-5 w-5 rounded-full bg-blue-100 text-primary-default flex items-center justify-center">
+					OPD
+				</span>
+				<h2 class="text-body2 text-blue-900 font-semibold">31-06-2023 : 15:05</h2>
+				<app-text-badge [size]="'sm'">
+					<span class="text-primary-default">VN: 006789</span>
+				</app-text-badge>
+			</div>
+		</div>
+		<div class="space-y-md px-lg">
+			<h2 class="text-accent-default text-body2 font-medium">Diagnosis :</h2>
+			<div class="flex items-center gap-x-md">
+				<div>
+					<app-input-checkbox [color]="'primary'" [isChecked]="false"></app-input-checkbox>
+				</div>
+				<div class="grow">
+					<app-block-action-detail
+						[bgColor]="'primary-highlight'"
+						[isBorder]="true"
+						[borderColor]="'border-primary-default'">
+						<div slotCardDetail>
+							<div class="flex items-center gap-x-sm">
+								<span class="bg-accent-100 px-xxs py-base rounded-xxs w-fit text-label4 inline-block text-accent-400"
+									>ICD10</span
+								>
+								<h2 class="text-body2 text-accent-default font-normal">Type : Principal Diagnosis</h2>
+							</div>
+						</div>
+						<div>
+							<h2 class="text-body2 text-accent-default font-medium">A06 :Amoebiasis</h2>
+						</div>
+					</app-block-action-detail>
+				</div>
+			</div>
+			<div class="flex items-center gap-x-base">
+				<div class="flex items-center gap-x-base">
+					<app-button [size]="'sm'" [variant]="'flat'" [status]="'neutral'" classRoot="square-action-button">
+						<app-icon [icon]="'drop-down'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+					</app-button>
+				</div>
+				<div class="grow-1 border-t border-accent-100 w-full border-b-0 mt-0.5"></div>
+			</div>
+			<div class="flex items-center gap-x-md">
+				<div>
+					<app-input-checkbox [color]="'primary'" [isChecked]="true"></app-input-checkbox>
+				</div>
+				<div class="grow">
+					<app-block-action-detail [bgColor]="'primary-highlight'" [isBorder]="false">
+						<div slotCardDetail>
+							<div class="flex items-center gap-x-sm">
+								<span class="bg-accent-100 px-xxs py-base rounded-xxs w-fit text-label4 inline-block text-accent-400"
+									>ICD10</span
+								>
+								<h2 class="text-body2 text-accent-default font-normal">Type : Complications</h2>
+							</div>
+						</div>
+						<div>
+							<h2 class="text-body2 text-accent-default font-medium">A064 Amoebic liver abscess</h2>
+						</div>
+					</app-block-action-detail>
+				</div>
+			</div>
+			<div class="flex items-center gap-x-md">
+				<div>
+					<app-input-checkbox [color]="'primary'" [isChecked]="true"></app-input-checkbox>
+				</div>
+				<div class="grow">
+					<app-block-action-detail
+						[bgColor]="'primary-highlight'"
+						[isBorder]="true"
+						[borderColor]="'border-warn-default'">
+						<div slotCardDetail>
+							<div class="flex items-center gap-x-sm">
+								<span class="bg-accent-100 px-xxs py-base rounded-xxs w-fit text-label4 inline-block text-accent-400"
+									>ICD10</span
+								>
+								<h2 class="text-body2 text-accent-default font-normal">Type : Chronic disease</h2>
+							</div>
+						</div>
+						<div>
+							<h2 class="text-body2 text-accent-default font-medium">
+								E120 : Malnutrition-related diabetes mellitus at with coma
+							</h2>
+						</div>
+					</app-block-action-detail>
+				</div>
+			</div>
+			<div class="flex items-center gap-x-md">
+				<div>
+					<app-input-checkbox [color]="'primary'" [isChecked]="false"></app-input-checkbox>
+				</div>
+				<div class="grow">
+					<app-block-action-detail [bgColor]="'primary-highlight'" [isBorder]="false">
+						<div slotCardDetail>
+							<div class="flex items-center gap-x-sm">
+								<span class="bg-accent-100 px-xxs py-base rounded-xxs w-fit text-label4 inline-block text-accent-400"
+									>ICD10</span
+								>
+								<h2 class="text-body2 text-accent-default font-normal">External Cause(s) of Injury</h2>
+							</div>
+						</div>
+						<div>
+							<h2 class="text-body2 text-accent-default font-medium">
+								E120 : Malnutrition-related diabetes mellitus at with coma
+							</h2>
+						</div>
+					</app-block-action-detail>
+				</div>
+			</div>
+		</div>
+		<div>
+			<div class="flex items-center gap-x-xxs bg-primary-highlight py-2 px-4">
+				<span class="text-body5 h-5 w-5 rounded-full bg-blue-100 text-primary-default flex items-center justify-center">
+					OPD
+				</span>
+				<h2 class="text-body2 text-blue-900 font-semibold">30-06-2023 : 15:05</h2>
+				<app-text-badge [size]="'sm'">
+					<span class="text-primary-default">VN: 006789</span>
+				</app-text-badge>
+			</div>
+		</div>
+		<div class="space-y-md px-lg">
+			<h2 class="text-accent-default text-body2 font-medium">Diagnosis :</h2>
+			<div class="flex items-center gap-x-md">
+				<div>
+					<app-input-checkbox [color]="'primary'" [isChecked]="true"></app-input-checkbox>
+				</div>
+				<div class="grow">
+					<app-block-action-detail [bgColor]="'primary-highlight'" [isBorder]="false">
+						<div slotCardDetail>
+							<div class="flex items-center gap-x-sm">
+								<span class="bg-accent-100 px-xxs py-base rounded-xxs w-fit text-label4 inline-block text-accent-400"
+									>ICD10</span
+								>
+								<h2 class="text-body2 text-accent-default font-normal">Type : Principal Diagnosis</h2>
+							</div>
+						</div>
+						<div>
+							<h2 class="text-body2 text-accent-default font-medium">A06 :Amoebiasis</h2>
+						</div>
+					</app-block-action-detail>
+				</div>
+			</div>
+			<div class="flex items-center gap-x-base">
+				<div class="flex items-center gap-x-base">
+					<app-button [size]="'sm'" [variant]="'flat'" [status]="'neutral'" classRoot="square-action-button">
+						<app-icon [icon]="'drop-down'" [size]="'sm'" [classRoot]="'text-primary-default -rotate-90'"></app-icon>
+					</app-button>
+				</div>
+				<div class="grow-1 border-t border-accent-100 w-full border-b-0 mt-0.5"></div>
+			</div>
+		</div>
+	</div>
+</ng-template>
+
+<ng-template #footerTemplate>
+	<div class="flex items-center justify-end gap-x-sm">
+		<app-button [variant]="'flat'" [status]="'neutral'">
+			<app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+			<span class="text-accent-default">Cancel</span>
+		</app-button>
+		<app-button>
+			<span>Re-Diagnosis(2)</span>
+		</app-button>
+	</div>
+</ng-template>
+
+<mat-menu #menu="matMenu" [xPosition]="'before'">
+	<div (click)="$event.stopPropagation()" class="h-[400px]">
+		<app-patient-review
+			[isExpand]="true"
+			[isPaddingSmall]="true"
+			[isScrollGuideAd]="false"
+			[isExpandToggle]="false"
+			[isPatientReview]="false"
+			[sidebarTitle]="'Visit'">
+			<ng-container slotAction>
+				<div class="grid grid-cols-2 -ml-[5px]">
+					<app-input-checkbox
+						[color]="'primary'"
+						[isChecked]="false"
+						[label]="'OPD'"
+						[classLabel]="'-ml-[2px]'"></app-input-checkbox>
+					<app-input-checkbox
+						[color]="'primary'"
+						[isChecked]="true"
+						[label]="'IPD'"
+						[classLabel]="'-ml-[2px]'"></app-input-checkbox>
+				</div>
+				<div class="space-y-base">
+					<div class="flex items-center justify-between flex-shrink-0">
+						<h2 class="text-body2">All Visits</h2>
+						<app-input-slide-toggle [size]="'sm'" [isTitle]="false"></app-input-slide-toggle>
+					</div>
+					<div class="flex items-center justify-between flex-shrink-0">
+						<h2 class="text-body2">My Visits</h2>
+						<app-input-slide-toggle [size]="'sm'" [isTitle]="false"></app-input-slide-toggle>
+					</div>
+				</div>
+			</ng-container>
+		</app-patient-review>
+	</div>
+</mat-menu>

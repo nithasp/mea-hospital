@@ -1,0 +1,91 @@
+import { IConcurrencyRequestV2 } from "../base/IConcurrencyV2";
+import { ICorpSupplyItem } from "./ICorpSupplyItem";
+import { IEnumData } from "./IEnumData";
+import { IBatchInfo } from "./IInventoryBatchNo";
+import { IActiveMedicalPackage } from "./IPatientActiveMedicalPackage";
+import { IPatientOrderOutlet, IPatientOrderStationOutlet } from "./IPatientOrderOutlet";
+import { ISupplyType } from "./ISupplyType";
+import { IUnit } from "./IUnit";
+
+export interface IPatientOrderSupply extends IConcurrencyRequestV2 {
+	order_id: number;
+	order_item_id: number;
+	supply_master: ICorpSupplyItem;
+	supply_type: ISupplyType;
+	supply_quantity: number;
+	instruction: string;
+	instruction_local: string;
+	outlet: IPatientOrderOutlet;
+	price: number;
+	order_reason: string;
+	order_alert: number;
+	order_item_status: string;
+	unit_id: IUnit;
+	ipd_order_type: string | any;
+	ipd_start_date: string;
+	ipd_start_time: string;
+	ipd_end_date: string;
+	ipd_note: string;
+	ipd_doctor_uuid: string;
+	ipd_is_on_behalf: boolean;
+	// order_type: {
+	//   name: string;
+	// };
+	order_type: IEnumData;
+	type: string;
+	start_date_time: string;
+	end_date_time: string;
+	start_date: string;
+	isOpd?: boolean;
+	is_off: number;
+	off_by: string;
+	off_by_name: string | null;
+	off_date_time: string;
+	pharmacy_status: IEnumData;
+	note: string;
+	on_behalf?: any;
+	self_pay: number;
+	item_opd_price: number;
+	item_ipd_price: number;
+	ipd_reimbursement_price: number;
+	opd_reimbursement_price: number;
+	cancel_reason?: string;
+	billing_status?: IEnumData;
+	patient_medical_package_items?: IActiveMedicalPackage;
+  batch_infos: IBatchInfo[];
+  station_detail: IPatientOrderStationOutlet;
+}
+export interface IPatientSupply extends IConcurrencyRequestV2 {
+	order_id: number;
+	order_item_id: number;
+	supply_master: ICorpSupplyItem;
+	supply_type: ISupplyType;
+	supply_quantity: number;
+	instruction: string;
+	instruction_local: string;
+	outlet: IPatientOrderOutlet;
+	price: number;
+	order_reason: string;
+	order_alert: number;
+	order_item_status: string;
+	unit_id: IUnit;
+	ipd_order_type: IEnumData;
+	ipd_start_date: string;
+	ipd_start_time: string;
+	ipd_end_date: string;
+	ipd_note: string;
+	ipd_doctor_uuid: string;
+	ipd_is_on_behalf: boolean;
+	order_type: {
+		name: string;
+	};
+	type: string;
+	start_date_time: string;
+	end_date_time: string;
+	start_date: string;
+	isOpd?: boolean;
+	pharmacy_status: {
+		name: string;
+	};
+  station_detail: IPatientOrderStationOutlet;
+}

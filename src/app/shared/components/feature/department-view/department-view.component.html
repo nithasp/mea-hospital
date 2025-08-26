@@ -1,0 +1,106 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="id; else showPageLayout">
+		<ng-container [ngTemplateOutlet]="departmentTemplate"></ng-container>
+	</ng-container>
+	<ng-template #showPageLayout>
+		<app-page-layout-base>
+			<app-header slotMainHeader>
+				<span *ngIf="departmentEntity === departmentEntityEnum.HOSPITAL" slotHeaderTitle>
+					{{ t("Hospital") }}
+				</span>
+				<span *ngIf="departmentEntity === departmentEntityEnum.CLINIC" slotHeaderTitle>
+					{{ t("Clinic") }}
+				</span>
+				<div slotHeaderBreadcrumb>
+					<ng-container *ngIf="departmentEntity === departmentEntityEnum.HOSPITAL">
+						<app-breadcrumb
+							[items]="[
+								{ label: t('Hospitals'), url: ['../..'] },
+								{ label: entityName || t('Hospital') }
+							]"></app-breadcrumb>
+					</ng-container>
+					<ng-container *ngIf="departmentEntity === departmentEntityEnum.CLINIC">
+						<app-breadcrumb
+							[items]="[
+								{ label: t('Clinics'), url: ['../..'] },
+								{ label: entityName || t('Clinic') }
+							]"></app-breadcrumb>
+					</ng-container>
+				</div>
+			</app-header>
+
+			<app-page>
+				<ng-container [ngTemplateOutlet]="departmentTemplate"></ng-container>
+			</app-page>
+		</app-page-layout-base>
+	</ng-template>
+
+	<ng-template #departmentTemplate>
+		<app-error-handler (reloadPage)="loadDepartmentDetails()" [errorHandlerConfig]="errorHandlerConfig">
+			<app-card [classRoot]="'card-table'">
+				<div class="card-top-bar">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						[storeFilterData]="!this.id"
+						[filterFormData]="sessionFilterData"
+						[listingTileEnum]="listingTileEnum.CORP_SETUP_DEPARTMENT"
+						(filtersEmpty)="isFilterEmpty = $event"></app-page-filters>
+					<div class="card-cta">
+						<app-button (clicked)="openDepartmentModal(false)" [elementId]="'dep-add'" [color]="'accent'">
+							<app-icon [icon]="'add-new'"></app-icon>
+							{{ t("Add Department") }}
+						</app-button>
+					</div>
+				</div>
+
+				<app-generic-table
+					[cellTemplate]="{
+						serviceArea: serviceAreaTemplate,
+						speciality: specialityTemplate,
+						status: statusTemplate,
+						action: departmentActionTemplate
+					}"
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					[columns]="columns"
+					[data]="departmentList"
+					[pageIndex]="pageNumber - 1"
+					[isLoading]="isLoading"
+					[isRowHover]="true"
+					[elementId]="'dep-list'"
+					[isFilterEmpty]="isFilterEmpty"
+					[length]="(totalItems$ | async) || totalItems"></app-generic-table>
+			</app-card>
+		</app-error-handler>
+	</ng-template>
+
+	<ng-template #serviceAreaTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set [isClickable]="false" [list]="row.serviceAreaChips" size="md" [variant]="'basic'"></app-chip-set>
+	</ng-template>
+
+	<ng-template #specialityTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set [isClickable]="false" [list]="row.specialityChips" size="md" [variant]="'basic'"></app-chip-set>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			(selectionChanged)="checkInactiveCondition(row, index, $event)"
+			[activeStatusText]="row.isActiveDept ? t('Active') : t('Inactive')"
+			[activeStatus]="row.isActiveDept ? 'active' : 'inactive'"
+			[isLoading]="row.isUpdatingStatus"
+			[list]="departmentStatus"></app-chip-status>
+	</ng-template>
+
+	<ng-template #departmentActionTemplate let-col="colDef" let-index="index" let-row>
+		<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+			<app-icon [icon]="'more'"></app-icon>
+		</app-button>
+		<mat-menu #menuOptions="matMenu">
+			<app-button (clicked)="openDepartmentModal(true, row)" [variant]="'menuItem'">
+				<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("Edit") }}</span>
+			</app-button>
+		</mat-menu>
+	</ng-template>
+</ng-container>

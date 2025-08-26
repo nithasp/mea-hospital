@@ -1,0 +1,48 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-card [classRoot]="'flex flex-col card-overflow-header'">
+		<app-block-info *ngIf="!isViewMode; else viewMode">
+			<div slotBlockTitle>{{ t("Quiz Test") }}</div>
+			<form [formGroup]="quizTestQuestionForm">
+				<div
+					*ngFor="let item of quizTestItems.controls; let i = index"
+					class="quiz-test-card grid-form grid-cols-4 gap-form flex-1 mb-3">
+					<app-input-text
+						[control]="item.controls.question"
+						class="col-span-full"
+						[label]="t('Question')"></app-input-text>
+					<ng-container *ngFor="let item2 of item.controls.quiz_answer.controls; let i2 = index">
+						<app-input-text
+							[control]="item2.controls.answer"
+							class="col-span-3"
+							[label]="t('Choice ' + (i2 + 1))"
+							[placeholder]="t('Choice ' + (i2 + 1))"></app-input-text>
+						<app-text-info [title]="t('Answer')">
+							<app-input-checkbox
+								(selectionChanged)="handleSelectedCorrectChoice($event, i, i2)"
+								[control]="item2.controls.is_correct"
+								[label]="t('This is Correct')"></app-input-checkbox>
+						</app-text-info>
+					</ng-container>
+
+					<div class="flex justify-end space-x-sm col-span-full">
+						<app-button (clicked)="handleRemoveQuestion(i)" type="button" [color]="'accent'">
+							<app-icon icon="delete"></app-icon>
+							<span>{{ t("Delete") }}</span>
+						</app-button>
+					</div>
+				</div>
+
+				<div *ngIf="!isViewMode" class="flex mt-8 mb-8 px-2">
+					<app-button (clicked)="handleAddMoreQuestion()" type="button" [color]="'accent'">
+						<app-icon icon="add-new"></app-icon>
+						<span>{{ t("Add Quiz Test") }}</span>
+					</app-button>
+				</div>
+			</form>
+		</app-block-info>
+		<ng-template #viewMode>
+			<app-quiz-test-form-tab-view [quizTestItems]="quizTestItems" [quizTestQuestionForm]="quizTestQuestionForm">
+			</app-quiz-test-form-tab-view>
+		</ng-template>
+	</app-card>
+</ng-container>

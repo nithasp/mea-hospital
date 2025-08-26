@@ -1,0 +1,195 @@
+<div class="maual-upload">
+	<div class="header">
+		<div class="header-title" *ngIf="orderResult && orderResult.length > 0">
+			<h3>{{ orderResult[0]?.procedure.title }}</h3>
+		</div>
+		<div class="header-detail">
+			<div class="inline-grid">
+				<span>Item ID:</span>
+				{{ orderResult[0]?.procedure.id }}
+			</div>
+			<div class="inline-grid">
+				<span>Modality Type:</span>
+				{{ orderResult[0]?.modality.title }}
+			</div>
+			<div class="inline-grid">
+				<span>Priority:</span>
+				<app-chip-status
+					[activeStatusText]="getSeverityStatusText(orderResult[0]?.priority)"
+					[activeStatus]="getSeverityStatusValue(orderResult[0]?.priority)"
+					[isClickable]="false">
+				</app-chip-status>
+			</div>
+			<div class="inline-grid">
+				<span>Order No:</span>
+				{{ orderResult[0]?.id }}
+			</div>
+			<div class="inline-grid">
+				<span>Order Date & Time:</span>
+				{{ orderResult[0]?.created_at | commonDateTime }}
+			</div>
+		</div>
+	</div>
+
+	<div class="grid grid-cols-3 gap-2">
+		<div class="upload-container col-span-2">
+			<div class="upload-image">
+				<div class="preview">
+					<div class="image-container" [style.width.px]="imageWidth" [style.height.px]="imageHeight">
+						<div class="NoResult" *ngIf="!previewImages[currentImageIndex]">
+							<svg xmlns="http://www.w3.org/2000/svg" width="106" height="100" viewBox="0 0 106 100" fill="none">
+								<path
+									d="M45.1033 99.9921C69.737 99.9921 89.7066 96.2607 89.7066 91.6579C89.7066 87.055 69.737 83.3237 45.1033 83.3237C20.4696 83.3237 0.5 87.055 0.5 91.6579C0.5 96.2607 20.4696 99.9921 45.1033 99.9921Z"
+									fill="#F5F5F7"
+									fill-opacity="0.8" />
+								<path
+									fill-rule="evenodd"
+									clip-rule="evenodd"
+									d="M80.7856 67.1737L65.0455 47.8019C64.2902 46.8901 63.1863 46.3381 62.0238 46.3381H28.1817C27.0198 46.3381 25.9159 46.8901 25.1606 47.8019L9.42114 67.1737V77.2941H80.7863V67.1737H80.7856Z"
+									fill="#AEB8C2" />
+								<path
+									fill-rule="evenodd"
+									clip-rule="evenodd"
+									d="M22.7566 21.3355H67.4493C68.1473 21.3355 68.8166 21.6128 69.3102 22.1063C69.8037 22.5998 70.0809 23.2692 70.0809 23.9671V85.3776C70.0809 86.0755 69.8037 86.7449 69.3102 87.2384C68.8166 87.7319 68.1473 88.0092 67.4493 88.0092H22.7566C22.0586 88.0092 21.3893 87.7319 20.8958 87.2384C20.4023 86.7449 20.125 86.0755 20.125 85.3776V23.9671C20.125 23.2692 20.4023 22.5998 20.8958 22.1063C21.3893 21.6128 22.0586 21.3355 22.7566 21.3355V21.3355Z"
+									fill="#F5F5F7" />
+								<path
+									fill-rule="evenodd"
+									clip-rule="evenodd"
+									d="M28.5777 27.8835H61.6283C61.9773 27.8835 62.312 28.0222 62.5587 28.2689C62.8055 28.5157 62.9441 28.8504 62.9441 29.1993V45.6184C62.9441 45.9674 62.8055 46.3021 62.5587 46.5488C62.312 46.7956 61.9773 46.9342 61.6283 46.9342H28.5777C28.2287 46.9342 27.894 46.7956 27.6472 46.5488C27.4005 46.3021 27.2619 45.9674 27.2619 45.6184V29.1993C27.2619 28.8504 27.4005 28.5157 27.6472 28.2689C27.894 28.0222 28.2287 27.8835 28.5777 27.8835ZM28.75 54.077H61.4559C61.8506 54.077 62.2291 54.2338 62.5082 54.5128C62.7873 54.7919 62.9441 55.1704 62.9441 55.5651C62.9441 55.9598 62.7873 56.3383 62.5082 56.6174C62.2291 56.8965 61.8506 57.0533 61.4559 57.0533H28.75C28.3553 57.0533 27.9768 56.8965 27.6977 56.6174C27.4186 56.3383 27.2619 55.9598 27.2619 55.5651C27.2619 55.1704 27.4186 54.7919 27.6977 54.5128C27.9768 54.2338 28.3553 54.077 28.75 54.077ZM28.75 61.8158H61.4559C61.8507 61.8158 62.2293 61.9726 62.5085 62.2518C62.7876 62.5309 62.9444 62.9095 62.9444 63.3043C62.9444 63.699 62.7876 64.0776 62.5085 64.3568C62.2293 64.6359 61.8507 64.7928 61.4559 64.7928H28.75C28.3552 64.7928 27.9766 64.6359 27.6975 64.3568C27.4184 64.0776 27.2615 63.699 27.2615 63.3043C27.2615 62.9095 27.4184 62.5309 27.6975 62.2518C27.9766 61.9726 28.3552 61.8158 28.75 61.8158ZM80.6402 90.4355C80.1303 92.4559 78.3395 93.9618 76.2092 93.9618H13.9967C11.8665 93.9618 10.0757 92.4553 9.56646 90.4355C9.46934 90.0505 9.42029 89.6549 9.42041 89.2579V67.1743H26.7349C28.6474 67.1743 30.1888 68.7849 30.1888 70.7401V70.7664C30.1888 72.721 31.748 74.2993 33.6605 74.2993H56.5454C58.4579 74.2993 60.0171 72.7066 60.0171 70.7513V70.7434C60.0171 68.7881 61.5586 67.1737 63.4711 67.1737H80.7855V89.2585C80.7855 89.6645 80.7349 90.0585 80.6402 90.4355Z"
+									fill="#DCE0E6" />
+								<path
+									fill-rule="evenodd"
+									clip-rule="evenodd"
+									d="M82.8164 22.4026L78.323 24.1461C78.2075 24.1909 78.0818 24.2023 77.9602 24.1789C77.8385 24.1555 77.726 24.0982 77.6355 24.0137C77.545 23.9292 77.4802 23.8208 77.4485 23.7011C77.4168 23.5813 77.4196 23.4551 77.4565 23.3368L78.7309 19.2533C77.0276 17.3164 76.0276 14.9546 76.0276 12.4059C76.0276 5.83026 82.6842 0.5 90.896 0.5C99.1059 0.5 105.763 5.83026 105.763 12.4059C105.763 18.9816 99.1065 24.3118 90.8954 24.3118C87.9164 24.3118 85.1427 23.6105 82.8164 22.4026Z"
+									fill="#DCE0E6" />
+								<path
+									d="M96.7528 14.5559C97.7879 14.5559 98.6271 13.7268 98.6271 12.704C98.6271 11.6811 97.7879 10.852 96.7528 10.852C95.7176 10.852 94.8784 11.6811 94.8784 12.704C94.8784 13.7268 95.7176 14.5559 96.7528 14.5559Z"
+									fill="white" />
+								<path
+									fill-rule="evenodd"
+									clip-rule="evenodd"
+									d="M86.9132 14.3243H83.1646L85.0711 11.0836L86.9132 14.3243ZM89.256 11.0836H92.5356V14.3243H89.256V11.0836Z"
+									fill="white" />
+							</svg>
+							<span>No Result</span>
+						</div>
+						<img
+							*ngIf="previewImages[currentImageIndex]"
+							[src]="previewImages[currentImageIndex]"
+							alt="Selected Image Preview"
+							#imageElement
+							(mousemove)="onMouseMove($event)"
+							(mouseleave)="onMouseLeave()"
+							[style.transform]="'scale(' + zoomLevel + ')'" />
+
+						<div
+							class="magnifier"
+							*ngIf="showMagnifier"
+							[style.transform]="magnifierTransform"
+							[style.backgroundImage]="'url(' + previewImages[currentImageIndex] + ')'"
+							[style.backgroundSize]="getBackgroundSize()"></div>
+					</div>
+					<!-- <button (click)="zoomIn()">+</button>
+					<button (click)="zoomOut()">-</button> -->
+				</div>
+
+				<div class="gallery">
+					<div class="thumbnails" style="display: flex; overflow-x: hidden">
+						<ng-container *ngIf="previewImages.length > 0; else noImages">
+							<ng-container *ngFor="let image of previewImages; let i = index">
+								<img
+									[src]="image"
+									(click)="currentImageIndex = i"
+									alt="Uploaded Image"
+									style="margin: 0 5px; cursor: pointer; width: auto; height: auto" />
+							</ng-container>
+						</ng-container>
+						<ng-template #noImages>
+							<ng-container *ngFor="let image of Array(10); let i = index">
+								<div class="thumbnail-container">
+									<span></span>
+								</div>
+							</ng-container>
+						</ng-template>
+					</div>
+				</div>
+
+				<div class="action-box">
+					<span class="pagination-text"> Page {{ currentImageIndex + 1 }} of {{ uploadedImages.length }}</span>
+					<div class="image-slider">
+						<app-icon
+							icon="pagination-prev"
+							(click)="goToFirstImage()"
+							[ngClass]="{ 'text-primary-default': !isFirstImage() }"></app-icon>
+						<app-icon
+							icon="next"
+							(click)="previousImage()"
+							class="previous-icon"
+							[ngClass]="{ 'text-primary-default': !isFirstImage() }"></app-icon>
+						<app-icon
+							icon="next"
+							(click)="nextImage()"
+							[ngClass]="{ 'text-primary-default': !isLastImage() }"></app-icon>
+						<app-icon
+							icon="pagination-next"
+							(click)="goToLastImage()"
+							[ngClass]="{ 'text-primary-default': !isLastImage() }"></app-icon>
+					</div>
+				</div>
+				<div
+					(click)="fileInput.click()"
+					class="file-upload flex justify-center items-center border-dashed border-2"
+					(dragover)="preventDefault($event)"
+					(dragleave)="onDragLeave($event)"
+					(drop)="onFileDropped($event)">
+					<input type="file" #fileInput (change)="onFileSelected($event)" style="display: none" />
+					<div class="upload-instruction flex justify-center items-center">
+						<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+							<path
+								d="M15.0043 8.66627C14.5414 6.31742 12.4785 4.55408 10.0002 4.55408C8.03266 4.55408 6.32378 5.67063 5.47275 7.30462C3.42346 7.52248 1.83032 9.25859 1.83032 11.3623C1.83032 12.4457 2.2607 13.4848 3.02678 14.2508C3.79286 15.0169 4.83188 15.4473 5.91528 15.4473H14.766C15.2131 15.4473 15.6557 15.3593 16.0687 15.1882C16.4817 15.0171 16.857 14.7664 17.1731 14.4503C17.4892 14.1342 17.74 13.7589 17.911 13.3459C18.0821 12.9329 18.1702 12.4902 18.1702 12.0432C18.1702 10.2458 16.7745 8.78882 15.0043 8.66627ZM14.766 14.0857H5.91528C5.19302 14.0857 4.50033 13.7987 3.98961 13.288C3.4789 12.7773 3.19198 12.0846 3.19198 11.3623C3.19198 9.96665 4.23364 8.80244 5.61572 8.65946L6.3442 8.58457L6.68462 7.93779C7.3314 6.69187 8.59774 5.91573 10.0002 5.91573C11.784 5.91573 13.3227 7.18207 13.6699 8.93179L13.8742 9.95303L14.9158 10.0279C15.9779 10.096 16.8085 10.9879 16.8085 12.0432C16.8085 12.5849 16.5933 13.1044 16.2103 13.4874C15.8272 13.8705 15.3077 14.0857 14.766 14.0857ZM7.27694 10.6815H9.01305V12.724H10.9874V10.6815H12.7236L10.0002 7.95821L7.27694 10.6815Z"
+								fill="#00A8FF" />
+						</svg>
+						<span class="text-primary-default mr-1 font-bold"> Drag & Drop files here or</span>
+						<span >Click to Upload 2</span>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="pt-4 pr-3 scrollable">
+			<form [formGroup]="FormGroup">
+				<div class="pt-4 pr-3">
+					<app-indication-note
+						[noteEditorControl]="getControl('indication')"
+						[currentStaffType]="currentStaffType"
+						[visitDetail]="visitDetail"
+						[noteLabel]="'Indication'">
+					</app-indication-note>
+
+					<app-indication-note
+						[noteEditorControl]="getControl('findings')"
+						[currentStaffType]="currentStaffType"
+						[visitDetail]="visitDetail"
+						[noteLabel]="'Findings'">
+					</app-indication-note>
+
+					<app-indication-note
+						[noteEditorControl]="getControl('impression')"
+						[currentStaffType]="currentStaffType"
+						[visitDetail]="visitDetail"
+						[noteLabel]="'Impression'">
+					</app-indication-note>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<div class="flex footer-dialog py-3 justify-end pr-3">
+		<app-button class="mr-2" (click)="save()" [isLoading]="isSaveLoading" [color]="'primary'">
+			<span>Save</span>
+		</app-button>
+
+		<app-button (click)="closeDialog()" [color]="'accent'">
+			<span>Close</span>
+		</app-button>
+	</div>
+</div>

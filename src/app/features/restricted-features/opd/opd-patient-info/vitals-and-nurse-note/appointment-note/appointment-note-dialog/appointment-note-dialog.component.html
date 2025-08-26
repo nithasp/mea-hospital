@@ -1,0 +1,66 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-modal
+		[title]="t('Appointment Note:')"
+		[isContentPaddingNone]="true"
+		[templateFooter]="footer"
+		[isDefaultActionVisible]="true"
+		[isContentScrollable]="true">
+		<div class="w-full overflow-auto">
+			<div class="grid grid-cols-6 bg-accent-200 h-full overflow-auto" *ngIf="!data.isConsultationTransfer">
+				<div class="flex flex-col bg-primary-contrast col-span-2 h-full overflow-auto min-h-[420px]">
+					<div class="flex flex-col space-y-sm p-md">
+						<h5 class="text-accent-500 text-body3">{{ t("Note") }}:</h5>
+						<h5 class="text-accent-500 text-body3">
+							<span [innerHTML]="data?.appointmentNote | isEmpty"></span>
+						</h5>
+					</div>
+					<div class="flex flex-col space-y-sm px-md py-xs h-full overflow-auto">
+						<app-block-info-detail [size]="'md'" [cardImg]="true" *ngFor="let document of patientDocuments">
+							<div slotCardImg>
+								<img src="/assets/images/appt-placeholder.jpg" />
+							</div>
+							<div class="cursor-pointer" (click)="onDocumentSelected(document)">
+								<span class="text-label2 text-primary-500">{{ document.originalFileName }}</span>
+							</div>
+						</app-block-info-detail>
+					</div>
+				</div>
+				<div class="p-sm col-span-4 overflow-auto h-full">
+					<h4 class="text-h6 text-black">{{ t("Preview") }}</h4>
+					<app-card [classRoot]="'h-full'">
+						<div class="flex flex-col h-full justify-center items-center gap-sm">
+							<ngx-doc-viewer *ngIf="selectedDocument" [url]="selectedDocument.path" viewer="url"></ngx-doc-viewer>
+							<ng-container *ngIf="!selectedDocument">
+								<span>{{ t("Document Preview") }}</span>
+								<span>Test.pdf</span>
+							</ng-container>
+						</div>
+					</app-card>
+				</div>
+			</div>
+			<app-block-info *ngIf="data.isConsultationTransfer">
+				<div slotBlockTitle>{{ t("Note:") }}</div>
+				<div>{{ data.appointmentNote }}</div>
+			</app-block-info>
+		</div>
+	</app-modal>
+
+	<ng-template #footer>
+		<ng-container *ngIf="!data.isConsultationTransfer">
+			<app-button type="button" [variant]="'stroked'" [color]="'accent'" (clicked)="downloadDocument()">
+				<span>{{ t("Download.PDF") }}</span>
+			</app-button>
+			<app-button [mat-dialog-close]="true" type="button" [variant]="'stroked'" [color]="'accent'">
+				<span>{{ t("Back") }}</span>
+			</app-button>
+			<app-button (clicked)="onPrintDocument()">
+				<app-icon [icon]="'print'"></app-icon>
+				<span>{{ t("Print") }}</span>
+			</app-button>
+		</ng-container>
+	</ng-template>
+</ng-container>
+
+<ng-container *ngIf="currentPDFUrl">
+	<iframe [hidden]="true" [src]="currentPDFUrl" id="print-content"></iframe>
+</ng-container>

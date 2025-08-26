@@ -1,0 +1,19 @@
+:host {
+	::ng-deep {
+    .mat-mdc-tab-body-content {
+			@apply p-0 #{!important};
+		}
+
+		.mdc-tab__text-label {
+			@apply text-accent-500 #{!important};
+		}
+
+		.mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
+			color: var(--mat-tab-header-active-label-text-color) !important;
+		}
+	}
+
+  .divider {
+		@apply h-4 w-px bg-hr-darker inline-flex;
+	}
+}

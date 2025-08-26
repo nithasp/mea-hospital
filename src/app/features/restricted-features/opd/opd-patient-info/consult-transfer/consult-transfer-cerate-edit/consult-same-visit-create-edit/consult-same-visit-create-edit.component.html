@@ -1,0 +1,218 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="true"></app-loader-content>
+	</ng-template>
+	<section class="grid grid-cols-3 gap-form">
+		<app-select
+			[elementId]="'user-department'"
+			[isAsyncData]="true"
+			[isSearchable]="true"
+			[isRequired]="true"
+			[control]="consultSameVisitForm.controls.department_uuid"
+			[apiCall]="useDepartmentApi"
+			(selectionChanged)="departmentSelectedChanges($event)"
+			[label]="t('department')"
+			[placeholder]="t('department')">
+		</app-select>
+		<app-select
+			#nurseStation
+			[elementId]="'nurse-station'"
+			[isAsyncData]="true"
+			[isRequired]="true"
+			[isSearchable]="true"
+			[apiCall]="nurseStationApi"
+			[control]="consultSameVisitForm.controls.nurse_station_uuid"
+			(selectionChanged)="nurseStationSelectedChanges($event)"
+			[label]="t('nurse_station')"
+			[placeholder]="t('nurse_station')">
+		</app-select>
+		<app-select
+			#doctorSelect
+			[elementId]="'doctor-list'"
+			[isAsyncData]="true"
+			[isSearchable]="true"
+			[apiCall]="doctorList"
+			[excludeSelectedItems]="true"
+			[excludeItems]="secondaryDoctorUuids"
+			[control]="consultSameVisitForm.controls.doctor_uuid"
+			(selectionChanged)="doctorSelectedChanges($event)"
+			[label]="t('doctor')"
+			[placeholder]="t('doctor')">
+		</app-select>
+		<section class="flex" *ngIf="consultationTypeName !== 'Appointment'">
+			<app-input-date
+				[minDate]="todayDate"
+				class="w-[48%]"
+				[control]="consultSameVisitForm.controls.date"
+				[elementId]="'consult-date'"
+				[isDisabled]="true"
+				[label]="t('date')">
+			</app-input-date>
+			<app-input-time
+				[minTime]="todayTime"
+				[isRequired]="true"
+				[label]="t('time')"
+        [format]="24"
+				[placeholder]="t('time')"
+				class="w-[48%] ml-4"
+				[control]="consultSameVisitForm.controls.time"></app-input-time>
+		</section>
+
+		<section class="flex" *ngIf="consultationTypeName === 'Appointment'">
+			<app-input-date
+				[label]="'Datepicker'"
+				[placeholder]="'Select Date'"
+				[dateClass]="dateClass"
+				[control]="consultSameVisitForm.controls.date"
+				[footerTemplate]="datePickerFooterTemplate">
+			</app-input-date>
+			<ng-template #datePickerFooterTemplate>
+				<section class="flex flex-col gap-xs">
+					<div class="flex flex-row flex-wrap">
+						<div class="col-span-2">
+							<app-text-badge [size]="'sm'" [status]="'primary'">01</app-text-badge>
+							<span class="text-body5">Being Selected</span>
+						</div>
+						<div class="col-span-2">
+							<app-text-badge [size]="'sm'" [status]="'none'">01</app-text-badge>
+							<span class="text-body5">Doctor Available</span>
+						</div>
+						<div class="col-span-2">
+							<app-text-badge [size]="'sm'" [status]="'accent'">01</app-text-badge>
+							<span class="text-body5">Off-duty</span>
+						</div>
+						<div class="col-span-2">
+							<app-text-badge [size]="'sm'" [status]="'info'">01</app-text-badge>
+							<span class="text-body5">Patient's Scheduled</span>
+						</div>
+					</div>
+					<div class="flex gap-xxs">
+						<app-text-badge [size]="'xs'" [status]="'none'">
+							<app-icon [size]="'sm'" [icon]="'status'" [classRoot]="'text-yellow-default'"></app-icon>
+							<span class="text-body5">Overlap</span>
+						</app-text-badge>
+						<app-text-badge [size]="'xs'" [status]="'none'">
+							<app-icon [size]="'sm'" [icon]="'status'" [classRoot]="'text-warn-default'"></app-icon>
+							<span class="text-body5">Full</span>
+						</app-text-badge>
+						<app-text-badge [size]="'xs'" [status]="'none'">
+							<app-icon [size]="'sm'" [icon]="'status'" [classRoot]="'text-cyan-default'"></app-icon>
+							<span class="text-body5">Holiday</span>
+						</app-text-badge>
+					</div>
+				</section>
+			</ng-template>
+
+      <app-input-time
+				[minTime]="todayTime"
+				[isRequired]="true"
+				[label]="t('time')"
+        [format]="24"
+				[placeholder]="t('time')"
+				class="w-[48%] ml-4"
+				[control]="consultSameVisitForm.controls.time"></app-input-time>
+
+			<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #timeSlotTemplate>
+				<app-time-slot
+					[slotLabel]="item.value"
+					[isBreak]="item.data.is_break"
+					[availableSlot]="item.data.filled_count"
+					[statusClass]="
+						index % 2 ? 'text-primary-default' : index % 3 ? 'text-warn-default' : 'text-yellow-default'
+					"></app-time-slot>
+			</ng-template>
+		</section>
+
+		<ng-container *ngIf="consultationTypeName === 'Appointment'">
+			<app-input-tel
+				[control]="consultSameVisitForm.controls.station_contact_number"
+				[errorPhoneNumberFormat]="t('invalid_contact_number')"
+				[id]="'station-contact-no'"
+				[label]="t('station_contact_number')">
+			</app-input-tel>
+			<app-select
+				[elementId]="'appointment-source'"
+				[control]="consultSameVisitForm.controls.appointment_source"
+				[isAsyncData]="false"
+				[label]="t('appointment_source')"
+				[options]="appointmentSourceList"
+				[placeholder]="t('appointment_source')"
+				(selectionChanged)="appointmentSourceSelectedChanges($event)">
+			</app-select>
+		</ng-container>
+
+		<ng-container>
+			<app-select
+				*ngIf="consultationTypeName === 'Appointment'"
+				[elementId]="'lead_source'"
+				[control]="consultSameVisitForm.controls.lead_source"
+				[isAsyncData]="false"
+				[label]="t('lead_source')"
+				[options]="leadSourceList"
+				[placeholder]="t('lead_source')"
+				(selectionChanged)="leadSourceSelectedChanges($event)">
+			</app-select>
+			<app-input-radio
+				[isGrid]="true"
+				[isGridCols]="3"
+				[isTextNormal]="true"
+				(selectionChanged)="priorityTypeChanges($event)"
+				[control]="consultSameVisitForm.controls.priority_type"
+				[gridGap]="'sm'"
+				[isRadioChip]="true"
+				[cssClass]="'radio-light'"
+				[data]="priorityData">
+			</app-input-radio>
+		</ng-container>
+
+		<app-input-textarea
+			[label]="'Note :'"
+			[control]="consultSameVisitForm.controls.primary_doctor_note"
+			class="col-span-3">
+		</app-input-textarea>
+		<hr class="col-span-3 w-full" />
+		<section class="col-span-3 w-full flex">
+			<app-input-slide-toggle
+				class="mt-2"
+				[size]="'sm'"
+				[control]="consultSameVisitForm.controls.consult_physical_therapist"
+				(toggleChange)="setShowPhysicalTherapistReason()"
+				[title]="t('consult_to_physical_therapist')"></app-input-slide-toggle>
+			<ng-container *ngIf="isShowPhysicalTherapistReason">
+				<app-select
+					class="ml-4 !w-[28%]"
+					[isAsyncData]="false"
+					[control]="consultSameVisitForm.controls.physical_therapist_reason"
+					(selectionChanged)="physicalTherapistReasonChanges($event)"
+					[options]="physicalTherapistReason"
+					[placeholder]="t('Reason:')"
+					[label]="t('Reason:')"></app-select>
+			</ng-container>
+		</section>
+	</section>
+	<div class="mt-4" *ngIf="consultSameVisitForm.controls.consultation_type_name.value === 'Appointment'">
+		<!-- patient appointment table? -->
+		<app-consult-appointment-list></app-consult-appointment-list>
+		<!-- patient table? -->
+	</div>
+	<section class="mt-4 w-full">
+		<div class="multiple-entry-btn">
+			<span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px] text-primary-default'" [icon]="'info'"></app-icon>
+				<span>{{ t("before_saving_consult_alert") }}.</span>
+			</span>
+			<ng-container *ngIf="!isEdit; else saveButton">
+				<app-button (clicked)="addMoreConsult()" [elementId]="'con-per-add-more'" [color]="'accent'">
+					<app-icon [icon]="'plus'"></app-icon>
+					<span>{{ t("add") }}</span>
+				</app-button>
+			</ng-container>
+			<ng-template #saveButton>
+				<app-button (clicked)="updateClicking.emit()" [elementId]="'con-per-add-more'" [color]="'accent'">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</ng-template>
+		</div>
+	</section>
+</ng-container>

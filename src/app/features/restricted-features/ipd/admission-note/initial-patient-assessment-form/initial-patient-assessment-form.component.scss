@@ -1,0 +1,60 @@
+:host {
+	::ng-deep {
+		.mat-expansion-panel-body {
+			@apply p-0 #{!important};
+		}
+
+		.mat-expansion-panel-body {
+			@apply border-none #{!important};
+		}
+
+		.read-only {
+			pointer-events: none;
+			.mdc-radio__outer-circle {
+				@apply bg-accent-200 border-accent-200 #{!important};
+			}
+
+			.mat-mdc-checkbox.mat-mdc-checkbox-disabled label,
+			.mat-mdc-radio-button .mdc-radio--disabled + label,
+			.mdc-text-field__input,
+			.mdc-floating-label {
+				@apply text-inherit opacity-100 #{!important};
+			}
+
+			app-select,
+			app-input-date {
+				pointer-events: none !important;
+
+        app-button {
+					pointer-events: none !important;
+        }
+
+				mat-datepicker-toggle {
+					pointer-events: none !important;
+				}
+
+        .mat-mdc-form-field-icon-suffix {
+          pointer-events: none !important;
+        }
+			}
+		}
+
+		.mdc-label {
+			@apply overflow-visible #{!important};
+		}
+
+		app-input-checkbox {
+			.mdc-label {
+				@apply m-0 p-0 #{!important};
+			}
+		}
+	}
+}
+
+.floating {
+	.divider {
+		height: 16px;
+		width: 4px;
+		background-color: var(--hr-darker);
+	}
+}

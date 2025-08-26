@@ -1,0 +1,86 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="(viewData && viewData.length) || formData.length">
+		<ng-container *ngIf="mode === 'view'; else showLocalData">
+			<div class="flex flex-col gap-sm">
+				<app-card-inner *ngFor="let address of viewData; let i = index">
+					<div
+						class="flex gap-sm  {{ showAddressType ? 'items-center' : 'flex-col-reverse items-start py-xs' }}"
+						slotCardTitle>
+						<ng-container *ngIf="showAddressType">
+							<app-chip-set
+								[isClickable]="false"
+								[list]="
+									address.addressTypeValue === addressTypeEnum.OTHER
+										? (address.otherAddressType | isEmpty)
+										: address.addressType
+										? address.addressTypeValue + ' ' + t('Address')
+										: (address.addressTypeValue | isEmpty)
+								"
+								[size]="'md'"></app-chip-set>
+						</ng-container>
+						<app-text-badge *ngIf="address.isPrimaryAddress" [status]="'primary'">{{ t("Primary") }}</app-text-badge>
+						<span>{{ address | addressTranslation | isEmpty }}</span>
+					</div>
+					<div slotCardCta>
+						<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+							<app-icon [icon]="'more'"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu">
+							<app-button (clicked)="onEditClicked(i, address)" [variant]="'menuItem'" [isDisabled]="isDeleting">
+								<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("Edit") }}</span>
+							</app-button>
+							<app-button (clicked)="onDeleteClicked(i, address)" [variant]="'menuItem'" [isDisabled]="isDeleting">
+								<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("Delete") }}</span>
+							</app-button>
+						</mat-menu>
+					</div>
+				</app-card-inner>
+			</div>
+		</ng-container>
+		<ng-template #showLocalData>
+			<div class="flex flex-col gap-sm">
+				<app-card-inner
+					*ngFor="let address of formData; let i = index"
+					[classRoot]="i === editIndex ? 'card-highlighted' : ''">
+					<div
+						class="flex gap-sm {{ showAddressType ? 'items-center' : 'flex-col-reverse items-start py-xs' }}"
+						slotCardTitle>
+						<ng-container *ngIf="showAddressType">
+							<app-chip-set
+								[isClickable]="false"
+								[list]="
+									address.addressTypeValue === addressTypeEnum.OTHER
+										? (address.otherAddressType | isEmpty)
+										: address.addressType
+										? address.addressTypeValue + ' ' + t('Address')
+										: (address.addressTypeValue | isEmpty)
+								"
+								[size]="'md'">
+							</app-chip-set>
+						</ng-container>
+						<app-text-badge *ngIf="address.isPrimaryAddress" [status]="'primary'">{{ t("Primary") }}</app-text-badge>
+						<span>{{ address | addressTranslation | isEmpty }}</span>
+					</div>
+					<div slotCardCta>
+						<div>
+							<app-progress-status-wrapper
+								[errorMessage]="address.errorMessage"
+								[isSaved]="address.isSaved"
+								[isSaving]="address.isSaving"
+								class="flex items-center gap-x-base">
+								<app-button (clicked)="onEditClicked(i, address)" [isDisabled]="i === editIndex" [variant]="'icon'">
+									<app-icon [icon]="'edit'"></app-icon>
+								</app-button>
+								<app-button (clicked)="onDeleteClicked(i, address)" [color]="'warn'" [variant]="'icon'">
+									<app-icon [icon]="'delete'"></app-icon>
+								</app-button>
+							</app-progress-status-wrapper>
+						</div>
+					</div>
+				</app-card-inner>
+			</div>
+		</ng-template>
+	</ng-container>
+</ng-container>

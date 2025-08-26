@@ -1,0 +1,49 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <ng-container *ngIf="isEditable; else statusViewTemp">
+    <app-select
+      [isAsyncData]="false"
+      [control]="statusControl"
+      [excludeSelectedItems]="true"
+      [isV2Apis]="false"
+      [options]="displayStatusList"
+      [optionTemplateRef]="optionTemplateRef"
+      [labelTemplateRef]="labelTemplateRef"
+      [classRoot]="'no-floating-placeholder borderless custom-label-auto-height'"
+      [showSideChecked]="true"
+      [setInitialValueAsDefault]="false"
+      [placeholder]="t('Dental Status')"
+      [isClearable]="false"
+      [isSetDefaultValue]="!rowId"
+      [setInitialValueAsDefault]="!rowId"
+      (selectionChanged)="statusChanged($event)"
+      class="flex-1">
+      <ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+        <div
+          class="flex flex-col w-full h-8 px-1 rounded justify-center {{ dentalClassBg.get(item.value) }} {{
+            dentalStatusText.get(item.value)
+          }} ">
+          <span class="text-label3">{{ item.value }}</span>
+        </div>
+      </ng-template>
+
+      <ng-template let-index="index" let-item="data" let-search="search" ng-label-tmp #labelTemplateRef>
+        <div class="flex flex-col w-full">
+          <app-chip-set
+            class="ml-2 w-full"
+            [classRoot]="'!px-1 !w-full'"
+            [list]="item.value | isEmpty"
+            [size]="'md'"
+            [status]="$any(dentalStatus.get(item.value ?? 'Plan')) ?? 'primary'"></app-chip-set>
+        </div>
+      </ng-template>
+    </app-select>
+  </ng-container>
+
+  <ng-template #statusViewTemp>
+    <app-chip-set
+      [classRoot]="'!px-1 !w-full'"
+      [list]="statusNameControl.value | isEmpty"
+      [size]="'md'"
+      [status]="$any(dentalStatus.get(statusNameControl.value ?? 'Plan')) ?? 'primary'"></app-chip-set>
+  </ng-template>
+</ng-container>

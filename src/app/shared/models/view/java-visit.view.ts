@@ -1,0 +1,121 @@
+import { IJavaVisit } from "../interfaces/http/IJavaVisit";
+import { OutstandingStatusViewModel } from "./billing-payment.view";
+import { ConcurrencyRequestV2ViewModel, IConcurrencyRequestV2ViewModel } from "./concurrency-request-v-2.view";
+import { JavaPatientDetailsViewModel } from "./java-patient-details.view";
+
+export class JavaVisitViewModel implements IConcurrencyRequestV2ViewModel {
+	id: number;
+	is_active: number | null;
+	reason: string[] | null | undefined;
+	status: string | null | undefined;
+	created_at: string | null;
+	created_by: string | null;
+	created_by_name: string | null;
+	updated_at: string | null;
+	updated_by: string | null;
+	updated_by_name: string | null;
+	deleted_at: string | null;
+	deleted_by: string | null;
+	deleted_by_name: string | null;
+
+	id_ulid: string;
+	title: string;
+	start_datetime: string;
+	end_datetime: string;
+	arrived_by: number;
+	note: string;
+	organizationid_ulid: string;
+	msoid_ulid: string;
+	deptid_ulid: string;
+	treatingnursestationid_ulid: string;
+	patientid_ulid: string;
+	patient_details: JavaPatientDetailsViewModel | null;
+	orgpatientbillingcodeid_ulid: string;
+	// tbl_patientpaymentmethods: TblPatientpaymentmethod[];
+	visit_origin: number;
+	visit_type: number;
+	doctor_visit_status: number;
+	// nurse_visit_status: NurseVisitStatus;
+	// current_visit_status: Label;
+	current_patient_location: number;
+	severity: number;
+	examinedoctorid_ulid: string;
+	esi_score: number;
+	has_medical_package: boolean;
+	is_bill_paid: boolean;
+	deletion_reason: string;
+	mas_patient_billing_code: string;
+	complete_reason: number;
+	admit_request_id: number;
+	admit_type: string;
+	admission_no: number;
+	ipd_patient_visit_uuid: string;
+	consult_status: string;
+	billing_status: number;
+	department_name: string;
+	station_name: string;
+	doctor_name: string;
+	// tbl_ppmpolicies: TblPpmpolicy[];
+	amount: number;
+	citizen_id: string;
+	passport: string;
+	non_thai_id: string;
+	outstanding_status: OutstandingStatusViewModel | null;
+	// medical_service_organization: MedicalServiceOrganization;
+	self_pay: boolean;
+
+	static mapFromHttpModel(httpData: IJavaVisit): JavaVisitViewModel {
+		const viewData = new JavaVisitViewModel();
+		const concurrencyData = ConcurrencyRequestV2ViewModel.mapFromHttpModel(httpData as any);
+
+		viewData.id_ulid = httpData.id_ulid;
+		viewData.title = httpData.title;
+		viewData.start_datetime = httpData.start_datetime;
+		viewData.end_datetime = httpData.end_datetime;
+		viewData.arrived_by = httpData.arrived_by;
+		viewData.note = httpData.note;
+		viewData.organizationid_ulid = httpData.organizationid_ulid;
+		viewData.msoid_ulid = httpData.msoid_ulid;
+		viewData.deptid_ulid = httpData.deptid_ulid;
+		viewData.treatingnursestationid_ulid = httpData.treatingnursestationid_ulid;
+		viewData.patientid_ulid = httpData.patientid_ulid;
+		viewData.patient_details = httpData.patient_details ? JavaPatientDetailsViewModel.mapFromHttpModel(httpData.patient_details) : null;
+		viewData.orgpatientbillingcodeid_ulid = httpData.orgpatientbillingcodeid_ulid;
+		// viewData.tbl_patientpaymentmethods = httpData.tbl_patientpaymentmethods;
+		viewData.visit_origin = httpData.visit_origin;
+		viewData.visit_type = httpData.visit_type;
+		viewData.doctor_visit_status = httpData.doctor_visit_status;
+		// viewData.nurse_visit_status = httpData.nurse_visit_status;
+		// viewData.current_visit_status = httpData.current_visit_status;
+		viewData.current_patient_location = httpData.current_patient_location;
+		viewData.severity = httpData.severity;
+		viewData.examinedoctorid_ulid = httpData.examinedoctorid_ulid;
+		viewData.esi_score = httpData.esi_score;
+		viewData.has_medical_package = httpData.has_medical_package;
+		viewData.is_bill_paid = httpData.is_bill_paid;
+		viewData.deletion_reason = httpData.deletion_reason;
+		viewData.mas_patient_billing_code = httpData.mas_patient_billing_code;
+		viewData.complete_reason = httpData.complete_reason;
+		viewData.admit_request_id = httpData.admit_request_id;
+		viewData.admit_type = httpData.admit_type;
+		viewData.admission_no = httpData.admission_no;
+		viewData.ipd_patient_visit_uuid = httpData.ipd_patient_visit_uuid;
+		viewData.consult_status = httpData.consult_status;
+		viewData.billing_status = httpData.billing_status;
+		viewData.department_name = httpData.department_name;
+		viewData.station_name = httpData.station_name;
+		viewData.doctor_name = httpData.doctor_name;
+		// viewData.tbl_ppmpolicies = httpData.tbl_ppmpolicies;
+		viewData.amount = httpData.amount;
+		viewData.citizen_id = httpData.citizen_id;
+		viewData.passport = httpData.passport;
+		viewData.non_thai_id = httpData.non_thai_id;
+		viewData.outstanding_status = httpData.outstanding_status
+			? new OutstandingStatusViewModel(httpData.outstanding_status)
+			: null;
+		// viewData.medical_service_organization = httpData.medical_service_organization;
+		viewData.self_pay = httpData.self_pay;
+
+		return { ...viewData, ...concurrencyData };
+	}
+}

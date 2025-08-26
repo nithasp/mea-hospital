@@ -1,0 +1,61 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<section>
+		<div class="flex flex-row items-center {{ title ? 'justify-between' : 'justify-end' }}">
+			<div class="text-label3">
+				<ng-container *ngIf="title$ | async as text; else staticTitle">{{ text }}</ng-container>
+				<ng-template #staticTitle>{{ title }}</ng-template>
+			</div>
+			<div class="flex items-center">
+				<app-button [variant]="'basic'" [size]="'sm'" (clicked)="toggleOpen()">
+					<span class="text-accent-400">{{
+						isOpen ? t("show_less", { count: flagData.length }) : t("show_all", { count: flagData.length })
+					}}</span>
+					<app-icon
+						[classRoot]="
+							'transform transition ease-in-out duration-150 text-accent-400' + (!isOpen ? ' rotate-180' : '')
+						"
+						[icon]="'drop-up'"></app-icon>
+				</app-button>
+
+				<ng-container *ngIf="isClosable">
+					<app-button
+						[classRoot]="'!bg-white !border !border-accent-200 !shadow-sm'"
+						size="sm"
+						(clicked)="closeStackedFlag()">
+						<app-icon [icon]="'cross'" [classRoot]="'text-warn-default'" size="sm"></app-icon>
+					</app-button>
+				</ng-container>
+			</div>
+		</div>
+
+		<div
+			class="flex flex-col gap-sm mt-sm relative flag-container"
+			[ngStyle]="{ maxHeight: height, height: height }"
+			[ngClass]="{ 'overflow-auto': isOpen, 'overflow-y-hidden': !isOpen }">
+			<ng-container *ngFor="let flag of flagData">
+				<app-flag
+					[status]="flag.status ?? status"
+					[icon]="flag.icon ?? icon"
+					[title]="flag.title"
+					[title$]="flag.title$"
+					[size]="flag.size ?? size"
+					[classTitle]="flag.classTitle ?? classTitle"
+					[isBold]="flag.isBold ?? isBold"
+					[isCustomContent]="flag.isCustomContent ?? isCustomContent"
+					[isClosable]="flag.isClosable ?? false"
+					[flagBodyContet]="flag.flagBodyContent"
+					[titleCtaTemplate]="flag.titleCtaTemplate"
+					(closeClicked)="closeFlag(flag)"
+					class="stacked-flag"
+					[ngClass]="{ closed: !isOpen }">
+				</app-flag>
+			</ng-container>
+		</div>
+
+		<ng-container *ngIf="!flagData.length">
+			<div class="flex flex-row items-center">
+				{{ t("no_data_found") }}
+			</div>
+		</ng-container>
+	</section>
+</ng-container>

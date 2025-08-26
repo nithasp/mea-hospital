@@ -1,0 +1,163 @@
+<div class="manual-upload-wrapper">
+	<div class="header">
+		<div class="header-title">
+			<h3>Report</h3>
+		</div>
+	</div>
+
+	<div class="report-wrapper">
+		<app-block-info class="report-items-list" [isBlockContent]="false">
+			<div slotBlockTitle>Report: {{ orderResult?.lab_item?.title }}</div>
+		</app-block-info>
+		<!--  *ngIf="orderResult" -->
+		<div class="grid grid-cols-3 gap-0">
+			<div class="col-span-1 pl-4 pt-2 header-detail-title">
+				Investigation Class: {{ orderResult?.lab_class?.title }}
+			</div>
+			<div class="col-span-1 pt-1 pt-2 header-detail-title flex items-center">
+				Priority:
+				<app-chip-status
+					[activeStatusText]="getSeverityStatusText(orderResult?.severity)"
+					[activeStatus]="getSeverityStatusValue(orderResult?.severity)"
+					[isClickable]="false">
+				</app-chip-status>
+			</div>
+			<div class="col-span-1 pr-4 pt-2 header-detail-title">
+				Order Date: {{ orderResult?.created_at | commonDateTime }}
+			</div>
+
+			<div class="col-span-1 pl-4 header-detail-title">Order no: {{ orderResult?.id }}</div>
+			<div class="col-span-1 header-detail-title">Department: {{ orderResult?.department_name }}</div>
+			<div class="col-span-1 pr-4 header-detail-title">Ordering Doctor:{{ orderResult?.requester_name }}</div>
+
+			<div class="col-span-1 pl-4 header-detail-title" *ngIf="orderResult">
+				Result Date:{{ orderResult?.investigation_class?.created_at | commonDateTime }}
+			</div>
+			<div class="col-span-1 header-detail-title" *ngIf="orderResult">Report by: N/a</div>
+			<div class="col-span-1 pt-2 pr-4 header-detail-title" *ngIf="orderResult">
+				<!-- <app-select
+					[isAsyncData]="false"
+					[label]="'Approved By'"
+					[options]="options"
+					[placeholder]="'Approved By'"
+					[formControl]="defaultSelected"
+					class="w-full">
+				</app-select> -->
+				Approved by: N/a
+			</div>
+		</div>
+
+		<div class="data-block-items">
+			<div class="grid grid-cols-6 gap-4 header-title-custom">
+				<!-- Header -->
+				<div *ngFor="let key of headerKeys" class="col-span-1 pl-2 pr-2 pt-1 pb-1">
+					{{ headerTitleMap[key] }}
+				</div>
+				<!-- // Header -->
+			</div>
+
+			<form class="example-form" [formGroup]="ReportForms">
+				<div formArrayName="items">
+					<div
+						*ngFor="let itemControl of itemsFormArray.controls; let i = index"
+						[formGroupName]="i"
+						class="grid grid-cols-6 gap-0 details detail-row px-2">
+						<!-- Content remains unchanged -->
+						<!-- Item ID -->
+						<div class="col-span-1 pl-2 pt-1 pb-1">
+							{{ itemControl.get("id")?.value }}
+						</div>
+
+						<!-- Item Title -->
+						<div class="col-span-1 pl-2 pr-2 pt-1 pb-1">
+							{{ itemControl.get("title")?.value }}
+						</div>
+
+						<div *ngIf="itemControl.get('type')!.value === 'choice'" class="col-span-1 pl-2 pr-2 pt-1 pb-1">
+							<mat-form-field appearance="outline">
+								<mat-select [formControl]="$any(itemControl).get('value')">
+									<mat-option *ngFor="let option of itemControl.get('options')!.value" [value]="option.value">
+										{{ option.display || option.value }}
+									</mat-option>
+								</mat-select>
+							</mat-form-field>
+						</div>
+
+						<!-- For 'optional' field -->
+						<div class="col-span-1 pl-2 pr-2 pt-1 pb-1" *ngIf="itemControl.get('type')?.value !== 'choice'">
+							<div *ngIf="itemControl.get('value')">
+								<app-input-text
+									*ngIf="itemControl.get('value')"
+									[control]="$any(itemControl).get('value')"
+									[elementId]="'value-' + i">
+								</app-input-text>
+							</div>
+						</div>
+
+						<!-- Unit (if applicable) -->
+						<div class="col-span-1 pl-2 pr-2 pt-1 pb-1">
+							<div *ngIf="itemControl.get('unit')">
+								{{ itemControl.get("unit")?.value || "-" }}
+							</div>
+						</div>
+
+						<!-- Normal Range (if applicable) -->
+						<div class="col-span-1 pl-2 pr-2 pt-1 pb-1">
+							{{ itemControl.get("normal_range")?.value || "-" }}
+						</div>
+
+						<!-- Comment -->
+						<div class="col-span-1 pr-2 pt-1 pb-1">
+							<app-input-text
+								*ngIf="itemControl.get('comment')"
+								[control]="$any(itemControl).get('comment')"
+								[elementId]="'comment-' + i">
+							</app-input-text>
+						</div>
+					</div>
+				</div>
+			</form>
+		</div>
+		<div class="data-block-items">
+			<div class="manual-upload h-100">
+				<div class="header-manual">
+					<h3>Manual upload result :</h3>
+				</div>
+				<div class="items-area flex">
+					<div class="upload-content">
+						<app-upload-gallary
+							[isEditMode]="true"
+							(imageIdsChange)="handleImageIdsChange($event)"></app-upload-gallary>
+					</div>
+					<div class="comment-note">
+						<!-- Comment Noted -->
+						<div>
+							<app-search-shortcut
+								[shortcutType]="shortcutEnum.NURSE_NOTE"
+								[isManageSize]="false"
+								[title]="'Nurse Note Shortcut'"
+								(shortcutNoteClick)="onShortcutNoteClick($event)"></app-search-shortcut>
+							<app-input-textarea
+								[control]="noteEditorControl"
+								[elementId]="noteEditorControl?.value"
+								[label]="'comment'"
+								[placeholder]="'Note: Type something here...'">
+							</app-input-textarea>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="flex footer-dialog py-3 justify-end pr-3">
+		<!-- [isLoading]="isSaveLoading"  -->
+		<app-button class="mr-2" (click)="save()" [color]="'primary'">
+			<span>Save</span>
+		</app-button>
+
+		<app-button (click)="closeDialog()" [color]="'accent'">
+			<span>Close</span>
+		</app-button>
+	</div>
+</div>

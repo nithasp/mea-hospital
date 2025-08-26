@@ -1,0 +1,19 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <section>
+
+    <section class="flex flex-row items-center gap-sm">
+      <span class="font-medium text-primary-900">{{t('level_hearing_loss')}} : </span>
+      <span class="flex-1 border-t border-accent-200 ml-2"></span>
+    </section>
+
+    <app-generic-table 
+      [class]="'mt-4'"
+      [data]="hearingLossComparisonList" 
+      [columns]="columns"
+      [isLoading]="isLoading"
+      [isFullBorder]="true"
+      [showPaginator]="false">
+    </app-generic-table>
+  </section>
+
+</ng-container>

@@ -1,0 +1,21 @@
+<ng-container *transloco="let t; read: 'corpRadiologyCatalog'">
+	<app-page-layout-base>
+      <ng-container *ngIf="!toggleListUrl.includes(router.url); else menuLayout">
+        <app-page>
+          <div class="grid grid-cols-12 gap-md h-full overflow-auto">
+            <div class="col-span-2">
+              <app-inner-side-menu [menuTabList]="menuTabList"></app-inner-side-menu>
+            </div>
+            <div class="col-span-10">
+              <router-outlet></router-outlet>
+            </div>
+          </div>
+        </app-page>
+      </ng-container>
+  
+      <ng-template #menuLayout>
+        <router-outlet></router-outlet>
+      </ng-template>
+	</app-page-layout-base>
+</ng-container>
+

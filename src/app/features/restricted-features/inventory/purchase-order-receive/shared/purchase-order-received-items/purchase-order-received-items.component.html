@@ -1,0 +1,73 @@
+<ng-container *transloco="let t; read: 'inventoryPurchaseOrderReceive'">
+  <section class="mt-2 rounded border-l-4 border-blue-500">
+    <section class="block-info bg-white">
+      <section class="block-content">
+        <div class="flex flex-row">
+          <div class="p-1">
+            <app-icon [icon]="'drop-up'" [classRoot]="'!text-primary-default'" ></app-icon>
+          </div>
+          <div class="flex-none border-r border-accent-300 p-1">
+            <p><span class="text-h7 text-blue-900"> #{{ receivedIndex }} {{ t('receiving_no') + ' :'}}</span><span
+                class="text-h7 text-primary-default"> {{ receivedItemsDetailsData?.receive_no }}</span> </p>
+          </div>
+          <div class="flex-initial border-r border-accent-300 p-1">
+            <p><span class="text-h7 text-blue-900"> {{ t('received_date') + ' :'}}</span><span
+                class="text-h7 text-primary-default"> {{ receivedItemsDetailsData?.created_at }}</span> </p>
+          </div>
+          <div class="flex-initial p-1">
+            <p><span class="text-h7 text-blue-900"> {{ t('received_by')+ ' :' }}</span><span
+                class="text-h7 text-primary-default"> {{ receivedItemsDetailsData?.created_by_name }}</span> </p>
+          </div>
+          <div class="flex- p-1 ml-auto">
+            <p><span class="text-h7 text-blue-900"> {{ t('note') +' :' }}</span><span
+                class="text-h7 text-primary-default"> {{ receivedItemsDetailsData?.receive_note }}</span> </p>
+          </div>
+        </div>          
+        <app-card [classRoot]="'mt-4 card-table generic-table'">
+          <app-generic-table [cellTemplate]="{
+              id: idTemplate,
+              note: itemNoteTemplate
+              }" 
+            [elementId]="'receiving-table'" [class]="'max-h-[18rem]'"
+            [showPaginator]="false"
+            [data]="receivedItems"
+            [columns]="columns"
+            >
+          </app-generic-table>
+          <div class="flex flex-row-reverse bg-accent-200 py-2">
+            <div>
+              <div class="flex flex-col bg-accent-200">
+                <div class="mt-2 grid items-center content-center grid-cols-3 gap-4 pr-2">
+                  <div class="w-120 ">
+                    <app-text-title [classRoot]="'!py-0'">{{ t('total')}}</app-text-title>
+                  </div>
+                  <div class="w-120"> </div>
+                  <div class="w-120"> {{ receivedTotal ?? 0.00 | formatPrice }} </div>
+                </div>  
+              </div>
+            </div>
+          </div>
+        </app-card>
+
+        <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+          <span>{{ index + 1 }}</span>
+        </ng-template>
+        <ng-template #itemNoteTemplate let-col="colDef" let-index="index" let-row> 
+            <app-note-popover
+              [btnText]="t('note')"
+              [isOnlyView]="true"
+              [notes]="row?.note"
+              [isShortcutRequired]="false"
+              [noteBtnVariant]="'dashed'"
+              [btnTextClass]="'!text-primary-default'"
+              [noteDefaultClass]="''">
+            </app-note-popover>
+          <!-- <app-button [variant]="'dashed'" [color]="'primary'" [size]="'sm'">
+            <app-icon [icon]="'document'"></app-icon>
+            <span>{{ t("note") }}</span>
+          </app-button> -->
+        </ng-template>
+      </section>
+    </section>
+  </section>
+</ng-container>

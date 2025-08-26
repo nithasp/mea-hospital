@@ -1,0 +1,138 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'history'"
+		[templateHeader]="header"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[isTitleWithIcon]="true"
+		[title]="t('re_orders')"
+		[status]="'primary'">
+	</app-dialog>
+
+	<ng-template #header>
+		<div>
+			{{ t("re_orders_description") }}
+		</div>
+	</ng-template>
+
+	<ng-template #content>
+		<div class="flex">
+			<div class="h-full overflow-auto">
+				<app-patient-review-timeline [patientId]="currentPatientVisit.patientIdUlid" [visitId]="currentPatientVisit.visitIdUlid" (selectedVisitId)="onLoadVisitTreatments($event)"></app-patient-review-timeline>
+			</div>
+			<div class="w-[87%]">
+				<div class="flex justify-between border-b-2 border-hr h-fit w-full">
+					<section class="flex gap-x-sm ml-2">
+						<span>{{ currentPatientVisit.startDateTime }}</span>
+						<span class="text-primary-default">#VN{{ currentPatientVisit.visitId }}</span>
+						<div class="flex gap-x-sm">
+							<app-icon [icon]="'department'" [classRoot]="'text-primary-default'"></app-icon>
+							<span class="text-body3">{{ currentPatientVisit.deptName | isEmpty }}</span>
+						</div>
+						<div class="flex gap-x-sm">
+							<app-icon [icon]="'doctor'" [classRoot]="'text-primary-default'"></app-icon>
+							<span class="text-body3">{{ currentPatientVisit.doctorName | isEmpty }}</span>
+						</div>
+					</section>
+					<section class="mb-2">
+						<app-btn-checbox-filter
+							[showSearch]="false"
+							[filterConfig]="labClassFilterConfig"
+							[resetFilter]="resetBtnFilter"
+							(filterChanges)="labClassFilterEmit($event)">
+						</app-btn-checbox-filter>
+					</section>
+				</div>
+				<ng-container *ngIf="!isPlacedOrdersLoading  else placedOrderLoading">
+					<ng-container *ngIf="isShowTable  else emptyBlock;">
+            <div class="flex flex-col gap-y-lg h-[300px] overflow-scroll">
+              <div class="px-2 {{ showRadiology }}">
+                <app-radiology-reorder
+                  *ngIf="!!placedPatientOrderForm.controls.radiology.controls.items.length"
+                  [radiologyForm]="placedPatientOrderForm.controls.radiology"
+                  [mode]="'edit'"
+                  [severityList]="severityList"
+                  (reOrderSelected)="radiologyUpdate($event)"></app-radiology-reorder>
+              </div>
+  
+              <div class="px-2 {{ showLab }}">
+                <app-lab-reorder
+                  *ngIf="!!placedPatientOrderForm.controls.lab.controls.items.length"
+                  [labForm]="placedPatientOrderForm.controls.lab"
+                  [mode]="'edit'"
+                  [severityList]="severityList"
+                  [outletsList]="outletsList"
+                  (reOrderSelected)="labOrderUpdate($event)"></app-lab-reorder>
+              </div>
+  
+              <div class="px-2 {{ showNutriton }}">
+                <app-nutrition-meal-reorder
+                  *ngIf="!!placedPatientOrderForm.controls.nutrition.controls.items.length"
+                  [nutrionForm]="placedPatientOrderForm.controls.nutrition"
+                  [mode]="'edit'"
+                  (reOrderSelected)="nutritionOrderUpdate($event)"></app-nutrition-meal-reorder>
+              </div>
+  
+              <div class="px-2 {{ showProcedureService }}">
+                <app-procedure-reorder
+                  *ngIf="!!placedPatientOrderForm.controls.procedure.controls.items.length"
+                  (reOrderSelected)="procedureUpdate($event)"
+                  [procedureForm]="placedPatientOrderForm.controls.procedure"
+                  [mode]="'edit'"
+                  [severityList]="severityList"
+                  [masterTypes]="masterTypes"
+                  [staffTypes]="staffTypes"></app-procedure-reorder>
+              </div>
+  
+              <div class="px-2 {{ showSupply }}">
+                <app-supply-reorder
+                  *ngIf="!!placedPatientOrderForm.controls.supply.controls.items.length"
+                  [supplyForm]="placedPatientOrderForm.controls.supply"
+                  [mode]="'edit'"
+                  [outletsList]="outletsList"
+                  (reOrderSelected)="supplyOrderUpdate($event)"></app-supply-reorder>
+              </div>
+  
+              <div class="px-2 {{ showMedication }}">
+                <app-medication-reorder
+                  *ngIf="!!placedPatientOrderForm.controls.medication.controls.items.length"
+                  [medicationForm]="placedPatientOrderForm.controls.medication"
+                  [mode]="'edit'"
+                  [outletsList]="outletsList"
+                  (reOrderSelected)="medicationOrderUpdate($event)"></app-medication-reorder>
+              </div>
+            </div>
+          </ng-container>
+          <ng-template #emptyBlock>
+            <app-block-empty
+                    [isDefault]="false"
+                    [description]="t('no_orders_placed')
+                    "></app-block-empty>
+          </ng-template>
+				</ng-container>
+				<ng-template #placedOrderLoading>
+					<app-loader-content [isLoading]="true" class="min-h-[270px]"></app-loader-content>
+				</ng-template>
+
+			</div>
+		</div>
+	</ng-template>
+
+	<ng-template #footer>
+		<section class="flex gap-cta">
+			<app-button color="accent" (clicked)="closeDialog()">
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>{{ t("Cancel") }}</span>
+			</app-button>
+			<app-button (clicked)="addingOrders()" [isDisabled]="selectedCount === 0">
+				<div class="flex">
+					<span>{{ t("add_orders") }}</span>
+					<ng-container *ngIf="selectedCount > 0">
+						<span> ({{ selectedCount }}) </span>
+					</ng-container>
+				</div>
+			</app-button>
+		</section>
+	</ng-template>
+</ng-container>

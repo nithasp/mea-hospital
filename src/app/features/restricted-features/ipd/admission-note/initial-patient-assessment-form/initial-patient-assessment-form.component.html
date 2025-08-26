@@ -1,0 +1,643 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-error-handler (reloadPage)="reload()" [errorHandlerConfig]="errorHandlerConfig">
+    <section class="bg-white min-h-[220px]">
+      <app-block-info [classRoot]="'w-full'">
+        <div slotBlockTitle>
+          <span>{{ t("initial_patient_assessment_form") }}</span>
+        </div>
+        <div slotBlockCta class="flex items-center gap-2">
+          <app-button
+            *ngIf="initialPatientAssessmentForm.controls && initialPatientAssessmentForm.value.id && isBookedBed"
+            elementId="print" [color]="'accent'" [size]="'sm'" (clicked)="onPrint()">
+            <app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+            <span> {{ t('print') }}</span>
+          </app-button>
+        </div>
+
+        <ng-container *ngIf="!isLoading && !isFiltersLoading; else loaderTemplate">
+          <form *ngIf="initialPatientAssessmentForm.controls as control" class="flex flex-col gap-1"
+            [class.read-only]="(currentUser.medType?.label !== StaffTypeEnum.NURSE && !currentUser.isSuperAdmin) || isViewOnly"
+            [formGroup]="initialPatientAssessmentForm">
+            <div class="inline-flex gap-4 p-2 items-center">
+              <label class="w-[164px] break-words" for="receive-treatment-by">{{ t('receive_treatment_by') }}</label>
+              <app-input-radio class="flex items-center flex-grow" elementId="receive-treatment-by"
+                [control]="control.receiveTreatmentBy" [cssClass]="'radio-form-field flex last:flex-grow'"
+                [classRoot]="'w-full'" [data]="receiveTreatmentByRadioData" [isTextNormal]="true" [isSubscript]="false"
+                [labelTemplateRef]="receiveTreatmentByTemplate">
+                <ng-template #receiveTreatmentByTemplate let-item="item" let-last="last">
+                  <ng-container [ngSwitch]="true">
+                    <ng-container *ngSwitchCase="last">
+                      <div class="inline-flex gap-2 items-center">
+                        {{ item.label }}
+                        <app-input-text elementId="receive-treatment-by-refer-from-description"
+                          [control]="control.receiveTreatmentByReferFromDescription" [type]="'text'"
+                          [label]="t('refer_from') + ' : '" [placeholder]="t('input_refer_from')" [isSubscript]="false"
+                          class="w-56">
+                        </app-input-text>
+                      </div>
+                    </ng-container>
+                    <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                  </ng-container>
+                </ng-template>
+              </app-input-radio>
+            </div>
+
+            <div class="inline-flex gap-4 p-2 items-center">
+              <label class="w-[164px] break-words" for="delivered-by">{{ t('delivered_by') }}</label>
+              <app-input-radio class="flex items-center flex-grow" elementId="delivered-by"
+                [control]="control.deliveredBy" [cssClass]="'radio-form-field flex last:flex-grow'"
+                [classRoot]="'w-full'" [data]="deliveredByRadioData" [isTextNormal]="true" [isSubscript]="false"
+                [labelTemplateRef]="deliveredByTemplate">
+                <ng-template #deliveredByTemplate let-item="item">
+                  <ng-container [ngSwitch]="true">
+                    <ng-container *ngSwitchCase="item.label === 'Person who delivers the patient'">
+                      <div class="inline-flex gap-2 items-center">
+                        {{ item.label }}
+                        <app-input-text elementId="delivered-by-person-who-delivers-the-patient-description"
+                          [control]="control.deliveredByPersonWhoDeliversThePatientDescription" [type]="'text'"
+                          [label]="t('person_who_delivers_the_patient') + ' : '" [placeholder]="t('input_text')"
+                          [isSubscript]="false" class="w-64">
+                        </app-input-text>
+                      </div>
+                    </ng-container>
+                    <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                  </ng-container>
+                </ng-template>
+              </app-input-radio>
+            </div>
+
+            <div class="inline-flex gap-4 p-2 items-center">
+              <label class="w-[164px] break-words" for="the-person-who-provides-information">{{
+                t('the_person_who_provides_information') }}</label>
+              <app-input-radio class="flex items-center flex-grow" elementId="the-person-who-provides-information"
+                [control]="control.thePersonWhoProvidesInformation" [cssClass]="'radio-form-field flex last:flex-grow'"
+                [classRoot]="'w-full'" [data]="thePersonWhoProvidesInformationRadioData" [isTextNormal]="true"
+                [isSubscript]="false" [labelTemplateRef]="thePersonWhoProvidesInformationTemplate">
+                <ng-template #thePersonWhoProvidesInformationTemplate let-item="item" let-last="last">
+                  <ng-container [ngSwitch]="true">
+                    <ng-container *ngSwitchCase="last">
+                      <div class="inline-flex gap-2 items-center">
+                        {{ item.label }}
+                        <app-input-text elementId="the-person-who-provides-information-specify-relationship-description"
+                          [control]="control.thePersonWhoProvidesInformationSpecifyRelationshipDescription"
+                          [type]="'text'" [label]="t('specify_relationship') + ' : '"
+                          [placeholder]="t('input_specify_relationship')" [isSubscript]="false" class="min-w-[24px]">
+                        </app-input-text>
+                        <app-input-text
+                          elementId="the-person-who-provides-information-specify-related-person-description"
+                          [control]="control.thePersonWhoProvidesInformationSpecifyRelatedPersonDescription"
+                          [type]="'text'" [label]="t('specify_related_person') + ' : '"
+                          [placeholder]="t('input_specify_related_person')" [isSubscript]="false" class="w-56">
+                        </app-input-text>
+                      </div>
+                    </ng-container>
+                    <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                  </ng-container>
+                </ng-template>
+              </app-input-radio>
+            </div>
+
+            <hr>
+
+            <div class="inline-flex gap-6 p-2 items-center">
+              <div
+                class="min-w-[24px] h-6 p-1 text-label1 flex items-center justify-center rounded-full text-primary-400 bg-accent-100">
+                1</div>
+              <app-cascade-select *ngIf="control.primaryDiagnosisChild.value" elementId="primary-diagnosis"
+                class="w-full" [parentControl]="control.primaryDiagnosisParent" [placeholder]="t('primary_diagnosis')"
+                [parentTitle]="t('primary_diagnosis')" [parentApi]="diagnosisParentApi"
+                [parentDefaultSelectedValue]="control.primaryDiagnosisParent.value"
+                [childDefaultSelectedValue]="control.primaryDiagnosisChild.value"
+                [childControl]="control.primaryDiagnosisChild" [parentFilters]="primaryDiagnosisParentFilter"
+                [childApi]="diagnosisChildApi" [isChildSearchable]="true" [childFilters]="primaryDiagnosisChildFilter"
+                [showOutlineLable]="true" [isDisplayDropdownIcon]="true" [isChildSelectionMultiple]="false"
+                [childOptionTemplateRef]="primaryDiagnosisOptionTemplate" [borderStyle]="'!border'"
+                [isParentCheckBoxHidden]="true">
+                <ng-template let-item="data" #primaryDiagnosisOptionTemplate>
+                  <div class="flex flex-col gap-xxs">
+                    <span>{{ item.id }}</span>
+                    <app-text-badge [status]="'primary'">{{ item.value }}</app-text-badge>
+                  </div>
+                </ng-template>
+              </app-cascade-select>
+            </div>
+
+            <div class="inline-flex gap-6 p-2 items-center">
+              <div
+                class="min-w-[24px] h-6 p-1 text-label1 flex items-center justify-center rounded-full text-primary-400 bg-accent-100">
+                2</div>
+              <app-input-textarea elementId="chief-complaint" class="w-full" [control]="control.chiefComplaint"
+                [label]="t('chief_complaint') + ' : '" [placeholder]="t('input_text')" [rows]="1"
+                [isSubscript]="false"></app-input-textarea>
+            </div>
+
+            <div class="inline-flex gap-6 p-2 items-center">
+              <div
+                class="min-w-[24px] h-6 p-1 text-label1 flex items-center justify-center rounded-full text-primary-400 bg-accent-100">
+                3</div>
+              <app-input-textarea elementId="present-illness" class="w-full" [control]="control.presentIllness"
+                [label]="t('present_illness') + ' : '" [placeholder]="t('input_text')"
+                [isSubscript]="false"></app-input-textarea>
+            </div>
+
+            <div class="inline-flex gap-2 p-2 items-center">
+              <div
+                class="min-w-[24px] h-6 p-1 text-label1 flex items-center justify-center rounded-full text-primary-400 bg-accent-100 me-4">
+                4</div>
+              <label class="flex-grow whitespace-nowrap">{{ t('OB-Gyn_patient') }}</label>
+              <app-input-text class="w-24" elementId="ob-gyn-patient-lmp" [control]="control.obGynPatientLmp"
+                [type]="'text'" [label]="t('lmp') + ' : '" [placeholder]="t('input_lmp')" [isSubscript]="false">
+              </app-input-text>
+              <app-input-text class="w-24" elementId="ob-gyn-patient-g" [control]="control.obGynPatientG"
+                [type]="'text'" [label]="t('g') + ' : '" [placeholder]="t('input_g')" [isSubscript]="false">
+              </app-input-text>
+              <app-input-text class="w-24" elementId="ob-gyn-patient-p" [control]="control.obGynPatientP"
+                [type]="'text'" [label]="t('p') + ' : '" [placeholder]="t('input_p')" [isSubscript]="false">
+              </app-input-text>
+              <app-input-text class="w-52" elementId="ob-gyn-patient-menopause"
+                [control]="control.obGynPatientMenopause" [type]="'text'" [label]="t('menopause') + ' : '"
+                [placeholder]="t('input_menopause')" [isSubscript]="false" [suffixTemplate]="menopauseTemplate">
+                <ng-template #menopauseTemplate>
+                  <span class="mr-2"> {{ t('yrs.') }} </span>
+                </ng-template>
+              </app-input-text>
+              <app-input-text class="w-full" elementId="ob-gyn-patient-problems"
+                [control]="control.obGynPatientProblems" [type]="'text'" [label]="t('problems') + ' : '"
+                [placeholder]="t('input_problems')" [isSubscript]="false">
+              </app-input-text>
+            </div>
+
+            <hr>
+
+            <app-accordion>
+              <app-expansion-panel classRoot="border-none" headerClass="!p-0" toggleButtonClass="!border-none"
+                toggleButtonColor="accent" toggleButtonVariant="basic" toggleButtonSize="sm">
+                <div slotTitle class="inline-flex gap-6 p-2 items-center">
+                  <div
+                    class="min-w-[24px] h-6 p-1 text-label1 flex items-center justify-center rounded-full text-primary-400 bg-accent-100">
+                    5</div>
+                  <label class="text-body2 whitespace-nowrap">{{ t('past_history') }}</label>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+                    <div class="text-label1 text-primary-400">
+                      5.1</div>
+                    <label class="w-24" for="past-history-disease">{{ t('disease') }}</label>
+                    <div class="grid grid-cols-4 flex-grow items-center">
+                      <app-input-radio class="col-span-3" elementId="past-history-disease"
+                        [control]="control.pastHistoryDisease" [cssClass]="'radio-form-field flex last:flex-grow'"
+                        [classRoot]="'w-full'" [data]="yesNoRadioData" [isTextNormal]="true" [isSubscript]="false"
+                        [labelTemplateRef]="pastHistoryDiseaseTemplate">
+                        <ng-template #pastHistoryDiseaseTemplate let-item="item" let-last="last">
+                          <ng-container [ngSwitch]="true">
+                            <ng-container *ngSwitchCase="last">
+                              <div class="inline-flex gap-2 items-center w-full">
+                                {{ item.label }}
+                                <app-input-text elementId="past-history-disease-underlying-disease-description"
+                                  class="w-full" [control]="control.pastHistoryDiseaseUnderlyingDiseaseDescription"
+                                  [type]="'text'" [label]="t('underlying_disease') + ' : '"
+                                  [placeholder]="t('input_underlying_disease')" [isSubscript]="false">
+                                </app-input-text>
+                              </div>
+                            </ng-container>
+                            <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                          </ng-container>
+                        </ng-template>
+                      </app-input-radio>
+                    </div>
+                  </div>
+
+                  <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+                    <div class="text-label1 text-primary-400">
+                      5.2</div>
+                    <label class="w-24" for="past-history-admission">{{ t('admission') }}</label>
+                    <div class="grid grid-cols-4 flex-grow items-center">
+                      <app-input-radio class="col-span-3" elementId="past-history-admission"
+                        [control]="control.pastHistoryAdmission" [cssClass]="'radio-form-field flex last:flex-grow'"
+                        [classRoot]="'w-full'" [data]="yesNoRadioData" [isTextNormal]="true" [isSubscript]="false"
+                        [labelTemplateRef]="pastHistoryAdmissionTemplate">
+                        <ng-template #pastHistoryAdmissionTemplate let-item="item" let-last="last">
+                          <ng-container [ngSwitch]="true">
+                            <ng-container *ngSwitchCase="last">
+                              <div class="inline-flex gap-2 items-center w-full">
+                                {{ item.label }}
+                                <app-input-text elementId="past-history-admission-amount" class="w-full"
+                                  [control]="control.pastHistoryAdmissionAmount" [type]="'number'" [minLimit]="0"
+                                  [label]="t('admission_note_amount') + ' : '" [placeholder]="'0'" [isSubscript]="false"
+                                  [suffixTemplate]="amountTemplate">
+                                  <ng-template #amountTemplate>
+                                    <span class="mr-2"> {{ t('times') }} </span>
+                                  </ng-template>
+                                </app-input-text>
+                                <app-input-date elementId="past-history-admission-date-of-last-admission" class="w-full"
+                                  suffixIcon="calendar-add-on" suffixIconClass="text-primary-default"
+                                  [control]="control.pastHistoryAdmissionDateOfLastAdmission"
+                                  [label]="t('date_of_last_admission') + ' : '" [placeholder]="t('select_date')"
+                                  [maxDate]="todayDate" [isSubscript]="false"
+                                  [isDisabled]="control.pastHistoryAdmission.value !== AdmissionNoteConfirmationEnum.YES">
+                                </app-input-date>
+                              </div>
+                            </ng-container>
+                            <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                          </ng-container>
+                        </ng-template>
+                      </app-input-radio>
+                    </div>
+                  </div>
+
+                  <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+                    <div class="text-label1 text-primary-400">
+                      5.3</div>
+                    <label class="w-24" for="past-history-surgery-history">{{ t('surgery_history')
+                      }}</label>
+                    <div class="grid grid-cols-4 flex-grow items-center">
+                      <app-input-radio class="col-span-3" elementId="past-history-surgery-history"
+                        [control]="control.pastHistorySurgeryHistory"
+                        [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'"
+                        [data]="yesNoRadioData" [isTextNormal]="true" [isSubscript]="false"
+                        [labelTemplateRef]="pastHistorySurgeryHistoryTemplate">
+                        <ng-template #pastHistorySurgeryHistoryTemplate let-item="item" let-last="last">
+                          <ng-container [ngSwitch]="true">
+                            <ng-container *ngSwitchCase="last">
+                              <div class="inline-flex gap-2 items-center w-full">
+                                {{ item.label }}
+                                <app-input-text elementId="past-history-surgery-history-specify-description"
+                                  class="w-full" [control]="control.pastHistorySurgeryHistorySpecifyDescription"
+                                  [type]="'text'" [label]="t('specify') + ' : '" [placeholder]="t('input_specify')"
+                                  [isSubscript]="false">
+                                </app-input-text>
+                              </div>
+                            </ng-container>
+                            <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                          </ng-container>
+                        </ng-template>
+                      </app-input-radio>
+                    </div>
+                  </div>
+
+                  <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+                    <div class="text-label1 text-primary-400">
+                      5.4</div>
+                    <label class="w-24" for="past-history-drug-allergy">{{ t('drug_allergy') }}</label>
+                    <div class="grid grid-cols-4 flex-grow items-center">
+                      <app-input-radio class="col-span-3" elementId="past-history-drug-allergy"
+                        [control]="control.pastHistoryDrugAllergy" [cssClass]="'radio-form-field flex last:flex-grow'"
+                        [classRoot]="'w-full'" [data]="unknownYesRadioData" [isTextNormal]="true" [isSubscript]="false"
+                        [labelTemplateRef]="pastHistoryDrugAllergyTemplate">
+                        <ng-template #pastHistoryDrugAllergyTemplate let-item="item" let-last="last">
+                          <ng-container [ngSwitch]="true">
+                            <ng-container *ngSwitchCase="last">
+                              <div class="inline-flex gap-2 items-center w-full">
+                                {{ item.label }}
+                                <app-input-text elementId="past-history-drug-allergy-specify-description" class="w-full"
+                                  [control]="control.pastHistoryDrugAllergySpecifyDescription" [type]="'text'"
+                                  [label]="t('specify') + ' : '" [placeholder]="t('input_specify')"
+                                  [isSubscript]="false">
+                                </app-input-text>
+                                <app-input-text elementId="past-history-drug-allergy-symptom-description" class="w-full"
+                                  [control]="control.pastHistoryDrugAllergySymptonDescription" [type]="'text'"
+                                  [label]="t('symptom') + ' : '" [placeholder]="t('symptom')" [isSubscript]="false">
+                                </app-input-text>
+                              </div>
+                            </ng-container>
+                            <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                          </ng-container>
+                        </ng-template>
+                      </app-input-radio>
+                    </div>
+                  </div>
+
+                  <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+                    <label class="w-24 ms-[34px]" for="past-history-food-allergy">{{ t('food_allergy')
+                      }}</label>
+                    <div class="grid grid-cols-4 flex-grow items-center">
+                      <app-input-radio class="col-span-3" elementId="past-history-food-allergy"
+                        [control]="control.pastHistoryFoodAllergy" [cssClass]="'radio-form-field flex last:flex-grow'"
+                        [classRoot]="'w-full'" [data]="unknownYesRadioData" [isTextNormal]="true" [isSubscript]="false"
+                        [labelTemplateRef]="pastHistoryFoodAllergyTemplate">
+                        <ng-template #pastHistoryFoodAllergyTemplate let-item="item" let-last="last">
+                          <ng-container [ngSwitch]="true">
+                            <ng-container *ngSwitchCase="last">
+                              <div class="inline-flex gap-2 items-center w-full">
+                                {{ item.label }}
+                                <app-input-text elementId="past-history-food-allergy-specify-description" class="w-full"
+                                  [control]="control.pastHistoryFoodAllergySpecifyDescription" [type]="'text'"
+                                  [label]="t('specify') + ' : '" [placeholder]="t('input_specify')"
+                                  [isSubscript]="false">
+                                </app-input-text>
+                                <app-input-text elementId="past-history-food-allergy-symptom-description" class="w-full"
+                                  [control]="control.pastHistoryFoodAllergySymptonDescription" [type]="'text'"
+                                  [label]="t('symptom') + ' : '" [placeholder]="t('symptom')" [isSubscript]="false">
+                                </app-input-text>
+                              </div>
+                            </ng-container>
+                            <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                          </ng-container>
+                        </ng-template>
+                      </app-input-radio>
+                    </div>
+                  </div>
+                </div>
+              </app-expansion-panel>
+            </app-accordion>
+
+            <hr>
+
+            <app-accordion>
+              <app-expansion-panel classRoot="border-none" headerClass="!p-0" toggleButtonClass="!border-none"
+                toggleButtonColor="accent" toggleButtonVariant="basic" toggleButtonSize="sm">
+                <div slotTitle class="inline-flex gap-6 p-2 items-center">
+                  <div
+                    class="min-w-[24px] h-6 p-1 text-label1 flex items-center justify-center rounded-full text-primary-400 bg-accent-100">
+                    6</div>
+                  <label class="text-body2 whitespace-nowrap">{{ t('family_history_and_personal_habit') }}</label>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+                    <div class="text-label1 text-primary-400">
+                      6.1</div>
+                    <label class="w-24" for="family-history-and-personal-habit-family-type">{{
+                      t('family_type') }}</label>
+                    <div class="grid grid-cols-4 flex-grow items-center">
+                      <app-input-radio class="col-span-2" elementId="family-history-and-personal-habit-family-type"
+                        [control]="control.familyHistoryAndPersonalHabitFamilyType"
+                        [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'"
+                        [data]="familyTypeRadioData" [isTextNormal]="true" [isSubscript]="false"
+                        [labelTemplateRef]="familyHistoryAndPersonalHabitFamilyTypeTemplate">
+                        <ng-template #familyHistoryAndPersonalHabitFamilyTypeTemplate let-item="item" let-last="last">
+                          <ng-container [ngSwitch]="true">
+                            <ng-container *ngSwitchCase="last">
+                              <div class="inline-flex gap-2 items-center w-full">
+                                <span class="min-w-[4rem]">
+                                  {{ item.label }}
+                                </span>
+                                <app-input-text
+                                  elementId="family-history-and-personal-habit-family-type-number-of-family-members"
+                                  class="w-full"
+                                  [control]="control.familyHistoryAndPersonalHabitFamilyTypeNumberOfFamilyMembers"
+                                  [type]="'number'" [minLimit]="0" [label]="t('number_of_family_members') + ' : '"
+                                  [placeholder]="'0'" [isSubscript]="false"
+                                  [suffixTemplate]="numberOfFamilyMembersTemplate">
+                                  <ng-template #numberOfFamilyMembersTemplate>
+                                    <span class="mr-2"> {{ t('person') }} </span>
+                                  </ng-template>
+                                </app-input-text>
+                              </div>
+                            </ng-container>
+                            <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                          </ng-container>
+                        </ng-template>
+                      </app-input-radio>
+                    </div>
+                  </div>
+
+                  <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+                    <div class="text-label1 text-primary-400">
+                      6.2</div>
+                    <label class="w-24" for="family-history-and-personal-habit-excercise">{{ t('excercise')
+                      }}</label>
+                    <div class="grid grid-cols-4 flex-grow items-center">
+                      <app-input-radio class="col-span-2" elementId="family-history-and-personal-habit-excercise"
+                        [control]="control.familyHistoryAndPersonalHabitExcercise"
+                        [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'"
+                        [data]="yesNoRadioData" [isTextNormal]="true" [isSubscript]="false"
+                        [labelTemplateRef]="familyHistoryAndPersonalHabitExcerciseTemplate">
+                        <ng-template #familyHistoryAndPersonalHabitExcerciseTemplate let-item="item" let-last="last">
+                          <ng-container [ngSwitch]="true">
+                            <ng-container *ngSwitchCase="last">
+                              <div class="inline-flex gap-2 items-center w-full">
+                                <span class="min-w-[4rem]">
+                                  {{ item.label }}
+                                </span>
+                                <app-input-text
+                                  elementId="family-history-and-personal-habit-excercise-specify-how-often"
+                                  class="w-full"
+                                  [control]="control.familyHistoryAndPersonalHabitExcerciseSpecifyHowOften"
+                                  [type]="'text'" [label]="t('specify_how_often') + ' : '"
+                                  [placeholder]="t('input_specify_how_often')" [isSubscript]="false">
+                                </app-input-text>
+                              </div>
+                            </ng-container>
+                            <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                          </ng-container>
+                        </ng-template>
+                      </app-input-radio>
+                    </div>
+                  </div>
+
+                  <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+                    <div class="text-label1 text-primary-400">
+                      6.3</div>
+                    <label class="w-24" for="family-history-and-personal-habit-drinking">{{ t('drinking')
+                      }}</label>
+                    <div class="grid grid-cols-4 gap-2 flex-grow items-center">
+                      <app-input-radio elementId="family-history-and-personal-habit-drinking" class="col-span-2"
+                        [control]="control.familyHistoryAndPersonalHabitDrinking"
+                        [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'"
+                        [data]="yesNoRadioData" [isTextNormal]="true" [isSubscript]="false"
+                        [labelTemplateRef]="familyHistoryAndPersonalHabitDrinkingTemplate">
+                        <ng-template #familyHistoryAndPersonalHabitDrinkingTemplate let-item="item" let-last="last">
+                          <ng-container [ngSwitch]="true">
+                            <ng-container *ngSwitchCase="last">
+                              <div class="inline-flex gap-2 items-center w-full">
+                                <span class="min-w-[4rem]">
+                                  {{ item.label }}
+                                </span>
+                                <app-input-text elementId="family-history-and-personal-habit-drinking-specify-how-often"
+                                  class="w-full"
+                                  [control]="control.familyHistoryAndPersonalHabitDrinkingSpecifyHowOften"
+                                  [type]="'text'" [label]="t('specify_how_often') + ' : '"
+                                  [placeholder]="t('input_specify_how_often')" [isSubscript]="false">
+                                </app-input-text>
+                              </div>
+                            </ng-container>
+                            <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                          </ng-container>
+                        </ng-template>
+                      </app-input-radio>
+
+                      <div class="inline-flex items-center gap-2 col-span-2">
+                        <label class="w-20" for="family-history-and-personal-drinking">{{ t('present')
+                          }}:</label>
+                        <div class="flex-grow items-center">
+                          <app-input-radio elementId="family-history-and-personal-drinking"
+                            [control]="control.familyHistoryAndPersonalHabitDrinkingPresent"
+                            [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'"
+                            [data]="presentRadioData" [isTextNormal]="true" [isSubscript]="false"
+                            [labelTemplateRef]="familyHistoryAndPersonalHabitDrinkingPresentTemplate">
+                            <ng-template #familyHistoryAndPersonalHabitDrinkingPresentTemplate let-item="item"
+                              let-last="last">
+                              <ng-container [ngSwitch]="true">
+                                <ng-container *ngSwitchCase="last">
+                                  <div class="inline-flex gap-2 items-center w-full">
+                                    <span class="w-16">
+                                      {{ item.label }}
+                                    </span>
+                                    <div class="mm-form-field floating-label-container" appInputFloatingLabel
+                                      [float]="true">
+                                      <label class="z-50">{{ t('specify_the_duration') + ' : ' }}</label>
+                                      <div class="relative w-full">
+                                        <input id="family-history-and-personal-habit-drinking-quit-duration-month"
+                                          type="number" [placeholder]="'0'"
+                                          [formControl]="control.familyHistoryAndPersonalHabitDrinkingPresentDrinkDurationMonth"
+                                          [disabled]="control.familyHistoryAndPersonalHabitDrinkingPresentDrinkDurationMonth.disabled"
+                                          class="mm-form-field-details text-body2 inc-dec-remover" />
+                                        <div class="absolute right-0 bottom-[10px] mr-2"> m </div>
+                                      </div>
+                                      <div class="divider"></div>
+                                      <div class="relative w-full">
+                                        <input id="family-history-and-personal-habit-drinking-quit-duration-year"
+                                          type="number" [placeholder]="'0'"
+                                          [formControl]="control.familyHistoryAndPersonalHabitDrinkingPresentDrinkDurationYear"
+                                          [disabled]="control.familyHistoryAndPersonalHabitDrinkingPresentDrinkDurationYear.disabled"
+                                          class="mm-form-field-details text-body2 inc-dec-remover" />
+                                        <div class="absolute right-0 bottom-[10px] mr-2"> y </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </ng-container>
+                                <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                              </ng-container>
+                            </ng-template>
+                          </app-input-radio>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+                    <div class="text-label1 text-primary-400">
+                      6.4</div>
+                    <label class="w-24" for="family-history-and-personal-smoking">{{ t('smoking')
+                      }}</label>
+                    <div class="grid grid-cols-4 gap-2 flex-grow items-center">
+                      <app-input-radio elementId="family-history-and-personal-smoking" class="col-span-2"
+                        [control]="control.familyHistoryAndPersonalHabitSmoking"
+                        [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'"
+                        [data]="yesNoRadioData" [isTextNormal]="true" [isSubscript]="false"
+                        [labelTemplateRef]="familyHistoryAndPersonalHabitSmokingTemplate">
+                        <ng-template #familyHistoryAndPersonalHabitSmokingTemplate let-item="item" let-last="last">
+                          <ng-container [ngSwitch]="true">
+                            <ng-container *ngSwitchCase="last">
+                              <div class="inline-flex gap-2 items-center w-full">
+                                <span class="min-w-[4rem]">
+                                  {{ item.label }}
+                                </span>
+                                <app-input-text
+                                  elementId="family-history-and-personal-habit-smoking-smoke-amount-per-day"
+                                  [control]="control.familyHistoryAndPersonalHabitSmokingSmokeAmountPerDay"
+																	[classField]="'inc-dec-remover'"
+                                  [type]="'number'" [minLimit]="0" [label]="t('smoke_amount_per_day') + ' : '"
+                                  [placeholder]="'0'" [isSubscript]="false" [suffixTemplate]="smokingTypeTemplate">
+                                  <ng-template #smokingTypeTemplate>
+                                    <span class="mr-2"> {{ t('roll_pack') }} </span>
+                                  </ng-template>
+                                </app-input-text>
+                              </div>
+                            </ng-container>
+                            <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                          </ng-container>
+                        </ng-template>
+                      </app-input-radio>
+
+                      <div class="inline-flex items-center gap-2 col-span-2">
+                        <label class="w-20" for="family-history-and-personal-smoking">{{ t('present')
+                          }}:</label>
+                        <div class="flex-grow items-center">
+                          <app-input-radio elementId="family-history-and-personal-smoking"
+                            [control]="control.familyHistoryAndPersonalHabitSmokingPresent"
+                            [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'"
+                            [data]="presentRadioData" [isTextNormal]="true" [isSubscript]="false"
+                            [labelTemplateRef]="familyHistoryAndPersonalHabitSmokingPresentTemplate">
+                            <ng-template #familyHistoryAndPersonalHabitSmokingPresentTemplate let-item="item"
+                              let-last="last">
+                              <ng-container [ngSwitch]="true">
+                                <ng-container *ngSwitchCase="last">
+                                  <div class="inline-flex gap-2 items-center w-full">
+                                    <span class="w-16">
+                                      {{ item.label }}
+                                    </span>
+                                    <div class="mm-form-field floating-label-container" appInputFloatingLabel
+                                      [float]="true">
+                                      <label class="z-50">{{ t('specify_the_duration') + ' : ' }}</label>
+                                      <div class="relative w-full">
+                                        <input id="family-history-and-personal-habit-drinking-quit-duration-month"
+                                          type="number" [placeholder]="'0'"
+                                          [formControl]="control.familyHistoryAndPersonalHabitSmokingPresentSmokeDurationMonth"
+                                          [disabled]="control.familyHistoryAndPersonalHabitSmokingPresentSmokeDurationMonth.disabled"
+                                          class="mm-form-field-details text-body2 inc-dec-remover" />
+                                        <div class="absolute right-0 bottom-[10px] mr-2"> m </div>
+                                      </div>
+                                      <div class="divider"></div>
+                                      <div class="relative w-full">
+                                        <input id="family-history-and-personal-habit-drinking-quit-duration-year"
+                                          type="number" [placeholder]="'0'"
+                                          [formControl]="control.familyHistoryAndPersonalHabitSmokingPresentSmokeDurationYear"
+                                          [disabled]="control.familyHistoryAndPersonalHabitSmokingPresentSmokeDurationYear.disabled"
+                                          class="mm-form-field-details text-body2 inc-dec-remover" />
+                                        <div class="absolute right-0 bottom-[10px] mr-2"> y </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </ng-container>
+                                <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                              </ng-container>
+                            </ng-template>
+                          </app-input-radio>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </app-expansion-panel>
+            </app-accordion>
+
+            <hr>
+
+            <div class="inline-flex gap-2 p-2 items-center">
+              <div
+                class="min-w-[24px] h-6 p-1 text-label1 flex items-center justify-center rounded-full text-primary-400 bg-accent-100 me-4">
+                7</div>
+              <label class="flex-grow whitespace-nowrap">{{ t('contact_person') }}</label>
+              <app-input-text class="w-full" elementId="contact-person-name" [control]="control.contactPersonName"
+                [type]="'text'" [label]="t('name') + ' : '" [placeholder]="t('input_name')" [isSubscript]="false">
+              </app-input-text>
+              <app-input-text class="w-full" elementId="contact-person-relationship-to-patient"
+                [control]="control.contactPersonRelationshipToPatient" [type]="'text'"
+                [label]="t('relationship_to_patient') + ' : '" [placeholder]="t('relationship_to_patient')"
+                [isSubscript]="false">
+              </app-input-text>
+              <app-input-text class="w-full" elementId="contact-person-tel" [control]="control.contactPersonTel"
+                [type]="'text'" [label]="t('tel') + ' : '" [placeholder]="t('input_tel')" [isSubscript]="false">
+              </app-input-text>
+            </div>
+
+            <hr>
+
+            <app-physical-examination [form]="initialPatientAssessmentForm" [triggerRefreshView]="triggerPhysicalExaminationRefreshView()"></app-physical-examination>
+
+            <div class="inline-flex gap-2 p-2 items-center justify-end">
+              <label class="whitespace-nowrap text-label2 text-primary-900">{{ t('Record By') + ' : ' }}</label>
+              <app-select class="w-64" [elementId]="'doctor-list'" [isAsyncData]="true" [isSearchable]="true"
+                [control]="control.recordBy" [apiCall]="stationListApi" [label]="t('name')"
+                [placeholder]="t('input_name')" [isSubscript]="false" [isSetDefaultValue]="true"
+                [setInitialValueAsDefault]="true" (selectionChanged)="onRecordByChanges($event)"
+                (getInitialValueSet)="onRecordByInitialValueSet($event)">
+              </app-select>
+              <app-input-date elementId="record-date" class="w-48" suffixIcon="calendar-add-on"
+                suffixIconClass="text-primary-default" [control]="control.recordDate" [label]="t('date') + ' : '"
+                [placeholder]="t('date')" [isSubscript]="false">
+              </app-input-date>
+            </div>
+          </form>
+        </ng-container>
+      </app-block-info>
+    </section>
+  </app-error-handler>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" [color]="'primary'" [classRoot]="'h-40'"></app-loader-content>
+  </ng-template>
+</ng-container>

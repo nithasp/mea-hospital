@@ -1,0 +1,165 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+  <div>
+    <section class="flex justify-between">
+      <div class="bg-white">
+        <app-button [elementId]="'supplier-back'" [variant]="'stroked'" (clicked)="routeToBack()">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </div>
+
+      <div>
+        <app-button [elementId]="'supplier-back'" (clicked)="routeToEdit()">
+          <app-icon [icon]="'edit'"></app-icon>
+          <span>{{ t("edit") }}</span>
+        </app-button>
+      </div>
+    </section>
+  </div>
+
+  <div *ngIf="!isLoading; else loader">
+    <section class="flex flex-col gap-sm mt-4">
+      <app-card>
+        <app-block-info>
+          <div slotBlockTitle>{{ t("view_supplier")}}</div>
+          <p class="font-bold text-primary-900 text-label2 mb-4">{{ t("company_info") }} :</p>
+          <div class="grid-form grid-cols-2 gap-form-sm mt-2 px-1">
+            <app-text-info [elementId]="'supplier-id'" [isSubscript]="true" [title]="t('supplier_id') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.supplier_id | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'supplier-type'" [isSubscript]="true" [title]="t('supplier_type') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.supplier_type.name | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'supplier-name'" [isSubscript]="true" [title]="t('supplier_name') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.supplier_name | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'supplier-name-local'" [isSubscript]="true"
+              [title]="t('supplier_name_local') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.supplier_name_local | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'company-reg-no'" [isSubscript]="true"
+              [title]="t('company_registeration_no') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.company_registration_no | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'company-type'" [isSubscript]="true" [title]="t('company_type') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.company_type.company_type_name | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'business-category'" [isSubscript]="true"
+              [title]="t('business_catagory') + ' :'">
+              <span class="text-accent-900">
+                {{ supplierDetails.business_category.business_category_name | isEmpty }}
+              </span>
+            </app-text-info>
+            <app-text-info [elementId]="'tax-payor-no'" [isSubscript]="true" [title]="t('tax_payor_no') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.tax_payer_number | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'email'" [isSubscript]="true" [title]="t('email') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.email | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'website'" [isSubscript]="true" [title]="t('website') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.website | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'telephone-ex'" [isSubscript]="true" [title]="t('telephone_ex') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.telephone_number | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'mobile-no'" [isSubscript]="true" [title]="t('mobile_no') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.mobile_phone_number | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'fax-no'" [isSubscript]="true" [title]="t('fax_no_ex') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.fax_number | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'location'" [isSubscript]="true" [title]="t('location') + ' :'">
+              <span class="text-accent-900"> {{ supplierDetails.location.name | isEmpty }}</span>
+            </app-text-info>
+            <app-text-info [elementId]="'supplier-no'" [isSubscript]="true" [title]="t('supplier_note') + ' :'"
+              class="col-span-full">
+              <span class="text-accent-900"> {{ supplierDetails.supplier_note | isEmpty }}</span>
+            </app-text-info>
+          </div>
+        </app-block-info>
+      </app-card>
+
+      <app-card>
+        <section class="block-info">
+          <section class="block-content">
+            <p class="font-bold text-primary-900 text-label2 mb-4">{{ t("company_address") }} :</p>
+            <div class="grid-form grid-cols-2 gap-form-sm mt-2 px-1">
+              <app-text-info [elementId]="'address-one'" [isSubscript]="true" [title]="t('address_line_one') + ' :'">
+                <span class="text-accent-900"> {{ supplierDetails.company_address_line1 | isEmpty }}</span>
+              </app-text-info>
+              <app-text-info [elementId]="'country'" [isSubscript]="true" [title]="t('country') + ' :'">
+                <span class="text-accent-900"> {{ supplierDetails.country_name | isEmpty }}</span>
+              </app-text-info>
+              <app-text-info [elementId]="'address-two'" [isSubscript]="true" [title]="t('address_line_two') + ' :'">
+                <span class="text-accent-900"> {{ supplierDetails.company_address_line2 | isEmpty }}</span>
+              </app-text-info>
+              <div class="flex">
+                <app-text-info [elementId]="'postal-code'" [isSubscript]="true" [title]="t('postal_code') + ' :'"
+                  class="w-1/2">
+                  <span class="text-accent-900"> {{ supplierDetails.postal_code_name | isEmpty }}</span>
+                </app-text-info>
+                <app-text-info [elementId]="'province'" [isSubscript]="true" [title]="t('province') + ' :'"
+                  class="w-1/2">
+                  <span class="text-accent-900"> {{ supplierDetails.province_name | isEmpty }}</span>
+                </app-text-info>
+              </div>
+              <div class="flex col-start-2 col-span-full">
+                <app-text-info [elementId]="'district'" [isSubscript]="true" [title]="t('district') + ' :'"
+                  class="w-1/2">
+                  <span class="text-accent-900"> {{ supplierDetails.district_name | isEmpty }}</span>
+                </app-text-info>
+                <app-text-info [elementId]="'sub-district'" [isSubscript]="true" [title]="t('sub_district') + ' :'"
+                  class="w-1/2">
+                  <span class="text-accent-900"> {{ supplierDetails.sub_district_name | isEmpty }}</span>
+                </app-text-info>
+              </div>
+            </div>
+          </section>
+        </section>
+      </app-card>
+
+      <app-card>
+        <section class="block-info">
+          <section class="block-content">
+            <p class="font-bold text-primary-900 text-label2 mb-4">{{ t("company") }} :</p>
+            <div class="grid-form grid-cols-2 gap-form-sm mt-2 px-1">
+              <app-text-info [elementId]="'company-status'" [isSubscript]="true" [title]="t('company_status') + ' :'">
+                <app-chip-status
+                  [size]="'md'"
+                  [activeStatusIcon]="'status'"
+                  [activeStatusIconShow]="true"
+                  [activeStatusText]="supplierDetails.company_status ? t('active') : t('inactive')"
+                  [activeStatus]="supplierDetails.company_status ? statusEnum.active : statusEnum.accent"
+                  [isClickable]="false">
+                </app-chip-status>
+              </app-text-info>
+              <app-text-info [elementId]="'reference-code'" [isSubscript]="true" [title]="t('reference_code') + ' :'">
+                <span class="text-accent-900"> {{ supplierDetails.reference_code | isEmpty }}</span>
+              </app-text-info>
+              <app-text-info [elementId]="'create-date'" [isSubscript]="true" [title]="t('create_date') + ' :'">
+                <span class="text-accent-900"> {{ supplierDetails.create_date | isEmpty }}</span>
+              </app-text-info>
+              <app-text-info [elementId]="'company-remark'" [isSubscript]="true" [title]="t('company_remark') + ' :'">
+                <span class="text-accent-900"> {{ supplierDetails.company_remark.company_remark_name | isEmpty }}</span>
+              </app-text-info>
+              <app-text-info [elementId]="'erp-supp-code'" [isSubscript]="true" [title]="t('erp_supplier_code') + ' :'">
+                <span class="text-accent-900"> {{ supplierDetails.erp_supplier_code | isEmpty }}</span>
+              </app-text-info>
+              <app-text-info [elementId]="'maint-field'" [isSubscript]="true" [title]="t('maint_field') + ' :'">
+                <span class="text-accent-900"> {{ supplierDetails.main_field | isEmpty }}</span>
+              </app-text-info>
+              <app-text-info [elementId]="'customer-id'" [isSubscript]="true" [title]="t('customer_id') + ' :'">
+                <span class="text-accent-900"> {{ supplierDetails.customer_id | isEmpty }}</span>
+              </app-text-info>
+            </div>
+          </section>
+        </section>
+      </app-card>
+    </section>
+
+  </div>
+
+  <ng-template #loader>
+    <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+  </ng-template>
+</ng-container>

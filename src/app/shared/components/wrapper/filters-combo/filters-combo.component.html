@@ -1,0 +1,59 @@
+<ng-container *transloco="let t; read: 'shared'">
+  <ng-container *ngIf="!buttonTemplate; else customButtonTemplate">
+    <app-button (clicked)="toggleFilter()" [popoverTriggerFor]="keywordsPopover" popoverTriggerOn="click"
+      variant="stroked" color="accent" [size]="'md'">
+      {{ t("Filter") }}
+      <app-icon icon="tune" color="primary" classRoot="text-primary-default" size="xs"></app-icon>
+    </app-button>
+  </ng-container>
+  <ng-template #customButtonTemplate>
+    <div [popoverTriggerFor]="keywordsPopover" popoverTriggerOn="click">
+      <ng-container [ngTemplateOutlet]="buttonTemplate"></ng-container>
+    </div>
+  </ng-template>
+
+
+  <app-popover #keywordsPopover="popover" (closed)="toggleFilter()" [fixedWidth]="550" [arrowHeight]="500"
+    [isPopoverVisible]="isFilterOpen()" [isCustomHTML]="true" [focusTrapAutoCaptureEnabled]="false"
+    [position]="['below', 'center']" [classList]="'popover-radius-xs'" [panelClass]="'popover-filter-combo'">
+    <div class="wrapper h-full">
+      <div class="wrapper-container w-full grid grid-flow-row grid-rows-custom">
+        <div class="content-wrapper row-span-5 grid grid-cols-6">
+          <div class="control-wrapper col-span-2 overflow-auto">
+            <ul>
+              <li *ngFor="let eachFilter of filtersConfig; let i = index" class="w-auto"
+                [class.active-item]="i === selectedFilterIndex" (click)="selectMenu(eachFilter)">
+                {{ eachFilter.filterName$ | async }}
+              </li>
+            </ul>
+          </div>
+          <div class="details-wrapper py-4 col-span-4">
+            <div *ngIf="filtersConfig[selectedFilterIndex]">
+              <div *ngIf="filtersConfig[selectedFilterIndex].showTabs; else contentTemp">
+                <app-filters-combo-tab (tabChanged)="tabChanged($event)" [filterComboForm]="filterComboForm"
+                  [checkBoxStatus]="checkBoxStatus" [filtersConfig]="filtersConfig"
+                  [selectedFilterCount]="selectedFilterCount"
+                  [filterTabs]="filtersConfig[selectedFilterIndex].tabList"></app-filters-combo-tab>
+              </div>
+            </div>
+            <ng-template #contentTemp>
+              <div>
+                <app-content-view #contentViewTemplate [filtersConfig]="filtersConfig"
+                  [filterComboForm]="filterComboForm" [filterTabs]="filtersConfig[selectedFilterIndex].tabList"
+                  [selectedTabIndex]="0" [selectedFilterCount]="selectedFilterCount"></app-content-view>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+        <div
+          class="footer-content py-xs px-md flex flex-row items-center justify-between border-t border-hr row-span-1 bg-white">
+          <app-button [variant]="'flat'" (clicked)="clearFilter()" [size]="'sm'">{{ t("Clear Selection") }}</app-button>
+          <div class="flex flex-row gap-2">
+            <app-button [color]="'accent'" (clicked)="toggleFilter()" [size]="'sm'">{{ t("Cancel") }}</app-button>
+            <app-button (clicked)="applyFilter()" [size]="'sm'">{{ t("Apply") }}</app-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </app-popover>
+</ng-container>

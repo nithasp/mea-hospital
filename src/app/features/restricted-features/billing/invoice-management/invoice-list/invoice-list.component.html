@@ -1,0 +1,99 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-error-handler [errorHandlerConfig]="errorHandlerConfig" (reloadPage)="onPageReload()">
+    <div class="h-full overflow-auto">
+      <app-card [classRoot]="'card-table'">
+        <div class="card-top-bar !flex flex-col gap-4">
+          <app-tab-links class="inline-flex">
+            <app-tab-link-v2 *ngFor="let item of listingTabList" [isActive]="activeTab() === item.key"
+              (clicked)="handleClickTab(item.key)">
+              <span>{{ t(item.label) }}</span>
+            </app-tab-link-v2>
+          </app-tab-links>
+
+          <div class="grid grid-cols-5 gap-4">
+            <app-page-filters-compact [filterConfig]="filterConfig()" [isManageSize]="true"
+              [listingTileEnum]="listingTile()" [isReset]="pageFiltersCompactResetFlag()"
+              [filterFormData]="sessionFilterData()" (filtersChanged)="handleFilters($event)"
+              (filtersEmpty)="handleIsFilterEmpty($event)"></app-page-filters-compact>
+
+            <app-input-date-range [elementId]="'filter-date-range'" [label]="t('select_date') + ' : '"
+              [isClearable]="false" [control]="filterDateRangeFormControl" [isSubscript]="false"></app-input-date-range>
+
+            <app-select [control]="companyControl" [isAsyncData]="true" [apiCallV2]="companyNameFromApi"
+              [isV2Apis]="true" [elementId]="'company-name'" [isSearchable]="true" [placeholder]="t('company') + ' : '"
+              [isSubscript]="false" [isMultiple]="true" [isReset]="companyResetFlag()">
+            </app-select>
+
+            <app-select [control]="companyPlanControl" [isAsyncData]="true" [apiCallV2]="companyPlanApi"
+              [isV2Apis]="true" [elementId]="'plan-name'" [isSearchable]="true" [placeholder]="t('payor_plan') + ' : '"
+              [isSubscript]="false" [isMultiple]="true" [isReset]="companyPlanResetFlag()">
+            </app-select>
+
+            <div *ngIf="activeTab() === TAB.ORGANIZATION" class="inline-flex justify-end">
+              <app-button [color]="'accent'" [routerLink]="['../custom-invoice/create']">
+                <app-icon [icon]="'add-new'" [color]="'primary'" [size]="'md'"></app-icon>
+                {{ t("create_custom_invoice") }}
+              </app-button>
+            </div>
+          </div>
+        </div>
+
+        <!-- <ng-container [ngSwitch]="activeTab()">
+          <ng-container *ngSwitchCase="TAB.COMPANY_INVOICE"> -->
+        <app-generic-table [columns]="columns()" [data]="invoiceList()" [isFilterEmpty]="isFilterEmpty()"
+          [length]="totalItems()" [isLoading]="isLoading()" [pageIndex]="pageNumber - 1"
+          [isResultItemCountVisible]="true" (sortChanged)="sortChanged($event)" (pageChanged)="pageChanged($event)"
+          [cellTemplate]="{ invoice_amount: invoiceAmountTemplate, action: actionTemplate }">
+        </app-generic-table>
+
+        <ng-template #invoiceAmountTemplate let-col="colDef" let-index="index" let-row>
+          {{ row.invoice_amount | formatPrice }}-
+        </ng-template>
+
+        <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+          <ng-container [ngSwitch]="invoiceStatus">
+            <ng-container *ngSwitchCase="BillingInvoiceManagementListTypeEnum.PENDING">
+              <div class="inline-flex gap-1 items-center">
+                <app-button [color]="'accent'" [size]="'sm'">
+                  <app-icon [icon]="'plan-details'" [color]="'primary'" [size]="'sm'"></app-icon>
+                </app-button>
+
+                <app-button [size]="'sm'" (clicked)="confirmPayment(row)">
+                  <span>{{ t("inv_payment") }}</span>
+                </app-button>
+
+                <app-button [variant]="'basic'" [size]="'sm'" [status]="'error'" (clicked)="confirmBadDebt(row)">
+                  <app-icon [icon]="'accept-payment'" [size]="'xs'"></app-icon>
+                  <span>{{ t("bad_debt") }}</span>
+                </app-button>
+              </div>
+            </ng-container>
+            <ng-container *ngSwitchCase="BillingInvoiceManagementListTypeEnum.INVOICE_RECEIPT">
+              <div class="inline-flex gap-1 items-center">
+                <app-button [variant]="'dashed'" [status]="'primary'" [size]="'sm'"
+                  (clicked)="printReceipt(row.invoice_id)">
+                  {{ activeTab() === TAB.ORGANIZATION ? t("custom_receipt") : t("receipt") }}
+                  <app-icon [icon]="'print-done'" [color]="'primary'" [size]="'sm'"></app-icon>
+                </app-button>
+              </div>
+            </ng-container>
+            <ng-container *ngSwitchCase="BillingInvoiceManagementListTypeEnum.BAD_DEBT">
+              <div class="inline-flex gap-1 items-center">
+                <!-- <app-button [color]="'accent'" [size]="'sm'">
+                      <app-icon [icon]="'note'" [color]="'primary'" [size]="'sm'"></app-icon>
+                      {{ t("note") }}
+                    </app-button> -->
+                <app-note-popover [isOnlyView]="true" [titleText]="t('note')" [notes]="row.bad_dept_reason ?? '-'"
+                  [isShortcutRequired]="false" [noteBtnVariant]="'basic'" [noteDefaultClass]="''" noteFilledIcon="note">
+                </app-note-popover>
+              </div>
+            </ng-container>
+          </ng-container>
+
+        </ng-template>
+        <!-- </ng-container>
+        </ng-container> -->
+      </app-card>
+    </div>
+  </app-error-handler>
+</ng-container>

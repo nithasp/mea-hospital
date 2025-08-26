@@ -1,0 +1,31 @@
+<mat-tab-group
+	(selectedIndexChange)="onTabChange($event)"
+	[selectedIndex]="selectedIndex"
+	animationDuration="0ms"
+	#tabGroup
+	class="{{ classRoot }}"
+	[ngClass]="{ 'no-padding-body': isNoPaddingBody }">
+	<mat-tab *ngFor="let tab of tabs" [labelClass]="tabHeaderClass">
+		<div *matTabLabel>
+			<ng-container *ngIf="tab.labelTemplate; else showLabelText">
+				<ng-container [ngTemplateOutlet]="tab.labelTemplate"></ng-container>
+			</ng-container>
+			<ng-template #showLabelText>
+				<span>{{ tab.label$ | async }}</span>
+			</ng-template>
+		</div>
+		<!--<app-button
+			*ngIf="showCloseButton"
+			[classRoot]="'btn-close'"
+			[color]="'warn'"
+			[mat-dialog-close]="false"
+			[size]="'md'"
+			[elementId]="'mod-close'"
+			[variant]="'icon'">
+			<app-icon [icon]="'close'" [size]="'xxs'"></app-icon>
+		</app-button>-->
+		<div class="{{ tabBodyClass }}" >
+			<ng-container [ngTemplateOutlet]="tab.contentTemplate"></ng-container>
+		</div>
+	</mat-tab>
+</mat-tab-group>

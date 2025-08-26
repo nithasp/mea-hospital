@@ -1,0 +1,209 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<ng-container *ngIf="headerText">
+		<app-text-title [spacingTop]="'15px'" spacingBottom="" classRoot="text-accent-500">{{ headerText }}</app-text-title>
+	</ng-container>
+	<ng-select
+		#ngSelect
+    [readonly]="isReadOnly"
+		(blur)="handleBlur()"
+		(change)="isMultiple ? setSelectionInChips($event) : selectionChangeHandler($event)"
+		(clear)="clearSelectionHandler(ngSelect)"
+		(open)="onOpen()"
+		(scroll)="scrollHandler($event)"
+		(search)="isAsyncData && isPaginatedData ? searchTextChangedHandler($event) : null"
+		[searchFn]="customSearchFun"
+		[appearance]="appearance"
+		[appendTo]="appendTo || ''"
+		[class.select-inline]="isInline"
+		[class.select-searchable]="isSearchable"
+		[class.value-offset]="isAsyncData || isClearable"
+		[clearable]="isClearable && (!loading && !showSpinner)"
+		[closeOnSelect]="isMultiple ? isClosedOnSelect : true"
+		[editableSearchTerm]="isEditableSearchTerm"
+		[formControl]="control"
+		[hideSelected]="isSelectedHidden"
+		[id]="elementId ? elementId + '-sel' : 'sel'"
+		[items]="displayedOptions"
+		[labelForId]="label"
+		[loading]="loading || showSpinner"
+		[multiple]="isMultiple"
+		[class.dropdown-checkbox]="showCheckbox"
+		[class.dropdown-side-checked]="showSideChecked"
+		[class.select-suffix]="showSuffix"
+		[class.required-asterisk]="isRequired"
+		[notFoundText]="notFoundText || t('No data found')"
+		[placeholder]="placeholder ? placeholder : ''"
+		[searchable]="isSearchable"
+		[virtualScroll]="true"
+		[inputAttrs]="{ maxLength: maxLength }"
+		bindLabel="value"
+		bindValue="id"
+		[groupBy]="groupBy"
+		[addTag]="addTag"
+		[class.hide-arrow]="hideArrow"
+		class="size-{{ size }} {{ classRoot }}">
+		<ng-template let-items="items" ng-multi-label-tmp>
+			<ng-container *ngIf="showMultiLabelName">
+				<ng-container *ngIf="items" [class.transparent-bg]="true">
+					<ng-container *ngIf="!showAllSelectionChip || (showAllSelectionChip && !isAllSelected)">
+						<span class="value-label">{{
+							(items[0]?.displayValue$ | async) ||
+								(activeLanguage === translationLanguageEnum.THAI && items[0]?.thaiValue
+									? items[0]?.thaiValue
+									: items[0]?.value)
+						}}</span>
+						<span *ngIf="items.length > 1" class="base-chip ml-1">+{{ items.length - 1 }}</span>
+					</ng-container>
+					<ng-container *ngIf="showAllSelectionChip && isAllSelected">
+						<span class="base-chip ml-1">{{ t("All") }}</span>
+					</ng-container>
+				</ng-container>
+			</ng-container>
+			<ng-container *ngIf="showInlineChip">
+				<app-chip-set
+					(removedChip)="removeSelectedChip($event)"
+					*ngIf="isMultiple && isChipVisible && !isHeaderChip"
+					[displayedChipCount]="maxChipCount || undefined"
+					[isDashHidden]="true"
+					[isRemovable]="true"
+					[isDisabled]="isDisabled"
+					[list]="chipData"
+					[size]="'md'"></app-chip-set>
+			</ng-container>
+		</ng-template>
+
+		<ng-container *ngIf="optionTemplateRef; else defaultOptionTemplate">
+			<ng-template let-index="index" let-item="item" let-search="searchTerm" ng-option-tmp>
+				<ng-container
+					[ngTemplateOutletContext]="{ data: item, index: index, text: search, language: activeLanguage }"
+					[ngTemplateOutlet]="optionTemplateRef">
+				</ng-container>
+			</ng-template>
+		</ng-container>
+		<ng-template #defaultOptionTemplate>
+			<ng-template let-item="item" let-index="index" ng-option-tmp>
+				<span>{{
+					(item.displayValue$ | async) ||
+						(activeLanguage === translationLanguageEnum.THAI && item.thaiValue ? item.thaiValue : item.value)
+				}}</span>
+			</ng-template>
+		</ng-template>
+
+		<ng-container *ngIf="optionGroupTemplateRef">
+			<ng-template let-index="index" let-item="item" let-search="searchTerm" ng-optgroup-tmp>
+				<ng-container
+					[ngTemplateOutletContext]="{ data: item, index: index, text: search, language: activeLanguage }"
+					[ngTemplateOutlet]="optionGroupTemplateRef">
+				</ng-container>
+			</ng-template>
+		</ng-container>
+
+		<ng-container *ngIf="labelTemplateRef; else defaultLabelTemplate">
+			<ng-template let-index="index" let-item="item" let-search="searchTerm" ng-label-tmp>
+				<ng-container
+					[ngTemplateOutletContext]="{ data: item, index: index, text: search }"
+					[ngTemplateOutlet]="labelTemplateRef">
+				</ng-container>
+			</ng-template>
+		</ng-container>
+		<ng-container *ngIf="showHeaderTemplate">
+			<ng-container *ngIf="headerTemplateRef; else defaultHeaderTemplate">
+				<ng-template ng-header-tmp>
+					<ng-container [ngTemplateOutletContext]="{ data: displayedOptions }" [ngTemplateOutlet]="headerTemplateRef">
+					</ng-container>
+				</ng-template>
+			</ng-container>
+			<ng-template ng-header-tmp #defaultHeaderTemplate>
+				<!-- for chip inside dropdown-panel -->
+				<ng-container *ngIf="isHeaderChip">
+					<div class="py-xs border-b border-accent-200">
+						<h3 class="text-body3 font-medium pl-2">{{ t("Selected Institution") }}</h3>
+						<div class="flex items-center justify-center flex-nowrap overflow-x-auto -mx-3">
+							<app-chip-set
+								(removedChip)="removeSelectedChip($event)"
+								*ngIf="isMultiple && isChipVisible"
+								[displayedChipCount]="undefined"
+								[isDashHidden]="true"
+								[isRemovable]="true"
+								[isDisabled]="isDisabled"
+								[list]="chipData"
+								[isScrollChip]="true"
+								[isWrap]="false"
+								[size]="'md'"></app-chip-set>
+						</div>
+					</div>
+				</ng-container>
+
+				<div class="check-control-wrapper">
+					<app-input-checkbox
+						[isChecked]="isMultiple && control?.value?.length === displayedOptions?.length"
+						(selectionChanged)="onSelectAll($event)"
+						[label]="t('Select All')"
+						[classLabel]="'text-body3'"></app-input-checkbox>
+				</div>
+			</ng-template>
+		</ng-container>
+		<ng-container *ngIf="showFooterTemplate">
+			<ng-container *ngIf="footerTemplateRef; else defaultFooterTemplate">
+				<ng-template ng-footer-tmp>
+					<ng-container [ngTemplateOutletContext]="{ data: displayedOptions }" [ngTemplateOutlet]="footerTemplateRef">
+					</ng-container>
+				</ng-template>
+			</ng-container>
+			<ng-template ng-footer-tmp #defaultFooterTemplate>
+				<div class="flex items-center justify-between">
+					<app-button variant="basic" [size]="'sm'">{{ t("Clear") }} (2)</app-button>
+					<div class="flex items-center gap-x-sm">
+						<app-button color="accent" [size]="'sm'">{{ t("Cancel") }}</app-button>
+						<app-button [size]="'sm'">{{ t("Apply") }}</app-button>
+					</div>
+				</div>
+			</ng-template>
+		</ng-container>
+
+		<ng-template #defaultLabelTemplate>
+			<ng-template let-item="item" let-index="index" ng-label-tmp>
+				<span>{{
+					(item.displayValue$ | async) ||
+						(activeLanguage === translationLanguageEnum.THAI && item.thaiValue ? item.thaiValue : item.value)
+				}}</span>
+			</ng-template>
+		</ng-template>
+	</ng-select>
+
+	<div matSuffix>
+		<ng-content select="[slotSuffix]"></ng-content>
+	</div>
+
+	<div *ngIf="isSubscript" class="form-field-subscript-wrapper">
+		<mat-error *ngIf="control.touched && control.hasError('required')">{{
+			errorRequired || t("This field is required")
+		}}</mat-error>
+		<mat-error *ngIf="control.hasError('pattern')">{{ errorPattern || t("Please provide valid value") }}</mat-error>
+		<mat-error *ngIf="control.hasError('min')">{{ errorMinLimit || t("Minimum value is 1") }}</mat-error>
+		<mat-error *ngIf="control.hasError('minlength') && !control.hasError('pattern') && !control.hasError('required')">{{
+			errorMinLength
+		}}</mat-error>
+		<mat-error *ngIf="control.hasError('maxlength') && !control.hasError('pattern') && !control.hasError('required')">{{
+			errorMaxLength
+		}}</mat-error>
+
+		<mat-error *ngIf="control.hasError('custom')">{{ customErrorMessage }}</mat-error>
+
+		<mat-error *ngIf="isMaxSelectionReached">{{ maxSelectionMessage }}</mat-error>
+
+		<ng-container *ngIf="showSubscriptChip">
+			<app-chip-set
+				(removedChip)="removeSelectedChip($event)"
+				*ngIf="isMultiple && isChipVisible && !isHeaderChip"
+				[displayedChipCount]="undefined"
+				[isDashHidden]="true"
+				[isRemovable]="true"
+				[isDisabled]="isDisabled"
+				[list]="chipData"
+				[isWrap]="false"
+				[size]="'sm'"
+				[isScrollChip]="true"></app-chip-set>
+		</ng-container>
+	</div>
+</ng-container>

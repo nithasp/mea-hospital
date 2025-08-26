@@ -1,0 +1,8 @@
+::ng-deep {
+	.blood-reserve-panel {
+		.mdc-dialog .mat-mdc-dialog-content {
+			min-height: 75vh;
+			overflow-y: auto;
+		}
+	}
+}

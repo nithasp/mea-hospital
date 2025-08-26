@@ -1,0 +1,209 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<app-individual-order-tables
+		[catalogId]="'medication'"
+		[title]="t('medication')"
+		[iconColor]="'text-primary-500'"
+		[buttonColor]="'!bg-primary-100'"
+		[isReorder]="true"
+		[mode]="'edit'"
+		[showCount]="false"
+		[titleIcon]="'capsule-pill'">
+		<ng-container slotTable>
+			<app-generic-table
+				[cellTemplate]="{
+					orderType: orderTypeTemplate,
+					viewNote: viewNoteTemplate,
+					itemName: itemNameTemplate,
+					quantity: quantityTemplate,
+					prescription: prescriptionTemplate,
+					checkIn: checkInTemplate,
+          price: priceTemplate,
+          orderBy: orderByNameTemplate,
+          orderDate: orderDateTemplate
+				}"
+				[isLoading]="isLoading"
+				[columns]="columns"
+				[data]="workListMedicationOrder"
+        [rowDisabler]="medicationRowDisabler"
+        [checkboxPosition]="'start'"
+        [isMultiSelectable]="!admissionOrderView && !isViewMode"
+        [isRowHover]="true"
+        [isRowSelectable]="!admissionOrderView && !isViewMode"
+        [isRowClickDisabled]="!admissionOrderView && !isViewMode"
+        [hasSelectedRows]="!admissionOrderView && !isViewMode"
+        [showPaginator]="false"
+        [rowSelectionFormatter]="!admissionOrderView && !isViewMode ? rowSelectionFormatter : {}"
+        [rowSelected]="!admissionOrderView && !isViewMode ? rowResourceSelection.selected : []"
+        (rowSelectionChanged)="!admissionOrderView && !isViewMode ? rowResourceSelectionChanged($event) : null"
+        [message]="message">
+			</app-generic-table>
+
+			<ng-template #orderTypeTemplate let-col="colDef" let-index="index" let-row>
+				<ng-container *ngIf="row?.order_type?.name === this.orderTypeEnum.STATS">
+					<div class="border-l-warn-default border-l-2 -mt-[15px] left-0 h-[55px] absolute"></div>
+				</ng-container>
+				<app-chip-set
+        [isDisabled]="row.order_item_status === patientOrderStatusEnum.CANCELLED"
+					[size]="'md'"
+					[list]="row?.order_type?.name"
+					[status]="getStatus(row?.order_type?.name)"
+					[isClickable]="false">
+				</app-chip-set>
+			</ng-template>
+
+      <ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+        <app-price-info-view
+        [totalPrice]="row.price"
+        [totalReimbursementPrice]="row.totalReimbursementPrice"
+        [totalNonReimbursementPrice]="row.totalNonReimbursementPrice"
+        >
+        </app-price-info-view>
+      </ng-template>
+
+      <ng-template #orderByNameTemplate let-col="colDef" let-index="index" let-row>
+        <div class="flex flex-col gap-2">
+          <span>{{ row.created_by_name }}</span>
+          <ng-container *ngIf="row.on_behalf">
+            <div>
+              <span [title]="row.on_behalf.person_detail_id_ulid.person_full_name" >{{ row.on_behalf.person_detail_id_ulid.person_full_name }} 
+              </span>
+              <span class="text-primary-500 text-bold truncate">
+                ({{t('on_behalf')}})
+              </span>
+
+            </div>
+          </ng-container>
+        </div>
+      </ng-template>
+
+			<ng-template #itemNameTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex items-center">
+					<div class="flex flex-col gap-2">
+						<span>{{ row.drug_item_id.item_name }}</span>
+						<span [ngClass]="row.order_item_status === patientOrderStatusEnum.CANCELLED ? 'text-muted' : 'text-primary-500 text-bold'">{{ row.drug_item_id.item_id }}</span>
+					</div>
+					<div class="ml-2">
+						<ng-container *ngIf="row.is_off">
+							<app-chip-set  class="!pointer-events-auto" [list]="t('off')" [size]="'md'" [popoverTriggerFor]="offPopover" popoverTriggerOn="hover">
+							</app-chip-set>
+
+							<app-popover
+								#offPopover="popover"
+								[isCustomHTML]="true"
+								[classList]="'popover-radius-md popover-dark-bg'">
+								<div class="p-2">
+									<span> {{ t("off_by") }}: {{ row.off_by_name | isEmpty }} </span>
+									<span>
+										{{ row.off_date_time }}
+									</span>
+								</div>
+							</app-popover>
+						</ng-container>
+
+						<ng-container *ngIf="row.order_item_status === patientOrderStatusEnum.CANCELLED">
+							<app-icon
+								[icon]="'info'"
+								[popoverTriggerOn]="'hover'"
+								class="rounded-full p-1 bg-warn-100 !pointer-events-auto"
+								[classRoot]="'text-warn-default'"
+								[popoverTriggerFor]="infoPopover"
+								popoverTriggerOn="hover">
+							</app-icon>
+							<app-popover
+								#infoPopover="popover"
+								[isCustomHTML]="true"
+								[classList]="'popover-radius-md popover-dark-bg'"
+								[fixedWidth]="500">
+								<div>
+									<div class="flex gap-2 p-2">
+										<span>
+											{{ row.updated_at }}
+										</span>
+									</div>
+									<div class="flex gap-2 p-2">
+										<span> {{ t("canceled_by") }}: {{ row.updated_by_name }} </span>
+									</div>
+									<div class="flex gap-2 p-2">
+										<span> {{ t("reason") }}: {{ row.cancel_reason }} </span>
+									</div>
+								</div>
+							</app-popover>
+						</ng-container>
+					</div>
+				</div>
+			</ng-template>
+
+			<ng-template #viewNoteTemplate let-col="colDef" let-index="index" let-row>
+				<app-button
+					[color]="'primary'"
+					[variant]="'basic'"
+					[size]="'sm'"
+					[isDisabled]="!row.note || row.order_item_status === patientOrderStatusEnum.CANCELLED"
+					(clicked)="openNote(row)">
+					<app-icon [icon]="'note'" [color]="'primary'"></app-icon>
+					<span>{{ t("view") }}</span>
+				</app-button>
+			</ng-template>
+
+			<ng-template #quantityTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+				<ng-container *ngFor="let medication of row.prescription_item; let templateIndex = index; let isLast = last">
+					{{ medication.medication_item_quantity }}
+					<section class="h-4 flex items-end">
+						<hr class="w-full" *ngIf="!isLast" />
+					</section>
+				</ng-container>
+			</ng-template>
+
+			<ng-template #prescriptionTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-set [isClickable]="false" [list]="formattedPrescriptionTemplate(row)" [displayedChipCount]="7">
+				</app-chip-set>
+			</ng-template>
+
+			<ng-template #checkInTemplate let-col="colDef" let-index="index" let-row>
+				<ng-container *ngIf="row.check_in_status === 1; else checkMedicationTemplate">
+					<app-button
+            *ngIf="!isViewMode"
+						[variant]="row?.isConfirmed ? 'stroked' : 'flat'"
+						size="sm"
+						[isDisabled]="
+							row.pharmacy_status.name === OPDPharmacyStatusEnum.CANCELED ||
+							row.pharmacy_status.name !== OPDPharmacyStatusEnum.DISPENSE
+						"
+						[customClass]="
+							row.pharmacy_status.name === OPDPharmacyStatusEnum.CANCELED ||
+							row.pharmacy_status.name !== OPDPharmacyStatusEnum.DISPENSE
+								? 'button-forward-doc'
+								: '!bg-cyan-100 !text-cyan-500'
+						">
+						{{ t("checked_in") }}
+					</app-button>
+				</ng-container>
+				<ng-template #checkMedicationTemplate>
+					<app-button
+            *ngIf="!isViewMode"
+						[variant]="row?.isConfirmed ? 'stroked' : 'flat'"
+						size="sm"
+						[isDisabled]="
+							row.pharmacy_status.name === OPDPharmacyStatusEnum.CANCELED ||
+							row.pharmacy_status.name !== OPDPharmacyStatusEnum.DISPENSE
+						"
+						(clicked)="checkMedicationTemplated(row)"
+						[customClass]="
+							row.pharmacy_status.name === OPDPharmacyStatusEnum.CANCELED ||
+							row.pharmacy_status.name !== OPDPharmacyStatusEnum.DISPENSE
+								? 'button-forward-doc'
+								: '!bg-cyan-500'
+						">
+						{{ t("check_in") }}
+					</app-button>
+				</ng-template>
+			</ng-template>
+      <ng-template #orderDateTemplate let-col="colDef" let-index="index" let-row>
+        <span>
+          {{ row.parent_order_date_time ? (row.parent_order_date_time) : (row.created_at) }}
+        </span>
+      </ng-template>
+      
+		</ng-container>
+	</app-individual-order-tables>
+</ng-container>

@@ -1,0 +1,120 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-dialog [templateContent]="content" [templateFooter]="footer"> </app-dialog>
+
+	<ng-template #content>
+		<div class="w-[50%]">
+			<section class="grid grid-cols-2 gap-form">
+				<app-button
+					class="w-full block"
+					[variant]="'stroked'"
+					[color]="'accent'"
+					[size]="'lg'"
+					[classRoot]="'w-full'"
+					[popoverTriggerFor]="roomViewPopover"
+					popoverTriggerOn="click"
+					(clicked)="onOpenHospitalBuildingPopover()">
+					<span class="text-accent-default hospital-dept-title">{{
+						(!hospitalTitle ? t("select_hospital") : hospitalTitle) +
+							"/" +
+							(!buildingTitle ? t("building") : buildingTitle)
+					}}</span>
+				</app-button>
+				<app-select
+					#roomDropDown
+					[control]="roomFormControl"
+					[elementId]="'rooms'"
+					[isAsyncData]="true"
+					[isV2Apis]="true"
+					[isMultiple]="true"
+					[maxLength]="'5'"
+					[errorMaxLength]="t('select_only_upto_rooms', { length: 5 })"
+					[isSearchable]="true"
+					[apiCallV2]="getRoomsAPI"
+					[pageConfigV2]="roomPageConfig"
+					[placeholder]="t('select_rooms_max', { length: 5 })"
+					(selectionChanged)="roomSelectionChanged($event)">
+				</app-select>
+			</section>
+		</div>
+
+		<app-schedule-calendar
+			[rooms]="selectedRooms"
+			[statusMapping]="statusMapping"
+			(eventAdded)="handleNewEvent($event)"
+			(eventUpdated)="handleNewEvent($event)"
+			[events]="newEvents"></app-schedule-calendar>
+	</ng-template>
+	<ng-template #footer>
+		<div>
+			<app-button [mat-dialog-close]="false" type="button" variant="stroked" class="mr-2">
+				<span>{{ t("Cancel") }}</span>
+			</app-button>
+			<app-button (clicked)="onSubmitRoom()">
+				<span>{{ t("apply") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<section>
+		<app-popover
+			#roomViewPopover="popover"
+			[fixedWidth]="600"
+			[fixedHeight]="400"
+			[isPopoverVisible]="isPopoverOpen"
+			[isCustomHTML]="true"
+			[focusTrapAutoCaptureEnabled]="false"
+			[position]="['below', 'after']"
+			[classList]="'popover-radius-xs'"
+			[closeOnBackdropClick]="false">
+			<section class="p-8">
+				<div class="mb-3 items-start">
+					<span>{{ t("hospital_building") }}</span>
+				</div>
+				<app-select
+					[elementId]="'hospital'"
+					[apiCall]="hospitalsDropdown"
+					[control]="hospitalFormControl"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[placeholder]="t('hospital') + ' :'"
+					(selectionChanged)="onHospitalSelectionChanged($event)">
+				</app-select>
+
+				<app-select
+					[elementId]="'buildings'"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[isPaginatedData]="true"
+					[control]="buildingFormControl"
+					[apiCall]="loadBuildings"
+					[placeholder]="t('building') + ' :'"
+					[isDependent]="true"
+					[isReset]="hospitalReset"
+					(selectionChanged)="onBuildingSelectionChanged($event)">
+				</app-select>
+
+				<section class="flex flex-column items-end h-52">
+					<div class="flex flex-row items-center justify-between w-full">
+						<div>
+							<app-button (clicked)="clearSelection()">
+								{{ t("clear_selection") }}
+							</app-button>
+						</div>
+						<div>
+							<div class="py-xs px-md flex flex-row justify-end">
+								<div class="flex flex-row gap-2">
+									<app-button [color]="'accent'" (clicked)="cancelPopup()">
+										{{ t("Cancel") }}
+									</app-button>
+									<app-button (clicked)="isPopoverOpen = false">
+										{{ t("apply") }}
+									</app-button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+			</section>
+		</app-popover>
+	</section>
+</ng-container>

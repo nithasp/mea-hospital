@@ -1,0 +1,27 @@
+:host {
+	::ng-deep {
+		.borderless {
+			.mdc-text-field--outlined:not(.mdc-text-field--invalid):not(:focus):not(:hover) {
+				--mdc-outlined-text-field-outline-width: 0px;
+			}
+
+			.ng-select-container {
+				padding: 0 !important;
+
+				.ng-placeholder {
+					@apply text-accent-400 #{!important};
+				}
+			}
+
+			&.ng-appearance-outline {
+				.ng-select-container.ng-has-value {
+					&.ng-appearance-outline {
+						&::after {
+							border: 0;
+						}
+					}
+				}
+			}
+		}
+	}
+}

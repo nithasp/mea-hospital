@@ -1,0 +1,50 @@
+<div class="filter-wrapper">
+	<button class="btns btns-defualt filter-button text-accent-500 bordered" (click)="toggleFilter()">
+		{{ title }}:
+		<!-- <span class=""> {{ selectedValue }} , {{ selectedValue2 }} </span> -->
+		<div class="icon-filter mx-1">
+			<app-icon [icon]="'tune'"></app-icon>
+		</div>
+	</button>
+	<div class="checkbox-filter" *ngIf="isFilterOpen">
+		<div class="filter-box">
+			<div class="list-option">
+				<p *ngIf="selectedValue && selectedValue2; else elseBlock" class="text-accent-500 pb-4">
+					{{ supTitle }}: {{ selectedValue }} , {{ selectedValue2 }}
+				</p>
+				<ng-template #elseBlock>
+					<p class="text-accent-500 pb-4">{{ supTitle }}: {{ selectedValue }}{{ selectedValue2 }}</p>
+				</ng-template>
+				<mat-form-field appearance="outline">
+					<mat-label>{{ optionTitle }}</mat-label>
+					<mat-select [(ngModel)]="selectedValue" name="Dropdown1">
+						<mat-option *ngFor="let item of filterItems" [value]="item.label">
+							{{ item.label }}
+						</mat-option>
+					</mat-select>
+				</mat-form-field>
+				<mat-form-field *ngIf="optionTitle2" appearance="outline">
+					<mat-label>{{ optionTitle2 }}</mat-label>
+					<mat-select [(ngModel)]="selectedValue2" name="Dropdown2">
+						<mat-option *ngFor="let item of filterItems2" [value]="item.label">
+							{{ item.label }}
+						</mat-option>
+					</mat-select>
+				</mat-form-field>
+			</div>
+
+			<hr />
+			<div class="filter-footer">
+				<a class="text-accent-500" (click)="clearFilters()">Clear section</a>
+				<div>
+					<app-button class="mx-1" [color]="'accent'" [size]="'md'" (click)="cancel()">
+						<span>Cancel</span>
+					</app-button>
+					<app-button class="mx-1" [color]="'primary'" [size]="'md'" (click)="applyFilters()">
+						<span class="text-white">Apply</span>
+					</app-button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

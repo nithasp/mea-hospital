@@ -1,0 +1,36 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		[isLoading]="isLoading"
+		[isDefaultHeaderVisible]="false"
+		[templateHeader]="header"
+		[templateFooter]="footer"
+		[isContentPaddingNone]="true">
+		<div class="bg-accent-100 p-2">
+			<div class="flex flex-col items-center bg-white">
+				<img [height]="200" [src]="data.imageSource" alt="image files" />
+			</div>
+		</div>
+	</app-modal>
+
+	<ng-template #header>
+		<div class="p-4 flex items-center justify-between">
+			<div class="text-h5 font-semibold">{{ t("preview") }}</div>
+			<div>
+				<app-button [status]="'white'" [size]="'sm'" [variant]="'basic'" [mat-dialog-close]="false">
+					<app-icon [icon]="'cross'" [classRoot]="'text-accent-default'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex gap-cta mr-2">
+			<app-button [mat-dialog-close]="false" [size]="'md'" [color]="'accent'">
+				<span>{{ t("Back") }}</span>
+			</app-button>
+			<!--			<app-button [size]="'md'" class="ml-2" [mat-dialog-close]="false">-->
+			<!--				<span>{{ t("Save") }}</span>-->
+			<!--			</app-button>-->
+		</div>
+	</ng-template>
+</ng-container>

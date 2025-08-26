@@ -1,0 +1,44 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+  <app-page>
+    <app-sub-header slotPageHeader [classRoot]="'sub-header-profile'">
+      <app-patient-banner [isViewMode]="false" [patientId]="patientId" />
+    </app-sub-header>
+    <div class="min-h-[200px]">
+    <div>
+      <section class="w-fit bg-white mb-4">
+        <app-button [routerLink]="['/admission-center/request/admit-request/pending']" [variant]="'stroked'">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+    </div>
+    <section *ngIf="!isLoading; else loaderTemplate">
+      <app-appointment-accordion
+            [isEdit]="isEdit"
+            [admitRequestDetails]="admitRequestDetails"
+      ></app-appointment-accordion>
+      <div class="mt-4" *ngIf="admitRequestDetails.admit_status.name != admitRequestStatusEnum.PENDING || !isEdit">
+        <app-current-booked-bed
+            [isEdit]="isEdit"
+            [admitRequestDetails]="admitRequestDetails"
+        >
+        </app-current-booked-bed>
+      </div>
+      <ng-container *ngIf="isEdit">
+        <div class="mt-4">
+          <app-book-bed-list 
+          [isEdit]="!!bookedBedId.length"
+          [bookedBedIds]="bookedBedId"
+          (reloadAdmitRequest)="bedBookedEvent()"
+          [selectedRoomIds]="selectedRoomIds"
+          [selectedWardIds]="selectedWardIds"
+          ></app-book-bed-list>
+        </div>
+      </ng-container>
+    </section>
+    </div>
+    <ng-template #loaderTemplate>
+        <app-loader-content [isLoading]="true"></app-loader-content>
+    </ng-template>
+  </app-page>
+</ng-container>

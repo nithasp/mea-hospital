@@ -1,0 +1,15 @@
+<mat-card>
+	<mat-card-content class="custom-card-status">
+		<div>
+			<app-icon
+				style="border-radius: 50%; padding: 6px; color: white"
+				[style.backgroundColor]="bgColor"
+				[icon]="icon"
+				[size]="'sm'"></app-icon>
+		</div>
+		<div class="tab-content-multiline">
+			<span class="tab-text-title">{{ title }}</span>
+			<span class="tab-text-highlighted">{{ count }}</span>
+		</div>
+	</mat-card-content>
+</mat-card>

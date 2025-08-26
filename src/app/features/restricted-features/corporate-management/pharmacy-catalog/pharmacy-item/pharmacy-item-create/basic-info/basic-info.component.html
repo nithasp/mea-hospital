@@ -1,0 +1,448 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<form [formGroup]="baseInfoFormControl">
+		<app-card>
+			<app-block-info>
+				<div slotBlockTitle>
+					<span *ngIf="!isEdit; else editHeader">{{ t("new_drug_item") }}</span>
+					<ng-template #editHeader>
+						<span>{{ t("edit_drug_item") }}</span></ng-template
+					>
+					:
+				</div>
+
+				<span class="font-medium text-primary-900 text-label2">{{ t("basic_info") }}:</span>
+				<div class="grid-form grid-cols-2 gap-form mt-2">
+          <app-select 
+            #drugItemId 
+            [elementId]="'drug-item-id'"
+            [label]="t('drug_item_id')"
+            [placeholder]="t('drug_item_id')"
+            [isReload]="isDrugItemIdReload"
+            [control]="baseInfoFormControl.controls.inventory_item_id"
+            [apiCallV2]="drugItemIdListApi" 
+            [isV2Apis]="true"
+            [pageConfigV2]="drugItemIdFilters" 
+            [isAsyncData]="true" 
+            [isRequired]="true" 
+            [isSearchable]="true" 
+            [isMultiple]="false"
+            (selectionChanged)="drugItemIdValueChanges($event)">
+          </app-select>
+					<div>
+            <app-text-info [elementId]="'search-keyword'" [title]="t('search_keyword')">
+              <app-chip-set
+                [isClickable]="false"
+                [list]="formattedKeywords"
+                [displayedChipCount]="3"></app-chip-set>
+            </app-text-info>
+          </div>
+          <section class="gap-form flex">
+            <div class="w-3/4">
+              <app-select 
+                #drugItemName 
+                [elementId]="'drug-item-name'"
+                [label]="t('drug_item_name')"
+                [placeholder]="t('drug_item_name')"
+                [isReload]="isDrugItemNameReload"
+                [control]="baseInfoFormControl.controls.inventory_item_name"
+                [apiCallV2]="drugItemNameListApi" 
+                [isV2Apis]="true"
+                [pageConfigV2]="drugItemNameFilters" 
+                [isAsyncData]="true" 
+                [isRequired]="true" 
+                [isSearchable]="true" 
+                [isMultiple]="false"
+                (selectionChanged)="drugItemNameValueChanges($event)">
+              </app-select>
+            </div>
+            <div class="w-1/4">
+              <app-text-info [elementId]="'dispensing-unit'" [title]="t('dispensing_unit')">
+                {{dispensingUnit.unit_english | isEmpty}}
+              </app-text-info>
+            </div>
+          </section>
+          <section class="gap-form flex">
+            <div class="w-3/4">
+              <app-input-text
+                [elementId]="'drug_item_name_th'"
+                [label]="t('drug_item_name_th')"
+                [control]="baseInfoFormControl.controls.item_name_local"
+                [placeholder]="t('drug_item_name_th')">
+              </app-input-text>
+            </div>
+            <div class="w-1/4">
+              <app-text-info [elementId]="'dispensing-unit-th'" [title]="t('dispensing_unit_th')">
+                {{dispensingUnit.unit_local | isEmpty}}
+              </app-text-info>
+            </div>
+          </section>
+
+					<app-select
+						[isAsyncData]="true"
+						[isV2Apis]="true"
+						[apiCallV2]="genericNameApi"
+						[pageConfigV2]="genericNameFilter"
+						[isMultiple]="true"
+						[maxSelection]="5"
+						[control]="baseInfoFormControl.controls.generic_name"
+						[elementId]="'generic_name_form'"
+						[label]="t('generic_name')"
+						[placeholder]="t('generic_name')"
+						[isSearchable]="true"
+					></app-select>
+					<div></div>
+<!--
+					<app-input-chips
+						[chipsListLength]="5"
+						[elementId]="'generic_name'"
+						[errorMinLimit]="t('min_len_3')"
+						[label]="t('generic_name')"
+						[placeholder]="t('generic_name')"
+						[control]="baseInfoFormControl.controls.generic_name"
+						[chipsList]="genericName"></app-input-chips>
+
+					<app-input-chips
+						[chipsListLength]="5"
+						[elementId]="'generic_name_th'"
+						[errorMinLimit]="t('min_len_3')"
+						[label]="t('generic_name_th')"
+						[placeholder]="t('generic_name_th')"
+						[control]="baseInfoFormControl.controls.generic_name_local"
+						[chipsList]="genericNameTH"></app-input-chips> -->
+
+					<app-input-text
+						[elementId]="'trade_name'"
+						[label]="t('trade_name')"
+						[control]="baseInfoFormControl.controls.trade_name"
+						[placeholder]="t('trade_name')">
+					</app-input-text>
+					<app-input-text
+						[elementId]="'trade_name_th'"
+						[label]="t('trade_name_th')"
+						[control]="baseInfoFormControl.controls.trade_name_local"
+						[placeholder]="t('trade_name_th')">
+					</app-input-text>
+					<section class="gap-form flex">
+						<div class="w-1/2">
+							<app-input-text
+								[elementId]="'strength_number'"
+								[label]="t('strength_number')"
+								[control]="baseInfoFormControl.controls.strength"
+								[placeholder]="t('strength_number')">
+							</app-input-text>
+						</div>
+						<div class="w-1/2 gap-form flex">
+							<app-select
+								[apiCallV2]="unitStrengthApi"
+								[isV2Apis]="true"
+								class="w-1/2"
+								[control]="baseInfoFormControl.controls.strength_unit"
+								[pageConfigV2]="unitStrengthFilter"
+								[isAsyncData]="true"
+								[elementId]="'strength_uint'"
+								[label]="t('strength_uint')"
+								[placeholder]="t('strength_uint')"
+								[isSearchable]="true"></app-select>
+							<app-select
+								[pageConfigV2]="unitDosageFromFilter"
+								[isV2Apis]="true"
+								class="w-1/2"
+								[apiCallV2]="dosageFromApi"
+								[control]="baseInfoFormControl.controls.dosage_form"
+								[isAsyncData]="true"
+								[elementId]="'dosage_form'"
+								[label]="t('dosage_form')"
+								[placeholder]="t('dosage_form')"
+								[isSearchable]="true">
+							</app-select>
+						</div>
+					</section>
+					<app-input-radio
+						[label]="t('item_source')"
+						[classRoot]="'h-[40px]'"
+						[isSubscript]="false"
+						[control]="baseInfoFormControl.controls.item_source"
+						[data]="itemSource">
+					</app-input-radio>
+
+					<app-input-textarea
+						[rows]="4"
+						[maxLength]="descMaxChar"
+						[elementId]="'indication'"
+						[isLength]="false"
+						[label]="t('indication')"
+						[control]="baseInfoFormControl.controls.indication"
+						[placeholder]="t('indication')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="4"
+						[maxLength]="descMaxChar"
+						[isLength]="false"
+						[elementId]="'indication_th'"
+						[label]="t('indication_th')"
+						[control]="baseInfoFormControl.controls.indication_local"
+						[placeholder]="t('indication_th')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="4"
+						[maxLength]="descMaxChar"
+						[elementId]="'special_note'"
+						[isLength]="false"
+						[label]="t('special_note')"
+						[control]="baseInfoFormControl.controls.special_note"
+						[placeholder]="t('special_note')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="4"
+						[maxLength]="descMaxChar"
+						[isLength]="false"
+						[elementId]="'special_note_th'"
+						[label]="t('special_note_th')"
+						[control]="baseInfoFormControl.controls.special_note_local"
+						[placeholder]="t('special_note_th')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="4"
+						[maxLength]="descMaxChar"
+						[isLength]="false"
+						[elementId]="'pharmaceutical_properties'"
+						[label]="t('pharmaceutical_properties')"
+						[control]="baseInfoFormControl.controls.pharmaceutical_properties"
+						[placeholder]="t('pharmaceutical_properties')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="4"
+						[maxLength]="descMaxChar"
+						[elementId]="'pharmaceutical_properties_th'"
+						[isLength]="false"
+						[control]="baseInfoFormControl.controls.pharmaceutical_properties_local"
+						[label]="t('pharmaceutical_properties_th')"
+						[placeholder]="t('pharmaceutical_properties_th')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="4"
+						[maxLength]="descMaxChar"
+						[elementId]="'description'"
+						[isLength]="false"
+						[label]="t('description')"
+						[control]="baseInfoFormControl.controls.description"
+						[placeholder]="t('description')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="4"
+						[maxLength]="descMaxChar"
+						[elementId]="'description_th'"
+						[isLength]="false"
+						[label]="t('description_th')"
+						[control]="baseInfoFormControl.controls.description_local"
+						[placeholder]="t('description_th')">
+					</app-input-textarea>
+
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("order_notification_message") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'"
+									[popoverTriggerFor]="notification_inactive"
+									popoverTriggerOn="click"
+									[control]="baseInfoFormControl.controls.order_confirm_text_status"
+									(toggleChange)="showNotificationOrder($event)">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<ng-container *ngIf="!isOrderInactive">
+								<app-input-textarea
+									[isRequired]="true"
+									[rows]="4"
+									[maxLength]="descMaxChar"
+									[isSubscript]="false"
+									[classField]="'!bg-white'"
+									[isLength]="false"
+									[label]="t('enter_notification_message')"
+									[control]="baseInfoFormControl.controls.order_confirm_text"
+									[placeholder]="t('enter_notification_message')">
+								</app-input-textarea>
+							</ng-container>
+							<p class="text-label4 text-accent-400 py-2">{{ t("notification_message_hint") }}</p>
+							<ng-container *ngIf="isOrderInactive">
+								<hr class="col-span-full border-hr-darker pb-2" />
+								<p class="text-label2 text-accent-400">{{ t("inactive_note") }}</p>
+								<p class="">{{ baseInfoFormControl.controls.order_note.value | isEmpty }}</p>
+							</ng-container>
+						</div>
+					</app-card-inner>
+					<div>
+						<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+							<div slotCardTitle class="flex justify-between w-full">
+								<span>{{ t("item_in_hospital") }}</span>
+								<div>
+									<app-input-slide-toggle
+										[isChecked]="false"
+										[isToggleGray]="true"
+										[size]="'sm'"
+										[control]="baseInfoFormControl.controls.item_in_hospital">
+									</app-input-slide-toggle>
+								</div>
+							</div>
+							<div slotCardContent>
+								<p class="text-label4 text-accent-400">
+									{{ t("item_in_hospital_tip") }}
+								</p>
+							</div>
+						</app-card-inner>
+
+						<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+							<div slotCardTitle class="flex justify-between w-full">
+								<span>{{ t("active_status") }}</span>
+								<div>
+									<app-input-slide-toggle
+										[isChecked]="false"
+										[isToggleGray]="true"
+										[size]="'sm'"
+										[elementId]="'active_status_toggle'"
+										[popoverTriggerFor]="active_status_inactive"
+										popoverTriggerOn="click"
+										[control]="baseInfoFormControl.controls.is_active"
+										(toggleChange)="showActiveStatus($event)">
+									</app-input-slide-toggle>
+								</div>
+							</div>
+							<div slotCardContent>
+								<ng-container *ngIf="!isActiveStatusInactive; else activeStatusInactive">
+									<section class="grid-cols-1 gap-form grid-form">
+										<app-input-date
+											[classRoot]="'w-full '"
+											class="!bg-white"
+											[isSubscript]="baseInfoFormControl.controls.start_date.invalid"
+											[elementId]="'start-dt'"
+											[control]="baseInfoFormControl.controls.start_date"
+											[label]="t('start_date')">
+										</app-input-date>
+									</section>
+								</ng-container>
+								<ng-template #activeStatusInactive>
+									<p class="text-label4 text-accent-400 pb-2">{{ t("inactive_tip") }}</p>
+									<hr class="col-span-full border-hr-darker pb-2" />
+									<p class="text-label2 text-accent-400">{{ t("inactive_note") }}</p>
+									<p class="">{{ baseInfoFormControl.controls.active_status_note.value | isEmpty }}</p>
+								</ng-template>
+							</div>
+						</app-card-inner>
+					</div>
+<!--					<div class="w-full">-->
+<!--						<div class="text-accent-400">{{ t("uploaded_image_label") }}</div>-->
+<!--						<div class="w-full mt-2">-->
+<!--							<app-file-upload-gallery-->
+<!--								[uploadDocumentEnum]="uploadDocumentEnum.PHARMA_IMAGE_UPLOAD"-->
+<!--								[isDuplicateCreate]="isDuplicateCreate"-->
+<!--								[control]="baseInfoFormControl.controls.image_files"-->
+<!--								[maxUploads]="4"></app-file-upload-gallery>-->
+<!--						</div>-->
+<!--					</div>-->
+<!--					<div class="w-full">-->
+<!--						<div class="text-accent-400">{{ t("upload_qr_code") }}</div>-->
+<!--						<div class="w-full mt-2">-->
+<!--							<app-file-upload-gallery-->
+<!--								(imageSelected)="orFileUploading()"-->
+<!--								[isShowFileUploader]="showQRFileUploads"-->
+<!--								[uploadDocumentEnum]="uploadDocumentEnum.PHARMA_QR_UPLOAD"-->
+<!--								[isDuplicateCreate]="isDuplicateCreate"-->
+<!--								[control]="baseInfoFormControl.controls.qr_file"-->
+<!--								(imageDeleted)="fileDeleting()"-->
+<!--								[nonFileUploaderTemp]="qrFields"-->
+<!--								[maxUploads]="1"></app-file-upload-gallery>-->
+<!--						</div>-->
+<!--						<ng-template #qrFields>-->
+<!--							<section class="mt-2">-->
+<!--								<app-input-text-->
+<!--									[elementId]="'qr_code_refers_to'"-->
+<!--									[label]="t('qr_code_refers_to')"-->
+<!--									[control]="baseInfoFormControl.controls.qr_code_refers_to"-->
+<!--									[placeholder]="t('drug_item_name')">-->
+<!--								</app-input-text>-->
+<!--								<app-input-text-->
+<!--									[elementId]="'web_site_url'"-->
+<!--									[label]="t('web_site_url')"-->
+<!--									[control]="baseInfoFormControl.controls.web_site_url"-->
+<!--									[suffixTemplate]="websiteUrlCopy"-->
+<!--									[placeholder]="t('drug_item_name_th')">-->
+<!--								</app-input-text>-->
+<!--							</section>-->
+<!--							<ng-template #websiteUrlCopy>-->
+<!--								<app-button (clicked)="copyWebLink()" variant="basic">-->
+<!--									<app-icon [icon]="'copy'"></app-icon>-->
+<!--								</app-button>-->
+<!--							</ng-template>-->
+<!--						</ng-template>-->
+<!--					</div>-->
+				</div>
+			</app-block-info>
+		</app-card>
+	</form>
+	<app-popover
+		#notification_inactive="popover"
+		[fixedWidth]="350"
+		[isCustomHTML]="true"
+		[isPopoverVisible]="isOrderNotificationPopover"
+		(closed)="popOverClosed('notification')"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'center']"
+		[classList]="''">
+		<div class="p-md grid-form grid-cols-1 gap-form">
+			<p>{{ t("Please_fill_in_the_note_after_inactivation") }}</p>
+			<app-input-textarea
+				[rows]="7"
+				[maxLength]="descMaxChar"
+				[isSubscript]="false"
+				[classField]="'!bg-white'"
+				[isLength]="false"
+				[control]="baseInfoFormControl.controls.order_note"
+				[label]="t('inactive_note')"
+				[placeholder]="t('inactive_note')">
+			</app-input-textarea>
+			<div class="w-full mt-2 flex justify-end">
+				<app-button [isDisabled]="!baseInfoFormControl.controls.order_note.valid" (clicked)="onSaveOrderInactive()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</app-popover>
+
+	<app-popover
+		#active_status_inactive="popover"
+		[fixedWidth]="350"
+		[isCustomHTML]="true"
+		[isPopoverVisible]="isActiveStatusPopover"
+		(closed)="popOverClosed('activeStatus')"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'center']"
+		[classList]="''">
+		<div class="p-md grid-form grid-cols-1 gap-form">
+			<p>{{ t("Please_fill_in_the_note_after_inactivation") }}</p>
+			<app-input-textarea
+				[rows]="7"
+				[maxLength]="descMaxChar"
+				[elementId]="'status_inactive_note'"
+				[isSubscript]="false"
+				[classField]="'!bg-white'"
+				[isLength]="false"
+				[control]="baseInfoFormControl.controls.active_status_note"
+				[label]="t('inactive_note')"
+				[placeholder]="t('inactive_note')">
+			</app-input-textarea>
+			<div class="w-full mt-2 flex justify-end">
+				<app-button
+					[isDisabled]="!baseInfoFormControl.controls.active_status_note.valid"
+					(clicked)="onSaveActiveStatus()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</app-popover>
+</ng-container>

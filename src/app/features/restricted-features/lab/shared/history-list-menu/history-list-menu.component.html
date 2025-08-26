@@ -1,0 +1,96 @@
+<app-card>
+	<app-block-info class="p-0" [isBlockContent]="false">
+		<div slotBlockTitle>List</div>
+		<div slotBlockCta>
+			<app-button variant="flat" [color]="'accent'" [size]="'sm'" (click)="loadList()">
+				<app-icon icon="reload" [size]="'xs'"></app-icon>
+				Lab
+			</app-button>
+		</div>
+		<div>
+			<div class="filters-control flex items-start pt-2">
+				<app-input-text class="mx-1 search-input" [label]="'Search'" [placeholder]="'Search'">
+					<app-button [variant]="'icon'" slotPrefix>
+						<app-icon [icon]="'search'"></app-icon>
+					</app-button>
+				</app-input-text>
+
+				<app-button class="mx-1" variant="flat" [color]="'accent'" [size]="'md'" (click)="onFilterToggled()">
+					<app-icon icon="tune" [size]="'sm'"></app-icon>
+				</app-button>
+				<div class="dropdown-filter" *ngIf="isfilterOpen">
+					<div class="filter-box">
+						<div class="status-option">
+							<p class="text-small fw-500">Status: {{ selectedStatus.length }}/{{ statusOptions.length }}</p>
+							<div class="checkbox-group">
+								<span *ngFor="let items of statusOptions">
+									<input
+										class="statuschecks"
+										type="checkbox"
+										[value]="items.id"
+										(change)="onStatusChange(items)"
+										[checked]="selectedStatus.includes(items.id)" />
+									<label class="checkbox-caption tag-{{ items.label }}">
+										<app-icon
+											[class]="items.enumValue"
+											[icon]="getIconByStatus(items.enumValue)"
+											[size]="'sm'"></app-icon>
+										{{ items.label }}</label
+									>
+								</span>
+							</div>
+						</div>
+
+						<hr />
+						<div class="filter-footer">
+							<a class="text-small fw-500" (click)="clearFilters()">Clear section</a>
+							<div class="pt-1">
+								<app-button class="pr-1" variant="flat" [color]="'accent'" [size]="'md'" (click)="onFilterToggled()">
+									Cancel
+								</app-button>
+								<app-button variant="flat" [size]="'md'" (click)="onFilterApply()"> Apply</app-button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<cdk-accordion class="lab-history p-0">
+				<cdk-accordion-item
+					*ngFor="let item of items; let idx = index"
+					#accordionItem="cdkAccordionItem"
+					class="lab-history-items"
+					role="button"
+					tabindex="0"
+					[attr.id]="'accordion-header-' + idx"
+					[(expanded)]="item.expanded"
+					[attr.aria-expanded]="accordionItem.expanded"
+					[attr.aria-controls]="'accordion-body-' + idx">
+					<div class="lab-history-items-header" (click)="accordionItem.toggle()">
+						<!-- Visit No: {{ item.visit_no }} - -->
+						<span> Date: {{ item.created_at | commonDateTime }}</span>
+						<span class="lab-history-items-description flex items-center">
+							<app-icon
+								[color]="'primary'"
+								[icon]="accordionItem.expanded ? IconNames.CLOSE : IconNames.OPEN"
+								[size]="'sm'"></app-icon>
+						</span>
+					</div>
+					<div
+						class="lab-history-items-body"
+						role="region"
+						[style.display]="accordionItem.expanded ? '' : 'none'"
+						[attr.id]="'accordion-body-' + idx"
+						[attr.aria-labelledby]="'accordion-header-' + idx">
+						<ul>
+							<li *ngFor="let detail of item.examination_details; let i = index" class="items-list">
+								<p>{{ detail.lab_class }}: {{ detail.lab_item }}</p>
+								<app-icon [class]="detail.status" [icon]="getIconByStatus(detail.status)" [size]="'sm'"></app-icon>
+							</li>
+						</ul>
+					</div>
+				</cdk-accordion-item>
+			</cdk-accordion>
+		</div>
+	</app-block-info>
+</app-card>

@@ -1,0 +1,49 @@
+<ng-container *transloco="let t; read: 'facilityResource'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{
+				hospitalRoomIdUlid ? (isEditMode ? t("Edit Hospital Room") : t("View Hospital Room")) : t("Add Hospital Room")
+			}}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Hospital Room'), url: ['..'] },
+						{ label: hospitalRoomIdUlid ? (isEditMode ? t('Edit') : t('View')) : t('Add') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-error-handler>
+				<div class="flex flex-col gap-lg">
+					<app-hospital-room-form
+						[isEditMode]="isEditMode"
+						[hospitalRoomIdUlid]="hospitalRoomIdUlid"></app-hospital-room-form>
+					<div class="actions flex justify-end gap-cta">
+						<ng-container *ngIf="(hospitalRoomIdUlid && isEditMode) || !hospitalRoomIdUlid; else viewAction">
+							<app-button (clicked)="back()" [elementId]="'hos-room-can-btn'" type="button" variant="basic">
+								<span>{{ t("Cancel") }}</span>
+							</app-button>
+							<app-button
+								(clicked)="saveHospitalRoom()"
+								[elementId]="'hos-room-save-btn'"
+								[isDisabled]="isSubmitting"
+								[isLoading]="isSubmitting"
+								type="button">
+								<span>{{ t("Save") }}</span>
+								<app-icon [icon]="'check'"></app-icon>
+							</app-button>
+						</ng-container>
+
+						<ng-template #viewAction>
+							<app-button (clicked)="back()" [elementId]="'hos-room-back-btn'" type="button">
+								<app-icon [icon]="'arrow-left'"></app-icon>
+								<span>{{ t("Back") }}</span>
+							</app-button>
+						</ng-template>
+					</div>
+				</div>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

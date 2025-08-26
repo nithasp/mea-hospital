@@ -1,0 +1,23 @@
+<div class="flex space-x-sm size-{{ size }}">
+	<ng-container *ngFor="let item of items; let i = index">
+		<ng-container *ngIf="groupArray?.length">
+			<ng-container [formGroup]="groupArray[i]">
+				<div class="flex items-center">
+					<app-input-checkbox
+						(selectionChanged)="checkboxStateChangeHandler($event, i)"
+						[control]="groupArray[i].controls.isSelected"></app-input-checkbox>
+					<app-select
+						(selectionChanged)="selectionChangeHandler($event, i)"
+						[apiCall]="item.obs$"
+						[control]="groupArray[i].controls.selectedDropdown"
+						[isDisabled]="selectedGroupIndex === null || i !== selectedGroupIndex"
+						[isInline]="true"
+						[size]="size"
+						[isPaginatedData]="item.isPaginatedData"
+						[isSubscript]="false"
+						[placeholder]="$any(item.placeholder | async)"></app-select>
+				</div>
+			</ng-container>
+		</ng-container>
+	</ng-container>
+</div>

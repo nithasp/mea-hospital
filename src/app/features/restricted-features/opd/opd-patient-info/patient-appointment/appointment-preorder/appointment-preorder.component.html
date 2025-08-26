@@ -1,0 +1,93 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div class="bg-card px-4">
+    <app-block-info>
+      <div slotBlockTitle class="py-sm">{{t('pre_orders')}}&nbsp;:</div>
+      <div>
+        <app-patient-order-create  #patientOrderCreateComp
+        [patientOrderForm]="patientOrderForm" [reset]="resetPreOrderForm"
+                      [severityList]="severityList" [outletsList]="outletsList" [masterTypes]="masterTypes"
+                      [staffTypes]="staffTypes" (blockingOrder)="blockingOrder($event)" [reOrderData]="reOrderList"
+                      [preOrders]="true"
+                      [mode]="mode"
+                      [visitOrderType]="visitOrderType"
+                      (medicationOrderConfirmation)="medicationOrderConfirmation($event)"
+                      (selectedCatalogChange)="setSelectedCatalog($event)"></app-patient-order-create>
+      </div>
+      <div *ngIf="showShippingOption" class="flex flex-col gap-y-2 col-span-full mb-3">
+        <span class="text-body3 text-muted mb-2"> {{ t('shipping_option') }}:</span>
+
+        <app-input-radio
+          (selectionChanged)="onShippingOptionChange($event)"
+          [control]="patientAppointmentForm.controls.telemedShippingType"
+          [data]="shippingOptionType"
+          [defaultValue]="patientAppointmentForm.controls.telemedShippingType.value"
+          [isRequired]="true"
+          [isSubscript]="false"
+          [elementId]="'radio-telemed-shipping'"
+          [isGrid]="true"
+          [isRAdioAlign]="true">
+          <ng-container *ngIf="patientAppointmentForm.controls.telemedShippingTypeValue.value === telemedShippingTypeEnum.POSTAL_SERVICE; else defaultShippingOption">
+            <div class="flex flex-col gap-y-2 col-span-full">
+              <span class="text-body3 text-muted my-2">{{ t('select_delivery_address') }}</span>
+              <app-input-radio
+                *ngIf="showPrimaryAddressControl"
+                [data]="postalServiceOption"
+                [control]="patientAppointmentForm.controls.postalServiceType"
+                [isRequired]="true"
+                [isSubscript]="false"
+                [elementId]="'radio-telemed-shipping-address'"
+                [isGrid]="true"
+                [isRAdioAlign]="true"
+                [contentTemplateRef]="postalServiceContentTemplate"
+                (selectionChanged)="onPostalServiceChange($event)" />
+
+              <app-input-textarea
+                *ngIf="!showPrimaryAddressControl"
+                [label]="t('address')"
+                [placeholder]="t('address')"
+                [control]="patientAppointmentForm.controls.telemedShippingAddress"
+                [isSubscript]="false" />
+            </div>
+          </ng-container>
+
+          <ng-template #defaultShippingOption>
+            <div class="mt-2">
+              <app-select
+              [label]="t('outlet')"
+              [placeholder]="t('outlet')"
+              [elementId]="'shipping-option-outlet-select'"
+              [isAsyncData]="false"
+              [isClearable]="false"
+              [control]="patientAppointmentForm.controls.telemedShippingOutlet"
+              [options]="outletsList"
+              [isRequired]="true"
+              [isSetDefaultValue]="!patientAppointmentForm.controls.telemedShippingOutlet.value"
+              [setInitialValueAsDefault]="!patientAppointmentForm.controls.telemedShippingOutlet.value"
+              [isSubscript]="false"
+              />
+            </div>
+          </ng-template>
+
+          <ng-template #postalServiceContentTemplate let-item="item">
+            <div class="my-1">
+              <app-input-textarea
+              *ngIf="item.value === 'primary_address'"
+              [label]="t('primary_address')"
+              [placeholder]="t('primary_address')"
+              [control]="patientAppointmentForm.controls.telemedShippingPrimaryAddress"
+              [isSubscript]="false"
+              [isDisabled]="isPrimaryAddressDisabled" />
+              <app-input-textarea
+                *ngIf="item.value === 'secondary_address'"
+                [label]="t('secondary_address')"
+                [placeholder]="t('secondary_address')"
+                [control]="patientAppointmentForm.controls.telemedShippingAddress"
+                [isSubscript]="false"
+                [isDisabled]="isSecondaryAddressDisabled" />
+            </div>
+          </ng-template>
+        </app-input-radio>
+      </div>
+    </app-block-info>
+  </div>
+</ng-container>

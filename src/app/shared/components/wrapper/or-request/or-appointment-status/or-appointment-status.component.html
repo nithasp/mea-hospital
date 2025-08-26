@@ -1,0 +1,9 @@
+<app-chip
+	[size]="'md'"
+	[status]="aptStatusChipColor[or_apt_status]"
+	[iconSuffix]="or_apt_status == ReqStatusEnum.cancelled ? 'info' : ''"
+	[iconSuffixMessage]="cancel_request_note">
+	<span class="capitalize">
+		{{ or_apt_status ?? "No Apt." }}
+	</span>
+</app-chip>

@@ -1,0 +1,24 @@
+<div class="stepper-wrapper">
+	<div *ngFor="let item of steps">
+		<div class="flex space-x-xs items-center">
+			<span
+				[ngClass]="{
+					'stepper-selected': item.isActive,
+					'stepper-completed': item.isCompleted
+				}"
+				class="step-number">
+				<ng-container *ngIf="!item.isCompleted">{{ item.step }}</ng-container>
+				<app-icon *ngIf="item.isCompleted" [icon]="'check'" [size]="'lg'"></app-icon>
+			</span>
+			<span
+				[ngClass]="{
+					'stepper-selected': item.isActive,
+					'stepper-completed': item.isCompleted
+				}"
+				class="step-label"
+				>{{ item.stepLabel$ | async }}
+			</span>
+			<hr class="bg-accent-300 h-[2px] w-[16px]" />
+		</div>
+	</div>
+</div>

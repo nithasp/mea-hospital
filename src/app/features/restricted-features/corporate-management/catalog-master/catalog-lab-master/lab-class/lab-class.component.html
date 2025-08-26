@@ -1,0 +1,80 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<section class="flex flex-row items-center mt-4">
+		<span class="font-medium text-primary-900 mr-2">{{ t("lab_class") }} : </span>
+
+		<app-page-filters
+			[filterConfig]="filterConfig"
+			(filtersChanged)="handleFilters($event)"
+			(filtersEmpty)="isFilterEmpty = $event"
+			(filtersReset)="pageFilterReset($event)">
+		</app-page-filters>
+
+		<app-input-slide-toggle
+			[control]="showActiveItems"
+			[title]="t('active_items_only')"
+			(toggleChange)="showActiveItemToggle()"></app-input-slide-toggle>
+	</section>
+	<app-generic-form-table
+		class="mt-4 catalog-form-table"
+		[isLoading]="isLoading"
+		[columns]="columns"
+		[rawData]="formValues"
+		[formData]="rowsData"
+		[length]="totalItems"
+		[isResultItemCountVisible]="true"
+		[isFullBorder]="true"
+		(pageChanged)="pageChanged($event)"
+		(sortChanged)="sortChanged($event)"
+		[cellTemplate]="{
+      lab_class_id: actionTemplate,
+      lab_class_name: actionTemplate,
+      lab_class_description: actionTemplate,
+      send_to_lis: lisTemplate,
+    }">
+	</app-generic-form-table>
+
+	<div class="flex justify-end mt-6">
+		<div class="multiple-entry-btn">
+			<span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+				<span>{{ t("add_more_lab_class") }}.</span>
+			</span>
+			<app-button (clicked)="addRow()" [elementId]="'lab-class-add-more'" [color]="'accent'">
+				<app-icon [icon]="'plus'"></app-icon>
+				<span>{{ t("add_more") }}</span>
+			</app-button>
+		</div>
+	</div>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			[control]="row.controls[col.fieldId]"
+			[placeholder]="t(col.fieldId)"
+			[classField]="'borderless'"
+			[elementId]="'labClass-' + index"
+			[isInitiallyFocused]="false"
+			(keyupEnterEvent)="addRow()">
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #lisTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center justify-around">
+			<app-input-slide-toggle
+				[control]="row.controls.connect_to_lis"
+				[isChecked]="row.controls.connect_to_lis.value"
+				[isToggleGray]="true"
+				[size]="'sm'"
+				[title]="t('auto_selected')"
+				[labelPosition]="'before'"
+				[elementId]="'send-to-lis-' + index">
+			</app-input-slide-toggle>
+			<app-button
+				[variant]="'icon'"
+				[size]="'sm'"
+				*ngIf="formValues.length !== 1"
+				(clicked)="removeRow(index, row.controls.id.value)">
+				<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,23 @@
+<div class="container sorting-table">
+	<h2 class="sorting-header">Customize Table</h2>
+	<div class="sorting-body">
+		<div cdkDropList (cdkDropListDropped)="drop($event)">
+			<div *ngFor="let column of columns; let i = index" cdkDrag>
+				<div class="flex sort-item">
+					<app-icon [icon]="'priority-normal'"></app-icon>
+					<mat-checkbox [color]="'primary'" [(ngModel)]="checkboxStates[i]" [name]="'checkbox' + i">
+						{{ column.name }}
+					</mat-checkbox>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="sorting-footer">
+		<app-button class="mx-1" [color]="'accent'" [size]="'md'" (click)="cancel()">
+			<span>Cancel</span>
+		</app-button>
+		<app-button class="mx-1" [color]="'primary'" [size]="'md'" (click)="save()">
+			<span class="text-white">Select</span>
+		</app-button>
+	</div>
+</div>

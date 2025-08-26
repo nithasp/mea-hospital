@@ -1,0 +1,73 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<form (ngSubmit)="updateBasicDetails()" [formGroup]="basicDetailFormGroup">
+		<app-modal [isLoading]="isSubmitting" [title]="t('Edit Basic Info')">
+			<div class="grid-form grid-cols-3 gap-form">
+				<app-img-cropper
+					[control]="basicDetailFormGroup.controls.logoDocIdUlid"
+					[elementId]="'basic-info'"
+					[imagePath]="basicDetailFormGroup.controls.logoPath.value"
+					[modalTitle]="t('Company’s Logo')"
+					[uploadEndpoint]="uploadImageEnum.CORP_COMPANY"></app-img-cropper>
+
+				<hr class="col-span-full gap-primary" />
+
+				<app-input-text
+					[control]="basicDetailFormGroup.controls.id"
+					[elementId]="'comp-reg-id'"
+					[label]="t('Company Registration ID')"></app-input-text>
+
+				<app-input-text
+					[control]="basicDetailFormGroup.controls.englishName"
+					[elementId]="'comp-name-eng'"
+					[label]="t('Company Name English')"></app-input-text>
+
+				<app-input-text
+					[control]="basicDetailFormGroup.controls.thaiName"
+					[elementId]="'comp-name-th'"
+					[label]="t('Company Name Thai')"></app-input-text>
+
+				<app-input-text
+					[control]="basicDetailFormGroup.controls.taxId"
+					[elementId]="'comp-tax-id'"
+					[label]="t('Company Tax ID')"></app-input-text>
+
+				<app-master-select
+					[type]="masterDataEnum.COMPANY_CATEGORIES"
+					[elementId]="'comp-type-sel'"
+					[control]="basicDetailFormGroup.controls.companyCategory"
+					[isRequired]="true"
+					[placeholder]="t('Company Type')"
+					[isAsyncData]="true"
+					[isPaginatedData]="false"
+					[isSearchable]="false"></app-master-select>
+
+				<app-input-date
+					[control]="basicDetailFormGroup.controls.companyStartDate"
+					[elementId]="'comp-start-dt'"
+					[label]="t('Company Start Date')"></app-input-date>
+
+				<app-input-text
+					[control]="basicDetailFormGroup.controls.website"
+					[elementId]="'comp-website'"
+					[label]="t('Website')"></app-input-text>
+
+				<app-input-text
+					[control]="basicDetailFormGroup.controls.email"
+					[elementId]="'comp-email'"
+					[errorPattern]="t(emailErrorMessage)"
+					[label]="t('Email')"></app-input-text>
+
+				<app-input-text
+					[control]="basicDetailFormGroup.controls.socialMediaId"
+					[elementId]="'comp-social-med'"
+					[label]="t('Social Media ID (Line ID)')"></app-input-text>
+				<hr class="col-span-full gap-form-field" />
+				<app-input-textarea
+					[control]="basicDetailFormGroup.controls.note"
+					[elementId]="'comp-note'"
+					[label]="t('Note')"
+					class="col-span-full"></app-input-textarea>
+			</div>
+		</app-modal>
+	</form>
+</ng-container>

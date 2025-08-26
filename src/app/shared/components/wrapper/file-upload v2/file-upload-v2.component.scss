@@ -1,0 +1,45 @@
+.image-preview {
+	background-color: #f1f0ef;
+	padding: 15px;
+	border-radius: 0.5em;
+
+	.image-preview-item + .image-preview-item {
+		margin-top: 10px;
+	}
+}
+
+.image-preview-item {
+	border-radius: 0.45em;
+	overflow: hidden;
+	background: #222222 !important;
+	position: relative;
+
+	img {
+		display: block;
+		max-width: 340px;
+		margin: 0 auto;
+		width: 100%;
+	}
+}
+
+.image-preview__close {
+	cursor: pointer;
+	width: 25px;
+	height: 25px;
+	border-radius: 50%;
+	border: 2px solid #cccccc;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	position: absolute;
+	right: 9px;
+	color: antiquewhite;
+	top: 7px;
+	opacity: 0.8;
+
+	mat-icon {
+		font-size: 15px;
+		height: 15px;
+		width: 15px;
+	}
+}

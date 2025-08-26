@@ -1,0 +1,39 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-dialog
+		[templateFooter]="footer"
+		[templateContent]="content"
+		[description]="data.description ? (data.description | async) : t('Are you sure want to Delete?')"
+		[icon]="data.icon ?? 'delete'"
+		[status]="data.iconStatus ?? 'error'"
+		[title]="data.title ? (data.title | async) : t('Delete')">
+	</app-dialog>
+	<ng-template #content>
+		<app-input-textarea
+			[control]="inputWithValue"
+			*ngIf="data?.isNote"
+			[label]="'Input Reason'"
+			[placeholder]="'Enter text'"></app-input-textarea>
+	</ng-template>
+	<ng-template #footer>
+    <div class="inline-flex items-center gap-3 {{ data?.inverseBtn ? 'flex-row-reverse' : ''}}">
+      <app-button
+        [mat-dialog-close]="false"
+        [type]="'button'"
+        [variant]="data?.cancelConfig?.cancelVariantbth ?? 'stroked'"
+        [status]="data?.cancelConfig?.cancelColorbtn ?? 'none'">
+        <app-icon *ngIf="data?.cancelConfig?.haveCancelIcon" [icon]="'cancel'"></app-icon>
+        <span>{{ t(data?.cancelConfig?.cancelText || 'Cancel') }}</span>
+      </app-button>
+      <app-button 
+      (clicked)="onDeleteClicked()" 
+      [isDisabled]="isDeleting || (data?.isNote ? inputWithValue.invalid : false)" 
+      [status]="data?.confirmColorBtn ?? 'none'"
+      [isLoading]="isDeleting" 
+      [color]="data?.confirmBtnType ?? 'warn'">
+        <app-icon *ngIf="data.showConfirmIcon ?? true" [icon]="data.confirmIcon ?? 'delete'"></app-icon>
+        <span>{{ t(data?.confirmText || 'Delete') }}</span>
+      </app-button>
+    </div>
+	</ng-template>
+  
+</ng-container>

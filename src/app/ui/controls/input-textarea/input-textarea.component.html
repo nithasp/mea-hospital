@@ -1,0 +1,35 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<mat-form-field
+		[appearance]="appearance"
+		class="form-field-type-textarea {{ classField }}"
+		[class.without-subscript]="!isSubscript"
+    [floatLabel]="floatLabel">
+		<mat-label *ngIf="label?.toString()?.length">{{ label }}</mat-label>
+		<div matPrefix>
+			<ng-content select="[slotPrefix]"></ng-content>
+		</div>
+		<textarea
+			#textareaRef
+			[formControl]="control"
+      [disabled]="isDisabled"
+			[id]="elementId ? elementId + '-txtAr' : 'txtAr'"
+			[maxlength]="maxLength"
+			[placeholder]="placeholder || $any(label) || t('Enter Text')"
+			[rows]="rows"
+			appInputTrim
+      (blur)="onBlur()"
+			matInput>
+		</textarea>
+		<div matSuffix>
+			<ng-content select="[slotSuffix]"></ng-content>
+		</div>
+		<mat-hint>{{ hint }}</mat-hint>
+		<mat-hint [align]="'end'" *ngIf="isLength">
+			{{ textareaRef.value.length | number }} / {{ maxLength | number }}
+		</mat-hint>
+		<mat-error *ngIf="control.hasError('required')">{{ errorRequired || t("This field is required") }}</mat-error>
+		<mat-error *ngIf="control.hasError('maxlength')">{{ errorMaxLength }}</mat-error>
+		<mat-error *ngIf="control.hasError('pattern')">{{ errorPattern || t("Please provide valid value") }}</mat-error>
+		<ng-content></ng-content>
+	</mat-form-field>
+</ng-container>

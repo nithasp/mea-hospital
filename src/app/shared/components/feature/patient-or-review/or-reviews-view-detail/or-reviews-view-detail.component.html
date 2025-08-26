@@ -1,0 +1,257 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-drawer [isDrawerHeader]="false" [classRoot]="'!w-[50%]'" #OrReviewsViewDetailComponent [isAutoFocus]="false">
+		<div class="flex h-screen flex-col justify-between" *ngIf="viewModalData && viewModalData.id">
+			<div>
+				<div class="drawer-header">
+					<div class="drawer-title">
+						<div class="flex items-center gap-xs">
+							<p class="text-h5">{{ t("request_information") }}</p>
+						</div>
+					</div>
+					<div class="flex items-center">
+						<app-button
+							*ngIf="!isEditMode && !isViewOnly"
+							[classRoot]="'mx-2'"
+							type="button"
+							color="accent"
+							[isDisabled]="
+                viewModalData.or_request_status != ORRequestStatusEnum.pending
+							"
+							(clicked)="actionButtonEvent('INFO_EDIT')">
+							<app-icon [icon]="'edit'"></app-icon>
+							<span>{{ t("Edit") }}</span>
+						</app-button>
+
+						<app-button (clicked)="onClose()" color="accent" [variant]="'icon'">
+							<app-icon class="text-muted" [icon]="'cross'" color="accent" [size]="'xl'"></app-icon>
+						</app-button>
+					</div>
+				</div>
+				<section *ngIf="!isEditMode || isViewOnly; else editMode">
+					<div class="border-y border-hr pt-3 pb-3">
+						<div class="form-view-drawer">
+							<section>
+								<p class="font-normal mx-2">{{ t("surgery_name") }}&nbsp;:</p>
+								<p class="font-medium mx-2">{{ viewModalData.operation | isEmpty }}</p>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("surgery_category_sub_category") }}&nbsp;:</p>
+								<p class="font-medium mx-2 flex items-center">
+									{{ viewModalData.surgery_category.category_name | isEmpty }} :
+									<app-chip-status
+										[size]="'md'"
+										[activeStatusIconShow]="false"
+										[activeStatusText]="viewModalData.surgery_subcategory.category_name | isEmpty"
+										[activeStatus]="'schedule'"
+										[isClickable]="false">
+									</app-chip-status>
+								</p>
+							</section>
+
+							<section>
+								<p class="font-normal mx-2">{{ t("Severity") }}&nbsp;:</p>
+								<div class="mx-2">
+									<app-chip-status
+										[size]="'md'"
+										[activeStatusIcon]="getServrtity(viewModalData.priority_status.name).icon"
+										[activeStatusIconShow]="true"
+										[activeStatusText]="getServrtity(viewModalData.priority_status.name).text"
+										[activeStatus]="getServrtity(viewModalData.priority_status.name).status"
+										[isClickable]="false">
+									</app-chip-status>
+								</div>
+							</section>
+							<section class="flex">
+								<div>
+									<p class="font-normal mx-2">{{ t("request_date") }}&nbsp;:</p>
+									<p class="font-medium mx-2">{{ viewModalData.preferred_date | isEmpty }}</p>
+								</div>
+								<div>
+									<p class="font-normal mx-2">{{ t("request_time") }}&nbsp;:</p>
+									<p class="font-medium mx-2">{{ viewModalData.preferred_time | isEmpty }}</p>
+								</div>
+								<div>
+									<p class="font-normal mx-2">{{ t("duration") }}&nbsp;:</p>
+									<p class="font-medium mx-2">{{ viewModalData.approx_duration | isEmpty }}</p>
+								</div>
+							</section>
+
+							<section class="col-span-full flex flex-row gap-sm justify-between">
+								<section class="w-2/6">
+									<p class="font-normal mx-2">{{ t("hospital") }}&nbsp;</p>
+									<p class="font-medium mx-2">{{ viewModalData.hospital_name | isEmpty }}</p>
+								</section>
+								<section class="w-2/6">
+									<p class="font-normal mx-2">{{ t("department") }}&nbsp;</p>
+									<p class="font-medium mx-2">{{ viewModalData.department_name | isEmpty }}</p>
+								</section>
+								<section class="w-2/6">
+									<p class="font-normal mx-2">{{ t("nurse_station") }}&nbsp;</p>
+									<p class="font-medium mx-2">{{ viewModalData.nurse_station_name | isEmpty }}</p>
+								</section>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("surgeon") }}&nbsp;:</p>
+								<p class="font-medium mx-2">{{ viewModalData.surgeon_name | isEmpty }}</p>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("co_surgeon") }}&nbsp;:</p>
+								<div class="mx-2">
+									<app-chip-set [list]="coSurgeonsList" [size]="'md'" [status]="'none'"></app-chip-set>
+								</div>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("anesthesia") }}&nbsp;:</p>
+								<div *ngFor="let anes of viewModalData.anes_type">
+									<p class="font-medium mx-2">{{ anes.anes_type.anes_name | isEmpty }}</p>
+								</div>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("anesthesia(s)") }}&nbsp;:</p>
+								<div class="mx-2">
+									<app-chip-set [list]="anesthetistsList" [size]="'md'" [status]="'none'"></app-chip-set>
+								</div>
+							</section>
+							<!-- ? consent -->
+							<!-- <section>
+								<p class="font-normal mx-2">{{ t("consent_form") }}&nbsp;:*</p>
+								<p class="font-medium mx-2">Not Avaliable</p>
+							</section> -->
+							<section class="col-span-full">
+								<p class="font-normal mx-2">{{ t("principal_diagnosis") }}&nbsp;:</p>
+								<div class="mx-2">
+									<section class="flex items-center">
+										<app-chip-set
+											[status]="'primary'"
+											[size]="'md'"
+											[list]="getDiagnosisChip(viewModalData.principal_diagnosis)">
+										</app-chip-set>
+									</section>
+								</div>
+							</section>
+							<section class="col-span-full">
+								<p class="font-normal mx-2">{{ t("other_dianosis") }}&nbsp;:</p>
+
+								<div class="mx-2">
+									<section class="flex items-center">
+										<app-chip-set [size]="'md'" [list]="formatMedicalCodeParent(viewModalData.other_diagnosis)">
+										</app-chip-set>
+										<span>&nbsp;:&nbsp;</span>
+										<app-chip-set
+											[size]="'md'"
+											[status]="'error'"
+											[displayedChipCount]="1"
+											[list]="otherDiagnosis(viewModalData)">
+										</app-chip-set>
+									</section>
+								</div>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("pre_op_problem_note") }}&nbsp;:</p>
+								<p class="font-medium mx-2">{{ viewModalData.pre_op_problem | isEmpty }}</p>
+							</section>
+							<section>
+								<!-- Image show -->
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("pre_op_care_note") }}&nbsp;</p>
+								<p class="font-medium mx-2">{{ viewModalData.pre_op_care_note | isEmpty }}</p>
+							</section>
+						</div>
+					</div>
+					<!-- ? Appointment Details TODO: NO API -->
+					<ng-container *ngIf="viewModalData.or_request_type.name === 'Appointment'">
+						<div class="form-view-drawer pt-3 pb-3">
+							<span class="col-span-2 font-medium text-label1 mx-2">{{ t("appointment_detail") }}&nbsp;:</span>
+							<section>
+								<p class="font-normal mx-2">{{ t("apt_type") }}&nbsp;:</p>
+								<p class="font-medium mx-2">{{ viewModalData.appointment_type | isEmpty }}</p>
+							</section>
+							<section class="flex">
+								<div>
+									<p class="font-normal mx-2">{{ t("apt_date") }}&nbsp;:</p>
+									<p class="font-medium mx-2">{{ viewModalData.appointment_date | isEmpty }}</p>
+								</div>
+								<div>
+									<p class="font-normal mx-2">{{ t("apt_time") }}&nbsp;:</p>
+									<p class="font-medium mx-2">{{ viewModalData.appointment_time | isEmpty }}</p>
+								</div>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("department") }}&nbsp;</p>
+								<p class="font-medium mx-2">{{ viewModalData.appointment_department_name | isEmpty }}</p>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("nurse_station") }}&nbsp;:</p>
+								<p class="font-medium mx-2">{{ viewModalData.appointment_nurse_station | isEmpty }}</p>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("doctor") }}&nbsp;</p>
+								<p class="font-medium mx-2">{{ "-" | isEmpty }}</p>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("Specialty") }}&nbsp;:</p>
+								<p class="font-medium mx-2">{{ viewModalData.appointment_nurse_station | isEmpty }}</p>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("Preferred Ward") }}&nbsp;:</p>
+								<p class="font-medium mx-2">{{ viewModalData.appointment_nurse_station | isEmpty }}</p>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("Preferred Room Type") }}&nbsp;</p>
+								<p class="font-medium mx-2">{{ "-" | isEmpty }}</p>
+							</section>
+
+							<section>
+								<p class="font-normal mx-2">{{ t("Station's Contact no.") }}&nbsp;:</p>
+								<p class="font-medium mx-2">{{ viewModalData.speciality | isEmpty }}</p>
+							</section>
+
+							<section class="flex">
+								<div>
+									<p class="font-normal mx-2">{{ t("appointment_source") }}&nbsp;</p>
+									<p class="font-medium mx-2">{{ viewModalData.appointment_source | isEmpty }}</p>
+								</div>
+								<div>
+									<p class="font-normal mx-2">{{ t("lead_source") }}&nbsp;</p>
+									<p class="font-medium mx-2">{{ viewModalData.lead_source | isEmpty }}</p>
+								</div>
+							</section>
+							<section>
+								<p class="font-normal mx-2">{{ t("Apt Note") }}&nbsp;:</p>
+								<p class="font-medium mx-2">{{ viewModalData.speciality | isEmpty }}</p>
+							</section>
+						</div>
+					</ng-container>
+				</section>
+				<ng-template #editMode>
+					<section>
+						<app-or-reviews-create-update
+							[orReviewData]="viewModalData"
+							[orRequestFormtoReviews]="orRequestForm"
+							(coSurgeonData)="onSelectCoSurgeons($event)"
+							(anesthetistData)="onSelectAnesthetists($event)"
+							(anesTypeData)="onSelectAnesTypes($event)"></app-or-reviews-create-update>
+					</section>
+				</ng-template>
+			</div>
+			<hr />
+			<section class="flex justify-between py-4">
+				<app-update-at-info-v2
+					[type]="'requested'"
+					[updatedAt]="viewModalData.updated_at"
+					[updatedBy]="viewModalData.updated_by_name"></app-update-at-info-v2>
+				<div class="flex items-center" *ngIf="isEditMode && !isViewOnly">
+					<app-button [classRoot]="'mx-2'" [color]="'accent'" (clicked)="isEditMode = false">
+						<app-icon [icon]="'cancel'"></app-icon>
+						<span>{{ t("Cancel") }}</span>
+					</app-button>
+					<app-button [classRoot]="'mx-2'" [color]="'primary'" (clicked)="onUpdateOrRequest()">
+						<app-icon [icon]="'save'"></app-icon>
+						<span>{{ t("Save") }}</span>
+					</app-button>
+				</div>
+			</section>
+		</div>
+	</app-drawer>
+</ng-container>

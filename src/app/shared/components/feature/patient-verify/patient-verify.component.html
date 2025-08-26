@@ -1,0 +1,55 @@
+<ng-container *transloco="let t; read: 'shared'">
+  <app-page [spacing]="isVerifyPatientStep">
+    <app-sub-header slotPageHeader [classRoot]="'sub-header-profile'">
+      <app-patient-banner [isViewMode]="false" [patientId]="patientId" (editClicked)="patientEditClick()" />
+      <div class="py-2 flex items-center justify-center bg-card border-y border-hr">
+        <app-stepper [steps]="stepperSteps"></app-stepper>
+      </div>
+    </app-sub-header>
+    <div [hidden]="!isVerifyPatientStep" class="h-full overflow-auto">
+      <div class="grid grid-rows-[auto_1fr] h-full">
+        <div class="flex justify-between items-center">
+          <div class="flex">
+            <app-entity-updated-at-info [updatedAt]="patientDetails?.updatedAt"
+              [updatedBy]="patientDetails?.updatedBy"></app-entity-updated-at-info>
+            <app-note-alert class="py-xxs" [isDisabled]="!patientDetails" [title]="t('History')" [showCount]="false"
+              [isButton]="true" [buttonVariant]="'basic'" [allowVisitRestriction]="false"
+              [personDetail]="patientDetails" [isViewHistoryLog]="true" [isPageSubHeader]="true"
+              [historyType]="historyLogEnum.PATIENT_INFO" [organizationId]="organizationId"
+              [personId]="patientDetails?.idUlid"></app-note-alert>
+          </div>
+          <div class="flex justify-end space-x-3">
+            <app-button (clicked)="cancelClicked()" [variant]="'flat'" [color]="'accent'">
+              <app-icon [icon]="'cancel'" [color]="'primary'"></app-icon>
+              <span>{{ t("Cancel") }}</span>
+            </app-button>
+            <app-button [variant]="'flat'" [isLoading]="isVerifyPayment" [isDisabled]="isVerifyPayment"
+              (clicked)="goToCreateVisit(visitComponent)">
+              <span>{{ t("Verify Patient") }}</span>
+            </app-button>
+          </div>
+        </div>
+        <div class="overflow-auto">
+          <app-view-patient (patientInfo)="getPatientDetails($event)" #visitComponent
+            [isCreateVisit]="true"></app-view-patient>
+        </div>
+        <!--					<div class="flex justify-end space-x-3">-->
+        <!--						<app-button [routerLink]="'../../patients'" [variant]="'flat'" [color]="'accent'">-->
+        <!--							<app-icon [icon]="'cancel'" [color]="'primary'"></app-icon>-->
+        <!--							<span>{{ t("Cancel") }}</span>-->
+        <!--						</app-button>-->
+        <!--						<app-button-->
+        <!--							[variant]="'flat'"-->
+        <!--							[isLoading]="isVerifyPayment"-->
+        <!--							[isDisabled]="isVerifyPayment"-->
+        <!--							(clicked)="goToCreateVisit(visitComponent)">-->
+        <!--							<span>{{ t("Verify Patient") }}</span>-->
+        <!--						</app-button>-->
+        <!--					</div>-->
+      </div>
+    </div>
+    <div [hidden]="isVerifyPatientStep" class="h-full overflow-auto">
+
+    </div>
+  </app-page>
+</ng-container>

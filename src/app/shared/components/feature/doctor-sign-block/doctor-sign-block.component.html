@@ -1,0 +1,30 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("doctor_signature") }}</div>
+
+    <!-- [control]="signCheckBoxControl" -->
+		<app-input-checkbox
+      [isDisabled]="isDisabled"
+      [isChecked]="signCheckBoxControl.value === 'Y' || signCheckBoxControl.value === true"
+			[label]="t('doctor_signature_accept_message')"
+			(selectionChanged)="checkBoxChanged($event)">
+		</app-input-checkbox>
+
+		<ng-container *ngIf="signCheckBoxControl.value && signCheckBoxControl.touched">
+			<small class="text-body-4">
+				<ng-container *ngIf="currentUser.isDoctor; else errorTemplate">
+					<span class="text-accent-400 pl-lg">
+						{{ t("signed_info", { doctor_name: currentUser.username, date: signedDate }) }}
+					</span>
+				</ng-container>
+
+				<ng-template #errorTemplate>
+					<span class="text-warn-default flex items-center gap-xs pl-lg">
+						<app-icon [icon]="'info'" [size]="'xs'" [classRoot]="'text-warn-default'"></app-icon>
+						{{ t("only_doctor_allowed_message") }}
+					</span>
+				</ng-template>
+			</small>
+		</ng-container>
+	</app-block-info>
+</ng-container>

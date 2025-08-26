@@ -1,0 +1,231 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+	<app-drawer #drawerViewSchedule [classRoot]="'!w-[40%]'" [isAutoFocus]="false">
+		<div slotDrawerHeader>
+			<!-- <div class="dialog-status-circle status-warning">
+				<span class="dialog-status-circle inner-circle">
+					<app-icon icon="info" [size]="'xl'"></app-icon>
+				</span>
+			</div> -->
+			<div>
+				<p class="text-h6">{{ t("copy_schedule") }}</p>
+			</div>
+		</div>
+		<div class="px-2 !h-[95vh]">
+			<div class="col-span-2 py-xs px-md">
+				<div>{{ t("schedule") }}</div>
+				<span class="text-label2"> {{ data?.scheduler_name | isEmpty }} </span>
+			</div>
+
+			<div class="col-span-2 py-xs px-md flex flex-row justify-between">
+				<div>
+					<div>{{ t("hospital_clinic") }}</div>
+					<span class="text-label2"> {{ data?.hospital_name | isEmpty }} </span>
+				</div>
+				<div class="w-[50%]">
+					<div>{{ t("plan_type") }}</div>
+					<span class="text-label2"> {{ data?.plan_type?.name | isEmpty }} </span>
+				</div>
+			</div>
+
+			<div class="col-span-2 py-xs px-md flex flex-row justify-between">
+				<div>
+					<div>{{ t("department") }}</div>
+					<span class="text-label2"> {{ data?.department_name | isEmpty }} </span>
+				</div>
+				<div class="w-[50%]">
+					<div>{{ t("station") }}</div>
+					<span class="text-label2"> {{ data?.station_name | isEmpty }} </span>
+				</div>
+			</div>
+
+			<div class="col-span-2 py-xs px-md" *ngIf="!isPlan">
+				<div>{{ t("service_date") }}</div>
+				<span class="text-label2"> {{ data?.service_date }} </span>
+			</div>
+
+			<div class="col-span-2 py-xs px-md" *ngIf="isPlan">
+				<div class="flex flex-row items-center gap-xxs">
+					<span>{{ t("frequency_repeats") }}</span>
+					<app-chip-status
+						[size]="'md'"
+						[activeStatusIcon]="'status'"
+						[activeStatusIconShow]="true"
+						[activeStatusText]="data?.frequency_repeats ? t('on') : t('off')"
+						[activeStatus]="data?.frequency_repeats ? statusEnum.active : statusEnum.inactive"
+						[isClickable]="false"></app-chip-status>
+				</div>
+				<ng-container *ngIf="data?.frequency_repeats">
+					<app-chip-set
+						[list]="data?.frequency_type?.name ?? ''"
+						[status]="statusEnum.primary"
+						[size]="'lg'">
+					</app-chip-set>
+
+					<ng-container *ngIf="data?.frequency_type?.name === 'Monthly'">
+						<div class="text-label4 text-accent-400 flex gap-sm">
+							<ng-container *ngFor="let each of weekListBtn; let ind = index">
+								<app-chip-set
+									[status]="data?.schedule_weeks?.length && data.schedule_weeks.includes(ind + 1) ? 'primary' : 'none'"
+									[list]="each"></app-chip-set>
+							</ng-container>
+						</div>
+					</ng-container>
+				</ng-container>
+			</div>
+
+			<section class="flex flex-col gap-y-md">
+				<ng-container *ngFor="let date of data?.schedule_master_payload?.service_dates">
+					<app-view-schedule-interval
+						[timeSlots]="date.time_request"
+						[serviceDate]="date.service_date"
+						[serviceDay]="date.service_day"
+						[isFrequencyRepeat]="data?.frequency_repeats ?? 0"
+						*ngIf="isPlan"></app-view-schedule-interval>
+				</ng-container>
+			</section>
+
+			<div class="col-span-2 py-xs px-md flex flex-row justify-between mt-2">
+				<div>
+					<div>{{ t("slot_duration") }}</div>
+					<span> {{ data?.slot_duration | isEmpty }}</span>
+				</div>
+				<div class="w-[50%]">
+					<div>{{ t("allowed_patients") }}</div>
+					<span> {{ data?.allowed_patients | isEmpty }} </span>
+				</div>
+			</div>
+
+			<div class="col-span-2 py-xs px-md">
+				<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 h-[90%]'">
+					<div slotCardTitle class="flex justify-between w-full">
+						<span>{{ t("allowed_overbook") }}</span>
+            <app-input-slide-toggle [isToggleGray]="true" [control]="allowOverBookControl"
+              [size]="'sm'" [elementId]="'toggle-allow-over-book'" />
+					</div>
+				</app-card-inner>
+			</div>
+
+      <section class="px-md border-t border-accent-200 mt-xs">
+        <ng-container *ngIf="typeStaff === 'station'; else staffSelectInfoTemplate">
+          <div class="col-span-2 py-xs pb-5">
+            <span class="text-label2">{{ t("select_the_station") }}</span>
+            <div>{{ t("your_schedule_station") }}</div>
+          </div>
+        </ng-container>
+
+        <ng-template #staffSelectInfoTemplate>
+          <div class="col-span-2 py-xs pb-5">
+            <span class="text-label2">{{ t("select_the_doctor") }}</span>
+            <div>{{ t("your_schedule") }}</div>
+          </div>
+        </ng-template>
+
+        <app-select
+          #hospitalSelect
+          class="w-[25%]"
+          [control]="stationGroup.controls.hospital"
+          [isRequired]="true"
+          [isAsyncData]="true"
+          (selectionChanged)="setHospital($event)"
+          [isSearchable]="false"
+          [apiCall]="hospitalApi"
+          [label]="t('hospital')"
+          [placeholder]="t('hospital')">
+        </app-select>
+
+        <app-select
+          #departmentSelect
+          class="w-[25%]"
+          [control]="stationGroup.controls.department"
+          [isRequired]="true"
+          [isAsyncData]="true"
+          (selectionChanged)="setDepartment($event)"
+          [isSearchable]="false"
+          [isReset]="isDepartmentReset"
+          [apiCall]="departmentApi"
+          [label]="t('department')"
+          [placeholder]="t('department')">
+        </app-select>
+
+        <ng-container *ngIf="typeStaff === 'station'; else staffSelectionListTemplate">
+          <app-select
+            #stationSelect
+            class="w-[25%]"
+            [control]="stationGroup.controls.station"
+            [isRequired]="true"
+            [isAsyncData]="true"
+            (selectionChanged)="setStation($event)"
+            [isSearchable]="false"
+            [isV2Apis]="true"
+            [apiCallV2]="stationApi"
+            [isReset]="isStationReset"
+            [label]="t('station')"
+            [placeholder]="t('station')"></app-select>
+        </ng-container>
+
+        <ng-template #staffSelectionListTemplate>
+          <app-select
+            #stationSelect
+            class="w-[25%]"
+            [control]="stationGroup.controls.station"
+            [isRequired]="true"
+            [isAsyncData]="true"
+            (selectionChanged)="setStation($event)"
+            [isSearchable]="false"
+            [isReset]="isStationReset"
+            [apiCall]="nurseStationApi"
+            [label]="t('station')"
+            [placeholder]="t('station')"></app-select>
+
+          <app-group-select-search
+            class="col-span-full"
+            [classRoot]="'diagnosis-parent'"
+            [type]="'select'"
+            [control]="newDoctor"
+            [items]="items"
+            [group]="staffGroup"
+            [isClearable]="false"
+            [isAsyncData]="true"
+            [isDependent]="true"
+            [isResetAutocomplete]="isStafReset"
+            [apiCall]="getStaff"
+            (optionChange)="onStaffTypeChanged($event)"
+            (selectionChanged)="setDoctor($event)"
+          ></app-group-select-search>
+        </ng-template>
+
+        <ng-container *ngIf="showServiceDayOrDate">
+          <div class="mt-4">
+            <app-select *ngIf="!!data?.frequency_repeats" [class]="'w-[95%] bg-white'" [elementId]="'service-day'"
+              [options]="serviceDayOptions" [isAsyncData]="false" [isRequired]="true" [control]="serviceDayControl"
+              [labelTemplateRef]="serviceDayLabelTemplateRef" [label]="t('day')" [placeholder]="t('day')" />
+
+            <ng-template #serviceDayLabelTemplateRef ng-optgroup-tmp let-index="index" let-item="data" let-search="search">
+              <div class="relative bottom-1">
+                <app-chip-set [list]="item.value" [status]="serviceDayColor.get(item.value) ?? 'primary'"
+                  [isClickable]="false"></app-chip-set>
+              </div>
+            </ng-template>
+
+            <app-input-date *ngIf="!data?.frequency_repeats" [elementId]="'service-date'" [class]="'w-[95%] bg-white'"
+              [control]="serviceDateControl" [minDate]="todayDate" [isRequired]="true"
+              [isSubscript]="(!serviceDateControl.pristine || serviceDateControl.touched) && serviceDateControl.invalid"
+              [dateLabelClass]="getDayClass(serviceDateControl.value) + ' !font-medium !rounded !ps-2 !w-fit'"
+              [customDisplayFormat]="'dddd DD/MM/YYYY'" [label]="t('date')" [placeholder]="t('date')"
+              (dateChanged)="setWeekDay($event)" />
+          </div>
+        </ng-container>
+      </section>
+
+			<div [class]="'flex w-full px-6 py-2 justify-end gap-md'">
+				<app-button [type]="'button'" [variant]="'stroked'" (clicked)="toggleDrawer()">
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+				<app-button [color]="'primary'" (clicked)="createNewDoctor()">
+					<span>{{ t("Copy") }}</span>
+				</app-button>
+			</div>
+		</div>
+
+	</app-drawer>
+</ng-container>

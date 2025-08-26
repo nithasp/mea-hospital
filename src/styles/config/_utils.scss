@@ -1,0 +1,6 @@
+// --------------------------
+// [Convert Hex color to RGB]
+@function getRgb($hex) {
+	$rgb: red($hex), green($hex), blue($hex);
+	@return $rgb;
+}

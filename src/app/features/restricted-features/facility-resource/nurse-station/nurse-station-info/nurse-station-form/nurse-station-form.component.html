@@ -1,0 +1,268 @@
+<ng-container *transloco="let t; read: 'facilityResource'">
+	<app-card [classRoot]="'flex flex-col'">
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Station Details") }}</div>
+			<div slotBlockCta>
+				<app-button
+					*ngIf="nurseStationIdUlid && !isEditMode && !isLoading"
+					variant="icon"
+					[elementId]="'station-pencil'"
+					[routerLink]="'../edit'">
+					<app-icon icon="edit"></app-icon>
+				</app-button>
+			</div>
+			<ng-container *ngIf="!isLoading; else loader">
+				<div
+					class=""
+					[ngClass]="
+						nurseStationIdUlid && !isEditMode ? 'grid grid-cols-4 gap-y-4 gap-x-4' : 'grid-form grid-cols-4 gap-form'
+					">
+					<ng-container *ngIf="nurseStationIdUlid && !isEditMode; else stationForm">
+						<app-text-info [elementId]="'nurse-station-institution'" [title]="t('Institution-type')">
+							{{ nurseStationFormGroup.controls.parentMsoTypeLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'nurse-station-institution'" [title]="t('Hospital/Clinic')">
+							{{ nurseStationFormGroup.controls.institutionLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'nurse-station-code'" [title]="t('Station Code')" class="col-start-1">
+							{{ nurseStationFormGroup.controls.stationCode.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'nurse-station-name'" [title]="t('Station Name')">
+							{{ nurseStationFormGroup.controls.stationName.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'nurse-station-type'" [title]="t('Station Type')">
+							{{ nurseStationFormGroup.controls.stationTypeLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'nurse-station-build'" [title]="t('Building')">
+							{{ nurseStationFormGroup.controls.buildingLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'nurse-station-floor'" [title]="t('Floor')">
+							{{ nurseStationFormGroup.controls.floorLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'nurse-station-department'" [title]="t('Department')">
+							{{ nurseStationFormGroup.controls.departmentLabel.value | isEmpty }}
+						</app-text-info>
+						<hr class="gap-readonly col-span-full" />
+						<app-text-info [elementId]="'nurse-station-room'" [title]="t('Assign Room')">
+							<app-chip-set [list]="nurseStationFormGroup.controls.assignRoomChips.value" size="md"></app-chip-set>
+						</app-text-info>
+						<app-text-info [elementId]="'nurse-station-equipment'" [title]="t('Assign Equipment')">
+							<app-chip-set [list]="nurseStationFormGroup.controls.assignEquipmentChips.value" size="md"></app-chip-set>
+						</app-text-info>
+						<app-text-info [elementId]="'nurse-station-counter'" [title]="t('Queue Slot')">
+							<app-chip-set [list]="nurseStationFormGroup.controls.queueSlot.value" size="md"></app-chip-set>
+						</app-text-info>
+						<app-text-info [elementId]="'nurse-station-equipment'" [title]="t('Contact Number')">
+							<app-chip-set
+								[list]="nurseStationFormGroup.controls.phoneNumberCountryCode.value"
+								size="md"></app-chip-set>
+						</app-text-info>
+
+						<app-text-info [elementId]="'nurse-station-slot'" [title]="t('Service Point Slot')">
+							{{ nurseStationFormGroup.controls.queueSlot.value | isEmpty }}
+						</app-text-info>
+
+						<!-- <app-input-text
+							[label]="t('Service Point Slot')"
+							[control]="nurseStationFormGroup.controls.queueSlot"
+							[type]="'number'"
+							[maxLimit]="5"
+							class="col-start-auto"
+							[classField]="'inc-dec-remover'"></app-input-text> -->
+						<div class="col-span-full mb-md">
+							<app-serivce-point-setup-list
+								[isEditMode]="isEditMode"
+								[numOfslots]="nurseStationFormGroup.controls.queueSlot.value!"
+								[nurseStationForm]="nurseStationFormGroup"
+								[organizationIdUlid]="nuresStationData?.organizationIdUlid"></app-serivce-point-setup-list>
+						</div>
+
+						<hr class="gap-readonly col-span-full" />
+						<app-text-info [elementId]="'pharma-outlet'" [title]="t('Prefer Pharmacy Outlet')">
+							{{ nurseStationFormGroup.controls.preferPharmacyOutletLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'pharma-outlet'" [title]="t('Prefer Laboratory Outlet')">
+							{{ nurseStationFormGroup.controls.preferLaboratoryStationLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'pharma-outlet'" [title]="t('Prefer Radiology Outlet')">
+							{{ nurseStationFormGroup.controls.preferRadiologyStationLabel.value | isEmpty }}
+						</app-text-info>
+						<hr class="gap-readonly col-span-full" />
+						<app-text-info [elementId]="'station'" [title]="t('Status')">
+							{{ (nurseStationFormGroup.controls.stationStatus.value ? t("Active") : t("Inactive")) | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'start-date'" [title]="t('Start Date')">
+							{{ nurseStationFormGroup.controls.startDate.value | commonDate | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'end-date'" [title]="t('End Date')">
+							{{ nurseStationFormGroup.controls.endDate.value | commonDate | isEmpty }}
+						</app-text-info>
+						<hr class="gap-readonly col-span-full" />
+						<app-text-info [elementId]="'note'" [title]="t('Note')" class="col-span-full">
+							{{ nurseStationFormGroup.controls.note.value | isEmpty }}
+						</app-text-info>
+					</ng-container>
+
+					<ng-template #stationForm>
+						<app-institution-type-wrapper
+							[parentMsoTypeId]="nurseStationFormGroup.controls.parentMsoTypeId"
+							[parentMsoTypeLabel]="nurseStationFormGroup.controls.parentMsoTypeLabel"
+							[institutionId]="nurseStationFormGroup.controls.institutionId"
+							[institutionIdLabel]="nurseStationFormGroup.controls.institutionLabel"
+							[isEditMode]="isEditMode"
+							[isInstitutionRequired]="true"
+							(institutionChanged)="onInstitutionChange()"
+							class="col-span-2"></app-institution-type-wrapper>
+						<app-input-text
+							[control]="nurseStationFormGroup.controls.stationCode"
+							[elementId]="'nurse-station-code'"
+							[label]="t('Station Code')"
+							class="col-start-1"></app-input-text>
+						<app-input-text
+							[control]="nurseStationFormGroup.controls.stationName"
+							[elementId]="'nurse-station-name'"
+							[label]="t('Station Name')"></app-input-text>
+						<app-select
+							(selectionChanged)="onNurseStationTypeChange($event)"
+							[apiCall]="stationType"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[isRequired]="true"
+							[control]="nurseStationFormGroup.controls.stationTypeId"
+							[elementId]="'station-type'"
+							[placeholder]="t('Station Type')"></app-select>
+						<app-select
+							*ngIf="nurseStationFormGroup.controls.stationTypeLabel.value === nurseStationTypeEnum.SUPPORT"
+							[apiCall]="supportType"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[isRequired]="true"
+							[control]="nurseStationFormGroup.controls.subStationTypeId"
+							[elementId]="'support-type'"
+							[placeholder]="t('Support Type')"></app-select>
+						<app-select
+							(selectionChanged)="setBuilding($event)"
+							[apiCall]="buildings"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[control]="nurseStationFormGroup.controls.buildingId"
+							[isReset]="buildingResetFlag"
+							[elementId]="'building-name'"
+							[placeholder]="t('Building')"></app-select>
+						<app-select
+							[apiCall]="floors"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[control]="nurseStationFormGroup.controls.floorId"
+							[elementId]="'floor-name'"
+							[isReset]="floorResetFlag"
+							[placeholder]="t('Floor')"></app-select>
+						<app-select
+							[apiCall]="departments"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[isRequired]="true"
+							[control]="nurseStationFormGroup.controls.departmentId"
+							[elementId]="'department-name'"
+							[isReset]="departmentResetFlag"
+							[placeholder]="t('Department')"></app-select>
+
+						<hr class="gap-form-field col-span-full" />
+						<app-select
+							[apiCall]="assignRoom"
+							[isAsyncData]="true"
+							[isPaginatedData]="false"
+							[isRequired]="false"
+							[isChipVisible]="true"
+							[isMultiple]="true"
+							[chipData]="nurseStationFormGroup.controls.assignRoomChips.value"
+							[control]="nurseStationFormGroup.controls.assignRoom"
+							[elementId]="'assign-room'"
+							[placeholder]="t('Assign Room')"></app-select>
+						<app-select
+							[apiCall]="assignEquipment"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[isRequired]="false"
+							[isChipVisible]="true"
+							[isMultiple]="true"
+							[chipData]="nurseStationFormGroup.controls.assignEquipmentChips.value"
+							[control]="nurseStationFormGroup.controls.assignEquipment"
+							[elementId]="'assign-room'"
+							[placeholder]="t('Assign Equipment')"></app-select>
+
+						<app-input-tel
+							[control]="nurseStationFormGroup.controls.phoneNumberCountryCode"
+							[label]="t('Contact Number')"></app-input-tel>
+						<hr class="gap-form-field col-span-full" />
+
+						<!-- // set up services point // queue monitor ? -->
+						<app-input-text
+							[label]="t('Service Point Slot')"
+							[control]="nurseStationFormGroup.controls.queueSlot"
+							[type]="'number'"
+							class="col-start-auto"
+							[classField]="'inc-dec-remover'"></app-input-text>
+						<div class="col-span-full mb-md">
+							<app-serivce-point-setup-list
+								[numOfslots]="nurseStationFormGroup.controls.queueSlot.value!"
+								[nurseStationForm]="nurseStationFormGroup"
+								[organizationIdUlid]="nuresStationData?.organizationIdUlid"></app-serivce-point-setup-list>
+						</div>
+						<!-- // set up services point // queue monitor ? -->
+
+						<!--[isDisabled]="nurseStationFormGroup.controls.stationTypeValue.value !== stationTypeEnum.IPD"-->
+						<app-select
+							[apiCall]="preferPharmacyOutlet"
+							[isAsyncData]="true"
+							[isReset]="preferStationResetFlag"
+							[isPaginatedData]="true"
+							[control]="nurseStationFormGroup.controls.preferPharmacyOutletId"
+							[elementId]="'pharma-outlet'"
+							[placeholder]="t('Prefer Pharmacy Outlet')"></app-select>
+						<!--[isDisabled]="nurseStationFormGroup.controls.stationTypeValue.value !== stationTypeEnum.OPD"-->
+						<app-select
+							[apiCall]="preferLaboratoryStation"
+							[isAsyncData]="true"
+							[isReset]="preferStationResetFlag"
+							[isPaginatedData]="true"
+							[control]="nurseStationFormGroup.controls.preferLaboratoryStationId"
+							[elementId]="'pharma-laboratory'"
+							[placeholder]="t('Prefer Laboratory Outlet')"></app-select>
+						<!--[isDisabled]="nurseStationFormGroup.controls.stationTypeValue.value !== stationTypeEnum.NON_MEDICAL"-->
+						<app-select
+							[apiCall]="preferRadiologyStation"
+							[isAsyncData]="true"
+							[isReset]="preferStationResetFlag"
+							[isPaginatedData]="true"
+							[control]="nurseStationFormGroup.controls.preferRadiologyStationId"
+							[elementId]="'pharma-radiology'"
+							[placeholder]="t('Prefer Radiology Outlet')"></app-select>
+						<hr class="gap-form-field col-span-full" />
+						<app-status-selector
+							class="col-span-3"
+							[disableOnInactive]="true"
+							[statusLabel]="t('Status')"
+							[statusControl]="nurseStationFormGroup.controls.stationStatus"
+							[startDateControl]="nurseStationFormGroup.controls.startDate"
+							[endDateControl]="nurseStationFormGroup.controls.endDate"></app-status-selector>
+						<hr class="gap-form-field col-span-full" />
+						<app-input-textarea
+							[control]="nurseStationFormGroup.controls.note"
+							[elementId]="'note'"
+							[label]="t('Note')"
+							class="col-span-full"></app-input-textarea>
+					</ng-template>
+				</div>
+			</ng-container>
+		</app-block-info>
+	</app-card>
+
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+
+	<ng-template #noRecordsFound>
+		<app-block-empty icon="warning"></app-block-empty>
+	</ng-template>
+</ng-container>

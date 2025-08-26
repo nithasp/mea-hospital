@@ -1,0 +1,178 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<ng-container
+	*ngFor="let item of displayOrders"
+	>
+    <div [ngClass]="{ 'text-accent-300': item.order_item_status === 'cancelled' || item.is_off === 1, 'border-l-4 border-warn-500': item.ipd_order_type?.name ==='Stats' }" class="flex flex-row justify-between">
+      <div class="flex gap-2 flex-col">
+        <div class="flex gap-2 items-center">
+          <app-button [classRoot]="'!px-0'" [variant]="'basic'"     [status]="item.is_off === 1 || item.order_item_status === 'cancelled' ? 'neutral' : 'info'" [size]="'sm'">
+            <app-icon   [ngClass]="{'text-accent-300': item.is_off === 1 || item.order_item_status === 'cancelled' }"
+             [icon]="'medication'" [size]="'md'" [classRoot]="'mx-0.5'"></app-icon>
+          </app-button>
+          <span>{{ item.drug_item_id.item_name }}</span>
+          <ng-container *ngIf="item.ipd_order_type?.name === orderTypeEnum.HOME_MED">
+            <app-chip-set
+              [list]="orderTypeEnum.HOME_MED"
+              [status]="'danger'"
+              [isClickable]="false">
+            </app-chip-set>
+          </ng-container>
+          <app-text-badge *ngIf="item.note"   [status]="item.is_off === 1 || item.order_item_status === 'cancelled' ? 'neutral' : 'primary'"  [isRounded]="true">
+            <app-icon   [ngClass]="{'text-accent-300': item.is_off === 1 || item.order_item_status === 'cancelled' }"
+              [isDisabled]="item.order_item_status === 'cancelled'" [icon]="'note'" [size]="'sm'"
+              [message]="item.note ?? null"
+              [tooltipPosition]="'right'"></app-icon>
+          </app-text-badge>
+          <app-chip-set class="pl-2" *ngIf="item.isOpd" [list]="'OPD'" [size]="'md'" [status]="'primary'"></app-chip-set>
+        </div>
+        <ng-container *ngFor="let prescription of item.prescription_item">
+          <span class="text-accent-300">
+            {{prescription.route_action_id?.action_name}} ,
+            <ng-container *ngFor="let condition of prescription.conditions; let lastCondition = last">
+              <ng-container *ngIf="condition.field === 'route'">
+                <span class="condition-text">
+                  {{ condition.condition }}<span *ngIf="!lastCondition">, </span>
+                </span>
+              </ng-container>
+            </ng-container>
+            {{prescription.prescription_quantity}} {{prescription.prescription_code_id?.dispensing_unit_obj?.unit_english}},
+            <ng-container *ngFor="let condition of prescription.conditions; let lastCondition = last">
+              <ng-container *ngIf="condition.field === 'dispensing_unit'">
+                <span class="condition-text">
+                  {{ condition.condition }}<span *ngIf="!lastCondition">, </span>
+                </span>
+              </ng-container>
+            </ng-container>
+            {{ prescription.frequency_id?.frequency_name }},
+            <ng-container *ngFor="let condition of prescription.conditions; let lastCondition = last">
+              <ng-container *ngIf="condition.field === 'frequency'">
+                <span class="condition-text">
+                  {{ condition.condition }}<span *ngIf="!lastCondition">, </span>
+                </span>
+              </ng-container>
+            </ng-container>
+            {{ prescription.intake_id?.intake_name }}:
+            <ng-container *ngFor="let option of prescription.intake_options; let last = last">
+              {{ option.intake_option_id.option_name }}<span *ngIf="!last">, </span>
+            </ng-container>
+            <ng-container *ngFor="let condition of prescription.conditions; let lastCondition = last">
+              <ng-container *ngIf="condition.field === 'pharmacy_intake_options'">
+                <span class="condition-text">
+                  {{ condition.condition }}<span *ngIf="!lastCondition">, </span>
+                </span>
+              </ng-container>
+            </ng-container>
+          </span>
+        </ng-container>
+      </div>
+      <div class="flex items-center justify-center gap-2">
+        <!-- <span *ngIf="item.ipd_order_type ==='One Day'">Start Date :{{ item.drug_item_id.start_date }}</span> -->
+        <span *ngIf="item.ipd_order_type?.name ==='Continue'">{{ item.start_date_time| dateOnly| isEmpty }} - {{ item.end_date_time| dateOnly}} </span>
+      <ng-container *ngIf="item.ipd_order_type?.name === 'Continue' && (item.order_item_status === 'confirmed' || item.order_item_status === 'cancelled')" >
+        <span class="border-l-2 border-accent-100 h-5"></span>
+        <ng-container *ngIf="item.is_off === 1">
+          <app-button 
+            [isDisabled]="item.order_item_status === 'cancelled'"
+            (clicked)="onContinueModeClick(item.type, item.order_item_id, item.is_off)" 
+            [color]="'accent'" 
+            [size]="'sm'"
+            [popoverTriggerFor]="offPopover"
+            [popoverTriggerOn]="'hover'">
+            <app-icon [classRoot]="item.is_off === 1 ? '!text-accent-900' : '!text-warn-default'" [icon]="'decline-status'" [size]="'xs'"></app-icon>
+            <span>Off</span>
+          </app-button>
+          
+          <app-popover
+            #offPopover="popover"
+            [isCustomHTML]="true"
+            [classList]="'popover-radius-md popover-dark-bg'"
+            [fixedWidth]="300">
+            <div class="p-2">
+              <span>{{ t("off_by") }} : {{ item?.off_by_name | isEmpty }} ,</span>
+              <span>{{ item?.off_date_time | date:'dd-MM-YYYY HH:mm ' | isEmpty }}</span>
+            </div>
+          </app-popover>
+        </ng-container>
+        
+        <ng-container *ngIf="item.is_off !== 1">
+          <app-button 
+            [isDisabled]="item.order_item_status === 'cancelled'"
+            (clicked)="onContinueModeClick(item.type, item.order_item_id, item.is_off)" 
+            [color]="'accent'" 
+            [size]="'sm'">
+            <app-icon [classRoot]="item.is_off === 1 ? '!text-accent-900' : '!text-warn-default'" [icon]="'decline-status'" [size]="'xs'"></app-icon>
+            <span>Off</span>
+          </app-button>
+        </ng-container>
+        
+      </ng-container>
+  
+       
+        <ng-container [ngSwitch]="item.order_item_status">
+          <ng-container *ngSwitchCase="ORRequestStatusEnum.pending">
+            <app-icon
+            [classRoot]="orStatusClass[item.order_item_status] ?? 'primary'"
+            [icon]="'order-pending-filled'"></app-icon>
+          </ng-container>
+          <ng-container *ngSwitchCase="ORRequestStatusEnum.confirmed">
+            <ng-container *ngIf="item.is_off !== 1">
+            <span class="border-l-2 border-accent-100 h-5"></span>
+            <app-icon  [classRoot]="orStatusClass[item.order_item_status] ?? 'primary'"
+            [icon]="'check-circle'"></app-icon>
+            </ng-container>
+          </ng-container>
+          <ng-container *ngSwitchCase="ORRequestStatusEnum.cancelled">
+            <span class="border-l-2 border-accent-100 h-5"></span>
+            <app-text-badge [status]="'error'" [isRounded]="true">
+              <app-icon
+              [color]="'warn'"
+              [classRoot]="orStatusClass[item.order_item_status] ?? 'primary'"
+              [icon]="'info'"
+              [popoverTriggerFor]="infoPopover"
+              popoverTriggerOn="hover"></app-icon>
+              <app-popover
+								#infoPopover="popover"
+								[isCustomHTML]="true"
+								[classList]="'popover-radius-md popover-dark-bg'"
+								[fixedWidth]="350">
+								<div>
+									<div class="flex gap-2 p-2">
+										<span>
+										{{ item?.updated_at }}
+										</span>
+									</div>
+									<div class="flex gap-2 p-2">
+										<span> {{ t("canceled_by") }}: {{ item?.updated_by_name }} </span>
+									</div>
+									<div class="flex gap-2 p-2">
+										<span> {{ t("reason") }}: {{ item?.cancel_reason }} </span>
+									</div>
+								</div>
+							</app-popover>
+            </app-text-badge>
+          </ng-container>
+          <ng-container *ngSwitchDefault>
+            <app-icon
+            [classRoot]="orStatusClass[ORRequestStatusEnum.pending] ?? 'primary'"
+            [icon]="'order-pending-filled'"></app-icon>
+          </ng-container>
+        </ng-container>
+       
+        <ng-container  *ngIf="item.order_item_status === 'pending' && module !== BillingModuleEnum.IPD_BILLING && !isViewMode">
+          <span class="border-l-2 border-accent-100 h-5"></span>
+          <ng-container *ngIf="!item.isOpd">
+            <app-button [isDisabled]="item.billing_status !== null && item.billing_status?.name !== BillingStatusEnum.PENDING" [size]="'xs'" [variant]="'icon'" (clicked)="onEditOrder(item.order_id, item)">
+              <app-icon [icon]="'edit'"></app-icon>
+            </app-button>
+          </ng-container>
+          <span class="border-l-2 border-accent-100 h-5"></span>
+          <ng-container *ngIf="!item.isOpd">
+            <app-button [isDisabled]="item.billing_status !== null && item.billing_status?.name !== BillingStatusEnum.PENDING" [size]="'xs'" [variant]="'icon'" [color]="'primary'" (clicked)="onDeleteOrder(item.order_item_id, item.type)">
+              <app-icon [icon]="'cross'"></app-icon>
+            </app-button>
+          </ng-container>
+        </ng-container>
+      </div>
+		</div>
+	</ng-container>
+</ng-container>

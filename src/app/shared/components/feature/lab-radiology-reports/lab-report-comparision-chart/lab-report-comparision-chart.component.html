@@ -1,0 +1,47 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<section>
+		<app-dialog
+			[isLoading]="isLoading"
+			[icon]="'chart'"
+			[templateContent]="content"
+			[isTitleWithIcon]="true"
+			[isDialogFooter]="false"
+			[title]="t('chart_title', { item_name: this.data.labItemName })"
+			[status]="'primary'">
+		</app-dialog>
+
+		<ng-template #content>
+			<section class="flex flex-col items-baseline gap-sm w-full h-full">
+				<div
+					class="flex flex-row items-center w-full"
+					[ngClass]="{ 'justify-end': labItems.length <= 1, 'justify-between': labItems.length > 1 }">
+					<ng-container *ngIf="labItems.length > 1">
+						<app-select
+							[isAsyncData]="false"
+							[options]="labItems"
+							[isClearable]="false"
+							[isSubscript]="false"
+							[control]="selectedLabItemControl"
+							(selectionChanged)="labItemChanged($event)"></app-select>
+					</ng-container>
+
+					<div class="flex flex-row items-center gap-xxs">
+						<app-button-toggle
+							[toggleList]="resultLength"
+							[isIcon]="false"
+							[isMultiple]="false"
+							[showCheckedIcon]="false"
+							(selectionChanged)="resultLengthChanged($event)"></app-button-toggle>
+						<span>{{ t("lasted_result") }}</span>
+					</div>
+				</div>
+
+				<app-line-chart
+					[isLoading]="isLoading"
+					[chartOption]="chartOption"
+					[classRoot]="'w-inherit'"
+					class="w-full"></app-line-chart>
+			</section>
+		</ng-template>
+	</section>
+</ng-container>

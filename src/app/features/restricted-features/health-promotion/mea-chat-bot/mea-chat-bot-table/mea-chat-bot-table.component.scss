@@ -1,0 +1,9 @@
+::ng-deep {
+	app-mea-chat-bot-table {
+		.td-detail {
+			span[title] {
+				@apply text-ellipsis w-full inline-block overflow-hidden;
+			}
+		}
+	}
+}

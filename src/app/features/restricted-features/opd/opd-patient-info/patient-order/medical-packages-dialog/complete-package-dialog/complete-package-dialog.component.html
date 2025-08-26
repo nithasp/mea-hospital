@@ -1,0 +1,43 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <app-dialog [templateFooter]="footer" [templateContent]="content" [icon]="'help'" [status]="'danger'"
+    [title]="t('complete_package')">
+  </app-dialog>
+
+  <ng-template #content>
+    <div class="flex flex-col w-full gap-4">
+      <p class="text-black">
+        {{
+        t("are_you_sure_you_would_like_to_save_all_the_changes_as_and_complete_all_the_remaining_items_of_general_health_package_check_up_after_this_visit")
+        }}
+      </p>
+
+      <hr>
+
+      <app-text-info [title]="t('medical_package_name')">
+        <span *ngIf="activeLanguage$ | async as activeLanguage" class="text-body2 text-black">
+          {{ (activeLanguage === TranslationLanguageEnum.ENGLISH ? data.packageName :
+          data.packageNameLocal) }}</span>
+      </app-text-info>
+
+      <div class="grid grid-cols-2">
+        <app-text-info [title]="t('package_id')">
+          <span class="text-body2 text-black">{{ data.packageItemId }}</span>
+        </app-text-info>
+
+        <app-text-info [title]="t('price_baht')">
+          <span class="text-body2 text-black">{{ (data.price ? (data.price | formatPrice) : "-" ) }}</span>
+        </app-text-info>
+      </div>
+    </div>
+
+  </ng-template>
+
+  <ng-template #footer>
+    <div class="inline-flex justify-end items-center">
+      <app-button (clicked)="confirm()" [isDisabled]="isLoading()" [isLoading]="isLoading()" [status]="'cyan'">
+        <app-icon [icon]="'check'"></app-icon>
+        <span>{{ t("confirm") }}</span>
+      </app-button>
+    </div>
+  </ng-template>
+</ng-container>

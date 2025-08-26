@@ -1,0 +1,87 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+	<app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-block-info [classRoot]="'w-full'" [contentClass]="'bg-white flex flex-col gap-4'">
+			<div slotBlockTitle>
+				<span>{{ t(tabName + "_list") }}</span>
+			</div>
+
+			<div class="inline-flex items-center justify-between w-full">
+				<div class="inline-flex gap-2 items-center">
+					<app-page-filters
+						[filterConfig]="filterConfigSearch"
+						(filtersChanged)="handleFiltersSearch($event)"
+						(filtersReset)="pageFilterReset($event)"></app-page-filters>
+					<ng-container *ngIf="filtersComboList$ | async as filtersComboList">
+						<app-filters-combo
+							[filtersConfig]="filtersComboList"
+							[filtersReset]="resetBtnFilter.value"
+							(filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+					</ng-container>
+					<app-input-slide-toggle
+						[size]="'md'"
+						[control]="showActiveItemsControl"
+						(toggleChange)="showActiveItemToggle()"
+						[title]="t('active_items_only')">
+					</app-input-slide-toggle>
+				</div>
+				<div class="inline-flex gap-2 items-center">
+					<app-button elementId="add-new" [color]="'accent'" [size]="'md'">
+						<app-icon [icon]="'excel'" [size]="'sm'"></app-icon>
+					</app-button>
+					<app-button elementId="add-new" [color]="'accent'" [size]="'md'" (clicked)="onAdd()">
+						<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500">{{ t("add_new") }}</span>
+					</app-button>
+				</div>
+			</div>
+
+			<app-card classRoot="card-table">
+				<app-generic-table
+					[data]="inventoryItemList"
+					[columns]="columns"
+					[cellTemplate]="{ action: actionTemplate, status_label: statusTemplate }"
+					[elementId]="'inventory-item-list'"
+					[isResultItemCountVisible]="true"
+					[length]="totalItems"
+					[pageIndex]="pageNumber - 1"
+					[showColumnMenuFooter]="true"
+					[isLoading]="isLoading"
+					(pageChanged)="pageChanged($event)">
+				</app-generic-table>
+
+				<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+					<app-chip
+						[size]="'md'"
+						[iconPrefix]="'status'"
+						[status]="statusColor.get(row.status_label) ?? StatusEnum.primary"
+						[isClickable]="false">
+						<span class="inline-flex gap-1">
+							{{ row.status_label | titlecase }}
+						</span>
+					</app-chip>
+				</ng-template>
+
+				<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+					<div class="inline-flex items-center">
+						<app-button [color]="'accent'" [size]="'sm'" (clicked)="onView(row)">
+							<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+						</app-button>
+						<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+							<app-icon [icon]="'more'"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu">
+							<app-button [variant]="'menuItem'" (clicked)="onEdited(row)">
+								<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500 text-label3">{{ t("edit") }}</span>
+							</app-button>
+							<app-button [variant]="'menuItem'">
+								<app-icon [icon]="'copy'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500 text-label3">{{ t("duplicate") }}</span>
+							</app-button>
+						</mat-menu>
+					</div>
+				</ng-template>
+			</app-card>
+		</app-block-info>
+	</app-error-handler>
+</ng-container>

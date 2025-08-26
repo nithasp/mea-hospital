@@ -1,0 +1,42 @@
+import { IConcurrencyRequestV2 } from "../base/IConcurrencyV2";
+import { IInventoryMasterCompanyType } from "./IInventoryMasterCompanyType";
+import { IEnumV2 } from "../base/IEnumV2";
+import { IInventoryMasterBusinessCategory } from "./IInventoryMasterBusinessCategory";
+import { IInventoryMasterCompanyRemark } from "./IInventoryMasterCompanyRemark";
+
+export interface IInventoryMasterSupplier extends IConcurrencyRequestV2 {
+	supplier_id: string;
+	supplier_name: string;
+	supplier_name_local: string;
+	supplier_type: IEnumV2;
+	company_registration_no: number;
+	company_type: IInventoryMasterCompanyType;
+	business_category: IInventoryMasterBusinessCategory;
+	tax_payer_number: string;
+	email: string;
+	website: string;
+	telephone_number: string;
+	mobile_phone_number: string;
+	fax_number: string;
+	location: IEnumV2;
+	supplier_note: string;
+	company_address_line1: string;
+	company_address_line2: string;
+	country_name: string;
+	country_uuid: string;
+	postal_code_name: string;
+	postal_code_uuid: string;
+	province_name: string;
+	province_uuid: string;
+	district_name: string;
+	district_uuid: string;
+	sub_district_name: string;
+	sub_district_uuid: string;
+	company_status: number;
+	create_date: string;
+	reference_code: string;
+	company_remark: IInventoryMasterCompanyRemark;
+	erp_supplier_code: string;
+	main_field: string;
+	customer_id: string;
+}

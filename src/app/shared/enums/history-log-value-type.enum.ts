@@ -1,0 +1,8 @@
+export enum HistoryLogValueTypeEnum {
+	STRING = "STRING",
+	NUMBER = "NUMBER",
+	CHIP_STATUS = "CHIP-STATUS",
+	CHIP_SET = "CHIP-SET",
+	CURRENCY = "CURRENCY",
+	AVATAR = "AVATAR"
+}

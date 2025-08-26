@@ -1,0 +1,152 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="relative mb-12">
+		<app-accordion>
+			<app-expansion-panel
+				[isAction]="true"
+				[classRoot]="'!rounded-br-none !rounded-bl-none rounded-tl-[6px] rounded-tr-[6px]'"
+				[expanded]="true"
+				[showToggleButtonBeforeTittle]="true"
+				[tittleLabelClass]="'text-body3'"
+				[togglePosition]="'beforeName'"
+				[borderColor]="'purple'"
+				[toggleButtonClass]="'!mr-0 !pr-0'">
+				<div slotTitle class="flex items-center gap-2 w-full">
+					<span class="whitespace-nowrap">{{ data.doctorName | isEmpty }}</span>
+					<app-chip-set [list]="'Admission'" [size]="'md'" [status]="'purple'"></app-chip-set>
+					<ng-container [ngSwitch]="data.priorityStatus">
+						<ng-container *ngSwitchCase="'Urgent'">
+							<app-chip-set
+								[iconPrefix]="'priority-normal'"
+								[list]="'URGENT' | isEmpty"
+								[size]="'md'"
+								[status]="'yellow'">
+							</app-chip-set>
+						</ng-container>
+						<ng-container *ngSwitchDefault>
+							<app-chip-set
+								[iconPrefix]="'priority-normal'"
+								[list]="'Normal' | isEmpty"
+								[size]="'md'"
+								[status]="'active'">
+							</app-chip-set>
+						</ng-container>
+					</ng-container>
+					<div class="flex-grow flex justify-end gap-xs" *ngIf="data.id">
+						<p class="self-center">
+							{{ t("admit_req_id") + ": " + data.id }}
+						</p>
+						<ng-container [ngSwitch]="data.requestStatus">
+							<ng-container *ngSwitchCase="'Completed'">
+								<app-chip-set [list]="'Success'" [size]="'md'" [status]="'cyan'"></app-chip-set>
+							</ng-container>
+							<ng-container *ngSwitchCase="'Cancelled'">
+								<app-chip-set
+									[list]="'Cancelled'"
+									[size]="'md'"
+									[status]="'error'"
+									iconSuffix="warning-rounded"></app-chip-set>
+							</ng-container>
+							<ng-container *ngSwitchCase="'Pending'">
+								<app-chip-set [list]="'Pending'" [size]="'md'" [status]="'yellow'"></app-chip-set>
+							</ng-container>
+							<ng-container *ngSwitchCase="'Admitted'">
+								<app-chip-set [list]="'Admitted'" [size]="'md'" [status]="'cyan'"></app-chip-set>
+							</ng-container>
+							<ng-container *ngSwitchCase="'Booked Bed'">
+								<app-chip-set [list]="'Booked Bed'" [size]="'md'" [status]="'cyan'"></app-chip-set>
+							</ng-container>
+						</ng-container>
+					</div>
+				</div>
+				<div slotAction class="flex items-center gap-2">
+					<app-button 	[isDisabled]="data.requestStatus === 'Cancelled'" [elementId]="'print-admit-request'" [color]="'accent'" [size]="'sm'" (clicked)="openPrintModal()">
+						<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+						<span> {{ 'Print' }}</span>
+					</app-button>
+					<app-button
+						*ngIf="!isViewOnly"
+						[isDisabled]="data.requestStatus !== 'Pending'"
+						(clicked)="editAdmitRequest()"
+						class="pr-2 border-r bg-white border-accent-200"
+						[elementId]="'admit-per-edit'"
+						[variant]="'stroked'"
+						[size]="'sm'">
+						<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+						{{ "Edit" }}
+					</app-button>
+					<app-icon
+						*ngIf="!isViewOnly"
+						class="cursor-pointer"
+						(clicked)="deleteAdmitRequest()"
+						[size]="'lg'"
+						[icon]="'delete'"
+						[classRoot]="data.requestStatus !== 'Pending' ? 'text-accent-200' : 'text-warn-default'"></app-icon>
+				</div>
+
+				<div class="inline-flex items-center gap-2 pb-2">
+					<p>{{ data.departmentName }}</p>
+					<div class="h-3 w-px border-r border-accent-300"></div>
+					<p>{{ data.nurseStationName }}</p>
+					<div class="h-3 w-px border-r border-accent-300"></div>
+					<p>Primary doctor : {{ data.doctorName }}</p>
+				</div>
+
+				<hr />
+
+				<div class="inline-flex items-center gap-2 py-2">
+					<p>{{ data.date | date : "dd-MM-yyyy" }}</p>
+					<div class="h-3 w-px border-r border-accent-300"></div>
+					<p>{{ data.time | date : "HH:mm" }}</p>
+					<div class="h-3 w-px border-r border-accent-300"></div>
+					<div class="inline-flex items-center gap-1">
+						<app-chip-set [isClickable]="false" [list]="data.wards" [displayedChipCount]="3"></app-chip-set>
+					</div>
+					<div class="h-3 w-px border-r border-accent-300"></div>
+					<div class="inline-flex items-center gap-1">
+						<app-chip-set [isClickable]="false" [list]="data.roomTypes" [displayedChipCount]="3"></app-chip-set>
+					</div>
+					<div>
+						<app-button [size]="'sm'" [variant]="'stroked'" (clicked)="onViewActionClick()" [strokedInverse]="true" >
+							<app-icon [icon]="'note'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+							<span class="text-primary-default">{{ "Admission Orders"}}</span>
+						</app-button>
+					</div>
+				</div>
+
+				<hr />
+
+				<div class="inline-flex items-center gap-2 py-2">
+					<app-chip-set
+						[isClickable]="false"
+						[list]="(currentLanguage === 'EN') ? data.diagnosisList : data.diagnosisListRegional"
+						[status]="'info'"
+						[displayedChipCount]="3"></app-chip-set>
+				</div>
+
+				<hr class="mb-3" />
+
+				<app-input-textarea
+					[label]="'Doctor Amission note :'"
+					[control]="noteControl"
+					[isDisabled]="true"
+					[maxLength]="300"></app-input-textarea>
+			</app-expansion-panel>
+		</app-accordion>
+
+		<div class="absolute bottom-[-33px] w-full">
+			<!-- <hr> -->
+			<div class="mx-4 h-px bg-[#e5e7eb]"></div>
+
+			<app-update-at-info-v2
+				[borderColor]="'border-status-purple'"
+				[border]="'bg-white rounded-br-[6px] rounded-bl-[6px] border-r border-r-[#e5e7eb] border-b-[#e5e7eb]'"
+				[updatedAt]="data.updateDate | isEmpty"
+				[updatedBy]="data.updateByName | isEmpty">
+			</app-update-at-info-v2>
+		</div>
+		<div>
+			<app-admission-order-view
+			#viewDrawerComponent></app-admission-order-view>
+		</div>
+	</div>
+</ng-container>

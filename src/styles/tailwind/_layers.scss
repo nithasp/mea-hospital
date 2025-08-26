@@ -1,0 +1,69 @@
+@layer utilities {
+	.content-blank {
+		content: "";
+	}
+
+	.grid-form {
+		@apply grid place-content-start;
+	}
+
+	.gap-form {
+		@apply gap-y-[10px] gap-x-md;
+	}
+
+  .gap-form-sm {
+		@apply gap-y-[5px] gap-x-md;
+	}
+
+	.gap-cta {
+		@apply gap-xs;
+	}
+
+	.flex-full {
+		@apply flex-grow-0 flex-shrink basis-full;
+	}
+}
+
+
+@layer base {
+	/* ibm-plex-sans-thai-300 - cyrillic-ext_latin_latin-ext_thai */
+	@font-face {
+		font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+		font-family: 'IBM Plex Sans Thai';
+		font-style: normal;
+		font-weight: 300;
+		src: url('../../assets/fonts/ibm-plex-sans-thai-v10-cyrillic-ext_latin_latin-ext_thai-300.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+	}
+	/* ibm-plex-sans-thai-regular - cyrillic-ext_latin_latin-ext_thai */
+	@font-face {
+		font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+		font-family: 'IBM Plex Sans Thai';
+		font-style: normal;
+		font-weight: 400;
+		src: url('../../assets/fonts/ibm-plex-sans-thai-v10-cyrillic-ext_latin_latin-ext_thai-regular.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+	}
+	/* ibm-plex-sans-thai-500 - cyrillic-ext_latin_latin-ext_thai */
+	@font-face {
+		font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+		font-family: 'IBM Plex Sans Thai';
+		font-style: normal;
+		font-weight: 500;
+		src: url('../../assets/fonts/ibm-plex-sans-thai-v10-cyrillic-ext_latin_latin-ext_thai-500.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+	}
+	/* ibm-plex-sans-thai-600 - cyrillic-ext_latin_latin-ext_thai */
+	@font-face {
+		font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+		font-family: 'IBM Plex Sans Thai';
+		font-style: normal;
+		font-weight: 600;
+		src: url('../../assets/fonts/ibm-plex-sans-thai-v10-cyrillic-ext_latin_latin-ext_thai-600.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+	}
+	/* ibm-plex-sans-thai-700 - cyrillic-ext_latin_latin-ext_thai */
+	@font-face {
+		font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+		font-family: 'IBM Plex Sans Thai';
+		font-style: normal;
+		font-weight: 700;
+		src: url('../../assets/fonts/ibm-plex-sans-thai-v10-cyrillic-ext_latin_latin-ext_thai-700.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+	}
+}

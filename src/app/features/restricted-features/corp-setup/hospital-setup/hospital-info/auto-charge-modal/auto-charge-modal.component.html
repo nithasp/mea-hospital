@@ -1,0 +1,8 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<app-modal 
+      (submitted)="updateAutoChargeDetails()" 
+      [isLoading]="isSubmitting" 
+      [title]="t('edit_auto_charge_info')">
+      <app-hospital-auto-charge-form [hospitalData]="data.viewData"></app-hospital-auto-charge-form>
+	</app-modal>
+</ng-container>

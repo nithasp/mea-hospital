@@ -1,0 +1,27 @@
+.recent-selected-text {
+	border: 1px dashed var(--primary-500);
+	@apply text-primary-500 text-label2 m-2 px-2 rounded;
+}
+
+.recently-selected :first-child {
+	@apply flex items-center ml-0 recent-selected-text;
+}
+
+/* Styles for the remaining children */
+.recently-selected :not(:first-child) {
+	@apply flex items-center recent-selected-text;
+}
+
+.catalog-selected {
+	color: var(--accent-500);
+	background-color: var(--highlight);
+}
+
+.catalog-selected::before {
+	width: 0;
+	transform: none;
+	height: 30px;
+	border-right: 3px solid var(--primary-default);
+	content: "";
+	@apply inline-block;
+}

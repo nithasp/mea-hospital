@@ -1,0 +1,263 @@
+<div class="maual-upload">
+	<!-- *ngIf="orderResult && orderResult.length > 0" -->
+	<div class="header">
+		<div>
+			<div class="header-title flex space-between">
+				<h3>
+					{{ headerTab?.radiology_item?.title }}
+				</h3>
+				<div class="flex" *ngIf="orderResult && orderResult.length > 0">
+					<mat-form-field appearance="outline">
+						<mat-label>History:</mat-label>
+						<mat-select [(value)]="selectedReport" (selectionChange)="updateFormFields()">
+							<mat-option *ngFor="let report of orderResult[0]?.reports" [value]="report">
+								{{ report.created_at | commonDateTime }}
+							</mat-option>
+						</mat-select>
+					</mat-form-field>
+				</div>
+			</div>
+			<div class="header-detail">
+				<div class="inline-grid">
+					<span>Item ID:</span>
+					{{ headerTab?.radiology_item?.id }}
+				</div>
+				<div class="inline-grid">
+					<span>Modality Type:</span>
+					{{ headerTab?.radiology_modality?.modality_id }}
+				</div>
+				<div class="inline-grid">
+					<span>Severity:</span>
+					<app-chip-status
+						[activeStatusText]="getSeverityStatusText(headerTab?.severity)"
+						[activeStatus]="getSeverityStatusValue(headerTab?.severity)"
+						[isClickable]="false">
+					</app-chip-status>
+				</div>
+				<div class="inline-grid">
+					<span>Order No:</span>
+					{{ headerTab?.order_no ?? "N/a" }}
+				</div>
+				<div class="inline-grid">
+					<span>Order Date & Time:</span>
+					{{ headerTab?.created_at | commonDateTime }}
+				</div>
+
+				<div class="inline-grid" *ngIf="selectedReport">
+					<span>Reported Date & Time:</span>
+					{{ selectedReport.created_at | commonDateTime }}
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="grid grid-cols-3 gap-2">
+		<!-- image container ?? -->
+		<div class="upload-container col-span-2">
+			<div class="upload-image">
+				<div class="preview">
+					<!-- <div class="image-container">
+						<div class="NoResult" *ngIf="!previewImages">
+							<span>No Result</span>
+						</div>
+						<div *ngFor="let imageUrl of previewImages">
+							<img [src]="imageUrl" alt="Image preview" />
+						</div>
+					</div> -->
+
+					<div class="preview">
+						<div class="image-container" [style.width.px]="imageWidth" [style.height.px]="imageHeight">
+							<div class="NoResult" *ngIf="!getCurrentImage()">
+								<span>No Result</span>
+							</div>
+							<ng-container *ngIf="getCurrentImage()">
+								<app-image-preview-v2
+									#imgPreview
+									[isAsync]="true"
+									[filePath]="getCurrentImage()"
+									[params]="getCurrentImage()"
+									[apiCall]="fetchFile"
+									[width]="'100%'"
+									[height]="'100%'"
+									[styles]="{transform: 'scale(' + zoomLevel + ')'}"
+									[imageClass]="'object-contain'"
+									(mousemove)="onMouseMove($event)"
+									(mouseleave)="onMouseLeave()"
+								></app-image-preview-v2>
+							</ng-container>
+
+							<div
+								class="magnifier"
+								*ngIf="showMagnifier"
+								[style.transform]="magnifierTransform"
+								[style.backgroundImage]="'url(' + getCurrentImage() + ')'"
+								[style.backgroundSize]="getBackgroundSize()"></div>
+						</div>
+					</div>
+				</div>
+
+				<div class="gallery">
+					<div class="thumbnails">
+						<ng-container *ngFor="let imagePath of imagePaths">
+							<app-image-preview-v2
+								[isAsync]="true"
+								[params]="imagePath"
+								[apiCall]="fetchFile"
+								[filePath]="imagePath"
+								[width]="'64px'"
+								[height]="'58px'"
+							></app-image-preview-v2>
+						</ng-container>
+						<ng-container *ngIf="previewImages.length > 0 || imagePaths.length > 0; else noImages">
+							<ng-container *ngIf="previewImages.length > 0">
+								<ng-container *ngFor="let imagePath of previewImages; let i = index">
+									<app-image-preview-v2
+										[isAsync]="true"
+										[params]="imagePath"
+										[apiCall]="fetchFile"
+										[filePath]="imagePath"
+										[width]="'64px'"
+										[height]="'58px'"
+										[imageClass]="'object-contain cursor-pointer'"
+										(onClick)="currentImageIndex = i"
+									></app-image-preview-v2>
+								</ng-container>
+							</ng-container>
+							<ng-container *ngIf="imagePaths.length > 0">
+								<ng-container *ngFor="let imagePath of imagePaths">
+									<app-image-preview-v2
+										[isAsync]="true"
+										[params]="imagePath"
+										[apiCall]="fetchFile"
+										[filePath]="imagePath"
+										[width]="'64px'"
+										[height]="'58px'"
+									></app-image-preview-v2>
+								</ng-container>
+							</ng-container>
+						</ng-container>
+						<ng-template #noImages>
+							<ng-container *ngFor="let image of Array(10); let i = index">
+								<div class="thumbnail-container">
+									<span></span>
+								</div>
+							</ng-container>
+						</ng-template>
+
+					</div>
+				</div>
+
+				<div class="action-box">
+					<span class="pagination-text"> Page {{ paginationDisplay }}</span>
+					<div class="image-slider">
+						<app-icon
+							icon="pagination-prev"
+							(click)="goToFirstImage()"
+							[ngClass]="{ 'text-primary-default': !isFirstImage() }"></app-icon>
+						<app-icon
+							icon="next"
+							(click)="previousImage()"
+							class="previous-icon"
+							[ngClass]="{ 'text-primary-default': !isFirstImage() }"></app-icon>
+						<app-icon
+							icon="next"
+							(click)="nextImage()"
+							[ngClass]="{ 'text-primary-default': !isLastImage() }"></app-icon>
+						<app-icon
+							icon="pagination-next"
+							(click)="goToLastImage()"
+							[ngClass]="{ 'text-primary-default': !isLastImage() }"></app-icon>
+					</div>
+				</div>
+				<div
+					(click)="fileInput.click()"
+					*ngIf="isEditMode"
+					class="file-upload flex justify-center items-center border-dashed border-2"
+					(dragover)="preventDefault($event)"
+					(dragleave)="onDragLeave($event)"
+					(drop)="onFileDropped($event)">
+					<input type="file" #fileInput (change)="onFileSelected($event)" style="display: none"/>
+					<div class="upload-instruction flex justify-center items-center">
+						<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+							<path
+								d="M15.0043 8.66627C14.5414 6.31742 12.4785 4.55408 10.0002 4.55408C8.03266 4.55408 6.32378 5.67063 5.47275 7.30462C3.42346 7.52248 1.83032 9.25859 1.83032 11.3623C1.83032 12.4457 2.2607 13.4848 3.02678 14.2508C3.79286 15.0169 4.83188 15.4473 5.91528 15.4473H14.766C15.2131 15.4473 15.6557 15.3593 16.0687 15.1882C16.4817 15.0171 16.857 14.7664 17.1731 14.4503C17.4892 14.1342 17.74 13.7589 17.911 13.3459C18.0821 12.9329 18.1702 12.4902 18.1702 12.0432C18.1702 10.2458 16.7745 8.78882 15.0043 8.66627ZM14.766 14.0857H5.91528C5.19302 14.0857 4.50033 13.7987 3.98961 13.288C3.4789 12.7773 3.19198 12.0846 3.19198 11.3623C3.19198 9.96665 4.23364 8.80244 5.61572 8.65946L6.3442 8.58457L6.68462 7.93779C7.3314 6.69187 8.59774 5.91573 10.0002 5.91573C11.784 5.91573 13.3227 7.18207 13.6699 8.93179L13.8742 9.95303L14.9158 10.0279C15.9779 10.096 16.8085 10.9879 16.8085 12.0432C16.8085 12.5849 16.5933 13.1044 16.2103 13.4874C15.8272 13.8705 15.3077 14.0857 14.766 14.0857ZM7.27694 10.6815H9.01305V12.724H10.9874V10.6815H12.7236L10.0002 7.95821L7.27694 10.6815Z"
+								fill="#00A8FF"/>
+						</svg>
+						<span class="text-primary-default mr-1 font-bold"> Drag & Drop files here or</span>
+						<span>Click to Upload</span>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- image container ?? -->
+		<div class="pt-4 pr-3">
+			<!-- x mode checking -->
+			<div *ngIf="isEditMode; else viewMode">
+				<form [formGroup]="FormGroup">
+					<div class="pt-4 pr-3">
+						<app-indication-note
+							[noteEditorControl]="getControl('indication')"
+							[currentStaffType]="currentStaffType"
+							[visitDetail]="visitDetail"
+							[noteLabel]="'Indication'">
+						</app-indication-note>
+
+						<app-indication-note
+							[noteEditorControl]="getControl('findings')"
+							[currentStaffType]="currentStaffType"
+							[visitDetail]="visitDetail"
+							[noteLabel]="'Findings'">
+						</app-indication-note>
+
+						<app-indication-note
+							[noteEditorControl]="getControl('impression')"
+							[currentStaffType]="currentStaffType"
+							[visitDetail]="visitDetail"
+							[noteLabel]="'Impression'">
+						</app-indication-note>
+					</div>
+				</form>
+			</div>
+			<ng-template #viewMode>
+				<!--  display results  -->
+				<div *ngIf="selectedReport">
+					<div class="description my-4">
+						<h4>Indication:</h4>
+						<p class="pt-2">{{ selectedReport.indication }}</p>
+					</div>
+					<div class="description my-4">
+						<h4>Findings:</h4>
+						<p class="pt-2">{{ selectedReport.findings }}</p>
+					</div>
+					<div class="Impression my-4">
+						<h4>Impression:</h4>
+						<p class="pt-2">{{ selectedReport.impression }}</p>
+					</div>
+				</div>
+			</ng-template>
+		</div>
+	</div>
+
+	<div class="flex footer-dialog py-3 justify-end pr-3">
+		<!-- Edit Mode -->
+		<div *ngIf="isEditMode">
+			<app-button class="mr-2" (click)="backToView()" [color]="'accent'">
+				<span>Back</span>
+			</app-button>
+			<app-button class="mr-2" (click)="save()" [isLoading]="isSaveLoading" [color]="'primary'">
+				<span>Save</span>
+			</app-button>
+		</div>
+
+		<!-- View Mode -->
+		<div *ngIf="!isEditMode">
+			<app-button class="mr-2" (click)="EditMode()" [color]="'primary'">
+				<app-icon [icon]="'edit'"></app-icon>
+				<span>Edit</span>
+			</app-button>
+			<app-button (click)="closeDialog()" [color]="'accent'">
+				<span>Close</span>
+			</app-button>
+		</div>
+	</div>
+</div>

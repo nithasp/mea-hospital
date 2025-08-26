@@ -1,0 +1,57 @@
+:host {
+	::ng-deep {
+		mat-panel-title {
+			div {
+				width: 100%;
+			}
+		}
+
+		.intra-operation-form {
+			.mdc-label {
+				overflow: visible !important;
+			}
+
+			.type-of-anesthesia-radio {
+				mat-radio-button:nth-child(n + 3) {
+					grid-column: 1 / span 2 !important;
+				}
+
+				mat-radio-button:nth-child(3) {
+					* {
+						pointer-events: none;
+					}
+
+					.mdc-radio {
+						display: none;
+					}
+
+					label {
+						margin: 0 !important;
+						padding: 0 !important;
+						span {
+							display: none;
+						}
+					}
+
+					input {
+						pointer-events: all;
+					}
+				}
+			}
+		}
+
+		app-input-checkbox {
+			.mdc-form-field {
+				margin: 0 !important;
+        align-items: center !important;
+			}
+		}
+
+    .intubation-airway-sub-radio {
+      .mdc-form-field {
+        align-items: center !important;
+
+      }
+    }
+	}
+}

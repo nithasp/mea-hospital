@@ -1,0 +1,384 @@
+<ng-container *transloco="let t; read: 'registration'">
+  <app-error-handler [errorHandlerConfig]="errorHandlerConfig" (reloadPage)="onPageReload()">
+    <section class="flex flex-col gap-4 min-h-[220px] {{ isLoading() ? 'bg-white' : '' }}">
+      <ng-container *ngIf="!isLoading(); else loaderTemplate">
+        <ng-container *ngIf="employeeDetail() as employeeDetail">
+          <app-button [routerLink]="['../']" [variant]="'stroked'" [status]="'white'">
+            <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+            <span class="text-accent-default">{{ t("back") }}</span>
+          </app-button>
+
+          <app-card [classRoot]="'card-table'">
+            <app-block-info [classRoot]="'w-full'" [isCustomContent]="true">
+              <div slotBlockTitle>
+                <span>{{ t("employee_information") }}</span>
+              </div>
+
+              <div class="grid grid-cols-4 gap-2 p-4">
+                <div class="inline-flex gap-3 items-center">
+                  <div class="flex flex-col">
+                    <label for="prefix-th" class="text-body3 text-accent-400">
+                      {{ t("prefix_th") }}
+                    </label>
+                    <p id="prefix-th" class="text-body2 text-accent-default">
+                      {{ employeeDetail.title_th | isEmpty }}
+                    </p>
+                  </div>
+                  <div class="flex flex-col">
+                    <label for="full-name-th" class="text-body3 text-accent-400">
+                      {{ t("full_name_th") }}
+                    </label>
+                    <p id="full-name-th" class="text-body2 text-accent-default">
+                      {{ employeeDetail.full_name_th | isEmpty }}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="inline-flex gap-3 items-center">
+                  <div class="flex flex-col">
+                    <label for="prefix-en" class="text-body3 text-accent-400">
+                      {{ t("prefix_en") }}
+                    </label>
+                    <p id="prefix-en" class="text-body2 text-accent-default">
+                      {{ employeeDetail.title_en | isEmpty }}
+                    </p>
+                  </div>
+                  <div class="flex flex-col">
+                    <label for="full-name-en" class="text-body3 text-accent-400">
+                      {{ t("full_name_en") }}
+                    </label>
+                    <p id="full-name-en" class="text-body2 text-accent-default">
+                      {{ employeeDetail.full_name_en | isEmpty }}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="gender" class="text-body3 text-accent-400">
+                    {{ t("gender") }}
+                  </label>
+                  <p id="gender" class="text-body2 text-accent-default">
+                    {{ employeeDetail.gender | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="joining-date" class="text-body3 text-accent-400">
+                    {{ t("joining_date") }}
+                  </label>
+                  <p id="joining-date" class="text-body2 text-accent-default">
+                    {{ employeeDetail.joining_date | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="employee-code" class="text-body3 text-accent-400">
+                    {{ t("employee_code") }}
+                  </label>
+                  <p id="employee-code" class="text-body2 text-accent-default">
+                    {{ employeeDetail.employee_code | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="termination-date" class="text-body3 text-accent-400">
+                    {{ t("termination_date") }}
+                  </label>
+                  <p id="termination-date" class="text-body2 text-accent-default">
+                    {{ employeeDetail.termination_date | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="termination-code" class="text-body3 text-accent-400">
+                    {{ t("termination_code") }}
+                  </label>
+                  <p id="termination-code" class="text-body2 text-accent-default">
+                    {{ employeeDetail.termination_code | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="termination-reason" class="text-body3 text-accent-400">
+                    {{ t("termination_reason") }}
+                  </label>
+                  <p id="termination-reason" class="text-body2 text-accent-default">
+                    {{ employeeDetail.termination_reason | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="division" class="text-body3 text-accent-400">
+                    {{ t("division") }}
+                  </label>
+                  <p id="division" class="text-body2 text-accent-default">
+                    {{ employeeDetail.division | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="bureau" class="text-body3 text-accent-400">
+                    {{ t("bureau") }}
+                  </label>
+                  <p id="bureau" class="text-body2 text-accent-default">
+                    {{ employeeDetail.bureau | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="section" class="text-body3 text-accent-400">
+                    {{ t("section") }}
+                  </label>
+                  <p id="section" class="text-body2 text-accent-default">
+                    {{ employeeDetail.section | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="department-code" class="text-body3 text-accent-400">
+                    {{ t("department_code") }}
+                  </label>
+                  <p id="department-code" class="text-body2 text-accent-default">
+                    {{ employeeDetail.department_code | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="c-position-code" class="text-body3 text-accent-400">
+                    {{ t("c_position_code") }}
+                  </label>
+                  <p id="c-position-code" class="text-body2 text-accent-default">
+                    {{ employeeDetail.position_code_c | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="c-position-name" class="text-body3 text-accent-400">
+                    {{ t("c_position_name") }}
+                  </label>
+                  <p id="position-name" class="text-body2 text-accent-default">
+                    {{ employeeDetail.position_name_c | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="position-abbreviation" class="text-body3 text-accent-400">
+                    {{ t("c_position_abbreviation") }}
+                  </label>
+                  <p id="position-abbreviation" class="text-body2 text-accent-default">
+                    {{ employeeDetail.position_abbr_c | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="cost-center-code" class="text-body3 text-accent-400">
+                    {{ t("cost_center_code") }}
+                  </label>
+                  <p id="cost-center-code" class="text-body2 text-accent-default">
+                    {{ employeeDetail.cost_center_code | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="c-level" class="text-body3 text-accent-400">
+                    {{ t("c_level") }}
+                  </label>
+                  <p id="c-level" class="text-body2 text-accent-default">
+                    {{ employeeDetail.c_level | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="s-employee-code" class="text-body3 text-accent-400">
+                    {{ t("s_employee_code") }}
+                  </label>
+                  <p id="s-employee-code" class="text-body2 text-accent-default">
+                    {{ employeeDetail.position_code_s | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="s-employee-name" class="text-body3 text-accent-400">
+                    {{ t("s_employee_name") }}
+                  </label>
+                  <p id="s-employee-name" class="text-body2 text-accent-default">
+                    {{ employeeDetail.position_name_s | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="s-level-position-abbreviation" class="text-body3 text-accent-400">
+                    {{ t("s_level_position_abbreviation") }}
+                  </label>
+                  <p id="s-level-position-abbreviation" class="text-body2 text-accent-default">
+                    {{ employeeDetail.position_abbr_s | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="effective-date-it-0001" class="text-body3 text-accent-400">
+                    {{ t("effective_date_it0001") }}
+                  </label>
+                  <p id="effective-date-it-0001" class="text-body2 text-accent-default">
+                    {{ employeeDetail.effective_date_it0001 | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="birthdate" class="text-body3 text-accent-400">
+                    {{ t("birthdate") }}
+                  </label>
+                  <p id="birthdate" class="text-body2 text-accent-default">
+                    {{ employeeDetail.birth_date | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="national-id" class="text-body3 text-accent-400">
+                    {{ t("national_id") }}
+                  </label>
+                  <p id="national-id" class="text-body2 text-accent-default">
+                    {{ employeeDetail.national_id | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="marital-status" class="text-body3 text-accent-400">
+                    {{ t("marital_status") }}
+                  </label>
+                  <p id="marital-status" class="text-body2 text-accent-default">
+                    {{ employeeDetail.marital_status | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="religion" class="text-body3 text-accent-400">
+                    {{ t("religion") }}
+                  </label>
+                  <p id="religion" class="text-body2 text-accent-default">
+                    {{ employeeDetail.religion | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="nationality" class="text-body3 text-accent-400">
+                    {{ t("nationality") }}
+                  </label>
+                  <p id="nationality" class="text-body2 text-accent-default">
+                    {{ employeeDetail.nationality | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="ethnicity" class="text-body3 text-accent-400">
+                    {{ t("ethnicity") }}
+                  </label>
+                  <p id="ethnicity" class="text-body2 text-accent-default">
+                    {{ employeeDetail.ethnicity | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="effective-date-it-0002" class="text-body3 text-accent-400">
+                    {{ t("effective_date_it0002") }}
+                  </label>
+                  <p id="effective-date-it-0002" class="text-body2 text-accent-default">
+                    {{ employeeDetail.effective_date_it0002 | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="house-number" class="text-body3 text-accent-400">
+                    {{ t("house_number") }}
+                  </label>
+                  <p id="house-number" class="text-body2 text-accent-default">
+                    {{ employeeDetail.house_number | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="house-detail" class="text-body3 text-accent-400">
+                    {{ t("house_detail") }}
+                  </label>
+                  <p id="house-detail" class="text-body2 text-accent-default">
+                    {{ employeeDetail.address_detail | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="sub-district" class="text-body3 text-accent-400">
+                    {{ t("sub_district") }}
+                  </label>
+                  <p id="sub-district" class="text-body2 text-accent-default">
+                    {{ employeeDetail.sub_district | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="district" class="text-body3 text-accent-400">
+                    {{ t("district") }}
+                  </label>
+                  <p id="district" class="text-body2 text-accent-default">
+                    {{ employeeDetail.district | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="province" class="text-body3 text-accent-400">
+                    {{ t("province") }}
+                  </label>
+                  <p id="province" class="text-body2 text-accent-default">
+                    {{ employeeDetail.province | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="country" class="text-body3 text-accent-400">
+                    {{ t("country") }}
+                  </label>
+                  <p id="country" class="text-body2 text-accent-default">
+                    {{ employeeDetail.country | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="effective-date-it-0006" class="text-body3 text-accent-400">
+                    {{ t("effective_date_it0006") }}
+                  </label>
+                  <p id="effective-date-it-0006" class="text-body2 text-accent-default">
+                    {{ employeeDetail.effective_date_it0006 | isEmpty }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="postal-code" class="text-body3 text-accent-400">
+                    {{ t("postal_code") }}
+                  </label>
+                  <p id="postal-code" class="text-body2 text-accent-default">
+                    {{ employeeDetail.postal_code | isEmpty }}
+                  </p>
+                </div>
+              </div>
+            </app-block-info>
+          </app-card>
+
+          <app-card [classRoot]="'card-table'">
+            <app-block-info [classRoot]="'w-full'" [isCustomContent]="true">
+              <div slotBlockTitle>
+                <span>{{ t("family_information") }}</span>
+              </div>
+
+              <app-generic-table [columns]="columns()" [data]="employeeDetail.family"
+                [length]="employeeDetail.family.length" [isPaginatorVisible]="false" [showPaginator]="false">
+              </app-generic-table>
+            </app-block-info>
+          </app-card>
+        </ng-container>
+      </ng-container>
+    </section>
+  </app-error-handler>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" [color]="'primary'" [classRoot]="'h-40'"></app-loader-content>
+  </ng-template>
+</ng-container>

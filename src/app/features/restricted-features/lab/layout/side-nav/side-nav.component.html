@@ -1,0 +1,79 @@
+<ng-container>
+	<div class="h-full overflow-auto grid grid-rows-[auto_1fr]">
+		<div class="p-2 border-b border-hr flex justify-between items-center">
+			<div class="flex items-center gap-base">
+				<h2 class="text-body2 font-medium">Menu</h2>
+				<app-icon
+					[icon]="'info'"
+					[size]="'sm'"
+					[message]="'Click on the submenu. \nSystem will Focus on that submenu.'"
+					[tooltipPosition]="'above'"></app-icon>
+			</div>
+			<!-- <div class="flex items-center gap-base">
+				<app-button
+					*ngIf="!updatingMenu"
+					[size]="'sm'"
+					[variant]="'icon'"
+					(clicked)="updatingMenu = !updatingMenu"
+					class="flex">
+					<app-icon [icon]="'tune'" class="text-primary-default"></app-icon>
+				</app-button>
+				<app-button *ngIf="updatingMenu" (clicked)="updatingMenu = !updatingMenu" [size]="'sm'" [color]="'accent'">
+					Cancel
+				</app-button>
+				<app-button *ngIf="updatingMenu" (clicked)="updatingMenu = !updatingMenu" [size]="'sm'"> Save </app-button>
+			</div> -->
+		</div>
+		<div class="overflow-auto menu-sidebar {{ updatingMenu ? 'menu-sidebar-draggable' : '' }}">
+			<div class="menu-boundary side-menu">
+				<ul class="menu-list" cdkDropList (cdkDropListDropped)="dropSidebarMenu($event)">
+					<li
+						*ngFor="let menu of navigationMenu"
+						cdkDrag
+						[cdkDragDisabled]="!updatingMenu"
+						cdkDragBoundary=".menu-boundary"
+						appExpandMenu
+						class="menu-item {{ updatingMenu ? 'menu-item-draggable' : 'active' }} {{
+							!menu.link ? 'pointer-events-none' : ''
+						}}"
+						[class.active]="currentURL === menu.link"
+						routerLinkActive="active"
+						[queryParamsHandling]="'merge'"
+						[routerLink]="!updatingMenu ? menu.link : null">
+						<a class="menu-link" target="_self">
+							<span class="inline-flex items-center gap-xxs">
+								<!--<app-text-badge [status]="'failed'" [isRounded]="true" [size]="'md'" *ngIf="!updatingMenu">
+                  <app-icon [icon]="'warning-rounded'" [size]="'xs'"></app-icon>
+                </app-text-badge>-->
+								<app-icon
+									cdkDragHandle
+									[icon]="'priority-normal'"
+									[size]="'sm'"
+									*ngIf="updatingMenu"
+									[classRoot]="'cursor-move'"></app-icon>
+								<span [innerHTML]="menu.label" class="menu-text"></span>
+							</span>
+							<app-icon *ngIf="menu.hasSubMenu" [icon]="'drop-down'" [size]="'sm'" class="menu-icon"></app-icon>
+						</a>
+						<ul class="sub-menu-list" *ngIf="menu.hasSubMenu">
+							<li *ngFor="let subMenu of menu.subMenus">
+								<a
+									appStopPropagation
+									class="menu-link-sub {{ !subMenu.link ? 'pointer-events-none' : '' }}"
+									matRipple
+									routerLinkActive="active"
+									[queryParamsHandling]="'merge'"
+									[routerLink]="subMenu.link">
+									<!--<app-text-badge [status]="'failed'" [isRounded]="true" [size]="'md'" *ngIf="!updatingMenu">
+                    <app-icon [icon]="'warning-rounded'" [size]="'xs'"></app-icon>
+                  </app-text-badge>-->
+									<span [innerHTML]="subMenu.label" class="py-px"></span>
+								</a>
+							</li>
+						</ul>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+</ng-container>

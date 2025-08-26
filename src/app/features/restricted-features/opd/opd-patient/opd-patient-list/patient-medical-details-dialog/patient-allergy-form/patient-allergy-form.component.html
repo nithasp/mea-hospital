@@ -1,0 +1,312 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-allergy-card
+		(deleteClicked)="deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[editIndex]="editIndex"
+		[formData]="locallyAddedAllergy"
+		[mode]="isEditMode ? 'edit' : 'view'">
+	</app-patient-allergy-card>
+
+	<ng-container *ngIf="isEditMode">
+		<ng-container *ngIf="!allergyLoading; else loader">
+      <app-block-info>
+        <div slotBlockTitle>{{ t("Allergy Details ") }} :</div>
+        <app-form-action-wrapper
+          (formAdded)="addNewForm($event)"
+          (formReset)="resetForm()"
+          [validatorFnConfig]="validatorConfig"
+          [group]="patientAllergyForm"
+          [editIndex]="editIndex"
+          [showAddMoreOption]="showAddMoreOption">
+          <div form class="grid grid-cols-3 gap-form">
+            <div class="col-span-full">
+              <div>
+                <app-input-radio
+                  (selectionChanged)="onChangeAllergyType($event)"
+                  [control]="patientAllergyForm.controls.allergyCategoryId"
+                  [data]="allergyType"
+                  [isSubscript]="false"
+                  [isTextNormal]="true"
+                  [label]="t('Allergy Type :')"></app-input-radio>
+              </div>
+
+              <div class="col-span-full mt-4" >
+                <app-input-radio
+                  (selectionChanged)="onChangeAllergyStatus($event)"
+                  [control]="patientAllergyForm.controls.allergyStatus"
+                  [data]="allergyStatusRadio"
+                  [isSubscript]="false"
+                  [isTextNormal]="true"></app-input-radio>
+              </div>
+              <div class="mt-4">
+                <ng-container *ngIf="severityOptions.length && selectedAllergyCategory === 'Drug'">
+                  <app-input-radio
+                    [isDisabled]="NoAllergySelected"
+                    [isGrid]="true"
+                    [isGridCols]="5"
+                    [isTextNormal]="true"
+                    [control]="patientAllergyForm.controls.orderSeverityId"
+                    [gridGap]="'sm'"
+                    [isRadioChip]="true"
+                    [cssClass]="'radio-light'"
+                    (selectionChanged)="onAllergySeverityLevelChange($event)"
+                    [data]="severityOptions">
+                  </app-input-radio>
+                </ng-container>
+              </div>
+            </div>
+
+              <div class="mt-2" *ngIf="selectedAllergyCategory === 'Drug'">
+								<app-select
+									[isAsyncData]="true"
+									[isV2Apis]="true"
+                  [isReload]="patientAllergyForm.controls.is_reload.value!"
+									[apiCallV2]="genericNameApi"
+                  [defaultSelectionValue]="patientAllergyForm.controls.genericId.value ? patientAllergyForm.controls.genericId.value.toString() : ''"
+									[pageConfigV2]="genericNameFilter"
+									class="w-1/2"
+									[control]="patientAllergyForm.controls.genericId"
+									[elementId]="'generic_name_form'"
+									[label]="t('generic_name')"
+									[placeholder]="t('generic_name')"
+									(selectionChanged)="onChangeGenericName($event)"
+									[isSearchable]="true"
+								></app-select>
+              </div>
+              <ng-container *ngIf="!NoAllergySelected && selectedAllergyCategory === 'Drug'">
+                <app-icon [icon]="'info'" [size]="'lg'" [classRoot]="'mt-4 text-primary-default'"></app-icon>
+              </ng-container>
+
+              <ng-container *ngIf="selectedAllergyCategory != 'Drug'">
+                <div>
+                  <app-input-text
+                    [isDisabled]="NoAllergySelected"
+                    [control]="patientAllergyForm.controls.title"
+                    [label]="isSetDefaultAllergy ? t('Drug Name') : t('Item Name')"
+                    [placeholder]="isSetDefaultAllergy ? t('Drug Name') : t('Item Name')">
+                  </app-input-text>
+                </div>
+                <div>
+                  <app-select
+                    (selectionChanged)="onAllergySeverityLevelChange($event)"
+                    [isDisabled]="NoAllergySelected"
+                    [control]="patientAllergyForm.controls.orderSeverityId"
+                    [isAsyncData]="false"
+                    [options]="otherSeverityOptions"
+                    [label]="t('Severity')"
+                    [placeholder]="t('Severity')"
+                    class="w-full">
+                  </app-select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-form">
+                  <div>
+                    <app-input-text
+                      [isDisabled]="NoAllergySelected"
+                      [control]="patientAllergyForm.controls.durationInYears"
+                      [label]="t('Duration')"
+                      [placeholder]="t('Duration')">
+                      <span slotSuffix class="text-accent-900 pr-xs"> {{ t("Year(s)") }} </span>
+                    </app-input-text>
+                  </div>
+                  <div>
+                    <app-input-text
+                      [isDisabled]="NoAllergySelected"
+                      [control]="patientAllergyForm.controls.durationInMonths"
+                      [label]="t('Duration')"
+                      [placeholder]="t('Duration')">
+                      <span slotSuffix class="text-accent-900 pr-xs"> {{ t("Month(s)") }} </span>
+                    </app-input-text>
+                  </div>
+                </div>
+                <div class="col-span-full">
+                  <app-input-text
+                    [isRequired]="!NoAllergySelected && selectedAllergyCategory != 'Drug'"
+                    [isDisabled]="NoAllergySelected"
+                    [control]="patientAllergyForm.controls.symptoms"
+                    [label]="t('Symptoms')"
+                    [placeholder]="t('Symptoms')">
+                  </app-input-text>
+                </div>
+                <div class="col-span-full">
+                  <app-input-textarea
+                    [isDisabled]="NoAllergySelected"
+                    [control]="patientAllergyForm.controls.note"
+                    [label]="t('Note')"
+                    [placeholder]="t('Note')"></app-input-textarea>
+                </div>
+              </ng-container>
+
+            <div class="col-span-full" *ngIf="selectedAllergyCategory === 'Drug'">
+              <app-input-textarea
+                [isRequired]="!NoAllergySelected && selectedAllergyCategory == 'Drug'"
+                [isDisabled]="NoAllergySelected"
+                [rows]="4"
+                [control]="patientAllergyForm.controls.symptoms"
+                [label]="t('Symptoms')"
+                [placeholder]="t('add_symptom_desc')">
+              </app-input-textarea>
+            </div>
+
+            <div class="col-span-3">
+              <div class="grid grid-cols-5 gap-1" *ngIf="selectedAllergyCategory === 'Drug'">
+                  <div class="col-span-2">
+                    <app-master-select
+                    [elementId]="'naranjo-score'"
+                    [isDisabled]="NoAllergySelected"
+                    [isRequired]="true"
+                    [control]="patientAllergyForm.controls.naranjoScore"
+                    [type]="masterDataEnum.NARANJO_SCORE"
+                    [placeholder]="t('Naranjo Score')"
+                    [isPaginatedData]="false"
+                    (selectionChanged)="handleChanges($event)"
+                    [isSearchable]="true"></app-master-select>
+                  </div>
+                  <div class="col-span-1">
+                    <app-input-date
+                      [isDisabled]="NoAllergySelected"
+                      [maxDate]="patientAllergyForm.controls.latestDate.value ?? todayDate"
+                      [classRoot]="'w-full '"
+                      class="!bg-white"
+                      [control]="patientAllergyForm.controls.startDate"
+                      [elementId]="'start-dt'"
+                      [isSubscript]="patientAllergyForm.controls.startDate.errors ? true : false"
+                      [label]="t('Start Date of Allergy :')">
+                    </app-input-date>
+                  </div>
+                  <div class="col-span-1">
+                    <app-input-date
+                      [maxDate]="todayDate"
+                      [minDate]="patientAllergyForm.controls.startDate.value"
+                      [isDisabled]="NoAllergySelected"
+                      [classRoot]="'w-full '"
+                      class="!bg-white"
+                      [control]="patientAllergyForm.controls.latestDate"
+                      [elementId]="'latest-dt'"
+                      [isSubscript]="patientAllergyForm.controls.latestDate.errors ? true : false"
+                      [label]="t('Last Date of Allergy :')">
+                    </app-input-date>
+                </div>
+                <div class="col-span-1">
+                  <app-master-select
+                    *ngIf="!NoAllergySelected"
+                    [elementId]="'relation'"
+                    [isDisabled]="NoAllergySelected"
+                    [control]="patientAllergyForm.controls.relation_id"
+                    [type]="masterDataEnum.RELATION"
+                    [placeholder]="t('Relation')"
+                    [isPaginatedData]="false"
+                    [isSearchable]="false"></app-master-select>
+                  <app-input-text
+                    *ngIf="NoAllergySelected"
+                    [isDisabled]="NoAllergySelected"
+                    [control]="patientAllergyForm.controls.note"
+                    [label]="t('Note')"
+                    [placeholder]="t('Note')">
+                  </app-input-text>
+                </div>
+              </div>
+              
+              
+            </div>
+
+            <section class="col-span-full" *ngIf="!NoAllergySelected && selectedAllergyCategory === 'Drug'">
+              <div class="grid grid-cols-4 gap-5">
+                <div class="col-span-2 flex flex-col gap-1 justify-center">
+                  <p class="font-normal mx-2">{{ t("Attach Form") }}&nbsp;:</p>
+                  <div class="relative mx-2" *ngIf="noAttachment">
+                    <!-- <app-button
+                      class="z-[1] right-[10px] mt-4 absolute bg-white"
+                      [size]="'xs'"
+                      [elementId]="'con-per-add-more'"
+                      [variant]="'stroked'">
+                      <app-icon [icon]="'attach_file'" [size]="'sm'"></app-icon>
+                      <span class="text-black"> {{ t("Attach Form") }}</span>
+                    </app-button> -->
+                    <ng-container>
+                      <app-file-upload-v2
+                        (fileRemoved)="fileRemoved($event)"
+                        (fileProcessed)="fileAdded($event)"
+                        [uploadDocuments]="'PDF (Max file size - 50 KB)'"
+                        [control]="patientAllergyForm.controls.attachForm"
+                        [isRequired]="false"
+                        [maxFileUploadSize]="'50MB'"
+                        [uploadEndPoint]="uploadDocumentEnum.ALERT_NOTE_ALLERGY"
+                        [acceptedFileTypes]="['application/pdf']"
+                        [isReset]="isAttachmentReset">
+                      </app-file-upload-v2>
+                      <section class="flex items-center">
+                        <span>{{ t("fill_tip_advance") }}</span>
+                        <app-button variant="basic" (click)="onCertificateFormOpen()" [isLoading]="isFetchingVisit" [isDisabled]="isFetchingVisit">
+                          <app-icon [icon]="'arrow-outward'"></app-icon>
+                          {{ t("certificates_forms") }}
+                        </app-button>
+                      </section>
+                    </ng-container>
+                  </div>
+                </div>
+                
+  
+                <ng-container *ngIf="editFormData?.masBucket && !noAttachment">
+                  <div class="col-span-2">
+  
+                    <app-block-info-detail [cardImg]="true" [size]="'no-padding'" >
+                      <div slotCardImg>
+                        <img [height]="200" [src]="'/assets/images/pdf.png'" alt="image files" [width]="100" />
+                      </div>
+                      <div class="flex flex-col">
+                        <app-text-title [classRoot]="'text-accent-800 text-body2'" [spacingBottom]="'5px'" [isSemiBold]="false">
+                          {{ editFormData?.masBucket?.file_name | isEmpty }}
+                        </app-text-title>
+                      </div>
+                      <div class="mr-sm border-l border-hr pl-xs" slotCardAction>
+                        <app-progress-status-wrapper>
+                          <app-button [variant]="'basic'" (click)="openPreviewDocument()">
+                            <app-icon [icon]="'eye-open'"></app-icon>
+                          </app-button>
+                          <app-button (click)="onRemoveDocument()" [variant]="'basic'" [color]="'warn'">
+                            <app-icon [icon]="'delete'"></app-icon>
+                          </app-button>
+                        </app-progress-status-wrapper>
+                      </div>
+                    </app-block-info-detail>
+                  </div>
+                </ng-container>
+
+                <div class="col-span-2 flex flex-col gap-2">
+                  <app-input-text
+                    [isDisabled]="NoAllergySelected"
+                    [control]="patientAllergyForm.controls.cause"
+                    [label]="t('Cause')"
+                    [placeholder]="t('Cause')">
+                  </app-input-text>
+                  <app-master-select
+                  [elementId]="'result'"
+                  [control]="patientAllergyForm.controls.result_id"
+                  [type]="masterDataEnum.RESULT"
+                  [placeholder]="t('Result')"
+                  [isPaginatedData]="false"
+                  [isSearchable]="false"></app-master-select>
+                  <app-input-text
+                    [isDisabled]="NoAllergySelected"
+                    [control]="patientAllergyForm.controls.note"
+                    [label]="t('Note')"
+                    [placeholder]="t('Note')">
+                  </app-input-text>
+
+                </div>
+              </div>
+
+
+
+            </section>
+
+          </div>
+        </app-form-action-wrapper>
+      </app-block-info>
+		</ng-container>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</ng-container>
+</ng-container>

@@ -1,0 +1,46 @@
+<ng-container *transloco="let t; read: 'inventoryMasterOtherSetup'">
+  <app-page-layout-base>
+    <app-header slotMainHeader>
+      <breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+    </app-header>
+
+    <app-page>
+      <section class="flex justify-end mb-4">
+        <section>
+          <app-button (clicked)="triggerSave()">
+            <app-icon [icon]="'save'"></app-icon>
+            <span>{{ t("save") }}</span>
+          </app-button>
+        </section>
+      </section>
+
+      <ng-container *ngIf="!isLoading; else loader">
+        <app-card [classRoot]="'card-table mt-4 p-4 !rounded-none !max-h-[80vh]'">
+          <app-tab-links>
+            <ng-container *ngFor="let item of listingTabs">
+              <app-tab-link [link]="item.path" [queryParams]="item.queryParams">
+                <div class="tab-content-multiline">
+                  <span>{{ t(item.tabName) }}</span>
+                </div>
+              </app-tab-link>
+            </ng-container>
+          </app-tab-links>
+
+          <section class="mt-4 px-2">
+            <router-outlet></router-outlet>
+          </section>
+        </app-card>
+
+        <ng-container>
+          <app-card [classRoot]="'!rounded-none'">
+            <app-update-at-info-v2 [updatedAt]="updatedAt" [updatedBy]="updatedBy"></app-update-at-info-v2>
+          </app-card>
+        </ng-container>
+      </ng-container>
+
+      <ng-template #loader>
+        <app-loader-content [isLoading]="isLoading" class="min-h-[200px]"></app-loader-content>
+      </ng-template>
+    </app-page>
+  </app-page-layout-base>
+</ng-container>

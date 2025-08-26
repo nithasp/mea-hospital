@@ -1,0 +1,59 @@
+<section *transloco="let t; read: 'inventoryAdjustStock'">
+  <app-dialog [isLoading]="isLoading"
+    [icon]="'note-history'"
+    [templateContent]="content"
+    [title]="t('history_log')">
+  </app-dialog>
+  <ng-template #content
+    [classRoot]="'mt-4 '">
+    <div class="inline-flex items-center justify-between w-full px-2 mb-2">
+      <div class="inline-flex gap-2 items-center">
+        <app-page-filters [filterConfig]="filterConfigSearch"
+          (filtersChanged)="handleFiltersSearch($event)"
+          (filtersReset)="pageFilterReset($event)"></app-page-filters>
+        <ng-container *ngIf="filtersComboList.length">
+          <app-filters-combo [filtersConfig]="filtersComboList"
+            [filtersReset]="resetBtnFilter.value"
+            (filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+        </ng-container>
+      </div>
+    </div>
+    <app-generic-table [elementId]="'reject-table'"
+      [class]="'max-h-[18rem]'"
+      [cellTemplate]="{
+        note: noteTemplate           
+      }"
+      (pageChanged)="historyLogPageChanged($event)"
+      [length]="historyLogTotalItems"
+      [data]="historyLogItemList"
+      [columns]="historyLogItemColumns"
+      [pageSize]="historyLogItemConfig.page_size ?? 5"
+      [isLoading]="isListLoading"
+      [pageIndex]="pageNumber - 1"
+      [pageSizeOptions]="[5,10,15]"
+      [isResultItemCountVisible]="true">
+    </app-generic-table>
+    <ng-template #noteTemplate
+      let-col="colDef"
+      let-index="index"
+      let-row>
+      <app-icon icon="note"
+        [classRoot]="'text-primary-default'"
+        [popoverTriggerFor]="noteTemplate"
+        popoverTriggerOn="hover"></app-icon>
+
+      <app-popover #noteTemplate="popover"
+        [isCustomHTML]="true"
+        [classList]="'popover-radius-md popover-dark-bg'"
+        [fixedWidth]="500">
+        <div class="flex gap-2 p-2">
+          <app-icon [classRoot]="'text-primary-default'"
+            [icon]="'status'"> </app-icon>
+          <span>
+            {{ t(row.note) }}
+          </span>
+        </div>
+      </app-popover>
+    </ng-template>
+  </ng-template>
+</section>

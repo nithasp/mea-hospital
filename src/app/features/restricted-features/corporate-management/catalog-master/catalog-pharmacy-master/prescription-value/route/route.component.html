@@ -1,0 +1,150 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<section class="flex flex-row items-center mt-2">
+		<span class="font-medium text-primary-900 mr-2">{{ t("prescription_value") + ": " + t("Route") }} </span>
+		<app-page-filters
+			[filterConfig]="filterConfig"
+			(filtersChanged)="handleFilters($event)"
+			(filtersEmpty)="isFilterEmpty = $event"
+			(filtersReset)="pageFilterReset($event)">
+		</app-page-filters>
+
+		<app-input-slide-toggle
+			[control]="showActiveItems"
+			[title]="t('active_items_only')"
+			(toggleChange)="showActiveItemToggle()"></app-input-slide-toggle>
+	</section>
+
+	<app-generic-form-table
+		class="mt-4 catalog-form-table"
+		[isLoading]="isLoading"
+		[isFullBorder]="true"
+		[columns]="columns"
+		[rawData]="formValues"
+		[formData]="rowsData"
+		[length]="totalItems"
+		[isResultItemCountVisible]="true"
+		(pageChanged)="pageChanged($event)"
+		(sortChanged)="sortChanged($event)"
+		[cellTemplate]="{
+			route_name: routeNameTemplate,
+			route_name_local: routeNameLocalTemplate,
+			action_name: actionNameTemplate,
+			action_name_local: actionNameLocalTemplate,
+			action_is_active: actionStatusTemplate,
+			is_active: statusTemplate
+		}">
+	</app-generic-form-table>
+
+	<div class="flex justify-end mt-6">
+		<div class="multiple-entry-btn">
+			<span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+				<span>{{ t("add_more_route") }}</span>
+			</span>
+			<app-button (clicked)="addRow()" [elementId]="'route-add-more'" [color]="'accent'">
+				<app-icon [icon]="'plus'"></app-icon>
+				<span>{{ t("add_more") }}</span>
+			</app-button>
+		</div>
+	</div>
+
+	<ng-template #routeNameTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			[control]="row.controls.route_name"
+			[placeholder]="t('route')"
+			[classField]="'borderless'"
+			[elementId]="'route-' + index"
+			[isInitiallyFocused]="false"
+			(keyupEnterEvent)="addRow()">
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #routeNameLocalTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			[control]="row.controls.route_name_local"
+			[placeholder]="t('route_th')"
+			[classField]="'borderless'"
+			[elementId]="'routeTh-' + index"
+			(keyupEnterEvent)="addRow()">
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #actionNameTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-col gap-2">
+			<ng-container *ngFor="let action of row.controls.action_list.controls; let actionIndex = index">
+				<app-input-text
+					[control]="action.controls.action_name"
+					[placeholder]="t('route_action', { index: actionIndex + 1 })"
+					[classField]="'borderless'"
+					[elementId]="'action-' + index + actionIndex"
+					[isInitiallyFocused]="false"
+					(keyupEnterEvent)="addAction(index)">
+				</app-input-text>
+			</ng-container>
+		</div>
+		<app-button [variant]="'basic'" [size]="'sm'" [classRoot]="'mb-3'" (clicked)="addAction(index)">
+			<app-icon [icon]="'add-new'"></app-icon>
+			{{ t("add_action") }}
+		</app-button>
+	</ng-template>
+
+	<ng-template #actionNameLocalTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-col gap-2">
+			<ng-container *ngFor="let action of row.controls.action_list.controls; let actionIndex = index">
+				<app-input-text
+					[control]="action.controls.action_name_local"
+					[placeholder]="t('route_action_th', { index: actionIndex + 1 })"
+					[classField]="'borderless'"
+					[elementId]="'action_th-' + index + actionIndex"
+					(keyupEnterEvent)="addAction(index)">
+				</app-input-text>
+			</ng-container>
+		</div>
+	</ng-template>
+
+	<ng-template #actionStatusTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-col">
+			<ng-container *ngFor="let action of row.controls.action_list.controls; let actionIndex = index">
+				<div class="flex mt-1 justify-around h-14">
+					<app-input-slide-toggle
+						[control]="action.controls.is_active"
+						[isChecked]="action.controls.is_active.value"
+						[isToggleGray]="true"
+						[size]="'md'"
+						[title]="action.controls.is_active.value ? t('active') : t('inactive')"
+						[labelPosition]="'before'"
+						[elementId]="'is-active-' + index">
+					</app-input-slide-toggle>
+					<app-button
+						[variant]="'icon'"
+						[size]="'sm'"
+						*ngIf="row.controls.action_list.controls.length !== 1"
+						(clicked)="removeActionRow(index, actionIndex, action.controls.id.value)">
+						<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+					</app-button>
+				</div>
+			</ng-container>
+		</div>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex mt-1 justify-around h-14">
+			<app-input-slide-toggle
+				[control]="row.controls.is_active"
+				[isChecked]="row.controls.is_active.value"
+				[isToggleGray]="true"
+				[size]="'md'"
+				[title]="row.controls.is_active.value ? t('active') : t('inactive')"
+				[labelPosition]="'before'"
+				[elementId]="'is-active-' + index">
+			</app-input-slide-toggle>
+			<app-button
+				[variant]="'icon'"
+				[size]="'sm'"
+				*ngIf="formValues.length !== 1"
+				(clicked)="removeRow(index, row.controls.id.value)">
+				<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

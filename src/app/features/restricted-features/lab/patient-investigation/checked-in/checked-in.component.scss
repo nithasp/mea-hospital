@@ -1,0 +1,135 @@
+.Type {
+	cursor: pointer;
+	border-radius: 4px;
+	background: var(--neutral-background-100, #f4f4f4);
+	font-weight: 500;
+	padding: 1px 2px;
+	margin-right: 1px;
+}
+
+.check-in-box {
+	display: flex;
+	gap: 8px;
+	padding: 0 1rem 0.75rem;
+}
+
+.extra-count {
+	cursor: pointer;
+	border-radius: 4px;
+	background: var(--neutral-background-100, #f4f4f4);
+	color: #00a8ff;
+	font-weight: 500;
+	padding: 1px 2px;
+}
+
+.custom-card-top-bar {
+	display: flex;
+	align-items: center;
+	justify-content: left;
+	padding: 12px;
+}
+
+.main-row {
+	/* Styles for your main row */
+}
+
+.modality-row {
+	font-weight: bold;
+	padding-left: 20px;
+}
+
+.procedure-row {
+	padding-left: 40px;
+}
+
+.modality-header {
+	padding: 0 8px;
+	min-width: 80px;
+}
+
+.modality {
+	display: flex;
+	flex-direction: column;
+
+	align-content: center;
+	justify-items: center;
+	border-left: 1px solid var(--hr);
+
+  .modality-item {
+		display: grid;
+		grid-template-columns: 185px auto auto;
+		align-items: center;
+    height: auto;
+		border-bottom: 1px solid var(--hr);
+
+		 padding: 4px 8px;
+
+		.modality-text {
+			padding: 8px;
+		}
+
+		mat-checkbox {
+			width: 26px;
+		}
+
+		&:last-child {
+			border-bottom: none; 
+		}
+	}
+  
+  &:last-child {
+    border-right: 1px solid var(--hr);
+  }
+}
+
+.investigation {
+	border-right: 1px solid var(--hr);
+
+	.item {
+		padding: 0 8px;
+		display: flex;
+		align-items: center;
+		height: 43px;
+		border-bottom: 1px solid var(--hr);
+
+		&:last-child {
+			border-bottom: none; /* Remove the bottom border from the last row */
+		}
+	}
+}
+
+.all-patient-table {
+	tr {
+		vertical-align: top;
+	}
+}
+
+.custom-count-chip {
+	color: var(--primary-default);
+	margin: 0 4px;
+	height: 17px;
+	font-size: 10px;
+	background-color: #f4f4f4;
+	padding: 0.1rem;
+	border-radius: 2px;
+	font-weight: 700;
+	cursor: pointer;
+	width: 18px;
+}
+
+.group-header {
+	border-top: 1px solid #f3f4f6;
+}
+
+.no-border {
+	border-top: none !important;
+}
+.btn-disable {
+	background-color: #f5f5f5;
+	border-radius: 4px;
+}
+
+.text-wrap {
+	text-wrap: nowrap;
+	margin-right: 10px;
+}

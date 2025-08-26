@@ -1,0 +1,7 @@
+:host {
+  ::ng-deep {
+     .mat-drawer-container {
+      z-index: 1001;
+     }
+  }
+}

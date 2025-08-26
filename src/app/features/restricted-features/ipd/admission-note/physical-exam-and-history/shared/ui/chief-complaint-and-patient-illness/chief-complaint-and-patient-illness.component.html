@@ -1,0 +1,33 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <section class="bg-white">
+    <app-block-info [classRoot]="'w-full'" [isCustomContent]="true">
+      <div slotBlockTitle>
+        <span>{{ t("chief_complaint_and_patient_illness") + ' : ' }}</span>
+      </div>
+    </app-block-info>
+
+    <ng-container *ngIf="form.controls as control">
+      <div class="grid grid-cols-2 gap-4 p-1">
+        <div class="flex flex-col gap-2">
+          <app-search-shortcut [shortcutType]="ShortcutEnum.CHIEF_COMPLAINT" [isManageSize]="false" [compactMode]="true"
+            [title]="t('search_shortcut')"
+            (shortcutNoteClick)="onComplaintNoteClick($event, ShortcutEnum.CHIEF_COMPLAINT)">
+          </app-search-shortcut>
+          <app-input-textarea elementId="chief-complaint" class="w-full" [control]="control.chiefComplaint"
+            [label]="t('chief_complaint') + ' : '" [placeholder]="t('input_text')"
+            [isSubscript]="false"></app-input-textarea>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <app-search-shortcut [shortcutType]="ShortcutEnum.PRESENT_ILLNESS" [isManageSize]="false" [compactMode]="true"
+            [title]="t('search_shortcut')"
+            (shortcutNoteClick)="onComplaintNoteClick($event, ShortcutEnum.PRESENT_ILLNESS)">
+          </app-search-shortcut>
+          <app-input-textarea elementId="present-illness" class="w-full" [control]="control.presentIllness"
+            [label]="t('present_illness') + ' : '" [placeholder]="t('input_text')"
+            [isSubscript]="false"></app-input-textarea>
+        </div>
+      </div>
+    </ng-container>
+  </section>
+</ng-container>

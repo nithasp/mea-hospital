@@ -1,0 +1,115 @@
+<ng-container *transloco="let t; read: 'shared'">
+  <ng-container *ngIf="isShowFileUploader">
+    <app-file-upload-v2 *ngIf="images.length < maxUploads" [maxFileUploadSize]="maxSize + 'MB'" [maxFiles]="maxUploads"
+      (fileUploaded)="fileAdded($event)" [uploadDocuments]="'JPG, PNG or PDF (Max file size - ' + maxSize + ' MB)'"
+      [isRequired]="false" [allowMultiple]="maxUploads > 1 ? true : false" [control]="control"
+      [uploadedFilesCounter]="control.value.length" [controlMuiltFile]="maxUploads > 1 ? true : false" [isEdit]="true"
+      [acceptedFileTypes]="acceptedFileTypes" [fileRemoveUpload]="true" [uploadEndPoint]="uploadDocumentEnum"
+      type="default"></app-file-upload-v2>
+    <div *ngIf="images.length >= maxUploads" class="error-message">*{{ t("maximum_number_file_error") }}</div>
+  </ng-container>
+
+  <div class="min-h-[270px]">
+    <ng-container *ngIf="!isLoading!; else loaderTemplate">
+      <ng-container *ngIf="images.length; else noFileUpload">
+        <div *ngIf="images[currentIndex]" class="flex flex-col items-center justify-center">
+          <!-- Navigation Bar -->
+          <div *ngIf="showControls"
+            class="top-controls flex justify-between items-center w-full p-2 bg-accent-300 shadow-sm">
+            <div>
+              <!-- Left side of Nav Bar -->
+              <button variant="icon" class="mx-1" (click)="zoomeIn()">
+                <app-icon [icon]="'zoom-in'" color="primary" classRoot="text-white" size="sm"></app-icon>
+              </button>
+              <button variant="icon" class="mx-1" (click)="zoomeOut()">
+                <app-icon [icon]="'zoom-out'" color="primary" classRoot="text-white" size="sm"></app-icon>
+              </button>
+              <button variant="icon" class="mx-1" (click)="toggleFullscreen()">
+                <app-icon icon="focus" color="primary" classRoot="text-white" size="sm"></app-icon>
+              </button>
+            </div>
+            <div *ngIf="showFilename">
+              <span class="label-instractions text-white">{{ currentImageName }}</span>
+            </div>
+
+            <div class="inline-flex gap-1">
+              <button variant="icon" (click)="downloadImage()">
+                <app-icon icon="download" class="mx-1" color="primary" classRoot="text-white" size="sm"></app-icon>
+              </button>
+              <button *ngIf="!images[currentIndex].isPrinting; else printLoadingTemplate" variant="icon"
+                (click)="printImage()">
+                <app-icon icon="print" class="mx-1" color="primary" classRoot="text-white" size="sm"></app-icon>
+              </button>
+              <button *ngIf="control?.value" variant="icon" (click)="deleteImage()">
+                <app-icon icon="delete" class="mx-1" color="primary" classRoot="text-white" size="sm"></app-icon>
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Image Display -->
+          <!-- <div class="image-container flex justify-center items-center w-full shadow-sm">
+      <img
+        [src]="images[currentIndex]"
+        [style.transform]="'scale(' + zoomLevel + ')'"
+        class="max-w-md rounded-lg transition-transform" />
+    </div> -->
+          <div class="image-container flex justify-center items-center w-full shadow-sm">
+            <img #imgElement *ngIf="!isPdf(images[currentIndex])" [src]="images[currentIndex].data | isEmpty"
+              [style.transform]="'scale(' + zoomLevel + ') translate(' + imgPosX + 'px, ' + imgPosY + 'px)'"
+              class="max-w-md rounded-lg transition-transform" (mousedown)="onMouseDown($event)"
+              (mousemove)="onMouseMove($event)" (mouseup)="onMouseUp()" (mouseleave)="onMouseUp()" />
+            <pdf-viewer *ngIf="isPdf(images[currentIndex])" [src]="images[currentIndex].data | isEmpty"
+              [zoom]="zoomLevel" [original-size]="false" [render-text]="true"
+              style="display: block; width: 100%; height: 500px">
+            </pdf-viewer>
+          </div>
+
+          <div *ngIf="showThumbnail" class="thumbnail flex items-center w-full bg-white shadow-sm">
+            <div *ngFor="let image of images; let i = index" (click)="selectImage(i)">
+              <img [src]="image" [class.selected]="i === currentIndex" />
+            </div>
+          </div>
+
+          <!-- Pagination Indicator -->
+          <div class="page-control-wrapper flex items-center w-full p-2 bg-white shadow-sm mb-2">
+            <span class="text-sm">Page {{ paginationDisplay }}</span>
+            <div class="page-control">
+              <app-icon class="mx-2" icon="pagination-prev" size="sm" (click)="goToFirstImage()"
+                [ngClass]="{ 'text-primary-default': !isFirstImage }"></app-icon>
+              <app-icon class="mx-1" icon="next" size="sm" (click)="previousImage()" class="previous-icon"
+                [ngClass]="{ 'text-primary-default': !isFirstImage }"></app-icon>
+              <app-icon class="mx-1" icon="next" size="sm" (click)="nextImage()"
+                [ngClass]="{ 'text-primary-default': !isLastImage }"></app-icon>
+              <app-icon class="mx-2" icon="pagination-next" size="sm" (click)="goToLastImage()"
+                [ngClass]="{ 'text-primary-default': !isLastImage }"></app-icon>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fullscreen Modal -->
+        <div *ngIf="isFullscreen" class="fullscreen-modal">
+          <div class="modal-content">
+            <button class="close-btn" (click)="toggleFullscreen()">Close</button>
+            <img *ngIf="!isPdf(images[currentIndex])" [src]="images[currentIndex].data" class="fullscreen-image" />
+            <pdf-viewer *ngIf="isPdf(images[currentIndex])" [src]="images[currentIndex].data | isEmpty"
+              [zoom]="zoomLevel" [original-size]="false" [render-text]="true"
+              style="display: block; width: 100%; height: 500px"></pdf-viewer>
+            <p class="modal-content-desc">{{ currentImageName }}</p>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+
+  <ng-template #noFileUpload let-index="index" let-item="item" let-search="searchTerm" ng-option-tmp>
+    <ng-container [ngTemplateOutlet]="nonFileUploaderTemp"> </ng-container>
+  </ng-template>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" [color]="'primary'" [classRoot]="'h-40'"></app-loader-content>
+  </ng-template>
+
+  <ng-template #printLoadingTemplate>
+    <app-loader-content class="!w-3" [isLoading]="true" [color]="'primary'" [classRoot]="'h-3'"></app-loader-content>
+  </ng-template>
+</ng-container>

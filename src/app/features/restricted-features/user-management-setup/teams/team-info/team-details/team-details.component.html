@@ -1,0 +1,109 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-card [classRoot]="'card-table grid grid-rows-[auto_1fr]'">
+		<div class="flex flex-col gap-md h-full">
+			<ng-container *ngIf="!isTeamDetailsLoading; else showLoader">
+				<app-block-info>
+					<div slotBlockTitle>{{ t("Team Details") }}</div>
+					<ng-container *ngIf="(teamDetails && isEditMode) || !teamDetails; else showViewOnly">
+						<div class="grid-form grid-cols-2 gap-form">
+							<app-input-radio
+								(selectionChanged)="msoTypeChanged($event)"
+								[control]="teamForm.controls.msoTypeId"
+								[data]="radioMSOType"
+								[elementId]="'team-type'"></app-input-radio>
+							<app-select
+                [isDisabled]="isCompanySelected"
+								(selectionChanged)="setEntityName($event)"
+								[apiCall]="
+									teamForm.controls.msoTypeValue.value === msoTypeEnum.HOSPITAL ? hospitalsDropdown : clinicDropdown
+								"
+								[appearance]="'outline'"
+								[control]="teamForm.controls.entityId"
+								[elementId]="'team-type-sel'"
+								[isAsyncData]="true"
+								[isPaginatedData]="true"
+								[isRequired]="true"
+								[label]="t($any(teamForm.controls.msoTypeValue)?.value)"
+								[placeholder]="t('Institution')">
+							</app-select>
+							<app-input-text
+								[control]="teamForm.controls.teamName"
+								[elementId]="'team-name-inp'"
+								[label]="t('Team Name')"></app-input-text>
+							<div class="col-span-full">
+								<app-input-textarea
+									[control]="teamForm.controls.description"
+									[elementId]="'team-desc-inp'"
+									[label]="t('Team Description')"
+									class="col-span-full"></app-input-textarea>
+							</div>
+							<div class="col-span-full">
+								<app-input-textarea
+									[control]="teamForm.controls.note"
+									[elementId]="'team-note-inp'"
+									[label]="t('Note')"
+									class="col-span-full"></app-input-textarea>
+							</div>
+						</div>
+					</ng-container>
+					<ng-template #showViewOnly>
+						<div class="grid-form grid-cols-2 gap-form">
+							<app-input-radio
+								[control]="teamForm.controls.msoTypeId"
+								[data]="radioMSOType"
+								[elementId]="'team-type'"
+								[isDisabled]="true"></app-input-radio>
+
+							<app-text-info [elementId]="'inst-name'" [title]="t('Institution')">{{
+								teamDetails?.entityName | isEmpty
+							}}</app-text-info>
+							<app-text-info [elementId]="'team-name'" [title]="t('Team Name')">{{
+								teamDetails?.teamName | isEmpty
+							}}</app-text-info>
+							<div class="col-span-full">
+								<app-text-info [elementId]="'role-desc'" [title]="t('Team Description')" class="col-span-full">{{
+									teamDetails?.description | isEmpty
+								}}</app-text-info>
+							</div>
+							<div class="col-span-full">
+								<app-text-info [elementId]="'team-note'" [title]="t('Note')" class="col-span-full">{{
+									teamDetails?.note | isEmpty
+								}}</app-text-info>
+							</div>
+						</div>
+					</ng-template>
+				</app-block-info>
+				<app-block-info>
+					<div slotBlockTitle>{{ t("Role") }}</div>
+					<div class="grid-form grid-cols-2 gap-form">
+						<ng-container *ngIf="(teamDetails && isEditMode) || !teamDetails; else showViewOnlyRoles">
+							<app-select
+								[apiCall]="rolesAutocompleteList"
+								[appearance]="'outline'"
+								[chipData]="teamForm.controls.roleChips.value"
+								[control]="teamForm.controls.role"
+								[elementId]="'role-sel'"
+								[isAsyncData]="true"
+								[isMultiple]="true"
+								[isPaginatedData]="true"
+								[placeholder]="t('Role')">
+							</app-select>
+						</ng-container>
+						<ng-template #showViewOnlyRoles>
+							<app-chip-set
+								[displayedChipCount]="undefined"
+								[isClickable]="false"
+								[list]="teamDetails?.roleChips || []"
+								[size]="'md'"></app-chip-set>
+						</ng-template>
+					</div>
+				</app-block-info>
+			</ng-container>
+			<ng-template #showLoader>
+				<div class="h-full flex items-center justify-center">
+					<app-loader></app-loader>
+				</div>
+			</ng-template>
+		</div>
+	</app-card>
+</ng-container>

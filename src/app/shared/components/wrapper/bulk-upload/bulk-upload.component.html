@@ -1,0 +1,105 @@
+<section *transloco="let t; read: 'shared'">
+	<app-dialog
+		[isTitleWithIcon]="true"
+		[templateHeader]="header"
+		[icon]="'bulk-upload'"
+		[isLoading]="false"
+		[templateContent]="content"
+		[templateFooter]="footer">
+	</app-dialog>
+
+	<ng-template #header>
+		<div>
+			<h1 class="text-accent-default text-h5">{{ t("Bulk Upload") }}</h1>
+			<h2 class="text-body3">{{ t("bulk_upload_description") }}</h2>
+		</div>
+	</ng-template>
+
+	<ng-template #content>
+		<div class="flex w-full justify-between gap-2">
+			<div class="flex flex-row gap-2 w-full">
+				<app-flag
+					[ngClass]="{ hidden: errorCount == 0 }"
+					class="w-full"
+					[title]="t('bulk_upload_error_desc', { errorCount, totalCount, errorRows })"
+					[icon]="'info'"
+					[status]="'error'"
+					[size]="'lg'"
+					[classTitle]="'text-foreground'"
+					[isBold]="false"></app-flag>
+			</div>
+
+			<div *ngIf="isDeleteVisible">
+				<app-button [color]="'warn'" (clicked)="deleteRecords(rowItemSelection.selected)">
+					<app-icon [icon]="'delete'" [size]="'xs'"></app-icon>
+					Delete
+				</app-button>
+			</div>
+		</div>
+
+		<app-generic-table
+			[class]="'h-[calc(82vh-12rem)]'"
+			[cellTemplate]="{
+        rowIndex: this.rowIndexTemplate,
+        remove: this.rowRemoveTemplate,
+        remark: this.rowRemarkTemplate,
+      }"
+			[columns]="tableColumns"
+			[data]="tableListData"
+			[isLoading]="isTableLoading"
+			[isFullBorder]="true"
+			[isRowHover]="true"
+			[isResultItemCountVisible]="true"
+			[length]="(totalItems$ | async) || totalItems"
+			[pageIndex]="pageNumber - 1"
+			[isRowSelectable]="true"
+			[isRowClickDisabled]="true"
+			[rowSelected]="rowSelection.selected"
+			(pageChanged)="pageChanged($event)"
+			(sortChanged)="sortChanged($event)"
+			(rowSelectionChanged)="rowSelectionChanged($event)">
+		</app-generic-table>
+	</ng-template>
+
+	<ng-template #rowIndexTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-row gap-0.5 place-items-center justify-center">
+			<app-icon class="text-warn-500" [icon]="'info'" *ngIf="row.status === 'error'" [size]="'xs'"></app-icon>
+			<span>{{ index + 1 + (pageNumber - 1) * pageSize }}</span>
+		</div>
+	</ng-template>
+
+	<ng-template #rowRemoveTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex gap-2">
+			<app-button *ngIf="dialogInjectData.viewModalRef" [size]="'xs'" [color]="'accent'" (clicked)="viewIndividualRecords(row)">
+				<app-icon [icon]="'eye-open'" [size]="'xs'"></app-icon>
+			</app-button>
+			<app-button [size]="'xs'" [status]="'error'" (clicked)="deleteRecords([row])">
+				<app-icon [icon]="'delete'" [size]="'xs'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #rowRemarkTemplate let-col="colDef" let-index="index" let-row>
+		<div [ngClass]="{ 'text-warn-500': row.status === 'error' }">
+			<ul>
+				<li *ngFor="let error of row.reason">
+					{{ error }}
+				</li>
+			</ul>
+		</div>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex gap-3">
+			<app-button (clicked)="goBack()" [color]="'accent'">
+				<app-icon [icon]="'arrow-left'"></app-icon>
+				{{ t("back_to_files") }}
+			</app-button>
+
+			<app-button (clicked)="postRecordsToMain()" [isDisabled]="totalCount == 0">
+				<app-icon [icon]="'export'"></app-icon>
+				<span>{{ t("Upload") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+</section>

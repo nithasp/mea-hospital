@@ -1,0 +1,181 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-error-handler (reloadPage)="onReloadPage()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar">
+				<div class="flex items-center gap-xs">
+					<app-page-filters-compact
+						[filterConfig]="filterConfig"
+						(filtersChanged)="handleFilters($event)"
+						(filtersEmpty)="handleIsFilterEmpty($event)"
+						[filterFormData]="sessionFilterData"></app-page-filters-compact>
+					<app-button (clicked)="onExcelPdfExport()" [variant]="'stroked'" [size]="'md'" [classRoot]="'px-2'">
+						<app-icon [icon]="'excel'"></app-icon>
+					</app-button>
+				</div>
+
+				<ng-container *ngIf="cardActionTemplate">
+					<ng-container [ngTemplateOutlet]="cardActionTemplate"></ng-container>
+				</ng-container>
+			</div>
+			<app-customize-table
+				[cellTemplate]="{
+					profilePic: profilePicTemplate,
+					firstLastName: nameTemplate,
+					status: status,
+					dob: dobUnknownTemplate,
+					age: ageTemplate,
+					action: actionTemplate,
+					doctor: doctorTemplate,
+					patientId: patientIdTemplate,
+					aptDateTime: apptDateTime,
+					registrationStatusTemplate: registrationStatusTemplate
+				}"
+				(responseReceived)="onResponseReceived($event)"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[columns]="columns"
+				[getAlertNoteCount]="true"
+				[isFilterEmpty]="isFilterEmpty"
+				[triggerObs]="triggerObs"
+				[count$]="getAppointmentPatientCount"
+				[data$]="getAppointmentList"
+				[pageIndex]="pageNumber - 1"
+				[tableConfig]="setTableConfig()"
+				[userPreferenceEnum]="userPreferenceEnum.PATIENT_REGISTRATION_APPOINTMENTS_LISTING"
+				class="h-full overflow-auto"></app-customize-table>
+		</app-card>
+		<!--		triggerObs is use to trigger data$ on page chage,sorting,handlefilter ans error handling-->
+	</app-error-handler>
+
+	<ng-template #profilePicTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [isConceal]="row.isConcealPatient" [displayType]="'image'" [data]="row"></app-person>
+	</ng-template>
+
+	<ng-template #nameTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [isConceal]="row.isConcealPatient" [data]="row" [titleStyleClass]="'whitespace-nowrap'"></app-person>
+	</ng-template>
+
+	<ng-template #paymentTypeTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[isClickable]="false"
+			[list]="row.paymentTypeChips"
+			size="md"
+			[isConcealPatient]="row.isConcealPatient"
+			(chipItemClicked)="openPaymentTypeDetailDialog($event, row)"
+			[isWrap]="false"></app-chip-set>
+	</ng-template>
+
+	<ng-template #patientIdTemplate let-col="colDef" let-index="index" let-row>
+		{{ (row.patientRegistrationStatus === RegistrationStatusEnum.UNREGISTERED ? row?.tempHn : row?.patientId) | isEmpty }}
+	</ng-template>
+
+	<ng-template #registrationStatusTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container [ngSwitch]="row.patientRegistrationStatus">
+			<app-button
+				[color]="'accent'"
+				[size]="'sm'"
+				customClass="w-full"
+				*ngSwitchDefault
+				(clicked)="addNewPatient(row.idUlid, row.appointmentIdUlid)">
+				<app-icon [icon]="'verify'"></app-icon>
+				<span class="text-accent-500 font-medium">{{ t("register") }}</span>
+			</app-button>
+			<app-text-badge *ngSwitchCase="RegistrationStatusEnum.REGISTERED" [status]="'primary'" [isBorder]="true">
+				<app-icon [icon]="'verify'"></app-icon>
+				{{ t("Registered") }}
+			</app-text-badge>
+		</ng-container>
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta items-center">
+			<ng-container>
+				<div class="table-cta items-center">
+					<app-note-alert
+						[personDetail]="row.patientData"
+						[personId]="row.patientData.id"
+						[allowVisitRestriction]="true"
+						[showFullHeight]="false"
+						[selectedDrawerPanel]="patientDetailDrawerEnum.NOTE_ALERT"
+						[appointmentId]="row.appointmentIdUlid"
+						[alertNoteCount]="row.alertNoteCount"></app-note-alert>
+					<app-button
+						[color]="'accent'"
+						[size]="'sm'"
+						[isDisabled]="
+							row.patientStatus === patientStatusEnum.DECEASED ||
+							row.isDeleting ||
+							row.patientRegistrationStatus === RegistrationStatusEnum.UNREGISTERED
+						"
+						(clicked)="createVisitRoute(row.idUlid, row.appointmentIdUlid)">
+						<app-icon [icon]="'calendar-add-on'"></app-icon>
+						<span class="text-accent-500 font-medium">{{ t("Create V.N.") }}</span>
+					</app-button>
+				</div>
+			</ng-container>
+		</div>
+	</ng-template>
+	<ng-template #status let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[list]="row.appointmentStatusValue"
+			[size]="'md'"
+			[status]="row.appointmentStatusColor"
+			[isClickable]="false"
+			[isConcealPatient]="row.isConcealPatient"
+			iconPrefix="status"></app-chip-set>
+	</ng-template>
+
+	<ng-template #noResultTemplate>
+		<app-block-empty
+			[title]="t('Search a patient to view patient details')"
+			[status]="'primary'"
+			[icon]="'patient'"
+			[iconStyle]="'flat'"
+			[iconSize]="'3xl'"></app-block-empty>
+	</ng-template>
+
+	<ng-template #citizenPassportTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			<span
+				>{{ row.citizenId | concealPatientInfo : row | isEmpty }} <br />
+				{{ row.passportId | concealPatientInfo : row | isEmpty }}
+			</span>
+		</div>
+	</ng-template>
+	<ng-template #dobUnknownTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center gap-base">
+			<span class="whitespace-nowrap">{{ row.dob | formatDateTime | concealPatientInfo : row | isEmpty }}</span>
+			<app-text-badge
+				*ngIf="row.isBirthdayUnknown"
+				[status]="'error'"
+				[isRounded]="true"
+				[size]="'md'"
+				[tooltip]="t('Unknown')"
+				[tooltipPosition]="'above'">
+				<app-icon [icon]="'info'" [size]="'xs'"></app-icon>
+			</app-text-badge>
+		</div>
+	</ng-template>
+	<ng-template #ageTemplate let-col="colDef" let-index="index" let-row>
+		<app-age-info
+			[isTitleVisible]="false"
+			[displayFormat]="ageDisplayFormatEnum.YEAR_ONLY"
+			[dob]="row.dob"
+			[isConceal]="row.isConcealPatient"
+			[isNowrap]="true"></app-age-info>
+	</ng-template>
+	<ng-template #doctorTemplate let-col="colDef" let-index="index" let-row>
+		<app-person
+			*ngIf="row.doctor"
+			[data]="row.doctor"
+			[isConceal]="row.isConcealPatient"
+			[displayType]="'name'"
+			[nameDisplayType]="'fullName'"></app-person>
+		<span *ngIf="!row?.doctor">{{ row?.doctor | isEmpty }}</span>
+	</ng-template>
+	<ng-template #apptDateTime let-col="colDef" let-index="index" let-row>
+		<div>
+			<span>{{ row.startDateTimeUTC | concealPatientInfo : row | isEmpty }} </span>
+		</div>
+	</ng-template>
+</ng-container>

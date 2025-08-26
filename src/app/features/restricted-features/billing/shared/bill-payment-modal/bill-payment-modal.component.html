@@ -1,0 +1,127 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-modal [templateHeader]="header" [templateFooter]="footer" [isDefaultHeaderVisible]="false"
+    [isContentPaddingNone]="true">
+    <ng-template #header>
+      <div class="px-4 py-2 flex items-center justify-between border-b border-hr">
+        <div class="text-h5 font-semibold">{{ t("billing_payment") }}</div>
+        <app-icon [icon]="'cross'" [size]="'sm'" (clicked)="onClose()" class="cursor-pointer"></app-icon>
+      </div>
+    </ng-template>
+
+    <div class="p-2 bg-accent-200">
+      <app-card [classRoot]="'p-2'" [isBorder]="false">
+        <section class="flex flex-col">
+          <div class="flex flex-col">
+            <div class="flex justify-between items-center">
+              <div class="text-h6 text-black font-normal">{{ t("total_baht") }}</div>
+              <span class="text-black font-semibold text-label1">{{ totalAmount | formatPrice }}</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <div class="text-h6 text-black font-normal">{{ t("deposit_total_baht") }}</div>
+              <span class="!text-cyan-default font-semibold text-label1">{{ depositAmount | formatPrice }}</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <div class="text-black text-h5">{{ t("remaining_amount_baht") }}</div>
+              <span class="!text-warn-500 font-semibold text-label1">{{ remainingAmount | formatPrice }}</span>
+            </div>
+          </div>
+          <hr class="w-full my-2" />
+          <div class="flex flex-col gap-y-2">
+            <div class="flex justify-between gap-x-4 items-center">
+              <div class="text-black">{{ t("cash_payment") }} :</div>
+              <app-input-text [isInteger]="true" [type]="'number'" [isDisabled]="data.remaining_amount < 0"
+                [class]="'flex-grow'" [label]="t('payment_received')" [placeholder]="''"
+                [control]="billPaymentForm.controls.cash_payment" [isSubscript]="false" [classField]="'inc-dec-remover'"
+                [listenValueChange]="true" (valueChanged)="handleCashChange()" />
+            </div>
+            <div class="flex justify-end gap-x-4 items-center">
+              <div class="text-black text-h6 font-normal">{{ t("change_baht") }} :</div>
+              <span class="text-black font-semibold text-label1">{{ changeValue | formatPrice }}</span>
+            </div>
+            <div class="flex justify-end gap-x-4 items-center">
+              <app-button [color]="'accent'" [size]="'sm'" [isDisabled]="refundValue === 0"
+                (clicked)="printRefundSlip()"><app-icon [icon]="'print'" /></app-button>
+              <div class="text-black text-h6 font-normal">{{ t("refund_baht") }} :</div>
+              <span class="text-black font-semibold text-label1">{{ refundValue | formatPrice }}</span>
+            </div>
+          </div>
+          <hr class="w-full my-2" />
+          <div class="flex justify-end gap-x-4 items-center">
+            <app-icon *ngIf="data.remaining_amount >=0" [icon]="'info'"></app-icon>
+            <span *ngIf="data.remaining_amount >=0" class="text-label3">{{ t("add_payment_info") }}</span>
+            <div class="h-6 w-[1px] bg-hr-darker"></div>
+            <app-button [color]="'accent'" *ngIf="data.remaining_amount >=0" [size]="'sm'"
+              (clicked)="handleAddPayment()"><app-icon [icon]="'plus'" />{{
+              t("add_payment") }}</app-button>
+          </div>
+
+          <ng-container *ngFor="let paymentDetailsControl of paymentDetailsFormArray.controls let index = index">
+            <div class="flex gap-x-2 items-center my-2">
+              <app-select [isAsyncData]="false" [isClearable]="false"
+                [control]="paymentDetailsControl.controls.payment_mode" [isSearchable]="false"
+                [label]="t('payment_mode')" [placeholder]="t('payment_mode')"
+                (selectionChanged)="setPaymentMode($event, index)" [options]="options" [isSubscript]="false"
+                class="w-full" [isSetDefaultValue]="true" [setInitialValueAsDefault]="true" />
+              <ng-container *ngIf="paymentDetailsControl.controls.payment_mode.value === options[0].id">
+                <app-input-text [label]="t('bank')" [placeholder]="''" [control]="paymentDetailsControl.controls.bank"
+                  [isSubscript]="false" />
+                <app-input-text [isInteger]="true" [type]="'number'" [classField]="'inc-dec-remover'"
+                  [label]="t('bank_no')" [placeholder]="''" [control]="paymentDetailsControl.controls.bank_no"
+                  [isSubscript]="false" />
+              </ng-container>
+
+              <ng-container *ngIf="paymentDetailsControl.controls.payment_mode.value === options[1].id">
+                <app-input-text [label]="t('bank')" [placeholder]="''" [control]="paymentDetailsControl.controls.bank"
+                  [isSubscript]="false" />
+                <app-input-text [isInteger]="true" [type]="'number'" [classField]="'inc-dec-remover'"
+                  [label]="t('last_four_number')" [placeholder]="''"
+                  [control]="paymentDetailsControl.controls.last_four_number" [isSubscript]="false" />
+                <app-input-text [label]="t('machine_no')" [placeholder]="''"
+                  [control]="paymentDetailsControl.controls.machine_no" [isSubscript]="false" />
+              </ng-container>
+
+              <ng-container *ngIf="paymentDetailsControl.controls.payment_mode.value === options[2].id">
+                <app-input-text [label]="t('bank')" [placeholder]="''" [control]="paymentDetailsControl.controls.bank"
+                  [isSubscript]="false" />
+                <app-input-text [isInteger]="true" [type]="'number'" [classField]="'inc-dec-remover'"
+                  [label]="t('cheque_no')" [placeholder]="''" [control]="paymentDetailsControl.controls.cheque_no"
+                  [isSubscript]="false" />
+                <app-input-date [control]="paymentDetailsControl.controls.cheque_date" [label]="t('cheque_date')"
+                  [placeholder]="''" [isSubscript]="false" />
+              </ng-container>
+
+              <app-input-text [isInteger]="true" [type]="'number'" [listenValueChange]="true"
+                [classField]="'inc-dec-remover'" [label]="t('payment_received')" (valueChanged)="handleCashChange()"
+                [placeholder]="''" [control]="paymentDetailsControl.controls.payment_received" [isSubscript]="false" />
+              <app-icon [icon]="'cross'" [size]="'sm'" (clicked)="removePaymentDetails(index)" class="cursor-pointer" />
+            </div>
+          </ng-container>
+        </section>
+      </app-card>
+    </div>
+
+    <ng-template #footer>
+      <div class="flex flex-col space-y-2 w-full bg-gray-100">
+        <div class="flex gap-x-2 px-3 py-1">
+          <app-input-textarea [class]="'flex-grow'" [control]="billPaymentForm.controls.payment_notes"
+            [label]="t('payment_note')" [placeholder]="''" />
+          <app-button (clicked)="onClose()" [color]="'accent'">
+            <span>{{ t("cancel") }}</span>
+          </app-button>
+          <app-button status="cyan" [isDisabled]="remainingAmount != 0 && !hasRefund" (clicked)="handleBillPaid()">
+            <span>{{ t("bill_paid") }}</span>
+          </app-button>
+        </div>
+
+        <hr class="w-full mt-2" />
+
+        <div class="flex justify-between px-3 py-1">
+          <div class="text-label3 text-accent-400"> {{ t("cashier_name", { name: currentUser | nameTranslation :
+            'firstLastWithInitials' : false, currentDate: currentDate })
+            }}</div>
+          <div class="text-label3 text-accent-400">{{ t("payment_area") }} : {{ data.institution_name }}</div>
+        </div>
+      </div>
+    </ng-template>
+  </app-modal>
+</ng-container>

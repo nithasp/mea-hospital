@@ -1,0 +1,5 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<app-modal (submitted)="updateBasicDetails()" [isLoading]="isSubmitting" [title]="t('Edit Basic Info')">
+		<app-clinic-basic-info-form [clinicData]="data.viewData"></app-clinic-basic-info-form>
+	</app-modal>
+</ng-container>

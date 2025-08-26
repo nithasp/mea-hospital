@@ -1,0 +1,52 @@
+<!---Patient not found-->
+<ng-container *transloco="let t; read: 'registration'">
+	<app-dialog
+		[status]="'danger'"
+		[icon]="'pending'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('Patient not found')"
+		[isTitleCenter]="true"
+		(closeDialogEmitter)="onClose($event)">
+	</app-dialog>
+
+	<ng-template #content>
+		<div class="text-center">
+			<div class="mt-xs mb-md">{{ t("Scan or click to fill patient information to search.") }}</div>
+			<div><img [attr.loading]="'lazy'" src="/assets/images/page-not-found.svg" class="mx-auto" /></div>
+			<div class="text-label2 py-xs">
+				{{
+					t(
+						"Sorry! we couldn't locate a patient matching the provided information. Please try again or add a new patient with the information as follows"
+					)
+				}}
+			</div>
+			<div class="bg-highlight p-sm flex flex-col text-left space-y-xs rounded-xs">
+				<span class="text-label2 text-primary-darker">{{ t("Title") }} : {{ data.cardData.title | isEmpty }}</span>
+				<span class="text-label2 text-primary-darker"
+					>{{ t("First Name-Last Name") }} : {{ data.cardData.firstName | isEmpty }}
+					{{ data.cardData.lastName | isEmpty }}</span
+				>
+				<span class="text-label2 text-primary-darker"
+					>{{ t("Date of Birth") }} : {{ data.cardData.dateOfBirth | commonDate | isEmpty }}</span
+				>
+				<span class="text-label2 text-primary-darker"
+					>{{ t("Citizen ID") }} : {{ data.cardData.citizenCardNo | isEmpty }}</span
+				>
+			</div>
+		</div>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex flex-col flex-auto">
+			<app-button [isBlock]="true" class="flex-auto w-full mt-xs" (clicked)="onAddNewPatient()">
+				<app-icon [icon]="'add-new'"></app-icon>
+				<span>{{ t("Add New Patient") }}</span>
+			</app-button>
+			<app-button [isBlock]="true" class="flex-auto w-full mt-xs" [color]="'accent'" (clicked)="onTryAgain()">
+				<app-icon [icon]="'add-new'"></app-icon>
+				<span>{{ t("Try Again") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

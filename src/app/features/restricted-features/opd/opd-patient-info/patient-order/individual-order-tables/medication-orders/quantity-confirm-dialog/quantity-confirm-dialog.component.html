@@ -1,0 +1,33 @@
+<section *transloco="let t; read: 'opd'">
+
+  <app-dialog [icon]="'check'" [templateContent]="content" [templateFooter]="footer" [title]="t('Quantity Confirmation')">
+	</app-dialog>
+
+
+  <ng-template #content>
+    <div>
+      <p>{{t('available quantity')}}: {{data.maximumQuantity}}</p>
+    <p>{{t('Quantity Exceed Message')}}</p>
+    </div>
+    
+  </ng-template>
+
+  <ng-template #footer>
+    <div>
+			<app-button [mat-dialog-close]="false" type="button" variant="stroked" class="mr-2">
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>{{t('Cancel')}}</span>
+			</app-button>
+			<app-button [mat-dialog-close]="data.maximumQuantity" class="mr-2">
+				<app-icon [icon]="'check'"></app-icon>
+				<span>{{t('available only')}}</span>
+			</app-button>
+      <app-button [mat-dialog-close]="true">
+				<app-icon [icon]="'check'"></app-icon>
+				<span>{{t('Confirm')}}</span>
+			</app-button>
+		</div>
+
+  </ng-template>
+
+</section>

@@ -1,0 +1,94 @@
+<ng-container *transloco="let t; read: 'payerGovernmentManagement'">
+	<app-drawer [isDrawerHeader]="false" [classRoot]="'!w-[70%]'" #governmentManagementViewDrawer [isAutoFocus]="false">
+		<div class="grid grid-cols-12 h-full min-h-screen overflow-auto">
+			<div class="col-span-2">
+				<app-inner-side-menu
+					[menuTabList]="menuTabList"
+					[menuInfoIcon]="false"
+					[menuFilterIcon]="false"
+					(menuTabChanged)="menuTabChanged($event)"></app-inner-side-menu>
+			</div>
+
+			<div class="col-span-10">
+				<div *ngIf="selectedMenuTab === 0 && viewModalData">
+					<div class="drawer-header !border-none">
+						<div class="drawer-title">
+							<div class="flex items-center gap-xs ml-1">
+								<p class="text-h5">{{ t("view_information") }}</p>
+							</div>
+						</div>
+						<div class="flex items-center">
+							<app-button
+								[color]="'accent'"
+								*ngIf="showInfoEdit"
+								[classRoot]="'mx-2'"
+								(clicked)="actionButtonEvent('INFO_DOCUMENT_COMPANY')">
+								<app-icon [icon]="'document'"></app-icon>
+								<span>{{ t("document_company") }}</span>
+							</app-button>
+							<app-button
+								[color]="'accent'"
+								*ngIf="showInfoEdit"
+								[classRoot]="'mx-2'"
+								(clicked)="actionButtonEvent('INFO_EDIT')">
+								<app-icon [icon]="'edit'"></app-icon>
+								<span>{{ t("edit") }}</span>
+							</app-button>
+							<app-button [color]="'warn'" *ngIf="showInfoDelete" (clicked)="actionButtonEvent('INFO_DELETE')">
+								<app-icon [icon]="'delete'" [size]="'xl'"></app-icon>
+							</app-button>
+							<app-button [color]="'accent'" [variant]="'icon'" (clicked)="toggleDrawer()">
+								<app-icon class="text-muted" [icon]="'cross'" [size]="'xl'" [color]="'accent'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+					<div class="pb-4">
+						<app-information-view [viewModalData]="viewModalData"></app-information-view>
+					</div>
+					<app-update-at-info-v2
+						[updatedAt]="viewModalData.updated_at"
+						[updatedBy]="viewModalData.updated_by_name"
+						[border]="'border-t'"></app-update-at-info-v2>
+				</div>
+
+				<div *ngIf="selectedMenuTab === 1">
+					<div class="drawer-header !border-none">
+						<div class="drawer-title">
+							<div class="flex items-center gap-xs ml-1">
+								<p class="text-h5">{{ t("view_government_plan") }}</p>
+							</div>
+						</div>
+						<div class="flex items-center">
+							<app-button
+								[color]="'accent'"
+								*ngIf="showPlanEdit"
+								[classRoot]="'mx-2'"
+								(clicked)="actionButtonEvent('PLAN_COPY')">
+								<app-icon [icon]="'copy'"></app-icon>
+								<span>{{ t("duplicate_plan") }}</span>
+							</app-button>
+							<app-button
+								[color]="'accent'"
+								*ngIf="showPlanEdit"
+								[classRoot]="'mx-2'"
+								(clicked)="actionButtonEvent('PLAN_EDIT')">
+								<app-icon [icon]="'edit'"></app-icon>
+								<span>{{ t("edit") }}</span>
+							</app-button>
+							<app-button [color]="'warn'" *ngIf="showPlanDelet" (clicked)="actionButtonEvent('PLAN_DUPLICATE')">
+								<app-icon [icon]="'delete'" [size]="'xl'"></app-icon>
+							</app-button>
+							<app-button [color]="'accent'" [variant]="'icon'" (clicked)="toggleDrawer()">
+								<app-icon class="text-muted" [icon]="'cross'" [size]="'xl'" [color]="'accent'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+					<div class="pb-4">
+						<app-plan-view></app-plan-view>
+					</div>
+					<!-- <app-update-at-info-v2 [updatedAt]="" [updatedBy]="" [border]="'border-t'"></app-update-at-info-v2> -->
+				</div>
+			</div>
+		</div>
+	</app-drawer>
+</ng-container>

@@ -1,0 +1,62 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<div class="radio-form-root {{ classRoot }}">
+		<div class="flex flex-col space-y-1">
+			<span *ngIf="label" class="label text-muted text-body3 {{ labelClass }}"
+				>{{ label }}<span *ngIf="isRequired">*</span></span
+			>
+			<mat-radio-group
+				(change)="onChange($event)"
+				[class.flex-col]="isBlock"
+				[formControl]="control"
+				[id]="elementId ? elementId + '-rg' : 'rg'"
+				class="{{ isGrid ? 'grid ' + 'gap-' + gridGap + ' grid-cols-' + isGridCols : 'flex gap-sm' }} {{
+					radioGroupClass
+				}}"
+				color="primary">
+				<mat-radio-button
+					*ngFor="let item of radioButtons; let i = index; let isLast = last"
+					[disabled]="isDisabled || item.isDisabled"
+					[class.radio-checkbox]="isRadioCheckbox"
+					[class.radio-checkbox-align-start]="isRAdioAlign"
+					[class.radio-item-inline]="item.isInline"
+					[checked]="item.checked"
+					class="cursor-pointer {{ cssClass }} status-{{ item.status }}"
+					[value]="item.value"
+					[ngClass]="{ 'radio-chip': isRadioChip, 'radio-chip-transparent': isRadioChipTransparent }">
+					<div class="radio-button-inner">
+						<div class="flex" [ngClass]="{ 'flex-col': !item.isInline, 'items-center gap-1': item.isInline }">
+							<div>
+								<ng-container *ngIf="labelTemplateRef; else defaultLabelTemplate">
+									<ng-container
+										[ngTemplateOutlet]="labelTemplateRef"
+										[ngTemplateOutletContext]="{ item: item, index: i, last: isLast }"></ng-container>
+								</ng-container>
+								<ng-template #defaultLabelTemplate>
+									<span class="cursor-pointer {{ isTextNormal ? 'text-body2' : 'text-body3' }}">{{
+										(item.label$ | async) ||
+											(activeLanguage === translationLanguageEnum.THAI && item.thaiLabel ? item.thaiLabel : item.label)
+									}}</span>
+								</ng-template>
+							</div>
+							<ng-container *ngIf="contentTemplateRef">
+								<ng-container
+									[ngTemplateOutlet]="contentTemplateRef"
+									[ngTemplateOutletContext]="{ item: item }"></ng-container>
+							</ng-container>
+							<div *ngIf="item.value === selectedValue" class="radio-content-slot">
+								<ng-content></ng-content>
+							</div>
+						</div>
+					</div>
+				</mat-radio-button>
+
+				<mat-error *ngIf="control.hasError('required')">
+					{{ errorRequired || t("This field is required") }}
+				</mat-error>
+			</mat-radio-group>
+		</div>
+	</div>
+	<div *ngIf="isSubscript" class="form-field-subscript-wrapper">
+		<mat-hint>{{ hint }}</mat-hint>
+	</div>
+</ng-container>

@@ -1,0 +1,39 @@
+<div class="space-y-2 border-b border-hr p-4" *transloco="let t; read: 'opd'">
+	<div class="flex items-center justify-between">
+		<h2 class="text-body2 text-blue-900 font-semibold">{{ t("Height & Weight") }} :</h2>
+		<h2 class="text-body2 text-blue-900 font-normal">{{ currentDate | commonDate }}</h2>
+	</div>
+	<div>
+		<app-table-base
+			[columns]="[t('Height (cm.)'), t('Weight (kg.)'), t('BMI'), t('BSA')]"
+			[elementId]="'opd-basic-table'"
+			[classRoot]="'basic-table opd-basic-table opd-heigh-width-table'">
+			<tr>
+				<td>
+					<app-input-text
+						[type]="'number'"
+						[control]="heightWeightForm.controls.height.controls.value"
+						[placeholder]="t('Height')"
+						[isSubscript]="false"
+						(blurEvent)="calculateBMI()"
+						[classField]="'input-w-auto inc-dec-remover'"></app-input-text>
+				</td>
+				<td>
+					<app-input-text
+						[type]="'number'"
+						[control]="heightWeightForm.controls.weight.controls.value"
+						[placeholder]="t('Weight')"
+						[isSubscript]="false"
+						(blurEvent)="calculateBMI()"
+						[classField]="'input-w-auto inc-dec-remover'"></app-input-text>
+				</td>
+				<td>
+					<span>{{ heightWeightForm.controls.bmi.controls.value?.value | number : "1.2-2" | isEmpty }}</span>
+				</td>
+				<td>
+					<span>{{ heightWeightForm.controls.bsa.controls.value?.value | number : "1.2-2" | isEmpty }}</span>
+				</td>
+			</tr>
+		</app-table-base>
+	</div>
+</div>

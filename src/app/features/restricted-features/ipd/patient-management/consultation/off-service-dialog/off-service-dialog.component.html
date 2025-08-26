@@ -1,0 +1,26 @@
+<section *transloco="let t; read: 'ipd'">
+	<app-dialog
+		[isLoading]="isLoading"
+		status="danger"
+		[icon]="'logout'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('consults_off_service')"
+		[description]="t('consults_off_service_description')">
+	</app-dialog>
+
+	<ng-template #content></ng-template>
+
+	<ng-template #footer>
+		<div class="flex gap-2">
+			<app-button status="neutral" mat-dialog-close>
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>{{ t("close") }}</span>
+			</app-button>
+			<app-button mat-dialog-close>
+				<app-icon [icon]="'logout'" color="warn"></app-icon>
+				<span>{{ t("off_service") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+</section>

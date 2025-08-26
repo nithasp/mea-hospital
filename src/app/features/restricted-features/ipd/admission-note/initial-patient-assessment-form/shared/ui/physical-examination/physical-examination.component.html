@@ -1,0 +1,807 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <ng-container *ngIf="form.controls as control">
+    <app-accordion>
+      <app-expansion-panel classRoot="border-none" headerClass="!p-0" toggleButtonClass="!border-none"
+        toggleButtonColor="accent" toggleButtonVariant="basic" toggleButtonSize="sm">
+        <div slotTitle class="inline-flex gap-2 p-2 items-center w-full">
+          <div
+            class="min-w-[24px] h-6 p-1 text-label1 flex items-center justify-center rounded-full text-primary-400 bg-accent-100">
+            8</div>
+          <label class="text-body2 whitespace-nowrap ms-4">{{ t('physical_examination') }}</label>
+          <app-input-text class="w-24" elementId="physical-examination-temp" [control]="control.physicalExaminationTemp"
+            [type]="'number'" [minLimit]="0" [label]="t('temp') + '(°c) : '" [placeholder]="'°c'" [isSubscript]="false">
+          </app-input-text>
+          <app-input-text class="w-24" elementId="physical-examination-pr" [control]="control.physicalExaminationPr"
+            [type]="'number'" [minLimit]="0" [label]="t('pr') + '(bpm) : '" [placeholder]="t('bpm')"
+            [isSubscript]="false">
+          </app-input-text>
+          <app-input-text class="w-24" elementId="physical-examination-rr" [control]="control.physicalExaminationRr"
+            [type]="'number'" [minLimit]="0" [label]="t('rr') + '/(min) : '" [placeholder]="'/' + t('min')"
+            [isSubscript]="false">
+          </app-input-text>
+          <div class="mm-form-field floating-label-container w-40 p-1.5 required h-9"
+            [class.invalid-form]="(control.physicalExaminationBpSystolic.invalid || control.physicalExaminationBpDiastolic.invalid) && (control.physicalExaminationBpSystolic.touched || control.physicalExaminationBpDiastolic.touched)"
+            appInputFloatingLabel>
+            <label class="text-body2 z-50">{{ t('bp') + '(mm HG) : ' }}</label>
+            <div class="relative w-full">
+              <input id="family-history-and-personal-habit-drinking-quit-duration-month" type="number"
+                [placeholder]="'0'" [formControl]="control.physicalExaminationBpSystolic"
+                class="mm-form-field-details text-body2 inc-dec-remover !p-0" />
+            </div>
+            <div class="divider mx-1"></div>
+            <div class="relative w-full">
+              <input id="family-history-and-personal-habit-drinking-quit-duration-year" type="number"
+                [placeholder]="'0'" [formControl]="control.physicalExaminationBpDiastolic"
+                class="mm-form-field-details text-body2 inc-dec-remover !p-0" />
+            </div>
+          </div>
+        </div>
+
+        <section class="flex flex-col gap-1">
+          <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+            <div class="text-label1 text-primary-400">
+              8.1</div>
+            <label class="w-24" for="physical-examination-fluid">{{
+              t('fluid') }}</label>
+          </div>
+
+          <div id="physical-examination-fluid" class="flex flex-col gap-1">
+            <div class="inline-flex gap-2 p-2 ms-[98px] items-center">
+              <label class="w-32" for="physical-examination-fluid-respiration">{{
+                t('respiration') }}</label>
+              <app-input-radio elementId="physical-examination-fluid-respiration"
+                [control]="control.physicalExaminationFluidRespiration"
+                [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'" [data]="respirationRadioData"
+                [isTextNormal]="true" [isSubscript]="false" [labelTemplateRef]="respirationTemplate">
+                <ng-template #respirationTemplate let-item="item" let-index="index" let-last="last">
+                  <div class="{{ index === 0 ? 'w-20' : 'min-w-[140px]' }}">{{ item.label }}</div>
+                </ng-template>
+              </app-input-radio>
+            </div>
+
+            <div class="inline-flex gap-2 p-2 ms-[98px] items-center">
+              <label class="w-32" for="physical-examination-fluid-heart-rate">{{
+                t('heart_rate') }}</label>
+              <app-input-radio elementId="physical-examination-fluid-heart-rate"
+                [control]="control.physicalExaminationFluidHeartRate"
+                [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'" [data]="heartRateRadioData"
+                [isTextNormal]="true" [isSubscript]="false" [labelTemplateRef]="heartRateTemplate">
+                <ng-template #heartRateTemplate let-item="item" let-index="index" let-last="last">
+                  <ng-container [ngSwitch]="true">
+                    <ng-container *ngSwitchCase="last">
+                      <div class="inline-flex gap-2 items-center w-full">
+                        <span>
+                          {{ item.label }}
+                        </span>
+                        <app-input-text elementId="physical-examination-fluid-heart-rate-other-description" class="w-48"
+                          [control]="control.physicalExaminationFluidHeartRateOtherDescription" [type]="'text'"
+                          [label]="t('other') + ' : '" [placeholder]="t('input_other')" [isSubscript]="false">
+                        </app-input-text>
+                      </div>
+                    </ng-container>
+                    <div *ngSwitchDefault class="{{ index === 0 ? 'w-20' : 'min-w-[140px]' }}">{{ item.label }}</div>
+                  </ng-container>
+                </ng-template>
+              </app-input-radio>
+            </div>
+
+            <div class="inline-flex gap-2 p-2 ms-[98px] items-center">
+              <label class="w-32" for="physical-examination-fluid-urine">{{
+                t('urine') }}</label>
+              <app-input-radio elementId="physical-examination-fluid-urine"
+                [control]="control.physicalExaminationFluidUrine" [cssClass]="'radio-form-field flex last:flex-grow'"
+                [classRoot]="'w-full'" [data]="urineRadioData" [isTextNormal]="true" [isSubscript]="false"
+                [labelTemplateRef]="urineTemplate">
+                <ng-template #urineTemplate let-item="item" let-index="index" let-last="last">
+                  <div class="{{ index === 0 ? 'w-20' : 'min-w-[140px]' }}">{{ item.label }}</div>
+                </ng-template>
+              </app-input-radio>
+            </div>
+
+            <div class="inline-flex gap-2 p-2 ms-[98px] items-center">
+              <label class="w-32" for="physical-examination-fluid-urine-characteristic">{{
+                t('urine_characteristic') }}</label>
+              <app-input-radio elementId="physical-examination-fluid-urine-characteristic"
+                [control]="control.physicalExaminationFluidUrineCharacteristic"
+                [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'"
+                [data]="urineCharacteristicRadioData" [isTextNormal]="true" [isSubscript]="false"
+                [labelTemplateRef]="urineCharacteristicTemplate">
+                <ng-template #urineCharacteristicTemplate let-item="item" let-index="index" let-last="last">
+                  <ng-container [ngSwitch]="true">
+                    <ng-container *ngSwitchCase="last">
+                      <div class="inline-flex gap-2 items-center w-full">
+                        <span>
+                          {{ item.label }}
+                        </span>
+                        <app-input-text elementId="physical-examination-fluid-urine-characteristic-other-description"
+                          class="w-48" [control]="control.physicalExaminationFluidUrineCharacteristicOtherDescription"
+                          [type]="'text'" [label]="t('other') + ' : '" [placeholder]="t('input_other')"
+                          [isSubscript]="false">
+                        </app-input-text>
+                      </div>
+                    </ng-container>
+                    <div *ngSwitchDefault class="{{ index === 0 ? 'w-20' : 'min-w-[140px]' }}">{{ item.label }}</div>
+                  </ng-container>
+                </ng-template>
+              </app-input-radio>
+            </div>
+
+            <div class="inline-flex gap-4 p-2 ms-[98px]">
+              <label class="w-32" for="physical-examination-fluid-skin">{{
+                t('skin') }}</label>
+              <div id="physical-examination-fluid-skin" class="grid grid-cols-4 gap-x-1 gap-y-2 w-full items-center">
+                <app-input-checkbox elementId="physical-examination-fluid-skin-normal"
+                  [control]="control.physicalExaminationFluidSkinNormal" [label]="t('normal')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-fluid-skin-dark-green"
+                  [control]="control.physicalExaminationFluidSkinDarkGreen"
+                  [label]="t('dark_green')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-fluid-skin-patechiae"
+                  [control]="control.physicalExaminationFluidSkinPatechiae"
+                  [label]="t('patechiae')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-fluid-skin-rash"
+                  [control]="control.physicalExaminationFluidSkinRash" [label]="t('rash')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-fluid-skin-vesicle"
+                  [control]="control.physicalExaminationFluidSkinVesicle" [label]="t('vesicle')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-fluid-skin-blister"
+                  [control]="control.physicalExaminationFluidSkinBlister" [label]="t('blister')"></app-input-checkbox>
+                <div class="inline-flex items-center gap-2">
+                  <app-input-checkbox elementId="physical-examination-fluid-skin-wound"
+                    [control]="control.physicalExaminationFluidSkinWound" [label]="t('wound')"></app-input-checkbox>
+                  <app-input-text elementId="physical-examination-fluid-skin-wound-description"
+                    [control]="control.physicalExaminationFluidSkinWoundDescription" [type]="'text'"
+                    [label]="t('specify') + ' : '" [placeholder]="t('input_specify')" [isSubscript]="false"
+                    class="w-1/2"></app-input-text>
+                </div>
+                <div class="inline-flex items-center gap-2">
+                  <app-input-checkbox elementId="physical-examination-fluid-skin-swollen"
+                    [control]="control.physicalExaminationFluidSkinSwollen" [label]="t('swollen')"></app-input-checkbox>
+                  <app-input-text elementId="physical-examination-fluid-skin-swollen-description"
+                    [control]="control.physicalExaminationFluidSkinSwollenDescription" [type]="'text'"
+                    [label]="t('specify') + ' : '" [placeholder]="t('input_specify')" [isSubscript]="false"
+                    class="w-1/2"></app-input-text>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+            <div class="text-label1 text-primary-400">
+              8.2</div>
+            <label class="w-24" for="physical-examination-aecrotion">{{
+              t('aecrotion') }}</label>
+          </div>
+
+          <div id="physical-examination-aecrotion" class="flex flex-col gap-1">
+            <div class="inline-flex gap-2 p-2 ms-[98px] items-center">
+              <label class="min-w-[11rem] inline-flex items-center" for="physical-examination-breathing">{{
+                t('breathing') }}</label>
+              <app-input-radio elementId="physical-examination-aecrotion-breathing"
+                [control]="control.physicalExaminationAecrotionBreathing"
+                [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'" [data]="breathingRadioData"
+                [isTextNormal]="true" [isSubscript]="false" [labelTemplateRef]="breathingTemplate">
+                <ng-template #breathingTemplate let-item="item" let-index="index" let-last="last">
+                  <ng-container [ngSwitch]="true">
+                    <ng-container *ngSwitchCase="index === 1">
+                      <div class="inline-flex gap-2 items-center w-full">
+                        <span>
+                          {{ item.label }}
+                        </span>
+                        <app-input-text elementId="physical-examination-aecrotion-breathing-o2-description" class="w-48"
+                          [control]="control.physicalExaminationAecrotionBreathingO2Description" [type]="'text'"
+                          [label]="t('o2') + ' : '" [placeholder]="t('input_o2')" [isSubscript]="false">
+                        </app-input-text>
+                      </div>
+                    </ng-container>
+                    <div *ngSwitchDefault class="{{ index === 0 ? 'w-20' : 'min-w-[140px]' }}">{{ item.label }}</div>
+                  </ng-container>
+                </ng-template>
+              </app-input-radio>
+            </div>
+
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem]" for="physical-examination-type-of-breathing">{{
+                t('type_of_breathing') }}</label>
+              <div id="physical-examination-type-of-breathing"
+                class="grid grid-cols-5 gap-x-1 gap-y-2 w-full items-center">
+                <app-input-checkbox elementId="physical-examination-type-of-breathing-normal"
+                  [control]="control.physicalExaminationAecrotionTypeOfBreathingNormal"
+                  [label]="t('normal')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-type-of-breathing-abnormal"
+                  [control]="control.physicalExaminationAecrotionTypeOfBreathingAbnormal"
+                  [label]="t('abnormal')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-type-of-breathing-shallow-breathing"
+                  [control]="control.physicalExaminationAecrotionTypeOfBreathingShallowBreathing"
+                  [label]="t('shallow_breathing')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-type-of-breathing-rapid-breathing"
+                  [control]="control.physicalExaminationAecrotionTypeOfBreathingRapidBreathing"
+                  [label]="t('rapid_breathing')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-type-of-breathing-intermittent-apnea "
+                  [control]="control.physicalExaminationAecrotionTypeOfBreathingIntermittentApnea"
+                  [label]="t('intermittent_apnea')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-type-of-breathing-flaring-nostrils"
+                  [control]="control.physicalExaminationAecrotionTypeOfBreathingFlaringNostrils"
+                  [label]="t('flaring_nostrils')"></app-input-checkbox>
+                <app-input-checkbox
+                  elementId="physical-examination-type-of-breathing-using-abdominal-muscles-to-breathe"
+                  [control]="control.physicalExaminationAecrotionTypeOfBreathingUsingAbdominalMuscelsToBreathe"
+                  [label]="t('using_abdominal_muscles_to_breathe')"></app-input-checkbox>
+              </div>
+            </div>
+          </div>
+
+          <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+            <div class="text-label1 text-primary-400">
+              8.3</div>
+            <label class="w-24" for="physical-examination-nutrition">{{
+              t('nutrition') }}</label>
+          </div>
+
+          <div id="physical-examination-nutrition" class="flex flex-col gap-1">
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem] inline-flex items-center"
+                for="physical-examination-nutrition-digestion-and-absorption">{{
+                t('digestion_and_absorption') }}</label>
+              <div id="physical-examination-nutrition-digestion-and-absorption"
+                class="grid grid-cols-5 gap-x-1 gap-y-2 w-full items-center">
+                <app-input-checkbox elementId="physical-examination-nutrition-digestion-and-absorption-normal"
+                  [control]="control.physicalExaminationNutritionDigestionAndAbsorptionNormal"
+                  [label]="t('normal')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-nutrition-digestion-and-absorption-vomiting"
+                  [control]="control.physicalExaminationNutritionDigestionAndAbsorptionVomiting"
+                  [label]="t('vomiting')"></app-input-checkbox>
+                <app-input-checkbox
+                  elementId="physical-examination-nutrition-digestion-and-absorption-abdominal-tightness"
+                  [control]="control.physicalExaminationNutritionDigestionAndAbsorptionAbdominalTightness"
+                  [label]="t('abdominal_tightness')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-nutrition-digestion-and-absorption-abdominal-pain"
+                  [control]="control.physicalExaminationNutritionDigestionAndAbsorptionAbdominalPain"
+                  [label]="t('abdominal_pain')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-nutrition-digestion-and-absorption-ET-tube"
+                  [control]="control.physicalExaminationNutritionDigestionAndAbsorptionNormalEtTube"
+                  [label]="t('ET-tube')"></app-input-checkbox>
+              </div>
+            </div>
+
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem] inline-flex items-center"
+                for="physical-examination-nutrition-digestive-juice">{{
+                t('digestive_juice') }}</label>
+              <div id="physical-examination-nutrition-digestive-juice"
+                class="grid grid-cols-5 gap-x-1 gap-y-2 w-full items-center">
+                <app-input-checkbox elementId="physical-examination-nutrition-digestive-juice-normal"
+                  [control]="control.physicalExaminationNutritionDigestiveJuiceNormal"
+                  [label]="t('normal')"></app-input-checkbox>
+                <div class="inline-flex items-center gap-2 col-span-2">
+                  <app-input-checkbox elementId="physical-examination-nutrition-digestive-juice-coffee-ground"
+                    class="whitespace-nowrap" [control]="control.physicalExaminationNutritionDigestiveJuiceCoffeeGround"
+                    [label]="t('coffee_ground')"></app-input-checkbox>
+                  <app-input-text elementId="physical-examination-nutrition-digestive-juice-coffee-ground-amount"
+                    class="w-1/2" [control]="control.physicalExaminationNutritionDigestiveJuiceCoffeeGroundAmount"
+                    [type]="'number'" [minLimit]="0" [label]="t('admission_note_amount') + ' : '" [placeholder]="'0'"
+                    [isSubscript]="false" [suffixTemplate]="coffeeGroundAmountTemplate">
+                    <ng-template #coffeeGroundAmountTemplate>
+                      <span class="mr-2"> {{ t('ml') }} </span>
+                    </ng-template>
+                  </app-input-text>
+                </div>
+                <div class="inline-flex items-center gap-2">
+                  <app-input-checkbox elementId="physical-examination-nutrition-digestive-juice-other"
+                    [control]="control.physicalExaminationNutritionDigestiveJuiceOther"
+                    [label]="t('other')"></app-input-checkbox>
+                  <app-input-text elementId="physical-examination-nutrition-digestive-juice-other" class="w-full"
+                    [control]="control.physicalExaminationNutritionDigestiveJuiceOtherDescription" [type]="'text'"
+                    [label]="t('other') + ' : '" [placeholder]="t('input_other')" [isSubscript]="false">
+                  </app-input-text>
+                </div>
+              </div>
+            </div>
+
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem] inline-flex items-center"
+                for="physical-examination-nutrition-bowel-movement">{{
+                t('bowel_movement') }}</label>
+              <div id="physical-examination-nutrition-bowel-movement"
+                class="grid grid-cols-6 gap-x-1 gap-y-2 w-full items-center">
+                <app-input-checkbox elementId="physical-examination-nutrition-bowel-movement-normal"
+                  [control]="control.physicalExaminationNutritionBowelMovementNormal"
+                  [label]="t('normal')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-nutrition-bowel-movement-abnormal"
+                  [control]="control.physicalExaminationNutritionBowelMovementAbnormal"
+                  [label]="t('abnormal')"></app-input-checkbox>
+                <div class="inline-flex items-center gap-2 col-span-2">
+                  <app-input-checkbox elementId="physical-examination-nutrition-bowel-movement-constipation"
+                    [control]="control.physicalExaminationNutritionBowelMovementConstipation"
+                    [label]="t('constipation')"></app-input-checkbox>
+                  <app-input-text elementId="physical-examination-nutrition-bowel-movement-constipation-day"
+                    class="w-1/2" [control]="control.physicalExaminationNutritionBowelMovementConstipationDay"
+                    [type]="'number'" [minLimit]="0" [label]="t('day') + ' : '" [placeholder]="'0'"
+                    [isSubscript]="false">
+                  </app-input-text>
+                </div>
+                <div class="inline-flex items-center gap-2 col-span-2">
+                  <app-input-checkbox elementId="physical-examination-nutrition-bowel-movement-diarrhea"
+                    [control]="control.physicalExaminationNutritionBowelMovementDiarrhea"
+                    [label]="t('diarrhea')"></app-input-checkbox>
+                  <app-input-text elementId="physical-examination-nutrition-bowel-movement-diarrhea-times" class="w-1/2"
+                    [control]="control.physicalExaminationNutritionBowelMovementDiarrheaTimes" [type]="'number'"
+                    [minLimit]="0" [label]="t('times') + ' : '" [placeholder]="'0'" [isSubscript]="false">
+                  </app-input-text>
+                </div>
+              </div>
+            </div>
+
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem] inline-flex items-center"
+                for="physical-examination-nutrition-food-and-drink">{{
+                t('food_and_drink') }}</label>
+              <div id="physical-examination-nutrition-food-and-drink"
+                class="grid grid-cols-5 gap-x-1 gap-y-2 w-full items-center">
+                <app-input-checkbox elementId="physical-examination-nutrition-food-and-drink-by-doctor"
+                  [control]="control.physicalExaminationNutritionFoodAndDrinkByDoctor"
+                  [label]="t('by_doctor')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-nutrition-food-and-drink-specific-by-disease"
+                  [control]="control.physicalExaminationNutritionFoodAndDrinkSpecificByDisease"
+                  [label]="t('specific_by_disease')"></app-input-checkbox>
+              </div>
+            </div>
+          </div>
+
+          <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+            <div class="text-label1 text-primary-400">
+              8.4</div>
+            <label for="physical-examination-communicative-ability">{{
+              t('communicative_ability') }}</label>
+          </div>
+
+          <div id="physical-examination-communicative-ability" class="flex flex-col gap-1">
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem] inline-flex items-center"
+                for="physical-examination-communicative-ability-vision">{{
+                t('vision') }}</label>
+              <app-input-radio elementId="physical-examination-communicative-ability-vision"
+                [control]="control.physicalExaminationCommunicativeAbilityVision"
+                [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'"
+                [data]="normalAbnormalRadioData" [isTextNormal]="true" [isSubscript]="false"
+                [labelTemplateRef]="visionTemplate">
+                <ng-template #visionTemplate let-item="item" let-index="index" let-last="last">
+                  <ng-container [ngSwitch]="true">
+                    <ng-container *ngSwitchCase="last">
+                      <div class="inline-flex gap-2 items-center w-full me-6">
+                        <span>
+                          {{ item.label }} :
+                        </span>
+                        <app-input-checkbox elementId="physical-examination-communicative-ability-vision-abnormal-left"
+                          [control]="control.physicalExaminationCommunicativeAbilityVisionAbnormalLeft"
+                          [label]="t('left')"></app-input-checkbox>
+                        <app-input-checkbox elementId="physical-examination-communicative-ability-vision-abnormal-right"
+                          [control]="control.physicalExaminationCommunicativeAbilityVisionAbnormalRight"
+                          [label]="t('right')"></app-input-checkbox>
+                      </div>
+                    </ng-container>
+                    <div *ngSwitchDefault class="{{ index === 0 ? 'w-20' : 'min-w-[140px]' }}">{{ item.label }}</div>
+                  </ng-container>
+                </ng-template>
+              </app-input-radio>
+            </div>
+
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem] inline-flex items-center"
+                for="physical-examination-communicative-ability-hearing">{{
+                t('hearing') }}</label>
+              <app-input-radio elementId="physical-examination-communicative-ability-hearing"
+                [control]="control.physicalExaminationCommunicativeAbilityHearing"
+                [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'"
+                [data]="normalAbnormalRadioData" [isTextNormal]="true" [isSubscript]="false"
+                [labelTemplateRef]="hearingTemplate">
+                <ng-template #hearingTemplate let-item="item" let-index="index" let-last="last">
+                  <ng-container [ngSwitch]="true">
+                    <ng-container *ngSwitchCase="last">
+                      <div class="inline-flex gap-2 items-center w-full me-6">
+                        <span>
+                          {{ item.label }} :
+                        </span>
+                        <app-input-checkbox elementId="physical-examination-communicative-ability-hearing-abnormal-left"
+                          [control]="control.physicalExaminationCommunicativeAbilityHearingAbnormalLeft"
+                          [label]="t('left')"></app-input-checkbox>
+                        <app-input-checkbox
+                          elementId="physical-examination-communicative-ability-hearing-abnormal-right"
+                          [control]="control.physicalExaminationCommunicativeAbilityHearingAbnormalRight"
+                          [label]="t('right')"></app-input-checkbox>
+                      </div>
+                    </ng-container>
+                    <div *ngSwitchDefault class="{{ index === 0 ? 'w-20' : 'min-w-[140px]' }}">{{ item.label }}</div>
+                  </ng-container>
+                </ng-template>
+              </app-input-radio>
+            </div>
+
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem] inline-flex items-center"
+                for="physical-examination-communicative-ability-speaking">{{
+                t('speaking') }}</label>
+              <app-input-radio elementId="physical-examination-communicative-ability-speaking"
+                [control]="control.physicalExaminationCommunicativeAbilitySpeaking"
+                [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'"
+                [data]="normalAbnormalRadioData" [isTextNormal]="true" [isSubscript]="false"
+                [labelTemplateRef]="speakingTemplate">
+                <ng-template #speakingTemplate let-item="item" let-index="index" let-last="last">
+                  <ng-container [ngSwitch]="true">
+                    <ng-container *ngSwitchCase="last">
+                      <div class="inline-flex gap-2 items-center w-full me-6">
+                        <span>
+                          {{ item.label }} :
+                        </span>
+                        <app-input-text
+                          elementId="physical-examination-communicative-ability-speaking-abnormal-description"
+                          class="w-56"
+                          [control]="control.physicalExaminationCommunicativeAbilitySpeakingAbnormalDescription"
+                          [type]="'text'" [label]="t('specify') + ' : '" [placeholder]="t('input_specify')"
+                          [isSubscript]="false">
+                        </app-input-text>
+                      </div>
+                    </ng-container>
+                    <div *ngSwitchDefault class="{{ index === 0 ? 'w-20' : 'min-w-[140px]' }}">{{ item.label }}</div>
+                  </ng-container>
+                </ng-template>
+              </app-input-radio>
+            </div>
+
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem] inline-flex items-center"
+                for="physical-examination-communicative-ability-language">{{
+                t('language') }}</label>
+              <app-input-text elementId="physical-examination-communicative-ability-language" class="w-[446px]"
+                [control]="control.physicalExaminationCommunicativeAbilityLanguage" [type]="'text'"
+                [label]="t('language') + ' : '" [placeholder]="t('input_language')" [isSubscript]="false">
+              </app-input-text>
+            </div>
+          </div>
+
+          <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+            <div class="text-label1 text-primary-400">
+              8.5</div>
+            <label for="physical-examination-activity-and-psycho">{{
+              t('activity_and_psycho') }}</label>
+          </div>
+
+          <div id="physical-examination-activity-and-psycho" class="flex flex-col gap-1">
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem]" for="physical-examination-activity-and-psycho-mental-and-emotion">{{
+                t('mental_or_emotion') }}</label>
+              <div id="physical-examination-activity-and-psycho-mental-and-emotion"
+                class="grid grid-cols-5 gap-x-1 gap-y-2 w-full items-center">
+                <app-input-checkbox elementId="physical-examination-activity-and-psycho-mental-and-emotion-normal"
+                  [control]="control.physicalExaminationActivityAndPsychoMentalAndEmotionNormal"
+                  [label]="t('normal')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-activity-and-psycho-mental-and-emotion-depress"
+                  [control]="control.physicalExaminationActivityAndPsychoMentalAndEmotionDepress"
+                  [label]="t('depress')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-activity-and-psycho-mental-and-emotion-anxiety"
+                  [control]="control.physicalExaminationActivityAndPsychoMentalAndEmotionAnxiety"
+                  [label]="t('anxiety')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-activity-and-psycho-mental-and-emotion-hopeless"
+                  [control]="control.physicalExaminationActivityAndPsychoMentalAndEmotionHopeless"
+                  [label]="t('hopeless')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-activity-and-psycho-mental-and-emotion-aggressive"
+                  [control]="control.physicalExaminationActivityAndPsychoMentalAndEmotionAggressive"
+                  [label]="t('aggressive')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-activity-and-psycho-mental-and-emotion-alone"
+                  [control]="control.physicalExaminationActivityAndPsychoMentalAndEmotionAlone"
+                  [label]="t('alone')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-activity-and-psycho-mental-and-emotion-fear"
+                  [control]="control.physicalExaminationActivityAndPsychoMentalAndEmotionFear"
+                  [label]="t('fear')"></app-input-checkbox>
+                <div class="inline-flex items-center gap-2">
+                  <app-input-checkbox elementId="physical-examination-activity-and-psycho-mental-and-emotion-other"
+                    [control]="control.physicalExaminationActivityAndPsychoMentalAndEmotionOther"
+                    [label]="t('other')"></app-input-checkbox>
+                  <app-input-text
+                    elementId="physical-examination-activity-and-psycho-mental-and-emotion-other-description"
+                    class="w-full"
+                    [control]="control.physicalExaminationActivityAndPsychoMentalAndEmotionOtherDescription"
+                    [type]="'text'" [label]="t('other') + ' : '" [placeholder]="t('input_other')" [isSubscript]="false">
+                  </app-input-text>
+                </div>
+              </div>
+            </div>
+
+            <div class="inline-flex gap-2 p-2 ms-[98px] items-center">
+              <label class="min-w-[11rem]" for="physical-examination-activity-and-psycho-exercise">{{
+                t('exercise') }}</label>
+              <app-input-radio elementId="physical-examination-activity-and-psycho-exercise"
+                [control]="control.physicalExaminationActivityAndPsychoExercise"
+                [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'" [data]="yesNoRadioData"
+                [isTextNormal]="true" [isSubscript]="false" [labelTemplateRef]="exerciseTemplate">
+                <ng-template #exerciseTemplate let-item="item" let-last="last">
+                  <ng-container [ngSwitch]="true">
+                    <ng-container *ngSwitchCase="last">
+                      <div class="inline-flex gap-2 items-center w-full">
+                        {{ item.label }}
+                        <app-input-text elementId="past-history-surgery-history-specify-description" class="w-full"
+                          [control]="control.physicalExaminationActivityAndPsychoExerciseSpecifyDescription"
+                          [type]="'text'" [label]="t('specify') + ' : '" [placeholder]="t('input_specify')"
+                          [isSubscript]="false">
+                        </app-input-text>
+                      </div>
+                    </ng-container>
+                    <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                  </ng-container>
+                </ng-template>
+              </app-input-radio>
+            </div>
+
+            <div class="inline-flex gap-1 p-2 ms-[98px] items-center">
+              <label class="min-w-[11rem]" for="physical-examination-activity-and-psycho-sleep">{{
+                t('sleep') }}</label>
+              <div class="inline-flex gap-6 items-center">
+                <app-input-checkbox elementId="physical-examination-activity-and-psycho-sleep"
+                  [control]="control.physicalExaminationActivityAndPsychoSleep" [label]="t('yes')"></app-input-checkbox>
+                <app-input-text elementId="physical-examination-activity-and-psycho-sleep-hours" class="w-48"
+                  [control]="control.physicalExaminationActivityAndPsychoSleepHours" [type]="'number'" [minLimit]="0"
+                  [label]="t('sleep') + ' : '" [placeholder]="'0'" [isSubscript]="false"
+                  [suffixTemplate]="languageTemplate">
+                  <ng-template #languageTemplate>
+                    <span class="mr-2"> {{ t('hr') }} </span>
+                  </ng-template>
+                </app-input-text>
+                <app-input-radio elementId="physical-examination-activity-and-psycho-sleep-enough"
+                  [control]="control.physicalExaminationActivityAndPsychoSleepEnough"
+                  [cssClass]="'radio-form-field flex last:flex-grow'" [radioGroupClass]="'!gap-6'"
+                  [classRoot]="'w-full'" [data]="enoughtNotEnoughtData" [isTextNormal]="true" [isSubscript]="false">
+                </app-input-radio>
+              </div>
+            </div>
+          </div>
+
+          <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+            <div class="text-label1 text-primary-400">
+              8.6</div>
+            <label class="w-24" for="physical-examination-stimulation">{{
+              t('stimulation') }}</label>
+          </div>
+
+          <div id="physical-examination-stimulation" class="flex flex-col gap-1">
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem]" for="physical-examination-stimulation-consciousness">{{
+                t('consciousness') }}</label>
+              <div id="physical-examination-stimulation-consciousness"
+                class="grid grid-cols-6 gap-x-1 gap-y-2 w-full items-center">
+                <app-input-checkbox elementId="physical-examination-stimulation-consciousness-alert"
+                  [control]="control.physicalExaminationStimulationConsciousnessAlert"
+                  [label]="t('alert')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-stimulation-consciousness-confuse"
+                  [control]="control.physicalExaminationStimulationConsciousnessConfuse"
+                  [label]="t('confuse')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-stimulation-consciousness-drowsiness"
+                  [control]="control.physicalExaminationStimulationConsciousnessDrowsiness"
+                  [label]="t('drowsiness')"></app-input-checkbox>
+                <app-input-checkbox elementId="physical-examination-stimulation-consciousness-unconscious"
+                  [control]="control.physicalExaminationStimulationConsciousnessUnconscious"
+                  [label]="t('unconscious')"></app-input-checkbox>
+                <app-input-radio elementId="physical-examination-stimulation-consciousness-other" class="col-span-2"
+                  [control]="control.physicalExaminationStimulationConsciousnessOther"
+                  [cssClass]="'radio-form-field flex last:flex-grow'" [classRoot]="'w-full'"
+                  [data]="singleOtherRadioData" [isTextNormal]="true" [isSubscript]="false"
+                  [labelTemplateRef]="consciousnessOtherTemplate">
+                  <ng-template #consciousnessOtherTemplate let-item="item" let-last="last">
+                    <ng-container [ngSwitch]="true">
+                      <ng-container *ngSwitchCase="last">
+                        <div class="inline-flex gap-2 items-center w-full">
+                          {{ item.label }}
+                          <app-input-text elementId="physical-examination-stimulation-consciousness-other-description"
+                            class="w-full"
+                            [control]="control.physicalExaminationStimulationConsciousnessOtherDescription"
+                            [type]="'text'" [label]="t('other') + ' : '" [placeholder]="t('input_other')"
+                            [isSubscript]="false">
+                          </app-input-text>
+                        </div>
+                      </ng-container>
+                      <div *ngSwitchDefault class="w-20">{{ item.label }}</div>
+                    </ng-container>
+                  </ng-template>
+                </app-input-radio>
+              </div>
+            </div>
+
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem]" for="physical-examination-stimulation-glasgow-coma-scale">{{
+                t('glasgow_coma_scale') }}</label>
+              <div id="physical-examination-stimulation-glasgow-coma-scale"
+                class="grid grid-cols-3 gap-x-2 w-full items-center">
+                <app-input-text elementId="physical-examination-stimulation-glasgow-coma-scale-eye-open" class="w-full"
+                  [control]="control.physicalExaminationStimulationGlasgowComaScaleEyeOpen" [type]="'text'"
+                  [label]="t('eye_open') + ' : '" [placeholder]="t('input_text')" [isSubscript]="false">
+                </app-input-text>
+                <app-input-text elementId="physical-examination-stimulation-glasgow-coma-scale-verbal-response"
+                  class="w-full" [control]="control.physicalExaminationStimulationGlasgowComaScaleVerbalResponse"
+                  [type]="'text'" [label]="t('verbal_response') + ' : '" [placeholder]="t('input_text')"
+                  [isSubscript]="false">
+                </app-input-text>
+                <app-input-text elementId="physical-examination-stimulation-glasgow-coma-scale-motor-response"
+                  class="w-full" [control]="control.physicalExaminationStimulationGlasgowComaScaleMotorResponse"
+                  [type]="'text'" [label]="t('motor_response') + ' : '" [placeholder]="t('input_text')"
+                  [isSubscript]="false">
+                </app-input-text>
+              </div>
+            </div>
+
+            <div class="inline-flex gap-1 p-2 ms-[98px]">
+              <label class="min-w-[11rem]" for="physical-examination-stimulation-motor-power-arm-and-leg">{{
+                t('motor_power_arm_and_leg') }}</label>
+              <div id="physical-examination-stimulation-motor-power-arm-and-leg"
+                class="grid grid-cols-5 auto-cols-max gap-x-2 gap-y-4 w-full items-center">
+                <app-input-checkbox elementId="physical-examination-stimulation-motor-power-arm-and-leg-normal"
+                  [control]="control.physicalExaminationStimulationMotorPowerArmAndLegNormal"
+                  [label]="t('normal')"></app-input-checkbox>
+                <div class="inline-flex items-center gap-2 col-span-2">
+                  <app-input-checkbox elementId="physical-examination-stimulation-motor-power-arm-and-leg-weakness"
+                    [control]="control.physicalExaminationStimulationMotorPowerArmAndLegWeakness"
+                    [label]="t('weakness')"></app-input-checkbox>
+                  <app-input-text
+                    elementId="physical-examination-stimulation-motor-power-arm-and-leg-weakness-specify-description"
+                    class="w-full"
+                    [control]="control.physicalExaminationStimulationMotorPowerArmAndLegWeaknessSpecifyDescription"
+                    [type]="'text'" [label]="t('specify') + ' : '" [placeholder]="t('input_specify')"
+                    [isSubscript]="false">
+                  </app-input-text>
+                </div>
+                <div class="inline-flex items-center gap-2 col-span-2">
+                  <app-input-checkbox elementId="physical-examination-stimulation-motor-power-arm-and-leg-bone-fracture"
+                    class="whitespace-nowrap"
+                    [control]="control.physicalExaminationStimulationMotorPowerArmAndLegBoneFracture"
+                    [label]="t('bone_fracture')"></app-input-checkbox>
+                  <app-input-text
+                    elementId="physical-examination-stimulation-motor-power-arm-and-leg-bone-fracture-specify-description"
+                    class="w-full"
+                    [control]="control.physicalExaminationStimulationMotorPowerArmAndLegBoneFractureSpecifyDescription"
+                    [type]="'text'" [label]="t('specify') + ' : '" [placeholder]="t('input_specify')"
+                    [isSubscript]="false">
+                  </app-input-text>
+                </div>
+                <div class="inline-flex items-center gap-2 col-span-3">
+                  <app-input-checkbox
+                    elementId="physical-examination-stimulation-motor-power-arm-and-leg-abnormal-flexion"
+                    class="whitespace-nowrap"
+                    [control]="control.physicalExaminationStimulationMotorPowerArmAndLegAbnormalFlexion"
+                    [label]="t('abnormal_flexion')"></app-input-checkbox>
+                  <app-input-text
+                    elementId="physical-examination-stimulation-motor-power-arm-and-leg-abnormal-flexion-specify-description"
+                    class="w-full"
+                    [control]="control.physicalExaminationStimulationMotorPowerArmAndLegAbnormalFlexionSpecifyDescription"
+                    [type]="'text'" [label]="t('specify') + ' : '" [placeholder]="t('input_specify')"
+                    [isSubscript]="false">
+                  </app-input-text>
+                </div>
+                <div class="inline-flex items-center gap-2 col-span-2">
+                  <app-input-checkbox
+                    elementId="physical-examination-stimulation-motor-power-arm-and-leg-abnormal-extension"
+                    class="whitespace-nowrap"
+                    [control]="control.physicalExaminationStimulationMotorPowerArmAndLegAbnormalExtension"
+                    [label]="t('abnormal_extension')"></app-input-checkbox>
+                  <app-input-text
+                    elementId="physical-examination-stimulation-motor-power-arm-and-leg-abnormal-extension-specify-description"
+                    class="w-full"
+                    [control]="control.physicalExaminationStimulationMotorPowerArmAndLegAbnormalExtensionDescription"
+                    [type]="'text'" [label]="t('specify') + ' : '" [placeholder]="t('input_specify')"
+                    [isSubscript]="false">
+                  </app-input-text>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inline-flex gap-2 p-2 ms-[52px] items-center">
+            <div class="text-label1 text-primary-400">
+              8.7</div>
+            <label for="physical-examination-evaluation-pain-score-of-patient">{{
+              t('evaluation_pain_score_of_patient') }}</label>
+          </div>
+
+          <div class="inline-flex gap-6 p-2 ms-[98px]">
+            <p class="w-48">{{ t('numeric_scale') }} :</p>
+            <p>{{ t('numeric_scale_age') }}</p>
+            <p>{{ t('numeric_scale_pain_description') }}</p>
+          </div>
+          <div class="inline-flex gap-6 p-2 ms-[98px]">
+            <p class="w-48">{{ t('pain_rating_scale') }} :</p>
+            <p>0 : {{ t('no_pain') }}</p>
+            <p>1-3 {{ t('mild') }}</p>
+            <p>4-6 {{ t('moderate') }}</p>
+            <p>7-10 {{ t('Severe') }}</p>
+          </div>
+          <div class="inline-flex gap-6 p-2 ms-[98px]">
+            <p class="w-48">{{ t('face_pain_scale_label') }} :</p>
+            <div class="flex flex-col gap-4">
+              <p>{{ t('face_pain_scale_description') }}</p>
+              <div class="inline-flex gap-6">
+                <p>0 : {{ t('no_pain') }}</p>
+                <p>2 {{ t('mild') }}</p>
+                <p>4 {{ t('moderate') }}</p>
+                <p>6 {{ t('severe') }}</p>
+                <p>8 {{ t('very_severe') }}</p>
+                <p>10 {{ t('worst_possible') }}</p>
+              </div>
+            </div>
+          </div>
+
+          <app-input-radio elementId="physical-examination-evaluation-pain-score-of-patient"
+            class="mx-[52px] face-pain-radio" [control]="control.physicalExaminationEvaluationPainScoreOfPatient"
+            [cssClass]="'w-[148px]! h-36! rounded-sm border border-accent-200 p-3 gap-2 flex flex-col relative'"
+            [classRoot]="'w-full'" [isGrid]="true" [isGridCols]="6" [gridGap]="'xl'" [data]="facePainScoreRadioData"
+            [isTextNormal]="true" [isSubscript]="false" [labelTemplateRef]="facePainScoreTemplate">
+            <ng-template #facePainScoreTemplate let-item="item" let-index="index" let-last="last">
+              <ng-container [ngSwitch]="true">
+                <ng-container *ngSwitchCase="index === 0">
+                  <div
+                    class="w-full h-[22px] bg-accent-100 inline-flex items-center justify-center text-body3 cursor-pointer">
+                    {{ t('no_pain') }}</div>
+                  <img src="/assets/images/ipd/admission-note/no-pain.svg" class="w-full cursor-pointer"
+                    [attr.loading]="'lazy'" />
+                  <p class="ps-6">
+                    {{ item.value }}
+                  </p>
+                </ng-container>
+                <ng-container *ngSwitchCase="index === 1">
+                  <div
+                    class="w-full h-[22px] bg-accent-100 inline-flex items-center justify-center text-body3 cursor-pointer">
+                    {{ t('mild') }}</div>
+                  <img src="/assets/images/ipd/admission-note/mild.svg" class="w-full cursor-pointer"
+                    [attr.loading]="'lazy'" />
+                  <p class="ps-6">
+                    {{ item.value }}
+                  </p>
+                </ng-container>
+                <ng-container *ngSwitchCase="index === 2">
+                  <div
+                    class="w-full h-[22px] bg-accent-100 inline-flex items-center justify-center text-body3 cursor-pointer">
+                    {{ t('moderate') }}</div>
+                  <img src="/assets/images/ipd/admission-note/moderate.svg" class="w-full cursor-pointer"
+                    [attr.loading]="'lazy'" />
+                  <p class="ps-6">
+                    {{ item.value }}
+                  </p>
+                </ng-container>
+                <ng-container *ngSwitchCase="index === 3">
+                  <div
+                    class="w-full h-[22px] bg-accent-100 inline-flex items-center justify-center text-body3 cursor-pointer">
+                    {{ t('severe') }}</div>
+                  <img src="/assets/images/ipd/admission-note/severe.svg" class="w-full cursor-pointer"
+                    [attr.loading]="'lazy'" />
+                  <p class="ps-6">
+                    {{ item.value }}
+                  </p>
+                </ng-container>
+                <ng-container *ngSwitchCase="index === 4">
+                  <div
+                    class="w-full h-[22px] bg-accent-100 inline-flex items-center justify-center text-body3 cursor-pointer">
+                    {{ t('very_severe') }}</div>
+                  <img src="/assets/images/ipd/admission-note/very-severe.svg" class="w-full cursor-pointer"
+                    [attr.loading]="'lazy'" />
+                  <p class="ps-6">
+                    {{ item.value }}
+                  </p>
+                </ng-container>
+                <ng-container *ngSwitchCase="index === 5">
+                  <div
+                    class="w-full h-[22px] bg-accent-100 inline-flex items-center justify-center text-body3 cursor-pointer">
+                    {{ t('worst_pain_possible')
+                    }}</div>
+                  <img src="/assets/images/ipd/admission-note/worst-pain-possible.svg" class="w-full cursor-pointer"
+                    [attr.loading]="'lazy'" />
+                  <p class="ps-6">
+                    {{ item.value }}
+                  </p>
+                </ng-container>
+              </ng-container>
+            </ng-template>
+          </app-input-radio>
+
+          <div class="inline-flex gap-2 p-2 items-center">
+            <p>{{ t('physical_examination_footer_note') }}</p>
+          </div>
+        </section>
+      </app-expansion-panel>
+    </app-accordion>
+  </ng-container>
+</ng-container>

@@ -1,0 +1,92 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-info-layout
+		[addMultipleCard]="true"
+		[showMedicalRecords]="true"
+		[showCompleteVisit]="true"
+		[showMedProfile]="true"
+		[isLoading]="isLoading"
+		(saveAll)="onSaveAll()">
+		<app-loader-content *ngIf="isListLoading" [isLoading]="true" type="bar"></app-loader-content>
+
+		<section
+			class="overflow-auto max-h-96 py-2"
+			[ngClass]="{
+			'!max-h-max': isViewOnly,
+			}"
+			id="or-forms-container"
+			appOnScrollLoad
+			*ngIf="orRequestArray && orRequestArray.controls && orRequestArray.controls.length"
+			[scrollEnum]="scrollEnum.CONSULT_TRANSFER">
+			<section
+				*ngFor="let item of orRequestArray.controls; let index = index; let last = last"
+				[ngClass]="{ 'mt-2': index > 0, 'mb-2': last }">
+				<app-or-accordion-list
+					*ngIf="selectedTabIndex === 0"
+					[orRequestForm]="$any(item)"
+					[updatedInfo]="updatedInfo[index]"
+					[data]="item.getRawValue()"
+					[isShowAppointment]="true"
+          [isViewMode]="isViewOnly"
+					(editClicked)="editClicked($event, index)"
+					(deleteClicked)="deleteClicked(index)"
+					[DiagnosisData]="DiagnosisData"
+					(printClicked)="printClicked($event, index)">
+				</app-or-accordion-list>
+			</section>
+		</section>
+
+		<div class="flex flex-col space-y-md mt-4" *ngIf="!isViewOnly">
+			<div class="bg-card">
+				<app-block-info>
+					<div slotBlockTitle class="py-sm">{{ selectedTabIndex ? t("or_review") : t("or_request") }}&nbsp;:</div>
+
+					<div slotBlockCta class="h-[34px]">
+						<app-tab
+							[classRoot]="'tab-boxed'"
+							[tabs]="tabs"
+							[tabIndex]="selectedTabIndex"
+							[getActiveTab]="true"
+							[tabHeaderClass]="'px-4'"
+							(currentActiveTab)="tabChanged($event)">
+						</app-tab>
+					</div>
+					<ng-container *ngIf="isShowORFrom">
+						<div class="flex flex-col space-y-md">
+							<div *ngIf="selectedTabIndex === 0">
+								<app-or-request-visit-form
+									#orRequestSingleFormTemplate
+									[isViewOnly]="isViewOnly"
+									[orRequestSingleForm]="orRequestSingleForm"
+									(addFormClicked)="addFormMoreValues()"
+									[isEdit]="isEdit"
+									(diagnosisDataUpdated)="handleDiagnosisData($event)"
+									(onUpdateORRequest)="onUpdateRequest($event)">
+								</app-or-request-visit-form>
+							</div>
+							<div *ngIf="selectedTabIndex === 1">
+								<app-or-reviews-list
+                  [isViewMode]="isViewOnly"
+									(printClicked)="printClicked($event)"
+									[patientUUID]="currentPatientVisit.patientIdUlid"
+									[orReviewListAPIListener$]="orReviewListAPIListener$"
+									(updateORRequestFromReview)="updateORRequestFromReview($event)"></app-or-reviews-list>
+							</div>
+						</div>
+					</ng-container>
+				</app-block-info>
+			</div>
+		</div>
+		<ng-container *ngIf="isViewOnly">
+			<div class="bg-card">
+				<app-block-info>
+					<div slotBlockTitle class="py-sm">{{ t("or_review") }} :</div>
+					<app-or-reviews-list
+            [isViewMode]="isViewOnly"
+						[patientUUID]="currentPatientVisit.patientIdUlid"
+						[orReviewListAPIListener$]="orReviewListAPIListener$"
+						(updateORRequestFromReview)="updateORRequestFromReview($event)"></app-or-reviews-list>
+				</app-block-info>
+			</div>
+		</ng-container>
+	</app-patient-info-layout>
+</ng-container>

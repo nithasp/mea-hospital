@@ -1,0 +1,309 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="my-2">
+		<ng-container [ngSwitch]="checkHistoryFlag">
+			<ng-container *ngSwitchCase="1">
+				<app-flag
+					*ngIf="notifyFlagVisible"
+					[status]="'yellow'"
+					[icon]="'info'"
+					[title]="t('duplicate_order_same_visit', { item: checkedItemName })"
+					[classTitle]="'text-accent-default'"
+					[isBold]="false"
+					[isClosable]="true"
+					(closeClicked)="notifyFlagVisible = false"></app-flag>
+			</ng-container>
+
+			<ng-container *ngSwitchCase="-1">
+				<app-flag
+					*ngIf="notifyFlagVisible"
+					[status]="'error'"
+					[icon]="'info'"
+					[title]="t('document_attached', { document_name: '' })"
+					[classTitle]="'text-accent-default'"
+					[isBold]="false"></app-flag>
+			</ng-container>
+
+			<ng-container *ngSwitchCase="2">
+				<app-flag
+					*ngIf="notifyFlagVisible"
+					[status]="'yellow'"
+					[icon]="'info'"
+					[title]="t('max_dispensing_qty_exceeded')"
+					[classTitle]="'text-accent-default'"
+					[isBold]="false"
+					[isClosable]="true"
+					(closeClicked)="notifyFlagVisible = false"></app-flag>
+			</ng-container>
+		</ng-container>
+	</div>
+	<app-individual-order-tables
+		[catalogId]="'supply'"
+		[title]="'supply'"
+		[titleIcon]="'supply'"
+		[titleIconSize]="'md'"
+		[itemsCount]="rowsData.length"
+		[mode]="mode"
+		(addRowClicked)="addRow()"
+		(deleteRowClicked)="deleteRow($event)"
+		(deleteCatalogClicked)="deleteCatalog($event)">
+		<ng-container slotTable>
+			<app-generic-form-table
+				class="mt-2 catalog-form-table"
+				[isLoading]="isLoading"
+				[columns]="columns"
+				[rawData]="formValues"
+				[formData]="rowsData"
+				[showPaginator]="false"
+				[isFullBorder]="true"
+				[cellTemplate]="{
+          supply_master: supplyMasterTemplate,
+          supply_type: supplyTypeTemplate,
+          instruction: instructionTemplate,
+          supply_quantity: quantityTemplate,
+          outlet: outletTemplate,
+          ordered_by: orderedByTemplate,
+          price: priceTemplate,
+      }">
+			</app-generic-form-table>
+		</ng-container>
+	</app-individual-order-tables>
+
+	<ng-template #supplyMasterTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container
+			*ngIf="
+				row.controls.order_item_status.value === patientOrderStatus.PENDING || !row.controls.order_item_status.value;
+				else viewItemName
+			">
+			<div class="flex items-center gap-x-sm">
+        <ng-container *ngIf="fetchingCheckAlerts[index]">
+					<app-loader class="basis-4" [isLoading]="fetchingCheckAlerts[index]"></app-loader>
+				</ng-container>
+				<ng-container [ngSwitch]="row.controls.order_alert.value">
+					<ng-container *ngSwitchCase="1">
+						<app-icon
+							[icon]="'info'"
+							[mode]="'popover'"
+							[popoverTriggerOn]="'hover'"
+							[message]="t('duplicate_order_tt')"
+							[popoverClass]="'popover-radius-sm popover-dark-bg'"
+							[popoverPrefixIcon]="'status'"
+							[popoverPrefixIconClass]="'text-yellow-default'"
+							class="rounded-full p-1 bg-yellow-100"
+							[classRoot]="'text-yellow-default'"></app-icon>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="-1">
+						<app-icon
+							[icon]="'info'"
+							[mode]="'popover'"
+							[popoverTriggerOn]="'hover'"
+							[message]="t('blocked_order_tt')"
+							[popoverClass]="'popover-radius-sm popover-dark-bg'"
+							[popoverPrefixIcon]="'status'"
+							[popoverPrefixIconClass]="'text-red-default'"
+							class="rounded-full p-1 bg-red-100"
+							[classRoot]="'text-red-default'"></app-icon>
+					</ng-container>
+				</ng-container>
+
+				<app-select
+					[isAsyncData]="true"
+					[control]="row.controls.supply_master"
+					[excludeSelectedItems]="true"
+          [isEditableSearchTerm]="true"
+					[isV2Apis]="true"
+					[apiCallV2]="itemNameApi"
+					[pageConfigV2]="itemNameFilter"
+					[isSearchable]="true"
+					[optionTemplateRef]="optionTemplateRef"
+					[labelTemplateRef]="labelTemplateRef"
+					[classRoot]="'no-floating-placeholder borderless custom-label-auto-height'"
+					[showSideChecked]="true"
+          [isChipVisible]="false"
+          [isSetDefaultValue]="false"
+          [setInitialValueAsDefault]="false"
+					[placeholder]="t('search_item_name')"
+					[isClearable]="mode === 'add'"
+					(selectionChanged)="selectionChanged($event, index)"
+					class="flex-1">
+					<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+						<div class="flex flex-row items-center justify-between">
+							<span>{{ item.value }}</span>
+							<span class="text-primary-500 text-bold">{{ item.data.item_id }}</span>
+						</div>
+					</ng-template>
+
+					<ng-template let-index="index" let-item="data" let-search="search" ng-label-tmp #labelTemplateRef>
+						<div class="flex flex-col">
+							<span class="text-body3">{{ item.value }}</span>
+							<span class="text-primary-500 text-bold text-body4">{{ item?.data?.item_id }}</span>
+						</div>
+					</ng-template>
+				</app-select>
+			</div>
+		</ng-container>
+
+		<ng-template #viewItemName>
+			<div class="flex flex-col px-3">
+				<span class="text-body3">{{ row.controls.supply_item_name.value }}</span>
+				<span class="text-primary-500 text-bold text-body4">{{ row.controls.supply_item_id.value }}</span>
+			</div>
+		</ng-template>
+	</ng-template>
+
+	<ng-template #supplyTypeTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container
+			*ngIf="
+				mode === 'add' ||
+					row.controls.order_item_status.value === patientOrderStatus.PENDING ||
+					!row.controls.order_item_status.value;
+				else supplyTypeViewTemplate
+			">
+			<ng-container>
+				<app-select
+					[elementId]="col.fieldId + index"
+					[control]="row.controls.supply_type"
+					[isSearchable]="true"
+					[isAsyncData]="false"
+					[options]="supplyTypeOption"
+					[isRequired]="false"
+					[isClearable]="false"
+					[showSideChecked]="true"
+					[setInitialValueAsDefault]="mode === 'edit'"
+					[classRoot]="'no-floating-placeholder borderless'"
+					(selectionChanged)="valueUpdated(index)"
+					[placeholder]="t('select_type')">
+				</app-select>
+			</ng-container>
+		</ng-container>
+
+		<ng-template #supplyTypeViewTemplate>
+			{{ row.controls.supply_type_name.value }}
+		</ng-template>
+	</ng-template>
+
+	<ng-template #instructionTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+		<ng-container
+			*ngIf="
+				mode === 'add' ||
+					row.controls.order_item_status.value === patientOrderStatus.PENDING ||
+					!row.controls.order_item_status.value;
+				else instructionViewTemplate
+			">
+			<app-editable-table-cell
+				[control]="row.controls.instruction"
+				(onBlurEvent)="valueUpdated(index)"></app-editable-table-cell>
+		</ng-container>
+
+		<ng-template #instructionViewTemplate>
+			{{ row.controls.instruction.value }}
+		</ng-template>
+	</ng-template>
+
+  <ng-template #orderedByTemplate let-col="colDef" let-index="index" let-row>
+		{{ row.controls.created_by.value | isEmpty }}
+	</ng-template>
+
+	<ng-template #quantityTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+		<ng-container
+			*ngIf="
+				mode === 'add' ||
+					row.controls.order_item_status.value === patientOrderStatus.PENDING ||
+					!row.controls.order_item_status.value;
+				else instructionViewTemplate
+			">
+			<app-editable-table-cell
+				[control]="row.controls.supply_quantity"
+				[inputSuffixTemplate]="qtySuffixTemplate"
+				[isInitiallyEditable]="true"
+				[inputType]="'number'"
+				[maxValue]="row.controls.maximum_quantity.value"
+				(valueChanged)="checkMaxDispensingQty(index)"
+				(onBlurEvent)="valueUpdated(index)">
+				<ng-template #qtySuffixTemplate>
+					<span class="truncate">
+						{{ row.controls.supply_quantity_name.value }}
+					</span>
+				</ng-template>
+			</app-editable-table-cell>
+		</ng-container>
+
+		<ng-template #instructionViewTemplate>
+			{{ row.controls.instruction.value }}
+		</ng-template>
+	</ng-template>
+
+	<ng-template #outletTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container
+			*ngIf="
+				mode === 'add' ||
+					row.controls.order_item_status.value === patientOrderStatus.PENDING ||
+					!row.controls.order_item_status.value;
+				else OutletIdViewTemplate
+			">
+			<ng-container>
+				<app-select
+					[elementId]="col.fieldId + index"
+					[control]="row.controls.outlet"
+					[isSearchable]="true"
+					[isAsyncData]="false"
+					[options]="outletsList"
+					[isRequired]="false"
+					[isClearable]="false"
+					[showSideChecked]="true"
+					[isSetDefaultValue]="mode === 'add'"
+					[setInitialValueAsDefault]="mode === 'add'"
+					[isChipVisible]="false"
+					[label]="t('outlet')">
+				</app-select>
+			</ng-container>
+		</ng-container>
+
+		<ng-template #OutletIdViewTemplate>
+			{{ row.controls.outlet_name.value }}
+		</ng-template>
+	</ng-template>
+
+	<ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-row justify-between">
+			<span>
+				{{ row.controls.price.value | formatPrice }}
+			</span>
+			<div class="grid grid-cols-2">
+				<ng-container [ngSwitch]="row.controls.order_item_status.value">
+					<ng-container *ngSwitchCase="patientOrderStatus.PENDING">
+						<app-icon [icon]="'order-pending-filled'" [classRoot]="'text-yellow-default'"></app-icon>
+						<app-delete-patient-order
+							[mode]="mode"
+							[orderItemId]="row.controls.order_item_id.value"
+							[module]="'supply'"
+							(deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+						<app-icon
+							(clicked)="deleteRow(index)"
+							[icon]="'cross'"
+							[classRoot]="'text-primary-default cursor-pointer'"></app-icon>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="patientOrderStatus.CONFIRMED">
+						<app-icon class="col-span-full" [icon]="'check-circle'" [classRoot]="'text-cyan-default'"></app-icon>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="patientOrderStatus.CANCELLED">
+						<app-button class="col-span-full" [variant]="'icon'" [status]="'error'" [size]="'sm'">
+							<app-icon [icon]="'info'" [size]="'sm'"></app-icon>
+						</app-button>
+					</ng-container>
+
+					<ng-container *ngSwitchDefault>
+						<app-delete-patient-order
+							*ngIf="mode === 'edit' || rowsData.length > 1"
+							[mode]="mode"
+							[orderItemId]="row.controls.order_item_id.value"
+							[module]="'supply'"
+							(deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+					</ng-container>
+				</ng-container>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

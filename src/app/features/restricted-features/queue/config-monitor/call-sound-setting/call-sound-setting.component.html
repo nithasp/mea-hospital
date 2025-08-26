@@ -1,0 +1,67 @@
+<ng-container *transloco="let t; read: 'queue'">
+	<div class="grid gap-sm">
+		<div class="col-span-full">
+			<div class="flex items-center mt-xs">
+				<app-button [customClass]="'no-border !bg-blue-100'" [variant]="'basic'" [color]="'primary'" [size]="'sm'">
+					<app-icon [icon]="'megaphone'" [size]="'sm'"></app-icon>
+				</app-button>
+				<span class="font-semibold pl-1"> {{ t("text_call_title_thai") }}</span>
+			</div>
+		</div>
+		<div class="grid grid-cols-5 gap-1 text-center align-middle bg-accent-100 p-sm">
+			<app-input-text
+				[classField]="'!bg-white'"
+				[elementId]="'textCallone'"
+				[label]="t('Input Text')"
+				[control]="getFormControl(getControlName('CallSoundText1TH'))"
+				[isSubscript]="false"></app-input-text>
+			<span class="font-semibold pt-xs"> {{ t("txt_thai") }}</span>
+			<app-input-text
+				[classField]="'!bg-white'"
+				[elementId]="'textCalltwo'"
+				[label]="t('Input Text')"
+				[control]="getFormControl(getControlName('CallSoundText2TH'))"
+				[isSubscript]="false"></app-input-text>
+			<span class="font-semibold pt-xs"> {{ t("service_thai") }}</span>
+			<app-input-text
+				[classField]="'!bg-white'"
+				[elementId]="'textCallthree'"
+				[label]="t('Input Text')"
+				[control]="getFormControl(getControlName('CallSoundText3TH'))"
+				[isSubscript]="false"></app-input-text>
+		</div>
+	</div>
+
+	<div class="grid gap-sm">
+		<div class="col-span-full">
+			<div class="flex items-center mt-xs">
+				<app-button [customClass]="'no-border !bg-blue-100'" [variant]="'basic'" [color]="'primary'" [size]="'sm'">
+					<app-icon [icon]="'megaphone'" [size]="'sm'"></app-icon>
+				</app-button>
+				<span class="font-semibold pl-1"> {{ t("text_call_title_en") }}</span>
+			</div>
+		</div>
+		<div class="grid grid-cols-5 gap-1 text-center align-middle bg-accent-100 p-sm">
+			<app-input-text
+				[classField]="'!bg-white'"
+				[elementId]="'textCallone'"
+				[label]="t('Input Text')"
+				[control]="getFormControl(getControlName('CallSoundText1'))"
+				[isSubscript]="false"></app-input-text>
+			<span class="font-semibold pt-xs"> {{ t("txt_en") }}</span>
+			<app-input-text
+				[classField]="'!bg-white'"
+				[elementId]="'textCalltwo'"
+				[label]="t('Input Text')"
+				[control]="getFormControl(getControlName('CallSoundText2'))"
+				[isSubscript]="false"></app-input-text>
+			<span class="font-semibold pt-xs"> {{ t("service_en") }}</span>
+			<app-input-text
+				[classField]="'!bg-white'"
+				[elementId]="'textCallthree'"
+				[label]="t('Input Text')"
+				[control]="getFormControl(getControlName('CallSoundText3'))"
+				[isSubscript]="false"></app-input-text>
+		</div>
+	</div>
+</ng-container>

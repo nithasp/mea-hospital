@@ -1,0 +1,89 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Announcement") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Announcement') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<div class="h-full overflow-auto">
+				<app-error-handler (reloadPage)="getAnnouncementListData()" [errorHandlerConfig]="errorHandlerConfig">
+					<app-card [classRoot]="'card-table'">
+						<app-block-info [isBlockContent]="false">
+							<div slotBlockTitle>{{ t("Announcement") }}</div>
+						</app-block-info>
+							<div class="card-top-bar">
+								<app-page-filters-compact
+									(filtersChanged)="handleFilters($event)"
+									[filterConfig]="filterConfig"
+									[filterFormData]="sessionFilterData"
+									(filtersEmpty)="isFilterEmpty = $event"
+									[listingTileEnum]="listingTileEnum.GENERAL_ADMIN_ANNOUNCEMENT"></app-page-filters-compact>
+								<div class="card-cta">
+									<app-button [elementId]="'holiday-add'" [color]="'accent'" (click)="openAddAnnouncementDialog()">
+										<app-icon [icon]="'add-new'"></app-icon>
+										<span class="font-semibold">{{ t("Add New") }}</span>
+									</app-button>
+								</div>
+							</div>
+
+							<app-generic-table
+								[cellTemplate]="{
+							institutions: institutionTemplate,
+							departments: departmentTemplate,
+							roles: roleTemplate,
+							action: actionTemplate
+						}"
+								(pageChanged)="pageChanged($event)"
+								(sortChanged)="sortChanged($event)"
+								[columns]="columns"
+								[data]="announcementViewData"
+								[isFilterEmpty]="isFilterEmpty"
+								[isLoading]="isFetchingData"
+								[length]="(totalItems$ | async) || totalItems"
+								[pageIndex]="pageNumber - 1"></app-generic-table>
+
+<!--						<app-entity-updated-at-info-->
+<!--							[updatedAt]="recordedAt"-->
+<!--							[updatedBy]="recordedBy"-->
+<!--							[borderColor]="'border-transparent'"></app-entity-updated-at-info>-->
+					</app-card>
+					<ng-template #institutionTemplate let-index="index" let-row>
+						<app-chip-set
+							[list]="!row.sendToAllInstitutions ? row.institutionChipData : t('All')"
+							[size]="'md'"></app-chip-set>
+					</ng-template>
+					<ng-template #departmentTemplate let-index="index" let-row>
+						<app-chip-set
+							[list]="!row.sendToAllDepartments ? row.departmentChipData : t('All')"
+							[size]="'md'"></app-chip-set>
+					</ng-template>
+					<ng-template #roleTemplate let-index="index" let-row>
+						<app-chip-set [list]="!row.sendToAllRoles ? row.roleChipData : t('All')" [size]="'md'"></app-chip-set>
+					</ng-template>
+					<ng-template #actionTemplate let-index="index" let-row>
+						<div class="flex items-center gap-2">
+							<app-button
+								[color]="'accent'"
+								[size]="'md'"
+								[elementId]="'anunsmnt-edit'"
+								(clicked)="openAddAnnouncementDialog(row, index)">
+								<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+							</app-button>
+							<app-button
+								[variant]="'stroked'"
+								[size]="'md'"
+								[elementId]="'anunsmnt-inactive'"
+								[color]="'warn'"
+								[isDisabled]="isDeleting"
+								(clicked)="onDeleteAnnouncement(row.idUlid, index)">
+								<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+							</app-button>
+						</div>
+					</ng-template>
+				</app-error-handler>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

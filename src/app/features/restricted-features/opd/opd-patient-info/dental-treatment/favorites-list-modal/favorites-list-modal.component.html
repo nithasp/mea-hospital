@@ -1,0 +1,97 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'star-fill'"
+		[templateHeader]="header"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[isTitleWithIcon]="true"
+		[title]="t('favorites')"
+		[status]="'danger'">
+	</app-dialog>
+
+	<ng-template #header>
+		<div>
+			{{ t("favorites_description") }}
+		</div>
+	</ng-template>
+
+	<ng-template #content>
+		<div class="w-[30%]">
+			<app-input-text
+        [control]="searchFormControl"
+				[elementId]="'favorites-tittle'"
+				[classField]="'bg-accent-200'"
+				[placeholder]="t('search_here')"
+				[isRequired]="true">
+				<app-button [variant]="'icon'" slotPrefix>
+					<app-icon [icon]="'search'" [classRoot]="'text-accent-300'"></app-icon>
+				</app-button>
+			</app-input-text>
+		</div>
+		<hr />
+		<p class="text-h6 text-accent-600">{{ t("all_favorites") }} :</p>
+		<app-generic-table
+			[cellTemplate]="{
+				tooth_area: toothArea,
+				dental_treatment: dentalTreatment,
+				diagnosis: diagnosisTemplate,
+				action: actionTemplate
+			}"
+			class="mt-2 catalog-form-table"
+			[isLoading]="isLoading"
+			[checkboxPosition]="'start'"
+			[isRowSelectable]="true"
+			[isFullBorder]="true"
+			[data]="favoritesData"
+      (pageChanged)="pageChanged($event)"
+			[checkboxPosition]="'start'"
+			[pageIndex]="pageNumber - 1"
+			[length]="totalItems"
+      [isRowClickDisabled]="true"
+			(rowSelectionChanged)="tableRowClicked($event)"
+			[columns]="columns">
+		</app-generic-table>
+
+		<ng-template #toothArea let-col="colDef" let-index="index" let-row>
+			<app-chip-set [isClickable]="false" [list]="formatToothArea(row)" [displayedChipCount]="2"></app-chip-set>
+		</ng-template>
+
+		<ng-template #dentalTreatment let-col="colDef" let-index="index" let-row>
+			{{ formateDentalTreatment(row) | isEmpty }}
+		</ng-template>
+
+		<ng-template #diagnosisTemplate let-col="colDef" let-index="index" let-row>
+			{{ formateDiagnoses(row) | isEmpty }}
+		</ng-template>
+
+		<ng-template #actionTemplate let-row>
+			<div class="flex gap-sm">
+				<app-button (clicked)="editClicked(row)" [variant]="'stroked'">
+					<app-icon [icon]="'edit'"></app-icon>
+				</app-button>
+				<app-button [variant]="'stroked'" (clicked)="unFavoritesClicked(row)">
+					<app-icon [classRoot]="'text-warn-default'" [icon]="'delete'"></app-icon>
+				</app-button>
+			</div>
+		</ng-template>
+		<hr />
+	</ng-template>
+
+	<ng-template #footer>
+		<section class="flex gap-cta">
+			<app-button  (clicked)="actionClicked('createFavorites')"  type="button" color="accent">
+				<app-icon [icon]="'add-new'"></app-icon>
+				<span>{{ t("create_new") }}</span>
+			</app-button>
+			<app-button (clicked)="actionClicked('favoritesSelected')" [isDisabled]="selectedDentalFavorites.length === 0">
+				<div class="flex">
+					<span>{{ t("select") }}</span>
+					<ng-container *ngIf="selectedDentalFavorites.length > 0">
+						<span> ({{ selectedDentalFavorites.length }}) </span>
+					</ng-container>
+				</div>
+			</app-button>
+		</section>
+	</ng-template>
+</ng-container>

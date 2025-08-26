@@ -1,0 +1,25 @@
+<div class="sticker-container">
+	<div class="top">
+		<div class="patient-name text-bold">{{ specimen.patient_name }}</div>
+		<div class="ln-no text-bold">{{ specimen.order_no + specimen.specimen_id }}</div>
+	</div>
+	<div class="bottom">
+		<div class="pid">
+			PID: <span class="text-bold">{{ specimen.patient_id }}</span>
+		</div>
+		<div class="specimen-info">{{ specimen.specimen }} / {{ specimen.order_date | commonDate }}</div>
+	</div>
+	<div class="barcode-wrapper">
+		<app-barcode
+			[value]="specimen.order_no + specimen.specimen_id"
+			[displayValue]="false"
+			[marginTop]="0"
+			[marginBottom]="0"
+			[width]="2"
+			[height]="60"
+			[fontSize]="16"></app-barcode>
+	</div>
+	<div class="classification">
+		<div class="text-bold">{{ specimen.lab_class }}</div>
+	</div>
+</div>

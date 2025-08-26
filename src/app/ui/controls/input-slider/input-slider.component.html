@@ -1,0 +1,34 @@
+<div class="slider-root {{ classRoot }}">
+	<div class="slider-wrapper">
+		<ngx-slider
+			[(value)]="value"
+			[options]="sliderOptionConfig"
+			(valueChange)="onSliderValueChanged($event)"></ngx-slider>
+
+		<!--<mat-slider
+			[disabled]="disabled"
+			[discrete]="thumbLabel"
+			[max]="isRangeIndicator ? 5 : maxValue"
+			[min]="minValue"
+			[step]="stepOffset"
+			[disableRipple]="true"
+			[showTickMarks]="showTicks">
+			<input matSliderThumb (valueChange)="onSliderValueChanged($event)" [value]="value" #slider />
+		</mat-slider>-->
+		<div *ngIf="isRangeIndicator" class="indicator-wrapper">
+			<span class="indicator-step step-red">1</span>
+			<span class="indicator-step step-orange">2</span>
+			<span class="indicator-step step-yellow">3</span>
+			<span class="indicator-step step-cyan">4</span>
+			<span class="indicator-step step-natural">5</span>
+		</div>
+	</div>
+	<div class="w-10">
+		<app-input-text
+			[maxLimit]="isRangeIndicator ? 5 : maxValue"
+			(blurEvent)="onInputBlur()"
+			[placeholder]="'0'"
+			[control]="control"
+			[isSubscript]="false"></app-input-text>
+	</div>
+</div>

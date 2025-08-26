@@ -1,0 +1,146 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <section>
+    
+    <section class="flex flex-row items-center gap-sm">
+      <span class="font-medium text-primary-900">{{t(titleKey)}} : </span>
+      <span class="flex-1 border-t border-accent-200 ml-2"></span>
+    </section>
+    
+    <app-generic-form-table 
+        [class]="'mt-4'" 
+        [isFullBorder]="true" 
+        [columns]="columns"
+        [rawData]="formValues" 
+        [formData]="rowsData" 
+        [showPaginator]="titleKeyEnum.HEARING_LOSS === titleKey" 
+        [paginationTemplate]="summaryTemplate"
+        [cellTemplate]="{
+            no: noTemplate,
+            frequency: frequencyTemplate,
+            left: leftTemplate,
+            right: rightTemplate,
+            summary: hearingSummaryTemplate,
+            ear: earTemplate,
+            normal: normalTemplate,
+            abnormal: abnormalTemplate
+      }">
+    </app-generic-form-table>
+  </section>
+
+  <ng-template #earTemplate let-col="colDef" let-index="index" let-row>
+    <span class="flex flex-row items-center text-body3">{{t(row.controls.ear.value)}}</span>
+  </ng-template>
+
+  <ng-template #noTemplate let-col="colDef" let-index="index" let-row>
+    <span class="flex flex-row items-center text-body3">{{index + 1}}</span>
+  </ng-template>
+
+  <ng-template #frequencyTemplate let-col="colDef" let-index="index" let-row>
+    <div>
+       <span class="flex flex-row items-center text-body3">{{t(row.controls.frequency_name.value)}}</span>
+    </div>
+  </ng-template>
+
+  <ng-template #leftTemplate let-col="colDef" let-index="index" let-row>
+    <div class="w-24">
+      <app-input-text 
+        [elementId]="'left_'+index" 
+        [control]="row.controls.hearing_left" 
+        [type]="'number'"
+        [minLimit]="0"
+        [class]="'w-full'"
+        [classField]="'inc-dec-remover'"
+        [size]="'sm'"
+        [placeholder]="t(' ')"
+        [isSubscript]="false">
+      </app-input-text>
+    </div>
+  </ng-template>
+
+  <ng-template #rightTemplate let-col="colDef" let-index="index" let-row>
+    <div class="w-24">
+      <app-input-text 
+        [elementId]="'right_'+index" 
+        [control]="row.controls.hearing_right" 
+        [type]="'number'"
+        [minLimit]="0"
+        [class]="'w-full'"
+        [classField]="'inc-dec-remover'"
+        [size]="'sm'"
+        [placeholder]="t(' ')"
+        [isSubscript]="false">
+      </app-input-text>
+    </div>
+  </ng-template>
+
+  <ng-template #hearingSummaryTemplate let-col="colDef" let-index="index" let-row>
+    <div>
+      <app-input-text 
+        [elementId]="'hearing_summary_'+index" 
+        [control]="row.controls.hearing_summary" 
+        [class]="'w-full'"
+        [size]="'sm'"
+        [placeholder]="t('enter_summary')"
+        [isSubscript]="false">
+      </app-input-text>
+    </div>
+  </ng-template>
+
+  <ng-template #normalTemplate let-col="colDef" let-index="index" let-row>
+    <div class="radio-form-root">
+      <mat-radio-group color="primary">
+        <mat-radio-button
+          [id]="'normal_'+index" 
+          [checked]="hearingLossNormalID === getHearingLossNormalByIndex(index)" 
+          [value]="hearingLossNormalID"
+          (change)="onHearingLossValueChange($event.value, index, 'normal')">
+        </mat-radio-button>
+      </mat-radio-group>
+    </div>
+  </ng-template>
+
+  <ng-template #abnormalTemplate let-col="colDef" let-index="index" let-row>
+    <div class="flex items-center">
+      <div class="radio-form-root">
+        <mat-radio-group color="primary">
+          <mat-radio-button
+            [id]="'abnormal_'+index" 
+            [checked]="!!getAbnormalFormControlByIndex(index)?.value"
+            [value]="hearingLossAbnormalOptions[0].id"
+            (change)="onHearingLossValueChange($event.value, index, 'abnormal')">
+          </mat-radio-button>
+        </mat-radio-group>
+      </div>
+      <div class="w-4/5">
+        <app-select 
+          [elementId]="'abnormal_reason_'+index" 
+          [options]="hearingLossAbnormalOptions" 
+          [control]="getAbnormalFormControlByIndex(index)"
+          (selectionChanged)="onHearingLossValueChange($event?.id, index, 'abnormal')"
+          [size]="'sm'"
+          [isAsyncData]="false"
+          [isSubscript]="false">
+        </app-select>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #summaryTemplate let-col="colDef" let-index="index" let-row>
+    <div class="flex flex-row h-[42px] bg-primary-highlight items-center rounded">
+      <span class="text-primary-600 text-label3 w-[25%] pl-4">{{t('summary')}}</span>
+      <div>
+        <app-input-radio
+          [elementId]="'summary_'+index" 
+          [isGrid]="true"
+          [isGridCols]="2"
+          [isTextNormal]="true"
+          [gridGap]="'sm'"
+          [data]="summaryRadioData"
+          [isSubscript]="false"
+          [control]="earFormGroup.controls.hearing_loss_summary">
+        </app-input-radio>
+      </div>
+    </div>
+  </ng-template>
+
+</ng-container>

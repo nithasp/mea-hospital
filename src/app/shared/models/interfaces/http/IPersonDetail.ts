@@ -1,0 +1,105 @@
+import { IConcurrencyRequest } from "@shared/models/interfaces/base/IConcurrency";
+import { IMasterData } from "@shared/models/interfaces/base/IMasterData";
+import { IContactType } from "@shared/models/interfaces/http/IContactType";
+import { IIdentificationInfo } from "@shared/models/interfaces/http/IIdentification";
+import { IPatientContactDetails, IProfileLevelPatientData } from "@shared/models/interfaces/http/IPatient";
+import { IPatientPaymentMethod } from "@shared/models/interfaces/http/IPaymentTypes";
+import { IRecordedBy } from "@shared/models/interfaces/http/IRecordedBy";
+
+import { IAddress } from "./IAddress";
+import { IMedicalRecord } from "./IMedicalRecord";
+
+export interface IPersonDetail extends IConcurrencyRequest {
+	idUlid: string;
+	id: string;
+	firstName: string;
+	middleName: string;
+	lastName: string;
+	firstName_th: string;
+	middleName_th: string;
+	lastName_th: string;
+	personTitle: IMasterData;
+	dob: string;
+	dobTime: string;
+	Dob: string;
+	dodTime: string;
+	nationality: IMasterData;
+	otherNationalityLabel: string;
+	gender: IMasterData;
+	religion: IMasterData;
+	bloodGroup: IMasterData;
+	rhFactor: IMasterData;
+	ethnicity: IMasterData;
+	updatedBy: IRecordedBy;
+	personIdentityDetail: IIdentificationInfo;
+	isEnglishPrimaryLang: boolean;
+  generalAppearance: string;
+	contactDetails: IPatientContactDetails;
+	profilePicPath: string;
+	profilePicDocIdUlid: string;
+	isBirthdayUnknown: boolean;
+	isConcealPatient: boolean;
+	dod: string;
+	maritalStatus: IMasterData;
+	email: string;
+	phone: IContactType;
+	mobileCountryCode: string;
+	mobile: string;
+	passport: string;
+	citizenId: string;
+	nonThaiId: string;
+	medicalRecordDocStatus: IMasterData;
+	ipdMedicalRecordDoc: IMedicalRecord;
+	opdMedicalRecordDoc: IMedicalRecord;
+	ipdMedicalRecordDocStatus: IMasterData;
+	opdMedicalRecordDocStatus: IMasterData;
+  employeeId: string;
+  employerInformation: string;
+  typesOfEmployers: IMasterData;
+  registeredUnit: string;
+
+}
+
+export interface IPersonMinified {
+	citizenId: string;
+	phoneNumber: string;
+	dob: string;
+	isBirthdayUnknown: boolean;
+	firstName: string;
+	firstName_th: string;
+	id: string;
+	idUlid: string;
+	lastName: string;
+	lastName_th: string;
+  generalAppearance: string;
+	contactDetails: IPatientContactDetails;
+	personTitle: IMasterData;
+  nationality: IMasterData;
+	middleName: string;
+	middleName_th: string;
+	passport: string;
+	profilePicDocIdUlid: string;
+	profilePicPath: string;
+	nonThaiId: string;
+	occupation: string;
+	addresses: IAddress[];
+	gender: IMasterData;
+	bloodGroup: IMasterData;
+	rhFactor: IMasterData;
+	profileLevelPatientData: IProfileLevelPatientData;
+	isConcealPatient: boolean;
+	employmentNo: string; // for doctor
+	patientPaymentMethods?: IPatientPaymentMethod[];
+	hasAllergy: boolean;
+	isPregnant: boolean;
+	roleOrPosition: string;
+	licenseNo: string;
+	professionalNo?: string;
+	hasChronicDisease: boolean;
+	specialty: string;
+	medicalRecordDocStatus: IMasterData;
+  employeeId: string;
+  employerInformation: string;
+  typesOfEmployers: IMasterData;
+  registeredUnit: string;
+}

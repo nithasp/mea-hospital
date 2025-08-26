@@ -1,0 +1,608 @@
+<app-block-info>
+	<div slotBlockTitle>Read only</div>
+	<div class="demo-form">
+		<app-text-info [title]="'Label'">Input Text</app-text-info>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Input</div>
+	<div class="demo-form">
+		<app-input-text [label]="'Label'" [placeholder]="'Placeholder'"></app-input-text>
+		<app-input-text
+			[control]="inputWithValue"
+			[hint]="'Help text'"
+			[label]="'With value'"
+			[isSubscript]="false"></app-input-text>
+		<app-input-text
+			[control]="inputWithRequired"
+			[errorRequired]="'This field is required'"
+			[hint]="'Help text'"
+			[label]="'With validations'"></app-input-text>
+		<!-- With icons -->
+		<app-input-text [label]="'Label'" [placeholder]="'Placeholder'" class="col-start-1">
+			<app-button [variant]="'icon'" slotPrefix>
+				<app-icon [icon]="'placeholder'"></app-icon>
+			</app-button>
+		</app-input-text>
+		<app-input-text [label]="'Label'" [placeholder]="'Placeholder'">
+			<app-button [variant]="'icon'" slotSuffix>
+				<app-icon [icon]="'placeholder'"></app-icon>
+			</app-button>
+		</app-input-text>
+		<!-- Disabled -->
+		<app-input-text
+			[isDisabled]="true"
+			[label]="'Disabled'"
+			[placeholder]="'Placeholder'"
+			class="col-start-1"></app-input-text>
+		<app-input-text
+			[control]="inputDisabledWithValue"
+			[hint]="'Help text'"
+			[isDisabled]="true"
+			[label]="'Disabled with value'"
+			[placeholder]="'Placeholder'">
+		</app-input-text>
+		<app-input-text [isDisabled]="true" [label]="'Disabled input & button'" [placeholder]="'Placeholder'">
+			<app-button [isDisabled]="true" [variant]="'icon'" slotSuffix>
+				<app-icon [icon]="'placeholder'"></app-icon>
+			</app-button>
+		</app-input-text>
+		<app-input-text [isDisabled]="true" [label]="'Disabled input only'" [placeholder]="'Placeholder'">
+			<app-button [variant]="'icon'" slotSuffix>
+				<app-icon [icon]="'placeholder'"></app-icon>
+			</app-button>
+		</app-input-text>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Textarea</div>
+	<div class="demo-form">
+		<app-input-textarea [label]="'Label'" [placeholder]="'Placeholder'"></app-input-textarea>
+		<app-input-textarea [control]="inputWithValue" [hint]="'Help text'" [label]="'With value'"></app-input-textarea>
+		<app-input-textarea
+			[control]="textareaWithRequired"
+			[errorRequired]="'This field is required'"
+			[hint]="'Help text'"
+			[label]="'With validations'"></app-input-textarea>
+		<app-input-textarea [label]="'Label'" [placeholder]="'Placeholder'">
+			<app-button [variant]="'icon'" slotPrefix>
+				<app-icon [icon]="'placeholder'"></app-icon>
+			</app-button>
+		</app-input-textarea>
+		<app-input-textarea [label]="'Label'" [placeholder]="'Placeholder'">
+			<app-button [variant]="'icon'" slotSuffix>
+				<app-icon [icon]="'placeholder'"></app-icon>
+			</app-button>
+		</app-input-textarea>
+		<app-input-textarea [isDisabled]="true" [label]="'Label'" [placeholder]="'Placeholder'"></app-input-textarea>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Select</div>
+	<div class="demo-form">
+		<app-select
+			[isAsyncData]="false"
+			[label]="'label'"
+			[options]="options"
+			[placeholder]="'Placeholder'"
+			class="w-full">
+		</app-select>
+		<app-select
+			[isAsyncData]="false"
+			[label]="'label'"
+			[isMultiple]="true"
+			[optionTemplateRef]="optionTemplateRef"
+			[options]="options"
+			[placeholder]="'Placeholder'"
+			class="w-full">
+		</app-select>
+		<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+			<div class="flex flex-row gap-2 items-center">
+				<app-avatar
+					[classRoot]="'border border-accent-200 !bg-green-200'"
+					[initials]="getInitials(item.value)"
+					[size]="'sm'"
+					[isRounded]="true">
+				</app-avatar>
+				<span>{{ item.value }}</span>
+			</div>
+		</ng-template>
+		<app-select
+			[isAsyncData]="false"
+			[label]="'label'"
+			[options]="options"
+			[placeholder]="'Placeholder'"
+			[isSearchable]="true"
+			class="w-full">
+		</app-select>
+		<app-select
+			[isAsyncData]="false"
+			[isMultiple]="true"
+			[isSearchable]="true"
+			[label]="'label'"
+			[options]="options"
+			[placeholder]="'Placeholder'"
+			class="w-full">
+		</app-select>
+		<app-select
+			[isAsyncData]="false"
+			[isDisabled]="true"
+			[label]="'label'"
+			[options]="options"
+			[placeholder]="'Placeholder'"
+			class="w-full">
+		</app-select>
+		<app-select
+			[isAsyncData]="false"
+			[isDisabled]="true"
+			[isMultiple]="true"
+			[label]="'label'"
+			[options]="options"
+			[placeholder]="'Placeholder'"
+			class="w-full">
+		</app-select>
+		<app-select
+			[isAsyncData]="false"
+			[isDisabled]="true"
+			[isSearchable]="true"
+			[label]="'label'"
+			[options]="options"
+			[placeholder]="'Placeholder'"
+			class="w-full">
+		</app-select>
+		<app-select
+			[isAsyncData]="false"
+			[isDisabled]="true"
+			[isMultiple]="true"
+			[isSearchable]="true"
+			[label]="'label'"
+			[options]="options"
+			[placeholder]="'Placeholder'"
+			class="w-full">
+		</app-select>
+	</div>
+	<div class="mb-4">-- Select Complex --</div>
+	<app-select-complax [options]="singleOption" [multiple]="false" [isDependent]="false"></app-select-complax>
+	<app-select-complax [options]="childOption" [multiple]="true" [isDependent]="true"></app-select-complax>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Cascade Select</div>
+	<div class="demo-form">
+		<app-cascade-select
+			[parentFilters]="parentFilters"
+			[parentApi]="parentApi"
+			[childFilters]="childFilters"
+			[childApi]="childApi"></app-cascade-select>
+		<app-cascade-select
+			[parentFilters]="parentFilters"
+			[parentApi]="parentApi"
+			[parentTitle]="'Parent Title'"
+			[childFilters]="childFilters"
+			[childApi]="childApi"
+			[childTitle]="'Child Title'"
+			[showSelectedChildChips]="true"
+			[isChildSearchable]="true"></app-cascade-select>
+		<app-cascade-select
+			[parentFilters]="parentFilters"
+			[parentApi]="parentApi"
+			[parentTitle]="'Parent Title'"
+			[childFilters]="childFilters"
+			[childApi]="childApi"
+			[childTitle]="'Child Title'"
+			[showSelectedChildChips]="true"
+			[isChildSearchable]="true"
+			[fixedHeight]="350"
+			[fixedWidth]="700"
+			[parentContainerWidth]="'w-1/3'"
+			[childContainerWidth]="'w-2/3'"
+			[heightClass]="'h-[22rem] max-h-[22rem]'"
+			[childOptionTemplateRef]="childOptionTemplate"
+			[isCheckBoxHidden]="true">
+			<ng-template let-item="data" #childOptionTemplate>
+				<div class="flex flex-col gap-xxs">
+					<span>{{ item.value }}</span>
+					<app-text-badge [status]="'primary'">{{ item.data.someValue }}</app-text-badge>
+				</div>
+			</ng-template>
+		</app-cascade-select>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Filter controls (Inline)</div>
+	<div class="demo-block flex-col items-start">
+		<!-- Group controls: md -->
+		<div class="flex gap-sm items-center">
+			<app-group-select-search [isReset]="false" [items]="options" [placeholder]="'Search'" [type]="'text'">
+			</app-group-select-search>
+			<app-group-date [isReset]="false" [items]="selectDateOptions" [placeholder]="'Date'"></app-group-date>
+		</div>
+		<!-- Group controls: sm -->
+		<div class="flex gap-sm items-center">
+			<app-group-select-search
+				[isReset]="false"
+				[items]="options"
+				[placeholder]="'Search'"
+				[size]="'sm'"
+				[type]="'text'">
+			</app-group-select-search>
+			<app-group-date
+				[isReset]="false"
+				[items]="selectDateOptions"
+				[placeholder]="'Date'"
+				[size]="'sm'"></app-group-date>
+		</div>
+		<!-- Group control: select with multiple option -->
+		<div class="flex gap-sm items-center">
+			<app-group-select-search
+				[isReset]="false"
+				[items]="options"
+				[type]="'text'"
+				[placeholder]="'Search In'"
+				[isMultiple]="true">
+			</app-group-select-search>
+		</div>
+		<!-- Group controls: disabled -->
+		<div class="flex gap-sm items-center">
+			<app-group-select-search
+				[className]="'mat-select-sub-height'"
+				[isDisabled]="true"
+				[items]="options"
+				[isReset]="false"
+				[placeholder]="'Search'"
+				[size]="'sm'"
+				[type]="'text'">
+			</app-group-select-search>
+			<app-group-date
+				[isDisabled]="true"
+				[isReset]="false"
+				[items]="selectDateOptions"
+				[placeholder]="'Date'"
+				[size]="'sm'"></app-group-date>
+		</div>
+		<!-- Size: md -->
+		<div class="flex gap-sm items-center">
+			<app-select
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				class="w-full">
+			</app-select>
+			<app-select
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isMultiple]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				class="w-full">
+			</app-select>
+			<app-select
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isSearchable]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				class="w-full">
+			</app-select>
+			<app-select
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isSearchable]="true"
+				[isMultiple]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				class="w-full">
+			</app-select>
+		</div>
+		<!-- Size: sm -->
+		<div class="flex gap-sm items-center">
+			<app-select
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				[size]="'sm'"
+				class="w-full">
+			</app-select>
+			<app-select
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isMultiple]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				[size]="'sm'"
+				class="w-full">
+			</app-select>
+			<app-select
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isSearchable]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				[size]="'sm'"
+				class="w-full">
+			</app-select>
+			<app-select
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isSearchable]="true"
+				[isMultiple]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				[size]="'sm'"
+				class="w-full">
+			</app-select>
+		</div>
+		<div>
+			<span>Side border selected</span>
+			<app-select
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[isSearchable]="true"
+				[isMultiple]="true"
+				[showSideChecked]="true"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				[size]="'sm'"
+				class="w-full">
+			</app-select>
+		</div>
+		<div class="w-2/4">
+			<span>Time Slot</span>
+			<app-select
+				[isAsyncData]="false"
+				[isSubscript]="false"
+				[label]="'label'"
+				[isSearchable]="true"
+				[showSideChecked]="true"
+				[showHeaderTemplate]="true"
+				[headerTemplateRef]="headerTemplate"
+				[optionTemplateRef]="timeSlotTemplate"
+				[isClearable]="false"
+				[size]="'md'"
+				[options]="slotOptions"
+				[classRoot]="'clock-selector'"
+				class="w-full">
+			</app-select>
+			<ng-template #headerTemplate>
+				<section class="flex items-center gap-xxs h-10">
+					<app-icon [classRoot]="'text-accent-400'" [icon]="'time'"></app-icon>
+					<span class="text-accent-400 text-body3">Doctor's Slot</span>
+				</section>
+			</ng-template>
+
+			<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #timeSlotTemplate>
+				<app-time-slot
+					[slotLabel]="item.value"
+					[isBreak]="item.data.is_break"
+					[availableSlot]="item.data.filled_count"
+					[statusClass]="
+						index % 2 ? 'text-primary-default' : index % 3 ? 'text-warn-default' : 'text-yellow-default'
+					"></app-time-slot>
+			</ng-template>
+		</div>
+		<!-- Disabled -->
+		<div class="flex gap-sm items-center">
+			<app-select
+				[isDisabled]="true"
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				[size]="'sm'"
+				class="w-full">
+			</app-select>
+			<app-select
+				[isDisabled]="true"
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[isMultiple]="true"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				[size]="'sm'"
+				class="w-full">
+			</app-select>
+			<app-select
+				[isDisabled]="true"
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				[isSearchable]="true"
+				[size]="'sm'"
+				class="w-full">
+			</app-select>
+			<app-select
+				[isDisabled]="true"
+				[isAsyncData]="false"
+				[isInline]="true"
+				[isSubscript]="false"
+				[label]="'label'"
+				[isSearchable]="true"
+				[isMultiple]="true"
+				[options]="options"
+				[placeholder]="'Placeholder'"
+				[size]="'sm'"
+				class="w-full">
+			</app-select>
+		</div>
+		<div class="flex gap-sm items-center">
+			<app-input-text
+				[label]="'Label'"
+				[placeholder]="'Placeholder'"
+				[size]="'sm'"
+				[isSubscript]="false"></app-input-text>
+			<app-input-date
+				[control]="inputDate"
+				[label]="'Datepicker'"
+				[errorRequired]="'Date is required'"
+				[placeholder]="'Select Date'"
+				[size]="'sm'"
+				[isSubscript]="false"></app-input-date>
+		</div>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Datepicker</div>
+	<div class="demo-form">
+		<app-input-date
+			[control]="inputDate"
+			[label]="'Datepicker'"
+			[errorRequired]="'Date is required'"
+			[placeholder]="'Select Date'"></app-input-date>
+		<app-input-date
+			[control]="inputDateWithValue"
+			[label]="'Datepicker'"
+			[placeholder]="'Select Date'"></app-input-date>
+		<app-input-date-range
+			[control]="inputDateRange"
+			[label]="'Date range picker'"
+			[placeholder]="'Select Range'"></app-input-date-range>
+		<app-input-date [isDisabled]="true" [label]="'Datepicker'" [placeholder]="'Select Date'"></app-input-date>
+
+		<app-input-date
+			[label]="'Datepicker'"
+			[placeholder]="'Select Date'"
+			[dateClass]="dateClass"
+			[footerTemplate]="datePickerFooterTemplate"></app-input-date>
+
+		<ng-template #datePickerFooterTemplate>
+			<section class="flex flex-col gap-xs">
+				<div class="flex flex-row flex-wrap">
+					<div class="col-span-2">
+						<app-text-badge [size]="'sm'" [status]="'primary'">01</app-text-badge>
+						<span class="text-body5">Being Selected</span>
+					</div>
+					<div class="col-span-2">
+						<app-text-badge [size]="'sm'" [status]="'none'">01</app-text-badge>
+						<span class="text-body5">Doctor Available</span>
+					</div>
+					<div class="col-span-2">
+						<app-text-badge [size]="'sm'" [status]="'accent'">01</app-text-badge>
+						<span class="text-body5">Off-duty</span>
+					</div>
+					<div class="col-span-2">
+						<app-text-badge [size]="'sm'" [status]="'info'">01</app-text-badge>
+						<span class="text-body5">Patient's Scheduled</span>
+					</div>
+				</div>
+				<div class="flex gap-xxs">
+					<app-text-badge [size]="'xs'" [status]="'none'">
+						<app-icon [size]="'sm'" [icon]="'status'" [classRoot]="'text-yellow-default'"></app-icon>
+						<span class="text-body5">Overlap</span>
+					</app-text-badge>
+					<app-text-badge [size]="'xs'" [status]="'none'">
+						<app-icon [size]="'sm'" [icon]="'status'" [classRoot]="'text-warn-default'"></app-icon>
+						<span class="text-body5">Full</span>
+					</app-text-badge>
+					<app-text-badge [size]="'xs'" [status]="'none'">
+						<app-icon [size]="'sm'" [icon]="'status'" [classRoot]="'text-cyan-default'"></app-icon>
+						<span class="text-body5">Holiday</span>
+					</app-text-badge>
+				</div>
+			</section>
+		</ng-template>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Timepicker</div>
+	<div class="demo-form">
+		<app-input-time
+			[control]="inputTime"
+			[label]="'Timepicker'"
+			[errorRequired]="'Time is required'"
+			[placeholder]="'Select Time'"></app-input-time>
+		<app-input-time
+			[control]="inputTimeWithValue"
+			[label]="'Timepicker'"
+			[placeholder]="'Select Time'"></app-input-time>
+		<app-input-time [isDisabled]="true" [label]="'Timepicker'" [placeholder]="'Select Time'"></app-input-time>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Telephone</div>
+	<div class="demo-form">
+		<app-input-tel
+			[control]="inputTelWithCountryCode"
+			[errorPhoneNumberFormat]="'Invalid phone number'"
+			[label]="'Phone Number'"
+			[errorRequired]="'Phone number is required'"
+			[isReset]="false"></app-input-tel>
+		<app-input-tel
+			[control]="inputTelValueWithCountryCode"
+			[errorPhoneNumberFormat]="'Invalid phone number'"
+			[errorRequired]="'Phone number is required'"
+			[isReset]="false"
+			[label]="'Phone Number'"></app-input-tel>
+		<app-input-tel
+			[isDisabled]="true"
+			[errorPhoneNumberFormat]="'Invalid phone number'"
+			[label]="'Phone Number'"
+			[errorRequired]="'Phone number is required'"
+			[isReset]="false"></app-input-tel>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>GroupCheckBox</div>
+	<div class="demo-form">
+		<app-group-checkbox [items]="selectDateOptions" [subItems]="subOptions"></app-group-checkbox>
+
+		<app-group-checkbox
+			[mainCheckboxControl]="mainRadioCheckBoxControl"
+			[subCheckboxControl]="subRadioCheckBoxControl"
+			[items]="selectDateOptions"
+			[subItems]="subOptions"></app-group-checkbox>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Multilevel Checkbox</div>
+	<div class="demo-form">
+		<app-multilevel-checkbox
+			[inputList]="inputList"
+			(valueChanged)="multilevelCheckboxChanged($event)"></app-multilevel-checkbox>
+
+		<app-multilevel-checkbox
+			[inputList]="inputList"
+			[inputFormGroup]="multiLevelCheckBoxFormGroup"
+			(valueChanged)="multilevelCheckboxChanged($event)"></app-multilevel-checkbox>
+
+		<app-multilevel-checkbox
+			[inputList]="[]"
+			(valueChanged)="multilevelCheckboxChanged($event)"></app-multilevel-checkbox>
+
+		<app-multilevel-checkbox
+			[isLoading]="true"
+			[inputFormGroup]="multiLevelCheckBoxFormGroup"
+			(valueChanged)="multilevelCheckboxChanged($event)"></app-multilevel-checkbox>
+	</div>
+</app-block-info>
+
+<app-block-info>
+  <div slotBlockTitle>Input Range</div>
+  <app-input-range [control]="inputRangeControl" [showTitle]="false" />
+</app-block-info>

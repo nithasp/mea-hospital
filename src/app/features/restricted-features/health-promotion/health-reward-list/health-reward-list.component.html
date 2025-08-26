@@ -1,0 +1,28 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Health Reward System") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Health Community'), url: ['..'] },
+						{ label: t('Health Reward Setting') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<div slotPageSubHeader class="mb-sm">
+				<app-tab-links [appearance]="'block'">
+					<ng-container *ngFor="let item of listingTabs">
+						<app-tab-link [link]="item.path" [icon]="item.icon">
+							<div class="tab-content-multiline">
+								<span>{{ t(item.tabName) }}</span>
+							</div>
+						</app-tab-link>
+					</ng-container>
+				</app-tab-links>
+			</div>
+			<router-outlet (activate)="activateRouteHandler($event)"></router-outlet>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

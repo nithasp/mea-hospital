@@ -1,0 +1,31 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<section class="flex flex-col gap-y-3 my-3 {{ classList }}" [formGroup]="formValues">
+		<span>{{ t(type) }} :</span>
+		<ng-container [formArrayName]="type" *ngFor="let fc of formC.controls; let itemIndex = index">
+			<div class="flex items-center gap-3">
+				<app-input-text
+					[control]="$any(fc)"
+					class="flex-1"
+					[isRequired]="true"
+					[type]="'text'"
+					[size]="'sm'"
+					[placeholder]="t('enter_first_choice')"
+					[classField]="'borderless'"
+					[listenValueChange]="true"
+					(valueChanged)="textValueChanged()">
+				</app-input-text>
+				<app-button
+					[variant]="'icon'"
+					[size]="'sm'"
+					*ngIf="formC.length != 1"
+					(clicked)="removeIndividualChoice(itemIndex)">
+					<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+				</app-button>
+			</div>
+		</ng-container>
+		<app-button [variant]="'basic'" [size]="'sm'" [classRoot]="'mb-3'" (clicked)="addIndividualChoice(type)">
+			<app-icon [icon]="'plus'"></app-icon>
+			{{ t("add_choice") }}
+		</app-button>
+	</section>
+</ng-container>

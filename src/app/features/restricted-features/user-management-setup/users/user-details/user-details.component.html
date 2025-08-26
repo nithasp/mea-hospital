@@ -1,0 +1,176 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ userIdUlid ? t("View User") : t("Add User") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Users'), url: userIdUlid ? ['../..'] : ['..'] },
+						{ label: userIdUlid ? t('View User') : t('Add User') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<ng-container *ngIf="userIdUlid; else showUserForm">
+			<app-page>
+				<div class="mb-sm" slotPageSubHeader>
+					<app-tab-links [appearance]="'boxed'" [elementId]="'dep'" class="inline-flex">
+						<app-tab-link [link]="'../info'">
+							<span>{{ t("User Account Details") }}</span>
+						</app-tab-link>
+						<app-tab-link [link]="'../map-user-access'">
+							<span>{{ t("View Access For User") }}</span>
+						</app-tab-link>
+					</app-tab-links>
+				</div>
+				<div class="flex flex-col gap-md" *ngIf="!isLoading; else loader">
+					<app-card [classRoot]="'flex flex-col'">
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Staff Details") }}</div>
+							<div class="grid grid-cols-4 gap-y-lg gap-x-md">
+								<app-text-info [title]="t('Staff Name')">
+									<app-person [data]="staffDetails"></app-person>
+								</app-text-info>
+								<ng-container [ngTemplateOutlet]="staffAssignInfo"></ng-container>
+							</div>
+						</app-block-info>
+
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Assign Team(s)") }}</div>
+							<div slotBlockCta>
+								<app-button (clicked)="openEmploymentDetailsModal()" variant="icon">
+									<app-icon icon="edit"></app-icon>
+								</app-button>
+							</div>
+							<div class="flex gap-md flex-wrap">
+								<div class="w-[120px] flex-shrink-0" *ngFor="let teamDetails of locallyAssignedTeams; let i = index">
+									<app-block-info-detail [cardClassRoot]="'h-full'" [isElevated]="false" [size]="'sm'">
+										<div class="flex flex-col">
+											<strong
+												class="text-accent-500 line-clamp-2"
+												[matTooltip]="teamDetails.teamLabel | isEmpty">
+												{{ teamDetails.teamLabel | isEmpty }}
+											</strong>
+											<p
+												class="text-muted text-body3 text-ellipsis whitespace-nowrap w-20 overflow-hidden"
+												[matTooltip]="teamDetails.institutionLabel | isEmpty">
+												{{ teamDetails.institutionLabel | isEmpty }}
+											</p>
+										</div>
+										<div slotCardAction class="ml-xxs">
+											<app-progress-status-wrapper
+												[errorMessage]="teamDetails.errorMessage"
+												[isSaved]="teamDetails.isSaved"
+												[isSaving]="teamDetails.isSaving">
+											</app-progress-status-wrapper>
+										</div>
+									</app-block-info-detail>
+								</div>
+							</div>
+						</app-block-info>
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Login Details") }}</div>
+							<div slotBlockCta>
+								<app-button (clicked)="openLoginDetailsModal()" variant="icon">
+									<app-icon icon="edit"></app-icon>
+								</app-button>
+							</div>
+							<app-user-login-form [userDetails]="userDetails" [staffDetails]="staffDetails"></app-user-login-form>
+						</app-block-info>
+					</app-card>
+					<div class="actions flex justify-end gap-cta">
+						<ng-container [ngTemplateOutlet]="actionTemplate"></ng-container>
+					</div>
+				</div>
+			</app-page>
+		</ng-container>
+		<ng-template #showUserForm>
+			<app-page>
+				<div class="mb-sm" slotPageSubHeader>
+					<div class="flex justify-center">
+						<app-stepper [steps]="stepperSteps"></app-stepper>
+					</div>
+				</div>
+				<div class="flex flex-col gap-md" *ngIf="!isLoading; else loader">
+					<app-card [classRoot]="'flex flex-col'">
+						<app-block-info>
+							<div slotBlockTitle>{{ t("User Account Details") }}</div>
+							<div class="grid grid-cols-4 gap-y-lg gap-x-md">
+								<app-select
+									[elementId]="'staff-name'"
+									[apiCall]="getStaffName"
+									(selectionChanged)="staffSelectionChange($event)"
+									[control]="staffFormGroup.controls.staffIdUlid"
+									[isAsyncData]="true"
+									[isClearable]="false"
+									[optionTemplateRef]="staffOptionTemplate"
+									[isRequired]="true"
+									[showSpinner]="validatingStaff"
+									[isSearchable]="true"
+									[customErrorMessage]="t('User already exists')"
+									[placeholder]="t('Staff Name')"></app-select>
+
+								<ng-container [ngTemplateOutlet]="staffAssignInfo"></ng-container>
+							</div>
+						</app-block-info>
+
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Assign Team(s)") }}</div>
+							<app-user-teams-form [staffIdUlid]="staffFormGroup.controls.staffIdUlid.value"></app-user-teams-form>
+						</app-block-info>
+
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Login Info") }}</div>
+							<app-user-login-form [userDetails]="userDetails" [staffDetails]="staffDetails"></app-user-login-form>
+						</app-block-info>
+					</app-card>
+
+					<div class="actions flex justify-end gap-cta">
+						<ng-container [ngTemplateOutlet]="actionTemplate"></ng-container>
+					</div>
+				</div>
+			</app-page>
+		</ng-template>
+
+		<ng-template #staffOptionTemplate let-data="data" let-i="index">
+			<div class="flex items-center gap-x-xs">
+				<app-person
+					class="whitespace-nowrap text-ellipsis overflow-hidden block basis-11/12"
+					[data]="data.data"
+					[showTooltip]="true"></app-person>
+			</div>
+		</ng-template>
+
+		<ng-template #actionTemplate>
+			<app-button (clicked)="back()" type="button" variant="basic">
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>{{ t("Cancel") }}</span>
+			</app-button>
+			<app-button
+				(clicked)="userIdUlid ? gotoMapAccess() : addUser()"
+				type="button"
+				[isLoading]="isSubmitting"
+				[isDisabled]="isSubmitting || validatingStaff||userAlreadyExistsError">
+				<span>{{ t("Next") }}</span>
+				<app-icon [icon]="'arrow-right'"></app-icon>
+			</app-button>
+		</ng-template>
+		<ng-template #staffAssignInfo>
+			<app-text-info [title]="t('Staff ID')">
+				{{ staffDetails.staffId | isEmpty }}
+			</app-text-info>
+			<app-staff-assign-table
+				[elementId]="'staff-assign-tbl'"
+        [staffDetails]="staffDetails"
+				[viewData]="staffAssignDetails"
+				mode="user-view"
+				class="col-span-full"></app-staff-assign-table>
+		</ng-template>
+
+		<ng-template #loader>
+			<app-card [classRoot]="'flex flex-col'">
+				<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+			</app-card>
+		</ng-template>
+	</app-page-layout-base>
+</ng-container>

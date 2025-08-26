@@ -1,0 +1,126 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-relation-contact-person-card
+		[relationEntity]="relationEntityEnum.PATIENT"
+		[formData]="locallyAddedContact"
+		(editClicked)="onEditKinInfo($event)"
+		(deleteClicked)="onDeleteKinInfo($event)"
+		[isEditAllowed]="isEditAllowed"
+		[bindAddress]="bindAddress"
+		[editIndex]="editIndex"
+		[mode]="'edit'"></app-relation-contact-person-card>
+
+	<ng-container *ngIf="isEditAllowed">
+		<hr *ngIf="locallyAddedContact.length" class="gap-primary" />
+
+		<app-form-action-wrapper
+			(formAdded)="addNewForm($event)"
+			(formReset)="resetForm()"
+			[editIndex]="editIndex"
+			[group]="kinFormGroup"
+			[validatorFnConfig]="emergencyContactFormValue"
+			[isDisabled]="false"
+			[showAddMoreOption]="true">
+			<div class="flex flex-col gap-form" form>
+				<div class="grid-form grid-cols-2 gap-form">
+					<app-select
+						(selectionChanged)="setInitials($event)"
+						[apiCall]="initialsThai"
+						[control]="kinFormGroup.controls.initialsIdTh"
+						[elementId]="'kin-initials'"
+						[isAsyncData]="true"
+						[isPaginatedData]="false"
+						[isSearchable]="true"
+						[placeholder]="t('Title TH')"></app-select>
+
+					<app-input-text
+						(blurEvent)="onFirstNameBlur()"
+						[control]="kinFormGroup.controls.firstName_th"
+						[elementId]="'kin-fnameth'"
+						[label]="t('First Name TH')"></app-input-text>
+
+					<app-input-text
+						[control]="kinFormGroup.controls.middleName_th"
+						[elementId]="'kin-mnameth'"
+						[label]="t('Middle Name TH')"></app-input-text>
+
+					<app-input-text
+						[control]="kinFormGroup.controls.lastName_th"
+						[elementId]="'kin-lnameth'"
+						[label]="t('Last Name TH')"></app-input-text>
+
+					<app-select
+						(selectionChanged)="setInitials($event, false)"
+						[apiCall]="initials"
+						[control]="kinFormGroup.controls.initialsId"
+						[elementId]="'kin-initials'"
+						[isAsyncData]="true"
+						[isPaginatedData]="false"
+						[isSearchable]="true"
+						[placeholder]="t('Title')"></app-select>
+
+					<app-input-text
+						(blurEvent)="onFirstNameBlur()"
+						[control]="kinFormGroup.controls.firstName"
+						[elementId]="'kin-fname'"
+						[label]="t('First Name')"></app-input-text>
+
+					<app-input-text
+						[control]="kinFormGroup.controls.middleName"
+						[elementId]="'kin-mname'"
+						[label]="t('Middle Name')"></app-input-text>
+
+					<app-input-text
+						[control]="kinFormGroup.controls.lastName"
+						[elementId]="'kin-lname'"
+						[label]="t('Last Name')"></app-input-text>
+
+					<app-input-text
+						[control]="kinFormGroup.controls.citizenCardNo"
+						[elementId]="'kin-citizen-id'"
+						[label]="t('Citizen ID')"
+						[errorMinLength]="t('Please enter 13 digit Citizen ID')"
+						[maxLength]="13">
+					</app-input-text>
+
+					<app-input-tel
+						(countryChanged)="setCountryCodeForMobileNumber($event)"
+						[control]="kinFormGroup.controls.personalMobileNumber.controls.phoneNumberWithCountryCode"
+						[id]="'kin-mobile'"
+						[isReset]="resetContactFlag"
+						[label]="t('Mobile Number')"></app-input-tel>
+
+					<app-input-text
+						[control]="kinFormGroup.controls.relation"
+						[elementId]="'kin-relation'"
+						[maxLength]="20"
+						[label]="t('Relationship to Patient')"></app-input-text>
+
+					<app-address-form
+						class="col-span-2"
+						*ngIf="bindAddress"
+						[addressId]="'kin-contact'"
+						#kinContactAddressComponentRef
+						[isEditMode]="isEditAllowed"
+						[id]="'kin-address-form'"
+						[showAddressType]="false"
+						[addressEntity]="addressEntityEnum.PATIENT"
+						[savedAddresses]="patientAddressDetails"
+						[isPopupView]="false"
+						[showContactFrom]="true"
+						[showAddMoreOption]="false"></app-address-form>
+
+					<app-input-textarea
+						[control]="kinFormGroup.controls.note"
+						[elementId]="'kin-note'"
+						[label]="t('Note')"
+						class="col-span-full"></app-input-textarea>
+					<app-input-slide-toggle
+						[isChecked]="!!kinFormGroup.controls.isPrimaryRelation.value"
+						[size]="'sm'"
+						[control]="kinFormGroup.controls.isPrimaryRelation"
+						[title]="t('Primary Emergency')"></app-input-slide-toggle>
+				</div>
+			</div>
+		</app-form-action-wrapper>
+	</ng-container>
+</ng-container>

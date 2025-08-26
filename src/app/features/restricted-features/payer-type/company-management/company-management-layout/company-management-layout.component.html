@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+		</app-header>
+
+		<app-page *ngIf="toggleListUrl.includes(router.url); else menuLayout">
+			<div slotPageSubHeader class="mb-sm"></div>
+			<router-outlet></router-outlet>
+		</app-page>
+
+		<ng-template #menuLayout>
+			<app-page>
+				<div class="grid grid-cols-12 gap-md h-full overflow-auto">
+					<div class="col-span-2">
+						<app-inner-side-menu [selectedTabIndex]="selectedTab" [menuTabList]="menuTabList"></app-inner-side-menu>
+					</div>
+					<div class="col-span-10">
+						<router-outlet></router-outlet>
+					</div>
+				</div>
+			</app-page>
+		</ng-template>
+	</app-page-layout-base>
+</ng-container>

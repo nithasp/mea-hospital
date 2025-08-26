@@ -1,0 +1,87 @@
+<ng-container *transloco="let t; read: 'wardSetup'">
+  <app-page-layout-base>
+    <app-header slotMainHeader>
+      <breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+    </app-header>
+
+    <app-page>
+      <app-error-handler>
+        <app-card [classRoot]="'card-table'">
+          <div class="card-top-bar">
+            <div class="flex items-center gap-xs" >
+              <app-page-filters 
+                  [filterConfig]="filterConfigSearch" 
+                  (filtersChanged)="handleFiltersSearch($event)"
+                  [filterFormData]="sessionFilterData"
+                  (filtersReset)="pageFilterReset($event)"></app-page-filters>
+              <div *ngIf="filtersComboList.length">
+                <app-filters-combo
+                  [activeFilter]="activeFilter"
+                  [filtersConfig]="filtersComboList"
+                  [filtersReset]="resetBtnFilter.value"
+                  (filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+              </div>
+            </div>
+          
+            <div class="card-cta">
+              <app-button [color]="'accent'" [size]="'md'" (clicked)="openCreate()">
+                <app-icon [icon]="'add-new'"></app-icon>
+                <span class="text-accent-500">{{ t("add_new") }}</span>
+              </app-button>
+            </div>
+          </div>
+
+          <app-generic-table
+					[cellTemplate]="{
+						is_active: statusTemplate,
+						action: viewActionTemplate
+					}"
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					[length]="totalItems"
+					[isResultItemCountVisible]="true" 
+					[data]="data"
+					[columns]="columns"
+					[isFilterEmpty]="isFilterEmpty"
+					[pageIndex]="pageNumber - 1"
+					[isLoading]="isLoading"
+					[isRowHover]="true">
+				</app-generic-table>
+
+				<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+					<app-chip-status
+						[size]="'md'"
+						[activeStatusIcon]="'status'"
+						[activeStatusIconShow]="true"
+						[activeStatusText]="row.is_active === 1 ? t('active') : t('in_active')"
+						[activeStatus]="row.is_active === 1 ? statusEnum.active : statusEnum.inactive"
+						[isClickable]="false"></app-chip-status>
+				</ng-template>
+
+
+				<ng-template #viewActionTemplate let-col="colDef" let-index="index" let-row>
+					<div class="flex gap-2 items-center">
+						<app-button [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+							<app-icon [icon]="'more'"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu">
+							<!-- (clicked)="onEditClicked(row)" -->
+							<app-button [variant]="'menuItem'" (clicked)="openCreate(true, row.id)">
+								<app-icon [icon]="'eye-open'" [color]="'primary'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("view_edit") }}</span>
+							</app-button>
+
+							<!-- TODO:: road map 
+                <app-button [variant]="'menuItem'">
+								<app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("history_log") }}</span>
+							</app-button> -->
+						</mat-menu>
+					</div>
+				</ng-template>
+
+        </app-card>
+      </app-error-handler>
+    </app-page>
+  </app-page-layout-base>
+</ng-container>

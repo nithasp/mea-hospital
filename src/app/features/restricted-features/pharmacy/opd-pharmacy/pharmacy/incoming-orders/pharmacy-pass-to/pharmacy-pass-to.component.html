@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+	<app-dialog
+		[icon]="'item-mover'"
+		[status]="'purple'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('pass_to_tittle', {outLetName: data.outLetName} )"
+    [description]="data.category === 'Supply' ? t('pass_from_description', {itemId: data.item.supply_item_id}) : t('pass_from_description', {itemId: data.item.medication_item_id})"
+    >
+	</app-dialog>
+
+  <ng-template #content>
+        
+  </ng-template>
+  <ng-template #footer>
+    <app-button (clicked)="onClose()" [color]="'accent'" type="button">
+			<span>{{ t("cancel") }}</span>
+		</app-button>
+		<app-button (clicked)="onConfirmPassTo()" [classRoot]="'!bg-purple-default'">
+			<span>{{ t("confirm") }}</span>
+		</app-button>
+
+	</ng-template>
+  
+</ng-container>

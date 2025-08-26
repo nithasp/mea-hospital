@@ -1,0 +1,101 @@
+.Type {
+	cursor: pointer;
+	border-radius: 4px;
+	background: var(--neutral-background-100, #f4f4f4);
+	font-weight: 500;
+	padding: 1px 2px;
+	margin-right: 1px;
+}
+
+.check-in-box {
+	display: flex;
+	gap: 8px;
+	padding: 1rem 0.75rem;
+}
+
+.extra-count {
+	cursor: pointer;
+	border-radius: 4px;
+	background: var(--neutral-background-100, #f4f4f4);
+	color: #00a8ff;
+	font-weight: 500;
+	padding: 1px 2px;
+}
+
+.custom-card-top-bar {
+	display: flex;
+	align-items: center;
+	justify-content: left;
+	padding: 0.75rem;
+}
+
+.modality-row {
+	font-weight: bold;
+	padding-left: 20px;
+}
+
+.procedure-row {
+	padding-left: 40px;
+}
+
+.modality-header {
+	padding: 0 8px;
+	min-width: 80px;
+}
+
+.modality {
+	display: flex;
+	flex-direction: column;
+
+	align-content: center;
+	justify-items: center;
+	border-left: 1px solid var(--hr);
+
+	.modality-item {
+		display: grid;
+		grid-template-columns: min-content 100px auto;
+		align-items: center;
+		height: 45px;
+		border-bottom: 1px solid var(--hr);
+		padding-left: 1rem;
+
+		.modality-text {
+			padding: 8px;
+		}
+
+		mat-checkbox {
+			width: 26px;
+		}
+
+		&:last-child {
+			border-bottom: none;
+		}
+	}
+}
+
+.investigation {
+	border-right: 1px solid var(--hr);
+
+	.item {
+		padding: 0 8px;
+		display: flex;
+		align-items: center;
+		height: 43px;
+		border-bottom: 1px solid var(--hr);
+
+		&:last-child {
+			border-bottom: none;
+		}
+	}
+}
+
+.all-patient-table {
+	tr {
+		vertical-align: top;
+	}
+}
+
+.text-wrap {
+	text-wrap: nowrap;
+	margin-right: 10px;
+}

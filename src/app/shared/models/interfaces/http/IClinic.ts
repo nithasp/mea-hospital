@@ -1,0 +1,40 @@
+import { IConcurrencyRequest } from "@shared/models/interfaces/base/IConcurrency";
+import { IMasterData } from "@shared/models/interfaces/base/IMasterData";
+import { IAddress } from "@shared/models/interfaces/http/IAddress";
+import { ICompany } from "@shared/models/interfaces/http/ICompany";
+import { IContactPerson } from "@shared/models/interfaces/http/IContactPerson";
+import { ISpeciality } from "@shared/models/interfaces/http/IDepartment";
+import { ILicense } from "@shared/models/interfaces/http/ILicense";
+import { IRecordedBy } from "@shared/models/interfaces/http/IRecordedBy";
+
+export interface IClinic extends IConcurrencyRequest {
+	idUlid: string;
+	logoDocIdUlid: string;
+	logoPath: string;
+	organizationIdUlid: string;
+	id: string;
+	title: string;
+	title_th: string;
+	note: string;
+	msoType: IMasterData;
+	msoCategory: IMasterData;
+	msoDeptType: IMasterData;
+	taxId: string;
+	regNo: string;
+	startDate: string;
+  activeStartDatetime?: string;
+  activeEndDatetime?: string;
+	phoneNumberCountryCode: string | null;
+	phoneNumber: string | null;
+	email: string;
+	website: string;
+	socialMediaId: string;
+	organization: ICompany;
+	license: ILicense;
+	contactPersons: IContactPerson[];
+	addresses: IAddress[];
+	specialities: ISpeciality[];
+	updatedBy?: IRecordedBy;
+  isActive?: boolean;
+  status?: boolean;
+}

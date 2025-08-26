@@ -1,0 +1,22 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-card
+		[borderColor]="visitData.visitOriginValue === VisitTypeEnum.IPD ? 'error' : 'primary'"
+		(click)="onLoadVisitTreatments(visitData)"
+		[classRoot]="isCurrentVisit ? '!bg-primary-100' : ''">
+		<div class="card-top-bar !flex flex-col !gap-y-0">
+			<div class="flex justify-between">
+				<span class="font-medium text-label2">{{ visitData?.date | date : "dd-MM-yyyy" }}</span>
+				<span
+					class="text-label3 text-primary-default"
+					[ngClass]="{ 'text-warn-default': visitData.visitOriginValue === VisitTypeEnum.IPD }">{{ visitData.visitTypeValue === OpdVisitTypeEnum.TELEMED ? OpdVisitTypeEnum.TELEMED : (visitData.visitTypeValue === OpdVisitTypeEnum.CHECKUP ? OpdVisitTypeEnum.CHECKUP : visitData.visitOriginValue) }}</span>
+			</div>
+			<div class="mt-2 !text-label3 text-accent-400 flex justify-between">
+				<span
+        class="border-r-hr border-r-2 pr-2 !font-thin">{{ visitData?.severityValue| isEmpty }}</span>
+        <span [title]="visitData.doctorName" class="truncate pl-2">
+					<span *ngIf="visitData.doctorName">{{ t("dr.") }}</span> {{ visitData.doctorName | isEmpty }}
+				</span>
+			</div>
+		</div>
+	</app-card>
+</ng-container>

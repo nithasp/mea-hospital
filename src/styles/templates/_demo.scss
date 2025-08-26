@@ -1,0 +1,14 @@
+// .demo-wrapper {
+//   @apply flex flex-col gap-lg;
+// }
+// .demo-title {
+//   @apply w-full font-bold;
+// }
+
+.demo-block {
+	@apply flex flex-wrap gap-sm;
+}
+
+.demo-form {
+	@apply grid grid-cols-4 gap-sm;
+}

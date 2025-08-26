@@ -1,0 +1,128 @@
+<ng-container *transloco="let t; read: 'ipd'"> 
+  <app-individual-order-tables
+    [catalogId]="'radiology'"
+    [title]="t('radiology')"
+    [iconColor]="'text-primary-500'"
+    [buttonColor]="'!bg-primary-100'"
+    [isReorder]="true"
+    [mode]="'edit'"
+    [showCount]="false"
+    [titleIcon]="'x-ray-symbol'">
+    <ng-container slotTable>
+      <app-generic-table
+         [cellTemplate]="{
+          orderType:orderTypeTemplate,
+          investigationName: investigationNameTemplate,
+          viewNote: viewNoteTemplate,
+          test: testTemplate,
+          price: priceTemplate,
+         }"
+        [rowDisabler]="radiologyRowDisabler"
+        [isLoading]="isLoading"
+        [columns]="columns"
+        [data]="workListRadiologyOrder"
+        [checkboxPosition]="'start'"
+        [isMultiSelectable]="!admissionOrderView && !isViewMode"
+        [isRowHover]="true"
+        [isRowSelectable]="!admissionOrderView && !isViewMode"
+        [isRowClickDisabled]="!admissionOrderView && !isViewMode"
+        [hasSelectedRows]="!admissionOrderView && !isViewMode"
+        [showPaginator]="false"
+        [rowSelectionFormatter]="!admissionOrderView && !isViewMode ? rowSelectionFormatter : {}"
+        [rowSelected]="!admissionOrderView && !isViewMode ? rowResourceSelection.selected : []"
+        (rowSelectionChanged)="!admissionOrderView && !isViewMode ? rowResourceSelectionChanged($event) : null"
+        [message]="message">
+      </app-generic-table>
+ 
+      <ng-template #orderTypeTemplate let-col="colDef" let-index="index" let-row>
+        <app-chip-set
+        [isDisabled]="row.order_item_status === patientOrderStatusEnum.CANCELLED"
+        [size]="'md'"
+        [list]="row?.order_type?.name"
+        [status]="getStatus(row?.order_type?.name)"
+        [isClickable]="false">
+       </app-chip-set>
+      </ng-template>
+
+      <ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+        <app-price-info-view
+        [totalPrice]="row.price"
+        [totalReimbursementPrice]="row.totalReimbursementPrice"
+        [totalNonReimbursementPrice]="row.totalNonReimbursementPrice"
+        >
+        </app-price-info-view>
+      </ng-template>
+      
+      <ng-template #investigationNameTemplate let-col="colDef" let-index="index" let-row>
+        <div class="flex justify-between">
+ 
+          <div class="flex flex-col gap-2">
+            <span>{{row?.radiology_id?.item_name_english}}</span>
+            <span [ngClass]="row.order_item_status === patientOrderStatusEnum.CANCELLED ? 'text-muted' : 'text-primary-500 text-bold'">{{row?.radiology_id?.item_id}}</span>
+          </div>
+          <ng-container *ngIf="row?.order_item_status === patientOrderStatusEnum.CANCELLED">     
+            <div class="ml-2">
+              <app-icon
+            [icon]="'info'"
+            [popoverTriggerOn]="'hover'"
+            class="rounded-full p-1 bg-warn-100 !pointer-events-auto"
+            [classRoot]="'text-warn-default'"
+            [popoverTriggerFor]="infoPopover"
+            popoverTriggerOn="hover">
+          </app-icon>
+          <app-popover
+              #infoPopover="popover"
+              [isCustomHTML]="true"
+              [classList]="'popover-radius-md popover-dark-bg'"
+              [fixedWidth]="500">
+              <div>
+                <div class="flex gap-2 p-2">
+                  <span>
+                    {{row?.updated_at}}
+                  </span>
+                </div>
+                <div class="flex gap-2 p-2">
+                  <span>
+                    {{ t("canceled_by") }}: {{row?.updated_by_name}}
+                  </span>
+                </div>
+                <div class="flex gap-2 p-2">
+                  <span>
+                    {{ t("reason") }}: {{row?.cancel_reason}}
+                  </span>
+                </div>
+              </div>
+            </app-popover>
+          </div>
+        </ng-container>
+      </div>
+ 
+      </ng-template>
+      
+      <ng-template #viewNoteTemplate let-col="colDef" let-index="index" let-row>
+        <app-button
+        [color]="'primary'"
+        [isDisabled]="!row.note || row.order_item_status === patientOrderStatusEnum.CANCELLED"
+        [variant]="'basic'" [size]="'sm'"
+        (clicked)="openNote(row)">
+        <app-icon [icon]="'note'" [color]="'primary'"></app-icon>
+        <span>{{ t("view") }}</span>
+        </app-button>
+      </ng-template>
+     
+      <ng-template #testTemplate let-col="colDef" let-index="index" let-row>
+        <app-input-checkbox
+        *ngIf="!admissionOrderView && !isViewMode"
+        [color]="'primary'"
+        [isChecked]="selectedTest.has(row?.order_item_id)"
+        [isDisabled]="row?.order_item_status === patientOrderStatusEnum.CANCELLED || row?.is_off === 1 || row?.acknowledge_status === 0"
+        [label]="null"
+        (selectionChanged)="onTestChecked($event, row)">
+      </app-input-checkbox>
+      </ng-template>
+    </ng-container>
+ 
+  </app-individual-order-tables>
+ 
+ 
+</ng-container>

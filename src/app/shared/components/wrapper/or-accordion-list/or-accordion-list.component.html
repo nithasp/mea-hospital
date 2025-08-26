@@ -1,0 +1,245 @@
+<app-accordion>
+	<app-expansion-panel
+		[isAction]="true"
+		[classRoot]="'!rounded-br-none !rounded-bl-none rounded-tl-[6px] rounded-tr-[6px]'"
+		[expanded]="false"
+		[showToggleButtonBeforeTittle]="true"
+		[tittleLabelClass]="'text-body3'"
+		[togglePosition]="'beforeName'"
+		[borderColor]="orStatusChipColor[data.request_status] ?? 'alert'"
+		[toggleButtonClass]="'!mr-0 !pr-0'">
+		<div slotTitle class="flex items-center">
+			<app-button [variant]="'icon'" [size]="'md'">
+				<ng-container [ngSwitch]="data.request_status">
+					<ng-container *ngSwitchCase="ORRequestStatusEnum.pending">
+						<app-icon [classRoot]="orStatusClass[data.request_status] ?? 'primary'" [icon]="'order-pending'"></app-icon>
+					</ng-container>
+					<ng-container *ngSwitchCase="ORRequestStatusEnum.scheduled">
+						<app-icon [classRoot]="orStatusClass[data.request_status] ?? 'primary'" [icon]="'check-circle'"></app-icon>
+					</ng-container>
+					<ng-container *ngSwitchCase="ORRequestStatusEnum.completed">
+						<app-icon [classRoot]="orStatusClass[data.request_status] ?? 'primary'" [icon]="'check-circle'"></app-icon>
+					</ng-container>
+					<ng-container *ngSwitchCase="ORRequestStatusEnum.cancelled">
+						<app-icon
+							[classRoot]="orStatusClass[data.request_status] ?? 'primary'"
+							[icon]="'decline-status'"></app-icon>
+					</ng-container>
+					<ng-container *ngSwitchDefault>
+						<app-icon
+							[classRoot]="orStatusClass[ORRequestStatusEnum.pending] ?? 'primary'"
+							[icon]="'order-pending'"></app-icon>
+					</ng-container>
+				</ng-container>
+			</app-button>
+			<span>{{ data?.operation }}</span>
+			<app-chip-set
+				class="ml-2"
+				[iconPrefix]="iconForPriority.get(operationPriority) ?? 'priority-normal'"
+				[list]="operationPriority"
+				[size]="'md'"
+				[status]="statusForPriority.get(operationPriority) ?? 'cyan'">
+				>
+			</app-chip-set>
+		</div>
+
+		<div slotAction class="flex items-center gap-2" *ngIf="!isViewOnly">
+			<app-button
+				[size]="'sm'"
+				class="pr-2 border-r bg-white border-accent-200"
+				*ngIf="data.request_status !== ORRequestStatusEnum.scheduled"
+				[elementId]="'con-per-edit'"
+				[variant]="'stroked'"
+				(click)="onEditORRequest(data)">
+				<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+				<span> {{ "Edit" }}</span>
+			</app-button>
+			<app-button
+				[size]="'sm'"
+				class="pr-2 border-r border-accent-200"
+				[elementId]="'con-per-add-more'"
+				[color]="'accent'"
+        [isDisabled]="!data?.id"
+				(clicked)="onPrintORRequest(data)">
+				<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+				<span> {{ "Print" }}</span>
+			</app-button>
+
+			<app-icon
+				class="cursor-pointer"
+				*ngIf="data.request_status !== ORRequestStatusEnum.scheduled"
+				[size]="'lg'"
+				[icon]="'delete'"
+				[classRoot]="'text-warn-default'"
+				(clicked)="deleteClicked.emit()"></app-icon>
+		</div>
+
+		<section class="flex items-center">
+			<span class="pr-2 border-r border-accent-200 text-label2">
+				{{ data?.surgery_category_obj?.category_name }} : {{ data?.surgery_subCategory_obj?.category_name }}
+			</span>
+			<span class="ml-2 border-r border-accent-200 text-label2 pr-2">{{
+				formattedDate(data?.preferred_date, "DD-MM-YYYY")
+			}}</span>
+			<span class="ml-2 border-r border-accent-200 text-label2 pr-2">{{ data?.preferred_time }}</span>
+			<span class="ml-2 border-r border-accent-200 text-label2 pr-2"
+				>{{ data?.durationHour }} hour {{ data?.durationMin }} minutes</span
+			>
+			<span class="ml-2 text-label2" *ngIf="data.room_id_list && data.room_id_list.length">{{
+				getRoomNames(data?.room_id_list)
+			}}</span>
+		</section>
+		<hr class="w-full mt-2" />
+
+		<section class="flex items-center mt-2">
+			<section>
+				<span class="pr-2 border-r border-accent-200">{{ data?.hospital_name }}</span>
+			</section>
+			<section>
+				<span class="ml-2 pr-1 text-label2">
+					{{ "Dept: " }}
+				</span>
+				<span class="ml-2 border-r border-accent-200 pr-2">{{ data?.department_name }}</span>
+			</section>
+			<section>
+				<span class="ml-2 pr-1 text-label2">
+					{{ "Station: " }}
+				</span>
+				<span class="ml-2 border-r border-accent-200 pr-2">{{ data?.nurse_station_name }}</span>
+			</section>
+			<section>
+				<span class="ml-2 pr-1 text-label2">
+					{{ "Surgeon: " }}
+				</span>
+				<span class="ml-2 border-r border-accent-200 pr-2">{{ data?.surgeon_name }}</span>
+			</section>
+			<section>
+				<span class="ml-2 pr-1 text-label2">
+					{{ "Co-Surgeon: " }}
+				</span>
+				<span class="ml-2">{{ getSurgeonNames(data?.co_surgeon_list ?? []) }}</span>
+			</section>
+		</section>
+		<hr class="w-full mt-2" />
+
+		<section class="flex items-center mt-2">
+			<section>
+				<span class="pr-1 text-label2">
+					{{ "Anesthesiologist: " }}
+				</span>
+				<span class="ml-2 pr-2 border-r border-accent-200">{{
+					getAnesthetistNames(data?.anesthetist_list ?? [])
+				}}</span>
+			</section>
+
+			<section>
+				<span class="ml-2 pr-2 text-label2">
+					{{ "Anes Type: " }}
+				</span>
+				<span class="ml-2">{{ getAnesType(data?.anes_type_list) | isEmpty }}</span>
+			</section>
+		</section>
+
+		<hr class="w-full mt-2" />
+		<section class="flex items-center mt-2 gap-xs flex-wrap">
+			<span class="pr-2 text-label2">
+				{{ "Diagnosis: " }}
+			</span>
+			<app-chip-set [list]="DiagnosisData?.principal_diagnosis" [size]="'md'" [status]="'primary'">
+			</app-chip-set>
+			<!-- <app-chip-set class="ml-2"
+        [list]="'A064 : Amoebic liver abscess {{Chronic disease}}'"
+        [size]="'md'"
+        [status]="'error'">
+      </app-chip-set> -->
+			<section class="flex items-center">
+				<app-chip-set
+					[size]="'md'"
+					[status]="'error'"
+					[list]="DiagnosisData?.pre_admission_comorbiditys">
+				</app-chip-set>
+			</section>
+			<section class="flex items-center">
+				<ng-container *ngIf= "DiagnosisData && DiagnosisData.other_diagnosis?.length">
+					<app-chip-set
+						[size]="'md'"
+						[status]="'accent'"
+						[displayedChipCount]="1"
+						[list]="DiagnosisData?.other_diagnosis">
+					</app-chip-set>
+				</ng-container>			</section>
+			<!-- <app-chip-set
+				class="ml-2"
+				[list]="getDiagnosisChip(data?.pre_admission_diagnosis_list)"
+				[size]="'md'"
+				[status]="'error'">
+			</app-chip-set>
+			<app-chip-set
+				class="ml-2"
+				[list]="getDiagnosisChip(data?.other_diagnosis_list)"
+				[size]="'md'"
+				[status]="'accent'">
+			</app-chip-set> -->
+		</section>
+		<hr class="w-full mt-2" />
+		<section class="flex items-center mt-2">
+			<!-- <section class="border-r border-accent-200 pr-2"> -->
+			<app-button variant="basic" [popoverTriggerFor]="popover2" popoverTriggerOn="hover">
+				<app-icon [icon]="'note'"></app-icon>
+				{{ "View Pre-op Problem Note  & Pre-op Care Note" }}
+			</app-button>
+			<!-- </section> -->
+			<!-- <app-button variant="basic">
+				<app-icon [icon]="'note'"></app-icon>
+				{{ "Consent Form’s Name" }}
+			</app-button> -->
+		</section>
+
+		<app-popover
+			#popover2="popover"
+			[fixedWidth]="400"
+			[isCustomHTML]="true"
+			[focusTrapAutoCaptureEnabled]="false"
+			[position]="['below', 'after']">
+			<div class="note-popover">
+				<div class="py-xs px-md">
+					<span class="text-label2">Pre-op Problem Note :</span>&nbsp;
+					<span class="leading-none">{{ data.pre_op_problem ? data.pre_op_problem : "-" }}</span>
+				</div>
+				<div class="py-xs px-md">
+					<span class="text-label2">Pre-op Care Note :</span>&nbsp;
+					<span class="leading-none">{{ data.pre_op_care_note ? data.pre_op_care_note : "-" }}</span>
+				</div>
+			</div>
+		</app-popover>
+
+		<ng-container *ngIf="data.or_request_type === 'Appointment'">
+			<hr class="w-full mt-2" />
+			<section class="flex items-center mt-2">
+				<section class="flex items-center">
+					<span class="pr-2 border-r border-accent-200">
+						{{ "New Visit" }}
+					</span>
+					<span class="ml-2 border-r border-accent-200 pr-2">{{ "Station" }}</span>
+					<span class="ml-2 border-r border-accent-200 pr-2">{{ "10:00" }}</span>
+					<span class="ml-2 border-r border-accent-200 pr-2">{{ "General Medicine" }}</span>
+					<span class="ml-2 border-r border-accent-200 pr-2">{{ "Nurse Station 1" }}</span>
+					<span class="ml-2 border-r border-accent-200 pr-2">{{'{{Doctor’s Name}}/{{ Specialty }}'}}</span>
+
+					<app-button variant="basic">
+						<app-icon [icon]="'note'"></app-icon>
+						{{ "Other Details" }}
+					</app-button>
+				</section>
+			</section>
+		</ng-container>
+	</app-expansion-panel>
+</app-accordion>
+<ng-container *ngIf="data?.updated_at">
+	<app-update-at-info-v2
+		[borderColor]="'border-status-' + orStatusChipColor[data.request_status] ?? 'alert'"
+		[border]="'bg-white rounded-br-[6px] rounded-bl-[6px]'"
+		[updatedAt]="data?.updated_at"
+		[updatedBy]="data?.updated_by">
+	</app-update-at-info-v2>
+</ng-container>

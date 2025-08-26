@@ -1,0 +1,67 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+
+  <div class="h-full overflow-auto" *transloco="let t; read: 'pharmacy'">
+		<app-card [classRoot]="'h-full'">
+
+			<div class="p-2 flex mt-2">
+				<app-page-filters
+					(filtersChanged)="handleFilters($event)"
+					[filterConfig]="filterConfig"
+					[filterFormData]="sessionFilterData"
+					(filtersEmpty)="onClearOrderList($event)"
+					[listingTileEnum]="listingTileEnum.OPD_PHARMACY_PATIENT_LIST">
+				</app-page-filters>
+
+				<app-input-date
+					class="w-[25%] flex justify-end"
+					[elementId]="'order-start-dt'"
+					[label]="t('date')"
+					[control]="dateControl"
+					(dateChanged)="onDateChanges($event)">
+				</app-input-date>
+			</div>
+			<div class="p-2 flex">
+				<app-select
+					[isAsyncData]="false"
+					[options]="itemStatusOptions"
+					[isSubscript]="false"
+					[isSearchable]="false"
+          [isClearable]="false"
+					[control]="statusControl"
+					class="w-[57%]"
+					[label]="t('status')"
+          (selectionChanged)="onPharmacyStatusChanges($event)"
+					[placeholder]="'Status'">
+				</app-select>
+
+				<div class="flex justify-end ml-4">
+					<span class="text-accent-500 font-semibold"> Sort by: </span>
+					<app-button
+						[status]="'neutral'"
+						[size]="'sm'"
+						class="flex ml-2"
+						(clicked)="onSortClicked($event)">
+						<span class="font-semibold">Latest</span>
+						<app-icon [icon]="orderDesc ? 'arrow-up' : 'arrow-down'" [size]="'sm'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+
+			<app-generic-table
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				(rowClicked)="rowClicked($event)"
+				[columns]="columns"
+				[data]="patientOrderList"
+				[isFilterEmpty]="isFilterEmpty"
+				[isResultItemCountVisible]="true"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[length]="totalItems"
+				[pageIndex]="pageNumber - 1"
+				[rowClassFormatter]="rowClassFormatter"
+				class="h-full">
+			</app-generic-table>
+		</app-card>
+  </div>
+</ng-container>

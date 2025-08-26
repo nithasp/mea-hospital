@@ -1,0 +1,23 @@
+<ng-container *transloco="let t; read: 'cms'">
+	<div class="form-group">
+		<mat-form-field appearance="outline">
+			<mat-label>{{ label }}</mat-label>
+			<input
+				matInput
+				type="text"
+				[placeholder]="placeholder"
+				class="form-control"
+				[disabled]="isDisabled"
+				[(ngModel)]="value"
+				(ngModelChange)="onChange($event)"
+				(blur)="onTouched()"
+				[attr.maxLength]="maxLength"
+				[required]="required" />
+
+			<div class="char-count">{{ value ? value.length : 0 }} / {{ maxLength }} {{ t("characters") }}</div>
+		</mat-form-field>
+		<mat-error *ngIf="touched && invalid">
+			{{ getErrorMessage() }}
+		</mat-error>
+	</div>
+</ng-container>

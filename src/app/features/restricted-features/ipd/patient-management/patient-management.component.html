@@ -1,0 +1,38 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<section class="mt-4 bg-white">
+		<!-- <div slotBlockTitle>
+          <span>{{ t("progress_note") }}:</span>
+        </div> -->
+
+		<section class="mt-2">
+			<app-tab [tabs]="tabs" [getActiveTab]="true" [tabIndex]="tabIndex" (tabChanged)="tabChanges($event)"> </app-tab>
+		</section>
+	</section>
+
+	<ng-template #ConsultationTabLabelTemplate>
+		<span class="inline-flex items-center gap-1 text-sm">
+			{{ t("consultation") }}
+		</span>
+	</ng-template>
+	<ng-template #ConsultationTabContentTemplate>
+		<app-consultation *ngIf="this.tabIndex === 0" [userType]="currentUserType"></app-consultation>
+	</ng-template>
+
+	<ng-template #CaseTransferTabLabelTemplate>
+		<span class="inline-flex items-center gap-1 text-sm">
+			{{ t("case_transfer") }}
+		</span>
+	</ng-template>
+	<ng-template #CaseTransferTabContentTemplate>
+		<app-case-transfer *ngIf="this.tabIndex === 1"></app-case-transfer>
+	</ng-template>
+
+	<ng-template #BedTransferTabLabelTemplate>
+		<span class="inline-flex items-center gap-1 text-sm">
+			{{ t("bed_transfer") }}
+		</span>
+	</ng-template>
+	<ng-template #BedTransferTabContentTemplate>
+		<app-bed-transfer *ngIf="this.tabIndex === 2" [userType]="currentUserType"></app-bed-transfer>
+	</ng-template>
+</ng-container>

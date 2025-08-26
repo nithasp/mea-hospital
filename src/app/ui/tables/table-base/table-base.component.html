@@ -1,0 +1,12 @@
+<div #tableBase [scrollEnum]="scrollEnum" appOnScrollLoad class="overflow-auto {{ classRoot }}">
+	<table [id]="elementId ? elementId + '-tb' : 'tb'" class="w-full table-base">
+		<thead>
+			<tr>
+				<th *ngFor="let column of columns" [class.table-th-r-border]="isBorder" class="{{tableHeaderClass}}">{{ column }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<ng-content></ng-content>
+		</tbody>
+	</table>
+</div>

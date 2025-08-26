@@ -1,0 +1,21 @@
+<ng-container>
+	<app-tab
+		[classRoot]="'tab-boxed'"
+		[tabs]="tabs"
+		[tabIndex]="selectedTabIndex"
+		[getActiveTab]="true"
+		[tabHeaderClass]="'px-4'"
+		[tabBodyClass]="'max-h-[200px]'"
+		(currentActiveTab)="tabChangeEvent($event)">
+	</app-tab>
+
+	<ng-template #tabContent>
+		<app-content-view
+			[filtersConfig]="filtersConfig"
+			[filterComboForm]="filterComboForm"
+			[filterTabs]="filterTabs"
+			[checkBoxStatus]="checkBoxStatus"
+			[selectedTabIndex]="selectedTabIndex"
+			[selectedFilterCount]="selectedFilterCount"></app-content-view>
+	</ng-template>
+</ng-container>

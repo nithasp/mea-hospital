@@ -1,0 +1,11 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<div mat-dialog-title class="title">
+		<span>{{ t("view_note") }}</span>
+		<app-button mat-dialog-close variant="icon" color="accent">
+			<app-icon [icon]="'cross'"></app-icon>
+		</app-button>
+	</div>
+	<mat-dialog-content>
+		<p>{{ data.note }}</p>
+	</mat-dialog-content>
+</ng-container>

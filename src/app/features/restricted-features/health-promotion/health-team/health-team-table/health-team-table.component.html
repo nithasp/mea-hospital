@@ -1,0 +1,104 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-error-handler (reloadPage)="fetchDataList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar">
+				<div class="flex">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						(filtersEmpty)="isFilterEmpty = $event"
+						[listingTileEnum]="listingTileEnum.SOCIAL_WORK_HEALTH_TEAM"></app-page-filters>
+
+					<div class="filter-section">
+						<app-btn-filters-health
+							class="ml-2 flex"
+							[count]="selectedCategory.length + selectedStatus.length"
+							[isOpen]="false"
+							(click)="toggleFilter()"></app-btn-filters-health>
+
+						<div class="absolute bg-white shadow-lg rounded-lg z-[103] max-w-[300px] w-full" *ngIf="isFilterOpen">
+							<div class="relative min-h-fit">
+								<div class="p-4">
+									<p class="text-sm font-medium">
+										{{ t("Status") }}: {{ selectedStatus.length }}/{{ statusOptions.length }}
+									</p>
+									<div class="grid gap-2 mt-2">
+										<span class="flex items-center" *ngFor="let items of statusOptions">
+											<input
+												class="mr-2 cursor-pointer"
+												type="checkbox"
+												[value]="items.id"
+												(change)="onStatusChange(items)"
+												[checked]="selectedStatus.includes(items.id)" />
+											<label class="px-2 py-1 rounded-md">{{ items?.value }}</label>
+										</span>
+									</div>
+								</div>
+
+								<hr />
+
+								<div class="flex items-center justify-between p-[8px_12px_8px_18px]">
+									<a class="text-sm font-medium cursor-pointer text-[#00a8ff]" (click)="clearFilters()">
+										{{ t("Clear section") }}
+									</a>
+									<div>
+										<app-button (click)="toggleFilter()" class="mr-2" [color]="'accent'">
+											<span>{{ t("Cancel") }}</span>
+										</app-button>
+
+										<app-button (click)="ApplyFilter()">
+											<span>{{ t("Apply") }}</span>
+										</app-button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="card-cta">
+					<app-button (clicked)="openAddFaq()" [color]="'accent'">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("add_health_team") }}</span>
+					</app-button>
+				</div>
+			</div>
+
+			<app-generic-table
+				[cellTemplate]="{
+					action: actionTemplate
+				}"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[columns]="columns"
+				[elementId]="'cli-list'"
+				[data]="dataList"
+				[pageIndex]="pageNumber - 1"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[isFilterEmpty]="isFilterEmpty"
+				[length]="(totalItems$ | async) || totalItems"></app-generic-table>
+		</app-card>
+	</app-error-handler>
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta">
+			<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button (clicked)="handleClickViewDetail(row)" [variant]="'menuItem'">
+					<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500 font-semibold">ดูรายละเอียด</span>
+				</app-button>
+				<app-button (clicked)="handleClickEditDetail(row)" [variant]="'menuItem'" *ngIf="row.isEdit">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500 font-semibold">แก้ไข</span>
+				</app-button>
+				<app-button (clicked)="openConfirmDeleteDialog(row)" [variant]="'menuItem'" *ngIf="row.isEdit">
+					<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500 font-semibold">ลบ</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,85 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-card [classRoot]="'card-table grid grid-rows-[auto_1fr]'" class="h-full overflow-auto col-span-8">
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Role Details") }}</div>
+			<ng-container *ngIf="roleDetails && !isEditMode; else showRoleForm">
+				<div class="grid grid-cols-3 gap-y-sm gap-x-sm">
+					<app-text-info [elementId]="'role-name'" [title]="t('Role Name')" class="col-span-full">
+						{{ roleDetails.roleName | isEmpty }}
+					</app-text-info>
+					<app-text-info [elementId]="'role-status'" [title]="t('Status')">
+						{{ roleDetails.isActive ? t("Active") : t("Inactive") }}
+					</app-text-info>
+					<app-text-info [elementId]="'reconcile_bill'" [title]="t('reconcile_bill')">
+						{{ roleDetails.reconcileBill ? t("on") : t("off") }}
+					</app-text-info>
+					<app-text-info [elementId]="'role-start-date'" [title]="t('Start Date')">
+						{{ roleDetails.startDate | commonDate | isEmpty }}
+					</app-text-info>
+					<app-text-info [elementId]="'role-end-date'" [title]="t('End Date')">
+						{{ roleDetails.endDate | commonDate | isEmpty }}
+					</app-text-info>
+					<app-text-info [elementId]="'role-desc'" [title]="t('Role Description')" class="col-span-full">
+						{{ roleDetails.description | isEmpty }}
+					</app-text-info>
+					<app-text-info [elementId]="'role-note'" [title]="t('Note')" class="col-span-full">
+						{{ roleDetails.note | isEmpty }}
+					</app-text-info>
+				</div>
+			</ng-container>
+			<ng-template #showRoleForm>
+				<div class="grid grid-cols-3 gap-y-sm gap-x-sm">
+					<app-input-text
+						[control]="roleFormGroup.controls.roleName"
+						[elementId]="'app-role-name'"
+						[label]="t('Role Name')"
+						class="col-span-full"></app-input-text>
+					<app-status-selector
+						class="col-start-1 col-span-3"
+						[statusLabel]="t('Status')"
+						[statusControl]="roleFormGroup.controls.isActive"
+						[startDateControl]="roleFormGroup.controls.startDate"
+						[endDateControl]="roleFormGroup.controls.endDate"></app-status-selector>
+					<app-input-checkbox class="col-span-full" [label]="t('reconcile_bill')" [control]="roleFormGroup.controls.reconcileBill"></app-input-checkbox>
+					<app-input-textarea
+						[control]="roleFormGroup.controls.description"
+						[elementId]="'app-role-description'"
+						[label]="t('Role Description')"
+						class="col-span-full"></app-input-textarea>
+					<app-input-textarea
+						[control]="roleFormGroup.controls.note"
+						[elementId]="'app-role-note'"
+						[label]="t('Note')"
+						class="col-span-full"></app-input-textarea>
+				</div>
+			</ng-template>
+		</app-block-info>
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Team Details") }}</div>
+			<ng-container *ngIf="roleDetails && !isEditMode; else showTeamSelect">
+				<app-text-info [elementId]="'role-team'" [title]="t('Teams')" class="col-span-full">
+					<ng-container *ngIf="roleDetails.teamChips.length; else noTeamsAssociated">
+						<app-text-badge *ngFor="let team of roleDetails.teamChips">{{ team.value }}</app-text-badge>
+					</ng-container>
+
+					<ng-template #noTeamsAssociated>
+						<app-text-info>{{ "-" }}</app-text-info>
+					</ng-template>
+				</app-text-info>
+			</ng-container>
+			<ng-template #showTeamSelect>
+				<div class="grid grid-cols-3 gap-y-sm gap-x-sm">
+					<app-select
+						[apiCall]="teams"
+						[chipData]="roleFormGroup.controls.teamChips.value"
+						[control]="roleFormGroup.controls.selectedTeams"
+						[elementId]="'role-team'"
+						[isAsyncData]="true"
+						[isMultiple]="true"
+						[isPaginatedData]="true"
+						[placeholder]="t('Teams')"></app-select>
+				</div>
+			</ng-template>
+		</app-block-info>
+	</app-card>
+</ng-container>

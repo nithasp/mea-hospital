@@ -1,0 +1,43 @@
+<app-dialog
+	class="cancel-dialog"
+	[description]="viewreason ? 'Cancel Note' : 'Are you sure you want to cancel order no. ' + data.examinationId + '?'"
+	[icon]="'cancel'"
+	[status]="'error'"
+	[templateContent]="content"
+	[templateFooter]="footer"
+	[title]="viewreason ? 'Reason:' : 'Cancel Order Request'">
+</app-dialog>
+
+<!-- [Content template] -->
+<ng-template #content>
+	<ng-container *ngIf="!viewreason">
+		<!-- {{ data | json }} -->
+		<app-flag
+			[icon]="'info'"
+			[status]="'warning'"
+			title="{{ data.Investigation }}"
+			[isBold]="true"
+			size="lg"></app-flag>
+		<form [formGroup]="CancelForm" (ngSubmit)="onSubmit()">
+			<div class="input-field-area">
+				<mat-form-field appearance="outline">
+					<mat-label>Reason</mat-label>
+					<textarea formControlName="reason" matInput [placeholder]="'Enter reason text'"></textarea>
+				</mat-form-field>
+			</div>
+		</form>
+	</ng-container>
+	<ng-container *ngIf="viewreason"> {{ cancel_reason || "N/a" }} </ng-container>
+</ng-template>
+
+<!-- [Footer template] -->
+<ng-template #footer>
+	<ng-container *ngIf="!viewreason">
+		<app-button [mat-dialog-close]="false" type="button" variant="stroked" (click)="closeDialog()">
+			<span>Close</span>
+		</app-button>
+		<app-button [color]="'warn'" (click)="onSubmit()">
+			<span>Cancel Request</span>
+		</app-button>
+	</ng-container>
+</ng-template>

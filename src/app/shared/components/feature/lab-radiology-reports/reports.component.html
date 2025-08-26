@@ -1,0 +1,265 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<section class="mt-4">
+		<div class="grid grid-cols-[auto_1fr] gap-sm h-full overflow-auto">
+			<div class="h-full">
+				<app-sidebar-accordion-complex
+					[data]="dynamicTabContents"
+					[isLoading]="isResultLoading"
+					(itemSelected)="handleItemSelected($event)"></app-sidebar-accordion-complex>
+			</div>
+			<div class="h-full overflow-auto">
+				<app-report-xray-result
+					*ngIf="dataSelected?.type === 'Radiology'"
+					[patientUUID]="patientUUID"
+					[data]="dataSelected"></app-report-xray-result>
+				<div *ngIf="dataSelected?.type === 'Lab'">
+					<app-card [Rounder]="'0'" [isBorder]="false" [classRoot]="'mat-elevation-z0'" class="h-full">
+						<app-block-info [isCustomContent]="true" [isBlockContent]="false">
+							<div slotBlockTitle>
+								<div class="flex items-center justify-center">
+									<span class="pr-2" *ngIf="!compareMode">
+										Report: {{ reportSelectedById?.examination_detail?.lab_item.title }}
+									</span>
+
+									<span *ngIf="!compareMode && IsReprocess">
+										<app-icon [classRoot]="'icon-status-reprocess'" [icon]="'ic-repeat'"></app-icon
+									></span>
+									<span class="pr-2" *ngIf="compareMode">
+										Compare: {{ reportSelectedById?.examination_detail?.lab_item?.title }}
+									</span>
+								</div>
+							</div>
+
+							<div slotBlockCta *ngIf="dataSelected">
+								<div class="flex items-center px-2 gap-1">
+									<mat-form-field
+										appearance="outline"
+										*ngIf="!compareMode && selectDate"
+										[style.marginBottom]="'-15px'"
+										[style.marginTop]="'0'"
+										[style.backgroundColor]="'#FFFFFF'">
+										<mat-select [formControl]="dateControl" placeholder="-- Select Report Date --">
+											<mat-option *ngFor="let item of selectDate; let i = index" [value]="item.value">
+												{{ item.viewValue | commonDateTime }}<span *ngIf="i === 0"> (Latest)</span>
+											</mat-option>
+										</mat-select>
+									</mat-form-field>
+
+									<app-button
+										[class]="'px-2'"
+										[size]="'sm'"
+										variant="flat"
+										[color]="'accent'"
+										*ngIf="!compareMode"
+										[isDisabled]="dataSelected.status === 'IN_PROGRESS'"
+										(clicked)="openPrintReports()">
+										<app-icon icon="print"></app-icon>
+										<span class="text-accent-500">Print</span>
+									</app-button>
+
+									<app-input-slide-toggle
+										[isChecked]="true"
+										[size]="'sm'"
+										[title]="'compare'"
+										(toggleChange)="compareMode = !compareMode"></app-input-slide-toggle>
+
+									<ng-container *ngIf="compareMode && labItemId">
+										<app-button [status]="'white'" [size]="'sm'" (clicked)="openChart()">
+											<app-icon [icon]="'chart'" [size]="'sm'"></app-icon>
+											{{ t("Chart") }}
+										</app-button>
+
+										<app-button
+											[color]="'accent'"
+											[size]="'sm'"
+											[isDisabled]="isExcelDownloading"
+											[isLoading]="isExcelDownloading"
+											(clicked)="getCompareResultsExcel(labItemId)">
+											<ng-container *ngIf="!isExcelDownloading">
+												<app-icon [icon]="'excel'" [size]="'sm'"></app-icon>
+											</ng-container>
+										</app-button>
+									</ng-container>
+								</div>
+							</div>
+							<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="isResultLoading"></app-loader-content>
+							<ng-container *ngIf="!compareMode">
+								<div class="order-info-container">
+									<div class="row">
+										<div>
+											Investigation Class: {{ reportSelectedById?.examination_detail?.lab_class.title | isEmpty }}
+										</div>
+										<div class="flex flex-row align-middle gap-1">
+											<div class="flex flex-row items-center">Severity:</div>
+											<app-chip-set
+												size="md"
+												[status]="getSeverityStatus(reportSelectedById?.examination_detail?.severity)"
+												[list]="reportSelectedById?.examination_detail?.severity"></app-chip-set>
+										</div>
+										<div>Order Date: {{ reportSelectedById?.examination_detail?.created_at | commonDateTime }}</div>
+									</div>
+									<div class="row">
+										<div>Order No: {{ reportSelectedById?.examination_detail?.order_no | isEmpty }}</div>
+										<div>Department: {{ reportSelectedById?.examination_detail?.examination.department_name }}</div>
+										<div>Ordering doctor: {{ reportSelectedById?.examination_detail?.requester_name | isEmpty }}</div>
+									</div>
+									<div class="row">
+										<div>Result Date: {{ reportSelectedById?.reported_at | commonDateTime }}</div>
+										<div>Reported By: {{ reportSelectedById?.reported_by | isEmpty }}</div>
+										<div>Approved By: {{ reportSelectedById?.approved_by | isEmpty }}</div>
+									</div>
+								</div>
+
+								<div class="content-report px-0 py-4" [style]="'min-height: 75vh;'">
+									<ng-container [ngSwitch]="reportStatus" *ngIf="!isResultLoading">
+										<div class="text-center items-center" *ngSwitchCase="'default'">
+											<ng-container>
+												<div class="py-3">
+													<app-block-empty
+														icon="warning"
+														[title]="'No Item available'"
+														[description]="'Please select an item to process.'"></app-block-empty>
+												</div>
+											</ng-container>
+										</div>
+										<div class="text-center items-center" *ngSwitchCase="'pending'">
+											<h2 class="text-title">Pending</h2>
+											<p>Report details are pending. Please check back later.</p>
+										</div>
+										<div class="text-center items-center" *ngSwitchCase="'reprocess'">
+											<h2 class="text-title">Reprocess</h2>
+											<p>Report is being reprocessed. We will notify you once it's ready.</p>
+										</div>
+										<div *ngSwitchCase="'results'">
+											<table mat-table [dataSource]="dataSource" class="min-w-full divide-y divide-gray-200">
+												<ng-container matColumnDef="itemId">
+													<th mat-header-cell *matHeaderCellDef>Item ID</th>
+													<td mat-cell *matCellDef="let row">{{ row.itemId }}</td>
+												</ng-container>
+
+												<ng-container matColumnDef="invElement">
+													<th mat-header-cell *matHeaderCellDef>Inv. Element</th>
+													<td mat-cell *matCellDef="let row">{{ row.element }}</td>
+												</ng-container>
+
+												<ng-container matColumnDef="result">
+													<th mat-header-cell *matHeaderCellDef>Result</th>
+													<td mat-cell *matCellDef="let row">
+														<div class="flex items-center">
+															<span class="pr-1 result-value"> {{ row.result }} </span>
+															<ng-container *ngIf="row.evaluation">
+																<app-chip-set
+																	[status]="getChipSetEvaluation(row.evaluation).status"
+																	[iconPrefix]="getChipSetEvaluation(row.evaluation).iconPrefix"
+																	[customLabelClass]="'capitalize'"
+																	[list]="row.evaluation"></app-chip-set>
+															</ng-container>
+														</div>
+													</td>
+												</ng-container>
+
+												<ng-container matColumnDef="unit">
+													<th mat-header-cell *matHeaderCellDef>Unit</th>
+													<td mat-cell *matCellDef="let row">{{ row.unit | isEmpty }}</td>
+												</ng-container>
+
+												<ng-container matColumnDef="normalRange">
+													<th mat-header-cell *matHeaderCellDef>Normal Range</th>
+													<td mat-cell *matCellDef="let row">{{ row.normalRange | isEmpty }}</td>
+												</ng-container>
+
+												<ng-container matColumnDef="comment">
+													<th mat-header-cell *matHeaderCellDef>Comment</th>
+													<td mat-cell *matCellDef="let row">
+														<div *ngIf="row.comment">
+															<app-button
+																[isDisabled]="!row.comment"
+																[status]="row.comment ? 'none' : 'disabled'"
+																[size]="'sm'"
+																[variant]="'basic'"
+																[popoverTriggerFor]="comment"
+																popoverTriggerOn="click">
+																<app-icon [classRoot]="'text-primary-default'" [icon]="'document'"></app-icon>
+																<span class="text-primary-default">View</span>
+															</app-button>
+															<app-popover
+																#comment="popover"
+																[fixedWidth]="350"
+																[isCustomHTML]="true"
+																[focusTrapAutoCaptureEnabled]="false"
+																[position]="['below', 'center']"
+																[classList]="''">
+																<div class="py-xs px-md">
+																	<div class="grid grid-cols-2 gap-3">
+																		<app-text-info [title]="'Comment'" class="col-span-full">
+																			<span class="text-body2"> {{ row.comment | isEmpty }}</span>
+																		</app-text-info>
+																	</div>
+																</div>
+															</app-popover>
+														</div>
+														<div *ngIf="!row.comment">
+															<app-button
+																[isDisabled]="true"
+																[status]="'disabled'"
+																[size]="'sm'"
+																[variant]="'disabled'">
+																<app-icon [classRoot]="'text-accent-500'" [icon]="'document'"></app-icon>
+																<span class="text-accent-500">View</span>
+															</app-button>
+														</div>
+													</td>
+												</ng-container>
+
+												<tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+												<tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+											</table>
+										</div>
+										<div *ngSwitchDefault>
+											<p>Status unknown. Please contact support.</p>
+										</div>
+									</ng-container>
+								</div>
+							</ng-container>
+							<div *ngIf="compareMode" class="overflow-x-auto" [style]="'min-height: 75vh;'">
+								<div class="flex">
+									<div class="header-cell">Order Date:</div>
+									<div class="header-cell" *ngFor="let date of orderDates">{{ date | commonDateTime }}</div>
+								</div>
+								<div class="flex">
+									<div class="header-cell">Report Date:</div>
+									<div class="header-cell" *ngFor="let date of resultDates">{{ date | commonDateTime }}</div>
+								</div>
+								<table mat-table [dataSource]="tableData" class="w-full">
+									<ng-container matColumnDef="testName">
+										<th mat-header-cell *matHeaderCellDef class="col-width">Inv. Element</th>
+										<td mat-cell *matCellDef="let element">{{ element.testName }}</td>
+									</ng-container>
+
+									<ng-container *ngFor="let date of resultDates; let i = index" [matColumnDef]="date">
+										<th
+											mat-header-cell
+											*matHeaderCellDef
+											[ngClass]="{ 'sticky-column': i === 0, 'col-width': i < resultDates.length - 1 }">
+											<div class="flex items-center">
+												<div class="cell-tile pr-2">Result</div>
+												<div *ngIf="i === 0">
+													<app-chip-set [status]="'blue'" [list]="'Latest'"></app-chip-set>
+												</div>
+											</div>
+										</th>
+										<td mat-cell *matCellDef="let element" [ngClass]="{ 'sticky-column': i === 0 }">
+											{{ element[date] }}
+										</td>
+									</ng-container>
+									<tr mat-header-row *matHeaderRowDef="columns"></tr>
+									<tr mat-row *matRowDef="let row; columns: columns"></tr>
+								</table>
+							</div>
+						</app-block-info>
+					</app-card>
+				</div>
+			</div>
+		</div>
+	</section>
+</ng-container>

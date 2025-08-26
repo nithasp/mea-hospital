@@ -1,0 +1,96 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <app-patient-pregnancy-card
+		(deleteClicked)="deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[editIndex]="editIndex"
+		[formData]="locallyAddedPregnancy"
+		[mode]="isEditMode ? 'edit' : 'view'">
+	</app-patient-pregnancy-card>
+
+  <ng-container *ngIf="isEditMode">
+    <app-form-action-wrapper
+          (formAdded)="addNewForm($event)"
+          (formReset)="resetForm()"
+          [group]="patientPregnancyForm"
+          [validatorFnConfig]="validatorConfig"
+          [showAddMoreOption]="showAddMoreOption"
+          [editIndex]="editIndex">
+          <div form class="flex flex-wrap gap-form mt-6 items-center" *ngIf="!isLoading; else loader">
+            <div class="flex items-center gap-xs flex-grow">
+              <app-input-checkbox
+                [control]="patientPregnancyForm.controls.isPregnant"
+                [color]="'primary'"
+                [isChecked]="false"
+                [label]="t('Pregnant status')"
+                [classLabel]="'font-normal whitespace-nowrap'"></app-input-checkbox>
+              <app-input-checkbox
+                [control]="patientPregnancyForm.controls.isBreastfeeding"
+                [color]="'primary'"
+                [isChecked]="false"
+                [label]="t('Breastfeeding')"
+                [classLabel]="'font-normal'"></app-input-checkbox>
+            </div>
+            <div class="flex-grow">
+              <app-input-text
+                (blurEvent)="checkGestationalAgeValidation()"
+                [type]="'number'"
+                [classField]="'inc-dec-remover'"
+                [control]="patientPregnancyForm.controls.gestationalAgeInWeeks"
+                [label]="'Gestational age'"
+                [placeholder]="'Gestational age'"
+                [isSubscript]="false">
+                <span slotSuffix class="text-accent-900 pr-xs">{{ t("Week(s)") }}</span>
+              </app-input-text>
+            </div>
+            <div class="flex-grow">
+              <app-group-select-search
+                (optionChange)="onYoungestChildAgeInYearsSelect($event)"
+                [isAsyncData]="false"
+                [isSearchable]="false"
+                [showSearchIcon]="false"
+                [group]="patientPregnancyForm.controls.youngestChildAge"
+                [isDropdownPanel]="true"
+                [isPaginatedData]="false"
+                [isClearable]="true"
+                [items]="ageUnitOption"
+                [label]="t('The youngest child`s age')"
+                [placeholder]="t('The youngest child`s age')"
+                [dropdownSide]="'right'"
+                [type]="'number'"
+                [inputTextClassField]="'inc-dec-remover'"
+				        [classRoot]="'justify-between'">
+              </app-group-select-search>
+              <!--<app-input-text
+                [type]="'number'"
+                [control]="patientPregnancyForm.controls.youngestChildAgeInYears"
+                [label]="t('The youngest child`s age')"
+                [placeholder]="t('The youngest child`s age')"
+                [isSubscript]="false">
+                <span slotSuffix class="text-accent-900 pr-xs">{{ t("Year(s)") }}</span>
+              </app-input-text>-->
+        
+            </div>
+            <div>
+              <app-input-slide-toggle 
+              [control]="patientPregnancyForm.controls.isActive"
+              [isChecked]="false" 
+              [size]="'sm'" 
+              [title]="patientPregnancyForm.controls.isActive.value ? 'active' : 'inactive'"></app-input-slide-toggle>
+            </div>
+          </div>
+        
+        </app-form-action-wrapper>
+    
+  </ng-container>
+	
+	<app-entity-updated-at-info
+		class="block mt-md"
+		[borderColor]="'border-transparent'"
+		[isHorizontalSmall]="true"
+		[isVerticalSmall]="true"
+		[updatedAt]="patientPregnancyForm.controls.updatedAt.value || ''"
+		[updatedBy]="patientPregnancyForm.controls.updatedBy.value || updatedByValue"></app-entity-updated-at-info>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

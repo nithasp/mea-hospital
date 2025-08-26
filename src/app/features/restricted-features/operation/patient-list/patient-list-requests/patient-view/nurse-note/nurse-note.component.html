@@ -1,0 +1,1930 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<app-patient-view-base [showCalendarView]="false" [showORReview]="false"></app-patient-view-base>
+
+	<app-time-view-or-request></app-time-view-or-request>
+
+	<div class="bg-white mt-4" *ngIf="!isLoading; else loader">
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">{{ t("document") }} :</div>
+			<div slotBlockCta>
+				<app-button [color]="'accent'" [size]="'sm'" class="px-2" (clicked)="onSave()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+				<!-- <app-button [color]="'accent'" [size]="'sm'">
+					<app-icon [icon]="'print'"></app-icon>
+					<span>{{ t("print_template") }}</span>
+				</app-button> -->
+			</div>
+
+			<div class="w-full">
+				<div class="form-view-drawer">
+					<section class="flex justify-center bg-accent-100 w-[95%]">
+						<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("pre_op") }}&nbsp;:</span>
+					</section>
+					<section class="flex justify-center bg-accent-100 w-[95%]">
+						<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("intra_op") }}&nbsp;:</span>
+					</section>
+					<section class="flex justify-center w-[95%]">
+						<div class="w-full">
+							<app-file-upload-pdf-image
+								[imageFiles]="preFiles"
+								[uploadDocumentEnum]="uploadDocumentEnum.OR_REQUEST_NURSE_PRE"
+								[isDuplicateCreate]="isDuplicateCreate"
+								[control]="baseInfoFormControl.controls.pre_files"
+								[maxSize]="5"
+								[maxUploads]="5"></app-file-upload-pdf-image>
+						</div>
+					</section>
+					<section class="flex justify-center w-[95%]">
+						<div class="w-full">
+							<app-file-upload-pdf-image
+								[imageFiles]="intraFiles"
+								[uploadDocumentEnum]="uploadDocumentEnum.OR_REQUEST_NURSE_INTRA"
+								[isDuplicateCreate]="isDuplicateCreate"
+								[control]="baseInfoFormControl.controls.intra_files"
+								[maxSize]="5"
+								[maxUploads]="5"></app-file-upload-pdf-image>
+						</div>
+					</section>
+				</div>
+			</div>
+		</app-block-info>
+	</div>
+
+	<div class="bg-white mt-4" *ngIf="!isLoading; else loader">
+		<app-block-info [isBlockContent]="false">
+			<div slotBlockCta>
+				<app-button [color]="'accent'" [size]="'sm'" (clicked)="onSaveForm()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+			<app-card [classRoot]="'card-table w-full'">
+				<app-tab class="w-full" [tabs]="tabs"></app-tab>
+			</app-card>
+		</app-block-info>
+	</div>
+
+	<ng-template #preOperationTemplate>
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">Pre-op:</div>
+			<div slotBlockCta>
+				<!-- <app-button class="pt-1" [color]="'accent'" [size]="'sm'">
+					<app-icon [icon]="'print'"></app-icon>
+					<span>{{ t("print") }}</span>
+				</app-button> -->
+			</div>
+			<section class="grid-form grid-cols-4 gap-form" *ngIf="detailPreInfoFormControl.controls">
+				<section class="col-span-4">
+					<app-accordion>
+						<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+							<div slotTitle class="text-blue-900 font-semibold">{{ t("Preoperative Nursing Note") }}</div>
+							<section class="grid-form grid-cols-4 gap-form">
+								<section class="pt-2 mx-2">
+									<span class="text-primary-900"> {{ t("Consent Signed") }} : </span>
+								</section>
+								<section class="pt-2">
+									<app-input-radio
+										[control]="detailPreInfoFormControl.controls.consent_signed"
+										[data]="booleanData"
+										[isGrid]="true"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"
+										[isGridCols]="2"></app-input-radio>
+								</section>
+								<section class="col-span-2"></section>
+
+								<section class="pt-2 mx-2">
+									<span class="text-primary-900 pt-2"> {{ t("NPO") }} : </span>
+								</section>
+								<section class="pt-2">
+									<app-input-radio
+										[control]="detailPreInfoFormControl.controls.npo"
+										[data]="booleanData"
+										[isGrid]="true"
+										[class]="'pt-2'"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"
+										[isGridCols]="2"></app-input-radio>
+								</section>
+								<section>
+									<app-input-date
+										[control]="detailPreInfoFormControl.controls.npo_date"
+										[label]="'Date'"
+										[placeholder]="'DD-MM-YY'"
+										[errorRequired]="'Date is required'"
+										[isSubscript]="false"></app-input-date>
+								</section>
+								<section>
+									<app-input-time
+										[control]="detailPreInfoFormControl.controls.npo_time"
+										[label]="'NPO Time'"
+										[placeholder]="'--:--'"
+										[errorRequired]="'Time is required'"></app-input-time>
+								</section>
+
+								<section class="pt-2 mx-2">
+									<span class="text-primary-900"> {{ t("Pre-medication") }} : </span>
+								</section>
+								<section class="pt-2">
+									<app-input-radio
+										[control]="detailPreInfoFormControl.controls.pre_medication"
+										[data]="booleanData"
+										[isGrid]="true"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"
+										[isGridCols]="2"></app-input-radio>
+								</section>
+								<section class="col-span-2"></section>
+							</section>
+						</app-expansion-panel>
+					</app-accordion>
+				</section>
+
+				<section class="col-span-4">
+					<app-accordion>
+						<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+							<div slotTitle class="text-blue-900 font-semibold">
+								<section class="flex bg-accent-100 pt-2">
+									<span class="text-primary-900 font-semibold mx-2"> {{ t("Allergy") }} : </span>
+
+									<div class="pt-1">
+										<app-input-radio
+											[control]="detailPreInfoFormControl.controls.allergy"
+											[data]="booleanData"
+											[classRoot]="'radio-input-box'"
+											[isSubscript]="false"></app-input-radio>
+									</div>
+								</section>
+							</div>
+							<section class="grid-form grid-cols-4 gap-form">
+								<section class="col-span-4">
+									<app-input-textarea
+										[control]="detailPreInfoFormControl.controls.allergy_description"
+										[label]="t('Allergy')"
+										[placeholder]="t('Input Text')"></app-input-textarea>
+								</section>
+							</section>
+						</app-expansion-panel>
+					</app-accordion>
+				</section>
+
+				<section class="col-span-4">
+					<app-accordion>
+						<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+							<div slotTitle class="text-blue-900 font-semibold">{{ t("Vital Sign") }}</div>
+							<section class="grid-form grid-cols-4 gap-form">
+								<section class="col-span-4">
+									<app-table-base
+										[columns]="[
+											'Date & Time',
+											'BP (mm Hg)',
+											'Temp (°c)',
+											'PR(bpm)',
+											'RR/min',
+											'O2 SAT',
+											'NURSING / MEDICATION / TREATMENT'
+										]"
+										[elementId]="'opd-basic-table'"
+										[classRoot]="'basic-table opd-basic-table'">
+										<ng-container *ngFor="let control of [{}]; let i = index">
+											<tr>
+												<td>
+													<p class="text-body2 text-primary-default text-right font-normal">
+														<span>{{ t("Current date&time") }}</span>
+													</p>
+												</td>
+												<td>
+													<app-input-text
+														[control]="detailPreInfoFormControl.controls.vital_bp"
+														[type]="'number'"
+														[placeholder]="'BP'"
+														[isSubscript]="false"
+														[classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+												</td>
+												<td>
+													<app-input-text
+														[control]="detailPreInfoFormControl.controls.vital_temp"
+														[type]="'number'"
+														[placeholder]="'°c'"
+														[isSubscript]="false"
+														[classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+												</td>
+												<td>
+													<app-input-text
+														[control]="detailPreInfoFormControl.controls.vital_pr"
+														[type]="'number'"
+														[placeholder]="t('PR')"
+														[isSubscript]="false"
+														[classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+												</td>
+												<td>
+													<app-input-text
+														[control]="detailPreInfoFormControl.controls.vital_rr"
+														[type]="'number'"
+														[placeholder]="t('RR')"
+														[isSubscript]="false"
+														[classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+												</td>
+												<td>
+													<app-input-text
+														[control]="detailPreInfoFormControl.controls.vital_o2_sat"
+														[type]="'number'"
+														[placeholder]="t('O2 SAT')"
+														[isSubscript]="false"
+														[classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+												</td>
+												<td width="35%">
+													<app-input-text
+														[control]="detailPreInfoFormControl.controls.vital_note"
+														[type]="'text'"
+														[placeholder]="'Input Text'"
+														[isSubscript]="false"
+														[classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+												</td>
+											</tr>
+										</ng-container>
+									</app-table-base>
+								</section>
+
+								<section class="mx-2">
+									<span class="text-primary-900"> {{ t("Consciousness") }} : </span>
+								</section>
+								<section class="col-span-3"></section>
+
+								<section class="col-span-3 mx-2">
+									<app-input-radio
+										[control]="detailPreInfoFormControl.controls.consciousness"
+										[data]="consciousnessdData"
+										[isGrid]="true"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"
+										[isGridCols]="5"></app-input-radio>
+								</section>
+								<section></section>
+
+								<section class="mx-2">
+									<span class="text-primary-900"> {{ t("Respiratory Status") }} : </span>
+								</section>
+								<section class="col-span-3"></section>
+
+								<section class="col-span-4 mx-2">
+									<app-input-radio
+										[control]="detailPreInfoFormControl.controls.respiratory_status"
+										[data]="respiratoryStatusData"
+										[isGrid]="true"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"
+										[isGridCols]="2"></app-input-radio>
+								</section>
+
+								<section class="mx-2">
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.oxygen"
+										[label]="t('Oxygen')"
+										[placeholder]="t('0')"
+										[suffixTemplate]="durationUnitTemplate">
+										<ng-template #durationUnitTemplate>
+											<span class="mr-2"> l/min. </span>
+										</ng-template>
+									</app-input-text>
+								</section>
+								<section>
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.oxygen_via"
+										[label]="t('Via')"
+										[placeholder]="t('Input Via')"></app-input-text>
+								</section>
+								<section class="col-span-2">
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.other_status_description"
+										[label]="t('Other')"
+										[placeholder]="t('Input Text')"></app-input-text>
+								</section>
+
+								<section class="mx-2">
+									<span class="text-primary-900"> {{ t("Limitation") }} : </span>
+								</section>
+								<section class="col-span-3"></section>
+
+								<section class="mx-2">
+									<app-input-radio
+										[control]="detailPreInfoFormControl.controls.limitation"
+										[data]="noneData"
+										[isGrid]="true"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"
+										[isGridCols]="1"></app-input-radio>
+								</section>
+								<section class="col-span-3"></section>
+
+								<section class="flex col-span-4">
+									<div class="px-4">
+										<app-input-checkbox
+											[control]="detailPreInfoFormControl.controls.limitation_visual"
+											[color]="'primary'"
+											[isChecked]="false"
+											[label]="''"></app-input-checkbox>
+									</div>
+
+									<div class="w-full">
+										<app-input-text
+											[control]="detailPreInfoFormControl.controls.visual_description"
+											[label]="t('Visual')"
+											[placeholder]="t('Input Visual')"></app-input-text>
+									</div>
+								</section>
+
+								<section class="flex col-span-4">
+									<div class="px-4">
+										<app-input-checkbox
+											[control]="detailPreInfoFormControl.controls.limitation_auditory"
+											[color]="'primary'"
+											[isChecked]="false"
+											[label]="''"></app-input-checkbox>
+									</div>
+
+									<div class="w-full">
+										<app-input-text
+											[control]="detailPreInfoFormControl.controls.auditory_description"
+											[label]="t('Auditory')"
+											[placeholder]="t('Input Auditory')"></app-input-text>
+									</div>
+								</section>
+
+								<section class="flex col-span-4">
+									<div class="px-4">
+										<app-input-checkbox
+											[control]="detailPreInfoFormControl.controls.limitation_loss_of_limb"
+											[color]="'primary'"
+											[isChecked]="false"
+											[label]="''"></app-input-checkbox>
+									</div>
+
+									<div class="w-full">
+										<app-input-text
+											[control]="detailPreInfoFormControl.controls.loss_of_limbs_description"
+											[label]="t('Loss of limb(s)')"
+											[placeholder]="t('Input Loss of lime(s)')"></app-input-text>
+									</div>
+								</section>
+
+								<section class="flex col-span-4">
+									<div class="px-4">
+										<app-input-checkbox
+											[control]="detailPreInfoFormControl.controls.limitation_prosthesis"
+											[color]="'primary'"
+											[isChecked]="false"
+											[label]="''"></app-input-checkbox>
+									</div>
+
+									<div class="w-full">
+										<app-input-text
+											[control]="detailPreInfoFormControl.controls.prosthesis_description"
+											[label]="t('Prosthesis')"
+											[placeholder]="t('Input Prothesis')"></app-input-text>
+									</div>
+								</section>
+
+								<section class="flex col-span-4">
+									<div class="px-4">
+										<app-input-checkbox
+											[control]="detailPreInfoFormControl.controls.limitation_speech"
+											[color]="'primary'"
+											[isChecked]="false"
+											[label]="''"></app-input-checkbox>
+									</div>
+
+									<div class="w-full">
+										<app-input-text
+											[control]="detailPreInfoFormControl.controls.speech_description"
+											[label]="t('Speech')"
+											[placeholder]="t('Input Speech')"></app-input-text>
+									</div>
+								</section>
+
+								<section class="flex col-span-4">
+									<div class="px-4">
+										<app-input-checkbox
+											[control]="detailPreInfoFormControl.controls.limitation_other"
+											[color]="'primary'"
+											[isChecked]="false"
+											[label]="''"></app-input-checkbox>
+									</div>
+
+									<div class="w-full">
+										<app-input-text
+											[control]="detailPreInfoFormControl.controls.other_description"
+											[label]="t('Other')"
+											[placeholder]="t('Input Other')"></app-input-text>
+									</div>
+								</section>
+							</section>
+						</app-expansion-panel>
+					</app-accordion>
+				</section>
+
+				<section class="col-span-4">
+					<app-accordion>
+						<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+							<div slotTitle class="text-blue-900 font-semibold">{{ t("On Arrival to OR") }}</div>
+							<section class="grid-form grid-cols-4 gap-form">
+								<section class="mx-2 pt-2">
+									<app-input-radio
+										[control]="detailPreInfoFormControl.controls.on_arrival_to_or"
+										[data]="noneData"
+										[isGrid]="true"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"
+										[isGridCols]="1"></app-input-radio>
+								</section>
+								<section class="col-span-3"></section>
+
+								<section class="mx-4">
+									<app-input-checkbox
+										[classRoot]="'radio-checkbox'"
+										[color]="'primary'"
+										[control]="detailPreInfoFormControl.controls.on_arrival_to_or_ng_tube"
+										[isChecked]="false"
+										[label]="'NG Tube'"></app-input-checkbox>
+								</section>
+
+								<section class="col-span-2">
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.ng_tube_description"
+										[label]="t('NG Tube')"
+										[placeholder]="t('Input Tube')"></app-input-text>
+								</section>
+								<section></section>
+
+								<section class="mx-4">
+									<app-input-checkbox
+										[classRoot]="'radio-checkbox'"
+										[color]="'primary'"
+										[isChecked]="false"
+										[control]="detailPreInfoFormControl.controls.on_arrival_to_or_chest_tube"
+										[label]="'Chest Tube'"></app-input-checkbox>
+								</section>
+
+								<section>
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.foleys_catheter_urine_volume"
+										[label]="t('Volume')"
+										[placeholder]="t('0')"
+										[suffixTemplate]="durationUnitTemplate">
+										<ng-template #durationUnitTemplate>
+											<span class="mr-2"> ml. </span>
+										</ng-template>
+									</app-input-text>
+								</section>
+								<section>
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.foleys_catheter_urine_color"
+										[label]="t('Color')"
+										[placeholder]="t('Input Color')"></app-input-text>
+								</section>
+								<section></section>
+
+								<section class="mx-4">
+									<app-input-checkbox
+										[classRoot]="'radio-checkbox'"
+										[control]="detailPreInfoFormControl.controls.on_arrival_to_or_foleys_catheter"
+										[color]="'primary'"
+										[isChecked]="false"
+										[label]="'Foley’s Catheter Urine'"></app-input-checkbox>
+								</section>
+
+								<section>
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.chest_tube_volume"
+										[label]="t('Volume')"
+										[placeholder]="t('0')"
+										[suffixTemplate]="durationUnitTemplate">
+										<ng-template #durationUnitTemplate>
+											<span class="mr-2"> ml. </span>
+										</ng-template>
+									</app-input-text>
+								</section>
+								<section>
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.chest_tube_color"
+										[label]="t('Color')"
+										[placeholder]="t('Input Color')"></app-input-text>
+								</section>
+								<section></section>
+
+								<section class="mx-4">
+									<app-input-checkbox
+										[classRoot]="'radio-checkbox'"
+										[color]="'primary'"
+										[control]="detailPreInfoFormControl.controls.on_arrival_to_or_drain"
+										[isChecked]="false"
+										[label]="'Drain'"></app-input-checkbox>
+								</section>
+
+								<section>
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.drain_volume"
+										[label]="t('Volume')"
+										[placeholder]="t('0')"
+										[suffixTemplate]="durationUnitTemplate">
+										<ng-template #durationUnitTemplate>
+											<span class="mr-2"> ml. </span>
+										</ng-template>
+									</app-input-text>
+								</section>
+								<section>
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.drain_color"
+										[label]="t('Color')"
+										[placeholder]="t('Input Color')"></app-input-text>
+								</section>
+								<section></section>
+
+								<section class="mx-4">
+									<app-input-checkbox
+										[classRoot]="'radio-checkbox'"
+										[color]="'primary'"
+										[isChecked]="false"
+										[control]="detailPreInfoFormControl.controls.on_arrival_to_or_other"
+										[label]="'Other'"></app-input-checkbox>
+								</section>
+
+								<section class="col-span-2">
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.on_arrival_to_or_other_description"
+										[label]="t('Other')"
+										[placeholder]="t('Input Other')"></app-input-text>
+								</section>
+								<section></section>
+
+								<section class="col-span-4 mx-4">
+									<app-input-checkbox
+										[classRoot]="'radio-checkbox'"
+										[color]="'primary'"
+										[isChecked]="false"
+										[control]="detailPreInfoFormControl.controls.on_arrival_to_or_cvp_line"
+										[label]="'CVP Line'"></app-input-checkbox>
+								</section>
+
+								<section class="col-span-4 mx-4">
+									<app-input-checkbox
+										[classRoot]="'radio-checkbox'"
+										[color]="'primary'"
+										[isChecked]="false"
+										[control]="detailPreInfoFormControl.controls.on_arrival_to_or_art_line"
+										[label]="'Art. Line'"></app-input-checkbox>
+								</section>
+
+								<section class="col-span-4 mx-4">
+									<app-input-checkbox
+										[classRoot]="'radio-checkbox'"
+										[color]="'primary'"
+										[isChecked]="false"
+										[control]="detailPreInfoFormControl.controls.on_arrival_to_or_iv_infusion"
+										[label]="'IV Infusion'"></app-input-checkbox>
+								</section>
+
+								<section class="col-span-2 ml-12">
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.iv_infusion_type1"
+										[label]="t('Type')"
+										[placeholder]="t('Input Type')"></app-input-text>
+								</section>
+
+								<section>
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.iv_infusion_rate1"
+										[label]="t('Rate')"
+										[placeholder]="t('0')"
+										[suffixTemplate]="durationUnitTemplate">
+										<ng-template #durationUnitTemplate>
+											<span class="mr-2"> ml/hr. </span>
+										</ng-template>
+									</app-input-text>
+								</section>
+
+								<section class="col-span-2 ml-12">
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.iv_infusion_type2"
+										[label]="t('Type')"
+										[placeholder]="t('Input Type')"></app-input-text>
+								</section>
+
+								<section>
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.iv_infusion_rate2"
+										[label]="t('Rate')"
+										[placeholder]="t('0')"
+										[suffixTemplate]="durationUnitTemplate">
+										<ng-template #durationUnitTemplate>
+											<span class="mr-2"> ml/hr. </span>
+										</ng-template>
+									</app-input-text>
+								</section>
+
+								<section class="col-span-2 ml-12">
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.iv_infusion_type3"
+										[label]="t('Type')"
+										[placeholder]="t('Input Type')"></app-input-text>
+								</section>
+
+								<section>
+									<app-input-text
+										[control]="detailPreInfoFormControl.controls.iv_infusion_rate3"
+										[label]="t('Rate')"
+										[placeholder]="t('0')"
+										[suffixTemplate]="durationUnitTemplate">
+										<ng-template #durationUnitTemplate>
+											<span class="mr-2"> ml/hr. </span>
+										</ng-template>
+									</app-input-text>
+								</section>
+							</section>
+						</app-expansion-panel>
+					</app-accordion>
+				</section>
+
+				<section class="col-span-4">
+					<app-accordion>
+						<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+							<div slotTitle class="text-blue-900 font-semibold">
+								<span class="font-medium text-primary-900 text-label1 mx-2">
+									{{ t("Pre-op routined explained") }} :
+								</span>
+							</div>
+							<div slotCta>
+								<section class="flex justify-between items-center col-span-4 bg-accent-100 pt-2" style="width: 100%">
+									<div class="flex justify-end items-center" style="width: 100%">
+										<!-- Direct width setting and ensuring content is right-aligned -->
+										<span class="text-primary-900 text-label1 mx-2">Done by</span>
+										<app-input-text
+											[control]="detailPreInfoFormControl.controls.done_by"
+											[label]="t('Type')"
+											[placeholder]="t('Input Type')"
+											[ngClass]="'mx-2 mt-2'"></app-input-text>
+										<app-input-time
+											[control]="detailPreInfoFormControl.controls.done_time"
+											[ngClass]="'mr-2 mt-2'"
+											[label]="'Time'"
+											[placeholder]="'--:--'"></app-input-time>
+									</div>
+								</section>
+							</div>
+							<section class="grid-form grid-cols-4 gap-form">
+								<section class="col-span-4">
+									<app-input-textarea
+										[control]="detailPreInfoFormControl.controls.note"
+										[label]="t('Note')"
+										[placeholder]="t('Input Text')"></app-input-textarea>
+								</section>
+							</section>
+						</app-expansion-panel>
+					</app-accordion>
+				</section>
+			</section>
+			<hr />
+			<app-update-at-info-v2 *ngIf="preUpdateAt" [updatedAt]="preUpdateAt" [updatedBy]="preUpdatedByName"> </app-update-at-info-v2>
+		</app-block-info>
+	</ng-template>
+
+	<ng-template #intraOperationTemplate>
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">Intra-operative nursing record</div>
+			<div slotBlockCta>
+				<!-- <app-button class="pt-1" [color]="'accent'" [size]="'sm'">
+					<app-icon [icon]="'print'"></app-icon>
+					<span>{{ t("print") }}</span>
+				</app-button> -->
+			</div>
+
+			<section class="" *ngIf="nurseIntraopFormControl.controls">
+				<div class="flex flex-row gap-2 items-center mb-4">
+					<label class="text-primary-900" for="">Patient Received from:</label>
+					<div class="flex flex-row gap-4">
+						<app-input-radio
+							[control]="nurseIntraopFormControl.controls.patient_received_from"
+							class="flex items-center"
+							[isGrid]="true"
+							[isGridCols]="5"
+							[gridGap]="'sm'"
+							[data]="patientReceivedFrom"
+							[isTextNormal]="true"
+							[isSubscript]="false"></app-input-radio>
+						<app-input-text
+							[control]="nurseIntraopFormControl.controls.patient_received_from_other_description"
+							[type]="'text'"
+							[label]="'Other'"
+							[placeholder]="'Input Text'"
+							[classField]="'borderless input-w-sm inc-dec-remover'"
+							[elementId]="'family-history-input-table-data'"
+							[isSubscript]="false"
+							[isInitiallyFocused]="true"
+							class="flex-grow">
+						</app-input-text>
+					</div>
+				</div>
+
+				<div class="col-span-4 mb-2">
+					<app-cascade-select
+						[placeholder]="'--Search pre-operative diagnosis--'"
+						[parentTitle]="'Pre-operative Diagnosis'"
+						[parentApi]="medicalCodeParent"
+						[parentFilters]="intakeFilter"
+						[childApi]="medicalCodeChlid"
+						[childFilters]="intakeOptionFilter"
+						[isChildSearchable]="true"
+						(selectionChanged)="preDiagnosisSelectionChangedEvent($event)"
+						[parentDefaultSelectedValue]="preDiagnosisCascadeSelect?.parent ?? null"
+						[childDefaultSelectedValue]="preDiagnosisCascadeSelect?.child ?? null"
+						[isChildSelectionMultiple]="true"
+						[childOptionTemplateRef]="childOptionTemplate">
+						<ng-template let-item="data" #childOptionTemplate>
+							<div class="flex flex-col gap-xxs">
+								<span>{{ item.id }}</span>
+								<app-text-badge [status]="'primary'">{{ item.value }}</app-text-badge>
+							</div>
+						</ng-template>
+					</app-cascade-select>
+				</div>
+
+				<div class="col-span-4 mb-2">
+					<app-cascade-select
+						[placeholder]="'--Search post-operative diagnosis--'"
+						[parentTitle]="'Post-Diagnosis'"
+						[parentApi]="medicalCodeParent"
+						[parentFilters]="intakeFilter"
+						[childApi]="medicalCodeChlid"
+						[childFilters]="intakeOptionFilter"
+						[isChildSearchable]="true"
+						[isChildSelectionMultiple]="true"
+						(selectionChanged)="postDiagnosisSelectionChangedEvent($event)"
+						[parentDefaultSelectedValue]="postDiagnosisCascadeSelect?.parent ?? null"
+						[childDefaultSelectedValue]="postDiagnosisCascadeSelect?.child ?? null"
+						[childOptionTemplateRef]="childOptionTemplate">
+						<ng-template let-item="data" #childOptionTemplate>
+							<div class="flex flex-col gap-xxs">
+								<span>{{ item.id }}</span>
+								<app-text-badge [status]="'primary'">{{ item.value }}</app-text-badge>
+							</div>
+						</ng-template>
+					</app-cascade-select>
+				</div>
+
+				<div class="col-span-4 mb-2">
+					<app-input-text
+						[label]="t('Operation name')"
+						[control]="nurseIntraopFormControl.controls.operation_name"
+						[placeholder]="t('Input Text')">
+					</app-input-text>
+				</div>
+
+				<div class="col-span-4 text-primary-900">Anesthetic Technique:</div>
+				<div class="col-span-4 grid-form grid-cols-3">
+					<app-input-checkbox
+						*ngFor="let item of anestheticTechnique"
+						[color]="'primary'"
+						[isChecked]="item.checked"
+						[control]="getFormControl('anestheticTechnique', item.label)"
+						[label]="item.label"></app-input-checkbox>
+					<app-input-text
+						[label]="t('Other')"
+						[control]="nurseIntraopFormControl.controls.anesthetic_technique_other_description"
+						[placeholder]="t('Input Text')">
+					</app-input-text>
+				</div>
+
+				<app-accordion>
+					<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+						<div slotTitle class="text-blue-900 font-semibold">Goal : Asepsis Maintainece</div>
+
+						<div class="col-span-4 grid-form grid-cols-6">
+							<div class="col-span-1 text-primary-900">Shave in OR:</div>
+							<div class="col-span-3">
+								<app-input-radio
+									[data]="shaveInOr"
+									[isGrid]="true"
+									[classRoot]="'radio-input-box'"
+									[isSubscript]="false"
+									[control]="nurseIntraopFormControl.controls.shave_in_or"
+									[isGridCols]="3">
+								</app-input-radio>
+							</div>
+							<div class="col-span-2"></div>
+						</div>
+
+						<div class="col-span-4 grid-form grid-cols-6">
+							<div class="col-span-1 text-primary-900">Pre-site Skin condition:</div>
+							<div class="col-span-3">
+								<app-input-radio
+									[data]="prepSiteSkinCondition"
+									[isGrid]="true"
+									[classRoot]="'radio-input-box'"
+									[isSubscript]="false"
+									[labelTemplateRef]="prepSiteSkinConditionTemplate"
+									[control]="nurseIntraopFormControl.controls.pre_site_skin_condition"
+									[isGridCols]="3">
+									<ng-template #prepSiteSkinConditionTemplate let-item="item">
+										<ng-container [ngSwitch]="true">
+											<ng-container *ngSwitchCase="item.label === 'Other'">
+												<div class="flex flex-row gap-2 items-center">
+													{{ item.label }}
+													<app-input-text
+														[type]="'text'"
+														[label]="'Other'"
+														[placeholder]="'Input Text'"
+														[classField]="'borderless input-w-sm inc-dec-remover'"
+														[elementId]="'family-history-input-table-data'"
+														[isSubscript]="false"
+														[isInitiallyFocused]="true"
+														[control]="nurseIntraopFormControl.controls.pre_site_skin_condition_other_description">
+													</app-input-text>
+												</div>
+											</ng-container>
+											<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+										</ng-container>
+									</ng-template>
+								</app-input-radio>
+							</div>
+						</div>
+
+						<div class="col-span-4 grid-form grid-cols-6">
+							<div class="col-span-1 text-primary-900">Pre-solution : Scrub</div>
+							<div class="col-span-4">
+								<app-input-radio
+									[data]="prepSolutionScrub"
+									[isGrid]="true"
+									[classRoot]="'radio-input-box'"
+									[isSubscript]="false"
+									[control]="nurseIntraopFormControl.controls.pre_solution_scrub"
+									[labelTemplateRef]="prepSolutionScrubTemplate"
+									[isGridCols]="4">
+									<ng-template #prepSolutionScrubTemplate let-item="item">
+										<ng-container [ngSwitch]="true">
+											<ng-container *ngSwitchCase="item.label === 'Other'">
+												<div class="flex flex-row gap-2 items-center">
+													{{ item.label }}
+													<app-input-text
+														[type]="'text'"
+														[label]="'Other'"
+														[placeholder]="'Input Text'"
+														[classField]="'borderless input-w-sm inc-dec-remover'"
+														[elementId]="'family-history-input-table-data'"
+														[isSubscript]="false"
+														[isInitiallyFocused]="true"
+														[control]="nurseIntraopFormControl.controls.pre_solution_scrub_other_description">
+													</app-input-text>
+												</div>
+											</ng-container>
+											<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+										</ng-container>
+									</ng-template>
+								</app-input-radio>
+							</div>
+						</div>
+
+						<div class="col-span-4 grid-form grid-cols-6 mb-4">
+							<div class="col-span-1 text-primary-900">Pre-solution : Paint</div>
+							<div class="col-span-4">
+								<app-input-radio
+									[data]="prepSolutionPaint"
+									[control]="nurseIntraopFormControl.controls.pre_solution_paint"
+									[isGrid]="true"
+									[classRoot]="'radio-input-box'"
+									[isSubscript]="false"
+									[labelTemplateRef]="prepSolutionPaintTemplate"
+									[isGridCols]="4">
+									<ng-template #prepSolutionPaintTemplate let-item="item">
+										<ng-container [ngSwitch]="true">
+											<ng-container *ngSwitchCase="item.label === 'Other'">
+												<div class="flex flex-row gap-2 items-center">
+													{{ item.label }}
+													<app-input-text
+														[type]="'text'"
+														[label]="'Other'"
+														[control]="nurseIntraopFormControl.controls.pre_solution_paint_other_description"
+														[placeholder]="'Input Text'"
+														[classField]="'borderless input-w-sm inc-dec-remover'"
+														[elementId]="'family-history-input-table-data'"
+														[isSubscript]="false"
+														[isInitiallyFocused]="true"
+														class="">
+													</app-input-text>
+												</div>
+											</ng-container>
+											<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+										</ng-container>
+									</ng-template>
+								</app-input-radio>
+							</div>
+						</div>
+
+						<div class="col-span-4 grid-form grid-cols-6">
+							<div class="col-span-1 text-primary-900">Urinary Catheter:</div>
+							<div class="col-span-1">Inserted in OR</div>
+							<div class="col-span-3">
+								<app-input-radio
+									[control]="nurseIntraopFormControl.controls.urinary_catheter"
+									[data]="urinaryCatheterRadio"
+									[isGrid]="true"
+									[classRoot]="'radio-input-box'"
+									[isSubscript]="false"
+									[isGridCols]="3">
+								</app-input-radio>
+							</div>
+						</div>
+
+						<div class="col-span-4 grid-form grid-cols-6">
+							<div class="col-span-1 text-primary-900">NG Tube:</div>
+							<div class="col-span-1">Inserted in OR</div>
+							<div class="col-span-3">
+								<app-input-radio
+									[data]="ngTubeRadio"
+									[control]="nurseIntraopFormControl.controls.ng_tube"
+									[isGrid]="true"
+									[classRoot]="'radio-input-box'"
+									[isSubscript]="false"
+									[isGridCols]="3">
+								</app-input-radio>
+							</div>
+						</div>
+					</app-expansion-panel>
+				</app-accordion>
+
+				<app-accordion>
+					<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+						<div slotTitle class="text-blue-900 font-semibold">Goal : Patient Free of Position Related Injury</div>
+						<div class="col-span-4 text-primary-900">Surgical position:</div>
+						<div class="col-span-4 grid-form grid-cols-4 mb-4">
+							<div *ngFor="let item of surgicalPosition" class="flex flex-row">
+								<app-input-checkbox
+									[color]="'primary'"
+									[control]="getFormControl('surgicalPosition', item.label)"
+									[isChecked]="false"
+									[label]="item.label">
+								</app-input-checkbox>
+								<ng-container *ngIf="item.children != null">
+									<ng-container *ngFor="let innerItem of item.children">
+										<ng-container *ngIf="innerItem.type === 'checkbox'">
+											<app-input-checkbox
+												[color]="'primary'"
+												class="ml-2"
+												[isChecked]="false"
+												[control]="getFormControl('surgicalPosition', innerItem.label)"
+												[label]="innerItem.label">
+											</app-input-checkbox>
+										</ng-container>
+										<ng-container *ngIf="innerItem.type === 'text'">
+											<app-input-text
+												[control]="nurseIntraopFormControl.controls.surgical_position_other_description"
+												[type]="'text'"
+												[label]="innerItem.label"
+												[placeholder]="'Input Text'"
+												[classField]="'borderless input-w-sm inc-dec-remover'"
+												[elementId]="'family-history-input-table-data'"
+												[isSubscript]="false"
+												[isInitiallyFocused]="true"
+												class="w-full ml-4">
+											</app-input-text>
+										</ng-container>
+									</ng-container>
+								</ng-container>
+							</div>
+						</div>
+
+						<div class="col-span-4 text-primary-900">OR Table:</div>
+						<div class="col-span-4">
+							<app-input-radio
+								[data]="orTable"
+								[isGrid]="true"
+								[classRoot]="'radio-input-box'"
+								[isSubscript]="false"
+								[labelTemplateRef]="prepSolutionScrubTemplate"
+								[control]="nurseIntraopFormControl.controls.or_table"
+								[isGridCols]="2">
+								<ng-template #prepSolutionScrubTemplate let-item="item">
+									<ng-container [ngSwitch]="true">
+										<ng-container *ngSwitchCase="item.label === 'Other'">
+											<div class="flex flex-row gap-2 items-center">
+												{{ item.label }}
+												<app-input-text
+													[type]="'text'"
+													[control]="nurseIntraopFormControl.controls.or_table_other_description"
+													[label]="'Other'"
+													[placeholder]="'Input Text'"
+													[classField]="'borderless input-w-sm inc-dec-remover'"
+													[elementId]="'family-history-input-table-data'"
+													[isSubscript]="false"
+													[isInitiallyFocused]="true"
+													class="w-full ml-4">
+												</app-input-text>
+											</div>
+										</ng-container>
+										<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+									</ng-container>
+								</ng-template>
+							</app-input-radio>
+						</div>
+
+						<hr class="mt-4 mb-4" />
+
+						<div class="text-blue-900 font-semibold col-span-4 mb-8">Position Devices:</div>
+						<div class="grid-form grid-cols-2 mb-4">
+							<div class="flex flex-col col-span-1">
+								<div class="text-primary-900">Head Supports:</div>
+								<div *ngFor="let item of headSupports" class="flex">
+									<app-input-checkbox
+										[control]="getFormControl('headSupports', item.label)"
+										[color]="'primary'"
+										[isChecked]="false"
+										[label]="item.label">
+									</app-input-checkbox>
+									<ng-container *ngIf="item.children != null">
+										<ng-container *ngFor="let innerItem of item.children">
+											<ng-container *ngIf="innerItem.type === 'text'">
+												<app-input-text
+													[type]="'text'"
+													[label]="innerItem.label"
+													[control]="nurseIntraopFormControl.controls.head_supports_other_description"
+													[placeholder]="'Input Text'"
+													[classField]="'borderless input-w-sm inc-dec-remover'"
+													[elementId]="'family-history-input-table-data'"
+													[isSubscript]="false"
+													[isInitiallyFocused]="true"
+													class="ml-4">
+												</app-input-text>
+											</ng-container>
+										</ng-container>
+									</ng-container>
+								</div>
+							</div>
+							<div class="flex flex-col col-span-1">
+								<div class="text-primary-900">Arm Supports:</div>
+								<div *ngFor="let item of armSupports" class="flex">
+									<app-input-checkbox
+										[control]="getFormControl('armSupports', item.label)"
+										[color]="'primary'"
+										[isChecked]="false"
+										[label]="item.label">
+									</app-input-checkbox>
+									<ng-container *ngIf="item.children != null">
+										<ng-container *ngFor="let innerItem of item.children">
+											<ng-container *ngIf="innerItem.type === 'checkbox'">
+												<app-input-checkbox
+													[color]="'primary'"
+													[control]="getFormControl('armSupports ' + item.label, innerItem.label)"
+													class="ml-2"
+													[isChecked]="false"
+													[label]="innerItem.label">
+												</app-input-checkbox>
+											</ng-container>
+											<ng-container *ngIf="innerItem.type === 'text'">
+												<app-input-text
+													[type]="'text'"
+													[label]="innerItem.label"
+													[control]="nurseIntraopFormControl.controls.arm_support_other_description"
+													[placeholder]="'Input Text'"
+													[classField]="'borderless input-w-sm inc-dec-remover'"
+													[elementId]="'family-history-input-table-data'"
+													[isSubscript]="false"
+													[isInitiallyFocused]="true"
+													class="ml-4">
+												</app-input-text>
+											</ng-container>
+										</ng-container>
+									</ng-container>
+								</div>
+							</div>
+						</div>
+
+						<div class="grid-form grid-cols-2 mb-4">
+							<div class="flex flex-col col-span-1">
+								<div class="text-primary-900">Body Supports:</div>
+								<div class="grid grid-cols-2">
+									<div *ngFor="let item of bodySupports" class="flex">
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="false"
+											[control]="getFormControl('bodySupports', item.label)"
+											[label]="item.label">
+										</app-input-checkbox>
+										<ng-container *ngIf="item.children != null">
+											<ng-container *ngFor="let innerItem of item.children">
+												<ng-container *ngIf="innerItem.type === 'text'">
+													<app-input-text
+														[type]="'text'"
+														[label]="innerItem.label"
+														[control]="nurseIntraopFormControl.controls.body_supports_other_description"
+														[placeholder]="'Input Text'"
+														[classField]="'borderless input-w-sm inc-dec-remover'"
+														[elementId]="'family-history-input-table-data'"
+														[isSubscript]="false"
+														[isInitiallyFocused]="true"
+														class="ml-4">
+													</app-input-text>
+												</ng-container>
+											</ng-container>
+										</ng-container>
+									</div>
+								</div>
+							</div>
+							<div class="flex flex-col col-span-1">
+								<div class="text-primary-900">Leg/Foot Supports:</div>
+								<div class="grid grid-cols-2">
+									<div *ngFor="let item of legSupports" class="flex">
+										<app-input-checkbox
+											[control]="getFormControl('legSupports', item.label)"
+											[color]="'primary'"
+											[isChecked]="false"
+											[label]="item.label">
+										</app-input-checkbox>
+										<ng-container *ngIf="item.children != null">
+											<ng-container *ngFor="let innerItem of item.children">
+												<ng-container *ngIf="innerItem.type === 'checkbox'">
+													<app-input-checkbox
+														[color]="'primary'"
+														class="ml-2"
+														[control]="nurseIntraopFormControl.controls.leg_foot_support_other_description"
+														[isChecked]="false"
+														[label]="innerItem.label">
+													</app-input-checkbox>
+												</ng-container>
+												<ng-container *ngIf="innerItem.type === 'text'">
+													<app-input-text
+														[control]="nurseIntraopFormControl.controls.leg_foot_support_other_description"
+														[type]="'text'"
+														[label]="innerItem.label"
+														[placeholder]="'Input Text'"
+														[classField]="'borderless input-w-sm inc-dec-remover'"
+														[elementId]="'family-history-input-table-data'"
+														[isSubscript]="false"
+														[isInitiallyFocused]="true"
+														class="ml-4">
+													</app-input-text>
+												</ng-container>
+											</ng-container>
+										</ng-container>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="grid-form grid-cols-2 mb-4">
+							<div class="flex flex-col col-span-1">
+								<div text-blue-900 font-semibold>Equipment:</div>
+								<div class="grid grid-cols-2">
+									<div *ngFor="let item of equipment" class="flex">
+										<app-input-checkbox
+											[control]="getFormControl('equipment', item.label)"
+											[color]="'primary'"
+											[isChecked]="false"
+											[label]="item.label">
+										</app-input-checkbox>
+										<ng-container *ngIf="item.children != null">
+											<ng-container *ngFor="let innerItem of item.children">
+												<ng-container *ngIf="innerItem.type === 'text'">
+													<app-input-text
+														[type]="'text'"
+														[control]="nurseIntraopFormControl.controls.equipment_other_description"
+														[label]="innerItem.label"
+														[placeholder]="'Input Text'"
+														[classField]="'borderless input-w-sm inc-dec-remover'"
+														[elementId]="'family-history-input-table-data'"
+														[isSubscript]="false"
+														[isInitiallyFocused]="true"
+														class="ml-4">
+													</app-input-text>
+												</ng-container>
+											</ng-container>
+										</ng-container>
+									</div>
+								</div>
+							</div>
+							<div class="flex flex-col col-span-1">
+								<div text-blue-900 font-semibold>Ground Pad site:</div>
+								<div *ngFor="let item of groundPadSite" class="flex">
+									<app-input-checkbox
+										[color]="'primary'"
+										[isChecked]="false"
+										[control]="getFormControl('groundPadSite', item.label)"
+										[label]="item.label">
+									</app-input-checkbox>
+									<ng-container *ngIf="item.children != null">
+										<ng-container *ngFor="let innerItem of item.children">
+											<ng-container *ngIf="innerItem.type === 'checkbox'">
+												<app-input-checkbox
+													[color]="'primary'"
+													class="ml-2"
+													[isChecked]="false"
+													[control]="getFormControl('groundPadSite' + item.label, innerItem.label)"
+													[label]="innerItem.label">
+												</app-input-checkbox>
+											</ng-container>
+											<ng-container *ngIf="innerItem.type === 'text'">
+												<app-input-text
+													[type]="'text'"
+													[label]="innerItem.label"
+													[control]="nurseIntraopFormControl.controls.ground_pad_site_other_description"
+													[placeholder]="'Input Text'"
+													[classField]="'borderless input-w-sm inc-dec-remover'"
+													[elementId]="'family-history-input-table-data'"
+													[isSubscript]="false"
+													[isInitiallyFocused]="true"
+													class="ml-4">
+												</app-input-text>
+											</ng-container>
+										</ng-container>
+									</ng-container>
+								</div>
+							</div>
+						</div>
+					</app-expansion-panel>
+				</app-accordion>
+
+				<app-accordion>
+					<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+						<div slotTitle class="text-blue-900 font-semibold">
+							Goal: Patient Free of Procedure Related Complication
+						</div>
+						<div class="grid-form grid-cols-10">
+							<div class="col-span-1 text-primary-900">Tourniquet:</div>
+							<div class="col-span-2">
+								<app-input-radio
+									[data]="tourniquet"
+									[control]="nurseIntraopFormControl.controls.tourniquet"
+									[isGrid]="true"
+									[classRoot]="'radio-input-box'"
+									[isSubscript]="false"
+									[isGridCols]="2">
+								</app-input-radio>
+							</div>
+							<div class="col-span-2"></div>
+						</div>
+						<div class="grid-form grid-cols-10 mb-4">
+							<div class="col-span-1 text-primary-900">Site:</div>
+							<div class="col-span-5">
+								<ng-container *ngFor="let item of site">
+									<div class="grid grid-cols-10 mb-2">
+										<div class="col-span-4 flex">
+											<app-input-checkbox
+												[color]="'primary'"
+												[control]="getFormControl('site', item.label)"
+												class="ml-2"
+												[isChecked]="false"
+												[label]="item.label">
+											</app-input-checkbox>
+											<ng-container *ngIf="item.children != null">
+												<ng-container *ngFor="let innerItem of item.children">
+													<ng-container *ngIf="innerItem.type === 'checkbox'">
+														<app-input-checkbox
+															[color]="'primary'"
+															class="ml-2"
+															[control]="getFormControl('site ' + item.label, innerItem.label)"
+															[isChecked]="false"
+															[label]="innerItem.label">
+														</app-input-checkbox>
+													</ng-container>
+												</ng-container>
+											</ng-container>
+										</div>
+										<ng-container *ngIf="item.children != null">
+											<ng-container *ngFor="let innerItem of item.children">
+												<ng-container *ngIf="innerItem.type === 'text' && innerItem.alias">
+													<div class="col-span-3 flex">
+														<div>{{ innerItem.label }}</div>
+														<app-input-text
+															[type]="'text'"
+															[control]="getFormControl('site pressure', innerItem.alias)"
+															[placeholder]="'0'"
+															[classField]="'borderless input-w-sm inc-dec-remover'"
+															[elementId]="'family-history-input-table-data'"
+															[isSubscript]="false"
+															[isInitiallyFocused]="true"
+															[suffixTemplate]="unitTemplate"
+															class="w-full ml-4">
+															<ng-template #unitTemplate>
+																<span class="mr-2"> {{ innerItem.unitTemplate }} </span>
+															</ng-template>
+														</app-input-text>
+													</div>
+												</ng-container>
+											</ng-container>
+										</ng-container>
+									</div>
+								</ng-container>
+							</div>
+						</div>
+						<div>
+							<ng-container *ngFor="let item of performTime">
+								<div class="grid-form grid-cols-10">
+									<div class="col-span-1 text-primary-900">#{{ item.id }}</div>
+									<div class="col-span-3 grid grid-cols-2">
+										<div class="col-span-1 mr-2">
+											<app-input-time
+												[format]="24"
+												[control]="getFormControl('performTime on', item.id)"
+												[ngClass]="'mr-2 mt-2'"
+												[label]="item.labelTimeOn"
+												[placeholder]="'--:--'"></app-input-time>
+										</div>
+										<div class="col-span-1">
+											<app-input-time
+												[format]="24"
+												[control]="getFormControl('performTime off', item.id)"
+												[ngClass]="'mr-2 mt-2'"
+												[label]="item.labelTimeOff"
+												[placeholder]="'--:--'"></app-input-time>
+										</div>
+									</div>
+								</div>
+							</ng-container>
+						</div>
+
+						<hr class="mt-4 mb-4" />
+
+						<div class="grid-form grid-cols-10">
+							<div class="col-span-1 text-blue-900 font-semibold">IRRIGATION:</div>
+							<div class="col-span-2">
+								<app-input-radio
+									[data]="irrigation"
+									[isGrid]="true"
+									[control]="nurseIntraopFormControl.controls.irrigation"
+									[classRoot]="'radio-input-box'"
+									[isSubscript]="false"
+									[isGridCols]="2">
+								</app-input-radio>
+							</div>
+						</div>
+
+						<div>
+							<ng-container *ngFor="let item of irrigationType">
+								<div class="grid-form grid-cols-10 mb-4">
+									<div class="col-span-1 flex">
+										<app-input-checkbox
+											[color]="'primary'"
+											[control]="getFormControl('irrigationType', item.label)"
+											class="ml-2"
+											[isChecked]="false"
+											[label]="item.label">
+										</app-input-checkbox>
+									</div>
+									<div class="col-span-3 grid grid-cols-2">
+										<ng-container *ngIf="item.children != null">
+											<ng-container *ngIf="item.children.length == 1">
+												<div class="col-span-2" *ngFor="let innerItem of item.children">
+													<app-input-text
+														[type]="'text'"
+														[placeholder]="'0'"
+														[control]="getFormControl('irrigationType ' + item.label, item.label)"
+														[classField]="'borderless input-w-sm inc-dec-remover'"
+														[elementId]="'family-history-input-table-data'"
+														[isSubscript]="false"
+														[isInitiallyFocused]="true"
+														[suffixTemplate]="unitTemplate"
+														class="w-full ml-4">
+														<ng-template #unitTemplate>
+															<span class="mr-2"> {{ innerItem.unitTemplate }} </span>
+														</ng-template>
+													</app-input-text>
+												</div>
+											</ng-container>
+										</ng-container>
+										<ng-container *ngIf="item.label === 'Other #1'">
+											<div class="col-span-1 mr-2">
+												<app-input-text
+													[label]="'Other'"
+													[type]="'text'"
+													[control]="nurseIntraopFormControl.controls.irrigation_other_type"
+													[placeholder]="'Add other'"
+													[classField]="'borderless input-w-sm inc-dec-remover'"
+													[elementId]="'family-history-input-table-data'"
+													[isSubscript]="false"
+													[isInitiallyFocused]="true"
+													class="w-full ml-4">
+												</app-input-text>
+											</div>
+											<div class="col-span-1">
+												<app-input-text
+													[label]="'Volume'"
+													[control]="nurseIntraopFormControl.controls.irrigation_other_value"
+													[type]="'text'"
+													[placeholder]="'0'"
+													[classField]="'borderless input-w-sm inc-dec-remover'"
+													[elementId]="'family-history-input-table-data'"
+													[isSubscript]="false"
+													[isInitiallyFocused]="true"
+													[suffixTemplate]="unitTemplate"
+													class="w-full ml-4">
+													<ng-template #unitTemplate>
+														<span class="mr-2"> ml </span>
+													</ng-template>
+												</app-input-text>
+											</div>
+										</ng-container>
+									</div>
+								</div>
+							</ng-container>
+						</div>
+
+						<hr class="mt-4 mb-4" />
+
+						<div class="grid-form grid-cols-10">
+							<div class="col-span-1 text-blue-900 font-semibold mb-4">Medication added:</div>
+							<div class="col-span-2">
+								<app-input-radio
+									[data]="medicationAdded"
+									[control]="nurseIntraopFormControl.controls.medication_added"
+									[isGrid]="true"
+									[classRoot]="'radio-input-box'"
+									[isSubscript]="false"
+									[isGridCols]="2">
+								</app-input-radio>
+							</div>
+						</div>
+						<div class="text-primary-900">the drugs, the concentration, and dosage</div>
+						<div>
+							<app-input-textarea
+								[control]="nurseIntraopFormControl.controls.medication_added_description"
+								[label]="t('Medication Added')"
+								[placeholder]="t('Input Medication')"></app-input-textarea>
+						</div>
+
+						<hr class="mt-4 mb-4" />
+
+						<div class="grid-form grid-cols-10">
+							<div class="col-span-1 text-blue-900 font-semibold mb-4">Intra-operative X-Ray:</div>
+							<div class="col-span-2">
+								<app-input-radio
+									[data]="intraOperativeXrayRadio"
+									[isGrid]="true"
+									[classRoot]="'radio-input-box'"
+									[control]="nurseIntraopFormControl.controls.intra_operative_xray"
+									[isSubscript]="false"
+									[isGridCols]="2">
+								</app-input-radio>
+							</div>
+						</div>
+
+						<div class="grid-form grid-cols-10">
+							<div class="col-span-5 grid-cols-2" *ngFor="let item of intraOperativeXray">
+								<div class="flex mb-2">
+									<ng-container *ngIf="item.sibling != null">
+										<div class="col-span-1">
+											<app-input-checkbox
+												[color]="'primary'"
+												class="ml-2 flex"
+												[control]="getFormControl('intraOperativeXray', item.label)"
+												[isChecked]="false"
+												[label]="item.label">
+											</app-input-checkbox>
+										</div>
+										<div class="col-span-1">
+											<app-input-radio
+												[data]="item.sibling"
+												[control]="nurseIntraopFormControl.controls.intra_operative_xray_with_film"
+												[isGrid]="true"
+												[classRoot]="'radio-input-box'"
+												[isSubscript]="false"
+												class="flex"
+												[isGridCols]="2">
+											</app-input-radio>
+										</div>
+									</ng-container>
+									<ng-container *ngIf="item.sibling == null">
+										<div class="col-span-2">
+											<app-input-checkbox
+												[color]="'primary'"
+												class="ml-2 flex"
+												[isChecked]="false"
+												[control]="getFormControl('intraOperativeXray', item.label)"
+												[label]="item.label">
+											</app-input-checkbox>
+										</div>
+									</ng-container>
+								</div>
+								<div class="col-span-2 grid-form grid-cols-10 flex">
+									<div class="col-span-1">Film</div>
+									<div class="col-span-7">
+										<ng-container *ngFor="let innerItem of item.children">
+											<div class="mb-2">
+												<app-input-text
+													[label]="innerItem.label"
+													[type]="'text'"
+													[placeholder]="innerItem.label"
+													[classField]="'borderless input-w-sm inc-dec-remover'"
+													[elementId]="'family-history-input-table-data'"
+													[control]="getFormControl(item.label, innerItem.id)"
+													[isSubscript]="false"
+													[isInitiallyFocused]="true"
+													class="w-full ml-4">
+												</app-input-text>
+											</div>
+										</ng-container>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<hr class="mt-4 mb-4" />
+
+						<div class="grid-form grid-cols-10">
+							<div class="col-span-1 text-blue-900 font-semibold mb-4">Packing:</div>
+							<div class="col-span-2">
+								<app-input-radio
+									[data]="packing"
+									[isGrid]="true"
+									[control]="nurseIntraopFormControl.controls.packing"
+									[classRoot]="'radio-input-box'"
+									[isSubscript]="false"
+									[isGridCols]="2">
+								</app-input-radio>
+							</div>
+						</div>
+
+						<div class="mb-4">
+							<app-input-textarea [label]="t('Note')" [placeholder]="t('Input Text')"></app-input-textarea>
+						</div>
+
+						<div class="grid-form grid-cols-4 mb-4">
+							<div class="col-span-1">
+								<mat-radio-group [formControl]="nurseIntraopFormControl.controls.specimens">
+									<div class="flex">
+										<div class="text-blue-900 font-semibold">Specimens:</div>
+										<div class="ml-4">
+											<mat-radio-button
+												[value]="1"
+												[checked]="true"
+												[checked]="nurseIntraopFormControl.controls.specimens.value == '1'"
+												>None</mat-radio-button
+											>
+										</div>
+									</div>
+									<div class="flex">
+										<app-input-checkbox
+											[color]="'primary'"
+											class="ml-2 flex"
+											[isChecked]="false"
+											[label]="item.label"
+											*ngFor="let item of specimentsDetail"
+											[control]="getFormControl('specimentsDetail', item.label)"></app-input-checkbox>
+									</div>
+									<div class="flex flex-col justify-center" style="height: 100px !important">
+										<mat-radio-button
+											[value]="2"
+											[checked]="nurseIntraopFormControl.controls.specimens.value == '2'"
+											class="mb-6"
+											>sent with surgeon</mat-radio-button
+										>
+										<mat-radio-button [value]="3" [checked]="nurseIntraopFormControl.controls.specimens.value == '3'"
+											>sent with patient</mat-radio-button
+										>
+									</div>
+								</mat-radio-group>
+							</div>
+							<div class="col-span-1">
+								<div class="text-blue-900 font-semibold mb-2">Histology:</div>
+								<div>
+									<ng-container *ngFor="let item of histology">
+										<div class="mb-2 pr-2 pl-2">
+											<app-input-text
+												[label]="item.label"
+												[type]="'text'"
+												[control]="getFormControl('histology', item.label)"
+												[placeholder]="item.placeholder"
+												[classField]="'borderless input-w-sm inc-dec-remover'"
+												[elementId]="'family-history-input-table-data'"
+												[isSubscript]="false"
+												[isInitiallyFocused]="true"
+												class="w-full">
+											</app-input-text>
+										</div>
+									</ng-container>
+								</div>
+							</div>
+							<div class="col-span-1">
+								<div class="text-blue-900 font-semibold mb-2">Cultures:</div>
+								<div>
+									<ng-container *ngFor="let item of cultures">
+										<div class="mb-2 pr-2 pl-2">
+											<app-input-text
+												[label]="item.label"
+												[type]="'text'"
+												[control]="getFormControl('cultures', item.label)"
+												[placeholder]="item.placeholder"
+												[classField]="'borderless input-w-sm inc-dec-remover'"
+												[elementId]="'family-history-input-table-data'"
+												[isSubscript]="false"
+												[isInitiallyFocused]="true"
+												class="w-full">
+											</app-input-text>
+										</div>
+									</ng-container>
+								</div>
+							</div>
+							<div class="col-span-1">
+								<div class="text-blue-900 font-semibold mb-2">Other:</div>
+								<div>
+									<ng-container *ngFor="let item of otherIntraOperativeXray">
+										<div class="mb-2 pr-2 pl-2">
+											<app-input-text
+												[label]="item.label"
+												[type]="'text'"
+												[control]="getFormControl('otherIntraOperativeXray', item.label)"
+												[placeholder]="item.placeholder"
+												[classField]="'borderless input-w-sm inc-dec-remover'"
+												[elementId]="'family-history-input-table-data'"
+												[isSubscript]="false"
+												[isInitiallyFocused]="true"
+												class="w-full">
+											</app-input-text>
+										</div>
+									</ng-container>
+								</div>
+							</div>
+						</div>
+
+						<div class="grid grid-cols-3 mb-8">
+							<div class="col-span-1">
+								<div class="text-blue-900 font-semibold">Sponges / Sharp / Small items count:</div>
+								<div>
+									<app-input-radio
+										[data]="correctRadio"
+										[isGrid]="true"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"
+										[control]="nurseIntraopFormControl.controls.sponges_sharp_small_items_count"
+										[isGridCols]="2">
+									</app-input-radio>
+								</div>
+							</div>
+							<div class="col-span-1">
+								<div class="text-blue-900 font-semibold">Swabs count:</div>
+								<div>
+									<app-input-radio
+										[data]="correctRadio"
+										[isGrid]="true"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"
+										[control]="nurseIntraopFormControl.controls.swabs_count"
+										[isGridCols]="2">
+									</app-input-radio>
+								</div>
+							</div>
+							<div class="col-span-1">
+								<div class="text-blue-900 font-semibold">Instruments count:</div>
+								<div>
+									<app-input-radio
+										[data]="correctRadio"
+										[isGrid]="true"
+										[classRoot]="'radio-input-box'"
+										[control]="nurseIntraopFormControl.controls.instruments_count"
+										[isSubscript]="false"
+										[isGridCols]="2">
+									</app-input-radio>
+								</div>
+							</div>
+						</div>
+
+						<div class="col-span-4 grid-form grid-cols-6 mb-4">
+							<div class="col-span-1 text-blue-900 font-semibold">Blood Transfusion:</div>
+							<div class="col-span-3">
+								<app-input-radio
+									[data]="bloodTransfusionRadio"
+									[isGrid]="true"
+									[classRoot]="'radio-input-box'"
+									[control]="nurseIntraopFormControl.controls.blood_transfusion"
+									[isSubscript]="false"
+									[isGridCols]="3">
+								</app-input-radio>
+							</div>
+						</div>
+						<div class="col-span-4 grid-form grid-cols-6" *ngFor="let item of bloodTransfusion">
+							<div class="col-span-1">
+								<app-input-checkbox
+									[color]="'primary'"
+									class="ml-2 flex"
+									[isChecked]="false"
+									[label]="item.label"
+									[control]="getFormControl('bloodTransfusion', item.label)"></app-input-checkbox>
+							</div>
+							<div class="col-span-3 flex mb-2">
+								<ng-container *ngIf="item.children != null">
+									<ng-container *ngFor="let innerItem of item.children">
+										<ng-container *ngIf="innerItem.unitTemplate == null">
+											<app-input-text
+												[label]="innerItem.label"
+												[type]="'text'"
+												class="mr-2"
+												[placeholder]="innerItem.placeholder"
+												[control]="getFormControl('bloodTransfusionGr', item.label)"
+												[classField]="'borderless input-w-sm inc-dec-remover'"
+												[elementId]="'family-history-input-table-data'"
+												[isSubscript]="false"
+												[isInitiallyFocused]="true">
+											</app-input-text>
+										</ng-container>
+										<ng-container *ngIf="innerItem.unitTemplate != null">
+											<app-input-text
+												[label]="innerItem.label"
+												[type]="'text'"
+												[placeholder]="innerItem.placeholder"
+												[control]="getFormControl('bloodTransfusionVolume', item.label)"
+												[classField]="'borderless input-w-sm inc-dec-remover'"
+												[elementId]="'family-history-input-table-data'"
+												[isSubscript]="false"
+												[suffixTemplate]="unitTemplate"
+												[isInitiallyFocused]="true">
+												<ng-template #unitTemplate>
+													<span class="mr-2"> {{ innerItem.unitTemplate }} </span>
+												</ng-template>
+											</app-input-text>
+										</ng-container>
+									</ng-container>
+								</ng-container>
+							</div>
+						</div>
+
+						<div class="flex mt-4 mb-4">
+							<div class="mr-4">Total IV Fluid</div>
+							<app-input-text
+								[type]="'text'"
+								[placeholder]="'Input Total IV Fluid'"
+								[classField]="'borderless input-w-sm inc-dec-remover'"
+								[elementId]="'family-history-input-table-data'"
+								[control]="nurseIntraopFormControl.controls.total_iv_fluid"
+								[isSubscript]="false"
+								[suffixTemplate]="unitTemplate"
+								class="w-2/6"
+								[isInitiallyFocused]="true">
+								<ng-template #unitTemplate>
+									<span class="mr-2"> mL </span>
+								</ng-template>
+							</app-input-text>
+						</div>
+
+						<div class="col-span-4 grid-form grid-cols-6">
+							<div class="col-span-1 text-blue-900 font-semibold">Drains</div>
+							<div class="col-span-3">
+								<app-input-radio
+									[data]="drainsRadio"
+									[isGrid]="true"
+									[classRoot]="'radio-input-box'"
+									[control]="nurseIntraopFormControl.controls.drains"
+									[isSubscript]="false"
+									[isGridCols]="3">
+								</app-input-radio>
+							</div>
+						</div>
+
+						<div class="grid-form grid-cols-6">
+							<div class="flex col-span-3 grid-form grid-cols-3">
+								<ng-container *ngFor="let item of drains">
+									<app-input-checkbox
+										[color]="'primary'"
+										class="ml-2 flex"
+										[isChecked]="false"
+										[control]="getFormControl('drains', item.label)"
+										[label]="item.label">
+									</app-input-checkbox>
+									<ng-container *ngIf="item.label === 'Other'">
+										<app-input-text
+											[label]="t('Other')"
+											[control]="nurseIntraopFormControl.controls.drains_other_description"
+											[placeholder]="t('Input Text')">
+										</app-input-text>
+									</ng-container>
+								</ng-container>
+							</div>
+						</div>
+
+						<div>
+							<app-input-textarea
+								[control]="nurseIntraopFormControl.controls.drains_note"
+								[label]="t('Note')"
+								[placeholder]="t('Input Text')"></app-input-textarea>
+						</div>
+					</app-expansion-panel>
+				</app-accordion>
+
+				<div class="bg-accent-100 text-blue-900 font-semibold mb-4">
+					Intra-Operative Evaluation and Nursing Discharge Summary
+				</div>
+				<div class="col-span-4 grid-form grid-cols-6">
+					<div class="col-span-1 text-primary-900">ESU Pad site: Skin burn:</div>
+					<div class="col-span-3">
+						<app-input-radio
+							[data]="esuSkinBurn"
+							[isGrid]="true"
+							[classRoot]="'radio-input-box'"
+							[control]="nurseIntraopFormControl.controls.esu_pad_site_skin_burn"
+							[isSubscript]="false"
+							[isGridCols]="3">
+						</app-input-radio>
+					</div>
+				</div>
+				<div class="text-blue-900 font-semibold mb-4">Total Fluid</div>
+				<div *ngFor="let item of totalFluid" class="flex flex-row">
+					<app-input-checkbox
+						[color]="'primary'"
+						[control]="getFormControl('totalFluid', item.label)"
+						class="w-1/6"
+						[isChecked]="false"
+						[label]="item.label">
+					</app-input-checkbox>
+					<ng-container *ngIf="item.children != null">
+						<ng-container *ngFor="let innerItem of item.children">
+							<ng-container *ngIf="innerItem.type === 'text'">
+								<app-input-text
+									[type]="'text'"
+									[label]="innerItem.label"
+									[control]="getFormControl('totalFluidDescription', item.label)"
+									[placeholder]="innerItem.label"
+									[classField]="'borderless input-w-sm inc-dec-remover'"
+									[elementId]="'family-history-input-table-data'"
+									[isSubscript]="false"
+									[isInitiallyFocused]="true"
+									class="ml-4 w-2/6">
+								</app-input-text>
+							</ng-container>
+						</ng-container>
+					</ng-container>
+				</div>
+
+				<hr class="mb-4" />
+
+				<div class="text-blue-900 font-semibold mb-4">Respiratory Status</div>
+				<div>
+					<mat-radio-group [formControl]="nurseIntraopFormControl.controls.respiratory_status">
+						<div *ngFor="let item of respiratoryStatus" class="mb-6">
+							<mat-radio-button
+								[value]="item.value"
+								[checked]="nurseIntraopFormControl.controls.respiratory_status.value == item.value">
+								{{ item.label }}
+							</mat-radio-button>
+							<ng-container *ngIf="item.children != null">
+								<ng-container *ngFor="let innerItem of item.children">
+									<div class="flex mb-2">
+										<app-input-checkbox
+											[color]="'primary'"
+											class="ml-4 w-1/6"
+											[isChecked]="false"
+											[control]="getFormControl('respiratoryStatusCheckBox', innerItem.label)"
+											[label]="innerItem.label">
+										</app-input-checkbox>
+										<ng-container *ngIf="innerItem.type === 'checkboxWithInputNumber'">
+											<app-input-text
+												[type]="'text'"
+												[label]="innerItem.label"
+												[control]="getFormControl('respiratoryStatusInput', innerItem.label)"
+												[placeholder]="'Input Text'"
+												[classField]="'borderless input-w-sm inc-dec-remover'"
+												[elementId]="'family-history-input-table-data'"
+												[isSubscript]="false"
+												[isInitiallyFocused]="true"
+												class="w-2/6 ml-4">
+											</app-input-text>
+										</ng-container>
+									</div>
+								</ng-container>
+							</ng-container>
+						</div>
+					</mat-radio-group>
+				</div>
+
+				<div class="flex flex-row gap-2 items-center">
+					<label class="text-primary-900" for="">Patient transferred to:</label>
+					<div class="flex flex-row gap-4">
+						<app-input-radio
+							class="flex items-center"
+							[isGrid]="true"
+							[isGridCols]="4"
+							[gridGap]="'sm'"
+							[data]="patientTransferredTo"
+							[control]="nurseIntraopFormControl.controls.patient_transfer_to"
+							[isTextNormal]="true"
+							[isSubscript]="false"></app-input-radio>
+						<app-input-text
+							[type]="'text'"
+							[label]="'Other'"
+							[placeholder]="'Input Text'"
+							[classField]="'borderless input-w-sm inc-dec-remover'"
+							[control]="nurseIntraopFormControl.controls.patient_transfer_to_description"
+							[elementId]="'family-history-input-table-data'"
+							[isSubscript]="false"
+							[isInitiallyFocused]="true"
+							class="flex-grow">
+						</app-input-text>
+					</div>
+				</div>
+			</section>
+			<app-update-at-info-v2 *ngIf="intraUpdateAt" [updatedAt]="intraUpdateAt" [updatedBy]="intraUpdatedByName">
+			</app-update-at-info-v2>
+		</app-block-info>
+	</ng-template>
+</ng-container>
+
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+</ng-template>

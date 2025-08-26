@@ -1,0 +1,130 @@
+import {
+	CorpRadiologyItemMedicalCodeList,
+	ICorpRadiologyItem,
+	CorpRadiologyItemCheckHistoryTimeUnit,
+	CorpRadiologyItemUnit,
+	IPricing
+} from "../interfaces/http/ICorpRadiologyItem";
+import { ConcurrencyRequestV2 } from "../computed-classes/concurrencyV2";
+import { ICorpAccountCode } from "../interfaces/http/ICorpAccountCode";
+import { ITmt } from "../interfaces/http/ITmt";
+import { IRequiredForm } from "../interfaces/http/IRequiredForm";
+import { IModalityType } from "../interfaces/http/IModalityType";
+import { ILabCategory } from "../interfaces/http/ILabCategory";
+import { formatDate, formatDateTime, formatLocalDateTime, parseDate } from "@shared/functions/date.functions";
+import { DATETIME_DISPLAY_FORMAT } from "@shared/constants/date-time";
+import { ISubCategory } from "../interfaces/http/ICategory";
+export class RadiologyItemViewModel extends ConcurrencyRequestV2 {
+	item_id: string;
+	item_name_english: string;
+	item_name_local: string;
+	keyword: Array<string>;
+	modality_type: string;
+	sub_category: string | number;
+	start_date: string;
+	end_date: string;
+	income_type: string;
+	search_keyword: string[];
+	unit_english: number;
+	unit_local: number;
+	order_confirm_text: string;
+	order_confirm_text_status: string | boolean;
+	instruction_english: string;
+	instruction_local: string;
+	description_english: string;
+	description_local: string;
+	account_code: ICorpAccountCode;
+	active_status: string | boolean;
+	check_history: string | boolean;
+	check_history_time_unit: number;
+	check_history_day: number;
+	doctor_fee: string | boolean;
+	commission: string | boolean;
+	reference_code: string;
+	govt_name: string;
+	tmt: number[];
+	tmt_obj: ITmt;
+	ahfs: string;
+	ucef_code: string;
+	required_form: number[];
+	permission_control: string | boolean;
+	conceal_result: string | boolean;
+	required_form_status: string;
+	category: number;
+	modality_id: number;
+	required_forms_obj: IRequiredForm;
+	modality_obj: IModalityType;
+	category_obj: ILabCategory;
+	sub_category_obj: ISubCategory;
+	diagnosis_obj: CorpRadiologyItemMedicalCodeList[];
+	medical_code_list: CorpRadiologyItemMedicalCodeList[];
+	check_history_time_unit_obj: CorpRadiologyItemCheckHistoryTimeUnit;
+	unit_local_obj: CorpRadiologyItemUnit;
+	unit_english_obj: CorpRadiologyItemUnit;
+	type: string;
+	diagnosis_list: CorpRadiologyItemMedicalCodeList[];
+	pricing:IPricing;
+
+	static mapFromHttpModel(httpData: ICorpRadiologyItem): RadiologyItemViewModel {
+		const viewData = new RadiologyItemViewModel();
+		viewData.id = httpData.id;
+		viewData.item_id = httpData.item_id;
+		viewData.item_name_english = httpData.item_name_english;
+		viewData.item_name_local = httpData.item_name_local;
+		viewData.keyword = httpData.keyword;
+		viewData.modality_type = httpData.modality_type;
+		viewData.sub_category = httpData.sub_category;
+		viewData.start_date = httpData.start_date;
+		viewData.end_date = httpData.end_date;
+		viewData.income_type = httpData.income_type;
+		viewData.search_keyword = httpData.search_keyword;
+		viewData.unit_english = httpData.unit_english;
+		viewData.unit_local = httpData.unit_local;
+		viewData.order_confirm_text = httpData.order_confirm_text;
+		viewData.instruction_english = httpData.instruction_english;
+		viewData.instruction_local = httpData.instruction_local;
+		viewData.description_english = httpData.description_english;
+		viewData.description_local = httpData.description_local;
+		viewData.account_code = httpData.account_code ?? {};
+		viewData.check_history_time_unit = httpData.check_history_time_unit;
+		viewData.check_history_day = httpData.check_history_day;
+		viewData.reference_code = httpData.reference_code;
+		viewData.govt_name = httpData.govt_name;
+		viewData.tmt = httpData.tmt;
+		viewData.ahfs = httpData.ahfs;
+		viewData.ucef_code = httpData.ucef_code;
+		viewData.required_form = httpData.required_form;
+		viewData.required_form_status = httpData.required_form_status;
+		viewData.category = httpData.category;
+		viewData.modality_id = httpData.modality_id;
+		viewData.medical_code_list = httpData.medical_code_list;
+		viewData.is_active = httpData.is_active;
+		viewData.sub_category_obj = httpData.sub_category_obj;
+		viewData.check_history_time_unit_obj = httpData.check_history_time_unit_obj ?? {};
+		viewData.unit_local_obj = httpData.unit_local_obj ?? {};
+		viewData.unit_english_obj = httpData.unit_english_obj ?? {};
+		viewData.type = httpData.type;
+		viewData.diagnosis_obj = httpData.diagnosis_obj;
+		viewData.modality_obj = httpData.modality_obj;
+		viewData.tmt_obj = httpData.tmt_obj ?? [];
+		viewData.created_at = httpData?.created_at ? formatLocalDateTime(httpData?.created_at, "DD-MM-YYYY, hh:mm a") : "";
+		viewData.created_by = httpData.created_by;
+		viewData.created_by_name = httpData.created_by_name;
+		viewData.updated_at = httpData?.updated_at ? formatLocalDateTime(httpData?.updated_at, DATETIME_DISPLAY_FORMAT) : "";
+		viewData.updated_by = httpData.updated_by;
+		viewData.updated_by_name = httpData.updated_by_name;
+		viewData.required_forms_obj = httpData.required_forms_obj;
+		viewData.check_history = httpData.check_history === "Y" ? true : false;
+		viewData.active_status = httpData.active_status === "Y" ? true : false;
+		viewData.order_confirm_text_status = httpData.order_confirm_text_status === "Y" ? true : false;
+		viewData.permission_control = httpData.permission_control === "Y" ? true : false;
+		viewData.commission = httpData.commission === "Y" ? true : false;
+		viewData.conceal_result = httpData.conceal_result === "Y" ? true : false;
+		viewData.doctor_fee = httpData.doctor_fee === "Y" ? true : false;
+		viewData.reason = httpData.reason;
+		viewData.status = httpData.status;
+		viewData.diagnosis_list = httpData.diagnosis_obj;
+		viewData.pricing = httpData.pricing ?? {}
+		return viewData;
+	}
+}

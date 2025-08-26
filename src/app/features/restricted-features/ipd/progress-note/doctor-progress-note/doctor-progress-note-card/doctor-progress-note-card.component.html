@@ -1,0 +1,96 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-accordion *ngIf="doctorProgressNoteForm.controls as control">
+    <app-expansion-panel headerClass="!bg-[#F5FCFF]" classRoot="border-none" [isAction]="true">
+      <div slotTitle class="inline-flex gap-2 items-center">
+        <p class="!text-primary-900 font-semibold text-h7">{{ control.doctorName.value | isEmpty }},</p>
+        <app-input-time *ngIf="isEditing" [control]="control.progressNoteTime" [label]="t('create_time')"
+          [isSubscript]="false" [isRequired]="true" [format]="24" classField="bg-white !w-32"></app-input-time>
+        <p *ngIf="!isEditing" class="!text-primary-900 font-semibold text-h7">{{ control.progressNoteTime.value |
+          commonTime : "HH:mm" : false : "h:mm A" | isEmpty }}</p>
+      </div>
+      <div slotAction *ngIf="currentUser.medType?.label === StaffTypeEnum.DOCTOR" class="flex items-center gap-2">
+        <app-button *ngIf="!isEditing" [size]="'md'" [variant]="'icon'" (clicked)="onEdit()">
+          <app-icon [icon]="'edit'"></app-icon>
+        </app-button>
+        <app-button *ngIf="isEditing" [size]="'md'" [variant]="'icon'" (clicked)="onDelete()">
+          <app-icon [icon]="'delete'"></app-icon>
+        </app-button>
+      </div>
+      <section class="flex flex-col">
+        <app-search-shortcut-v2 *ngIf="isEditing" [formContent]="formContent" [isManageSize]="false"
+          [compactMode]="true" [titleCreate]="t('doctor_progress_note_shortcut_dialog_create_title')"
+          [titleEdit]="t('doctor_progress_note_shortcut_dialog_edit_title')"
+          [dialogDescription]="t('doctor_progress_note_shortcut_dialog_description')"
+          (shortcutNoteClick)="onTemplateClick($event)" (updateAndApply)="onUpdateAndApply($event)">
+        </app-search-shortcut-v2>
+
+        <div class="grid grid-cols-2 gap-4 mt-4">
+          <ng-container [ngSwitch]="isEditing">
+            <ng-container *ngSwitchCase="true">
+              <app-input-textarea [control]="control.subjective" [label]="t('subjective') + ' : '"
+                [placeholder]="t('input_subjective')" [isSubscript]="false"></app-input-textarea>
+              <app-input-textarea [control]="control.objective" [label]="t('objective') + ' : '"
+                [placeholder]="t('input_objective')" [isSubscript]="false"></app-input-textarea>
+              <app-input-textarea [control]="control.assessment" [label]="t('assessment') + ' : '"
+                [placeholder]="t('input_assessment')" [isSubscript]="false"></app-input-textarea>
+              <app-input-textarea [control]="control.plan" [label]="t('plan')  + ' : '" [placeholder]="t('input_plan')"
+                [isSubscript]="false"></app-input-textarea>
+            </ng-container>
+
+            <ng-container *ngSwitchDefault>
+              <div class="flex flex-col">
+                <label for="subjective" class="text-body3 text-accent-400">
+                  {{ t('subjective') }} :
+                </label>
+                <p id="subjective" class="text-body3 text-accent-500">
+                  {{ control.subjective.value | isEmpty }}
+                </p>
+              </div>
+              <div class="flex flex-col">
+                <label for="subjective" class="text-body3 text-accent-400">
+                  {{ t('objective') }} :
+                </label>
+                <p id="subjective" class="text-body3 text-accent-500">
+                  {{ control.objective.value | isEmpty }}
+                </p>
+              </div>
+              <div class="flex flex-col">
+                <label for="subjective" class="text-body3 text-accent-400">
+                  {{ t('assessment') }} :
+                </label>
+                <p id="subjective" class="text-body3 text-accent-500">
+                  {{ control.assessment.value | isEmpty }}
+                </p>
+              </div>
+              <div class="flex flex-col">
+                <label for="subjective" class="text-body3 text-accent-400">
+                  {{ t('plan') }} :
+                </label>
+                <p id="subjective" class="text-body3 text-accent-500">
+                  {{ control.plan.value | isEmpty }}
+                </p>
+              </div>
+            </ng-container>
+          </ng-container>
+        </div>
+      </section>
+    </app-expansion-panel>
+  </app-accordion>
+
+  <ng-template #formContent>
+    <div class="flex flex-col gap-2 mt-4 w-full" *ngIf="progressNoteTemplateForm.controls as control">
+      <app-input-text [control]="control.templateTitle" [elementId]="'template-title'" [label]="t('template_title')"
+        [placeholder]="t('input_template_title')"></app-input-text>
+      <section class="flex flex-col gap-4 w-full">
+        <app-input-textarea [control]="control.subjective" [label]="t('subjective')"
+          [placeholder]="t('input_subjective')" [isSubscript]="false"></app-input-textarea>
+        <app-input-textarea [control]="control.objective" [label]="t('objective')" [placeholder]="t('input_objective')"
+          [isSubscript]="false"></app-input-textarea>
+        <app-input-textarea [control]="control.assessment" [label]="t('assessment')"
+          [placeholder]="t('input_assessment')" [isSubscript]="false"></app-input-textarea>
+        <app-input-textarea [control]="control.plan" [label]="t('plan')" [placeholder]="t('input_plan')"
+          [isSubscript]="false"></app-input-textarea>
+      </section>
+    </div>
+  </ng-template>
+</ng-container>

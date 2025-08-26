@@ -1,0 +1,109 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-individual-order-tables
+    [catalogId]="'custom'"
+    [title]="t('Custom')"
+    [iconColor]="'text-primary-500'"
+    [buttonColor]="'!bg-primary-100'"
+    [isReorder]="true"
+    [showCount]="false"
+    [mode]="'edit'"
+    [titleIcon]="'custom'">
+    <ng-container slotTable>
+      <app-generic-table
+        [cellTemplate]="{     
+          orderType: orderTypeTemplate,
+          viewNote: viewNoteTemplate,
+          special_request: specialRequestTemplate
+        }"
+        [rowDisabler]="customRowDisabler"
+        [isLoading]="isLoading"
+        [isPaginatorVisible]="false"
+        [columns]="columns"
+        [data]="workCustomOrder"
+        [checkboxPosition]="'start'"
+        [isMultiSelectable]="!admissionOrderView && !isViewMode"
+        [isRowHover]="true"
+        [isRowSelectable]="!admissionOrderView && !isViewMode"
+        [isRowClickDisabled]="!admissionOrderView && !isViewMode"
+        [hasSelectedRows]="!admissionOrderView && !isViewMode"
+        [showPaginator]="false"
+        [rowSelectionFormatter]="!admissionOrderView && !isViewMode ? rowSelectionFormatter : {}"
+        [rowSelected]="!admissionOrderView && !isViewMode ? rowResourceSelection.selected : []"
+        (rowSelectionChanged)="!admissionOrderView && !isViewMode ? rowResourceSelectionChanged($event) : null"
+        [message]="message">
+      </app-generic-table>
+    </ng-container>
+
+    <ng-template #orderTypeTemplate let-col="colDef" let-index="index" let-row>
+      <app-chip-set
+      [isDisabled]="row.order_item_status === patientOrderStatusEnum.CANCELLED"
+        [size]="'md'"
+        [list]="row?.order_type?.name"
+        [status]="getStatus(row?.order_type?.name)"
+        [isClickable]="false">
+      </app-chip-set>
+    </ng-template>
+
+    <ng-template #viewNoteTemplate let-col="colDef" let-index="index" let-row>
+      <app-button
+        [color]="'primary'"
+        [isDisabled]="!row.note || row.order_item_status === patientOrderStatusEnum.CANCELLED"
+        [variant]="'basic'"
+        [size]="'sm'"
+        (clicked)="openNote(row)">
+        <app-icon [icon]="'note'" [color]="'primary'"></app-icon>
+        <span>{{ t("view") }}</span>
+      </app-button>
+    </ng-template>
+
+    <ng-template #specialRequestTemplate let-col="colDef" let-index="index" let-row>
+      <div class="flex justify-between">
+        <span>{{ row.special_request | isEmpty }}</span>
+        <ng-container *ngIf="row.is_off">
+          <app-chip-set class="!pointer-events-auto" [list]="t('off')" [size]="'md'" [popoverTriggerFor]="offPopover" popoverTriggerOn="hover">
+          </app-chip-set>
+
+          <app-popover
+            #offPopover="popover"
+            [isCustomHTML]="true"
+            [classList]="'popover-radius-md popover-dark-bg'">
+            <div>
+              <span>{{ t("off_by") }}: {{ row.off_by_name | isEmpty }}</span>
+              <span>{{ row.off_date_time }}</span>
+            </div>
+          </app-popover>
+        </ng-container>
+        <ng-container *ngIf="row.order_item_status === patientOrderStatusEnum.CANCELLED">
+          <div class="ml-2">
+            <app-icon
+              [icon]="'info'"
+              [popoverTriggerOn]="'hover'"
+              class="rounded-full p-1 bg-warn-100 !pointer-events-auto"
+              [classRoot]="'text-warn-default'"
+              [popoverTriggerFor]="infoPopover"
+              popoverTriggerOn="hover">
+            </app-icon>
+            <app-popover
+              #infoPopover="popover"
+              [isCustomHTML]="true"
+              [classList]="'popover-radius-md popover-dark-bg'"
+              [fixedWidth]="500">
+              <div>
+                <div class="flex gap-2 p-2">
+                  <span>{{ row.updated_at }}</span>
+                </div>
+                <div class="flex gap-2 p-2">
+                  <span>{{ t("canceled_by") }}: {{ row.updated_by_name }}</span>
+                </div>
+                <div class="flex gap-2 p-2">
+                  <span>{{ t("reason") }}: {{ row.cancel_reason }}</span>
+                </div>
+              </div>
+            </app-popover>
+          </div>
+        </ng-container>
+      </div>
+    </ng-template>
+
+  </app-individual-order-tables>
+</ng-container>

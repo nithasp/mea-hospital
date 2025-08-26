@@ -1,0 +1,64 @@
+:root {
+	.mat-mdc-menu-panel.mat-mdc-menu-panel {
+		&.filter-tab-menu {
+			@apply min-w-[690px];
+
+			.tab-filters {
+				& > .mat-mdc-tab-header {
+					.mat-mdc-tab-label-container {
+						@apply max-w-[192px];
+					}
+
+					.mdc-tab {
+						@apply whitespace-normal h-auto p-sm;
+					}
+				}
+
+				& > .mat-mdc-tab-body-wrapper {
+					@apply border-l border-hr;
+				}
+
+				// Sub-tabs
+				.mat-mdc-tab-group {
+					@apply p-0;
+
+					.mat-mdc-tab-body-content {
+						@apply px-0;
+					}
+				}
+			}
+		}
+	}
+
+	.filter-date-radio {
+		.mat-mdc-radio-group {
+			@apply gap-lg;
+		}
+
+		.mdc-form-field {
+			@apply w-full;
+
+			.mdc-label {
+				@apply flex-1;
+
+				& > div {
+					@apply flex-row items-center;
+				}
+
+				.app-control {
+					@apply flex-1 ml-sm;
+				}
+			}
+		}
+	}
+	.checkbox-label-full {
+		.mat-mdc-checkbox {
+			.mdc-label {
+				@apply flex-1;
+			}
+			.mat-mdc-chip {
+				@apply flex-1;
+			}
+		}
+	}
+}

@@ -1,0 +1,166 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-block-info class="flex-1">
+		<div slotBlockTitle>ข้อมูลพนักงาน</div>
+		<!-- <form [formGroup]="formGroupEmp" *ngIf="!isViewMode; else formGroupEmpViewMode">
+			<div class="grid-form grid-cols-3 gap-form">
+				<app-input-text
+					[isReadOnly]="true"
+					[label]="'ชื่อ - นามสกุล'"
+					[placeholder]="'ชื่อ - นามสกุล'"
+					[control]="formGroupEmp.controls.name">
+				</app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.age"
+					[isReadOnly]="true"
+					[label]="'อายุ'"
+					[placeholder]="'อายุ'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.marital_status"
+					[isReadOnly]="true"
+					[label]="'สถานภาพ'"
+					[placeholder]="'สถานภาพ'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.citizen_id"
+					[isReadOnly]="true"
+					[label]="'บัตรประชาชน'"
+					[placeholder]="'บัตรประชาชน'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.birthday"
+					[isReadOnly]="true"
+					[label]="'วันเกิด'"
+					[placeholder]="'วันเกิด'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.sex"
+					[isReadOnly]="true"
+					[label]="'เพศ'"
+					[placeholder]="'เพศ'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.nationality"
+					[isReadOnly]="true"
+					[label]="'สัญชาติ'"
+					[placeholder]="'สัญชาติ'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.ethnicity"
+					[isReadOnly]="true"
+					[label]="'เชื้อชาติ'"
+					[placeholder]="'เชื้อชาติ'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.religion"
+					[isReadOnly]="true"
+					[label]="'ศาสนา'"
+					[placeholder]="'ศาสนา'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.working_status"
+					[isReadOnly]="true"
+					[label]="'สถานะทำงาน'"
+					[placeholder]="'สถานะทำงาน'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.identification_number"
+					[isReadOnly]="true"
+					[label]="'เลขประจำตัวข้าราชการ'"
+					[placeholder]="'เลขประจำตัวข้าราชการ'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.work_period"
+					[isReadOnly]="true"
+					[label]="'อายุการทำงาน'"
+					[placeholder]="'อายุการทำงาน'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.discipline"
+					[isReadOnly]="true"
+					[label]="'สาย'"
+					[placeholder]="'สาย'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.division"
+					[isReadOnly]="true"
+					[label]="'ฝ่าย'"
+					[placeholder]="'ฝ่าย'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.section"
+					[isReadOnly]="true"
+					[label]="'กอง'"
+					[placeholder]="'กอง'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.department"
+					[isReadOnly]="true"
+					[label]="'แผนก'"
+					[placeholder]="'แผนก'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.position"
+					[isReadOnly]="true"
+					[label]="'ตำแหน่ง'"
+					[placeholder]="'ตำแหน่ง'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.branch"
+					[isReadOnly]="true"
+					[label]="'ศูนย์ต้นทุน'"
+					[placeholder]="'ศูนย์ต้นทุน'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.mobile"
+					[isReadOnly]="true"
+					[label]="'เบอร์โทร'"
+					[placeholder]="'เบอร์โทร'"></app-input-text>
+				<app-input-text
+					[control]="formGroupEmp.controls.address"
+					[isReadOnly]="true"
+					[label]="'ที่อยู่'"
+					[placeholder]="'ที่อยู่'"
+					class="col-span-2"></app-input-text>
+			</div>
+		</form> -->
+
+		<!-- <ng-template #formGroupEmpViewMode> -->
+		<div class="grid grid-cols-3 gap-y-md gap-x-md">
+			<app-text-info [title]="t('ชื่อ - นามสกุล')">{{
+				formGroupEmp.get("name")?.getRawValue() | isEmpty
+			}}</app-text-info>
+			<app-text-info [title]="t('อายุ')">{{ formGroupEmp.get("age")?.getRawValue() | isEmpty }}</app-text-info>
+			<app-text-info [title]="t('สถานภาพ')">{{
+				formGroupEmp.get("marital_status")?.getRawValue() | isEmpty
+			}}</app-text-info>
+			<app-text-info [title]="t('บัตรประชาชน')">{{
+				formGroupEmp.get("citizen_id")?.getRawValue()
+					? formatThaiCitizenID(formGroupEmp.get("citizen_id")?.getRawValue())
+					: (null | isEmpty)
+			}}</app-text-info>
+			<app-text-info [title]="t('วันเกิด')">{{
+				formGroupEmp.get("birthday")?.getRawValue()
+					? formatToThaiDate(formGroupEmp.get("birthday")?.getRawValue())
+					: (null | isEmpty)
+			}}</app-text-info>
+			<app-text-info [title]="t('เพศ')">{{ formGroupEmp.get("sex")?.getRawValue() | isEmpty }}</app-text-info>
+			<app-text-info [title]="t('สัญชาติ')">{{
+				formGroupEmp.get("nationality")?.getRawValue() | isEmpty
+			}}</app-text-info>
+			<app-text-info [title]="t('เชื้อชาติ')">{{
+				formGroupEmp.get("ethnicity")?.getRawValue() | isEmpty
+			}}</app-text-info>
+			<app-text-info [title]="t('ศาสนา')">{{ formGroupEmp.get("religion")?.getRawValue() | isEmpty }}</app-text-info>
+			<app-text-info [title]="t('สถานะทำงาน')">{{
+				formGroupEmp.get("working_status")?.getRawValue() | isEmpty
+			}}</app-text-info>
+			<app-text-info [title]="t('เลขประจำตัวข้าราชการ')">{{
+				formGroupEmp.get("identification_number")?.getRawValue() | isEmpty
+			}}</app-text-info>
+			<app-text-info [title]="t('อายุการทำงาน')">{{
+				formGroupEmp.get("work_period")?.getRawValue() | isEmpty
+			}}</app-text-info>
+			<app-text-info [title]="t('สาย')">{{ formGroupEmp.get("discipline")?.getRawValue() | isEmpty }}</app-text-info>
+			<app-text-info [title]="t('ฝ่าย')">{{ formGroupEmp.get("division")?.getRawValue() | isEmpty }}</app-text-info>
+			<app-text-info [title]="t('กอง')">{{ formGroupEmp.get("section")?.getRawValue() | isEmpty }}</app-text-info>
+			<app-text-info [title]="t('แผนก')">{{ formGroupEmp.get("department")?.getRawValue() | isEmpty }}</app-text-info>
+			<app-text-info [title]="t('ตำแหน่ง')">{{ formGroupEmp.get("position")?.getRawValue() | isEmpty }}</app-text-info>
+			<app-text-info [title]="t('ศูนย์ต้นทุน')">{{
+				formGroupEmp.get("branch")?.getRawValue() | isEmpty
+			}}</app-text-info>
+			<app-text-info [title]="t('เบอร์โทร')">{{
+				formGroupEmp.get("mobile")?.getRawValue()
+					? formatPhoneNumber(formGroupEmp.get("mobile")?.getRawValue())
+					: (null | isEmpty)
+			}}</app-text-info>
+			<app-text-info [title]="t('ที่อยู่')" class="col-span-2">{{
+				formGroupEmp.get("address")?.getRawValue() | isEmpty
+			}}</app-text-info>
+		</div>
+		<!-- </ng-template> -->
+	</app-block-info>
+</ng-container>

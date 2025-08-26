@@ -1,0 +1,21 @@
+{
+  "raw_material_expense": "Raw material expense",
+  "raw_material_expense_list": "Raw material expense list",
+  "date": "Date",
+  "in_patient_no": "In-patient No.",
+  "cost_per_person": "Cost per person",
+  "total_cost": "Total cost",
+  "created_by": "Created by",
+  "created_date": "Created Date",
+  "add": "Add",
+  "edit": "Edit",
+  "save": "Save",
+  "delete": "Delete",
+  "cancel": "Cancel",
+  "add_raw_material_expense": "Add Raw material expense",
+  "want_to_add_raw_material_expense": "Do you want to Add Raw material expense ?",
+  "edit_raw_material_expense": "Edit Raw material expense",
+  "want_to_edit_raw_material_expense": "Do you want to Edit Raw material expense ?",
+  "raw_material_expense_added": "Added raw material expense has been saved successfully.",
+  "raw_material_expense_edited": "Raw material expense has been edit successfully."
+}

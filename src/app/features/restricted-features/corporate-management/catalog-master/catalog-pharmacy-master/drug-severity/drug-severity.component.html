@@ -1,0 +1,61 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<div class="flex items-center gap-1 mt-4">
+		<section class="flex flex-row items-center mt-4">
+			<span class="font-medium text-primary-900 mr-2">{{ t("drug_severity") }} </span>
+			<app-popover
+				#infoPopover="popover"
+				[isCustomHTML]="true"
+				[classList]="'popover-radius-md popover-dark-bg'"
+				[fixedWidth]="500">
+				<div class="flex gap-2 p-2">
+					<app-icon [classRoot]="'text-primary-default'" [icon]="'status'"> </app-icon>
+					<span>
+						{{ t("drug_severity_info") }}
+					</span>
+				</div>
+			</app-popover>
+			<app-icon
+				[classRoot]="'text-primary-default'"
+				[icon]="'info'"
+				[size]="'xs'"
+				[popoverTriggerFor]="infoPopover"
+				popoverTriggerOn="hover">
+			</app-icon>
+			:
+		</section>
+	</div>
+	<app-generic-form-table
+		class="mt-4 catalog-form-table"
+		[isLoading]="isLoading"
+		[columns]="columns"
+		[rawData]="formValues"
+		[isFullBorder]="true"
+		[isPaginatorVisible]="false"
+		[showPaginator]="false"
+		[isPageSizeHidden]="false"
+		[formData]="rowsData"
+		[cellTemplate]="{
+      severity_type: severityTypeTemplate,
+      severity_status: serverityStatusTemplate,
+    }">
+	</app-generic-form-table>
+
+	<ng-template #severityTypeTemplate let-col="colDef" let-index="index" let-row>
+		<span>{{ row.controls.severity_type.value }}</span>
+	</ng-template>
+
+	<ng-template #serverityStatusTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex gap-0.5 place-items-center">
+			<app-input-radio
+				[isSubscript]="false"
+				[elementId]="'drug-severity-' + index"
+				[control]="row.controls.severity_status"
+				[data]="radioData"
+				[contentTemplateRef]="radioTemplate">
+			</app-input-radio>
+			<ng-template #radioTemplate let-item="item">
+				<span class="cursor-pointer text-accent-500 text-label3 mr-12">{{ t(item.description) }}</span>
+			</ng-template>
+		</div>
+	</ng-template>
+</ng-container>

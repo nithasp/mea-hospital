@@ -1,0 +1,16 @@
+<ng-container *transloco="let t; read: 'layout'">
+	<div class="flex justify-content-center align-items-center not-found-content position-relative">
+		<img [attr.loading]="'lazy'" alt="" src="assets/images/forbidden.svg" />
+		<div class="forbidden-content">
+			<h1 class="my-0">403</h1>
+			<h3 class="text-primary my-0">{{ t("Access Denied") }}/{{ t("Forbidden") }}</h3>
+			<div class="font-large text-black-5 py-sm">
+				{{ t("Sorry, but you don't have permission to access this page") }}
+			</div>
+			<div class="flex">
+				<app-button (clicked)="onBack()" classRoot="shadow" variant="flat">{{ t("Go Back") }}</app-button>
+				<app-button (clicked)="onHome()" classRoot="shadow ml-md" variant="flat">{{ t("Home") }}</app-button>
+			</div>
+		</div>
+	</div>
+</ng-container>

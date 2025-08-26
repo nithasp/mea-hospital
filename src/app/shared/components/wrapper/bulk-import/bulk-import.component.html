@@ -1,0 +1,6 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-button (clicked)="openBulkUploadModal()" [isDisabled]="isDisabled" [color]="color">
+		<app-icon [icon]="'bulk-upload'" [size]="iconSize"></app-icon>
+		<span>{{ buttonText || t("Bulk Upload") }}</span>
+	</app-button>
+</ng-container>

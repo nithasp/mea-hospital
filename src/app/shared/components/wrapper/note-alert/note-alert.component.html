@@ -1,0 +1,24 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div
+		(click)="openNoteAlertDrawer()"
+		class="relative"
+		[ngClass]="{
+			'pointer-events-none': isDisabled
+		}">
+		<app-button [variant]="isButton ? buttonVariant : 'icon'" [size]="'sm'" [isDisabled]="isDisabled">
+			<app-icon [icon]="'notification'" *ngIf="!isButton && !openNoteDrawerDefault"></app-icon>
+			<span *ngIf="isButton">{{ title }}</span>
+		</app-button>
+		<div class="absolute top-[-5px] right-[-3px]">
+			<app-text-badge
+				[isClickable]="true"
+				[status]="'error'"
+				*ngIf="alertNoteCount && showCount"
+				[isRounded]="true"
+				[isInverse]="true"
+				[size]="'sm'"
+				>{{ alertNoteCount | number | isEmpty }}</app-text-badge
+			>
+		</div>
+	</div>
+</ng-container>

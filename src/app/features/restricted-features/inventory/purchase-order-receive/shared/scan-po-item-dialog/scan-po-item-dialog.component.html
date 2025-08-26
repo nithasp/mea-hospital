@@ -1,0 +1,30 @@
+<!---Scan Patient-->
+<ng-container *transloco="let t; read: 'inventoryPurchaseOrderReceive'">
+  <app-dialog 
+  [status]="'danger'" 
+  [icon]="'pending'" 
+  [templateContent]="content"
+  [templateFooter]="footer"
+  [title]="t('scan_barcode_title')" 
+  [description]="t('scan_barcode_description')" 
+  (closeDialogEmitter)="onDialogWrapperClose($event)" 
+  [isTitleCenter]="true">
+  </app-dialog>
+
+  <ng-template #content>
+    <app-qr-scanner [stopCameraScanning]="stopCameraScanning" (cameraTrigger)="scannedData($event)"
+      (isCameraLoaded)="cameraStatus($event)"></app-qr-scanner>
+  </ng-template>
+
+  <ng-template #footer>
+    <div class="flex flex-col flex-auto">
+      <app-input-text *ngIf="!isHideSearchInput" [control]="inputWithRequired" [elementId]="'scan-pId'"
+        [isInitiallyFocused]="true" (keyupEnterEvent)="onSearchClick()" [errorRequired]="'This field is required'"
+        [label]="t('po_no')"></app-input-text>
+      <app-button *ngIf="!isHideSearchInput" [isDisabled]="!inputWithRequired.value" (clicked)="onSearchClick()"
+        [isBlock]="true" class="flex-auto w-full mt-xs">
+        <span>{{ t('search') }} </span>
+      </app-button>
+    </div>
+  </ng-template>
+</ng-container>

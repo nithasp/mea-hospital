@@ -1,0 +1,98 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<app-patient-view-base [showCalendarView]="false" [showORReview]="false"></app-patient-view-base>
+
+	<app-time-view-or-request></app-time-view-or-request>
+
+	<div class="bg-white mt-4" *ngIf="!isLoading; else loader">
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">{{ t("document") }} :</div>
+			<div slotBlockCta>
+				<app-button [color]="'accent'" [size]="'sm'" class="px-2" (clicked)="onSave()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+				<!-- <app-button [color]="'accent'" [size]="'sm'">
+					<app-icon [icon]="'print'"></app-icon>
+					<span>{{ t("print_template") }}</span>
+				</app-button> -->
+			</div>
+
+			<div class="w-full">
+				<div class="form-view-drawer-third">
+					<section class="flex justify-center bg-accent-100 w-[95%]">
+						<span class="font-medium text-primary-900 text-label1 mx-2">{{ t("pre_op") }}&nbsp;:</span>
+					</section>
+					<section class="flex justify-center bg-accent-100 w-[95%]">
+						<span class="font-medium text-primary-900 text-label1 mx-2">{{ t("intra_op") }}&nbsp;:</span>
+					</section>
+					<section class="flex justify-center bg-accent-100 w-[95%]">
+						<span class="font-medium text-primary-900 text-label1 mx-2">{{ t("post_op") }}&nbsp;:</span>
+					</section>
+					<section class="flex justify-center w-[95%]">
+						<div class="w-full">
+							<app-file-upload-pdf-image
+								[uploadDocumentEnum]="uploadDocumentEnum.OR_REQUEST_ANESTHETIST_PRE"
+								[isDuplicateCreate]="isDuplicateCreate"
+								[imageFiles]="preFiles"
+								[control]="baseInfoFormControl.controls.pre_files"
+								[maxSize]="5"
+								[maxUploads]="5"></app-file-upload-pdf-image>
+						</div>
+					</section>
+					<section class="flex justify-center w-[95%]">
+						<div class="w-full">
+							<app-file-upload-pdf-image
+								[uploadDocumentEnum]="uploadDocumentEnum.OR_REQUEST_ANESTHETIST_INTRA"
+								[isDuplicateCreate]="isDuplicateCreate"
+								[imageFiles]="intraFiles"
+								[control]="baseInfoFormControl.controls.intra_files"
+								[maxSize]="5"
+								[maxUploads]="5"></app-file-upload-pdf-image>
+						</div>
+					</section>
+					<section class="flex justify-center w-[95%]">
+						<div class="w-full">
+							<app-file-upload-pdf-image
+								[uploadDocumentEnum]="uploadDocumentEnum.OR_REQUEST_ANESTHETIST_POST"
+								[isDuplicateCreate]="isDuplicateCreate"
+								[imageFiles]="postFiles"
+								[control]="baseInfoFormControl.controls.post_files"
+								[maxSize]="5"
+								[maxUploads]="5"></app-file-upload-pdf-image>
+						</div>
+					</section>
+				</div>
+			</div>
+		</app-block-info>
+	</div>
+
+	<div class="bg-white mt-4" *ngIf="!isLoading; else loader">
+		<app-block-info [isBlockContent]="false">
+			<div slotBlockCta>
+				<app-button [color]="'accent'" [size]="'sm'" (clicked)="onSaveForm()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+			<app-card [classRoot]="'card-table w-full'">
+				<app-tab class="w-full" [tabIndex]="selectedTabIndex" (currentActiveTab)="tabChanged($event)" [tabs]="tabs" [getActiveTab]="true"></app-tab>
+			</app-card>
+		</app-block-info>
+	</div>
+
+	<ng-template #preOperationTemplate>
+		<app-pre-operation-form></app-pre-operation-form>
+	</ng-template>
+
+	<ng-template #intraOperationTemplate>
+		<app-intra-operation-form></app-intra-operation-form>
+	</ng-template>
+
+	<ng-template #postOperationTemplate>
+		<app-post-operation-form></app-post-operation-form>
+	</ng-template>
+</ng-container>
+
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+</ng-template>

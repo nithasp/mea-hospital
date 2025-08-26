@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+  <app-button
+    [elementId]="'blood-note-' + itemIndex"
+    [size]="'sm'"
+    [color]="'accent'"
+    [popoverTriggerFor]="contactInfoPopover"
+    [popoverTriggerOn]="'click'"
+    (clicked)="isPopoverVisible = !isPopoverVisible">
+    <app-icon [icon]="'company'"  [classRoot]="'text-primary-default'" [size]="'xs'"></app-icon>
+    <span>{{ t('contact') }}</span>
+  </app-button>
+
+  <app-popover
+    #contactInfoPopover="popover"
+    [fixedWidth]="400"
+    [isCustomHTML]="true"
+    [classList]="'popover-radius-xs'"
+    [focusTrapAutoCaptureEnabled]="false"
+    [closeOnBackdropClick]="true"
+    [isPopoverVisible]="isPopoverVisible"
+    [position]="['below', 'after']">
+    <div>
+      <div class="flex items-center justify-between py-xs px-md border-b border-hr">
+        <span class="text-h5"> {{ t("contact_info") }} </span>
+        <app-button
+          [variant]="'icon'"
+          [size]="'md'"
+          [color]="'accent'"
+          (click)="isPopoverVisible = !isPopoverVisible">
+          <app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+        </app-button>
+      </div>
+      <div class="py-xs">
+        <div class="flex flex-col gap-sm mt-2 px-md">
+          <div>
+            <div class="text-body3 text-accent-400">{{ t("telephone_no") }}:</div>
+            <span class="text-body2 text-accent-500">{{ contactInfoData.telephone_number | isEmpty }}</span>
+          </div>
+          <div>
+            <div class="text-body3 text-accent-400">{{ t("email") }}:</div>
+            <span class="text-body2 text-accent-500">{{ contactInfoData.email | isEmpty}}</span>
+          </div>
+          <div>
+            <div class="text-body3 text-accent-400">{{ t("address") }}:</div>
+            <span class="text-body2 text-accent-500">{{ formattedAddress | isEmpty}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </app-popover>
+</ng-container>
+

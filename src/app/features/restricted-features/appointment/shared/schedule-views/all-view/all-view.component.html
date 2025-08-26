@@ -1,0 +1,155 @@
+<div class="grid grid-rows-[1fr_auto]">
+	<div class="grid grid-cols-12 gap-lg">
+		<ng-container>
+			<app-card class="col-span-12">
+				<div class="container mx-auto">
+					<div class="flex justify-between items-center mb-4 mt-1 calender-controls">
+						<div class="control-wrapper">
+							<div class="control-wrapper" *ngIf="viewMode === 'day'">
+								<app-button class="custom-button" [color]="'accent'" [size]="'sm'" (click)="today()">
+									<span>Today</span>
+								</app-button>
+								<app-button class="custom-button" [size]="'sm'" [color]="'accent'" (click)="previousDay()">
+									<app-icon [icon]="'arrow-left'" [size]="'xs'"></app-icon>
+								</app-button>
+
+								<h2 class="font-bold mx-2">{{ getFormattedDay() }}</h2>
+								<app-button class="custom-button" [size]="'sm'" [color]="'accent'" (click)="nextDay()">
+									<app-icon [icon]="'arrow-right'" [size]="'xs'"></app-icon>
+								</app-button>
+							</div>
+
+							<div class="control-wrapper" *ngIf="viewMode === 'week'">
+								<app-button class="custom-button" [color]="'accent'" [size]="'sm'" (click)="thisWeek()">
+									<span>This Week</span>
+								</app-button>
+								<app-button class="custom-button" [size]="'sm'" [color]="'accent'" (click)="previousWeek()">
+									<app-icon [icon]="'arrow-left'" [size]="'xs'"></app-icon>
+								</app-button>
+								<mat-form-field class="select-week-range no-wrapper" appearance="outline">
+									<mat-select [formControl]="selectedWeekControl">
+										<mat-option *ngFor="let week of weekList; let i = index" [value]="i">
+											{{ formatWeek(week) }}
+										</mat-option>
+									</mat-select>
+								</mat-form-field>
+								<app-button class="custom-button" [size]="'sm'" [color]="'accent'" (click)="nextWeek()">
+									<app-icon [icon]="'arrow-right'" [size]="'xs'"></app-icon>
+								</app-button>
+							</div>
+
+							<div class="control-wrapper" *ngIf="viewMode === 'month'">
+								<app-button class="custom-button" [color]="'accent'" [size]="'sm'" (click)="thisMonth()">
+									<span>This Month</span>
+								</app-button>
+								<app-button class="custom-button" [size]="'sm'" [color]="'accent'" (click)="previousMonth()">
+									<app-icon [icon]="'arrow-left'" [size]="'xs'"></app-icon>
+								</app-button>
+								<h2 class="font-bold mx-2">{{ getFormattedMonth() }}</h2>
+								<app-button class="custom-button" [size]="'sm'" [color]="'accent'" (click)="nextMonth()">
+									<app-icon [icon]="'arrow-right'" [size]="'xs'"></app-icon>
+								</app-button>
+							</div>
+						</div>
+						<div>
+							<div class="controls">
+								<app-tab-links [appearance]="'boxed'">
+									<app-tab-link (click)="changeViewMode('day')">
+										<span>Day</span>
+									</app-tab-link>
+									<app-tab-link [isActive]="true" (click)="changeViewMode('week')">
+										<span>Week</span>
+									</app-tab-link>
+									<app-tab-link (click)="changeViewMode('month')">
+										<span>Month</span>
+									</app-tab-link>
+								</app-tab-links>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- calender-->
+				<div class="container mx-auto">
+					<div class="schedulePlan">
+						<div *ngIf="viewMode === 'day'">
+							<table class="w-full text-left table-auto border-collapse tb-day">
+								<thead>
+									<tr class="bg-gray-100">
+										<th class="border px-4 py-2">Time</th>
+										<th class="border px-4 py-2">{{ getFormattedDay() }}</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let hour of hours">
+										<td class="border px-4 py-2">{{ hour }}</td>
+										<td class="border px-4 py-2">
+											<div *ngFor="let event of events">
+												<div *ngIf="isEventActiveThisHour(event.startTime, event.endTime, hour)" class="highlight">
+													{{ event.title }}
+												</div>
+											</div>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<div *ngIf="viewMode === 'week'">
+							<table class="w-full table-auto border-collapse tb-week">
+								<thead>
+									<tr class="bg-gray-100">
+										<th class="border px-4 py-2 time-th"></th>
+										<th
+											class="border px-4 py-2 week-th"
+											*ngFor="let day of weekDays"
+											[ngClass]="{ active_today: isToday(day) }">
+											{{ formatDay(day).dayOfWeek }}
+											<br />
+											{{ formatDay(day).dayOfMonth }}
+										</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let hour of hours">
+										<td class="border px-4 py-2 time-th">{{ hour }}</td>
+										<td class="border px-4 py-2 week-th" *ngFor="let day of weekDays" (click)="onDaySelected(day)">
+											<div *ngFor="let event of events">
+												<div *ngIf="isEventActiveDuringHour(event, hour, day)" class="highlight">
+													{{ event.title }}
+												</div>
+											</div>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<div *ngIf="viewMode === 'month'">
+							<table class="w-full text-center tb-month">
+								<thead>
+									<tr>
+										<th class="border p-2 font-bold">Sun</th>
+										<th class="border p-2 font-bold">Mon</th>
+										<th class="border p-2 font-bold">Tue</th>
+										<th class="border p-2 font-bold">Wed</th>
+										<th class="border p-2 font-bold">Thu</th>
+										<th class="border p-2 font-bold">Fri</th>
+										<th class="border p-2 font-bold">Sat</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let week of monthWeeks">
+										<td *ngFor="let day of week" class="border p-2 date-box" (click)="onDaySelected(day)">
+											<span class="date" [ngClass]="{ circle: isDay(day) }">{{ formatMonthDay(day) }}</span>
+											<div *ngFor="let event of getEventsForDay(day)" class="mt-4 highlight">
+												{{ event.title }}
+											</div>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</app-card>
+		</ng-container>
+	</div>
+</div>

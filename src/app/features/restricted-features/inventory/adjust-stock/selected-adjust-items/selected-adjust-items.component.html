@@ -1,0 +1,217 @@
+<ng-container *transloco="let t; read: 'inventoryAdjustStock'">
+  <!-- <ng-container *ngIf="stockFormData?.value">
+  <ng-container *ngIf="stockFormData.value.length > 0"> -->
+  <app-card classRoot="card-table">
+    <app-generic-table [data]="stockBalanceItemList"
+      [columns]="modifiedColumns"
+      [elementId]="'adjust-stock-list'"
+      [isResultItemCountVisible]="true"
+      [length]="totalItems"
+      [pageIndex]="pageNumber - 1"
+      [cellTemplate]="{
+				batch_no: batchTemplate,
+				active_item: activeTemplate,
+				active_stock: activeStockTemplate,
+				actual_qty: actualQtyTemplate,
+				is_batch_level: isBatchLevelTemplate,
+        rowIndex: rowIndexTemplate    
+			}"
+      [isExpandable]="true"
+      [expansionTemplate]="balanceExpandableTemplate"
+      [isLoading]="isLoading"
+      (pageChanged)="pageChanged($event)">
+    </app-generic-table>
+    <ng-template #rowIndexTemplate let-col="colDef" let-index="index" let-row>
+      <span>{{ index + 1 }}</span>
+    </ng-template>
+    <ng-template #batchTemplate
+      let-col="colDef"
+      let-index="index"
+      let-row>
+      <app-chip-set [list]="getChipSetForBatch(row.batch_no)"
+        [displayedChipCount]="1"
+        [size]="'md'"></app-chip-set>
+    </ng-template>
+
+    <ng-template #actualQtyTemplate
+      let-col="colDef"
+      let-index="index"
+      let-row>
+      <div class="p-1 mt-2 w-[100px]">
+        <app-input-text class=""
+          [classRoot]="'borderless'"
+          [isDisabled]="stockFormData.at(index).controls.actual_qty.disabled"
+          [control]="stockFormData.at(index).controls.actual_qty"
+          [label]="t('actual_qty')"></app-input-text>
+      </div>
+    </ng-template>
+
+    <ng-template #isBatchLevelTemplate
+      let-col="colDef"
+      let-index="index"
+      let-row>
+      <div class="p-1">
+        <app-input-slide-toggle [size]="'md'"
+          [control]="stockFormData.at(index).controls.is_batch"
+          (toggleChange)="onBatchToggle(index)"
+          [title]="t('by_batch')">
+        </app-input-slide-toggle>
+      </div>
+    </ng-template>
+
+    <ng-template #activeTemplate
+      let-col="colDef"
+      let-index="index"
+      let-row>
+      <app-chip-status [size]="'md'" [activeStatusIcon]="'status'" [activeStatusIconShow]="true"
+      [activeStatusText]="row.active_item ? t('Active') : t('Inactive')"
+      [activeStatus]="row.active_item ? statusEnum.cyan : statusEnum.danger" [isClickable]="false">
+    </app-chip-status>
+    </ng-template>
+
+    <ng-template #activeStockTemplate
+      let-col="colDef"
+      let-index="index"
+      let-row>
+      <app-chip-status [size]="'md'" [activeStatusIcon]="'status'" [activeStatusIconShow]="true"
+            [activeStatusText]="row.is_adjust_stock ? t('Active') : t('Inactive')"
+            [activeStatus]="row.is_adjust_stock ? statusEnum.cyan : statusEnum.danger" [isClickable]="false">
+        </app-chip-status>
+    </ng-template>
+
+    <ng-template #balanceExpandableTemplate
+      let-col="colDef"
+      let-index="index"
+      let-row>
+      <section class="w-full">
+        <app-generic-form-table [headerRowClass]="'!bg-primary-100'"
+          [columns]="balanceTableColumns"
+          [showPaginator]="false"
+          [cellTemplate]="{
+						batch_no: batchNoTemplate,
+            remaining_qty: batchRemainingQtyTemplate,
+						expiry_date: batchExpiryDateTemplate,
+						actual_qty: batchActualQtyTemplate,
+            adjusted_qty: batchAdjustedQtyTemplate,
+					}"
+          [rawData]="stockFormData.at(index).controls.batch_list.value"
+          [formData]="stockFormData.at(index).controls.batch_list"
+          [elementId]="'balance-list'"
+          [formGroupData]="row.batch_no"
+          [length]="row.batch_no.length">
+        </app-generic-form-table>
+        
+   
+
+        <div class="flex justify-end mt-6 pr-2 mb-2">
+          <div class="multiple-entry-btn">
+            <span class="text-accent-500 flex items-center text-body3 border-r border-accent-200 pr-sm">
+              <app-icon [classRoot]="'mr-[4px]'"
+                [icon]="'info'"></app-icon>
+              <span>{{ t("click") }}</span>
+            </span>
+            <app-button (clicked)="addRow(index)"
+              [size]="'md'"
+              [isDisabled]="!stockFormData.at(index).controls.is_batch.value"
+              [color]="'accent'">
+              <app-icon [icon]="'plus'"></app-icon>
+              <span>{{ t("add_batch") }}</span>
+            </app-button>
+          </div>
+        </div>
+      </section>
+
+      <ng-template #batchNoTemplate
+        let-col="colDef"
+        let-templateIndex="index"
+        let-row>
+        <ng-container *ngIf="!stockFormData.at(index).controls.batch_list.at(templateIndex).controls.isNewBatch.value else expDateControlTemplate">
+          <app-text-info>{{ stockFormData.at(index).controls.batch_list.at(templateIndex).controls.batch_no.value }}</app-text-info>
+        </ng-container>
+
+        <ng-template #expDateControlTemplate>
+          <app-input-text [classRoot]="'borderless'"
+            [control]="stockFormData.at(index).controls.batch_list.at(templateIndex).controls.batch_no"
+            [label]="t('batch_no')"></app-input-text>
+        </ng-template>
+        <!-- <div class="p-1 mt-2 w-[100px]">
+          <app-input-text
+            [classRoot]="'borderless'"
+            [control]="row.controls[col.fieldId]"
+            [label]="t('batch_no')"></app-input-text>
+        </div> -->
+      </ng-template>
+
+      <ng-template #batchRemainingQtyTemplate
+        let-col="colDef"
+        let-templateIndex="index"
+        let-row>
+        <app-text-info>{{ stockFormData.at(index).controls.batch_list.at(templateIndex).controls.remaining_qty.value }}</app-text-info>
+        <!-- <app-text-info>{{ '-' }}</app-text-info> -->
+        <!-- <div class="p-1 mt-2 w-[100px]">
+          <app-input-text
+            [classRoot]="'borderless'"
+            [control]="row.controls[col.fieldId]"
+            [label]="t('batch_no')"></app-input-text>
+        </div> -->
+      </ng-template>
+
+      <ng-template #batchExpiryDateTemplate
+        let-col="colDef"
+        let-templateIndex="index"
+        let-row>
+        <div class="p-1 mt-2 w-[120px]">
+          <ng-container *ngIf="!stockFormData.at(index).controls.batch_list.at(templateIndex).controls.isNewBatch.value else expDateControlTemplate">
+            <app-text-info>{{ stockFormData.at(index).controls.batch_list.at(templateIndex).controls.exp_date.value }}</app-text-info>
+          </ng-container>
+          <ng-template #expDateControlTemplate>
+            <app-input-date [classRoot]="'borderless'"
+              [minDate]="todayDate"
+              [control]="stockFormData.at(index).controls.batch_list.at(templateIndex).controls.exp_date"
+              [label]="t('expiry_date')"></app-input-date>
+          </ng-template>
+        </div>
+      </ng-template>
+
+      <ng-template #batchActualQtyTemplate
+        let-col="colDef"
+        let-templateIndex="index"
+        let-row>
+        <div class="p-1 mt-2 w-[100px]">
+          <app-input-text [classRoot]="'borderless'"
+            [isDisabled]="stockFormData.at(index).controls.batch_list.at(templateIndex).controls.actual_qty.disabled"
+            [control]="stockFormData.at(index).controls.batch_list.at(templateIndex).controls.actual_qty"
+            [label]="t('actual_qty')"></app-input-text>
+          <!-- <app-text-info>{{ row.controls[col.fieldId].value }}</app-text-info> -->
+        </div>
+      </ng-template>
+      <ng-template #batchAdjustedQtyTemplate
+        let-col="colDef"
+        let-templateIndex="index"
+        let-row>
+        <div class="p-1 mt-2 w-[100px] flex justify-between">
+          <app-text-info>{{ getAdjustQtyByBatch(
+            stockFormData.at(index).controls.batch_list.at(templateIndex).controls.actual_qty.value , 
+            stockFormData.at(index).controls.batch_list.at(templateIndex).controls.remaining_qty.value
+            ) | isEmpty}}</app-text-info>
+          <!-- <app-input-text
+            [classRoot]="'borderless'"
+            [control]="row.controls[col.fieldId]"
+            [label]="t('adjusted_qty')"></app-input-text> -->
+
+            <ng-container 
+            *ngIf="stockFormData.at(index).controls.batch_list.at(templateIndex).controls.isNewBatch.value">
+              <app-button [variant]="'icon'"
+                [size]="'sm'"
+                (clicked)="removeRow(index,templateIndex)">
+                <app-icon [icon]="'cross'"
+                  [size]="'sm'"></app-icon>
+              </app-button>
+            </ng-container>
+        </div>
+      </ng-template>
+    </ng-template>
+  </app-card>
+  <!-- </ng-container>
+</ng-container> -->
+</ng-container>

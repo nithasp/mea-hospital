@@ -1,0 +1,202 @@
+<section *transloco="let t; read: 'corpPharmacyCatalog'">
+  <app-dialog
+    [isLoading]="isLoading"
+    [icon]="'placeholder'"
+    [templateContent]="content"
+    [templateFooter]="footer"
+    [title]="t('add_user')">
+  </app-dialog>
+
+  <ng-template class="max-h-none" #content>
+    <form class="pt-3">
+      <div class="flex justify-between items-center">
+        <app-select
+          class="w-[45%]"
+          [elementId]="'user-department'"
+          [isAsyncData]="true"
+          [apiCall]="useDepartmentApi"
+          (selectionChanged)="departmentSelectedChanges($event)"
+          [label]="t('department')"
+          [isMultiple]="true"
+          [showSubscriptChip]="false"
+          [placeholder]="t('department')">
+        </app-select>
+        <app-select
+          class="w-[45%]"
+          [elementId]="'user-role'"
+          (selectionChanged)="roleSelectedChanges($event)"
+          [isAsyncData]="false"
+          [isMultiple]="true"
+          [showSubscriptChip]="false"
+          [label]="t('role')"
+          [options]="staffRoleOptions"
+          [placeholder]="t('role')">
+        </app-select>
+      </div>
+    </form>
+
+    <div class="flex w-full mt-6">
+      <div class="w-[45%] h-full border border-accent-100 rounded-xxs">
+        <div class="flex items-center justify-between p-xs">
+          <app-input-checkbox
+            [color]="'primary'"
+            [class]="'flex-1'"
+            [classLabel]="'text-label3'"
+            (selectionChanged)="selectAllResourceChange($event)"
+            label="{{ selectedResourceList.length }} / {{ totalItems }} {{ t('items') }} ">
+          </app-input-checkbox>
+          <span class="text-label3"> {{ t("resource") }} </span>
+        </div>
+        <hr/>
+        <div class="p-xs">
+          <app-input-text [control]="searchResourceString" [placeholder]="t('search_by_name')" [isSubscript]="false">
+            <app-icon [color]="'accent'" slotPrefix [icon]="'search'" [size]="'lg'"></app-icon>
+          </app-input-text>
+        </div>
+
+        <app-generic-table
+          class="h-[300px]"
+          [cellTemplate]="{
+              fullName: this.staffNameTemplate,
+              medicalPartyTypeLabel: this.staffTypeTemplate
+          }"
+          [isLoading]="isLoading"
+          [pageIndex]="pageNumber - 1"
+          [length]="totalItems"
+          [columns]="columns"
+          (pageChanged)="pageChanged($event)"
+          (sortChanged)="sortChanged($event)"
+          [checkboxPosition]="'start'"
+          [data]="staffData"
+          [isRowSelectable]="true"
+          [isMultiSelectable]="true"
+          [isRowClickDisabled]="true"
+          [isRowHover]="true"
+          (rowSelectionChanged)="rowResourceSelectionChanged($event)">
+        </app-generic-table>
+      </div>
+
+      <div class="flex justify-center w-[10%]">
+        <div class="flex flex-col items-center h-full justify-center p-xs">
+          <app-button [isDisabled]="!selectedResourceList.length" (click)="moveResources()">
+            <app-icon [icon]="'arrow-right'"> </app-icon>
+          </app-button>
+          <app-button
+            [isDisabled]="!selectedUserList.length"
+            type="button"
+            color="accent"
+            [classRoot]="'mt-2'"
+            (click)="moveUser()">
+            <app-icon [icon]="'arrow-left'"></app-icon>
+          </app-button>
+        </div>
+      </div>
+
+      <div class="w-[45%] h-full border border-accent-100 rounded-xxs">
+        <div class="flex items-center justify-between p-xs">
+          <app-input-checkbox
+            [color]="'primary'"
+            [class]="'flex-1'"
+            [classLabel]="'text-label3'"
+            label="{{ selectedUserList.length }} / {{ resourceData.length }} {{ t('items') }} ">
+          </app-input-checkbox>
+          <span class="text-label3"> {{ t("permission_control") }} </span>
+        </div>
+        <hr/>
+
+        <div class="p-xs">
+          <app-input-text [control]="searchUserString" [placeholder]="t('search_by_name')" [isSubscript]="false">
+            <app-icon [color]="'accent'" slotPrefix [icon]="'search'" [size]="'lg'"></app-icon>
+          </app-input-text>
+        </div>
+
+        <app-generic-table
+          class="h-[300px]"
+          [cellTemplate]="{
+              fullName: this.staffNameTemplate,
+              medicalPartyTypeLabel: this.staffTypeTemplate
+          }"
+          [isLoading]="isUserLoading"
+          [pageIndex]="userPageNumber - 1"
+          [length]="selectedResourceList.length"
+          [columns]="columns"
+          (pageChanged)="userPageChanged($event)"
+          (sortChanged)="userSortChanged($event)"
+          [checkboxPosition]="'start'"
+          [data]="resourceData"
+          [isRowHover]="true"
+          [isRowSelectable]="true"
+          [isMultiSelectable]="true"
+          [isRowClickDisabled]="true"
+          [isPaginationOnFrontEnd]="true"
+          (rowSelectionChanged)="rowUserSelectionChanged($event)">
+        </app-generic-table>
+      </div>
+    </div>
+
+    <mat-card class="my-4 p-3">
+      <div class="grid-form grid-cols-1 gap-form">
+        <section>
+          <span class="font-medium text-primary-900 text-label2">{{ t("status") }}:</span>
+          <app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-4'">
+              <div slotCardTitle class="flex justify-between w-full">
+                  <span>{{ t("active_status") }}</span>
+                  <div>
+                      <app-input-slide-toggle
+                          [isChecked]="false"
+                          [control]="userStatusConditionsFormControl"
+                          [isToggleGray]="true"
+                          [size]="'sm'"
+                          [elementId]="'active_status_toggle'">
+                      </app-input-slide-toggle>
+                  </div>
+              </div>
+              <div slotCardContent class="mt-4">
+                  <section class="grid-cols-1 gap-form grid-form">
+                      <app-input-date
+                          [classRoot]="'w-full '"
+                          class="!bg-[#ffff]"
+                          [elementId]="'users-start-dt'"
+                          [label]="t('start_date')"
+                          [control]="start_date"
+                          [maxDate]="startMaxDate">
+                      </app-input-date>
+                  </section>
+              </div>
+          </app-card-inner>
+        </section>
+      </div>
+    </mat-card>
+  </ng-template>
+
+  <ng-template #staffNameTemplate let-col="colDef" let-index="index" let-row>
+      <span>
+          {{ row.fullName }}
+          <span class="font-medium text-primary-900">{{ row.professionalNumber }}</span>
+      </span>
+  </ng-template>
+
+  <ng-template #staffTypeTemplate let-col="colDef" let-index="index" let-row>
+      <app-chip-status
+          *ngIf="row?.medicalPartyTypeLabel"
+          [size]="'md'"
+          [classRoot]="'!bg-accent-100'"
+          [activeStatusIcon]="'status'"
+          [activeStatusIconShow]="true"
+          [activeStatusText]="row.medicalPartyTypeLabel"
+          [isClickable]="false"></app-chip-status>
+  </ng-template>
+
+  <ng-template #footer>
+      <div class="flex mb-2 justify-between">
+          <div class="flex gap-cta">
+              <app-button [mat-dialog-close]="false" type="button" color="accent">
+                  <span>{{ t("cancel") }}</span>
+              </app-button>
+              <app-button [isDisabled]="!resourceData.length" (click)="onCreateUser()">
+                  <span>{{ t("conform") }}</span>
+              </app-button>
+          </div>
+      </div>
+  </ng-template>
+</section>

@@ -1,0 +1,183 @@
+<section *transloco="let t; read: 'opd'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'history'"
+		[templateHeader]="header"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('re_add_treatment_title')"
+		[isTitleWithIcon]="true"
+		(closeDialogEmitter)="onDialogClose()">
+	</app-dialog>
+
+	<ng-template #header>
+		<div>
+			{{ t("re_add_treatment_desc") }}
+		</div>
+	</ng-template>
+
+	<ng-template class="max-h-none" #content>
+		<div class="text-right">
+      <app-button
+        (clicked)="toggleVisitFilter()"
+        [popoverTriggerFor]="keywordsPopover"
+        popoverTriggerOn="click"
+        variant="stroked"
+        color="accent"
+        [size]="'md'">
+        {{ t("all_visits") }}
+        <app-icon icon="tune" color="primary" classRoot="text-primary-default" size="xs"></app-icon>
+      </app-button>
+    </div>
+    
+
+		<div>
+			<app-loader-content [type]="'bar'" [isLoading]="isLoading" class="w-full"></app-loader-content>
+			<ng-container *ngIf="(treatmentList && treatmentList.length > 0) || isLoading; else defaultNoResultTmpl">
+				<div
+					class="flex flex-col overflow-y-auto h-[calc(100vh-35rem)] min-h-[10rem] relative"
+					appOnScrollLoad
+					[scrollEnum]="scrollEnum.DENTAL_TREATMENT">
+					<ng-container *ngFor="let key of visitNumbers; let i = index">
+						<app-block-info>
+							<div slotBlockTitle class="flex justify-between">
+								<app-icon
+									[icon]="groupedTreatmentList[key][0]?.patient_type?.name == 'OPD' ? 'ic-opd' : 'ic-ipd'"
+									[size]="'xl'"
+									[classRoot]="'text-primary-default'">
+								</app-icon>
+								<span class="ml-2 text-primary-default">
+									{{ groupedTreatmentList[key][0]?.service_start_date }}
+								</span>
+								<app-chip-status
+									[classRoot]="'ml-2'"
+									[size]="'md'"
+									[activeStatusIcon]="'status'"
+									[activeStatusText]="t('vn', { visit_number: key })"
+									[activeStatus]="statusEnum.primary"
+									[isClickable]="false">
+								</app-chip-status>
+							</div>
+							<app-generic-table
+								[columns]="columns"
+								[data]="groupedTreatmentList[key]"
+								[elementId]="'visit-treatment'"
+								[isFilterEmpty]="isFilterEmpty"
+								[isLoading]="isLoading"
+								[isRowHover]="true"
+								[length]="totalItems"
+								[showPaginator]="false"
+								[isRowSelectable]="true"
+								[pageIndex]="pageNumber - 1"
+								(rowSelectionChanged)="rowSelectionChanged($event, key)"
+								[cellTemplate]="{
+									note: noteTemplate,
+									diagnosis_name: diagnosisTemplate
+								}">
+							</app-generic-table>
+						</app-block-info>
+					</ng-container>
+				</div>
+			</ng-container>
+		</div>
+
+		<app-popover
+			#keywordsPopover="popover"
+			[fixedWidth]="250"
+			[fixedHeight]="365"
+			[isPopoverVisible]="isFilterOpen"
+			(closed)="(!isFilterOpen)"
+			[isCustomHTML]="true"
+			[focusTrapAutoCaptureEnabled]="false"
+			[position]="['below', 'center']"
+			[classList]="'popover-radius-xs'">
+			<div class="p-4 overflow-hidden h-[118px]">
+				<span class="text-h5">{{ t("visits") }}</span>
+				<div class="mt-2 ml-0 flex justify-start">
+					<app-input-checkbox [color]="'primary'" [label]="'OPD'" (selectionChanged)="onSelectOpd($event)">
+					</app-input-checkbox>
+					<app-input-checkbox [color]="'primary'" class="pl-4" [label]="'IPD'" (selectionChanged)="onSelectIpd($event)">
+					</app-input-checkbox>
+				</div>
+				<div class="mt-2 flex justify-between">
+					<span class="font-medium text-body2">{{ t("my_visits") }}</span>
+
+					<app-input-slide-toggle [size]="'md'" (toggleChange)="isMyVisitChange($event)"> </app-input-slide-toggle>
+				</div>
+			</div>
+
+			<div class="!overflow-y-auto h-[200px] flex flex-col items-center">
+				<ng-container *ngIf="!isFilterLoading; else filterLoadTemp">
+					<ng-container *ngIf="visitList?.length; else defaultNoResultTmpl">
+						<ng-container *ngFor="let visit of visitList; let i = index">
+							<app-card
+								(click)="onLoadVisitTreatments(visit)"
+								[classRoot]="'!bg-light-blue-100 hover:!bg-primary-default hover:text-white'">
+								<div class="card-top-bar !flex flex-col">
+									<div>
+										<app-icon [icon]="'ic-opd'" [size]="'xl'" [classRoot]="'text-primary-default'"> </app-icon>
+										<span class="pl-4 font-medium text-label2">{{ visit?.date | date : "dd-MM-yyyy" }}</span>
+									</div>
+									<div class="mt-0">
+										<app-icon [icon]="'clinic'"> </app-icon>
+										<span class="pl-4 font-medium text-label2">{{ "Emergency" }}</span>
+										<span class="pl-4 font-medium text-label2">{{ "ID #" + visit.patientId }}</span>
+									</div>
+									<div>
+										<app-icon [icon]="'doctor'"> </app-icon>
+										<span class="pl-4 font-semibold text-label2">{{ getDoctorName(visit) }} </span>
+									</div>
+								</div>
+							</app-card>
+						</ng-container>
+					</ng-container>
+				</ng-container>
+
+				<ng-template #filterLoadTemp>
+					<app-loader-content [isLoading]="true"></app-loader-content>
+				</ng-template>
+			</div>
+			<app-button [size]="'md'" class="flex justify-end mt-2 mr-2" (click)="clearFilter()">
+				<span>{{ t("Clear") }}</span>
+			</app-button>
+		</app-popover>
+	</ng-template>
+
+	<ng-template #diagnosisTemplate let-index="index" let-row>
+		{{ row.diagnosis_obj | json }}
+		<ng-container *ngIf="row.service_id.diagnosis_obj && row.service_id.diagnosis_obj.length">
+			<ng-container *ngFor="let diagnosis of row.service_id.diagnosis_obj; let i = index">
+				<div>{{ diagnosis.medical_code_parent_obj?.code_id }} : {{ diagnosis.medical_code_child_obj?.code_id }}</div>
+			</ng-container>
+		</ng-container>
+	</ng-template>
+
+	<ng-template #noteTemplate let-index="index" let-row>
+		<ng-container *ngIf="row.note">
+			<app-note-popover
+				[isOnlyView]="true"
+				[control]="row.note"
+				[isFormBased]="true"
+				[isShortcutRequired]="true"
+				[shortcutEnum]="shortcutEnum.ALERT_NOTE">
+			</app-note-popover>
+		</ng-container>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex gap-cta">
+			<app-button [mat-dialog-close]="false" type="button" color="accent">
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>{{ t("cancel") }}</span>
+			</app-button>
+			<app-button [isDisabled]="!selectedRows.length" (clicked)="onAddTreatment()">
+				<app-icon [icon]="'add-new'"></app-icon>
+				<span>{{ t("add_treatment") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #defaultNoResultTmpl>
+		<app-block-empty icon="warning"></app-block-empty>
+	</ng-template>
+</section>

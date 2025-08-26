@@ -1,0 +1,219 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<section class="flex flex-row items-center mt-4">
+		<span class="font-medium text-primary-900 mr-2">{{ t("prescription_code") }} : </span>
+		<app-page-filters
+			[filterConfig]="filterConfig"
+			(filtersChanged)="handleFilters($event)"
+			(filtersEmpty)="isFilterEmpty = $event"
+			(filtersReset)="pageFilterReset($event)">
+		</app-page-filters>
+
+		<app-input-slide-toggle
+			[control]="showActiveItems"
+			[title]="t('active_items_only')"
+			(toggleChange)="showActiveItemToggle()"></app-input-slide-toggle>
+	</section>
+	<app-generic-form-table
+		class="mt-4 catalog-form-table"
+		[isLoading]="isLoading"
+		[columns]="columns"
+		[rawData]="formValues"
+		[formData]="rowsData"
+		[length]="totalItems"
+		[isResultItemCountVisible]="true"
+		[isFullBorder]="true"
+		(pageChanged)="pageChanged($event)"
+		(sortChanged)="sortChanged($event)"
+		[cellTemplate]="{
+      prescription_code: textInputTemplate,
+      route: routeTemplate,
+      dispensing_qty: textInputTemplate,
+      dispensing_unit: dispensingUnitTemplate,
+      frequency: frequencyTemplate,
+      intake_list: intakeListTemplate,
+      dispense_every: dispenseInputTemplate,
+      status: statusTemplate,
+    }">
+	</app-generic-form-table>
+
+	<div class="flex justify-end mt-6">
+		<div class="multiple-entry-btn">
+			<span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+				<span>{{ t("add_more_prescription_code") }}.</span>
+			</span>
+			<app-button (clicked)="addRow()" [elementId]="'prescription-code-add-more'" [color]="'accent'">
+				<app-icon [icon]="'plus'"></app-icon>
+				<span>{{ t("add_more") }}</span>
+			</app-button>
+		</div>
+	</div>
+
+	<ng-template #dispenseInputTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			class="w-40 block"
+			[control]="row.controls[col.fieldId]"
+			[placeholder]="t('days')"
+			[classField]="'borderless'"
+			[elementId]="col.fieldId + '-' + index"
+			[isInitiallyFocused]="col.fieldId === 'prescription_code'"
+			(keyupEnterEvent)="addRow()"
+			[prefixTemplate]="everyTemplate"
+			[suffixTemplate]="daysTemplate">
+			<ng-template #everyTemplate>
+				<span class="mr-2">
+					{{ t("every") }}
+				</span>
+			</ng-template>
+			<ng-template #daysTemplate>
+				<span class="mr-2">
+					{{ t("days") }}
+				</span>
+			</ng-template>
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #textInputTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			class="w-32 block"
+			[control]="row.controls[col.fieldId]"
+			[placeholder]="t(col.fieldId)"
+			[classField]="'borderless'"
+			[elementId]="col.fieldId + '-' + index"
+			[isInitiallyFocused]="false"
+			(keyupEnterEvent)="addRow()">
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #routeTemplate let-col="colDef" let-index="index" let-row>
+		<app-select
+			[control]="row.controls.route"
+			[isAsyncData]="false"
+			[isInline]="false"
+			[showSubscriptChip]="false"
+			[isSearchable]="false"
+			[isMultiple]="false"
+			[isClearable]="false"
+			[isRequired]="true"
+			[showSideChecked]="true"
+			[options]="routesList"
+			[labelTemplateRef]="labelTemplateRef"
+			[optionTemplateRef]="optionTemplateRef"
+			[optionGroupTemplateRef]="optionGroupTemplateRef"
+			(selectionChanged)="selectionChangedEvent($event, index, 'route_name', 'action_name')"
+			[groupBy]="'action_list'"
+			class="w-full">
+			<ng-template #labelTemplateRef ng-optgroup-tmp let-index="index" let-item="data" let-search="search">
+				{{ item.action_name }}
+			</ng-template>
+			<ng-template #optionGroupTemplateRef ng-optgroup-tmp let-index="index" let-item="data" let-search="search">
+				{{ item.route_name }}
+			</ng-template>
+			<ng-template #optionTemplateRef ng-option-tmp let-index="index" let-item="data" let-search="search">
+				{{ item.action_name }}
+			</ng-template>
+		</app-select>
+	</ng-template>
+
+	<ng-template #dispensingUnitTemplate let-col="colDef" let-index="index" let-row>
+		<app-select
+			#dispensingUnitDropDown
+			[isAsyncData]="true"
+			[apiCallV2]="dispensingUnitApi"
+			[isV2Apis]="true"
+			[pageConfigV2]="dispensingUnitFilter"
+			[isRequired]="true"
+			[isClearable]="false"
+			[control]="row.controls.dispensing_unit"
+			(selectionChanged)="selectionChangedEvent($event, index, 'dispensing_unit_name', 'value')"
+			class="w-2/6"
+			[label]="t('dispensing_unit')">
+		</app-select>
+	</ng-template>
+
+	<ng-template #frequencyTemplate let-col="colDef" let-index="index" let-row>
+		<app-select
+			#frequencyDropDown
+			[isAsyncData]="true"
+			[apiCallV2]="frequencyFilterApi"
+			[isV2Apis]="true"
+			[pageConfigV2]="frequencyFilter"
+			[isRequired]="true"
+			[isClearable]="false"
+			[control]="row.controls.frequency"
+			(selectionChanged)="selectionChangedEvent($event, index, 'frequency_name', 'value')"
+			class="w-2/6"
+			[label]="t('frequency')">
+		</app-select>
+	</ng-template>
+
+	<ng-template #intakeListTemplate let-col="colDef" let-index="index" let-row>
+		<app-cascade-select
+			[parentApi]="intakeFilterApi"
+			[parentFilters]="intakeFilter"
+			[parentControl]="row.controls.intake_list.controls.intake_id"
+			[parentDefaultSelectedValue]="row.controls.intake_list.controls.intake_id.value"
+			[childApi]="intakeOptionFilterApi"
+			[childFilters]="intakeOptionFilter"
+			[childControl]="row.controls.intake_list.controls.intake_option_id"
+			[childDefaultSelectedValue]="row.controls.intake_list.controls.intake_option_id.value"
+			[isChildSelectionMultiple]="true"
+			(selectionChanged)="selectionChangedEvent($event, index, 'intake', 'value')"></app-cascade-select>
+	</ng-template>
+
+	<ng-template #dispenseEveryTemplate let-col="colDef" let-index="index" let-row> </ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center justify-around">
+			<app-button
+				[variant]="'basic'"
+				[size]="'sm'"
+				[elementId]="'preview-prescription-' + index"
+				[popoverTriggerFor]="previewPopover"
+				popoverTriggerOn="click"
+				(clicked)="preview(index)">
+				<span>{{ t("preview") }}</span>
+			</app-button>
+			<app-input-slide-toggle
+				[control]="row.controls.is_active"
+				[isChecked]="row.controls.is_active.value"
+				[isToggleGray]="true"
+				[size]="'sm'"
+				[title]="row.controls.is_active.value === 1 ? t('active') : t('inactive')"
+				[labelPosition]="'before'"
+				[elementId]="'active-' + index">
+			</app-input-slide-toggle>
+			<app-button
+				[variant]="'icon'"
+				[size]="'sm'"
+				*ngIf="formValues.length !== 1"
+				(clicked)="removeRow(index, row.controls.id.value)">
+				<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<app-popover
+		#previewPopover="popover"
+		[isCustomHTML]="true"
+		[classList]="'popover-radius-xs'"
+		[fixedWidth]="500"
+		[isPopoverVisible]="isPopoverVisible">
+		<div>
+			<div class="flex justify-between items-center pl-4">
+				<span class="text-body2 font-medium">
+					{{ t("preview") }}
+				</span>
+				<app-button [variant]="'icon'" (clicked)="isPopoverVisible = false">
+					<app-icon [icon]="'cross'" class="text-muted"></app-icon>
+				</app-button>
+			</div>
+			<hr />
+			<div class="flex gap-x-1 py-2 ml-4 mr-2 overflow-x-auto">
+				<ng-container *ngFor="let chip of previewTabList">
+					<app-chip-set [isClickable]="false" [list]="chip" [size]="'md'"> </app-chip-set>
+				</ng-container>
+			</div>
+		</div>
+	</app-popover>
+</ng-container>

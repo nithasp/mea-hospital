@@ -1,0 +1,160 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ patientId ? t("Edit Patient") : t("Add Patient") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Patient List'), url: ['..'] },
+						{ label: patientId ? t('Edit Patient') : t('Add Patient') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<app-sub-header *ngIf="patientId" slotPageHeader [classRoot]="'sub-header-profile'">
+				<app-patient-banner [isViewMode]="false" [showAllowVisitRestriction]="true" [patientId]="patientId" />
+			</app-sub-header>
+
+			<div
+				*ngIf="!isPatientDetailsLoading && organizationId; else loader"
+				class="grid grid-rows-[auto_1fr] gap-md h-full">
+				<div class="flex justify-between space-x-3">
+					<div class="flex justify-start" *ngIf="patientId && patientDetails">
+						<app-entity-updated-at-info
+							[updatedAt]="patientDetails?.updatedAt"
+							[updatedBy]="patientDetails?.updatedBy"></app-entity-updated-at-info>
+						<app-note-alert
+							class="py-xxs"
+							[title]="t('History')"
+							[showCount]="false"
+							[isButton]="true"
+							[buttonVariant]="'basic'"
+							[allowVisitRestriction]="false"
+							[personDetail]="patientDetails"
+							[isViewHistoryLog]="true"
+							[isPageSubHeader]="true"
+							[historyType]="historyLogEnum.PATIENT_INFO"
+							[organizationId]="organizationId"
+							[personId]="patientDetails?.idUlid"></app-note-alert>
+					</div>
+					<div class="ml-auto flex items-center space-x-3">
+						<app-button (clicked)="back()" [variant]="'flat'" [status]="'white'">
+							<app-icon [icon]="'cancel'" [classRoot]="'text-primary-default'"></app-icon>
+							<span>{{ t(!isEditAllowed ? "Back" : "Cancel") }}</span>
+						</app-button>
+						<ng-container>
+							<app-button
+								(clicked)="addPatient()"
+								[customClass]="patientDetails?.deceasedOn ? '!pointer-events-auto' : ''"
+								[isDisabled]="isSubmitting || isCreatingVisit || !isPatientAlive || isDuplicateLoading || patientDetails?.deceasedOn !== null"
+								[isLoading]="isSubmitting"
+								[color]="'accent'"
+								[tooltip]="patientDetails?.deceasedOn ? t('this_patient_is_recorded_as_deceased') : ''">
+								<span>{{ patientId ? t("Update") : t("Save") }}</span>
+								<app-icon [icon]="'check'"></app-icon>
+							</app-button>
+							<app-button
+								(clicked)="addPatient(true)"
+								[customClass]="patientDetails?.deceasedOn ? '!pointer-events-auto hover:!bg-primary-500' : ''"
+								[isDisabled]="isSubmitting || !isPatientAlive! || isCreatingVisit || isDuplicateLoading || patientDetails?.deceasedOn !== null"
+								[isLoading]="isCreatingVisit"
+								[variant]="'flat'"
+								[tooltip]="patientDetails?.deceasedOn ? t('this_patient_is_recorded_as_deceased') : ''">
+								<span>{{ patientId ? t("Update & Create VN") : t("Save & Create VN") }}</span>
+								<app-icon [icon]="'calendar-add-on'"></app-icon>
+							</app-button>
+						</ng-container>
+					</div>
+				</div>
+				<div class="grid grid-cols-12 gap-lg h-full overflow-auto">
+					<app-card class="h-full overflow-auto col-span-6" [classRoot]="'h-full'">
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Basic Info") }}</div>
+							<app-patient-information-form
+								#patientInformationForm
+								[organizationId]="organizationId"
+								[patientDetails]="patientDetails"
+								(updateMEAPayerType)="updateMEAPayerType($event)"
+								(getPatientDetails)="getPatientDetails()"
+                (isAlive)="handleStatusChecked($event)"
+								(duplicateChecking)="isDuplicateLoading = $event.isChecking"></app-patient-information-form>
+						</app-block-info>
+
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Contact Info") }}</div>
+							<app-contact-information-form
+								#contactInfo
+								[isEditAllowed]="isEditAllowed"
+								[patientContactDetails]="patientDetails?.contactDetails"></app-contact-information-form>
+						</app-block-info>
+
+						<ng-container *ngIf="isEditAllowed; else showReadOnlyAddress">
+							<app-address-block
+								#addressBlock
+								[id]="'reg-patient-address'"
+								(deleteAddress)="deletedAddress($event)"
+								(addressUpdatedLocally)="addressUpdated($event)"
+								[addressEntity]="addressEntityEnum.PATIENT"
+								[setFirstValueDefault]="true"
+								[isSetDefaultValue]="true"
+								[showAddressType]="false"
+								[showPrimaryOption]="true"
+								[savedAddresses]="patientDetails?.address"
+								[showAddMoreOption]="true"></app-address-block>
+						</ng-container>
+						<ng-template #showReadOnlyAddress>
+							<div>
+								<app-block-info>
+									<div slotBlockTitle>{{ t("Address") }}</div>
+									<div slotBlockCta></div>
+									<div class="grid grid-cols-2 gap-y-4 gap-x-4">
+										<ng-container *ngFor="let item of patientDetails?.address">
+											<app-text-info [title]="t('Address')" class="col-span-full"
+											>{{ item | addressTranslation | isEmpty }}
+											</app-text-info>
+										</ng-container>
+									</div>
+								</app-block-info>
+							</div>
+						</ng-template>
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Emergency Contact Info") }}</div>
+							<app-patient-kin-contact-information-form
+								#relativeDetails
+								[bindAddress]="true"
+								[isEditAllowed]="isEditAllowed"
+								[patientAddressDetails]="copyAddressForEmergencyContact"
+								[relativeDetails]="patientDetails?.relativeDetails"></app-patient-kin-contact-information-form>
+						</app-block-info>
+					</app-card>
+
+					<app-card class="h-full overflow-auto col-span-6" [classRoot]="'h-full'">
+						<div class="relative">
+							<app-tab [classRoot]="'tab-card'" [tabs]="tabs"></app-tab>
+							<ng-template #tab1>
+								<app-patient-medical-benefit-form
+									[medicalBenefitDetails]="patientDetails?.patientPaymentMethods"
+									[billingCodeValue]="patientDetails?.billingCodeId"
+									[isEditAllowed]="isEditAllowed"
+									#medicalBenefitForm></app-patient-medical-benefit-form>
+							</ng-template>
+
+							<ng-template #tab2>
+								<app-patient-document-form
+									#documentForm
+									[documentData]="patientDetails?.patientDocuments"
+									[isEditMode]="isEditAllowed"
+									[showAddMoreOption]="true"></app-patient-document-form>
+							</ng-template>
+						</div>
+					</app-card>
+				</div>
+			</div>
+			<ng-template #loader>
+				<app-card [classRoot]="'flex flex-col card-overflow-header'">
+					<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+				</app-card>
+			</ng-template>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

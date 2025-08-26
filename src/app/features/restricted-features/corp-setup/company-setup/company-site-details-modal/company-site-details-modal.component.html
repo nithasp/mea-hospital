@@ -1,0 +1,21 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<form (ngSubmit)="updateSiteDetails()" [formGroup]="siteDetailFormGroup">
+		<app-modal [isLoading]="isSubmitting" [title]="t('Edit Site Details')">
+			<div class="grid-form grid-cols-3 gap-form">
+				<app-input-radio
+					(selectionChanged)="onFacilityChange($event)"
+					[elementId]="'site-facType'"
+					[control]="siteDetailFormGroup.controls.facilityType"
+					[data]="radioCompanyFacilityTypes"
+					[label]="t('Select Facility')"></app-input-radio>
+
+				<app-input-text
+					*ngIf="siteDetailFormGroup.controls.facilityTypeValue.value === companyFacilityEnum.OTHER"
+					[control]="siteDetailFormGroup.controls.otherFacilityName"
+					[elementId]="'site-other'"
+					[label]="t('Other Facility Name')"
+					classField="col-span-3"></app-input-text>
+			</div>
+		</app-modal>
+	</form>
+</ng-container>

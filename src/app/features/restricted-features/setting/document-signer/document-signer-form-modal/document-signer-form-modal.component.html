@@ -1,0 +1,55 @@
+<ng-container *transloco="let t; read: 'setting'">
+	<app-modal (submitted)="submit()" [isLoading]="isSubmitting" [title]="t('Document Signer')" [templateFooter]="footer">
+		<form [formGroup]="formGroup">
+			<div class="grid-form grid-cols-2 gap-form">
+				<app-select
+					[isAsyncData]="false"
+					[label]="'ประเภทงาน *'"
+					[options]="workTypes"
+					[placeholder]="'ประเภทงาน *'"
+					[control]="formGroup.controls.workTypeId"
+					[appearance]="'outline'"
+					[isReadOnly]="isEditMode"
+					[isClearable]="!isEditMode"
+					class="col-span-1">
+				</app-select>
+				<div class="col-span-1"></div>
+				<app-input-text
+					[control]="formGroup.controls.name"
+					[label]="'ชื่อ - นามสกุล'"
+					[placeholder]="'ชื่อ - นามสกุล'"
+					class="col-span-1"></app-input-text>
+				<app-input-text
+					[control]="formGroup.controls.position"
+					[label]="'ตำแหน่ง'"
+					[placeholder]="'ตำแหน่ง'"
+					class="col-span-1"></app-input-text>
+				<!-- <app-input-tel
+					[control]="formGroup.controls.position"
+					[id]="'con-per-phone'"
+					[label]="'เบอร์โทร'"></app-input-tel> -->
+				<app-input-text
+					[control]="formGroup.controls.phoneNumber"
+					(focusEvent)="onFocusPhone($event)"
+					(blurEvent)="onBlurPhone($event)"
+					[label]="'เบอร์โทรติดต่อ'"
+					[placeholder]="'เบอร์โทรติดต่อ'"></app-input-text>
+			</div>
+		</form>
+	</app-modal>
+
+	<ng-template #footer>
+		<div class="border-t border-hr flex p-sm w-full" [ngClass]="'justify-end'">
+			<div>
+				<app-button [elementId]="'mod-can'" [mat-dialog-close]="false" [variant]="'basic'">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+				<app-button [elementId]="'mod-save'" [type]="'submit'" (clicked)="submit()">
+					<span>{{ t("Save") }}</span>
+					<app-icon [icon]="'check'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

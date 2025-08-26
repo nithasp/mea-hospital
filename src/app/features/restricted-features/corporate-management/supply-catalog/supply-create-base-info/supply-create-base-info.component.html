@@ -1,0 +1,204 @@
+<ng-container *transloco="let t; read: 'corpSupplyCatalog'">
+	<form [formGroup]="baseInfoFormControl">
+		<app-card>
+			<app-block-info>
+				<div slotBlockTitle>
+					<span *ngIf="!isEdit; else editHeader">{{ t("new_supply_item") }}</span>
+					<ng-template #editHeader>
+						<span>{{ t("edit_supply_item") }}</span></ng-template
+					>
+					:
+				</div>
+
+				<span class="font-medium text-primary-900 text-label2">{{ t("basic_info") }}:</span>
+				<div class="grid-form grid-cols-2 gap-form mt-2">
+          <app-select 
+            #itemId 
+            [elementId]="'item-id'"
+            [label]="t('item_id')"
+            [placeholder]="t('item_id')"
+            [isReload]="isItemIdReload"
+            [control]="baseInfoFormControl.controls.inventory_item_id"
+            [apiCallV2]="itemIdListApi" 
+            [isV2Apis]="true"
+            [pageConfigV2]="itemIdFilters" 
+            [isAsyncData]="true" 
+            [isRequired]="true" 
+            [isSearchable]="true" 
+            [isMultiple]="false"
+            (selectionChanged)="itemIdValueChanges($event)">
+          </app-select>
+           <div>
+            <app-text-info [elementId]="'search-keyword'" [title]="t('search_keyword')">
+              <app-chip-set
+                [isClickable]="false"
+                [list]="formattedKeywords"
+                [displayedChipCount]="3"></app-chip-set>
+            </app-text-info>
+          </div>
+          <section class="flex gap-form">
+            <div class="w-3/4">
+              <app-select 
+                #itemName
+                [elementId]="'item-name'"
+                [label]="t('item_name')"
+                [placeholder]="t('item_name')"
+                [isReload]="isItemNameReload"
+                [control]="baseInfoFormControl.controls.inventory_item_name"
+                [apiCallV2]="itemNameListApi"
+                [isV2Apis]="true"
+                [pageConfigV2]="itemNameFilters"
+                [isAsyncData]="true"
+                [isRequired]="true"
+                [isSearchable]="true"
+                [isMultiple]="false"
+                (selectionChanged)="itemNameValueChanges($event)">
+              </app-select>
+            </div>
+            <div class="w-1/4">
+              <app-text-info [elementId]="'dispensing-unit'"
+                [title]="t('dispensing_unit')">
+                {{dispensingUnit.unit_english | isEmpty}}
+              </app-text-info>
+            </div>
+          </section>
+					<section class="flex gap-form">
+						<app-input-text
+							[elementId]="'item_name_th'"
+							[control]="baseInfoFormControl.controls.item_name_local"
+							class="w-4/6"
+							[label]="t('item_name_th')"
+							[placeholder]="t('item_name_th')">
+						</app-input-text>
+            <div class="w-1/4">
+              <app-text-info [elementId]="'dispensing-unit-th'" [title]="t('dispensing_unit_th')">
+                {{dispensingUnit.unit_local | isEmpty}}
+              </app-text-info>
+            </div>
+					</section>
+					<section class="grid-cols-2 gap-form">
+						<app-input-text
+							[elementId]="'default_quantity'"
+							[control]="baseInfoFormControl.controls.default_quantity"
+							class="w-4/6"
+							[label]="t('default_quantity')"
+							[placeholder]="t('default_quantity')"
+							[suffixTemplate]="uniteTemplate">
+						</app-input-text>
+						<app-input-text
+							[elementId]="'maximum_quantity'"
+							[control]="baseInfoFormControl.controls.maximum_quantity"
+							class="w-4/6"
+							[label]="t('max_quantity')"
+							[placeholder]="t('max_quantity')"
+							[suffixTemplate]="uniteTemplate">
+						</app-input-text>
+						<ng-template #uniteTemplate>
+							<span class="mr-2">
+								{{ isActiveEN ? dispensingUnit.unit_english : dispensingUnit.unit_local }}
+							</span>
+						</ng-template>
+
+						<div class="flex gap-x-sm py-2">
+              <app-text-info 	class="w-1/2" [elementId]="'category'" [title]="t('category')">
+                {{categoryData.category_name | isEmpty}}
+              </app-text-info>
+              <app-text-info 	class="w-1/2" [elementId]="'sub-category'" [title]="t('sub_category')">
+                {{subCategoryData.category_name | isEmpty}}
+              </app-text-info>
+						</div>
+
+						<app-select
+							class="w-1/2"
+							[control]="baseInfoFormControl.controls.supply_type"
+							[isAsyncData]="false"
+							[options]="supplyTypeOption"
+							[label]="t('supply_type')"
+							[placeholder]="t('supply_type')"
+							[isSearchable]="true"></app-select>
+					</section>
+
+					<section class="grid-cols-2 gap-form">
+						<!-- TOR -->
+						<ng-container>
+							<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+								<div slotCardTitle class="flex justify-between w-full">
+									<span>{{ t("order_notification_message") }}</span>
+									<div>
+										<app-input-slide-toggle
+											[control]="baseInfoFormControl.controls.order_confirm_text_status"
+											[isChecked]="false"
+											[isToggleGray]="true"
+											[size]="'sm'"
+											[elementId]="'notification_toggle'"
+											(toggleChange)="showNotificationOrder($event)">
+										</app-input-slide-toggle>
+									</div>
+								</div>
+								<div slotCardContent>
+									<app-input-textarea
+										[isRequired]="true"
+										[isDisabled]="disableNotificationOrder"
+										[rows]="4"
+										[maxLength]="descMaxChar"
+										[control]="baseInfoFormControl.controls.order_confirm_text"
+										[isSubscript]="false"
+										[classField]="'!bg-white'"
+										[isLength]="false"
+										[label]="t('type_notification_message_here')"
+										[placeholder]="t('type_notification_message_here')">
+									</app-input-textarea>
+									<p class="text-label4 text-[#7C7C7C]">{{ t("notification_message_hint") }}</p>
+								</div>
+							</app-card-inner>
+
+							<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-2'">
+								<div slotCardTitle class="flex justify-between w-full">
+									<span>{{ t("is_in_hospital") }}</span>
+									<div>
+										<app-input-slide-toggle
+											[isChecked]="false"
+											[control]="baseInfoFormControl.controls.item_in_hospital"
+											[isToggleGray]="true"
+											[size]="'sm'"
+											[elementId]="'is_in_hospital'">
+										</app-input-slide-toggle>
+									</div>
+								</div>
+								<div slotCardContent>
+									<p class="text-label4 text-[#7C7C7C]">
+										{{ t("tips_is_in_hospital") }}
+									</p>
+								</div>
+							</app-card-inner>
+						</ng-container>
+					</section>
+
+					<div class="grid-cols-2 gap-form">
+						<app-input-textarea
+							[rows]="4"
+							[maxLength]="descMaxChar"
+							[elementId]="'instruction'"
+							[isLength]="false"
+							[label]="t('instruction')"
+							[control]="baseInfoFormControl.controls.instruction"
+							[placeholder]="t('instruction')">
+						</app-input-textarea>
+					</div>
+
+					<div class="grid-cols-2 gap-form">
+						<app-input-textarea
+							[rows]="4"
+							[maxLength]="descMaxChar"
+							[elementId]="'instruction_th'"
+							[isLength]="false"
+							[label]="t('instruction_th')"
+							[control]="baseInfoFormControl.controls.instruction_local"
+							[placeholder]="t('instruction_th')">
+						</app-input-textarea>
+					</div>
+				</div>
+			</app-block-info>
+		</app-card>
+	</form>
+</ng-container>

@@ -1,0 +1,63 @@
+<ng-container *transloco="let t; read: 'billing'">
+
+  <app-modal [isDefaultHeaderVisible]="false" [isContentPaddingNone]="true" [templateHeader]="header"
+    [templateFooter]="footer">
+
+    <ng-template #header>
+      <div class="p-sm flex items-center justify-between border-b border-hr">
+        <div class="text-h5 font-semibold">{{t('reconcile_bill_payment')}}</div>
+      </div>
+    </ng-template>
+
+    <app-page>
+      <ng-container *ngIf="!isReconcile">
+        <div class="mt-4 h-[70px] w-full bg-yellow-100 rounded border-l-[3px] border-solid border-yellow-300 p-2">
+          <div class="flex gap-2 items-center">
+            <app-icon [icon]="'info'" [size]="'sm'" [classRoot]="'!text-yellow-default'"></app-icon>
+            <div class="flex flex-col">
+              <span>{{t('you_are_not_allowed')}}</span>
+              <span>{{t('please_confirm_username_for_those_who_have_permission')}}</span>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+      <div class="mt-4">
+        <form #formGroupDirective="ngForm" (ngSubmit)="onConfirmReconcile()" [formGroup]="loginForm" autocomplete="off">
+          <div class="flex flex-col items-stretch gap-xs">
+            <ng-container *ngIf="!isReconcile">
+              <app-input-text [control]="loginForm.controls.username" [elementId]="'login-email'"
+                [errorRequired]="t('Email/Username is required')" [label]="t('Email/Username')">
+              </app-input-text>
+              <app-input-text [autoComplete]="'on'" [control]="loginForm.controls.password"
+                [elementId]="'login-password'" [errorRequired]="t('Password is required')" [label]="t('Password')"
+                [isSubscript]="false" [type]="showPassword ? 'password' : 'text'">
+                <app-button (clicked)="showPassword = !showPassword" [elementId]="'login-eye'"
+                  [tooltipPosition]="'right'" [tooltip]="showPassword ? t('Show Password') : t('Hide Password')"
+                  [variant]="'icon'" slotSuffix>
+                  <app-icon [icon]="showPassword ? 'eye-open' : 'eye-close'"></app-icon>
+                </app-button>
+              </app-input-text>
+              <app-flag *ngIf="!!errorMessage" [icon]="'info'" [status]="'error'" [title]="errorMessage"></app-flag>
+            </ng-container>
+            <app-input-text [control]="reconcileReason" [elementId]="'reason'" [label]="t('reason')">
+            </app-input-text>
+          </div>
+        </form>
+      </div>
+
+    </app-page>
+    <ng-template #footer>
+      <div class="flex flex-col space-y-2 w-full bg-gray-100">
+        <div class="flex justify-end gap-1">
+          <app-button (clicked)="onClose()" [color]="'accent'">
+            <span>{{t('cancel')}}</span>
+          </app-button>
+          <app-button (clicked)="onConfirmReconcile()">
+            <span>{{t('confirm')}}</span>
+          </app-button>
+        </div>
+      </div>
+    </ng-template>
+  </app-modal>
+
+</ng-container>

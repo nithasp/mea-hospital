@@ -1,0 +1,94 @@
+<app-block-info>
+	<div slotBlockTitle>Text Badge</div>
+	<div class="demo-block">
+		<app-text-badge>text</app-text-badge>
+		<app-text-badge [status]="'primary'">8</app-text-badge>
+		<app-text-badge [status]="'error'">8</app-text-badge>
+		<app-text-badge [status]="'error'" [isRounded]="true">8</app-text-badge>
+		<app-text-badge [status]="'error'" [isRounded]="true" [size]="'sm'">8</app-text-badge>
+		<app-text-badge [status]="'error'" [size]="'sm'">8</app-text-badge>
+		<app-text-badge [status]="'error'" [size]="'sm'">text</app-text-badge>
+		<app-text-badge [status]="'error'" [isRounded]="true" [size]="'xs'">8</app-text-badge>
+		<app-text-badge [status]="'error'" [size]="'xs'">8</app-text-badge>
+		<app-text-badge [status]="'error'" [size]="'xs'">text</app-text-badge>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Text Badge: Inverse colors</div>
+	<div class="demo-block">
+		<app-text-badge [isInverse]="true">text</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'primary'">8</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'error'">8</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'error'" [isRounded]="true">8</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'error'" [isRounded]="true" [size]="'sm'">8</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'error'" [size]="'sm'">8</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'error'" [size]="'sm'">text</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'error'" [isRounded]="true" [size]="'xs'">8</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'error'" [size]="'xs'">8</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'error'" [size]="'xs'">text</app-text-badge>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Text Badge: Nested</div>
+	<div class="demo-block">
+		<app-text-badge [status]="'error'">
+			<app-icon [icon]="'info'" [size]="'xs'"></app-icon>
+			<span>Lorem ipsum</span>
+			<app-text-badge [isInverse]="true" [isRounded]="true" [status]="'error'" [size]="'xs'">8</app-text-badge>
+		</app-text-badge>
+		<app-text-badge [status]="'error'" (clicked)="onClick()" [isClickable]="true">
+			<app-icon [icon]="'info'" [size]="'xs'"></app-icon>
+			<span>Lorem ipsum</span>
+			<app-text-badge [isInverse]="true" [isRounded]="true" [status]="'error'" [size]="'xs'">8</app-text-badge>
+		</app-text-badge>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Text Badge: status-color</div>
+	<div class="demo-block">
+		<app-text-badge [status]="'primary'">primary-status</app-text-badge>
+		<app-text-badge [status]="'error'">error-status</app-text-badge>
+		<app-text-badge [status]="'success'">success-status</app-text-badge>
+		<app-text-badge [status]="'info'">info-status</app-text-badge>
+		<app-text-badge [status]="'neutral'">neutral-status</app-text-badge>
+		<app-text-badge [status]="'danger'">danger-status</app-text-badge>
+		<app-text-badge [status]="'alert'">alert-status</app-text-badge>
+		<app-text-badge [status]="'cyan'">cyan-status</app-text-badge>
+		<app-text-badge [status]="'purple'">purple-status</app-text-badge>
+		<app-text-badge [status]="'blue'">blue-status</app-text-badge>
+		<app-text-badge [status]="'yellow'">yellow-status</app-text-badge>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Text Badge: status-color-inverse</div>
+	<div class="demo-block">
+		<app-text-badge [isInverse]="true" [status]="'primary'">primary-status</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'error'">error-status</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'success'">success-status</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'info'">info-status</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'neutral'">neutral-status</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'danger'">danger-status</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'alert'">alert-status</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'cyan'">cyan-status</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'purple'">purple-status</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'blue'">blue-status</app-text-badge>
+		<app-text-badge [isInverse]="true" [status]="'yellow'">yellow-status</app-text-badge>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Text Badge: status-color-border</div>
+	<div class="demo-block">
+		<app-text-badge [status]="'primary'" [isBorder]="true">primary-status</app-text-badge>
+		<app-text-badge [status]="'error'" [isBorder]="true">error-status</app-text-badge>
+		<app-text-badge [status]="'success'" [isBorder]="true">success-status</app-text-badge>
+		<app-text-badge [status]="'info'" [isBorder]="true">info-status</app-text-badge>
+		<app-text-badge [status]="'neutral'" [isBorder]="true">neutral-status</app-text-badge>
+		<app-text-badge [status]="'danger'" [isBorder]="true">danger-status</app-text-badge>
+		<app-text-badge [status]="'alert'" [isBorder]="true">alert-status</app-text-badge>
+		<app-text-badge [status]="'cyan'" [isBorder]="true">cyan-status</app-text-badge>
+		<app-text-badge [status]="'purple'" [isBorder]="true">purple-status</app-text-badge>
+		<app-text-badge [status]="'blue'" [isBorder]="true">blue-status</app-text-badge>
+		<app-text-badge [status]="'yellow'" [isBorder]="true">yellow-status</app-text-badge>
+	</div>
+</app-block-info>

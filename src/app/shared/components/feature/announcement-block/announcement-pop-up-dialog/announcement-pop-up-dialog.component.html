@@ -1,0 +1,24 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-dialog [templateContent]="content" [isDialogFooter]="false" [isDialogHeader]="false"> </app-dialog>
+	<ng-template #content>
+		<app-announcement-view
+			[isDialogView]="true"
+			(closed)="onClose($event)"
+			[showUnacknowledgeOnly]="true"></app-announcement-view>
+	</ng-template>
+	<ng-template #footer>
+		<div class="flex items-center gap-4">
+			<app-button [status]="isDisabled ? 'disabled' : 'accent'" [isDisabled]="true">
+				<app-icon
+					[icon]="'delete'"
+					[isCustomColor]="true"
+					[ngClass]="isDisabled ? 'text-accent-default' : 'text-warn-default'"></app-icon>
+				{{ t("Delete") }}
+			</app-button>
+			<app-button [status]="isDisabled ? 'accent' : 'primary'" [isDisabled]="true">
+				<app-icon [icon]="'verify-check'"></app-icon>
+				{{ t("Mark as Acknowledged") }}
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

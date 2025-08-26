@@ -1,0 +1,119 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<form [formGroup]="baseInfoFormControl">
+		<div class="flex items-center justify-between">
+			<span class="font-medium text-primary-900 text-label2">{{ t("basic_info") }}:</span>
+			<app-button [classRoot]="'mx-2'" type="button" color="accent" (clicked)="openDocumentCompany()">
+				<app-icon [icon]="'edit'"></app-icon>
+				<span>{{ t("Document company") }}</span>
+			</app-button>
+		</div>
+		<div class="grid-form grid-cols-2 gap-form mt-2 mb-4">
+			<app-input-text
+				[elementId]="'company_id'"
+				[control]="baseInfoFormControl.controls.company_id"
+				[label]="t('company_id')"
+				[placeholder]="t('company_id')">
+			</app-input-text>
+			<app-input-text
+				[elementId]="'tax_id'"
+				[control]="baseInfoFormControl.controls.tax_id"
+				[label]="t('tax_id')"
+				[placeholder]="t('tax_id')">
+			</app-input-text>
+
+			<app-input-text
+				[elementId]="'company_name'"
+				[control]="baseInfoFormControl.controls.company_name"
+				[label]="t('company_name')"
+				[placeholder]="t('company_name')">
+			</app-input-text>
+			<app-input-text
+				[elementId]="'company_name_local'"
+				[control]="baseInfoFormControl.controls.company_name_local"
+				[label]="t('company_local_name')"
+				[placeholder]="t('company_local_name')">
+			</app-input-text>
+
+			<div class="grid-cols-2 gap-form">
+				<app-active-status-toggle-control
+					[dateControl]="baseInfoFormControl.controls.start_date"
+					[isActiveControl]="baseInfoFormControl.controls.is_active"
+					(triggerValidity)="updateValidity()"></app-active-status-toggle-control>
+			</div>
+			<div class="grid-cols-2 gap-form">
+				<app-input-text
+					[elementId]="'payment_details'"
+					[control]="baseInfoFormControl.controls.payment_detail"
+					[label]="t('payment_details')"
+					[placeholder]="t('payment_details')">
+				</app-input-text>
+				<app-input-text
+					[control]="baseInfoFormControl.controls.credit_term"
+					[elementId]="'credit_terms'"
+					[label]="t('credit_terms')"
+					[placeholder]="t('credit_terms')">
+				</app-input-text>
+			</div>
+		</div>
+		<div class="col-span-full">
+			<app-contact-details-multiple
+				[contactDetailsFormArray]="baseInfoFormControl.controls.contact_details_list"></app-contact-details-multiple>
+		</div>
+		<!-- contact persons ? -->
+		<!-- <div formArrayName="contact_details_list">
+			<div *ngFor="let contact of contactPersons.controls; let i = index" [formGroupName]="i">
+				<div class="grid-form grid-cols-2 gap-form">
+					<div class="flex gap-x-sm">
+						<app-input-text
+							class="basis-1/2"
+							[control]="getContactDetails(i, 'contact_person')"
+							[elementId]="'contact_persons_' + i"
+							[label]="t('contact_persons') + ' (' + (i + 1) + ')'"
+							[placeholder]="t('contact_persons')">
+						</app-input-text>
+
+						<app-input-text
+							class="basis-1/2"
+							[control]="getContactDetails(i, 'company_role')"
+							[elementId]="'company_role_' + i"
+							[label]="t('company_role') + ' (' + (i + 1) + ')'"
+							[placeholder]="t('company_role')">
+						</app-input-text>
+					</div>
+					<div class="flex gap-x-sm">
+						<app-input-tel
+							(countryChanged)="setCountryCodeForPhoneNumber($event)"
+							[control]="getContactDetails(i, 'mobile_number')"
+							[elementId]="'mobile_' + i"
+							[label]="t('mobile') + ' (' + (i + 1) + ')'"
+							[placeholder]="t('mobile') + ' (' + (i + 1) + ')'">
+						</app-input-tel>
+						<app-input-text
+							class="basis-1/2"
+							[control]="getContactDetails(i, 'email')"
+							[elementId]="'email_' + i"
+							[label]="t('email') + ' (' + (i + 1) + ')'"
+							[placeholder]="t('email')">
+						</app-input-text>
+						<app-button [variant]="'icon'" [size]="'sm'" *ngIf="i >= 1" (click)="onRemoveContactPerson(i)">
+							<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+						</app-button>
+					</div>
+				</div>
+			</div>
+		</div> -->
+
+		<div class="flex justify-end mt-4">
+			<div class="multiple-entry-btn">
+				<span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+					<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+					<span>{{ t("add_more_contact_persons") }} .</span>
+				</span>
+				<!-- <app-button [elementId]="'contact_persons-add-more'" [color]="'accent'" (click)="addContactPerson()">
+					<app-icon [icon]="'plus'"></app-icon>
+					<span>{{ t("add_more") }}</span>
+				</app-button> -->
+			</div>
+		</div>
+	</form>
+</ng-container>

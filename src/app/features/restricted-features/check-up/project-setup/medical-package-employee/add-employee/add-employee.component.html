@@ -1,0 +1,116 @@
+<ng-container *transloco="let t; read: 'checkupProjectSetup'">
+  <app-block-info [classRoot]="'w-full'" [contentClass]="'bg-white flex flex-col gap-4'">
+    <div slotBlockTitle>
+      <span>{{t('add_new_employee')}}</span>
+    </div>
+    <section class="grid grid-cols-4">
+      <div class="flex justify-between col-span-4">
+        <span class="text-blue-900 text-h7 self-center">{{medicalPackageDetail.package_name}}
+          ({{medicalPackageDetail.item_id}})</span>
+        <app-input-date [label]="t('examination_date')" [suffixIcon]="'appointment'" [elementId]="'examination-date'"
+          [suffixIconClass]="'text-primary-default'" [minDate]="projectDetail.project_start_date" [isRequired]="true"
+          [maxDate]="projectDetail.project_end_date" [control]="filtersForm.controls.examination_date"></app-input-date>
+      </div>
+      <div class="flex gap-3 col-span-4">
+        <div class="w-[15%]">
+          <app-select [elementId]="'department'" [isMultiple]="true" [isAsyncData]="true" [showCheckbox]="true" 
+          [apiCallV2]="departmentList" [pageConfigV2]="departmentFilters" [isV2Apis]="true" [isChipVisible]="false"
+            [label]="t('department')" [placeholder]="t('department')" [control]="filtersForm.controls.department">
+
+          </app-select>
+        </div>
+
+        <div class="w-[15%]">
+          <app-select [elementId]="'position'" [isMultiple]="true" [isAsyncData]="true" [showCheckbox]="true" 
+          [apiCallV2]="positionList" [pageConfigV2]="positionFilters" [isV2Apis]="true" [isChipVisible]="false"
+            [label]="t('position')" [placeholder]="t('position')" [control]="filtersForm.controls.position">
+          </app-select>
+        </div>
+
+        <div class="w-[15%]">
+          <app-select [elementId]="'c-level'" [isMultiple]="true" [isAsyncData]="true" [showCheckbox]="true"
+        [apiCallV2]="cLevelList" [pageConfigV2]="cLevelFilters" [isV2Apis]="true" [isChipVisible]="false"
+            [label]="t('c_level')" [placeholder]="t('c_level')" [control]="filtersForm.controls.c_level">
+          </app-select>
+        </div>
+
+        <div class="w-[15%]">
+          <app-select [elementId]="'sex'" [isAsyncData]="true" [apiCallV2]="genderList" [isV2Apis]="true" [isMultiple]="true" [isAsyncData]="true" [showCheckbox]="true"
+            [label]="t('sex')" [placeholder]="t('sex')" [isChipVisible]="false" [control]="filtersForm.controls.sex">
+          </app-select>
+        </div>
+
+        <div class="w-15% flex items-center gap-xs">
+          <div class="w-[100px]">
+            <app-input-text [type]="'number'"
+            [control]="filtersForm.controls.min_age"
+            [maskPattern]="'000'"
+            [minLimit]="0"
+            [classField]="'inc-dec-remover'"
+            (blurEvent)="onAgeBlur('MIN_VALUE')"
+				    [label]="t('min_age')"
+            ></app-input-text>
+          </div>
+        
+          <div class="w-[8%] mb-4 text-label1">
+            <span>to</span>
+          </div>
+          <div class="w-[100px]">
+            <app-input-text [type]="'number'"
+            [control]="filtersForm.controls.max_age"
+            [classField]="'inc-dec-remover'"
+            [minLimit]="0"
+            (blurEvent)="onAgeBlur('MAX_VALUE')"
+            [maskPattern]="'000'"
+				    [label]="t('max_age')"
+            ></app-input-text>
+          </div>
+        </div>
+
+        <div class="w-[5%]">
+          <app-button (clicked)="clearFilters()" [color]="'accent'" [isDisabled]="isDisabled">
+            <app-icon [icon]="'undo'"></app-icon>
+            <span>{{t("clear")}}</span>
+          </app-button>
+        </div>
+
+        <div class="w-[5%]">
+          <app-button (clicked)="applyFilters()" [isDisabled]="isDisabled && !filtersApplied">
+            <span>{{t("apply")}}</span>
+          </app-button>
+        </div>
+
+      </div>
+
+      <div class="col-span-4 mt-2">
+        <app-generic-table [isLoading]="isLoading" [elementId]="'employees-list'" [isResultItemCountVisible]="true"
+          [length]="totalItems" [columns]="columns" [data]="employeeList" [isRowSelectable]="true" [noResultTemplate]="noResultTemplate"
+          [pageIndex]="pageNumber - 1" [isMultiSelectable]="true" [isRowClickDisabled]="true" [hasSelectedRows]="true" [isRowSelectable]="true"
+          [rowSelected]="rowResourceSelection.selected" (rowSelectionChanged)="rowResourceSelectionChanged($event)"
+          (pageChanged)="pageChanged($event)">
+
+        </app-generic-table>
+
+        <ng-template #noResultTemplate>
+          <app-block-empty [icon]="'search'" [status]="'primary'" [title]="t('employee_list_empty_title')"
+            [description]="t('employee_list_empty_description')">
+
+          </app-block-empty>
+        </ng-template>
+      </div>
+
+      <div class="col-span-4 mt-2">
+        <div class="flex justify-between">
+          <app-button [isDisabled]="employeeList.length == 0" (clicked)="clearSelectAll()" [color]="'none'">
+            
+            <span class="text-primary-default">{{t("clear_select_all")}}</span>
+          </app-button>
+          <app-button [isDisabled]="selectedEmployeeIds.size == 0 || !filtersForm.value.examination_date || isAddingEmployees" [isLoading]="isAddingEmployees" (clicked)="addEmployeeToMedicalPackage()">
+            <app-icon [icon]="'add-new'"></app-icon>
+            <span>{{t("add_to_package")}}</span>
+          </app-button>
+        </div>
+      </div>
+    </section>
+  </app-block-info>
+</ng-container>

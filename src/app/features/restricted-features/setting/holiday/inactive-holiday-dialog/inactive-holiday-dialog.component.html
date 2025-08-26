@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'common'">
+	<app-dialog
+		[title]="data.title"
+		[description]="data.description"
+		[templateFooter]="footer"
+		[icon]="data.icon"
+		[status]="data.isReactive || data.isDelete ? 'error' : 'primary'">
+	</app-dialog>
+	<ng-template #footer>
+		<div class="flex items-center gap-4">
+			<app-button (clicked)="onDialogClose(false)" [color]="'accent'">
+				<app-icon [icon]="'arrow-left'"></app-icon>
+				{{ t("Back") }}
+			</app-button>
+			<app-button
+				[isLoading]="inProcessing"
+				[isDisabled]="inProcessing"
+				(clicked)="onDialogClose(true)"
+				[color]="data.isReactive || data.isDelete ? 'warn' : 'primary'">
+				<app-icon [icon]="data.icon"></app-icon>
+				{{ data.buttonText }}
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

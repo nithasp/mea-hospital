@@ -1,0 +1,324 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<ng-container *ngIf="!isAppointmentLoading; else loader">
+		<app-form-action-wrapper
+			[showAddMoreOption]="!isMassAddVisit && !isViewVisit"
+			(formAdded)="onVisitAdded($event)"
+			(formReset)="resetForm()"
+			[group]="visitForm"
+			[isDisabled]="isAppointmentVisit"
+			[validatorFnConfig]="visitFormValue"
+			[editIndex]="editIndex">
+			<div form class="grid-form grid-cols-2 gap-form">
+				<ng-container *ngIf="!isViewVisit">
+					<div class="col-span-full">
+						<app-text-title *ngIf="!isEditVisit" [classRoot]="'text-muted text-body3'" [isSemiBold]="false" [spacingBottom]="'0px'">
+							{{ t("Visit Option") }}
+						</app-text-title>
+					</div>
+					<app-master-select
+						class="col-span-2 pb-xs"
+            [isDisabled]="isDisabled"
+						[type]="masterDataEnum.ARRIVAL_STATUS"
+						[control]="visitForm.controls.arrivalStatusId"
+						[elementId]="'arrival-status'"
+						[isSubscript]="false"
+						[isAsyncData]="true"
+						[isSearchable]="true"
+						[label]="t('Arrive By')"
+						[placeholder]="t('Arrive By')"></app-master-select>
+				</ng-container>
+
+				<div class="col-span-full pb-xs">
+					<app-create-visit-card
+						[isViewVisit]="isViewVisit"
+						[isEditVisit]="isEditVisit"
+						[formData]="locallyAddedVisit"
+						(deleteClicked)="deleteClickHandler($event)"
+						(editClicked)="editClickHandler($event)"
+						[editIndex]="editIndex"></app-create-visit-card>
+					<hr *ngIf="locallyAddedVisit.length" class="w-full gap-primary" />
+				</div>
+
+				<ng-container *ngIf="!isMassAddVisit">
+					<!--				<app-input-checkbox-->
+					<!--					(selectionChanged)="onTriageSelected($event)"-->
+					<!--					[label]="t('Triage')"-->
+					<!--					[control]="visitForm.controls.isTriage"></app-input-checkbox>-->
+					<!--				<app-input-checkbox [label]="t('Conceal Visit')" [control]="visitForm.controls.isConceal"></app-input-checkbox>-->
+				</ng-container>
+
+				<app-card class="col-span-full" [classRoot]="'py-md px-sm'" *ngIf="!isViewVisit">
+					<div class="grid gap-form pb-xs">
+						<app-select
+              [isDisabled]="isDisabled"
+              (selectionChanged)="onSelectionChange($event, visitForm.controls.visitTypeValue, true)"
+              [apiCall]="appointmentTypes"
+              [control]="visitForm.controls.visitType"
+              [elementId]="'visit-type'"
+              [isEdit]="visitTypeEditFlag"
+							[isRequired]="true"
+              [isSubscript]="true"
+              [label]="t('Visit Type')"
+							[placeholder]="t('Visit Type')"></app-select>
+            <div *ngIf="isViewVisit">
+              <app-text-title [classRoot]="'text-muted text-body3'" [isSemiBold]="false" [spacingBottom]="'0px'">
+                {{ t("Visit Type") }}
+              </app-text-title>
+              {{  visitForm.controls.visitTypeValue.value | isEmpty }}
+            </div>
+
+						<div *ngIf="showShippingOption" class="flex flex-col gap-y-2 col-span-full mb-3">
+              <span class="text-body3 text-muted mb-2"> {{ t('shipping_option') }}:</span>
+
+              <app-input-radio
+                (selectionChanged)="onShippingOptionChange($event)"
+                [control]="visitForm.controls.telemedShippingType"
+                [data]="shippingOptionType"
+                [defaultValue]="visitForm.controls.telemedShippingType.value"
+                [isRequired]="true"
+                [isSubscript]="false"
+                [elementId]="'radio-telemed-shipping'"
+                [isGrid]="true"
+                [isRAdioAlign]="true">
+								<ng-container *ngIf="visitForm.controls.telemedShippingTypeValue.value === telemedShippingTypeEnum.POSTAL_SERVICE; else defaultShippingOption">
+									<div class="flex flex-col gap-y-2 col-span-full">
+										<span class="text-body3 text-muted my-2">{{ t('select_delivery_address') }}</span>
+										<app-input-radio
+											*ngIf="showPrimaryAddressControl"
+											[data]="postalServiceOption"
+											[control]="visitForm.controls.postalServiceType"
+											[isRequired]="true"
+											[isSubscript]="false"
+											[elementId]="'radio-telemed-shipping-address'"
+											[isGrid]="true"
+											[isRAdioAlign]="true"
+											[contentTemplateRef]="postalServiceContentTemplate"
+											(selectionChanged)="onPostalServiceChange($event)" />
+
+										<app-input-textarea
+											*ngIf="!showPrimaryAddressControl"
+											[label]="t('address')"
+											[placeholder]="t('address')"
+											[control]="visitForm.controls.telemedShippingAddress"
+											[isSubscript]="false" />
+									</div>
+								</ng-container>
+
+								<ng-template #defaultShippingOption>
+									<div class="mt-2">
+										<app-select
+										[label]="t('outlet')"
+										[placeholder]="t('outlet')"
+										[elementId]="'shipping-option-outlet-select'"
+										[isAsyncData]="false"
+										[isClearable]="false"
+										[control]="visitForm.controls.telemedShippingOutlet"
+										[options]="outletsList"
+										[isRequired]="true"
+										[isSetDefaultValue]="!visitForm.controls.telemedShippingOutlet.value"
+										[setInitialValueAsDefault]="!visitForm.controls.telemedShippingOutlet.value"
+										[isSubscript]="false"
+										/>
+									</div>
+								</ng-template>
+
+								<ng-template #postalServiceContentTemplate let-item="item">
+									<div class="my-1">
+										<app-text-info
+											*ngIf="item.value === 'primary_address'"
+											[classRoot]="'pl-xs pt-1'"
+											[title]="t('primary_address')">
+											<span class="text-body2 break-words whitespace-normal">{{ visitForm.controls.telemedShippingPrimaryAddress.value | isEmpty }}</span>
+										</app-text-info>
+
+										<app-input-textarea
+											*ngIf="item.value === 'address'"
+											[label]="t('address')"
+											[placeholder]="t('address')"
+											[control]="visitForm.controls.telemedShippingAddress"
+											[isSubscript]="false"
+											[isDisabled]="isPostalServiceAddressDisabled" />
+									</div>
+								</ng-template>
+							</app-input-radio>
+            </div>
+					</div>
+
+					<div class="grid grid-cols-2 gap-form">
+						<app-text-info
+              [isDisabled]="isDisabled"
+							[title]="'Appointment ID'"
+							class="col-span-full pl-xs"
+							*ngIf="visitForm.controls.parentAppointmentId.value">
+							<span class="text-body2">{{ visitForm.controls.parentAppointmentId.value | isEmpty }}</span>
+						</app-text-info>
+
+            <ng-container *ngIf="showDepartmentOption">
+              <app-select
+                [isDisabled]="isDisabled"
+                (selectionChanged)="setDepartmentName($event)"
+                [apiCall]="departmentList"
+                [appearance]="'outline'"
+                [control]="visitForm.controls.departmentId"
+                [elementId]="'vist-dept'"
+                [isAsyncData]="true"
+                [isPaginatedData]="true"
+                [isReset]="isResetDepartment"
+                [isEdit]="departmentEditFlag"
+                [isRequired]="true"
+                [label]="t('Department')"
+                [placeholder]="t('Department')">
+              </app-select>
+              <div *ngIf="isViewVisit">
+                <app-text-title [classRoot]="'text-muted text-body3'" [isSemiBold]="false" [spacingBottom]="'0px'">
+                  {{ t("Department") }}
+                </app-text-title>
+                {{ visitForm.controls.departmentName.value | isEmpty }}
+              </div>
+            </ng-container>
+
+            <ng-container *ngIf="showNurseStationOption">
+              <app-select
+                #station
+                [isDisabled]="isDisabled"
+                (selectionChanged)="onSelectionChange($event, visitForm.controls.nursingStationValue)"
+                [apiCall]="nursingStation"
+                [control]="visitForm.controls.nursingStation"
+                [elementId]="'visit-ns-station'"
+                [isAsyncData]="true"
+                [isRequired]="true"
+                [isReset]="isResetNursingStation"
+                [isEdit]="stationEditFlag"
+                [placeholder]="t('Station')"></app-select>
+              <div *ngIf="isViewVisit">
+                <app-text-title [classRoot]="'text-muted text-body3'" [isSemiBold]="false" [spacingBottom]="'0px'">
+                  {{ t("Station") }}
+                </app-text-title>
+                {{  visitForm.controls.nursingStationValue.value | isEmpty }}
+              </div>
+            </ng-container>
+
+            <ng-container *ngIf="showDoctorOption">
+              <app-group-select-search
+                *ngIf="showDoctor"
+                [isDisabled]="isDisabled"
+                class="col-span-full pb-sm"
+                [classRoot]="'diagnosis-parent'"
+                [control]="visitForm.controls.doctor"
+                [type]="'select'"
+                [items]="items"
+                [isClearable]="false"
+                [isAsyncData]="true"
+                [isDependent]="true"
+                [isEdit]="doctorEditFlag"
+                [isResetAutocomplete]="isResetDoctor"
+                [apiCall]="getStaff"
+                (optionChange)="onStaffTypeChanged($event)"
+                (selectionChanged)="onStaffSelectionChanged($event)"></app-group-select-search>
+              <div *ngIf="isViewVisit">
+                <app-text-title [classRoot]="'text-muted text-body3'" [isSemiBold]="false" [spacingBottom]="'0px'">
+                  {{ t("Doctor") }}
+                </app-text-title>
+                {{  visitForm.controls.doctorValue.value | isEmpty }}
+              </div>
+            </ng-container>
+
+						<app-input-date
+              [isDisabled]="isDisabled"
+							(dateChanged)="onDateChanged($event)"
+							(dateReset)="onDateReset()"
+							[control]="visitForm.controls.date"
+							[elementId]="'visit-date'"
+							[isRequired]="true"
+							[label]="t('Date')"
+							[isClearHidden]="visitForm.controls.date.disabled"
+							[isDisabled]="visitForm.controls.date.disabled"
+							[minDate]="todayDate"></app-input-date>
+            <div *ngIf="isViewVisit">
+              <app-text-title [classRoot]="'text-muted text-body3'" [isSemiBold]="false" [spacingBottom]="'0px'">
+                {{ t("Date") }}
+              </app-text-title>
+              {{  visitForm.controls.date.value | commonDate | isEmpty }}
+            </div>
+
+						<ng-container *ngIf="visitForm.controls.appointmentId.value && !isEditVisit" >
+							<app-text-info
+                [isDisabled]="isDisabled"
+								[title]="'Appointment Slot'"
+								class="pl-xs"
+								*ngIf="visitForm.controls.timeSlot.value">
+								<span class="text-body2">{{ visitForm.controls.timeSlot.value | isEmpty }}</span>
+							</app-text-info>
+						</ng-container>
+						<app-input-time
+              [isDisabled]="isDisabled"
+							[label]="t('Time')"
+							[placeholder]="t('Time')"
+							[control]="visitForm.controls.startTime"
+							[format]="24"
+							[minTime]="currentTime"
+							[isRequired]="true"
+						></app-input-time>
+            <div *ngIf="isViewVisit">
+              <app-text-title [classRoot]="'text-muted text-body3'" [isSemiBold]="false" [spacingBottom]="'0px'">
+                {{ t("Time") }}
+              </app-text-title>
+              {{  visitForm.controls.startTime.value | isEmpty }}
+            </div>
+
+
+						<app-input-radio
+							class="col-span-full"
+							(selectionChanged)="onSeverityChange($event)"
+							[control]="visitForm.controls.severityTypeId"
+							[data]="radioSeverityType"
+							[isRequired]="true"
+							[isSubscript]="false"
+							[elementId]="'radio-sev'"
+							[label]="t('Select Priority')"></app-input-radio>
+            <div *ngIf="isViewVisit">
+              <app-text-title [classRoot]="'text-muted text-body3'" [isSemiBold]="false" [spacingBottom]="'0px'">
+                {{ t("Select Priority") }}
+              </app-text-title>
+              {{  visitForm.controls.severityTypeValue.value | isEmpty }}
+            </div>
+
+						<div class="flex flex-col col-span-full">
+							<app-text-title [classRoot]="'text-muted text-body3'" [isSemiBold]="false" [spacingBottom]="'0px'">
+								{{ t("Concealment") }}
+							</app-text-title>
+							<app-input-checkbox
+                [isDisabled]="isDisabled"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="t('Conceal visit history from the unauthorized.')"></app-input-checkbox>
+						</div>
+						<app-input-text-editor
+              [isDisabled]="isDisabled"
+							[class]="'w-[355px]'"
+							[editNote]="noteEditFlag"
+							[control]="visitForm.controls.appointmentNote"
+							[placeholder]="t('Visit Note')"></app-input-text-editor>
+					</div>
+				</app-card>
+			</div>
+		</app-form-action-wrapper>
+		<ng-template #doctorOptionTemplate let-data="data" let-i="index">
+			<div class="flex items-center gap-x-sm">
+				<div>
+					<div class="h-[9px] w-[9px] bg-warn-500 rounded-full"></div>
+				</div>
+				<div class="flex items-center gap-x-xs">
+					<app-person [displayType]="'image'" [data]="data.data" [avatarSize]="'sm'"></app-person>
+					<app-person
+						class="whitespace-nowrap text-ellipsis overflow-hidden block w-24"
+						[data]="data.data"
+						[showTooltip]="true"></app-person>
+				</div>
+			</div>
+		</ng-template>
+	</ng-container>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

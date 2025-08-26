@@ -1,0 +1,65 @@
+<mat-expansion-panel
+	#expansionPanel
+  class="status-{{borderColor}} {{classRoot}}"
+	(afterExpand)="afterExpand()"
+	(afterCollapse)="afterCollapse()"
+	hideToggle
+	[expanded]="expanded"
+	[class.timeline-mat-expansion]="isTimeline">
+	<mat-expansion-panel-header
+		#header
+		(click)="header._toggle()"
+		class="{{ (isHeaderLarge ? 'mat-expansion-panel-header-large' : '') + ' ' + headerClass }}">
+		<mat-panel-title class="{{ matPanelTitleClass }}">
+			<div class="flex {{ panelTitleClass }}" [ngClass]="{ 'flex-col': togglePosition !== 'beforeName', 'flex-row items-center': togglePosition === 'beforeName' }">
+				<ng-container *ngIf="togglePosition === 'beforeName'" [ngTemplateOutlet]="toggle"></ng-container>
+				<ng-content select="[slotTitle]"></ng-content>
+				<ng-container *ngIf="togglePosition === 'title'" [ngTemplateOutlet]="toggle"></ng-container>
+			</div>
+		</mat-panel-title>
+		<mat-panel-description class="{{ matActionClass }}">
+			<ng-container *ngIf="isAction">
+				<ng-content select="[slotAction]"></ng-content>
+			</ng-container>
+			<ng-container *ngIf="togglePosition === 'start'" [ngTemplateOutlet]="toggle"></ng-container>
+			<ng-content select="[slotCta]"></ng-content>
+			<ng-container *ngIf="togglePosition === 'end'" [ngTemplateOutlet]="toggle"></ng-container>
+		</mat-panel-description>
+   
+	</mat-expansion-panel-header>
+
+	<ng-content></ng-content>
+</mat-expansion-panel>
+
+<ng-template #toggle>
+	<app-button
+		*ngIf="isToggleVisible"
+		(clicked)="header._toggle(); expanded = !expanded"
+		[variant]="toggleButtonVariant"
+		[color]="toggleButtonColor"
+		[size]="toggleButtonSize"
+		class="expansion-trigger {{ toggleButtonClass }} {{
+			togglePosition === 'start'
+				? 'trigger-start'
+				: togglePosition === 'end'
+				? 'trigger-end'
+				: togglePosition === 'title'
+				? 'trigger-title'
+				: togglePosition === 'beforeName' 
+        ? 'trigger-before-name' : 'trigger-end'
+		}}"
+		[classRoot]="toggleButtonClassRoot">
+    <ng-container *ngIf="showToggleButtonBeforeTittle else toggleButtonFirst;">
+      <span>
+        <app-icon [icon]="toggleButtonIcon"></app-icon>
+       <span [class]="tittleLabelClass"> {{ toggleLabel }} </span>
+      </span>
+    </ng-container> 
+    <ng-template #toggleButtonFirst>
+    <span>
+      {{ toggleLabel }}
+      <app-icon [icon]="toggleButtonIcon"></app-icon>
+    </span>
+    </ng-template>
+	</app-button>
+</ng-template>

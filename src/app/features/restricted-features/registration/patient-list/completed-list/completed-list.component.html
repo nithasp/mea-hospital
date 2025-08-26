@@ -1,0 +1,129 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-error-handler (reloadPage)="onReloadPage()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar">
+				<app-page-filters-compact
+					[filterConfig]="filterConfig"
+					(filtersChanged)="handleFilters($event)"
+					(filtersEmpty)="handleIsFilterEmpty($event)"
+					[filterFormData]="sessionFilterData"></app-page-filters-compact>
+				<ng-container *ngIf="cardActionTemplate">
+					<ng-container [ngTemplateOutlet]="cardActionTemplate"></ng-container>
+				</ng-container>
+			</div>
+			<app-customize-table
+				[cellTemplate]="{
+					profilePic: profilePicTemplate,
+					firstLastName: nameTemplate,
+					citizenId: citizenPassportTemplate,
+					paymentType: paymentTypeTemplate,
+					age: ageTemplate,
+					patientId: patientIdTemplate,
+					action: actionTemplate
+				}"
+				(responseReceived)="onResponseReceived($event)"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[triggerObs]="triggerObs"
+				[count$]="getAppointmentPatientCount"
+				[data$]="getCompletedList"
+				[columns]="columns"
+				[getAlertNoteCount]="true"
+				[isFilterEmpty]="isFilterEmpty"
+				[pageIndex]="pageNumber - 1"
+				[tableConfig]="setTableConfig()"
+				[userPreferenceEnum]="userPreferenceEnum.PATIENT_REGISTRATION_COMPLETED_LISTING"
+				class="h-full overflow-auto"></app-customize-table>
+		</app-card>
+		<!--		triggerObs is use to trigger data$ on page chage,sorting,handlefilter ans error handling-->
+	</app-error-handler>
+
+	<ng-template #profilePicTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [isConceal]="row.isConcealPatient" [displayType]="'image'" [data]="row"></app-person>
+	</ng-template>
+
+	<ng-template #nameTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [isConceal]="row.isConcealPatient" [data]="row" [titleStyleClass]="'whitespace-nowrap'"></app-person>
+	</ng-template>
+
+	<ng-template #visitStatus let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[list]="row.visitStatusValue"
+			[size]="'md'"
+			[status]="row.visitStatusColor"
+			[isClickable]="false"
+			[isConcealPatient]="row.isConcealPatient"
+			[iconSuffix]="(row.visitStatusValue === visitStatusEnum.CANCELLED && row?.completeReasonValue) ? 'info' : ''"
+			[iconSuffixMessage]="row.visitStatusValue === visitStatusEnum.CANCELLED ? row?.completeReasonValue : ''"
+			iconPrefix="status"></app-chip-set>
+	</ng-template>
+
+	<ng-template #patientIdTemplate let-col="colDef" let-index="index" let-row>
+		<span> {{ row.patientId | isEmpty }}</span>
+	</ng-template>
+
+	<ng-template #paymentTypeTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[isClickable]="false"
+			[list]="row.paymentTypeChips"
+			[isConcealPatient]="row.isConcealPatient"
+			(chipItemClicked)="openPaymentTypeDetailDialog($event, row)"
+			size="md"
+			[isWrap]="false"></app-chip-set>
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta items-center">
+			<app-note-alert
+				[personDetail]="row.patientData"
+				[personId]="row.patientData.id"
+				[showFullHeight]="false"
+				[alertNoteCount]="row.alertNoteCount"
+				[selectedDrawerPanel]="patientDetailDrawerEnum.NOTE_ALERT"
+				[allowVisitRestriction]="false"></app-note-alert>
+			<app-button
+				*ngIf="row.appointmentStatusValue !== appointmentStatusEnum.CANCELED"
+				[isDisabled]="row.patientStatus === patientStatusEnum.DECEASED"
+				[color]="'accent'"
+				[size]="'sm'"
+				(clicked)="editVisitRoute(row)">
+				<app-icon [icon]="'calendar-add-on'"></app-icon>
+				<span class="text-accent-500 font-semibold">{{ t("View V.N.") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+	<ng-template #status let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[list]="'Active'"
+			[size]="'md'"
+			[status]="'success'"
+			[isClickable]="false"
+			iconPrefix="status"></app-chip-set>
+	</ng-template>
+
+	<ng-template #noResultTemplate>
+		<app-block-empty
+			[title]="t('Search a patient to view patient details')"
+			[status]="'primary'"
+			[icon]="'patient'"
+			[iconStyle]="'flat'"
+			[iconSize]="'3xl'"></app-block-empty>
+	</ng-template>
+
+	<ng-template #citizenPassportTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			<span
+				>{{ row.citizenId | concealPatientInfo : row | isEmpty }} <br />
+				{{ row.passportId | concealPatientInfo : row | isEmpty }}
+			</span>
+		</div>
+	</ng-template>
+	<ng-template #ageTemplate let-col="colDef" let-index="index" let-row>
+		<app-age-info
+			[isTitleVisible]="false"
+			[displayFormat]="ageDisplayFormatEnum.YEAR_ONLY"
+			[dob]="row.dob"
+			[isConceal]="row.isConcealPatient"
+			[isNowrap]="true"></app-age-info>
+	</ng-template>
+</ng-container>

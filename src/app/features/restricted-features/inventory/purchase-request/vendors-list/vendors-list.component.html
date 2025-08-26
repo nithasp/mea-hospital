@@ -1,0 +1,7 @@
+<ng-container *transloco="let t; read: 'inventoryPurchaseRequest'">
+  <app-select [isAsyncData]="true" (selectionChanged)="selectionChanged($event)" [isSetDefaultValue]="true"
+  [setInitialValueAsDefault]="(isEditMode && id) ? false : hasPrimaryVendor"  [elementId]="'vendor-id'" [control]="control" [isReload]="reloadControlValue"
+            (getInitialValueSet)="selectionChanged($event)"
+            [pageConfigV2]="vendorItemFilter" [apiCallV2]="vendorItemApi" [isV2Apis]="true">
+  </app-select>
+</ng-container>

@@ -1,0 +1,24 @@
+<app-dialog
+	[description]="'Are you sure you want to make these changes ?'"
+	[status]="'success'"
+	[templateContent]="content"
+	[templateFooter]="footer"
+	[title]="'Patient added successfully'">
+</app-dialog>
+
+<!-- [Content template] -->
+<ng-template #content>
+	<app-input-radio [data]="listRadio" [isBlock]="true"></app-input-radio>
+</ng-template>
+
+<!-- [Footer template] -->
+<ng-template #footer>
+	<app-button [mat-dialog-close]="false" type="button" variant="stroked">
+		<app-icon [icon]="'cancel'"></app-icon>
+		<span>Cancel</span>
+	</app-button>
+	<app-button>
+		<app-icon [icon]="'check'"></app-icon>
+		<span>Save changes</span>
+	</app-button>
+</ng-template>

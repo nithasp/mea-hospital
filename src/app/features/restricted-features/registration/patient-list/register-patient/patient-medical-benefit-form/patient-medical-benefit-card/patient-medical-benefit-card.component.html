@@ -1,0 +1,555 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<div class="flex flex-col gap-form">
+		<ng-container *ngIf="displayedViewData.length || displayedFormData.length">
+			<ng-container *ngIf="mode === 'view'; else showLocalData">
+				<div class="drag-boundary border-t py-[var(--block-content-padding)]">
+					<div
+						[cdkDropListDisabled]="!isDragAllowed || editIndex > -1"
+						cdkDropList
+						class="flex flex-col space-y-[16px]">
+						<app-accordion
+							cdkDrag
+							cdkDragBoundary=".drag-boundary"
+							[classRoot]="i === editIndex ? 'card-highlighted' : ''"
+							*ngFor="let benefit of displayedViewData; let i = index">
+							<app-expansion-panel
+								[isToggleVisible]="benefit.paymentTypeValue !== paymentTypeEnum.SELF_PAY"
+								[toggleLabel]="t('Details')"
+								[togglePosition]="'start'"
+								[expanded]="false"
+								[isHeaderLarge]="true"
+								[toggleButtonVariant]="'basic'">
+								<div slotTitle>
+									<div class="font-bold flex items-center space-x-2">
+										<span class="bg-primary-default p-2 rounded-full">
+											<span class="badge-series text-primary-default">{{ i + 1 | number | isEmpty }}</span>
+										</span>
+										<div class="flex flex-col">
+											<span class="text-primary-default text-sm">{{ benefit.paymentTypeValue | isEmpty }} </span>
+											<span class="text-sm font-normal" *ngIf="benefit.paymentTypeValue === paymentTypeEnum.INSURANCE">
+												{{ insuranceViewModel(benefit).planName | isEmpty }}
+											</span>
+											<span
+												class="text-sm font-normal"
+												*ngIf="benefit.paymentTypeValue === paymentTypeEnum.CORPORATE_COMPANY_CONTRACT">
+												{{ companyContractViewModel(benefit).companyPlanName | isEmpty }}
+											</span>
+											<span
+												class="text-sm font-normal"
+												*ngIf="benefit.paymentTypeValue === paymentTypeEnum.GOVERNMENT_MANAGEMENT">
+												{{ govermentViewModel(benefit).planName | isEmpty }}
+											</span>
+										</div>
+									</div>
+								</div>
+
+								<div class="grid grid-cols-2 gap-y-4 gap-x-4">
+									<ng-container *ngIf="benefit.paymentTypeValue === paymentTypeEnum.INSURANCE">
+										<app-text-info [title]="t('Insurance Company Name')" class="col-span-full">
+											{{ insuranceViewModel(benefit).insuranceCompanyName | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Contract Name')">
+											{{ insuranceViewModel(benefit).contractName | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Plan Name')">
+											{{ insuranceViewModel(benefit).planName | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Validity Start Date')">
+											{{ insuranceViewModel(benefit).validityStartDate | commonDate | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Validity End Date')">
+											{{ insuranceViewModel(benefit).validityEndDate | commonDate | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Coverage Amount')">
+											{{ insuranceViewModel(benefit).coverageAmount && currencySymbol
+											}}{{ insuranceViewModel(benefit).coverageAmount | number | isEmpty }}</app-text-info
+										>
+										<app-text-info [title]="t('Note')" class="col-span-full">
+											{{ benefit.note | isEmpty }}
+										</app-text-info>
+										<hr class="primary-gap col-span-full" />
+										<app-attachment-view
+											class="img-view-detail"
+											[attachments]="benefit.images || []"></app-attachment-view>
+									</ng-container>
+
+									<ng-container *ngIf="benefit.paymentTypeValue === paymentTypeEnum.CORPORATE_COMPANY_CONTRACT">
+										<app-text-info [title]="t('Company Name')">
+											{{ companyContractViewModel(benefit).companyName | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Package Name')">
+											{{ companyContractViewModel(benefit).companyPlanName | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Employee ID')">
+											{{ companyContractViewModel(benefit).employeeId | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Validity Start Date')">
+											{{ companyContractViewModel(benefit).validityStartDate | commonDate | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Validity End Date')">
+											{{ companyContractViewModel(benefit).validityEndDate | commonDate | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Coverage Amount')">
+											{{ companyContractViewModel(benefit).coverageAmount && currencySymbol
+											}}{{ companyContractViewModel(benefit).coverageAmount | number | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Note')" class="col-span-full">
+											{{ benefit.note | isEmpty }}
+										</app-text-info>
+										<hr class="primary-gap col-span-full" />
+										<app-attachment-view
+											class="img-view-detail"
+											[attachments]="benefit.images || []"></app-attachment-view>
+									</ng-container>
+
+									<ng-container *ngIf="benefit.paymentTypeValue === paymentTypeEnum.GOVERNMENT_MANAGEMENT">
+										<app-text-info [title]="t('Government name')">
+											{{ govermentViewModel(benefit).governmentName | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Plan Name')">
+											{{ govermentViewModel(benefit).planName | isEmpty }}
+										</app-text-info>
+
+										<app-text-info [title]="t('Note')" class="col-span-full">
+											{{ benefit.note | isEmpty }}
+										</app-text-info>
+                    <app-text-info [title]="t('payer_type_link')" class="col-span-full">
+                      <a href="{{ govermentFormModel(benefit).payerTypeLink | isEmpty }}" class="text-primary-default inline-flex" target="_blank"><app-icon *ngIf="govermentFormModel(benefit).payerTypeLink" [classRoot]="'text-primary-default mr-1'" [icon]="'arrow-outward'"> </app-icon> {{ govermentFormModel(benefit).payerTypeLink | isEmpty }}</a>
+                    </app-text-info>
+										<hr class="primary-gap col-span-full" />
+										<app-attachment-view
+											class="img-view-detail"
+											[attachments]="benefit.images || []"></app-attachment-view>
+									</ng-container>
+								</div>
+							</app-expansion-panel>
+						</app-accordion>
+					</div>
+				</div>
+			</ng-container>
+			<ng-template #showLocalData>
+				<div class="drag-boundary border-t py-[var(--block-content-padding)]">
+					<div
+						(cdkDropListDropped)="dropPaymentType($event)"
+						[cdkDropListDisabled]="!isDragAllowed || editIndex > -1"
+						cdkDropList
+						class="flex flex-col space-y-[16px]">
+						<app-accordion
+							cdkDrag
+							cdkDragBoundary=".drag-boundary"
+							[classRoot]="i === editIndex ? 'card-highlighted' : ''"
+							*ngFor="let benefit of displayedFormData; let i = index">
+							<app-expansion-panel
+								(opened)="onExpansion($event, benefit.paymentTypeValue)"
+								[toggleLabel]="t('Details')"
+								[togglePosition]="'title'"
+								[expanded]="false || (benefit.paymentTypeValue === paymentTypeEnum.SELF_PAY && isOpenSelfPayPanel)"
+								[isHeaderLarge]="true"
+								[toggleButtonVariant]="'basic'">
+								<div slotTitle>
+									<div class="font-bold flex items-center space-x-2">
+										<span class="bg-primary-100 p-2 rounded-full">
+											<span class="badge-series text-primary-default">{{ i + 1 | number | isEmpty }}</span>
+										</span>
+										<div class="flex flex-col">
+											<span class="text-primary-default text-sm">{{ t(benefit.paymentTypeValue | isEmpty) }} </span>
+											<span class="text-sm font-normal" *ngIf="benefit.paymentTypeValue === paymentTypeEnum.INSURANCE">
+												{{ insuranceFormModel(benefit).planName | isEmpty }}
+											</span>
+											<span
+												class="text-sm font-normal"
+												*ngIf="benefit.paymentTypeValue === paymentTypeEnum.CORPORATE_COMPANY_CONTRACT">
+												{{ companyContractFormModel(benefit).companyPlanName | isEmpty }}
+											</span>
+											<span
+												class="text-sm font-normal"
+												*ngIf="benefit.paymentTypeValue === paymentTypeEnum.GOVERNMENT_MANAGEMENT">
+												{{ govermentFormModel(benefit).planName | isEmpty }}
+											</span>
+										</div>
+										<span *ngIf="benefit.paymentTypeExpireMessage" class="inline-flex">
+											<app-icon
+												[classRoot]="'text-warn-default'"
+												[icon]="'warning'"
+												[popoverTriggerFor]="popover"
+												class="popover-offset"
+												popoverTriggerOn="click">
+											</app-icon>
+											<app-popover
+												#popover="popover"
+												[closeOnPanelClick]="false"
+												[focusTrapAutoCaptureEnabled]="false"
+												[position]="['below', 'after']">
+												{{ benefit.paymentTypeExpireMessage }}
+											</app-popover>
+										</span>
+									</div>
+								</div>
+								<div slotCta class="flex justify-center">
+									<app-progress-status-wrapper
+										[errorMessage]="benefit.errorMessage"
+										[isSaved]="benefit.isSaved"
+										[isSaving]="benefit.isSaving">
+										<div class="flex">
+											<ng-container *ngIf="isCreateVisitTab">
+												<span class="flex items-center flex-nowrap">
+													<app-input-checkbox
+														[color]="'primary'"
+														(selectionChanged)="onPaymentTypeSelect($event, i)"
+														[isChecked]="
+															benefit.isSelectedForVisit || benefit.paymentTypeValue === paymentTypeEnum.SELF_PAY
+														"
+														[isDisabled]="
+															benefit.paymentTypeValue === paymentTypeEnum.SELF_PAY ||
+															!!benefit.paymentTypeExpireMessage
+														"></app-input-checkbox>
+													<span>{{ t("Select for V.N") }}</span>
+												</span>
+											</ng-container>
+											<div class="cta-group" *ngIf="isEditAllowed">
+												<app-button
+													(clicked)="
+														$event.stopPropagation();
+														benefit.paymentTypeValue === paymentTypeEnum.SELF_PAY
+															? onEditSelfPayMode()
+															: onEditClicked(benefit.mainEditIndex || i, benefit)
+													"
+													[size]="'md'"
+													[variant]="'icon'">
+													<app-icon [icon]="'edit'"></app-icon>
+												</app-button>
+												<app-button
+													*ngIf="benefit.paymentTypeValue !== paymentTypeEnum.SELF_PAY"
+													(clicked)="$event.stopPropagation(); onDeleteClicked(benefit.mainEditIndex || i)"
+													[size]="'md'"
+													[variant]="'icon'"
+													[color]="'warn'">
+													<app-icon [icon]="'delete'"></app-icon>
+												</app-button>
+											</div>
+											<div class="cta-group">
+												<app-button
+													(clicked)="$event.stopPropagation()"
+													cdkDragHandle
+													[size]="'md'"
+													[variant]="'icon'"
+													classRoot="{{ isEditAllowed ? 'cursor-draggable' : '' }}">
+													<app-icon [icon]="'drag-horizontal'" [classRoot]="'rotate-90'"></app-icon>
+												</app-button>
+											</div>
+										</div>
+									</app-progress-status-wrapper>
+								</div>
+								<div class="grid grid-cols-2 gap-y-4 gap-x-4">
+									<ng-container *ngIf="benefit.paymentTypeValue === paymentTypeEnum.INSURANCE">
+										<app-text-info [title]="t('Insurance Company Name')" class="col-span-full">
+											{{ insuranceFormModel(benefit).insuranceCompanyName | isEmpty }}
+										</app-text-info>
+										<!-- <app-text-info [title]="t('Contract Name')">
+											{{ insuranceFormModel(benefit).contractName | isEmpty }}
+										</app-text-info> -->
+										<app-text-info [title]="t('Plan Name')">
+											{{ insuranceFormModel(benefit).planName | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Validity Start Date')">
+											{{ insuranceFormModel(benefit).validityStartDate | commonDate | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Validity End Date')">
+											{{ insuranceFormModel(benefit).validityEndDate | commonDate | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Coverage Amount')">
+											{{ insuranceFormModel(benefit).coverageAmount && currencySymbol
+											}}{{ insuranceFormModel(benefit).coverageAmount | number | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Note')" class="col-span-full">
+											{{ benefit.note | isEmpty }}
+										</app-text-info>
+										<hr class="primary-gap col-span-full" />
+										<app-attachment-view
+											class="img-view-detail"
+											[attachments]="benefit.images || []"></app-attachment-view>
+									</ng-container>
+
+									<ng-container *ngIf="benefit.paymentTypeValue === paymentTypeEnum.CORPORATE_COMPANY_CONTRACT">
+										<app-text-info [title]="t('Company Name')">
+											{{ companyContractFormModel(benefit).companyName | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Plan Name')">
+											{{ companyContractFormModel(benefit).companyPlanName | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Employee ID')">
+											{{ companyContractFormModel(benefit).employeeId | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Validity Start Date')">
+											{{ companyContractFormModel(benefit).validityStartDate | commonDate | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Validity End Date')">
+											{{ companyContractFormModel(benefit).validityEndDate | commonDate | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Coverage Amount')">
+											{{ companyContractFormModel(benefit).coverageAmount && currencySymbol
+											}}{{ companyContractFormModel(benefit).coverageAmount | number | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Note')" class="col-span-full">
+											{{ benefit.note | isEmpty }}
+										</app-text-info>
+										<hr class="primary-gap col-span-full" />
+										<app-attachment-view
+											class="img-view-detail"
+											[attachments]="benefit.images || []"></app-attachment-view>
+									</ng-container>
+
+									<ng-container *ngIf="benefit.paymentTypeValue === paymentTypeEnum.GOVERNMENT_MANAGEMENT">
+										<app-text-info [title]="t('Government name')">
+											{{ govermentFormModel(benefit).governmentName | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Plan Name')">
+											{{ govermentFormModel(benefit).planName | isEmpty }}
+										</app-text-info>
+										<app-text-info [title]="t('Note')" class="col-span-full">
+											{{ benefit.note | isEmpty }}
+										</app-text-info>
+                    <app-text-info [title]="t('payer_type_link')" class="col-span-full">
+                        <a href="{{ govermentFormModel(benefit).payerTypeLink | isEmpty }}" class="text-primary-default inline-flex" target="_blank"><app-icon *ngIf="govermentFormModel(benefit).payerTypeLink" [classRoot]="'text-primary-default mr-1'" [icon]="'arrow-outward'"> </app-icon> {{ govermentFormModel(benefit).payerTypeLink | isEmpty }}</a>
+										</app-text-info>
+										<hr class="primary-gap col-span-full" />
+										<!-- <app-attachment-view
+											class="img-view-detail"
+											[attachments]="benefit.images || []"></app-attachment-view> -->
+									</ng-container>
+
+									<!-- TODO: self-pay accordion static ui start -->
+									<ng-container *ngIf="benefit.paymentTypeValue === paymentTypeEnum.SELF_PAY">
+										<div class="col-span-full space-y-md">
+											<app-flag
+												*ngIf="isEditSelfPayModes"
+												[classRoot]="'mb-[20px] mt-[5px]'"
+												[title]="t('Edit Details')"
+												[status]="'info'"></app-flag>
+											<div [ngClass]="{ 'self-pay-card': !isEditSelfPayModes }">
+												<div class="card-header">
+													<ng-container *ngIf="!isEditSelfPayModes; else editHeader">
+														<div class="text-body1 text-primary-default font-semibold">{{ t("Self Pay") }}</div>
+														<div class="text-body2 text-muted">
+															<span class="text-accent-default"
+																>{{ getSelectedSelfPayMode()?.paymentModeValue | isEmpty }}
+															</span>
+															<ng-container
+																*ngIf="getSelectedSelfPayMode()?.paymentModeValue === paymentModeEnum.CREDIT_CARD">
+																({{
+																	getCreditCardMaskedValue(getSelectedSelfPayMode()?.cardDetail?.cardNumber) | isEmpty
+																}})
+															</ng-container>
+														</div>
+													</ng-container>
+													<ng-template #editHeader>
+														<div class="text-accent-default text-body2 font-semibold mb-4">
+															{{ t("Select Default Payment Mode") }}
+														</div>
+													</ng-template>
+												</div>
+												<div class="card-body space-y-sm">
+													<ng-container *ngIf="!isEditSelfPayModes; else editCardsTemplate">
+														<div class="flex flex-col gap-y-sm" *ngFor="let paymentMode of benefit.selfPaymentModes">
+															<div
+																class="border border-hr bg-white rounded-xxs py-xs px-md min-h-[60px] flex items-center">
+																<div class="flex items-center justify-between flex-grow">
+																	<div class="flex items-center gap-x-xxs">
+																		<div>
+																			<div class="text-accent-default text-body2 font-semibold">
+																				{{ paymentMode.paymentModeValue }}
+																			</div>
+																			<div
+																				class="text-body3 text-muted"
+																				*ngIf="paymentMode.paymentModeValue === paymentModeEnum.CREDIT_CARD">
+																				{{ getCreditCardMaskedValue(paymentMode.cardDetail?.cardNumber) | isEmpty }}
+																			</div>
+																			<div
+																				class="text-body3 text-muted"
+																				*ngIf="paymentMode.paymentModeValue === paymentModeEnum.E_WALLET">
+																				<span class="text-primary-default">
+																					{{ currencySymbol }}{{ paymentMode.walletBalance || "0.00" }}</span
+																				>&nbsp;{{ t("Balance available in E-Wallet") }}
+																			</div>
+																		</div>
+																	</div>
+																	<div class="self-center inline-flex items-center">
+																		<app-text-badge
+																			[status]="'primary'"
+																			[size]="'md'"
+																			*ngIf="paymentMode.isDefault && !isEditSelfPayModes">
+																			<app-icon [icon]="'verified'" [size]="'sm'"></app-icon>
+																			<span>{{ t("Default Payment Mode") }}</span>
+																		</app-text-badge>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</ng-container>
+													<ng-template #editCardsTemplate>
+														<!-- <div
+															class="flex flex-col gap-y-sm"
+															*ngFor="
+																let paymentModeGroup of selfPayFormGroup.controls.paymentModeFormGroupArray.controls
+															">
+															<div
+																class="border border-hr bg-white rounded-xxs py-xs px-md max-h-[52px] flex items-center">
+																<div class="flex-grow">
+																	<div class="flex items-center justify-between">
+																		<div>
+																			<div class="flex items-center gap-x-xxs">
+																				<mat-radio-button
+																					class="inline-flex"
+																					color="primary"
+																					[checked]="paymentModeGroup.controls.isDefault.value"
+																					(change)="
+																						onSelfPayModeChange(
+																							$event,
+																							paymentModeGroup.controls.paymentModeValue.value
+																						)
+																					"
+																					[value]="paymentModeGroup.controls.paymentModeId.value"></mat-radio-button>
+																				<div>
+																					<div class="text-accent-default text-body2 font-semibold">
+																						{{ paymentModeGroup.controls.paymentModeValue.value }}
+																					</div>
+																					<div
+																						class="text-body3 text-muted"
+																						*ngIf="
+																							paymentModeGroup.controls.paymentModeValue.value ===
+																							paymentModeEnum.CREDIT_CARD
+																						">
+																						{{
+																							getCreditCardMaskedValue(
+																								paymentModeGroup.controls.cardDetail.controls?.cardNumber?.value
+																							) | isEmpty
+																						}}
+																					</div>
+																					<div
+																						class="text-body3 text-muted"
+																						*ngIf="
+																							paymentModeGroup.controls.paymentModeValue.value ===
+																							paymentModeEnum.E_WALLET
+																						">
+																						<span class="text-primary-default">
+																							{{ currencySymbol
+																							}}{{ paymentModeGroup.controls.walletBalance.value }}</span
+																						>&nbsp;{{ t("Balance available in E-Wallet") }}
+																					</div>
+																				</div>
+																			</div>
+																		</div>
+																		<div>
+																			<app-button
+																				*ngIf="
+																					paymentModeGroup.controls.paymentModeValue.value ===
+																					paymentModeEnum.CREDIT_CARD
+																				"
+																				[variant]="'icon'"
+																				[color]="'primary'"
+																				(clicked)="
+																					openEditCreditCardDialog(paymentModeGroup.controls.cardDetail.value)
+																				">
+																				<app-icon [icon]="'edit'"></app-icon>
+																			</app-button>
+																		</div>
+																	</div>
+																</div>
+															</div>
+														</div> -->
+														<div
+															class="flex flex-col"
+															*ngFor="
+																let paymentModeGroup of selfPayFormGroup.controls.paymentModeFormGroupArray.controls
+															">
+															<div
+																class="border border-hr bg-white rounded-xxs py-xs px-md min-h-[60px] flex items-center justify-between">
+																<div class="flex items-center gap-x-xxs">
+																	<mat-radio-button
+																		color="primary"
+																		[checked]="paymentModeGroup.controls.isDefault.value"
+																		(change)="
+																			onSelfPayModeChange($event, paymentModeGroup.controls.paymentModeValue.value)
+																		"
+																		[value]="paymentModeGroup.controls.paymentModeId.value"></mat-radio-button>
+																	<div>
+																		<div class="text-accent-default text-body2 font-semibold">
+																			{{ paymentModeGroup.controls.paymentModeValue.value }}
+																		</div>
+																		<div
+																			class="text-body3 text-muted"
+																			*ngIf="
+																				paymentModeGroup.controls.paymentModeValue.value === paymentModeEnum.CREDIT_CARD
+																			">
+																			{{
+																				getCreditCardMaskedValue(
+																					paymentModeGroup.controls.cardDetail.controls?.cardNumber?.value
+																				) | isEmpty
+																			}}
+																		</div>
+																		<div
+																			class="text-body3 text-muted"
+																			*ngIf="
+																				paymentModeGroup.controls.paymentModeValue.value === paymentModeEnum.E_WALLET
+																			">
+																			<span class="text-primary-default font-semibold mr-2">
+																				{{ currencySymbol
+																				}}{{ paymentModeGroup.controls.walletBalance.value || "0.00" }}</span
+																			>{{ t("Balance available in E-Wallet") }}
+																		</div>
+																	</div>
+																</div>
+																<div class="self-center inline-flex items-center">
+																	<app-button
+																		*ngIf="
+																			paymentModeGroup.controls.paymentModeValue.value ===
+																				paymentModeEnum.CREDIT_CARD && isEditSelfPayModes
+																		"
+																		[variant]="'icon'"
+																		[color]="'primary'"
+																		(clicked)="openEditCreditCardDialog(paymentModeGroup.controls.cardDetail.value)">
+																		<app-icon [icon]="'edit'"></app-icon>
+																	</app-button>
+																	<app-text-badge
+																		[status]="'primary'"
+																		[size]="'md'"
+																		*ngIf="paymentModeGroup.controls.isDefault.value && !isEditSelfPayModes">
+																		<app-icon [icon]="'verified'" [size]="'sm'"></app-icon>
+																		<span>Default Payment Mode</span>
+																	</app-text-badge>
+																</div>
+															</div>
+														</div>
+													</ng-template>
+												</div>
+											</div>
+											<ng-container *ngIf="isEditSelfPayModes">
+												<div class="multiple-entry-btn">
+													<app-button
+														(clicked)="resetSelfPayModesForm()"
+														[elementId]="'con-per-can-edit'"
+														variant="basic">
+														<app-icon [icon]="'cancel'"></app-icon>
+														<span>{{ t("Cancel") }}</span>
+													</app-button>
+													<app-button
+														[elementId]="'con-per-add-more'"
+														[color]="'accent'"
+														(clicked)="onSelfPayModeSave()">
+														<app-icon [icon]="'check'"></app-icon>
+														<span>{{ t("Save") }}</span>
+													</app-button>
+												</div>
+											</ng-container>
+										</div>
+									</ng-container>
+									<!-- self-pay accordion static ui end -->
+								</div>
+							</app-expansion-panel>
+						</app-accordion>
+					</div>
+				</div>
+			</ng-template>
+		</ng-container>
+	</div>
+</ng-container>

@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="grid-form grid-cols-3 gap-form">
+		<app-input-radio
+			(selectionChanged)="statusChanged($event)"
+			[label]="statusLabel"
+			[isRequired]="true"
+			[control]="statusControl"
+			[data]="radioStatus"
+			[isSubscript]="false"></app-input-radio>
+		<ng-container *ngIf="statusControl.value">
+			<app-input-date
+				[control]="startDateControl"
+				[isClearHidden]="!startDateControl.value"
+				[elementId]="'start-date'"
+				[label]="t('Start Active Date')"
+        [minDate]="startDateControl.value ?? minDate"></app-input-date>
+			<app-input-date
+				[control]="endDateControl"
+				[isClearHidden]="!endDateControl.value"
+				[elementId]="'end-date'"
+				[label]="t('End Active Date')"
+				[minDate]="startDateControl.value"></app-input-date>
+		</ng-container>
+	</div>
+</ng-container>

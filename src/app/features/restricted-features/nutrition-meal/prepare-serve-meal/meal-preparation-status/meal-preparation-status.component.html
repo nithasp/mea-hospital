@@ -1,0 +1,9 @@
+<app-chip
+	[size]="'md'"
+	[status]="getStatusLowerCase ? orStatusChipColor[getStatusLowerCase] : 'none'"
+	[iconSuffix]="status === statusEnum.cancelled ? 'info' : ''"
+	[iconSuffixMessage]="cancel_request_note">
+	<span class="capitalize">
+		{{ status === statusEnum.confirmed ? "Accepted" : status }}
+	</span>
+</app-chip>

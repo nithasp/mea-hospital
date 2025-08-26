@@ -1,0 +1,44 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="flex items-start gap-2 p-3">
+		<ng-container *ngIf="isManageAnnouncement && announcementUserView">
+			<div class="w-8">
+				<app-input-checkbox
+					[color]="'primary'"
+					(selectionChanged)="onAnnouncemnetSelection($event)"></app-input-checkbox>
+			</div>
+		</ng-container>
+
+		<div class="w-[calc(100%-32px)] flex-grow space-y-1">
+			<div class="flex justify-between">
+				<div class="text-black font-medium leading-tight">
+					{{ announcementUserView?.announcementTitle | isEmpty }}
+				</div>
+				<div class="text-muted text-body3 mt-1" *ngIf="announcementUserView">
+					{{ announcementUserView.announcementStartDate | commonDate | isEmpty }} to
+					{{ announcementUserView.announcementEndDate | commonDate | isEmpty }}
+				</div>
+			</div>
+			<app-truncated-text
+				[text]="announcementUserView?.announcementDesc | isEmpty"
+				[limit]="100"
+				[textClass]="'text-black font-medium leading-tight'"></app-truncated-text>
+<!--			<div class="flex items-center justify-between">-->
+<!--				<p class="text-black">-->
+<!--					by-->
+<!--					<app-person-->
+<!--						*ngIf="-->
+<!--							announcementUserView && announcementUserView && announcementUserView.announcedBy-->
+<!--						"-->
+<!--						[data]="announcementUserView.announcedBy"></app-person>-->
+<!--				</p>-->
+<!--				<app-button [variant]="'basic'" [size]="'sm'" *ngIf="!isManageAnnouncement" (clicked)="onAcknowledge()">-->
+<!--&lt;!&ndash;						[icon]="this.announcementUserView?.isAcknowledge ? 'check-circle' : 'verify-check'"&ndash;&gt;-->
+<!--					<app-icon-->
+<!--						[icon]="true ? 'check-circle' : 'verify-check'"-->
+<!--						[size]="'xs'"></app-icon>-->
+<!--					<span>{{ true ? t("Acknowledged") : t("Acknowledge") }}</span>-->
+<!--				</app-button>-->
+<!--			</div>-->
+		</div>
+	</div>
+</ng-container>

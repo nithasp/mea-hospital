@@ -1,0 +1,66 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<section *ngIf="!isLoading; else loader">
+		<app-modal
+			[isLoading]="isLoading"
+			[isDefaultHeaderVisible]="false"
+			[isContentPaddingNone]="true"
+			[templateHeader]="header"
+			[templateFooter]="footer">
+			<ng-template #header>
+				<div [class]="'p-sm flex items-center justify-between border-b border-hr'">
+					<div [class]="'text-h5 font-semibold'">{{ t("print_sticker") }}</div>
+					<app-icon [icon]="'cross'" [size]="'sm'" (clicked)="onClose()" class="cursor-pointer"></app-icon>
+				</div>
+			</ng-template>
+
+			<ng-template #footer>
+				<div [class]="'flex w-full py-2 mr-4 justify-end gap-xs'">
+					<app-button (clicked)="onClose()" [color]="'accent'">
+						<span>{{ t("back") }}</span>
+					</app-button>
+					<app-button (click)="printAllPdf()">
+						<app-icon [icon]="'print'"></app-icon>
+						<span>{{ t("print_all") }} ({{ data.printMenus?.length }})</span>
+					</app-button>
+					<app-button (click)="printPdf()" [color]="'accent'">
+						<app-icon [icon]="'print'"></app-icon>
+						<span>{{ t("print") }}</span>
+					</app-button>
+				</div>
+			</ng-template>
+
+			<div [class]="'grid grid-cols-3 gap-2'">
+				<div [class]="'col-span-2 p-2 bg-accent-200'">
+					<h2 [class]="'text-body1 p-2 font-semibold'">{{ t("preview") }}</h2>
+
+					<div [class]="'h-[410px]'" id="printable-area">
+						<iframe
+							title="pdf"
+							*ngIf="sanitizedPdfUrl"
+							id="ifram-area"
+							[src]="sanitizedPdfUrl"
+							[height]="'100%'"
+							[width]="'100%'">
+						</iframe>
+					</div>
+				</div>
+
+				<div>
+					<ul>
+						<li
+							*ngFor="let eachMenu of data.printMenus"
+							[class]="'p-2 m-4 rounded'"
+							[class.active-item]="eachMenu.id === selectedPdfIndex"
+							(click)="selectedPdfIndex = eachMenu.id; previewSelectedPDF()">
+							{{ eachMenu.name | async }}
+						</li>
+					</ul>
+				</div>
+			</div>
+		</app-modal>
+	</section>
+
+	<ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="isLoading"></app-loader-content>
+	</ng-template>
+</ng-container>

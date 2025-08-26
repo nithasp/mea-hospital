@@ -1,0 +1,93 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="space-y-sm">
+		<section>
+			<div class="grid grid-cols-3 gap-lg pt-md">
+				<div>
+					<app-input-text
+            [isReadOnly]="true"
+						[control]="DoctorNameformcontrol"
+						[label]="t('physical_therapist')"
+						[elementId]="'med-cert-trtmnt-rcvr-day'"
+						[isDisabled]="isViewMode">
+					</app-input-text>
+				</div>
+				<div>
+					<app-input-text
+						[control]="physicalTherapyCertificateForm.controls.license_number"
+						[label]="t('license_number')"
+            [isReadOnly]="true"
+						[elementId]="'med-cert-trtmnt-rcvr-day'"
+						[isDisabled]="isViewMode">
+					</app-input-text>
+				</div>
+				<div></div>
+				<div>
+					<app-text-info [title]="t('patient_id')">{{ currentPatientVisit.patientId | isEmpty }} </app-text-info>
+				</div>
+				<div>
+					<app-input-date
+						[control]="physicalTherapyCertificateForm.controls.date_from"
+						[placeholder]="t('date_from')"
+						[label]="t('date_from')"
+						(dateChanged)="onDateFromSelected($event, true)"
+						[isSubscript]="false"
+						[size]="'sm'"
+						class="w-full"
+						[isDisabled]="isViewMode"></app-input-date>
+				</div>
+				<div>
+					<app-input-date
+						[control]="physicalTherapyCertificateForm.controls.date_to"
+						(dateChanged)="onDateToSelected($event, true)"
+						[placeholder]="t('date_to')"
+						[label]="t('date_to')"
+						[isSubscript]="false"
+						[size]="'sm'"
+						class="w-full"
+						[isDisabled]="isViewMode"></app-input-date>
+				</div>
+			</div>
+		</section>
+		<section>
+			<div class="grid gap-lg pt-md">
+				<div>
+					<app-input-textarea
+						[control]="medicalHistoryAndPhysicalExaminationFormControl"
+						[label]="t('medical_history_and_physical_examination')"
+						[isSubscript]="false"
+						[isLength]="false"
+						[rows]="6"
+						[isDisabled]="isViewMode"></app-input-textarea>
+				</div>
+				<div>
+					<app-input-textarea
+						[control]="physicalTherapyDiagnosisFormControl"
+						[label]="t('physical_therapy_diagnosis')"
+						[isSubscript]="false"
+						[isLength]="false"
+						[rows]="6"
+						[isDisabled]="isViewMode"></app-input-textarea>
+				</div>
+				<div>
+					<app-input-textarea
+						[control]="physicalRehabilitationFormControl"
+						[label]="t('physical_rehabilitation')"
+						[isSubscript]="false"
+						[isLength]="false"
+						[rows]="6"
+						[isDisabled]="isViewMode"></app-input-textarea>
+				</div>
+			</div>
+		</section>
+		<section>
+			<div>
+				<!-- <app-update-at-info-v2
+					[borderColor]="'border-status-' + orStatusChipColor[data.request_status] ?? 'alert'"
+					[border]="'bg-white rounded-br-[6px] rounded-bl-[6px]'"
+					[updatedAt]="requestingInfo?.requestByDate"
+					[updatedBy]="requestingInfo.requestByName">
+				</app-update-at-info-v2> -->
+			</div>
+		</section>
+	</div>
+</ng-container>

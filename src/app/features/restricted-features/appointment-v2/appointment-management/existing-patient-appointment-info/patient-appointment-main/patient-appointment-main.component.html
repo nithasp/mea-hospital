@@ -1,0 +1,150 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div class="inline-flex space-y-md h-full w-full gap-4">
+    <aside class="h-full overflow-auto border-l border-hr w-[218px] bg-white px-2 pb-2 flex flex-col gap-2">
+      <div class="flex flex-col p-2 gap-4 border-b border-accent-200">
+        <span class="inline-flex gap-2">
+          <app-icon [classRoot]="'text-black'" icon="i-card" [size]="'xl'"></app-icon>
+          <h1 class="text-base text-black text-label1">{{ t('Patient Apt') }}</h1>
+        </span>
+
+        <span class="inline-flex gap-1">
+          <app-input-checkbox [control]="filterPastControl" [classRoot]="'radio-checkbox'" [color]="'primary'"
+            [isChecked]="false" [label]="t('Past')"></app-input-checkbox>
+          <app-input-checkbox [control]="filterUpcomingControl" [classRoot]="'radio-checkbox'" [color]="'primary'"
+            [isChecked]="false" [label]="t('Upcoming ')"></app-input-checkbox>
+          <ng-container *ngIf="filtersComboList$ | async as filtersComboList">
+            <app-filters-combo class="inline-flex items-center flex-grow justify-end cursor-pointer"
+              [filtersConfig]="filtersComboList" [filtersReset]="resetBtnFilter.value"
+              [buttonTemplate]="filterButtonTemplate" (filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+
+            <ng-template #filterButtonTemplate>
+              <app-icon class="text-primary-default" icon="tune" [size]="'sm'"></app-icon>
+            </ng-template>
+          </ng-container>
+        </span>
+      </div>
+
+      <div class="overflow-y-auto flex flex-col gap-2" *ngIf="!isLoadingContent">
+        <ng-container *ngIf="filterUpcomingControl.value">
+          <p class="text-label4 px-2 text-accent-400" *ngIf="patientAppointmentsByVisitUpcomingList.length">{{
+            t('Upcoming Apt.') }}</p>
+
+          <ng-container *ngFor="let item of patientAppointmentsByVisitUpcomingList">
+            <div
+              class="
+								mb-1 cursor-pointer rounded p-1 ps-2 border-l-[3px]
+								{{ item.appointment_status.name === AppointmentStatusV2Enum.VISITED ? 'border-cyan-500' : '' }}
+								{{ item.appointment_status.name === AppointmentStatusV2Enum.MISSED ? 'border-accent-300' : '' }}
+								{{ item.appointment_status.name === AppointmentStatusV2Enum.CANCELLED ? 'border-warn-500' : '' }}
+								{{ item.appointment_status.name === AppointmentStatusV2Enum.SCHEDULED ? 'border-primary-500' : '' }}
+								{{ item.appointment_status.name === AppointmentStatusV2Enum.RESCHEDULED ? 'border-primary-500' : '' }}
+                {{ item.appointment_status.name === AppointmentStatusV2Enum.REJECTED ? 'border-primary-500' : '' }}
+                {{ item.appointment_status.name === AppointmentStatusV2Enum.REQUESTED ? 'border-cyan-500' : '' }}
+                {{ item.appointment_status.name === AppointmentStatusV2Enum.REVOKED ? 'border-primary-500' : '' }}
+								{{ item.appointment_status.name === AppointmentStatusV2Enum.VISITED && selectedAppointment?.id === item.id ? 'bg-cyan-500' : '' }}
+								{{ item.appointment_status.name === AppointmentStatusV2Enum.MISSED && selectedAppointment?.id === item.id ? 'bg-accent-300' : '' }}
+								{{ item.appointment_status.name === AppointmentStatusV2Enum.CANCELLED && selectedAppointment?.id === item.id ? 'bg-warn-500' : '' }}
+								{{ item.appointment_status.name === AppointmentStatusV2Enum.SCHEDULED && selectedAppointment?.id === item.id ? 'bg-accent-300' : '' }}
+								{{ item.appointment_status.name === AppointmentStatusV2Enum.RESCHEDULED && selectedAppointment?.id === item.id ? 'bg-accent-300' : '' }}
+                {{ item.appointment_status.name === AppointmentStatusV2Enum.REJECTED && selectedAppointment?.id === item.id ? 'bg-cyan-500' : '' }}
+                {{ item.appointment_status.name === AppointmentStatusV2Enum.REVOKED && selectedAppointment?.id === item.id ? 'bg-cyan-500' : '' }}
+                {{ item.appointment_status.name === AppointmentStatusV2Enum.REQUESTED && selectedAppointment?.id === item.id ? 'bg-cyan-500' : '' }}
+								{{ selectedAppointment?.id === item.id ? 'bg-primary-500' : '' }}
+								shadow-[0px_2px_4px_0px_#0000001F]
+							"
+              (click)="onAppointmentCardClick(item)">
+							<span class="inline-flex justify-between items-center w-full">
+                <p class="{{ selectedAppointment?.id === item.id ? 'text-white' : 'text-accent-600' }} text-label3">
+                  {{ item.appointment_date }},{{ item.appointment_start_time }}
+                </p>
+                <app-chip-set 
+                  [list]="item.appointment_status.name | titlecase" [size]="'sm'"
+                  [status]="statusColor.get(item.appointment_status.name) ?? StatusEnum.primary"></app-chip-set>
+              </span>
+              <p class="block text-ellipsis whitespace-nowrap overflow-hidden {{ selectedAppointment?.id === item.id ? 'text-white' : 'text-accent-400' }} text-label4"
+                [matTooltip]="item.station_name + ' | ' + item.doctor_name">
+                <span class="pe-0.5">
+                  {{ item.station_name | isEmpty }}
+                </span>
+                <span class="divider"></span>
+                <span class="ps-0.5">
+                  {{ item.doctor_name | isEmpty }}
+                </span>
+              </p>
+            </div>
+          </ng-container>
+        </ng-container>
+        <ng-container *ngIf="filterPastControl.value">
+          <p class="text-label4 px-2 text-accent-400" *ngIf="patientAppointmentsByVisitPastList.length">
+						{{ t('Past Apt.') }}
+					</p>
+
+          <ng-container *ngFor="let item of patientAppointmentsByVisitPastList">
+            <div
+              class="mb-1 cursor-pointer rounded p-1 ps-2 border-l-[3px] shadow-[0px_2px_4px_0px_#0000001F]
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.VISITED ? 'border-cyan-500' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.MISSED ? 'border-accent-300' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.CANCELLED ? 'border-warn-500' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.SCHEDULED ? 'border-accent-300' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.RESCHEDULED ? 'border-accent-300' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.REJECTED ? 'border-primary-500' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.REQUESTED ? 'border-primary-500' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.REVOKED ? 'border-primary-500' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.VISITED && selectedAppointment?.id === item.id ? 'bg-cyan-500' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.MISSED && selectedAppointment?.id === item.id ? 'bg-accent-300' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.CANCELLED && selectedAppointment?.id === item.id ? 'bg-warn-500' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.SCHEDULED && selectedAppointment?.id === item.id ? 'bg-accent-300' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.RESCHEDULED && selectedAppointment?.id === item.id ? 'bg-accent-300' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.REJECTED && selectedAppointment?.id === item.id ? 'bg-cyan-500' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.REVOKED && selectedAppointment?.id === item.id ? 'bg-cyan-500' : '' }}
+            {{ item.appointment_status.name === AppointmentStatusV2Enum.REQUESTED && selectedAppointment?.id === item.id ? 'bg-cyan-500' : '' }}"
+              (click)="onAppointmentCardClick(item)">
+              <span class="inline-flex justify-between items-center w-full">
+                <p class="{{ selectedAppointment?.id === item.id ? 'text-white' : 'text-accent-600' }} text-label3">
+                  {{ item.appointment_date }},{{ item.appointment_start_time }}
+                </p>
+                <app-chip-set
+                  [list]="item.appointment_status.name | titlecase" [size]="'sm'"
+                  [status]="statusColor.get(item.appointment_status.name) ?? StatusEnum.primary"></app-chip-set>
+              </span>
+              <p class="block text-ellipsis whitespace-nowrap overflow-hidden {{ selectedAppointment?.id === item.id ? 'text-white' : 'text-accent-400' }} text-label4"
+                [matTooltip]="item.station_name + ' | ' + item.doctor_name">
+                <span class="pe-0.5">
+                  {{ item.station_name | isEmpty }}
+                </span>
+                <span class="divider"></span>
+                <span class="ps-0.5">
+                  {{ item.doctor_name | isEmpty }}
+                </span>
+              </p>
+            </div>
+          </ng-container>
+        </ng-container>
+      </div>
+    </aside>
+
+    <app-patient-info-layout class="flex-grow pe-4" [showMedicalRecords]="true" [showCompleteVisit]="false"
+      [showBack]="true" [isLoading]="isLoading" [saveAllText]="selectedAppointment ? undefined : t('Add Appointment')"
+      [showSaveAll]="!isView" (back)="onBack()" (saveAll)="onSaveAll()">
+      <div class="flex flex-col gap-4" *ngIf="!isLoadingContent; else loaderTemplate">
+        <app-patient-appointment-accordion-list *ngIf="selectedAppointment"
+          [appointmentTypeEnumOptions]="appointmentTypeOptions" [leadSourceEnumOptions]="leadSourceOptions"
+          [patientAppointmentView]="selectedAppointment"
+          [appointmentSource]="appointmentSourceOptions.length ? (appointmentSourceOptions[0].value | isEmpty) : '-'"
+          (editEventEmit)="editEventEmit(selectedAppointment)" (deleteEventEmit)="deleteEventEmit(selectedAppointment)"
+          (printEventEmit)="openPrintModal(selectedAppointment)" (onConfirmAppointment)="onConfirmAppointment()">
+        </app-patient-appointment-accordion-list>
+
+        <app-appointment-create-form *ngIf="!isView" [formState$]="formState$"
+          [selectedPatientAppIndex]="selectedPatientAppIndex" [appointmentTypeEnumOptions]="appointmentTypeOptions"
+          [leadSourceEnumOptions]="leadSourceOptions" [patientAppointmentForm]="patientAppointmentForm"
+          [patientOrderForm]="patientOrderForm" [appointmentSourceOptions]="appointmentSourceOptions"
+          (submitPatientAppointment)="submitPatientAppointment($event)"></app-appointment-create-form>
+      </div>
+
+      <ng-template #loaderTemplate>
+        <app-loader-content [isLoading]="true" [classRoot]="'h-40'"></app-loader-content>
+      </ng-template>
+    </app-patient-info-layout>
+  </div>
+</ng-container>

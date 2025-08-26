@@ -1,0 +1,165 @@
+<ng-container *transloco="let t; read: 'corpSupplyCatalog'">
+	<form class="mt-2" [formGroup]="statusInfoFormControl">
+		<app-card>
+			<div class="p-4">
+				<div class="grid-form grid-cols-2 gap-form mt-2">
+					<section class="grid-cols-2 gap-form">
+						<span class="font-medium text-primary-900 text-label2 pb-4">{{ t("status") }}:</span>
+						<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+							<div slotCardTitle class="flex justify-between w-full">
+								<span>{{ t("active_status") }}</span>
+								<div>
+									<app-input-slide-toggle
+										[isChecked]="false"
+										[control]="statusInfoFormControl.controls.is_active"
+										[isToggleGray]="true"
+										[size]="'sm'"
+										[elementId]="'active_status_toggle'">
+									</app-input-slide-toggle>
+								</div>
+							</div>
+							<div slotCardContent class="mt-4">
+								<section class="grid-cols-1 gap-form grid-form">
+									<app-input-date
+										[classRoot]="'w-full '"
+										class="!bg-[#ffff]"
+										[control]="statusInfoFormControl.controls.start_date"
+										[elementId]="'start-dt'"
+										[isSubscript]="statusInfoFormControl.controls.start_date.errors ? true : false"
+										[label]="t('start_date')">
+									</app-input-date>
+								</section>
+							</div>
+						</app-card-inner>
+						<div class="mt-4">
+							<span class="font-medium text-primary-900 text-label2">{{ t("billing_details") }}:</span>
+							<div class="mt-4">
+								<!-- [apiCallV2]="accountCodeFilterApi" -->
+								<app-select
+									[isAsyncData]="true"
+									[isV2Apis]="true"
+									[pageConfigV2]="accountCodeFilter"
+									[apiCallV2]="accountCodeFilterApi"
+									[control]="statusInfoFormControl.controls.account_code"
+									[label]="t('account_code')"
+									[placeholder]="t('account_code')"
+									[isSearchable]="true"></app-select>
+							</div>
+						</div>
+					</section>
+					<section class="grid-cols-2 gap-form">
+						<span class="font-medium text-primary-900 text-label2">{{ t("conditions") }}:</span>
+<!--						<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-4'">-->
+<!--							<div slotCardTitle class="flex justify-between w-full">-->
+<!--								<span>{{ t("permission_control") }}</span>-->
+<!--								<div>-->
+<!--									<app-input-slide-toggle-->
+<!--										[isChecked]="false"-->
+<!--										[control]="statusInfoFormControl.controls.permission_control"-->
+<!--										[isToggleGray]="true"-->
+<!--										[size]="'sm'"-->
+<!--										[elementId]="'notification_toggle'">-->
+<!--									</app-input-slide-toggle>-->
+<!--								</div>-->
+<!--							</div>-->
+<!--							<div slotCardContent>-->
+<!--								<p class="text-label4 text-[#7C7C7C]">-->
+<!--									{{ t("permission_control_tip") }}-->
+<!--								</p>-->
+<!--							</div>-->
+<!--						</app-card-inner>-->
+						<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-2'">
+							<div slotCardTitle class="flex justify-between w-full">
+								<span>{{ t("check_history") }}</span>
+								<div>
+									<ng-container>
+										<app-input-slide-toggle
+											[isChecked]="false"
+											(toggleChange)="toggleCheckHistory($event)"
+											[control]="statusInfoFormControl.controls.check_history"
+											[isToggleGray]="true"
+											[size]="'sm'"
+											[elementId]="'notification_toggle'">
+										</app-input-slide-toggle>
+									</ng-container>
+								</div>
+							</div>
+
+							<div slotCardContent>
+								<div class="relative">
+									<app-input-text
+										[isDisabled]="(!statusInfoFormControl.controls.check_history.value || statusInfoFormControl.controls.check_history.value === 'N')"
+										[classField]="'!bg-[#FFFFFF] inc-dec-remover'"
+										[elementId]="'check_history_day_number'"
+										[control]="statusInfoFormControl.controls.check_history_day"
+                    [type]="'number'"
+										[isSubscript]="
+											statusInfoFormControl.controls.check_history_day.errors &&
+											statusInfoFormControl.controls.check_history_day.touched
+												? true
+												: false
+										"
+										[suffixTemplate]="turnaroundTimeUnitTemplate"
+										[label]="t('check_history_day')"
+										[placeholder]="t('check_history_day')">
+										<ng-template #turnaroundTimeUnitTemplate>
+											<app-select
+                        [isDisabled]="(!statusInfoFormControl.controls.check_history.value || statusInfoFormControl.controls.check_history.value === 'N')"
+												class="flex justify-end min-w-[120px] mr-[9px] border-l-0"
+												[isSubscript]="false"
+												[classRoot]="'w-[96%]'"
+												[isAsyncData]="false"
+												[control]="statusInfoFormControl.controls.check_history_time_unit"
+												[options]="waitingTimeUnit"
+												[isSearchable]="false">
+											</app-select>
+										</ng-template>
+									</app-input-text>
+								</div>
+								<p class="text-label4 text-[#7C7C7C]">
+									{{ t("check_history_tips") }}
+								</p>
+							</div>
+						</app-card-inner>
+					</section>
+				</div>
+			</div>
+		</app-card>
+
+		<div class="mt-2">
+			<app-card>
+				<div class="p-4 my-2">
+					<div class="grid-cols-6 gap-form">
+						<!-- ref? -->
+						<span class="font-medium text-primary-900 text-label2">{{ t("reference_item") }}:</span>
+						<div class="grid-form grid-cols-2 gap-form mt-4">
+							<!-- [apiCallV2]="tmtFilterApi" -->
+							<app-select
+								[isAsyncData]="true"
+								[isV2Apis]="true"
+								[pageConfigV2]="tmtFilter"
+								[apiCallV2]="tmtFilterApi"
+								[isSearchable]="true"
+								[control]="statusInfoFormControl.controls.tmt"
+								[showMultiLabelName]="false"
+								[showSubscriptChip]="false"
+								[showInlineChip]="true"
+								[isChipVisible]="true"
+								[isChipDataToggle]="true"
+								[label]="t('tmt')"
+								[isMultiple]="true"
+								[placeholder]="t('tmt')"></app-select>
+							<app-input-text
+								[elementId]="'medco-code-id'"
+								[maxLength]="descMaxChar"
+								[control]="statusInfoFormControl.controls.ahfs"
+								[label]="t('ahfs')"
+								[placeholder]="t('ahfs')">
+							</app-input-text>
+						</div>
+					</div>
+				</div>
+			</app-card>
+		</div>
+	</form>
+</ng-container>

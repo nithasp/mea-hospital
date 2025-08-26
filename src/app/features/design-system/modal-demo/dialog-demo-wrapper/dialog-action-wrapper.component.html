@@ -1,0 +1,16 @@
+<app-dialog
+	[description]="'Plan name already existed. Would you like to proceed or update the existing plan?'"
+	[status]="'success'"
+	[templateFooter]="footer"
+	[title]="'Already existed!'">
+</app-dialog>
+
+<!-- [Footer template] -->
+<ng-template #footer>
+	<app-button [isBlock]="true" class="flex-auto">
+		<span>Update the Version of Existing Plan</span>
+	</app-button>
+	<app-button [isBlock]="true" [mat-dialog-close]="false" [type]="'button'" [variant]="'stroked'" class="flex-auto">
+		<span>Add Another Exact Same Plan</span>
+	</app-button>
+</ng-template>

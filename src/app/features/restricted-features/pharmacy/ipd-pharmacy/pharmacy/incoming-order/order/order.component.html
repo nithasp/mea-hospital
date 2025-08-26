@@ -1,0 +1,119 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+  <ng-container *ngIf="!isLoading else loaderTemplate">
+    <div class="mt-2">
+      <div class="flex">
+        <div class="w-[70%]">
+
+        </div>
+        <div class="w-[30%] justify-end flex gap-2">
+          <ng-container *ngIf="pharmacyOpenItem.length !==0">
+            <app-button [size]="'md'" [classRoot]="'!bg-cyan-default'"
+              (clicked)="changeAllPharmacyItemStatus('Verify', 'Open')">
+              <app-icon [icon]="'verify-check'"></app-icon>
+              <span>{{ t("verify") }}({{pharmacyOpenItem.length}})</span>
+            </app-button>
+          </ng-container>
+          <ng-container *ngIf="(pharmacyVerifiedItem.length !== 0 || pharmacyPreparedItem.length !== 0)">
+            <app-button [size]="'md'" [classRoot]="'!bg-yellow-default'"
+              [isDisabled]="pharmacyVerifiedItem.length === 0"
+              (clicked)="changeAllPharmacyItemStatus('Prepare', 'Verify')">
+              <app-icon [icon]="'medicine'" [size]="'sm'"></app-icon>
+              <span>{{ t("prepare") }}({{pharmacyVerifiedItem.length}})</span>
+            </app-button>
+            <app-button [size]="'md'" [isDisabled]="pharmacyPreparedItem.length === 0"
+              (clicked)="changeAllPharmacyItemStatus('Dispense', 'Prepare')">
+              <app-icon [icon]="'pharmacy-dispense'" [size]="'sm'"></app-icon>
+              <span>{{ t("dispense") }}({{pharmacyPreparedItem.length}})</span>
+            </app-button>
+          </ng-container>
+          <app-button [size]="'md'" [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'stroked'">
+            <app-icon [icon]="'print'" [classRoot]="'!text-primary-default'"></app-icon>
+            <app-icon [icon]="'drop-down'"></app-icon>
+          </app-button>
+          <app-button [size]="'md'" [classRoot]="'!bg-white'" (clicked)="cancelAllPharmacyItem()"
+            [isDisabled]="(pharmacyOpenItem.length == 0 && pharmacyVerifiedItem.length == 0 && pharmacyPreparedItem.length == 0)">
+            <app-icon [icon]="'decline-status'" [classRoot]="'!text-warn-default'"></app-icon>
+          </app-button>
+          <mat-menu #menuOptions="matMenu">
+            <app-button [variant]="'menuItem'">
+              <span class="text-accent-500 font-semibold">{{t('medication_summary')}}</span>
+            </app-button>
+            <ng-container
+              *ngIf="pharmacyVerifiedItem.length> 0 || pharmacyPreparedItem.length > 0 || pharmacyDispenseItem.length > 0 else disAbledTemplate">
+              <app-button [variant]="'menuItem'" (clicked)="openStickerPrintModal()">
+                <span class="text-accent-500 font-semibold">{{t('sticker')}}</span>
+              </app-button>
+            </ng-container>
+            <ng-template #disAbledTemplate>
+              <app-button [variant]="'menuItem'" [isDisabled]="true">
+                <span>{{t('sticker')}}</span>
+              </app-button>
+            </ng-template>
+          </mat-menu>
+        </div>
+      </div>
+      <ng-container *ngIf="
+							statsPlacedPatientOrderForm.controls.items.value.length ||
+							homeMedPlacedPatientOrderForm.controls.items.value.length ||
+              oneDayPlacedPatientOrderForm.controls.items.value.length ||
+              continuePlacedPatientOrderForm.controls.items.value.length ||
+							supplyPlacedPatientOrderForm.controls.items.value.length; else noOrdersTemplate">
+        <ng-container *ngIf="statsPlacedPatientOrderForm.controls.items.value.length > 0">
+          <app-pharmacy-medication-order (updateClicked)="medicationOrderUpdate($event)" [outletsList]="outletsList"
+            [pharmacyItemStatus]="pharmacyItemStatus" [title]="t('stats')" [iconColor]="'text-warn-500'"
+            (reloadPatientOrder)="getPatientOrder()" [buttonColor]="'!bg-warn-100'"
+            [currentVisitDetails]="currentVisitDetails" (changeStatus)="onMedicationIpdPharmacyChange($event)"
+            [medicationForm]="statsPlacedPatientOrderForm">
+          </app-pharmacy-medication-order>
+        </ng-container>
+        <ng-container *ngIf="homeMedPlacedPatientOrderForm.controls.items.value.length > 0">
+          <div class="mt-4">
+            <app-pharmacy-medication-order (updateClicked)="medicationOrderUpdate($event)" [outletsList]="outletsList"
+              [pharmacyItemStatus]="pharmacyItemStatus" (reloadPatientOrder)="getPatientOrder()"
+              [title]="t('home_med')" [iconColor]="'text-yellow-500'" [buttonColor]="'!bg-yellow-100'"
+              [currentVisitDetails]="currentVisitDetails" (changeStatus)="onMedicationIpdPharmacyChange($event)"
+              [medicationForm]="homeMedPlacedPatientOrderForm">
+            </app-pharmacy-medication-order>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="oneDayPlacedPatientOrderForm.controls.items.value.length > 0">
+          <div class="mt-4">
+            <app-pharmacy-medication-order (updateClicked)="medicationOrderUpdate($event)" [outletsList]="outletsList"
+              [pharmacyItemStatus]="pharmacyItemStatus" (reloadPatientOrder)="getPatientOrder()"
+              [title]="t('one_day')" [iconColor]="'text-primary-500'" [buttonColor]="'!bg-green-100'"
+              [currentVisitDetails]="currentVisitDetails" (changeStatus)="onMedicationIpdPharmacyChange($event)"
+              [medicationForm]="oneDayPlacedPatientOrderForm">
+            </app-pharmacy-medication-order>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="continuePlacedPatientOrderForm.controls.items.value.length > 0">
+          <div class="mt-4">
+            <app-pharmacy-medication-order (updateClicked)="medicationOrderUpdate($event)" [outletsList]="outletsList"
+              [pharmacyItemStatus]="pharmacyItemStatus" (reloadPatientOrder)="getPatientOrder()"
+              [title]="t('continue')" [iconColor]="'text-purple-500'" [buttonColor]="'!bg-purple-100'"
+              [currentVisitDetails]="currentVisitDetails" (changeStatus)="onMedicationIpdPharmacyChange($event)"
+              [medicationForm]="continuePlacedPatientOrderForm">
+            </app-pharmacy-medication-order>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="supplyPlacedPatientOrderForm.controls.items.value.length > 0">
+          <div class="mt-4">
+            <app-pharmacy-supply-order [pharmacyItemStatus]="pharmacyItemStatus"
+              (updateClicked)="supplyOrderUpdate($event)" [supplyForm]="supplyPlacedPatientOrderForm"
+              [outletsList]="outletsList" [currentVisitDetails]="currentVisitDetails" (reloadPatientOrder)="getPatientOrder()"
+              (changeStatus)="onSupplyIpdPharmacyChange($event)">
+            </app-pharmacy-supply-order>
+          </div>
+        </ng-container>
+      </ng-container>
+
+      <ng-template #noOrdersTemplate>
+        <app-block-empty [isDefault]="false" [description]="t('no_orders_placed')"></app-block-empty>
+      </ng-template>
+
+    </div>
+  </ng-container>
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true"></app-loader-content>
+  </ng-template>
+</ng-container>

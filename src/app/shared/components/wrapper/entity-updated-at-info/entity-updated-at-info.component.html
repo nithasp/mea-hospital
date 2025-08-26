@@ -1,0 +1,20 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="!templateRef; else showTemplate">
+		<div
+			class="{{ isHorizontalSmall ? 'px-0' : 'px-md' }}   border-t {{ borderColor }} flex gap-xxs text-muted {{
+				isVerticalSmall ? 'py-0' : 'py-xs'
+			}}">
+			<app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+			<small class="leading-normal"
+				>{{ t("Updated on") }} {{ updatedAt | commonDateTime : ", " | isEmpty }} {{ t("By") }}
+				<app-person [data]="updatedByUser"></app-person>
+			</small>
+		</div>
+	</ng-container>
+	<ng-template #showTemplate>
+		<ng-container
+			[ngTemplateOutletContext]="{ updatedAt: updatedAt, updatedByUser: updatedByUser }"
+			[ngTemplateOutlet]="templateRef">
+		</ng-container>
+	</ng-template>
+</ng-container>

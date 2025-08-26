@@ -1,0 +1,73 @@
+:root {
+	.mat-mdc-tooltip {
+		--mdc-plain-tooltip-supporting-text-font: inherit;
+		--mdc-plain-tooltip-supporting-text-size: 12px;
+		--mdc-plain-tooltip-supporting-text-weight: 400;
+		--mdc-plain-tooltip-supporting-text-tracking: 0;
+
+		@apply relative;
+
+		&::after {
+			@apply absolute;
+			@apply content-blank w-0 h-0 border-solid;
+		}
+
+		// tooltip max-width reset for single line tooltip
+		&.tooltip-mw-none {
+			.mdc-tooltip__surface {
+				@apply max-w-none;
+			}
+		}
+	}
+
+  .tooltip-overlay-container {
+    .mat-mdc-tooltip-panel {
+      @apply z-[1010];
+    }
+  }
+
+
+	.mat-mdc-tooltip-panel-below {
+		.mat-mdc-tooltip {
+			&::after {
+				@apply left-1/2 bottom-full;
+				border-width: 0 var(--tooltip-arrow-width) var(--tooltip-arrow-height) var(--tooltip-arrow-width);
+				border-color: transparent transparent var(--mdc-plain-tooltip-container-color) transparent;
+				margin-left: calc(var(--tooltip-arrow-width) * -1);
+			}
+		}
+	}
+
+	.mat-mdc-tooltip-panel-above {
+		.mat-mdc-tooltip {
+			&::after {
+				@apply left-1/2 top-full;
+				border-width: var(--tooltip-arrow-height) var(--tooltip-arrow-width) 0 var(--tooltip-arrow-width);
+				border-color: var(--mdc-plain-tooltip-container-color) transparent transparent transparent;
+				margin-left: calc(var(--tooltip-arrow-width) * -1);
+			}
+		}
+	}
+
+	.mat-mdc-tooltip-panel-left {
+		.mat-mdc-tooltip {
+			&::after {
+				@apply top-1/2 left-full;
+				border-width: var(--tooltip-arrow-width) 0 var(--tooltip-arrow-width) var(--tooltip-arrow-height);
+				border-color: transparent transparent transparent var(--mdc-plain-tooltip-container-color);
+				margin-top: calc(var(--tooltip-arrow-width) * -1);
+			}
+		}
+	}
+
+	.mat-mdc-tooltip-panel-right {
+		.mat-mdc-tooltip {
+			&::after {
+				@apply top-1/2 right-full;
+				border-width: var(--tooltip-arrow-width) var(--tooltip-arrow-height) var(--tooltip-arrow-width) 0;
+				border-color: transparent var(--mdc-plain-tooltip-container-color) transparent transparent;
+				margin-top: calc(var(--tooltip-arrow-width) * -1);
+			}
+		}
+	}
+}

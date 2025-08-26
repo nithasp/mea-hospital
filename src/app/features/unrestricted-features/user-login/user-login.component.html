@@ -1,0 +1,101 @@
+<ng-container *transloco="let t; read: 'userLogin'">
+	<div class="h-full grid grid-cols-3">
+		<div class="text-center col-span-2 justify-center items-center gap-xl bg-card">
+			<div class="grid grid-rows-[auto_1fr] h-full">
+				<div class="p-xl">
+					<img [attr.loading]="'lazy'" alt="Alyssa" class="logo h-6" src="assets/images/logo-alyssa-lg.svg" />
+				</div>
+				<div class="w-80 m-auto flex flex-col justify-center">
+					<div class="mb-lg">
+						<img
+							[attr.loading]="'lazy'"
+							alt="patRangsit Hospital logo"
+							class="h-16 m-auto mb-md"
+							src="assets/images/pat-rangsit-hospital.png" />
+						<h2 class="font-bold text-h2 text-accent-600">{{ t("Welcome Back") }}</h2>
+						<span class="text-accent-400 text-label1">{{ t("Please enter your sign in ") }}</span>
+					</div>
+
+					<!-- ? to used later -->
+					<!-- <div class="mb-lg">
+						<app-button [color]="'accent'" (clicked)="onLoginWithSSOClicked()" [classRoot]="'w-full'">{{
+							t("Sign in with patRangsit")
+						}}</app-button>
+						<div class="text-accent-400 text-label1 mt-lg">{{ t("Or") }}</div>
+					</div> -->
+					<!-- ?  -->
+
+					<form
+						#formGroupDirective="ngForm"
+						(ngSubmit)="handleLogin(formGroupDirective)"
+						[formGroup]="loginForm"
+						autocomplete="off">
+						<div class="flex flex-col items-stretch gap-xs">
+							<app-input-text
+								[control]="loginForm.controls.username"
+								[elementId]="'login-email'"
+								[errorRequired]="t('Email/Username is required')"
+								[label]="t('Email/Username')">
+							</app-input-text>
+							<app-input-text
+								[autoComplete]="'on'"
+								[control]="loginForm.controls.password"
+								[elementId]="'login-password'"
+								[errorRequired]="t('Password is required')"
+								[label]="t('Password')"
+								[isSubscript]="false"
+								[type]="showPassword ? 'password' : 'text'">
+								<app-button
+									(clicked)="showPassword = !showPassword"
+									[elementId]="'login-eye'"
+									[tooltipPosition]="'right'"
+									[tooltip]="showPassword ? t('Show Password') : t('Hide Password')"
+									[variant]="'icon'"
+									slotSuffix>
+									<app-icon [icon]="showPassword ? 'eye-open' : 'eye-close'"></app-icon>
+								</app-button>
+							</app-input-text>
+							<app-flag *ngIf="!!errorMessage" [icon]="'info'" [status]="'error'" [title]="errorMessage"></app-flag>
+
+							<p
+								class="text-primary-default cursor-pointer text-left font-medium flex items-center"
+								[routerLink]="'/forgot-password'">
+								{{ t("Forgot Password") }}
+								<app-icon [icon]="'help'" [size]="'sm'" class="ml-xs"></app-icon>
+							</p>
+
+							<app-button
+								[elementId]="'login-submit'"
+								[isBlock]="true"
+								[isDisabled]="isSubmitting"
+								[isLoading]="isSubmitting"
+								class="my-xs"
+								type="submit">
+								<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+								{{ t("Sign in") }}
+							</app-button>
+
+              <p class="text-primary-default cursor-pointer text-center font-medium" [routerLink]="'/patient-login'">
+                {{ t("telemed_login") }}
+              </p>
+						</div>
+					</form>
+				</div>
+			</div>
+			<!-- <span class="text-muted"> -->
+			<!-- <span>{{appVersion}}</span> -->
+			<!-- <span>&copy; {{ currentYear }} Alyssa. All rights reserved.</span> -->
+			<!-- </span> -->
+		</div>
+		<div class="login-bg">
+			<!-- <div class="flex flex-col text-h1 leading-tight text-white text-center py-[100px]">
+				<span
+					>{{ t("Lets you") }} <strong>{{ t("focus") }}</strong> {{ t("on") }}</span
+				>
+				<span
+					>{{ t("Delivering") }} <strong>{{ t("care") }}</strong></span
+				>
+			</div> -->
+		</div>
+	</div>
+</ng-container>

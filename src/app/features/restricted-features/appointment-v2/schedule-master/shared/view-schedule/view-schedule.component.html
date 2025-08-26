@@ -1,0 +1,292 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+	<app-drawer
+		#drawerViewSchedule
+		[classRoot]="'!w-[40%]'"
+		[contentClass]="'grid'"
+		[isDrawerHeader]="false"
+		[isAutoFocus]="false">
+		<ng-template #loaderTemplate>
+			<app-loader-content [isLoading]="loading"></app-loader-content>
+		</ng-template>
+
+		<ng-container *ngIf="!loading; else loaderTemplate">
+			<div class="flex justify-between items-center h-12 gap-xs py-2 px-4">
+				<div>
+					<p class="text-h6">{{ t("view_schedule") }}</p>
+				</div>
+				<div>
+					<app-tab-links [appearance]="'boxed'" class="inline-flex mb-2">
+						<app-tab-link-v2
+							*ngFor="let item of listingTabList"
+							[isActive]="activeTab === item.key"
+							(clicked)="handleClickTab(item.key)">
+							<span>{{ t(item.key) }}</span>
+						</app-tab-link-v2>
+					</app-tab-links>
+
+					<app-button [variant]="'icon'" [color]="'primary'" [size]="'md'" (clicked)="toggleDrawer()">
+						<app-icon [icon]="'cancel'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+			<hr class="w-full" />
+
+			<div class="px-2">
+				<div class="flex justify-between items-center">
+					<div class="px-md mt-2 w-[50%]">
+						<ng-container *ngIf="isEditable">
+							<app-flag [isBold]="false" [status]="'error'" [title]="t('no_appointments_msg_take_off')"> </app-flag>
+						</ng-container>
+					</div>
+					<div class="gap-xs justify-end items-center mt-4">
+						<app-button
+							*ngIf="isPlan"
+							[isDisabled]="scheduleViewModal?.duty_type?.name === dutyTypeEnum.OFF_DUTY || isDatePast"
+							[color]="'accent'"
+							[size]="'md'"
+							(clicked)="openEditSchedule(scheduleViewModal)">
+							<app-icon [icon]="'reschedule'"></app-icon>
+							<span>{{ t("edit") }}</span>
+						</app-button>
+
+						<app-button
+							[classRoot]="'ml-2'"
+							*ngIf="isPlan"
+							[color]="'accent'"
+							[size]="'md'"
+							(clicked)="openCopySchedule(scheduleViewModal)">
+							<app-icon [icon]="'copy'"></app-icon>
+							<span>{{ t("copy") }}</span>
+						</app-button>
+
+						<app-button
+							[classRoot]="'ml-2'"
+							*ngIf="isPlan"
+							[isDisabled]="scheduleViewModal?.duty_type?.name === dutyTypeEnum.OFF_DUTY || isDatePast"
+							[color]="'accent'"
+							[size]="'md'"
+							(clicked)="openDeleteScheduleModal(scheduleViewModal)">
+							<app-icon [classRoot]="'!text-warn-default'" [icon]="'delete'"></app-icon>
+							<span>{{ t("delete") }}</span>
+						</app-button>
+
+						<app-button
+							*ngIf="!isPlan"
+							[classRoot]="'mr-2'"
+							[color]="'accent'"
+							[size]="'md'"
+							[isDisabled]="scheduleViewModal?.duty_type?.name === dutyTypeEnum.OFF_DUTY || isDatePast"
+							(clicked)="openEditSchedulePlan(scheduleViewModal)">
+							<app-icon [icon]="'reschedule'"></app-icon>
+							<span>{{ t("edit_schedule") }}</span>
+						</app-button>
+
+						<ng-container *ngIf="scheduleViewModal?.duty_type?.name === dutyTypeEnum.OFF_DUTY; else offDutyTemplate">
+							<app-button
+								*ngIf="!isPlan"
+								[size]="'md'"
+								[variant]="'stroked'"
+								[classRoot]="'!bg-primary-highlight !border-primary-default'"
+								[isDisabled]="!isPresentOrFuture"
+								(clicked)="openOnDuty(scheduleViewModal)">
+								<app-icon [icon]="'decline'"></app-icon>
+								<span>{{ t("on_duty") }}</span>
+							</app-button>
+						</ng-container>
+
+						<ng-template #offDutyTemplate>
+							<app-button
+								*ngIf="!isPlan"
+								[variant]="'flat'"
+								[size]="'md'"
+								[classRoot]="'!bg-primary-800'"
+								[isDisabled]="isDatePast || isEditable"
+								(clicked)="openOffDuty(scheduleViewModal)">
+								<app-icon [icon]="'decline'"></app-icon>
+								<span>{{ t("off_duty") }}</span>
+							</app-button>
+						</ng-template>
+					</div>
+				</div>
+				<div class="col-span-2 py-xs px-md">
+					<div>{{ t("schedule") }}</div>
+					<span class="text-label2"> {{ scheduleViewModal?.schedule_name | isEmpty }} </span>
+				</div>
+
+				<div class="col-span-2 py-xs px-md flex flex-row justify-between">
+					<div>
+						<div>{{ t("hospital_clinic") }}</div>
+						<span class="text-label2"> {{ scheduleViewModal?.hospital_name | isEmpty }} </span>
+					</div>
+					<div class="w-[50%]">
+						<div>{{ t("plan_type") }}</div>
+						<span class="text-label2"> {{ scheduleViewModal?.schedule_master_obj?.plan_type?.name | isEmpty }} </span>
+					</div>
+				</div>
+
+				<div class="col-span-2 py-xs px-md flex flex-row justify-between">
+					<div>
+						<div>{{ t("department") }}</div>
+						<span class="text-label2"> {{ scheduleViewModal?.department_name | isEmpty }} </span>
+					</div>
+					<div class="w-[50%]">
+						<div>{{ t("station") }}</div>
+						<span class="text-label2"> {{ scheduleViewModal?.station_name | isEmpty }} </span>
+					</div>
+				</div>
+
+				<div class="col-span-2 py-xs px-md flex flex-row justify-between">
+					<div>
+						<div> {{ t('room') }}</div>
+						<span class="text-label2"> {{ scheduleViewModal?.room_details?.title | isEmpty }}  </span>
+					</div>
+				</div>
+
+				<ng-container *ngIf="!isPlan">
+					<div class="col-span-2 py-xs px-md">
+						<div>{{ t("service_date") }}</div>
+						<span class="text-label2"> {{ scheduleViewModal?.service_date }} </span>
+					</div>
+
+					<div class="col-span-full py-xs px-md">
+						<div class="col-span-2 py-xs px-md bg-highlight">
+							<div class="flex mt-2 items-center gap-x-sm">
+								<div class="flex items-center gap-x-sm">
+									<span class="flex items-center text-body2 border-accent-200 pr-sm">
+										<span class="text-label3 text-blue-default">{{ t("service_time") }}</span>
+									</span>
+								</div>
+								<hr class="flex-1" />
+							</div>
+							<div class="items-center text-body3">
+								<div class="flex gap-xxs">
+									<app-icon [icon]="'status'" [classRoot]="'text-primary-default'"></app-icon>
+									{{
+										(scheduleViewModal.start_time | commonTime : "HH:mm") +
+											" - " +
+											(scheduleViewModal.end_time | commonTime : "HH:mm")
+									}}
+									<span class="text-blue-default">
+										{{
+											findTimeDiff(
+												scheduleViewModal.start_time | commonTime : "HH:mm",
+												scheduleViewModal.end_time | commonTime : "HH:mm"
+											)
+										}}
+									</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</ng-container>
+
+				<div class="col-span-2 py-xs px-md" *ngIf="isPlan">
+					<div class="flex flex-row items-center gap-xxs">
+						<span>{{ t("frequency_repeats") }}</span>
+						<app-chip-status
+							[size]="'md'"
+							[activeStatusIcon]="'status'"
+							[activeStatusIconShow]="true"
+							[activeStatusText]="scheduleViewModal?.schedule_master_obj?.frequency_repeats ? t('on') : t('off')"
+							[activeStatus]="
+								scheduleViewModal?.schedule_master_obj?.frequency_repeats ? statusEnum.active : statusEnum.inactive
+							"
+							[isClickable]="false"></app-chip-status>
+					</div>
+					<ng-container *ngIf="scheduleViewModal?.schedule_master_obj?.frequency_repeats">
+						<app-chip-set
+							[list]="scheduleViewModal?.schedule_master_obj?.frequency_type?.name ?? ''"
+							[status]="statusEnum.primary"
+							[size]="'lg'">
+						</app-chip-set>
+
+						<ng-container *ngIf="scheduleViewModal?.schedule_master_obj?.frequency_type?.name === 'Monthly'">
+							<div class="text-label4 text-accent-400 flex gap-sm">
+								<ng-container *ngFor="let each of weekListBtn; let ind = index">
+									<app-chip-set
+										[status]="
+											scheduleViewModal?.schedule_weeks?.length && scheduleViewModal.schedule_weeks.includes(ind + 1)
+												? 'primary'
+												: 'none'
+										"
+										[list]="each"></app-chip-set>
+								</ng-container>
+							</div>
+						</ng-container>
+					</ng-container>
+				</div>
+
+				<section class="flex flex-col gap-y-md">
+					<ng-container *ngFor="let date of scheduleViewModal?.schedule_master_payload?.service_dates">
+						<app-view-schedule-interval
+							[timeSlots]="date.time_request"
+							[serviceDate]="date.service_date"
+							[serviceDay]="date.service_day"
+							[isFrequencyRepeat]="scheduleViewModal?.schedule_master_obj?.frequency_repeats ?? 0"
+							*ngIf="isPlan"></app-view-schedule-interval>
+					</ng-container>
+				</section>
+
+				<div class="col-span-2 py-xs px-md flex flex-row justify-between mt-2">
+					<div>
+						<div>{{ t("slot_duration") }}</div>
+						<span> {{ scheduleViewModal?.slot_duration?.name | isEmpty }} </span>
+					</div>
+					<div class="w-[50%]">
+						<div>{{ t("allowed_patients") }}</div>
+						<span> {{ scheduleViewModal?.allowed_patients | isEmpty }} </span>
+					</div>
+				</div>
+
+				<div class="col-span-2 py-xs px-md">
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 h-[90%]'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("allowed_overbook") }}</span>
+							<div>
+								<app-chip-status
+									[size]="'md'"
+									[activeStatusIcon]="'status'"
+									[activeStatusIconShow]="true"
+									[activeStatusText]="scheduleViewModal?.allow_over_book ? t('on') : t('off')"
+									[activeStatus]="scheduleViewModal?.allow_over_book ? statusEnum.active : statusEnum.inactive"
+									[isClickable]="false"></app-chip-status>
+							</div>
+						</div>
+					</app-card-inner>
+				</div>
+
+				<div class="col-span-2 py-xs px-md flex flex-row justify-between">
+					<div>
+						<div>{{ t("start_date") }}</div>
+						<span> {{ scheduleViewModal?.schedule_master_obj?.schedule_start_date | isEmpty }} </span>
+					</div>
+					<div class="w-[50%]">
+						<div>{{ t("end_date") }}</div>
+						<span> {{ scheduleViewModal?.schedule_master_obj?.schedule_end_date | isEmpty }} </span>
+					</div>
+				</div>
+
+				<div class="col-span-2 py-xs px-md mt-4">
+					<div>{{ t("note") }}</div>
+					<span> {{ scheduleViewModal?.note | isEmpty }} </span>
+				</div>
+			</div>
+
+			<section class="flex flex-row gap-xxs items-center">
+				<app-update-at-info-v2
+					[updatedAt]="scheduleViewModal?.updated_at"
+					[updatedBy]="scheduleViewModal?.updated_by_name"
+					[border]="'border-t'"></app-update-at-info-v2>
+
+				<app-button [classRoot]="'!underline'" [variant]="'basic'" [size]="'sm'" (clicked)="openHistoryLog()">
+					{{ t("history_log") }}
+				</app-button>
+			</section>
+		</ng-container>
+	</app-drawer>
+</ng-container>
+
+<div>
+	<app-schedule-history-log #historyLogComponent></app-schedule-history-log>
+	<app-copy-schedule #CopyScheduleComponent (close)="closeCall()"></app-copy-schedule>
+</div>

@@ -1,0 +1,62 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<ng-container *ngFor="let item of formData; let i = index">
+		<app-card [isElevated]="true">
+			<div class="border-l-[5px] border-yellow-500 p-xs">
+				<div class="flex justify-between items-center pb-xxs">
+					<div class="flex gap-xs">
+						<app-person *ngIf="item.isSavedVisit && item.doctorPerson" [data]="item.doctorPerson"></app-person>
+						<h5
+							class="text-label3 border-r border-accent-300 pr-xs"
+							*ngIf="!item.isSavedVisit || (item.isSavedVisit && !item.doctorPerson)">
+							{{ item.doctorValue | isEmpty }}
+						</h5>
+						<h5 class="text-body3">{{ item.departmentName | isEmpty }}</h5>
+					</div>
+					<div class="flex border-l border-hr pl-xs" *ngIf="!isViewVisit">
+						<app-button [variant]="'icon'" [size]="'sm'" (clicked)="onEditClicked(i, item)">
+							<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+						</app-button>
+						<app-button
+							[variant]="'icon'"
+							[size]="'sm'"
+							[color]="'warn'"
+							(clicked)="onDeleteClicked(i, item)"
+							*ngIf="!item.isSavedVisit && !isEditVisit">
+							<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+						</app-button>
+						<app-button [color]="'warn'" [size]="'sm'" (clicked)="onDeleteClicked(i, item)" *ngIf="item.isSavedVisit">
+							<span>{{ t("Cancel") }}</span>
+						</app-button>
+					</div>
+				</div>
+				<div>
+					<div class="flex flex-col py-xs gap-xs border-b border-t border-hr">
+            <div class="flex" *ngIf="item.appointmentId">
+              <h5 class="text-label3">Appointment Id: {{item.appointmentId}}</h5>
+            </div>
+						<div class="flex items-center gap-xs">
+							<h5>{{ item.visitNumber | isEmpty }}</h5>
+							<!--							<app-text-badge [status]="'primary'">Sub V.N</app-text-badge>-->
+							<app-text-badge>
+								<span>{{ item.visitTypeValue | isEmpty }}</span></app-text-badge
+							>
+							<app-text-badge [status]="item.severityColor">
+								<app-icon [icon]="item.severityIcon" [size]="'xs'"></app-icon>
+								{{
+									item.severityTypeValue ? (t(item.severityTypeValue) | isEmpty) : (item.severityTypeValue | isEmpty)
+								}}
+							</app-text-badge>
+						</div>
+						<div class="flex gap-xs">
+							<h5 class="text-label3 border-r border-accent-300 pr-xs">{{ item.date | commonDate | isEmpty }}</h5>
+							<h5 class="text-label3">{{ item.startTime | commonTime : "h:mm A" | isEmpty }}</h5>
+						</div>
+					</div>
+					<div class="pt-xs">
+						<div class="text-body3" [innerHTML]="item.appointmentNote | isEmpty"></div>
+					</div>
+				</div>
+			</div>
+		</app-card>
+	</ng-container>
+</ng-container>

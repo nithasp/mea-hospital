@@ -1,0 +1,57 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<mat-form-field
+		[appearance]="appearance"
+		class="{{ classField }} size-{{ size }}"
+		[class.without-subscript]="!isSubscript">
+		<mat-label *ngIf="label">{{ label }}</mat-label>
+		<div matPrefix>
+			<ng-content select="[slotPrefix]"></ng-content>
+		</div>
+		<mat-chip-grid #chipGrid aria-label="Enter chipsList">
+			<mat-chip-row
+				*ngFor="let chip of chipsList"
+				(removed)="remove(chip)"
+				[editable]="false"
+				(edited)="edit(chip, $event)"
+				[aria-description]="'press enter to edit ' + chip.value"
+				class="size-{{ chipSize }}">
+				{{ chip.value }}
+				<button *ngIf="isChipRemovable" matChipRemove [attr.aria-label]="'remove ' + chip.value">
+					<app-icon [icon]="'cancel'" [size]="'xs'"></app-icon>
+				</button>
+			</mat-chip-row>
+			<input
+				[id]="elementId ? elementId + '-inp' : 'inp'"
+				[placeholder]="chipsListLength <= chipsList.length ? '' : placeholder || $any(label) || t('Enter Text')"
+				[autocomplete]="'off'"
+				(focus)="onFocus()"
+				(blur)="onBlur()"
+				(keyup.enter)="onKeyUpEnter()"
+				appInputTrim
+				[readonly]="isReadOnly ? true : chipsListLength <= chipsList.length ? true : false"
+				[matChipInputFor]="chipGrid"
+				[matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+				[matChipInputAddOnBlur]="addOnBlur"
+				(matChipInputTokenEnd)="add($event)" />
+		</mat-chip-grid>
+		<mat-hint>{{ hint }}</mat-hint>
+		<ng-content></ng-content>
+	</mat-form-field>
+	<div>
+		<p class="text-warn-default" *ngIf="control.hasError('required')">
+			{{ errorRequired || t("This field is required") }}
+		</p>
+		<p class="" *ngIf="control.hasError('pattern')">{{ errorPattern || t("Please provide valid value") }}</p>
+		<p class="text-warn-default" *ngIf="control.hasError('min')">{{ errorMinLimit || t("Minimum value is 1") }}</p>
+		<p class="text-warn-default text-label4" *ngIf="control.hasError('arrayLength')">
+			{{ errorMinLimit || t("Minimum value is 1") }}
+		</p>
+		<p class="" *ngIf="control.hasError('minlength') && !control.hasError('pattern') && !control.hasError('required')">
+			{{ errorMinLength }}
+		</p>
+		<p class="" *ngIf="control.hasError('maxlength') && !control.hasError('pattern') && !control.hasError('required')">
+			{{ errorMaxLength }}
+		</p>
+		<p class="" *ngIf="control.hasError('isDuplicate')">{{ errorDuplicateValue }}</p>
+	</div>
+</ng-container>

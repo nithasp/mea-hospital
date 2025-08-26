@@ -1,0 +1,17 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div class="bg-card px-4">
+    <app-block-info>
+      <div slotBlockTitle class="py-sm">{{t('pre_orders')}}&nbsp;:</div>
+      <div>
+        <app-patient-order-create  #patientOrderCreateComp
+        [patientOrderForm]="patientOrderForm" [reset]="resetPreOrderForm"
+                      [severityList]="severityList" [outletsList]="outletsList" [masterTypes]="masterTypes"
+                      [staffTypes]="staffTypes" (blockingOrder)="blockingOrder($event)" [reOrderData]="reOrderList"
+                      [preOrders]="true"
+                      [mode]="mode"
+                      (medicationOrderConfirmation)="medicationOrderConfirmation($event)"
+                      (selectedCatalogChange)="setSelectedCatalog($event)"></app-patient-order-create>
+      </div>
+    </app-block-info>
+  </div>
+</ng-container>

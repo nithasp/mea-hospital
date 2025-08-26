@@ -1,0 +1,449 @@
+<app-dialog
+	[icon]="'document'"
+	[templateContent]="contentTemplate"
+	[templateFooter]="footerTemplate"
+	[templateSubHeader]="subHeaderTemplate"
+	[isContentScrollGrid]="true"></app-dialog>
+
+<ng-template #subHeaderTemplate>
+	<div class="grid grid-cols-2 mt-lg">
+		<div>
+			<h1 class="text-accent-default text-h5 font-medium">ใบสั่งงานทันตกรรมประดิษฐ์</h1>
+		</div>
+		<div>
+			<div class="flex items-center justify-between gap-x-md">
+				<div class="grow">
+					<div class="group-control-root">
+						<app-select
+							[isAsyncData]="false"
+							[options]="languageOptions"
+							class="basis-28"
+							[isClearable]="false"></app-select>
+						<span class="group-separator"></span>
+						<app-select
+							[isAsyncData]="false"
+							class="w-full"
+							[options]="FormsOptions"
+							[isClearable]="false"></app-select>
+					</div>
+				</div>
+				<app-button [size]="'md'" [color]="'accent'">
+					<span class="text-accent-500">Manage</span>
+					<app-icon [icon]="'settings'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+	</div>
+</ng-template>
+
+<ng-template #contentTemplate>
+	<div class="space-y-md py-md px-lg">
+		<p class="text-body2 text-accent-default col-span-full">ข้อมูลผู้ป่วย :</p>
+		<div class="grid grid-cols-3 gap-md text-accent-default">
+			<div>
+				<app-text-info [title]="'ชื่อ'">Miss. Marvin Othong Saum</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="'Patient ID'">156478</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="'Age'"
+					>23<span class="text-accent-400">y</span> 5<span class="text-accent-400">m</span> 12<span
+						class="text-accent-400"
+						>d</span
+					>
+				</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="'VN'">VN003123</app-text-info>
+			</div>
+			<div>
+				<app-input-date
+					[placeholder]="'วันเริ่มงาน'"
+					[label]="'วันเริ่มงาน'"
+					[isSubscript]="false"
+					class="w-full"></app-input-date>
+			</div>
+			<div>
+				<app-input-date
+					[placeholder]="'วันนัดส่งงาน'"
+					[label]="'วันนัดส่งงาน'"
+					[isSubscript]="false"
+					class="w-full"></app-input-date>
+			</div>
+		</div>
+		<p class="text-body2 text-accent-default font-medium">รายละเอียดการสั่ง :</p>
+		<div class="grid grid-cols-3 text-accent-default">
+			<div class="grid grid-rows-[auto_1fr]">
+				<div class="py-xs px-sm bg-primary-highlight text-blue-900 font-medium text-body3">Job Order</div>
+				<div class="space-y-2 py-base px-xs border border-accent-200">
+					<div>
+						<app-input-checkbox [label]="'Porcelain - CR'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Porcelain - BR'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Full Metal - CR'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Full Metal - BR'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Pin & Post'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Maryland - BR'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Splint'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Valplast'"></app-input-checkbox>
+					</div>
+					<div class="flex items-center gap-x-md">
+						<app-input-checkbox [label]="'Inlay'"></app-input-checkbox>
+						<app-input-checkbox [label]="'Onlay'"></app-input-checkbox>
+					</div>
+				</div>
+			</div>
+			<div class="grid grid-rows-[auto_1fr]">
+				<div class="py-xs px-sm bg-primary-highlight text-blue-900 font-medium text-body3">Use Metal</div>
+				<div class="space-y-2 py-base px-xs border border-accent-200 h-full">
+					<div>
+						<app-input-checkbox [label]="'Non-Precious'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Semi-Precious'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox
+							[label]="'Precious(ทอง)'"
+							[contentTemplateRef]="checkboxTemplatePrecious"
+							[classRoot]="'checkbox-align-top'">
+							<ng-template #checkboxTemplatePrecious>
+								<div class="inline-block w-full">
+									<app-input-text [placeholder]="'% ทอง'" [isSubscript]="false" class="w-full">
+										<div slotSuffix>
+											<span class="text-body2 text-accent-default mx-base">%</span>
+										</div>
+									</app-input-text>
+								</div>
+							</ng-template>
+						</app-input-checkbox>
+					</div>
+				</div>
+			</div>
+			<div class="grid grid-rows-[auto_1fr]">
+				<div class="py-xs px-sm bg-primary-highlight text-blue-900 font-medium text-body3">Metal-Margin Design</div>
+				<div class="space-y-2 py-base px-xs border border-accent-200 h-full">
+					<div>
+						<app-input-checkbox [label]="'Por. Extended Margin'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox
+							[label]="'Metal Margin'"
+							[contentTemplateRef]="checkboxTemplateMetalMargin"
+							[classRoot]="'checkbox-align-top'">
+							<ng-template #checkboxTemplateMetalMargin>
+								<div class="inline-block w-full">
+									<app-input-text [placeholder]="'Metal Margin'" [isSubscript]="false" class="w-full"></app-input-text>
+								</div>
+							</ng-template>
+						</app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Occusal Metal'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Por. Facing'"></app-input-checkbox>
+					</div>
+				</div>
+			</div>
+			<div class="grid grid-rows-[auto_1fr]">
+				<div class="py-xs px-sm bg-primary-highlight text-blue-900 font-medium text-body3">Chomco-Balt-Plastic</div>
+				<div class="space-y-2 py-base px-xs border border-accent-200">
+					<div>
+						<app-input-checkbox [label]="'Temporary - CR'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Temporary - BR'"></app-input-checkbox>
+					</div>
+					<div class="flex items-center gap-x-md">
+						<app-input-checkbox [label]="'TP'"></app-input-checkbox>
+						<app-input-checkbox [label]="'FD'"></app-input-checkbox>
+					</div>
+					<div class="flex items-center gap-x-md">
+						<app-input-checkbox [label]="'RB'"></app-input-checkbox>
+						<app-input-checkbox [label]="'PD'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Reline'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Rebase'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Repair'"></app-input-checkbox>
+					</div>
+				</div>
+			</div>
+			<div class="grid grid-rows-[auto_1fr]">
+				<div class="py-xs px-sm bg-primary-highlight text-blue-900 font-medium text-body3">สิ่งที่คลินิกส่งมาด้วย</div>
+				<div class="space-y-2 py-base px-xs border border-accent-200">
+					<div>
+						<app-input-checkbox
+							[label]="'Tray'"
+							[contentTemplateRef]="checkboxTemplateTray"
+							[classRoot]="'checkbox-align-top'">
+							<ng-template #checkboxTemplateTray>
+								<div class="inline-block w-full">
+									<app-input-text [placeholder]="'Tray name'" [isSubscript]="false" class="w-full"></app-input-text>
+								</div>
+							</ng-template>
+						</app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Model'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Bite'"></app-input-checkbox>
+					</div>
+					<div class="grid grid-cols-2 gap-x-xs">
+						<div>
+							<app-input-checkbox
+								[label]="'U'"
+								[contentTemplateRef]="checkboxTemplateU"
+								[classRoot]="'checkbox-align-top'">
+								<ng-template #checkboxTemplateU>
+									<div class="inline-block w-full mt-1">
+										<app-input-text
+											[placeholder]="'Enter U'"
+											[isSubscript]="false"
+											class="w-full"
+											[classField]="'input-w-auto'">
+										</app-input-text>
+									</div>
+								</ng-template>
+							</app-input-checkbox>
+						</div>
+						<div>
+							<app-input-checkbox
+								[label]="'L'"
+								[contentTemplateRef]="checkboxTemplateL"
+								[classRoot]="'checkbox-align-top'">
+								<ng-template #checkboxTemplateL>
+									<div class="inline-block w-full mt-1">
+										<app-input-text
+											[placeholder]="'Enter L'"
+											[isSubscript]="false"
+											class="w-full"
+											[classField]="'input-w-auto'">
+										</app-input-text>
+									</div>
+								</ng-template>
+							</app-input-checkbox>
+						</div>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Shade'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Study'"></app-input-checkbox>
+					</div>
+				</div>
+			</div>
+			<div class="grid grid-rows-[auto_1fr]">
+				<div class="py-xs px-sm bg-primary-highlight text-blue-900 font-medium text-body3">Job Order</div>
+				<div class="space-y-2 py-base px-xs border border-accent-200">
+					<div>
+						<app-input-checkbox [label]="'Ridgelap'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Saddle Type'"></app-input-checkbox>
+					</div>
+					<div>
+						<app-input-checkbox [label]="'Hyginic Pontic'"></app-input-checkbox>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="grid grid-cols-2">
+			<div class="border border-accent-200">
+				<div class="grid h-full grid-rows-[auto_1fr]">
+					<div class="py-xs px-sm bg-primary-highlight text-blue-900 font-medium text-body3">Shade</div>
+					<div class="p-md space-y-lg">
+						<div class="flex gap-x-md">
+							<div class="w-40 flex-shrink-0 grow-0">
+								<img src="/assets/images/shade-dummay.png" alt="" />
+							</div>
+							<div class="grid grid-cols-2 gap-y-base gap-x-xs">
+								<div>
+									<app-input-checkbox
+										[label]="'Vita'"
+										[contentTemplateRef]="checkboxTemplateVita"
+										[classRoot]="'checkbox-align-top'">
+										<ng-template #checkboxTemplateVita>
+											<div class="inline-block w-full">
+												<app-input-text
+													[placeholder]="'Vita'"
+													[isSubscript]="false"
+													class="w-full"
+													[classField]="'input-w-auto'">
+												</app-input-text>
+											</div>
+										</ng-template>
+									</app-input-checkbox>
+								</div>
+								<div>
+									<app-input-checkbox
+										[label]="'Shofu'"
+										[contentTemplateRef]="checkboxTemplateShofu"
+										[classRoot]="'checkbox-align-top'">
+										<ng-template #checkboxTemplateShofu>
+											<div class="inline-block w-full">
+												<app-input-text
+													[placeholder]="'Shofu'"
+													[isSubscript]="false"
+													class="w-full"
+													[classField]="'input-w-auto'">
+												</app-input-text>
+											</div>
+										</ng-template>
+									</app-input-checkbox>
+								</div>
+								<div>
+									<app-input-checkbox
+										[label]="'Tetracycline'"
+										[contentTemplateRef]="checkboxTemplateTetracycline"
+										[classRoot]="'checkbox-align-top'">
+										<ng-template #checkboxTemplateTetracycline>
+											<div class="inline-block w-full">
+												<app-input-text
+													[placeholder]="'Tetracycline'"
+													[isSubscript]="false"
+													class="w-full"
+													[classField]="'input-w-auto'">
+												</app-input-text>
+											</div>
+										</ng-template>
+									</app-input-checkbox>
+								</div>
+								<div>
+									<app-input-checkbox
+										[label]="'Translucent'"
+										[contentTemplateRef]="checkboxTemplateTranslucent"
+										[classRoot]="'checkbox-align-top'">
+										<ng-template #checkboxTemplateTranslucent>
+											<div class="inline-block w-full">
+												<app-input-text
+													[placeholder]="' '"
+													[isSubscript]="false"
+													class="w-full"
+													[classField]="'input-w-auto'">
+													<div slotSuffix>
+														<span class="text-body2 text-accent-default mx-base">M.M</span>
+													</div>
+												</app-input-text>
+											</div>
+										</ng-template>
+									</app-input-checkbox>
+								</div>
+								<div class="col-span-2">
+									<app-input-checkbox
+										[label]="'MinorDent'"
+										[contentTemplateRef]="checkboxTemplateMinorDent"
+										[classRoot]="'checkbox-align-top'">
+										<ng-template #checkboxTemplateMinorDent>
+											<div class="inline-block w-full">
+												<app-input-text
+													[placeholder]="'Minor Dent'"
+													[isSubscript]="false"
+													class="w-full"
+													[classField]="'input-w-auto'">
+												</app-input-text>
+											</div>
+										</ng-template>
+									</app-input-checkbox>
+								</div>
+							</div>
+						</div>
+						<div class="grid grid-cols-2 gap-md">
+							<app-input-text
+								[isSubscript]="false"
+								[placeholder]="'ทันตแพทย์(ผู้สั่ง)'"
+								[label]="'ทันตแพทย์(ผู้สั่ง)'"></app-input-text>
+							<app-input-date
+								[placeholder]="'วันที่สั่ง'"
+								[label]="'วันที่สั่ง'"
+								[isSubscript]="false"
+								class="basis-96"></app-input-date>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="border border-accent-200">
+				<div class="grid h-full grid-rows-[auto_1fr]">
+					<div class="py-xs px-sm bg-primary-highlight text-blue-900 font-medium text-body3">
+						คำสั่งพิเศษ - ตำแหน่งฟัน
+					</div>
+					<div class="p-md grid grid-rows-2 gap-y-md">
+						<app-input-textarea
+							[label]="'Note'"
+							[isSubscript]="false"
+							[isLength]="false"
+							[placeholder]="'Note'"
+							[rows]="7"></app-input-textarea>
+						<div class="grid grid-cols-2">
+							<div class="border-b border-accent-200 py-xxs space-y-2">
+								<p class="text-body2 text-accent-default">Q1</p>
+								<div>
+									<app-button-toggle [toggleList]="queueData" [isQueue]="true"></app-button-toggle>
+								</div>
+							</div>
+							<div class="border-b border-l border-accent-200 py-xxs px-xxs space-y-2">
+								<p class="text-body2 text-accent-default">Q2</p>
+								<div>
+									<app-button-toggle [toggleList]="queueData" [isQueue]="true"></app-button-toggle>
+								</div>
+							</div>
+							<div class="py-xxs space-y-2">
+								<p class="text-body2 text-accent-default">Q3</p>
+								<div>
+									<app-button-toggle [toggleList]="queueData" [isQueue]="true"></app-button-toggle>
+								</div>
+							</div>
+							<div class="border-l border-accent-200 py-xxs space-y-2 px-xxs">
+								<p class="text-body2 text-accent-default">Q4</p>
+								<div>
+									<app-button-toggle [toggleList]="queueData" [isQueue]="true"></app-button-toggle>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</ng-template>
+
+<ng-template #footerTemplate>
+	<div class="flex items-center justify-between w-full border-t border-accent-200 pt-sm">
+		<div>
+			<app-entity-updated-at-info
+				[updatedAt]="latestUpdatedAt"
+				[updatedBy]="latestUpdatedBy"
+				[borderColor]="'border-transparent'"></app-entity-updated-at-info>
+		</div>
+		<div class="flex items-center gap-x-sm">
+			<app-button [variant]="'flat'" [status]="'neutral'">
+				<app-icon [icon]="'cancel'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-accent-default">Cancel</span>
+			</app-button>
+			<app-button>
+				<app-icon [icon]="'save'" [size]="'sm'"></app-icon>
+				<span>Save</span>
+			</app-button>
+		</div>
+	</div>
+</ng-template>

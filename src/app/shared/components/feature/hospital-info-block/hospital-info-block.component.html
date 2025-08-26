@@ -1,0 +1,60 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("hospital_info") }}</div>
+
+		<section class="grid grid-cols-3 gap-sm">
+			<ng-container *ngIf="isLoading; else viewTemplate">
+				<ng-container *ngFor="let row of loaderArray(11)">
+					<div class="animate-pulse">
+						<small class="block h-2 w-7 bg-accent-lighter mb-2 rounded-xs"></small>
+						<span class="block h-3 w-[90%] bg-accent-lighter rounded-xs"></span>
+					</div>
+				</ng-container>
+			</ng-container>
+
+			<ng-template #viewTemplate>
+				<app-text-info [title]="t('hospital')">
+					{{ hospitalData?.title | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('no.')">
+					{{ hospitalData?.regNo | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('moo')"> - </app-text-info>
+
+				<app-text-info [title]="t('street')">
+					{{ hqAddress?.addressLine1 | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('road')">
+					{{ hqAddress?.addressLine2 | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('sub_district')">
+					{{ hqAddress?.subDistrictValue | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('district')">
+					{{ hqAddress?.districtValue | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('province')">
+					{{ hqAddress?.provinceValue | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('postal_code')">
+					{{ hqAddress?.postalCodeValue | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('phone_fax')">
+					{{ hospitalData?.phoneNumber | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('email')">
+					{{ hospitalData?.email | isEmpty }}
+				</app-text-info>
+			</ng-template>
+		</section>
+	</app-block-info>
+</ng-container>

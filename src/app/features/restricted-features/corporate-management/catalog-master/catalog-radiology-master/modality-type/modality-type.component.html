@@ -1,0 +1,77 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<span class="font-medium text-primary-900 mt-4">{{ t("modality_type") }} : </span>
+	<div class="absolute top-16 left-32 bottom-2">
+		<section class="flex flex-row items-center">
+			<app-page-filters
+				[filterConfig]="filterConfig"
+				(filtersChanged)="handleFilters($event)"
+				(filtersEmpty)="isFilterEmpty = $event"
+				(filtersReset)="pageFilterReset($event)">
+			</app-page-filters>
+		</section>
+	</div>
+	<app-generic-form-table
+		class="mt-4 catalog-form-table"
+		[isLoading]="isLoading"
+		[isFullBorder]="true"
+		[columns]="columns"
+		[rawData]="formValues"
+		[formData]="rowsData"
+		[length]="totalItems"
+		[isResultItemCountVisible]="true"
+		(pageChanged)="pageChanged($event)"
+		(sortChanged)="sortChanged($event)"
+		[cellTemplate]="{
+      modality_id: actionTemplate,
+      modality_name: actionTemplate,
+      modality_desc: actionTemplate,
+      ris_code: actionTemplate,
+      connect_to_ris: risTemplate,
+    }">
+	</app-generic-form-table>
+
+	<div class="flex justify-end mt-6">
+		<div class="multiple-entry-btn">
+			<span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+				<span>{{ t("add_more_modality_type") }}.</span>
+			</span>
+			<app-button (clicked)="addRow()" [elementId]="'modality-add-more'" [color]="'accent'">
+				<app-icon [icon]="'plus'"></app-icon>
+				<span>{{ t("add_more") }}</span>
+			</app-button>
+		</div>
+	</div>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			[control]="row.controls[col.fieldId]"
+			[placeholder]="t(col.fieldId)"
+			[classField]="'borderless'"
+			[elementId]="'modality-' + index"
+			[isInitiallyFocused]="false"
+			(keyupEnterEvent)="addRow()">
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #risTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center justify-around">
+			<app-input-slide-toggle
+				[control]="row.controls.connect_to_ris"
+				[isChecked]="row.controls.connect_to_ris.value"
+				[isToggleGray]="true"
+				[size]="'sm'"
+				[title]="t('auto_selected')"
+				[labelPosition]="'before'"
+				[elementId]="'send-to-ris-' + index">
+			</app-input-slide-toggle>
+			<app-button
+				[variant]="'icon'"
+				[size]="'sm'"
+				*ngIf="formValues.length !== 1"
+				(clicked)="removeRow(index, row.controls.id.value)">
+				<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

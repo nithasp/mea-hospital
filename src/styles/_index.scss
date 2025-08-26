@@ -1,0 +1,26 @@
+// [Configs & Base]
+@import "config/index";
+@import "base/index";
+
+// -----------------------------
+// [Library styles]
+//@import "~swiper/swiper-bundle.min.css";
+@import "@ng-select/ng-select/themes/material.theme.css";
+@import "filepond/dist/filepond.min.css";
+@import "filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css";
+@import "../node_modules/angular-calendar/css/angular-calendar.css";
+@import "quill/dist/quill.core.css";
+@import "quill/dist/quill.snow.css";
+// -----------------------------
+// [Material & Tailwind]
+@import "material/theme";
+@import "tailwind/index";
+
+// -----------------------------
+// [Custom styles]
+
+// [Components]
+@import "ui/index";
+
+// [Templates]
+@import "./templates/index";

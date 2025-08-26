@@ -1,0 +1,192 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-modal
+		[title]="'Modal sample'"
+		[isDefaultHeaderVisible]="false"
+		[isContentPaddingNone]="true"
+		[isDefaultActionVisible]="false"
+		[templateHeader]="header"
+		[classRoot]="'app-dialog-extend'">
+		<div *ngIf="!isViewOnly" class="flex space-x-md px-lg pt-lg">
+			<div class="grow">
+				<app-file-upload-v2
+					[isRequired]="true"
+					(fileProcessed)="fileProcessed($event)"
+					(fileRemoved)="removedDocs($event)"
+					[uploadDocuments]="'(Max file size - 2 MB)'"
+					[isReset]="imageReset"
+					[uploadEndPoint]="uploadDocumentEnum.MEDICAL_RECORDS"
+					type="default">
+				</app-file-upload-v2>
+				<div class="mt-4 text-warn-default text-body2" *ngIf="showDocumentMandatory">
+					{{ t("medical_doc_mandatory_message") }}
+				</div>
+			</div>
+			<div class="grid grid-cols-2 gap-xs">
+				<app-input-text
+					[isRequired]="true"
+					[label]="t('record_name')"
+					[placeholder]="t('record_name')"
+					[control]="medicalRecordFormGroup.controls.record_name">
+				</app-input-text>
+
+				<app-input-radio
+					[isRequired]="true"
+					[data]="recordTypes"
+					[control]="medicalRecordFormGroup.controls.record_type"
+					[label]="t('record_type')">
+				</app-input-radio>
+
+				<app-input-date
+					[minDate]="todayDate"
+					[label]="t('upload_date')"
+					[control]="medicalRecordFormGroup.controls.uploaded_date"
+					[placeholder]="t('upload_date')"
+					(dateChanged)="onUploadDateChange($event)">
+				</app-input-date>
+
+				<app-input-time
+					[label]="t('upload_time')"
+          [format]="24"
+					[placeholder]="t('upload_time')"
+					[control]="medicalRecordFormGroup.controls.uploaded_time">
+				</app-input-time>
+
+				<app-select
+					[elementId]="'uploaded-by'"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[isSetDefaultValue]="true"
+					[setInitialValueAsDefault]="true"
+					[apiCall]="getAllMedicalStaff"
+					[label]="t('uploaded_by')"
+					[placeholder]="t('uploaded_by')"
+					[control]="medicalRecordFormGroup.controls.uploaded_by_id"
+					class="w-full"
+					(getInitialValueSet)="setUploaderInitialValue($event)"
+					(selectionChanged)="onSelectUploader($event)">
+				</app-select>
+				<app-input-textarea
+					[rows]="4"
+					[label]="t('note')"
+					[placeholder]="t('note')"
+					[maxLength]="descMaxChar"
+					[isLength]="true"
+					[control]="medicalRecordFormGroup.controls.note"
+					class="col-span-full">
+				</app-input-textarea>
+				<div class="col-span-2 text-right">
+					<app-button (click)="onCreateRecord()" [isDisabled]="isLoading">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>Save</span>
+					</app-button>
+				</div>
+			</div>
+		</div>
+		<hr *ngIf="!isViewOnly" class="gap-primary" />
+		<div class="px-lg pb-lg !mt-2">
+			<div class="flex items-center pb-sm">
+				<app-input-text
+					[label]="t('search_here')"
+					[control]="searchControl"
+					[placeholder]="t('search_here')"
+					[isSubscript]="false">
+					<app-button [variant]="'icon'" slotPrefix>
+						<app-icon [icon]="'search'" [classRoot]="'text-accent-300'"></app-icon>
+					</app-button>
+				</app-input-text>
+
+				<div *ngIf="filtersComboList.length" class="ml-2">
+					<app-filters-combo
+						[activeFilter]="activeFilter"
+						[filtersConfig]="filtersComboList"
+						[filtersReset]="resetBtnFilter.value"
+						(filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+				</div>
+			</div>
+
+			<div>
+				<app-generic-table
+					[columns]="columns"
+					[data]="medicalRecords"
+					[isResultItemCountVisible]="true"
+					[isPaginatorVisible]="true"
+					[length]="totalItems"
+					[isLoading]="isLoading"
+					[pageIndex]="pageNumber - 1"
+					[cellTemplate]="{
+						note: noteTemplate
+					}"
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)">
+				</app-generic-table>
+			</div>
+		</div>
+
+		<ng-template #noteTemplate let-index="index" let-row>
+			<app-note-popover
+				[isOnlyView]="true"
+				[notes]="row.note"
+				[isShortcutRequired]="false"
+				[shortcutEnum]="shortcutEnum.ALERT_NOTE">
+			</app-note-popover>
+		</ng-template>
+
+		<ng-template #pin let-col="colDef" let-index="index" let-row>
+			<app-icon
+				[icon]="'pin'"
+				(clicked)="pinMedicalRecord(row)"
+				[classRoot]="row.pin === 'N' ? 'text-yellow-500' : 'text-primary-900'"
+				[size]="'sm'">
+			</app-icon>
+		</ng-template>
+
+		<ng-template #recordTypeTemplate let-col="colDef" let-index="index" let-row>
+			<app-chip-status
+				[size]="'md'"
+				[activeStatusIcon]="'status'"
+				[activeStatusIconShow]="true"
+				[activeStatusText]="row.record_type?.name"
+				[activeStatus]="row.record_type?.name === 'Internal' ? statusEnum.yellow : statusEnum.info"
+				[isClickable]="false">
+			</app-chip-status>
+		</ng-template>
+
+		<ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+			<app-button [variant]="'dashed'" [color]="'primary'" [size]="'sm'">
+				<app-icon [icon]="'note'"></app-icon>
+				<span>{{ t("note") }}</span>
+			</app-button>
+		</ng-template>
+
+		<ng-template #action let-col="colDef" let-index="index" let-row>
+			<div class="flex items-center space-x-xxs">
+				<app-button [size]="'sm'" (clicked)="viewMedicalRecordsDialog(row)">
+					<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+					<span>View</span>
+				</app-button>
+				<app-button *ngIf="!isViewOnly" [size]="'sm'" (clicked)="editMedicalRecordsDialog(row)">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span>Edit</span>
+				</app-button>
+				<app-button *ngIf="!isViewOnly" [size]="'sm'" [color]="'accent'" (clicked)="deleteMedicalRecordsDialog(row)">
+					<app-icon [icon]="'delete'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+				</app-button>
+			</div>
+		</ng-template>
+		<ng-template #header>
+			<div class="flex items-start justify-between px-lg pt-lg">
+				<div class="flex items-center space-x-sm">
+					<div class="w-14 h-14 bg-[--status-blue-bg-light-50] rounded-full flex justify-center items-center">
+						<span class="w-10 h-10 bg-blue-100 rounded-full flex justify-center items-center">
+							<app-icon [icon]="'medical-record'" [size]="'xl'" [classRoot]="'text-primary-default'"></app-icon>
+						</span>
+					</div>
+					<h5 class="text-h5 text-accent-800">Medical Records</h5>
+				</div>
+				<app-button [color]="'accent'" [mat-dialog-close]="false" [size]="'md'" [variant]="'icon'">
+					<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+				</app-button>
+			</div>
+		</ng-template>
+	</app-modal>
+</ng-container>

@@ -1,0 +1,200 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Mass Add") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[{ label: t('Patient List'), url: ['..'] }, { label: t('Mass Add') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<div class="grid grid-rows-[1fr_auto] gap-md h-full">
+				<app-card class="h-full overflow-auto" [classRoot]="'h-full'">
+					<div class="grid grid-rows-[auto_1fr] h-full overflow-auto">
+						<div>
+							<div class="px-4 py-2 bg-highlight font-semibold text-primary-900">{{ t("Patient Info") }}</div>
+							<div class="grid grid-cols-4 gap-lg items-center p-4">
+								<app-input-text
+									[control]="numberOfRowsInput"
+									[placeholder]="t('No. of Patients')"
+									[isSubscript]="false"></app-input-text>
+								<app-button (clicked)="addRows()" [type]="'button'">
+									<app-icon [icon]="'add-new'"></app-icon>
+									<span>{{ t("Add") }}</span>
+								</app-button>
+							</div>
+						</div>
+						<app-table-base
+							[columns]="[t('No.'), t('Link Profile'), t('Name'), '', '', '', t('Priority'), '']"
+							classRoot="basic-table h-full mass-add-list"
+							class="overflow-auto">
+							<tr *ngFor="let item of massAddForms; let i = index">
+								<td>
+									<div class="flex space-x-xs items-center">
+										<span>{{ i + 1 | isEmpty }}</span>
+									</div>
+								</td>
+								<td width="18%">
+									<app-group-select-search
+										class="group-control-root--mass-add"
+										(optionChange)="valChange($event)"
+										(selectionChanged)="onPatientSelect($event, item)"
+										[isReset]="false"
+										[isResetAutocomplete]="isResetPatientList"
+										[optionTemplateRef]="patientListTemplate"
+										[items]="options"
+										[control]="item.patientIdUlid"
+										[type]="'select'"
+										[placeholder]="t('Search In')"
+										[apiCall]="getPatient"
+										[isMultiple]="true">
+									</app-group-select-search>
+								</td>
+								<td width="15%">
+									<app-select
+										[apiCall]="initialsEng"
+										[control]="item.initial"
+										[elementId]="'patient-ini-en'"
+										[isAsyncData]="true"
+										[placeholder]="t('Title')"
+										[isSearchable]="true"
+										class="col-start-1"
+										[isSubscript]="false"></app-select>
+								</td>
+								<td>
+									<app-input-text
+										[elementId]="'first-name-' + i"
+										[control]="item.firstName"
+										[isRequired]="true"
+										[label]="t('First Name')"
+										[isSubscript]="false"
+										[maxLength]="50"
+										[classField]="'input-w-sm'"></app-input-text>
+								</td>
+								<td>
+									<app-input-text
+										[elementId]="'last-name-' + i"
+										[control]="item.lastName"
+										[label]="t('Last Name')"
+										[isSubscript]="false"
+										[maxLength]="50"
+										[classField]="'input-w-sm'"></app-input-text>
+								</td>
+								<td>
+									<app-text-badge *ngIf="item.patientIdUlid.value" [status]="'primary'" [size]="'md'" class="mt-0.5">
+										<app-icon [icon]="'verified'" [size]="'xs'"></app-icon>
+										<span class="whitespace-nowrap">{{ t("Profile Linked") }}</span>
+									</app-text-badge>
+									<app-text-badge
+										*ngIf="
+											!item.patientIdUlid.value && (item.firstName.value || item.lastName.value || item.initial.value)
+										"
+										[status]="'neutral'"
+										[size]="'md'"
+										class="mt-0.5">
+										<app-icon [icon]="'info'" [size]="'xs'" class="text-accent-400"></app-icon>
+										<span class="whitespace-nowrap text-accent-400">{{ t("No Profile Linked") }}</span>
+									</app-text-badge>
+								</td>
+								<td>
+									<app-chip-status
+										(selectionChanged)="onSeverityChange($event, item)"
+										[activeStatusText]="t(item.severityValue.value)"
+										[activeStatusIcon]="item.severityIcon.value"
+										[activeStatus]="item.severityColor.value"
+										[list]="severityList">
+									</app-chip-status>
+								</td>
+								<td class="text-right">
+									<div class="flex items-center gap-sm justify-end">
+										<app-button
+											*ngIf="item.patientIdUlid.value"
+											(clicked)="openPrintModule(item.patientIdUlid.value)"
+											[variant]="'stroked'"
+											[size]="'sm'">
+											<app-icon [icon]="'print'"></app-icon>
+										</app-button>
+										<app-progress-status-wrapper
+											[errorMessage]="item.errorMessage"
+											[isSaved]="item.isSaved"
+											[isSaving]="item.isSaving">
+											<app-button (clicked)="deleteRow(i)" [isDisabled]="false" [variant]="'icon'" [color]="'warn'">
+												<app-icon [icon]="'delete'"></app-icon>
+											</app-button>
+										</app-progress-status-wrapper>
+									</div>
+								</td>
+							</tr>
+						</app-table-base>
+					</div>
+				</app-card>
+				<div class="flex justify-end space-x-3">
+					<app-button
+						[routerLink]="'../patients'"
+						[isDisabled]="isSubmitting"
+						[type]="'button'"
+						[variant]="'flat'"
+						[color]="'accent'">
+						<app-icon [icon]="'cancel'"></app-icon>
+						<span>{{ t("Cancel") }}</span>
+					</app-button>
+
+					<app-button
+						[isLoading]="isSubmitting"
+						[isDisabled]="isSubmitting || !massAddForms.length"
+						(clicked)="createVN()"
+						[type]="'button'">
+						<span>{{ t("Create VN") }} </span>
+					</app-button>
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+	<ng-template #patientListTemplate let-data="data" let-i="index">
+		<div class="flex items-center">
+			<div
+				[matTooltip]="data.data?.fullName"
+				class="truncate"
+				[ngClass]="{ 'text-warn-500': data.data?.patientStatus?.label === patientStatusEnum.DECEASED }">
+				{{ data.data?.fullName }}
+			</div>
+			<app-icon
+				*ngIf="data.data?.patientStatus?.label === patientStatusEnum.DECEASED"
+				[icon]="'dead'"
+				[message]="t('Deceased')"
+				[classRoot]="'text-warn-default'"></app-icon>
+		</div>
+	</ng-template>
+	<ng-template #patientName let-col="colDef" let-index="index" let-row>
+		<app-input-text [placeholder]="'Placeholder'" [isSubscript]="false"></app-input-text>
+	</ng-template>
+	<ng-template #patientPriority let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[list]="row.statusName"
+			[size]="'md'"
+			[status]="row.statusType"
+			[iconPrefix]="row.statusIcon"
+			[isClickable]="false"></app-chip-set>
+	</ng-template>
+	<ng-template #registered let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[list]="t('Registered')"
+			[size]="'md'"
+			[status]="'active'"
+			[iconPrefix]="'verified'"
+			[isClickable]="false"></app-chip-set>
+	</ng-template>
+
+	<ng-template #action let-col="colDef" let-index="index" let-row>
+		<div class="flex justify-end space-x-4 items-center">
+			<app-button [color]="row.color">
+				<app-icon [icon]="row.icon" [size]="'sm'" [color]=""></app-icon>
+				<span>{{ row.name }}</span>
+			</app-button>
+			<app-button [size]="'md'" [variant]="'icon'" [color]="'warn'">
+				<app-icon [icon]="'delete'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

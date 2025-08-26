@@ -1,0 +1,231 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div class="space-y-sm">
+    <div class="space-y-sm">
+      <div class="grid grid-cols-4 gap-lg py-md">
+        <div>
+          <app-input-text [control]="referNoFormControl" [isSubscript]="false" [isDisabled]="isViewMode"
+            [label]="t('refer_no') + ':'" [placeholder]="t('refer_no')">
+          </app-input-text>
+        </div>
+        <div>
+          <app-text-info [title]="t('referral_create_date') + ':'">{{ opdReferralForm.controls.createdDate.value ??
+            currentDate | commonDate | isEmpty }}</app-text-info>
+        </div>
+        <div>
+          <app-select class="w-[230px]" [isSubscript]="false" [apiCall]="referralPoint" [isReadOnly]="isViewMode"
+            [isAsyncData]="true" [control]="opdReferralForm.controls.referralPoint" [label]="t('referral_point') + ':'"
+            [placeholder]="t('referral_point')">
+          </app-select>
+        </div>
+        <div>
+          <app-text-info [title]="t('referral_department') + ':'">{{ currentPatientVisit.deptName | isEmpty
+            }}</app-text-info>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-lg py-md">
+        <div class="col-span-1">
+          <app-input-radio (selectionChanged)="referralTypeChanged($event)" [data]="referType"
+            [elementId]="'refer-type'" [isDisabled]="isViewMode"
+            [control]="opdReferralForm.controls.referralOptionsValue" [isSubscript]="true">
+          </app-input-radio>
+        </div>
+        <div class="col-span-3">
+          <app-input-text [control]="treatmentProvidedFormControl" [isSubscript]="false" [isDisabled]="isViewMode"
+            [label]="t('treatment') + ':'" [placeholder]="t('treatment')">
+          </app-input-text>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-lg py-md">
+        <div>
+          <app-input-date [label]="t('last_date_of_referral') + ':'" [elementId]="'last-referral-date'"
+            [placeholder]="t('last_date_of_referral')" [control]="opdReferralForm.controls.referralEndDate"
+            [isDisabled]="isViewMode" [isSubscript]="false">
+          </app-input-date>
+        </div>
+        <div class="col-span-2">
+          <app-select class="w-full" [isSubscript]="false" [elementId]="'referral-type'" [isAsyncData]="true"
+            [apiCall]="referralType" [control]="opdReferralForm.controls.referralType" [label]="t('refer_type') + ':'"
+            [isReadOnly]="isViewMode" [placeholder]="t('refer_type')">
+          </app-select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-lg py-md">
+        <div>
+          <app-text-info [title]="t('from') + ':'">{{
+            currentPatientVisit.institutionName | isEmpty
+            }}</app-text-info>
+        </div>
+        <div>
+          <app-text-info [title]="t('contact_number') + ':'">{{
+            currentPatientVisit.nurseStationPhoneNum | isEmpty
+            }}</app-text-info>
+        </div>
+      </div>
+
+      <div class="col-span-full">
+        <app-input-text [control]="toHospitalFormControl" [isSubscript]="false" [isDisabled]="isViewMode"
+          [label]="t('to_hospital') + ':'">
+        </app-input-text>
+      </div>
+    </div>
+    <div class="space-y-sm">
+      <p class="text-body2 text-accent-default">{{ t("with_this_document") }}</p>
+      <div class="grid grid-cols-3 gap-lg py-md">
+        <div>
+          <app-text-info [title]="t('referral_patient_name') + ':'">
+            <app-person [data]="currentPatientVisit.patientData"></app-person>
+          </app-text-info>
+        </div>
+        <div>
+          <app-text-info [title]="t('citizen_id') + ':'">{{
+            currentPatientVisit.patientData.citizenId | isEmpty
+            }}</app-text-info>
+        </div>
+        <div>
+          <app-text-info [title]="t('gender') + ':'">{{ currentPatientVisit.gender | isEmpty }}</app-text-info>
+        </div>
+        <div>
+          <app-text-info [title]="t('age') + ':'">
+            <app-age-info [isTitleVisible]="false" [dob]="currentPatientVisit.dob"
+              [displayFormat]="ageDisplayFormatEnum.YEAR_ONLY"></app-age-info>
+          </app-text-info>
+        </div>
+        <div>
+          <app-text-info [title]="t('address') + ':'">{{
+            currentPatientVisit.patientData.addresses[0] | addressTranslation | isEmpty
+            }}</app-text-info>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="flex gap-x-md">
+        <div>
+          <div class="form-point-count">1</div>
+        </div>
+        <div class="grow">
+          <app-input-textarea [control]="chiefComplaintFormControl" [label]="t('chief_complaint') + ':'"
+            [isDisabled]="isViewMode" [isLength]="false"></app-input-textarea>
+        </div>
+      </div>
+      <div class="flex gap-x-md">
+        <div>
+          <div class="form-point-count">2</div>
+        </div>
+        <div class="grow">
+          <app-input-textarea [control]="pastHistoryFormControl" [isDisabled]="isViewMode"
+            [label]="t('past_patient_history') + ':'" [isLength]="false"></app-input-textarea>
+        </div>
+      </div>
+      <div class="flex gap-x-md">
+        <div>
+          <div class="form-point-count">3</div>
+        </div>
+        <div class="grow">
+          <app-input-textarea [control]="presentHistoryFormControl" [isDisabled]="isViewMode"
+            [label]="t('present_history') + ':'" [isLength]="false"></app-input-textarea>
+          <!--  -->
+        </div>
+      </div>
+      <div class="flex gap-x-md">
+        <div>
+          <div class="form-point-count">4</div>
+        </div>
+        <div class="grow">
+          <app-input-textarea [control]="physicalExaminationFormControl" [isDisabled]="isViewMode"
+            [label]="t('referral_physical_examination') + ':'" [isLength]="false"></app-input-textarea>
+          <!--  -->
+        </div>
+      </div>
+      <div class="flex gap-x-md">
+        <div>
+          <div class="form-point-count">5</div>
+        </div>
+        <div class="grow">
+          <app-input-textarea [control]="resultLabAndXRayFormControl" [isDisabled]="isViewMode"
+            [label]="t('results_lab_and_x_ray') + ':'" [isLength]="false"></app-input-textarea>
+          <!--  -->
+        </div>
+      </div>
+      <div class="flex gap-x-md">
+        <div>
+          <div class="form-point-count">6</div>
+        </div>
+        <div class="grow">
+          <app-input-textarea [control]="initialDiagnosisFormControl" [isDisabled]="isViewMode"
+            [label]="t('initial_diagnosis') + ':'" [isLength]="false"></app-input-textarea>
+          <!--  -->
+        </div>
+      </div>
+      <div class="flex gap-x-md">
+        <div>
+          <div class="form-point-count">7</div>
+        </div>
+        <div class="grow">
+          <app-input-textarea [control]="principleDiagnosisFormControl" [isDisabled]="isViewMode"
+            [label]="t('principle_diagnosis') + ':'" [isLength]="false"></app-input-textarea>
+          <!--  -->
+        </div>
+      </div>
+      <div class="flex gap-x-md">
+        <div>
+          <div class="form-point-count">8</div>
+        </div>
+        <div class="grow">
+          <app-input-textarea [control]="resultOfTreatmentFormControl" [isDisabled]="isViewMode"
+            [label]="t('results_of_treatment') + ':'" [isLength]="false"></app-input-textarea>
+          <!--  -->
+        </div>
+      </div>
+      <div class="flex gap-x-md">
+        <div>
+          <div class="form-point-count">9</div>
+        </div>
+        <div class="grow">
+          <app-select [isReadOnly]="isViewMode" [isAsyncData]="true" [apiCall]="referralReasons"
+            [control]="opdReferralForm.controls.reason" [placeholder]="t('referral_reason')"
+            [label]="t('referral_reason') + ':'"></app-select>
+          <!--  -->
+        </div>
+      </div>
+      <div class="flex gap-x-md">
+        <div>
+          <div class="form-point-count">10</div>
+        </div>
+        <div class="grow">
+          <app-select [isReadOnly]="isViewMode" [isAsyncData]="true" [apiCall]="referralReasonForSent"
+            [control]="opdReferralForm.controls.reasonForSent" [placeholder]="t('reason_for_sent')"
+            [label]="t('reason_for_sent') + ':'"></app-select>
+          <!--  -->
+        </div>
+      </div>
+      <div class="flex gap-x-md">
+        <div>
+          <div class="form-point-count">11</div>
+        </div>
+        <div class="grow">
+          <app-input-textarea [control]="otherNoteFormControl" [isDisabled]="isViewMode"
+            [label]="t('referral_other_note') + ':'" [isLength]="false"></app-input-textarea>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-form">
+      <div>
+        <app-text-info [title]="t('doctor_signature') + ':'">
+          <app-person [data]="currentPatientVisit.doctor"></app-person>
+        </app-text-info>
+      </div>
+      <div>
+        <app-input-date [label]="t('referral_on_date') + ':'" [elementId]="'med-cert-trtmnt-sign-dt'"
+          [placeholder]="t('referral_on_date')" [control]="opdReferralForm.controls.signedDate"
+          [isDisabled]="isViewMode" [isSubscript]="false"></app-input-date>
+      </div>
+      <div class="col-span-full">
+        <app-signature-pad [isAutoSwitch]="true" [formSignature]="opdReferralForm.controls.signature"
+          [isDisabled]="isViewMode" [formGroup]="opdReferralForm.controls.doctorSign"></app-signature-pad>
+      </div>
+    </div>
+  </div>
+</ng-container>

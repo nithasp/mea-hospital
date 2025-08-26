@@ -1,0 +1,96 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+	<app-error-handler (reloadPage)="loadVendorList()">
+		<app-card classRoot="card-table">
+			<app-block-info [isBlockContent]="false">
+				<span slotBlockTitle>{{ t("vendor_list") }}</span>
+			</app-block-info>
+			<div class="card-top-bar !pm-4">
+				<div class="flex items-center gap-xs">
+					<app-page-filters
+						[filterConfig]="filterConfig"
+						(filtersChanged)="handleFiltersSearch($event)"
+						(filtersReset)="pageFilterReset($event)">
+					</app-page-filters>
+					<ng-container *ngIf="filtersComboList.length">
+						<app-filters-combo
+							[filtersConfig]="filtersComboList"
+							[filtersReset]="resetBtnFilter.value"
+							(filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+					</ng-container>
+					<div class="mx-2">
+						<app-input-slide-toggle
+							[size]="'md'"
+							[control]="activeItemControl"
+							(toggleChange)="activeItemToggleChanged()"
+							[title]="t('active_items_only')">
+						</app-input-slide-toggle>
+					</div>
+				</div>
+				<div class="card-cta">
+					<div class="inline-flex gap-2 items-center">
+						<app-button elementId="add-new" [color]="'accent'" [size]="'md'">
+							<app-icon [icon]="'excel'" [size]="'sm'"></app-icon>
+						</app-button>
+						<app-button elementId="sync-erp" [color]="'accent'" [size]="'md'" (clicked)="onSyncErp()">
+							<app-icon [icon]="'sync'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("sync_erp") }}</span>
+						</app-button>
+						<app-button elementId="add-new" [color]="'accent'" [size]="'md'" (clicked)="onAddNew()">
+							<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("add_new") }}</span>
+						</app-button>
+					</div>
+				</div>
+			</div>
+
+			<app-generic-table
+				[data]="vendorList"
+				[columns]="columns"
+				[cellTemplate]="{ action: actionTemplate, status: statusTemplate, contact_info: contactInfoTemplate }"
+				[elementId]="'vendor-item-list'"
+				[isResultItemCountVisible]="true"
+				[length]="totalItems"
+				[pageIndex]="pageNumber - 1"
+				[showColumnMenuFooter]="true"
+				[isLoading]="isLoading"
+				(pageChanged)="pageChanged($event)">
+			</app-generic-table>
+		</app-card>
+	</app-error-handler>
+
+	<ng-template #contactInfoTemplate let-col="colDef" let-index="index" let-row>
+		<app-contact-info [itemIndex]="index" [contactInfoData]="row"></app-contact-info>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[size]="'md'"
+			[activeStatusIcon]="'status'"
+			[activeStatusIconShow]="true"
+			[activeStatusText]="row.company_status ? t('active') : t('inactive')"
+			[activeStatus]="row.company_status ? statusEnum.active : statusEnum.accent"
+			[isClickable]="false">
+		</app-chip-status>
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="inline-flex items-center">
+			<app-button [color]="'accent'" [size]="'sm'" (clicked)="onView(row)">
+				<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+			</app-button>
+			<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button [variant]="'menuItem'" (clicked)="onEdit(row)">
+					<app-icon [icon]="'edit'" [classRoot]="'!text-primary-default'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500 text-label3">{{ t("edit") }}</span>
+				</app-button>
+				<app-button [variant]="'menuItem'" (clicked)="onduplicate(row)">
+					<app-icon [icon]="'copy'" [classRoot]="'!text-primary-default'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500 text-label3">{{ t("duplicate") }}</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+</ng-container>

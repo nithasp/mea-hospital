@@ -1,0 +1,88 @@
+<ng-container *transloco="let t; read: 'appointmentManagement'">
+  <div class="h-full overflow-auto">
+    <app-card [classRoot]="'card-table'">
+      <app-block-info [isBlockContent]="false">
+        <div slotBlockTitle>{{ t("doctor_on_duty") }}</div>
+      </app-block-info>
+      <div class="grid grid-cols-4 gap-2 h-full p-4">
+        <section class="flex flex-col justify-between">
+          <div>
+            <app-select #hospital [isReload]="isHospitalReset" [isMultiple]="true" [showCheckbox]="true"
+              [isChipVisible]="false" [elementId]="'hospital'" [class]="'w-1/4'" [isRequired]="true"
+              [apiCall]="hospitalListApi" [isAsyncData]="true" [isSearchable]="true" [control]="hospitalFormControl"
+              [label]="t('hospital_clinic')" [placeholder]="t('hospital_clinic')" [setInitialValueFromControl]="true"
+              (selectionChanged)="hospitalSelectionChanges($event)" [isClearable]="false"
+              (getInitialValueSet)="handleHospitalInitialValueSet($event)" />
+
+            <app-select #department [isMultiple]="true" [showCheckbox]="true" [isChipVisible]="false" [class]="'w-1/4'"
+              [elementId]="'user-department'" [isRequired]="false" [isAsyncData]="true" [isSearchable]="true"
+              [isReload]="reloadDepart" [isReset]="isDeptReset" [control]="departmentFormControl"
+              [apiCall]="departmentListApi" (selectionChanged)="departmentSelectionChanges($event)"
+              [label]="t('department')" [placeholder]="t('department')" [setInitialValueFromControl]="true"
+              [isClearable]="false" (getInitialValueSet)="handleDeptInitialValueSet($event)" />
+
+            <app-select #nurseStation [isMultiple]="true" [isReload]="reloadStation" [showCheckbox]="true"
+              [isChipVisible]="false" [class]="'w-1/4'" [elementId]="'nurse-station'" [isRequired]="false"
+              [isAsyncData]="true" [isSearchable]="true" [isSetDefaultValue]="true" [isReset]="isStationReset"
+              [isClearable]="false" [apiCall]="nurseStationListApi" [control]="stationFormControl"
+              [label]="t('station')" [placeholder]="t('station')" />
+
+            <app-input-date class="w-full" [elementId]="'apt-date-time'" [isRequired]="true" [label]="t('select_date')"
+              [isCustomHeader]="true" [control]="serviceDateControl" [customFooterComponent]="datePickerFooter"
+            [dateClass]="dateClass" />
+
+            <app-select #doctorSelectComponent [elementId]="'surgeon-list'" [class]="'w-1/4'" [isSearchable]="true"
+              [isMultiple]="true" [showCheckbox]="true" [showSuffix]="false" [isChipVisible]="false" [isV2Apis]="true"
+              [apiCallV2]="doctorAPIIntegration" [isReset]="isDoctorReset" [showMultiLabelName]="true"
+              [isSelectedHidden]="false" [isAsyncData]="true" [isInline]="false" [isSubscript]="true"
+              [errorMaxLength]="'acv'" [label]="t('doctor')" [placeholder]="t('doctor_other_medical_staff')"
+              [maxSelectionMessage]="t('max_selection_limit')" [control]="doctorFormControl" />
+          </div>
+          <div class="flex items-center justify-between">
+            <a class="flex items-center align-items-center"
+              routerLink="/appointment/appointment-management/scheduled/schedule-list">
+              <app-icon [icon]="'arrow-left'" [classRoot]="'text-primary-default'"></app-icon>
+              <span class="ml-1"> {{ t("back_to_apt_list") }}</span>
+            </a>
+            <div class="flex items-center align-items-center">
+              <app-button [color]="'primary'" (clicked)="handleApply()" [isDisabled]="!isFilterApplied || isLoading"
+                [isLoading]="isLoading">
+                {{ t("apply") }}
+              </app-button>
+            </div>
+          </div>
+        </section>
+
+        <section class="col-span-3 flex flex-col gap-y-4">
+          <app-date-navigator *ngIf="isFilterApplied" [defaultDate]="this.serviceDateControl.value"
+            (dateChanged)="handleDateChange($event)" />
+
+          <app-generic-table [columns]="columns" [data]="data" [length]="totalItems" [isLoading]="isLoading"
+            [pageIndex]="pageNumber - 1" [isResultItemCountVisible]="true" (pageChanged)="pageChanged($event)"
+            [cellTemplate]="{
+              doctor_profile_pic: profilePicTemplate,
+              start_end_time: startEndTimeTemplate,
+              action: actionTemplate
+            }" />
+
+          <ng-template #profilePicTemplate let-col="colDef" let-index="index" let-row>
+            <app-avatar [classRoot]="'border border-accent-200'" [initials]="row.staff_details.firstName?.charAt(0)"
+              [size]="'md'" [src]="row.staff_details.profilePicPath" [isRounded]="true">
+            </app-avatar>
+          </ng-template>
+
+          <ng-template #startEndTimeTemplate let-col="colDef" let-index="index" let-row>
+            <app-chip-set [displayedChipCount]="1" [list]="row.time_details"></app-chip-set>
+          </ng-template>
+
+          <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+            <app-button [color]="'accent'" [size]="'sm'" (clicked)="redirectToViewSchedule(row)">
+              <app-icon [icon]="'eye-open'"></app-icon>
+              <span>{{ t("schedule") }}</span>
+            </app-button>
+          </ng-template>
+        </section>
+      </div>
+    </app-card>
+  </div>
+</ng-container>

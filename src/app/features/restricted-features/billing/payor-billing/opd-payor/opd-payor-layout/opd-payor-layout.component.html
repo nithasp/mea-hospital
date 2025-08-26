@@ -1,0 +1,19 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <div *ngIf="toggleListUrl.includes(router.url)" [class]="'bg-white rounded-[8px] card-table'">
+    <div class="p-2 flex justify-between items-center">
+      <app-tab-links>
+        <ng-container *ngFor="let item of listingTabList">
+          <app-tab-link [link]="item.path">
+            <span>{{ t(item.tabName) }}</span>
+          </app-tab-link>
+        </ng-container>
+      </app-tab-links>
+      <app-button [variant]="'stroked'" [routerLink]="'/billing/payor-billing/invoice-generate'"
+        [queryParams]="{currentTab: 'opd', payorBillStatus: payorBillStatus}">
+        <app-icon [icon]="'verified'" [classRoot]="'text-cyan-500'"></app-icon>
+        <span class="text-black">{{ t('invoice_generated') }}</span>
+      </app-button>
+    </div>
+    <router-outlet></router-outlet>
+  </div>
+</ng-container>

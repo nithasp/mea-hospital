@@ -1,0 +1,113 @@
+:root {
+	.mat-drawer-container {
+		@apply fixed inset-0 z-[500];
+		@apply pointer-events-none bg-transparent;
+
+		.mat-drawer-backdrop,
+		.mat-drawer {
+			@apply pointer-events-auto;
+		}
+
+		.mat-drawer-content {
+			&:empty {
+				@apply hidden;
+			}
+		}
+	}
+
+	.mat-drawer-inner-container {
+		@apply grid grid-rows-[auto_1fr];
+	}
+
+	.mat-drawer-backdrop {
+		&.mat-drawer-shown {
+			background-color: var(--drawer-overlay-bg);
+		}
+	}
+
+	.mat-drawer {
+		@apply backdrop-blur-[2px];
+		width: var(--drawer-width);
+		background-color: var(--drawer-bg);
+		color: var(--drawer-fg);
+
+		&.note-alert-drawer {
+			// @apply top-[48px];
+		}
+
+		&.drawer-medical-details {
+			.drawer-header {
+				@apply hidden;
+			}
+
+			//[expansion trigger changes for patient drawer]//
+			.expansion-trigger {
+				&.trigger-start {
+					@apply pr-xs mr-xs;
+				}
+			}
+		}
+
+		&.top-offset-sm {
+			@apply top-[48px];
+		}
+
+		&.top-offset-lg {
+			@apply top-[114px];
+		}
+
+		&.manage-forms-drawer {
+			width: var(--drawer-width-lg);
+		}
+		&.log-history-drawer {
+			width: var(--drawer-width-md);
+		}
+	}
+
+	// [Custom classes]
+	.drawer-header {
+		@apply flex justify-between items-center p-md;
+		@apply border-b;
+		border-color: var(--drawer-separator);
+	}
+
+	.note-alert-drawer {
+		// .drawer-header {
+		// 	@apply bg-highlight;
+		// }
+		.show-note-content {
+			@apply overflow-visible h-auto;
+			-webkit-line-clamp: inherit;
+		}
+	}
+
+	.drawer-title {
+		@apply font-semibold;
+	}
+
+	.drawer-content {
+		@apply overflow-auto;
+	}
+
+	.drawer-dark {
+		--drawer-bg: var(--drawer-dark-bg);
+		--drawer-fg: var(--drawer-dark-fg);
+		--drawer-separator: var(--drawer-dark-separator);
+	}
+
+	.without-backdrop {
+		.mat-drawer-backdrop {
+			@apply opacity-0;
+		}
+	}
+
+	// this class for the form view in the drawer
+	.form-view-drawer {
+		@apply mx-4 grid-form grid-cols-2  gap-y-4;
+	}
+
+  	// this class for the form view in the drawer
+	.form-view-drawer-third {
+		@apply mx-4 grid-form grid-cols-3  gap-y-4;
+	}
+}

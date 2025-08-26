@@ -1,0 +1,223 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<app-error-handler (reloadPage)="loadPatientOperationList()">
+		<div class="h-full overflow-auto">
+			<app-card [classRoot]="'card-table'">
+				<div
+					*ngIf="isOperationTableList"
+					class="card-top-bar"
+					style="display: flex; justify-content: space-between; align-items: center">
+					<div>
+						<app-patient-list-filter
+							[pageConfig]="pageConfig"
+							(handleFilterEvent)="handleFilters($event)"></app-patient-list-filter>
+					</div>
+
+					<div class="flex flex-row items-center">
+            <app-qr-bar-code-scanner (onScannerEmit)="searchByPatientId($event)"></app-qr-bar-code-scanner>
+            <!-- need to done in future -->
+						<app-button class="mr-2" (clicked)="onOpenOperationScheduledCalender()" [variant]="'stroked'" [size]="'md'">
+							<app-icon [icon]="'calendar-add-on'"></app-icon>
+						</app-button>
+						<app-button
+							class="mr-3"
+							[classRoot]="isOperationTableList ? '!bg-blue-500 !border-none' : ''"
+							(clicked)="onOpenOperationTableList()"
+							[variant]="'stroked'"
+							[size]="'md'">
+							<app-icon
+								[classRoot]="isOperationTableList ? '!text-white' : ''"
+								[icon]="'format-list-bullet'"></app-icon>
+						</app-button>
+						<!-- <app-button class="mr-1" [variant]="'stroked'" [size]="'md'">
+							<app-icon [icon]="'excel'"></app-icon>
+						</app-button> -->
+						<app-input-date
+							[control]="visitDateControl"
+							(dateChanged)="onVisitDateChange($event)"
+							(dateReset)="onVisitDateReset()"
+							[isSubscript]="false"
+							[placeholder]="t('select_date')"></app-input-date>
+					</div>
+				</div>
+				<ng-container *ngIf="isOperationTableList">
+					<app-generic-table
+						[cellTemplate]="{
+							action: actionTemplate,
+							patient_name: patientNameTemplate,
+							room_ids: orRoom,
+							priority_status: priorityType,
+							or_request_status: orStatus,
+							or_apt_status: orAptStatus,
+							surgeon_name: surgeonNameTemplate,
+							operation_name: operationNameTemplate,
+							preferred_date: operationDateTimeTemplate
+						}"
+						[data]="data"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[isFilterEmpty]="isFilterEmpty"
+						[isResultItemCountVisible]="true"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[length]="totalItems"
+						[pageIndex]="pageNumber - 1">
+					</app-generic-table>
+				</ng-container>
+				<ng-template #orRoom let-col="colDef" let-index="index" let-row>
+					{{ getRoomsNames(row) | isEmpty }}
+				</ng-template>
+				<ng-container *ngIf="isScheduledCalendar">
+					<div class="p-4">
+						<div class="w-[80%] flex flex-row items-center justify-between absolute">
+							<div class="w-[40%]">
+								<section>
+									<app-select
+										#roomDropDown
+										[isChipVisible]="false"
+										[control]="roomFormControl"
+										[elementId]="'rooms'"
+										[isAsyncData]="true"
+										[isV2Apis]="true"
+										[isMultiple]="true"
+										[maxLength]="'5'"
+										[errorMaxLength]="t('select_only_upto_rooms', { length: 5 })"
+										[isSearchable]="true"
+										[apiCallV2]="getRoomsAPI"
+										[pageConfigV2]="roomPageConfig"
+										[placeholder]="t('select_or_room', { length: 5 })"
+										(selectionChanged)="roomSelectionChanged($event)">
+									</app-select>
+								</section>
+							</div>
+							<div class="mb-5 mr-1">
+								<app-button
+									class="mr-2"
+									[classRoot]="isScheduledCalendar ? '!bg-blue-500 !border-none' : ''"
+									(clicked)="onOpenOperationScheduledCalender()"
+									[variant]="'stroked'"
+									[size]="'md'">
+									<app-icon
+										[classRoot]="isScheduledCalendar ? '!text-white' : ''"
+										[icon]="'calendar-add-on'"></app-icon>
+								</app-button>
+								<app-button (clicked)="onOpenOperationTableList()" [variant]="'stroked'" [size]="'md'">
+									<app-icon [icon]="'format-list-bullet'"></app-icon>
+								</app-button>
+							</div>
+						</div>
+						<app-schedule-calendar
+							[rooms]="selectedRooms"
+							[statusMapping]="statusMapping"
+							(eventAdded)="handleNewEvent($event)"
+							(eventUpdated)="handleNewEvent($event)"
+							[events]="newEvents"></app-schedule-calendar>
+					</div>
+				</ng-container>
+			</app-card>
+		</div>
+	</app-error-handler>
+
+	<ng-template #priorityType let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			class="ml-2"
+			[iconPrefix]="$any(iconForPriority.get(row.priority_status.name ?? 'Normal')) ?? 'priority-normal'"
+			[list]="row.priority_status.name | isEmpty"
+			[size]="'md'"
+			[status]="$any(statusForPriority.get(row.priority_status.name ?? 'Normal')) ?? 'cyan'"></app-chip-set>
+	</ng-template>
+
+	<ng-template #orStatus let-col="colDef" let-index="index" let-row>
+    <app-or-request-status [or_request_status]="row.or_request_status" [cancel_request_note]="row.cancel_request_note"></app-or-request-status>
+	</ng-template>
+
+	<ng-template #orAptStatus let-col="colDef" let-index="index" let-row>
+    <app-or-appointment-status [or_apt_status]="row.or_apt_status" [cancel_request_note]="row.cancel_request_note"></app-or-appointment-status>
+	</ng-template>
+
+	<ng-template #surgeonNameTemplate let-col="colDef" let-index="index" let-row>
+		<span class="truncate text-ellipsis">{{ row.surgeon_name | isEmpty }}</span>
+	</ng-template>
+	<ng-template #operationNameTemplate let-col="colDef" let-index="index" let-row>
+		<div class="w-28">
+			<span class="truncate text-ellipsis">{{ row.operation | isEmpty }}</span>
+		</div>
+	</ng-template>
+	<ng-template #operationDateTimeTemplate let-col="colDef" let-index="index" let-row>
+		<span class="truncate text-ellipsis"> {{ row.preferred_date + " " + row.preferred_time | isEmpty }} </span>
+	</ng-template>
+	<ng-template #visitDateTimeTemplate let-col="colDef" let-index="index" let-row>
+		<span class="truncate text-ellipsis"> {{ row.preferred_date + " " + row.preferred_time | isEmpty }} </span>
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center justify-between">
+			<app-button class="mr-2" [variant]="'dashed'" [color]="'primary'" [size]="'md'" (clicked)="viewClicked(row.id, row.patient_uuid, row.visit_uuid)">
+				<app-icon [icon]="'plan-details'" [color]="'primary'"></app-icon>
+				<span>{{ t("view") }}</span>
+			</app-button>
+			<ng-container
+				*ngIf="row.schedule_status?.['name'] ===  orScheduleStatusEnum.PENDING_CHECK_IN; else checkInBtnTemplate">
+				<app-button [classRoot]="'!bg-cyan-100 !text-cyan-500 !border-cyan-500'" [variant]="'dashed'" [size]="'md'">
+					<app-icon [icon]="'check-in'" [color]="'primary'"></app-icon>
+					{{ t("checked_in") }}
+				</app-button>
+			</ng-container>
+
+			<ng-template #checkInBtnTemplate>
+				<app-button
+					[classRoot]="'!px-4 !bg-blue-500 !text-white'"
+					[variant]="'dashed'"
+					[size]="'md'"
+					(clicked)="onOpenCheckInDialog(row)">
+					<app-icon [icon]="'check-in'" [color]="'primary'"></app-icon>
+					{{ t("Check-In") }}
+				</app-button>
+			</ng-template>
+		</div>
+	</ng-template>
+
+	<ng-template #patientNameTemplate let-col="colDef" let-index="index" let-row>
+		<section class="flex items-center justify-between w-full">
+			<span class="truncate">{{ row.patient_name | isEmpty }}</span>
+			<!-- <app-icon
+				class="ml-2"
+				[popoverTriggerFor]="patientJourney"
+				[popoverTriggerData]="{ data: row }"
+				[popoverTriggerOn]="'click'"
+				[icon]="'eye-open'"
+				(clicked)="getPatientJourney(row.id)"
+				[classRoot]="'text-primary-default cursor-pointer'"></app-icon> -->
+		</section>
+	</ng-template>
+
+	<app-popover
+		#patientJourney="popover"
+		[fixedWidth]="250"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'before']"
+		[panelClass]="'popover-patient-journey'"
+		[elevation]="0"
+		[backdropClass]="'backdrop'">
+		<ng-template popoverContent let-data="data">
+			<section class="journey-timeline-wrapper">
+				<div
+					*ngFor="let item of patientJourneyHistory; let i = index; let last = last"
+					class="journey-step"
+					[class.step-done]="getPatientJourneyStatus(item.value)">
+					<div class="step-indicator">
+						<span class="step-count">{{ i + 1 }}</span>
+						<app-icon [icon]="'check'" [size]="'sm'" class="step-icon"></app-icon>
+					</div>
+					<div *ngIf="!last" class="border-l-2 border-solid border-accent-200 h-4 absolute top-6 left-1.5"></div>
+
+					<div class="step-content">
+						<h3>{{ item.value | isEmpty }}</h3>
+						<h3>{{ getPatientJourneyTime(item.value) }}</h3>
+					</div>
+				</div>
+			</section>
+		</ng-template>
+	</app-popover>
+</ng-container>

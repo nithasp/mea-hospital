@@ -1,0 +1,131 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="true"></app-loader-content>
+	</ng-template>
+	<section class="grid grid-cols-3 gap-form">
+		<app-select
+			[elementId]="'user-institution'"
+			[isAsyncData]="true"
+			[isSearchable]="true"
+			[isRequired]="true"
+			[control]="consultSameVisitForm.controls.institution_uuid"
+			[apiCall]="useInstitutionApi"
+			(selectionChanged)="institutionSelectedChanges($event)"
+			[label]="t('institution')"
+			[placeholder]="t('institution')">
+		</app-select>
+		<app-select
+			#departmentSelect
+			[elementId]="'user-department'"
+			[isAsyncData]="true"
+			[isSearchable]="true"
+			[isRequired]="true"
+			[control]="consultSameVisitForm.controls.department_uuid"
+			[apiCall]="useDepartmentApi"
+			(selectionChanged)="departmentSelectedChanges($event)"
+			[label]="t('department')"
+			[placeholder]="t('department')">
+		</app-select>
+		<app-select
+			#nurseStation
+			[elementId]="'nurse-station'"
+			[isAsyncData]="true"
+			[isSearchable]="true"
+			[apiCall]="nurseStationApi"
+			[control]="consultSameVisitForm.controls.nurse_station_uuid"
+			(selectionChanged)="nurseStationSelectedChanges($event)"
+			[label]="t('nurse_station')"
+			[placeholder]="t('nurse_station')">
+		</app-select>
+		<app-select
+			#doctorSelect
+			[elementId]="'doctor-list'"
+			[isAsyncData]="true"
+			[isSearchable]="true"
+			[apiCall]="doctorList"
+			[excludeSelectedItems]="true"
+			[excludeItems]="DoctorUuids"
+			[control]="consultSameVisitForm.controls.doctor_uuid"
+			(selectionChanged)="doctorSelectedChanges($event)"
+			[label]="t('doctor')"
+			[placeholder]="t('doctor')">
+		</app-select>
+		<section class="flex">
+			<app-input-date
+				[minDate]="todayDate"
+				class="w-[48%]"
+				[control]="consultSameVisitForm.controls.date"
+				[elementId]="'consult-date'"
+				[isDisabled]="true"
+				[label]="t('date')">
+			</app-input-date>
+			<app-input-time
+				[minTime]="todayTime"
+        [format]="24"
+				[label]="t('time')"
+				[isDisabled]="consultId ? true : false"
+				[placeholder]="t('time')"
+				class="w-[48%] ml-4"
+				[control]="consultSameVisitForm.controls.time"></app-input-time>
+		</section>
+
+		<ng-container>
+			<app-input-radio
+				[isGrid]="true"
+				[isGridCols]="3"
+				[isTextNormal]="true"
+				(selectionChanged)="priorityTypeChanges($event)"
+				[control]="consultSameVisitForm.controls.priority_type"
+				[gridGap]="'sm'"
+				[isRadioChip]="true"
+				[cssClass]="'radio-light'"
+				[data]="priorityData">
+			</app-input-radio>
+		</ng-container>
+
+		<app-input-textarea
+			[label]="'Note :'"
+			[control]="consultSameVisitForm.controls.primary_doctor_note"
+			class="col-span-3">
+		</app-input-textarea>
+		<!-- <hr class="col-span-3 w-full" />
+		<section class="col-span-3 w-full flex">
+			<app-input-slide-toggle
+				class="mt-2"
+				[size]="'sm'"
+				[control]="consultSameVisitForm.controls.consult_physical_therapist"
+				(toggleChange)="setShowPhysicalTherapistReason()"
+				[title]="t('consult_to_physical_therapist')"></app-input-slide-toggle>
+			<ng-container *ngIf="isShowPhysicalTherapistReason">
+				<app-select
+					class="ml-4 !w-[28%]"
+					[isAsyncData]="false"
+					[control]="consultSameVisitForm.controls.physical_therapist_reason"
+					(selectionChanged)="physicalTherapistReasonChanges($event)"
+					[options]="physicalTherapistReason"
+					[placeholder]="t('Reason:')"
+					[label]="t('Reason:')"></app-select>
+			</ng-container>
+		</section> -->
+	</section>
+	<section class="mt-4 w-full">
+		<div class="multiple-entry-btn">
+			<span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px] text-primary-default'" [icon]="'info'"></app-icon>
+				<span>{{ t("before_saving_consult_alert") }}.</span>
+			</span>
+			<ng-container *ngIf="!isEdit; else saveButton">
+				<app-button (clicked)="addMoreEmitting.emit()" [elementId]="'con-per-add-more'" [color]="'accent'">
+					<app-icon [icon]="'plus'"></app-icon>
+					<span>{{ t("add") }}</span>
+				</app-button>
+			</ng-container>
+			<ng-template #saveButton>
+				<app-button (clicked)="updateClicking.emit()" [elementId]="'con-per-add-more'" [color]="'accent'">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</ng-template>
+		</div>
+	</section>
+</ng-container>

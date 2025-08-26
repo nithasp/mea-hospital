@@ -1,0 +1,81 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+  <app-drawer #drawerScheduleListComponent [classRoot]="'!w-[40%]'" [contentClass]="'grid'" [isDrawerHeader]="false"
+    [isAutoFocus]="false">
+    <div class="flex justify-between items-center h-10 gap-xs py-2 px-4">
+      <div>
+        <p class="text-h6">{{ t("schedule_list") }}</p>
+      </div>
+      <div>
+        <app-button [variant]="'icon'" [color]="'primary'" [size]="'md'" (clicked)="toggleDrawer()">
+          <app-icon [icon]="'cancel'"></app-icon>
+        </app-button>
+      </div>
+    </div>
+    <hr class="w-full" />
+
+    <div class="p-4 max-h-[90vh] overflow-auto">
+      <section *ngIf="!isLoading; else loaderTemplate">
+        <div *ngIf="currentScheduleList?.length || futureScheduleList?.length || pastScheduleList?.length; else defaultNoResultTpl">
+          <span class="text-label3 text-primary-900" *ngIf="currentScheduleList.length">{{t('current_schedule')}}</span>
+          <div class="!bg-primary-highlight p-2 my-2 cursor-pointer" *ngFor="let each of currentScheduleList">
+            <div class="text-label3 flex gap-xxs" (click)="routeToScheduleDetail(each)">
+              <span>{{each.scheduler_name}}</span>
+              <span>{{t('start_date') + " : "}}</span>
+              <span>{{each.formatted_start_date | formatDateTime}}</span>
+              <span>{{ ", " }}</span>
+              <span>{{t('end_date') + " : "}}</span>
+              <span>{{each.formatted_end_date | formatDateTime}}</span>
+            </div>
+          </div>
+          <span class="text-label3 text-primary-900 py-2" *ngIf="futureScheduleList.length">{{t('future_schedule')}}</span>
+          <div class="p-2 cursor-pointer" *ngFor="let each of futureScheduleList">
+            <div class="text-label3 flex gap-xxs" (click)="routeToScheduleDetail(each)">
+              <span>{{each.scheduler_name}}</span>
+              <span>{{t('start_date') + " : "}}</span>
+              <span>{{each.formatted_start_date | formatDateTime}}</span>
+              <span>{{ ", " }}</span>
+              <span>{{t('end_date') + " : "}}</span>
+              <span>{{each.formatted_end_date | formatDateTime}}</span>
+            </div>
+          </div>
+          <span class="text-label3 text-primary-900 py-2" *ngIf="pastScheduleList?.length">{{t('past_schedule')}}</span>
+          <div class="p-2 cursor-pointer" *ngFor="let each of pastScheduleList">
+            <div class="text-label3 flex gap-xxs" (click)="routeToScheduleDetail(each)">
+              <span>{{each.scheduler_name}}</span>
+              <span>{{t('start_date') + " : "}}</span>
+              <span>{{each.formatted_start_date | formatDateTime}}</span>
+              <span>{{ ", " }}</span>
+              <span>{{t('end_date') + " : "}}</span>
+              <span>{{each.formatted_end_date | formatDateTime}}</span>
+            </div>
+          </div>
+        </div>
+        <ng-template #defaultNoResultTpl>
+          <ng-container>
+            <app-block-empty icon="warning"></app-block-empty>
+          </ng-container>
+        </ng-template>
+      </section>
+      <ng-template #loaderTemplate>
+        <app-loader-content [isLoading]="true"></app-loader-content>
+      </ng-template>
+    </div>
+    
+    <div class="page-control-wrapper flex items-center absolute w-[95%] px-2 py-4 bg-white shadow-sm bottom-0 m-2"
+      *ngIf="totalPages > 1">
+      <span class="text-sm">{{t('page')}} {{ paginationDisplay }}</span>
+      <div class="page-control">
+        <app-icon [class]="'mx-2 text-primary-default'" [icon]="'pagination-prev'" [size]="'sm'"
+          [ngClass]="{ '!text-accent-default': isFirstPage }" (click)="goToFirstPage()"></app-icon>
+        <app-icon [class]="'mx-1 text-primary-default'" [icon]="'prev'" [size]="'sm'" [ngClass]="{ '!text-accent-default': isFirstPage }"
+          (click)="previousPage()"></app-icon>
+        <app-icon [class]="'mx-1 text-primary-default'" [icon]="'next'" [size]="'sm'" [ngClass]="{ '!text-accent-default': isLastPage }"
+          (click)="nextPage()"></app-icon>
+        <app-icon [class]="'mx-1 text-primary-default'" [icon]="'pagination-next'" [size]="'sm'"
+          [ngClass]="{ '!text-accent-default': isLastPage }" (click)="goToLastPage()"></app-icon>
+      </div>
+    </div>
+
+
+  </app-drawer>
+</ng-container>

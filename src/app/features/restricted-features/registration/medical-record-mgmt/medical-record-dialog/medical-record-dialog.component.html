@@ -1,0 +1,134 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-dialog
+		[status]="'danger'"
+		[icon]="'help'"
+		[templateContent]="content"
+		[templateSubHeader]="subHeaderTemplate"
+		[isHeaderBottomSpace]="false"
+		[isContentScrollGrid]="true"
+		[templateFooter]="footer">
+	</app-dialog>
+
+	<ng-template #subHeaderTemplate>
+		<div class="space-y-3">
+			<div class="space-y-1">
+				<h5 class="dialog-title">
+					{{ isApprove ? t("Confirm Approval") : isReject ? t("Reject Request") : t("Confirm Receive") }}
+				</h5>
+				<div *ngIf="isApprove" class="text-accent-default">{{ t("Do you want to Confirm this Approval?") }}</div>
+				<div *ngIf="isReject" class="text-accent-default">{{ t("Do you want to Reject this Request?") }}</div>
+				<div *ngIf="isReceive" class="text-accent-default">{{ t("Do you want to Confirm this Receive?") }}</div>
+			</div>
+			<hr class="gap-primary" />
+		</div>
+	</ng-template>
+
+	<ng-template #content>
+		<div class="space-y-4">
+			<!-- TODO: updated content grid-structure -->
+			<div class="p-md space-y-3">
+				<ng-container *ngFor="let recordRequest of recordRequests; let i = index">
+					<div class="border border-accent-200 rounded-sm p-sm space-y-4">
+						<div class="grid grid-cols-2 gap-md">
+							<div class="col-span-full">
+								<div class="flex items-center gap-x-sm">
+									<div class="h-8 w-8">
+										<app-person [displayType]="'image'" [data]="recordRequest.patientDetail"></app-person>
+									</div>
+									<div>
+										<app-person
+											[data]="recordRequest.patientDetail"
+											[titleStyleClass]="'text-body3 text-accent-default font-medium'"></app-person>
+										<p class="text-body3 text-muted">12587965</p>
+									</div>
+								</div>
+							</div>
+							<app-text-info [title]="t('Requester')">
+								<span class="text-accent-default text-body2"
+									><app-person [data]="recordRequest.patientDetail"></app-person
+								></span>
+							</app-text-info>
+							<app-text-info [title]="t('Hospital')">
+								<span class="text-accent-default text-body2">{{ recordRequest.institution | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Department')">
+								<span class="text-accent-default text-body2">{{ recordRequest.department | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Station')">
+								<span class="text-accent-default text-body2">{{ recordRequest.nurseStation | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Location')" class="col-span-full">
+								<span class="text-accent-default text-body2">{{ recordRequest.location | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Request Date')">
+								<span class="text-accent-default text-body2">{{ recordRequest.startDate | commonDate | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Return Date')">
+								<span class="text-accent-default text-body2">{{ recordRequest.endDate | commonDate | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Amount Days')" class="col-span-full">
+								<span class="text-accent-default text-body2">{{ recordRequest.durationOfBorrow | isEmpty }} </span>
+							</app-text-info>
+							<hr class="block mb-5 col-span-full" />
+						</div>
+						<app-input-textarea
+							*ngIf="isApprove || isReject"
+							(valueChanged)="onCauseDetailChange($event, i)"
+							[control]="getCauseControl(i)"
+							[label]="t('Cause Detail')"
+							class="col-span-full"></app-input-textarea>
+					</div>
+				</ng-container>
+			</div>
+		</div>
+	</ng-template>
+	<ng-template #footer>
+		<div class="flex items-center justify-between flex-1">
+			<!-- TODO:new print button added -->
+			<div>
+				<app-button [type]="'button'" [variant]="'stroked'" [color]="'primary'" (clicked)="onPrintMedicalInfo()">
+					<app-icon [icon]="'print'"></app-icon>
+					<span class="text-accent-default">{{ t("Print") }}</span>
+				</app-button>
+			</div>
+			<div class="flex items-center gap-cta">
+				<app-button [mat-dialog-close]="false" [type]="'button'" [color]="'accent'">
+					<app-icon [icon]="'cancel'" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-accent-default">{{ t("Cancel") }}</span>
+				</app-button>
+				<app-button
+					[isLoading]="isSubmitting"
+					[isDisabled]="isSubmitting"
+					(clicked)="updateStatus()"
+					*ngIf="isApprove"
+					[status]="'cyan'">
+					<span>{{ t("Approve") }}</span>
+					<app-icon [icon]="'check'" [size]="'lg'"></app-icon>
+				</app-button>
+				<app-button
+					[isLoading]="isSubmitting"
+					[isDisabled]="isSubmitting"
+					(clicked)="updateStatus()"
+					*ngIf="isReject"
+					[color]="'warn'">
+					<span>{{ t("Reject") }}</span>
+					<app-icon [icon]="'decline-status'"></app-icon>
+				</app-button>
+				<app-button
+					[isLoading]="isSubmitting"
+					[isDisabled]="isSubmitting"
+					(clicked)="updateStatus()"
+					*ngIf="isReceive"
+					[status]="'cyan'">
+					<span>{{ t("Receive") }}</span>
+					<app-icon [icon]="'check'" [size]="'lg'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+	<div [hidden]="true">
+		<app-medical-record-request-info-print
+			[id]="'requestInfo'"
+			[data]="data.data"></app-medical-record-request-info-print>
+	</div>
+</ng-container>

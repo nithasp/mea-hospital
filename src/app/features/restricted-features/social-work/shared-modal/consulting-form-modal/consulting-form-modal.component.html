@@ -1,0 +1,55 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-modal
+		(canceled)="cancelHandler()"
+		(submitted)="submitConsultingForm()"
+		[isLoading]="isSubmitting"
+		[title]="'ข้อมูลให้คำปรึกษา'"
+		[isDefaultActionVisible]="!isViewMode">
+		<!-- <app-text-title>{{ t("Department Details") }}</app-text-title> -->
+		<form [formGroup]="formGroup" *ngIf="!isViewMode; else consultingViewMode">
+			<div class="grid-form grid-cols-2 gap-form">
+				<app-input-date
+					[control]="formGroup.controls.suggestion_date"
+					[label]="'วันที่ให้คำปรึกษา'"
+					[errorRequired]="'Date is required'"
+					[placeholder]="'วันที่ให้คำปรึกษา'"></app-input-date>
+				<div class="col-span-1"></div>
+				<app-select
+					[control]="formGroup.controls.suggestion_type"
+					[isAsyncData]="false"
+					[label]="'ประเภทค่าบริการ *'"
+					[options]="suggestionTypeOption"
+					[placeholder]="'ประเภทค่าบริการ *'"
+					class="w-full">
+				</app-select>
+				<app-input-text
+					[type]="'number'"
+					[control]="formGroup.controls.amount"
+					[minLimit]="0"
+					[label]="'ค่าบริการ'"
+					[placeholder]="'ค่าบริการ'"></app-input-text>
+				<app-input-textarea
+					[control]="formGroup.controls.detail"
+					[label]="'เรื่อง'"
+					[placeholder]="'เรื่อง'"
+					class="col-span-2"></app-input-textarea>
+			</div>
+		</form>
+
+		<ng-template #consultingViewMode>
+			<div class="grid grid-cols-2 gap-y-md gap-x-md">
+				<app-text-info [title]="t('วันที่ให้คำปรึกษา')">{{
+					formGroup.get("suggestion_date")?.getRawValue()
+						? formatToThaiDate(formGroup.get("suggestion_date")?.getRawValue())
+						: (null | isEmpty)
+				}}</app-text-info>
+				<div class="col-span-1"></div>
+				<app-text-info [title]="t('ประเภทค่าบริการ')">{{
+					selectedConsulting?.suggestion_type_name | isEmpty
+				}}</app-text-info>
+				<app-text-info [title]="t('ค่าบริการ')">{{ formGroup.get("amount")?.getRawValue() | isEmpty }}</app-text-info>
+				<app-text-info [title]="t('เรื่อง')">{{ formGroup.get("detail")?.getRawValue() | isEmpty }}</app-text-info>
+			</div>
+		</ng-template>
+	</app-modal>
+</ng-container>

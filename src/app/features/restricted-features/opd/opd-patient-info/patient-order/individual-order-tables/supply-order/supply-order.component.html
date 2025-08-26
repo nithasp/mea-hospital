@@ -1,0 +1,519 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="my-2">
+		<ng-container [ngSwitch]="checkHistoryFlag">
+			<ng-container *ngSwitchCase="1">
+				<app-flag
+					*ngIf="notifyFlagVisible"
+					[status]="'yellow'"
+					[icon]="'info'"
+					[title]="t('duplicate_order_same_visit', { item: checkedItemName })"
+					[classTitle]="'text-accent-default'"
+					[isBold]="false"
+					[isClosable]="true"
+					(closeClicked)="notifyFlagVisible = false"></app-flag>
+			</ng-container>
+
+			<ng-container *ngSwitchCase="-1">
+				<app-flag
+					*ngIf="notifyFlagVisible"
+					[status]="'error'"
+					[icon]="'info'"
+					[title]="t('document_attached', { document_name: '' })"
+					[classTitle]="'text-accent-default'"
+					[isBold]="false"></app-flag>
+			</ng-container>
+
+			<ng-container *ngSwitchCase="2">
+				<app-flag
+					*ngIf="notifyFlagVisible"
+					[status]="'yellow'"
+					[icon]="'info'"
+					[title]="t('max_dispensing_qty_exceeded')"
+					[classTitle]="'text-accent-default'"
+					[isBold]="false"
+					[isClosable]="true"
+					(closeClicked)="notifyFlagVisible = false"></app-flag>
+			</ng-container>
+		</ng-container>
+	</div>
+	<app-individual-order-tables
+    [isMasterPackage] = "isMasterPackage"	
+		[catalogId]="'supply'"
+		[title]="'supply'"
+		[titleIcon]="'supply'"
+		[titleIconSize]="'md'"
+		[itemsCount]="rowsData.length"
+		[on_behalf]="rowsData"
+		[mode]="mode"
+    [componentFrom]="componentFrom"
+		(addRowClicked)="addRow()"
+		(deleteRowClicked)="deleteRow($event)"
+		(deleteCatalogClicked)="deleteCatalog($event)">
+		<ng-container slotTable>
+			<app-generic-form-table
+				class="mt-2 catalog-form-table"
+				[isLoading]="isLoading"
+				[columns]="columns"
+				[rawData]="formValues"
+				[formData]="rowsData"
+				[showPaginator]="false"
+				[isFullBorder]="true"
+        [rowDisabler]="supplyDisabler"
+        [isRowSelectable]="isRowSelectable"
+        [isRowClickDisabled]="true"
+				[cellTemplate]="{
+          supply_master: supplyMasterTemplate,
+          supply_type: supplyTypeTemplate,
+          instruction: instructionTemplate,
+          supply_quantity: quantityTemplate,
+          outlet: outletTemplate,
+          ordered_by: orderedByTemplate,
+          unit_price: unitPriceTemplate,
+          price: priceTemplate,
+          batch: batchTemplate,
+          order_type: orderTypeTemplate,
+          start_date: startDateTemplate,
+          note: noteTemplate,
+      }"
+        [rowSelectionFormatter]="rowSelectionFormatter"
+        (rowSelectionChanged)="onRowSelectionChanged($event)">
+			</app-generic-form-table>
+		</ng-container>
+	</app-individual-order-tables>
+
+	<ng-template #supplyMasterTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="isEditMode(row); else viewItemName">
+			<div class="flex items-center gap-x-sm">
+				<ng-container *ngIf="fetchingCheckAlerts[index]">
+					<app-loader class="basis-4" [isLoading]="fetchingCheckAlerts[index]"></app-loader>
+				</ng-container>
+				<ng-container [ngSwitch]="row?.controls?.order_alert?.value">
+					<ng-container *ngSwitchCase="1">
+						<app-icon
+							[icon]="'info'"
+							[mode]="'popover'"
+							[popoverTriggerOn]="'hover'"
+							[message]="t('duplicate_order_tt')"
+							[popoverClass]="'popover-radius-sm popover-dark-bg'"
+							[popoverPrefixIcon]="'status'"
+							[popoverPrefixIconClass]="'text-yellow-default'"
+							class="rounded-full p-1 bg-yellow-100"
+							[classRoot]="'text-yellow-default'"></app-icon>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="-1">
+						<app-icon
+							[icon]="'info'"
+							[mode]="'popover'"
+							[popoverTriggerOn]="'hover'"
+							[message]="t('blocked_order_tt')"
+							[popoverClass]="'popover-radius-sm popover-dark-bg'"
+							[popoverPrefixIcon]="'status'"
+							[popoverPrefixIconClass]="'text-red-default'"
+							class="rounded-full p-1 bg-red-100"
+							[classRoot]="'text-red-default'"></app-icon>
+					</ng-container>
+				</ng-container>
+
+				<app-select
+					[isAsyncData]="true"
+					[control]="row?.controls?.supply_master"
+          [defaultSelectionValue]="row?.controls?.supply_master?.value"
+          [isReload]="row?.controls?.is_reload?.value"
+					[excludeSelectedItems]="true"
+					[isEditableSearchTerm]="true"
+					[isV2Apis]="true"
+					[apiCallV2]="itemNameApi"
+					[pageConfigV2]="itemNameFilter"
+					[isSearchable]="true"
+					[optionTemplateRef]="optionTemplateRef"
+					[labelTemplateRef]="labelTemplateRef"
+					[classRoot]="'no-floating-placeholder borderless custom-label-auto-height'"
+					[showSideChecked]="true"
+					[isChipVisible]="false"
+					[isSetDefaultValue]="false"
+					[setInitialValueAsDefault]="false"
+					[placeholder]="t('search_item_name')"
+					[isClearable]="mode === 'add'"
+					(selectionChanged)="selectionChanged($event, index)"
+					class="flex-1">
+					<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+						<div class="flex flex-row items-center justify-between">
+							<span>{{ item.value }}</span>
+							<span class="text-primary-500 text-bold">{{ item.data.item_id }}</span>
+						</div>
+					</ng-template>
+
+					<ng-template let-index="index" let-item="data" let-search="search" ng-label-tmp #labelTemplateRef>
+						<div class="flex flex-col">
+							<span class="text-body3">{{ item.value }}</span>
+							<span class="text-primary-500 text-bold text-body4">{{ item?.data?.item_id }}</span>
+						</div>
+					</ng-template>
+				</app-select>
+				<app-chip-set *ngIf="orderOrigin === 'Admit'" class="pr-2" [list]="'Admit'"></app-chip-set>
+			</div>
+		</ng-container>
+
+		<ng-template #viewItemName>
+			<div class="flex flex-col px-3">
+				<span class="text-body3">{{ row.controls.supply_item_name.value }}</span>
+				<span class="text-primary-500 text-bold text-body4">{{ row.controls.supply_item_id.value }}</span>
+			</div>
+		</ng-template>
+	</ng-template>
+
+	<ng-template #supplyTypeTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="isEditMode(row); else supplyTypeViewTemplate">
+			<ng-container>
+				<app-select
+					[elementId]="col.fieldId + index"
+					[control]="row.controls.supply_type"
+					[isSearchable]="true"
+					[isAsyncData]="false"
+					[options]="supplyTypeOption"
+					[isRequired]="false"
+					[isClearable]="false"
+					[showSideChecked]="true"
+					[setInitialValueAsDefault]="mode === 'edit'"
+					[classRoot]="'no-floating-placeholder borderless'"
+					(selectionChanged)="valueUpdated(index)"
+					[placeholder]="t('select_type')">
+				</app-select>
+			</ng-container>
+		</ng-container>
+
+		<ng-template #supplyTypeViewTemplate>
+			{{ row.controls.supply_type_name.value }}
+		</ng-template>
+	</ng-template>
+
+	<ng-template #instructionTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+		<ng-container *ngIf="isEditMode(row); else instructionViewTemplate">
+			<app-editable-table-cell
+				[control]="row.controls.instruction"
+				(onBlurEvent)="valueUpdated(index)"></app-editable-table-cell>
+		</ng-container>
+
+		<ng-template #instructionViewTemplate>
+			{{ row.controls.instruction.value }}
+		</ng-template>
+	</ng-template>
+  <ng-template #unitPriceTemplate let-col="colDef" let-index="index" let-row>
+    {{ row.controls.supply_item_price.value | formatPrice }}
+  </ng-template>
+
+	<ng-template #quantityTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+		<ng-container *ngIf="isEditMode(row); else quantityViewTemplate">
+			<app-editable-table-cell
+				[control]="row?.controls?.supply_quantity"
+				[inputSuffixTemplate]="qtySuffixTemplate"
+				[isInitiallyEditable]="true"
+				[inputType]="'number'"
+				[maxValue]="row?.controls?.maximum_quantity?.value"
+				(valueChanged)="checkMaxDispensingQty(index)"
+				[isInitiallyEditable]="true"
+				(onBlurEvent)="valueUpdated(index)">
+				<ng-template #qtySuffixTemplate>
+					<span class="truncate">
+						{{ row?.controls?.supply_quantity_name?.value }}
+					</span>
+				</ng-template>
+			</app-editable-table-cell>
+		</ng-container>
+
+		<ng-template #quantityViewTemplate>
+			{{ row.controls?.supply_quantity?.value }} / {{row.controls?.supply_quantity_name?.value | isEmpty}}
+		</ng-template>
+	</ng-template>
+
+  <ng-template #orderedByTemplate let-col="colDef" let-index="index" let-row>
+		{{ row.controls.created_by.value | isEmpty }}
+	</ng-template>
+
+	<ng-template #outletTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="isEditMode(row); else OutletIdViewTemplate">
+			<ng-container>
+				<app-select
+					[elementId]="col.fieldId + index"
+					[control]="row.controls.outlet"
+					[isSearchable]="true"
+					[isRequired]="false"
+          [isAsyncData]="true"
+          (getInitialValueSet)="initialOutletSelected($event, index)" 
+          [isV2Apis]="true"
+          [apiCallV2]="outletListApi"
+					[isClearable]="false"
+					[showSideChecked]="true"
+					[isSetDefaultValue]="mode === 'add'"
+					[setInitialValueAsDefault]="mode === 'add'"
+					[isChipVisible]="false"
+					(selectionChanged)="valueUpdated(index); outletChanged($event,index, row)"
+					[label]="t('outlet')">
+				</app-select>
+			</ng-container>
+		</ng-container>
+
+		<ng-template #OutletIdViewTemplate>
+			{{ row.controls.outlet_name.value }}
+		</ng-template>
+	</ng-template>
+
+  <ng-template #batchTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container *ngIf="isEditMode(row); else batchViewTemplate">
+      <div class="flex items-center gap-1">
+      
+
+        <app-icon *ngIf="row.controls.batch_options.value.length == 0 && row.controls.is_own_stock.value && !row.controls.batch.hasError('stockNotAvailable') && !row.controls.batchLoading.value"
+          [icon]="'info'"
+          [popoverTemplateRef]="errorPopover"
+          [mode]="'popover'"
+          [popoverTriggerOn]="'hover'"
+          [popoverClass]="'popover-radius-xs popover-dark-bg w-full text-white'"
+          class="rounded-full p-1 text-warn-default"
+          [classRoot]="'warn'"></app-icon>
+        
+        <ng-template #errorPopover>
+          <div class="flex items-center justify-center p-1">
+            <span>{{ t("no batch available") }}</span>
+          </div>
+        </ng-template>
+        
+        <app-icon *ngIf="row.controls.batch.hasError('insufficientQuantity') && !row.controls.batchLoading.value"
+          [icon]="'info'"
+          [popoverTemplateRef]="insufficientQuantityPopover"
+          [mode]="'popover'"
+          [popoverTriggerOn]="'hover'"
+          [popoverClass]="'popover-radius-xs popover-dark-bg w-full text-white'"
+          class="rounded-full p-1 text-warn-default"
+          [classRoot]="'warn'"></app-icon>
+  
+          <app-icon *ngIf="row.controls.batch.hasError('stockNotAvailable') && !row.controls.batchLoading.value"
+          [icon]="'info'"
+          [popoverTemplateRef]="stockNotAvailablePopover"
+          [mode]="'popover'"
+          [popoverTriggerOn]="'hover'"
+          [popoverClass]="'popover-radius-xs popover-dark-bg w-full text-white'"
+          class="rounded-full p-1 text-warn-default"
+          [classRoot]="'warn'"></app-icon>
+
+          <ng-container *ngIf="row.controls.batchLoading.value">
+            <app-loader class="basis-4" [isLoading]="true"></app-loader>
+          </ng-container>
+  
+          <app-select *ngIf="row.controls.is_own_stock.value"
+          [isAsyncData]="false"
+          class="flex-1"
+			    [placeholder]="t('select_batch')"
+          [options]="row.controls.batch_options.value"
+          [control]="row.controls.batch"
+          [isChipVisible]="false"
+          [optionTemplateRef]="optionTemplateRef"
+          [customDropDownPanelWidth]="'300px'"
+          (selectionChanged)="batchSelected($event, index)"
+          [isMultiple]="true"
+          [classRoot]="'no-floating-placeholder borderless'">
+          <ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+            <div class="flex flex-col gap-4 p-2 w-full">
+              <div class="inline-flex w-full justify-between items-center">
+                <span class="text-body3 text-accent-default">{{ item?.data?.batch_info?.batch_no }}</span>
+                <span class="text-body5 text-accent-default"
+                  >{{ t("remaining_qty") }} :
+                  <span class="text-primary-default"> {{ item?.data?.remaining_item_qty }} </span>
+                </span>
+              </div>
+  
+              <span class="text-label2 text-primary-default"
+                >Mfd: {{ item?.data?.mfd_date }} / Exp: {{ item?.data?.exp_date }}</span
+              >
+            </div>
+          </ng-template>
+        
+        </app-select>
+
+  
+          <ng-template #stockNotAvailablePopover>
+            <div class="flex items-center justify-center p-1">
+              <span>{{ t("stock_not_available") }}</span>
+            </div>
+          </ng-template>
+  
+        
+        <ng-template #insufficientQuantityPopover>
+          <div class="flex items-center justify-center p-1">
+            <span>{{ t("quantity_insufficient") }}</span>
+          </div>
+        </ng-template>
+      </div>
+    <span *ngIf="!row.controls.is_own_stock.value">-</span>
+
+    </ng-container>
+
+    
+    <ng-template #batchViewTemplate>
+      <app-chip-set [list]="constructChipSet(row.controls?.batch?.value)"></app-chip-set>
+    </ng-template>
+
+  </ng-template>
+
+	<ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-row justify-between">
+      <app-price-info 
+      *ngIf="isMasterPackage"		
+      [isMasterPackage] = "isMasterPackage"	      
+      [catalogType]="'Supply'"
+      [visitOrderType]="visitOrderType"
+      [control]="row?.controls?.price"
+      (selfPayPriceUpdated)="calculateTotalSelfPayPrice($event, index)"
+      [reimbursementPrice]="visitOrderType == 'OPD' ? row?.controls?.opd_reimbursement_price?.value || 0 : row?.controls?.ipd_reimbursement_price?.value || 0"
+      [selfPay]="row?.controls?.self_pay?.value"
+      [itemPriceControl]="visitOrderType == 'OPD' ? row?.controls?.item_opd_price : row.controls.item_ipd_price"
+      [unitPrice]="row?.controls?.supply_item_price?.value"
+      [quantity]="row?.controls?.supply_quantity?.value"
+      [itemId]="row?.controls?.supply_master?.value"
+      [isCustomPrice]="isCustomPrice"
+      >
+      </app-price-info>
+      <app-price-info
+      *ngIf="!isMasterPackage"
+      [isMasterPackage] = "isMasterPackage"	
+      [patientUuid]="currentPatientVisit.patientIdUlid"
+      [visitUuid]="currentPatientVisit.visitIdUlid"
+      [catalogType]="'Supply'"
+      [visitOrderType]="visitOrderType"
+      [control]="row.controls.price"
+      (selfPayPriceUpdated)="calculateTotalSelfPayPrice($event, index)"
+      [reimbursementPrice]="visitOrderType == 'OPD' ? row.controls.opd_reimbursement_price.value || 0 : row.controls.ipd_reimbursement_price.value || 0"
+      [selfPay]="row.controls.self_pay.value"
+      [itemPriceControl]="visitOrderType == 'OPD' ? row.controls.item_opd_price : row.controls.item_ipd_price"
+      [quantity]="row.controls.supply_quantity.value"
+      [itemId]="row.controls.supply_master.value"
+      [isCustomPrice]="isCustomPrice"
+      >
+      </app-price-info>
+      <div class="grid grid-cols-2" *ngIf="isMasterPackage">
+        <app-icon (clicked)="deleteRow(index)" [icon]="'cross'" [classRoot]="'text-primary-default cursor-pointer'"></app-icon>
+      </div>
+			<div class="grid grid-cols-2" *ngIf="!isViewOnly && !isMasterPackage">
+				<ng-container [ngSwitch]="row?.controls?.order_item_status?.value">
+					<ng-container *ngSwitchCase="patientOrderStatus.PENDING">
+						<app-icon [icon]="'order-pending-filled'" [classRoot]="'text-yellow-default'"></app-icon>
+						<app-delete-patient-order
+            *ngIf="isEditMode(row)"
+							[mode]="mode"
+							[orderItemId]="row?.controls?.order_item_id?.value"
+							[module]="'supply'"
+              [medicalPackageItemId]="row?.controls?.medical_package_item_id?.value"
+              [medicalPackageType]="MedicalOrderTypeEnum.MEDICAL_ORDER_TYPE_SUPPLY"
+							(deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="patientOrderStatus.CONFIRMED">
+            <div class="flex items-center gap-1">
+              <app-icon class="col-span-full"
+                [icon]="'check-circle'"
+                [classRoot]="'text-cyan-default'"></app-icon>
+              <app-delete-patient-order 
+                *ngIf="row.controls?.batch?.value?.length != 0"
+                [mode]="mode"
+                [stationUuid]="stationUuid"
+                [InventoryItemInfoId]="row.controls?.selected_supply_item?.value?.inventory_item_info?.id"
+                [orderItemId]="row?.controls?.order_item_id?.value"
+                [module]="'supply'"
+                [medicalPackageItemId]="row?.controls?.medical_package_item_id?.value"
+                [medicalPackageType]="MedicalOrderTypeEnum.MEDICAL_ORDER_TYPE_SUPPLY"
+                (deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+            </div>
+
+						
+					</ng-container>
+
+					<ng-container *ngSwitchCase="patientOrderStatus.CANCELLED">
+						<app-button [tooltip]=row?.controls?.cancel_reason?.value class="col-span-full !pointer-events-auto" [variant]="'icon'" [status]="'error'" [size]="'sm'">
+							<app-icon [icon]="'info'" [size]="'sm'"></app-icon>
+						</app-button>
+					</ng-container>
+
+					<ng-container *ngSwitchDefault>
+						<app-delete-patient-order
+							*ngIf="mode === 'edit' || rowsData.length > 1"
+							[mode]="mode"
+							[orderItemId]="row?.controls?.order_item_id?.value"
+							[module]="'supply'"
+              [medicalPackageItemId]="row?.controls?.medical_package_item_id?.value"
+              [medicalPackageType]="MedicalOrderTypeEnum.MEDICAL_ORDER_TYPE_SUPPLY"
+							(deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+					</ng-container>
+				</ng-container>
+			</div>
+		</div>
+	</ng-template>
+
+  <ng-template #orderTypeTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container *ngIf="orderTypeList">
+      <app-chip-status [list]="orderTypeList" [size]="'md'"
+	  [activeStatusText]="getOrderTypeValue(row.controls.ipd_order_type)"
+	  [activeStatus]="orderTypeColor.get(getOrderTypeValue(row.controls.ipd_order_type)) ?? 'success'"
+      (selectionChanged)="changeOrderType($event, index)">
+    </app-chip-status>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #startDateTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container>
+      <ng-container *ngIf="getOrderTypeValue(row.controls.ipd_order_type) === orderTypeEnum.CONTINUE">
+        <div class="flex flex-row gap-2 items-center w-[60%]">
+          <app-input-date 
+            [classField]="'input-w-sm'"
+            [elementId]="col.fieldId + index" 
+            [control]="row.controls.ipd_start_date" 
+            [minDate]="currentDate"
+            [isRequired]="true" 
+            [label]="t(' ')">
+          </app-input-date>
+          <h6 class="mb-3 text-accent-500">{{t('to_smallcase')}}</h6>
+          <app-input-date 
+            [classField]="'input-w-sm'"
+            [elementId]="col.fieldId + index" 
+            [control]="row.controls.ipd_end_date" 
+            [minDate]="currentDate"
+            [isRequired]="true" 
+            [label]="t(' ')">
+          </app-input-date>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="getOrderTypeValue(row.controls.ipd_order_type) === orderTypeEnum.ONE_DAY || getOrderTypeValue(row.controls.ipd_order_type) === orderTypeEnum.STATS">
+        <div class="flex flex-row gap-2 items-center">
+          <app-input-date 
+            [classField]="'input-w-sm'"
+            [elementId]="col.fieldId + index" 
+            [control]="row.controls.ipd_start_date" 
+            [minDate]="currentDate"
+            [isRequired]="true" 
+            [label]="t(' ')">
+          </app-input-date>
+          <app-input-time 
+            [classField]="'input-w-sm'"
+            [elementId]="col.fieldId +'time' + index" 
+            [label]="t(' ')"
+            [control]="row.controls.ipd_start_time">
+          </app-input-time>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="getOrderTypeValue(row.controls.ipd_order_type) === orderTypeEnum.HOME_MED">
+        {{ "-" }}
+      </ng-container>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container>
+      <app-note-popover
+        [control]="row.controls.ipd_note"
+        [isFormBased]="true"
+        [isShortcutRequired]="true"
+        [shortcutEnum]="shortcutEnum.PATIENT_ORDER">
+      </app-note-popover>
+    </ng-container>
+  </ng-template>
+</ng-container>

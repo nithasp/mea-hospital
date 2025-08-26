@@ -1,0 +1,237 @@
+<ng-container *transloco="let t; read: 'inventoryPurchaseOrderReceive'">
+  <app-card [classRoot]="'card-table'">
+    
+    <app-block-info [isBlockContent]="false">
+      <span slotBlockTitle>{{ t("purchase_order_list") }}</span>
+    </app-block-info>
+    
+    <div class="card-top-bar !pm-4">      
+      <div class="flex items-center gap-xs">        
+        <app-select 
+        [elementId]="'stock_name'" 
+        class="w-64 block" 
+        [placeholder]="t('stock_name')" 
+        [label]="t('stock_name')"      
+        [size]="'sm'" 
+        [isClearable]="true"
+        [apiCallV2]="stockOverviewListApi" 
+        [isV2Apis]="true"
+        [pageConfigV2]="stockOverviewFilter" 
+        [isAsyncData]="true"        
+        [isSearchable]="true" 
+        [isMultiple]="false" 
+        [isSetDefaultValue]="false" 
+        [setInitialValueAsDefault]="false"
+        [isSubscript]="false" 
+        (getInitialValueSet)="stockNameSelectedChanges($event)"
+        (selectionChanged)="stockNameSelectedChanges($event)"
+        />
+        <app-page-filters 
+          [filterConfig]="filterConfig" 
+          (filtersChanged)="handleFiltersSearch($event)"         
+          (filtersEmpty)="isFilterEmpty = $event" 
+          (filtersReset)="pageFilterReset($event)"
+          >
+        </app-page-filters>
+        <app-input-date-range  (dateChanged)="selectedDateChanges($event)"
+        [control]="inputDateRange" class="w-64 block mt-4" [placeholder]="t('select_date_range')" [label]="t('select_date_range')"[size]="'sm'"></app-input-date-range>
+        <ng-container *ngIf="filtersComboList.length">
+          <app-filters-combo 
+            [filtersConfig]="filtersComboList"
+            (filtersChanged)="handleComboFilters($event)">
+          </app-filters-combo>
+        </ng-container>
+        <app-button [color]="'accent'" (clicked) = "openPoItemScanDialog()">
+          <app-icon [icon]="'barcode-scanner'"></app-icon>
+        </app-button>
+      </div>
+      <div class="card-cta">
+        <div class="inline-flex gap-2 items-center">
+          <app-button elementId="add-new" [color]="'accent'" [size]="'md'">
+            <app-icon [icon]="'excel'" [size]="'sm'"></app-icon>
+          </app-button>        
+        </div>
+      </div>
+    </div>
+    <app-generic-table
+      [data]="poReceiveList"
+      [columns]="(listingType === 'pending') ? pendingColumns : otherStatusColumns"   
+      (pageChanged)="pageChanged($event)"
+      [cellTemplate]="{ 
+        id: idTemplate, 
+        po_no: purchaseOrderNoTemplate, 
+        purchase_request_no:purchaseRequestNoTemplate,
+        expected_date: expectDateTemplate,
+        payment_type_data: paymentTypeTemplate,
+        po_status: purchaseOrderStatusTemplate,
+        po_note: purchaseOrderNoteTemplate,
+        action: actionTemplate
+      }"
+      [isFilterEmpty]="isFilterEmpty"
+      [pageIndex]="pageNumber - 1"
+      [showToolbar]="true"
+      [showToolbar]="true"
+      [columnHideable]="true"
+      [columnSortable]="true"
+      [columnPinnable]="false"
+      [showColumnMenuHeader]="true"
+      [columnChangeType]="'submit'"
+      [columnMenuHeaderText]="t('customize_table')"
+      [headerTemplateCloseIcon]="'cross'"
+      [headerTemplateCloseIconColor]="'accent'"
+      [showColumnMenuFooter]="true"
+      [checkboxPosition]="'end'"
+      [isLoading]="isLoading"
+      [isRowHover]="true">
+    </app-generic-table>
+  </app-card>
+
+  <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+    <span>{{ index + 1 }}</span>
+  </ng-template>
+
+  <ng-template #purchaseOrderNoTemplate let-col="colDef" let-index="index" let-row>
+    <app-chip-status     
+      [popoverTriggerFor]="itemPopover" 
+      [popoverTriggerOn]="'hover'"
+      [activeStatusText]="row.po_no"
+      [activeStatus]="row.priority?.name === priorityEnum?.URGENT ? statusEnum.yellow : statusEnum.accent"
+      [isClickable]="false"
+      [size]="'md'">
+    </app-chip-status>
+    <app-popover #itemPopover="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+      <div class="bg-accent-600 px-2 py-1.5 rounded-xxs">
+        <ul class='marker:text-green list-outside list-disc ml-6 marker:text-primary-default text-white'>
+          <li *ngFor="let item of row.po_item_names">           
+            {{ item | isEmpty }}
+          </li>
+        </ul>
+      </div>
+    </app-popover>
+    
+  </ng-template>
+
+  <ng-template #purchaseRequestNoTemplate let-col="colDef" let-index="index" let-row>
+    <span 
+      [popoverTriggerFor]="prNoPopover"
+      [popoverTriggerOn]="'hover'" 
+      >
+      {{ row.purchase_request_no[0]?.value | isEmpty }} <app-text-badge [status]="'primary'" *ngIf="row.purchase_request_no.length > 2" > + {{ (row.purchase_request_no.length - 1)}}</app-text-badge>
+     </span>
+    <app-popover #prNoPopover="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+      <div class="bg-accent-600 px-2 py-1.5 rounded-xxs">
+        <ul class='list-none text-white'>
+          <li *ngFor="let item of row.purchase_request_no">
+            {{ item?.value | isEmpty }}
+          </li>
+        </ul>
+      </div>
+    </app-popover>
+  </ng-template>
+
+  <ng-template #expectDateTemplate let-col="colDef" let-index="index" let-row>   
+    <app-chip-set    
+      [popoverTriggerFor]="datePopover"
+      [popoverTriggerOn]="'hover'"  
+      [list]="row.expected_date"
+      [iconSuffix]="(row.days_of_delay)? 'time' : '' "
+      [status]="row.days_of_delay ? statusEnum.error : statusEnum.primary"
+      [isClickable]="false"
+      [size]="'md'">
+    </app-chip-set>
+
+    <app-popover #datePopover="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+      <div class="bg-accent-600 px-2 py-1.5 rounded-xxs" *ngIf = "row.days_of_delay > 0">
+        <span class=" ">{{ t('delay_date')}} : {{ row.days_of_delay | isEmpty }}</span>
+      </div>
+    </app-popover>
+    
+  </ng-template>
+
+  <ng-template #purchaseOrderNoteTemplate let-col="colDef" let-index="index" let-row>
+    <app-note-popover
+					[btnText]="t('note')"
+					[isOnlyView]="true"
+					[notes]="row.po_note"
+					[isShortcutRequired]="false"
+					[noteBtnVariant]="'dashed'"
+					[btnTextClass]="'!text-primary-default'"
+					[noteDefaultClass]="''">
+			</app-note-popover>
+    <!-- <app-button [variant]="'dashed'" [color]="'primary'" [size]="'sm'">   
+      <app-icon [icon]="'document'"></app-icon>   
+      <span>{{ t("note") }}</span>    
+    </app-button> -->
+  </ng-template>
+
+  <ng-template #purchaseOrderStatusTemplate let-col="colDef" let-index="index" let-row>     
+        <app-chip-set
+          *ngIf="row.po_status?.name === poStatusEnum.SENT_TO_VENDOR"
+          [status]="'yellow'"
+          [isClickable]="false"
+          [list]="t('sent_to_vendor')"
+          size="md">
+        </app-chip-set>
+        <app-chip-set
+          *ngIf="row.po_status?.name === poStatusEnum.PARTIAL_RECEIVE"
+          [status]="'purple'"
+          [isClickable]="false"
+          [list]="t('partial_receive')"
+          size="md">
+        </app-chip-set>
+        <app-chip-set
+          *ngIf="row.po_status?.name === poStatusEnum.ARRIVED"
+          [status]="'primary'"
+          [isClickable]="false"
+          [list]="t('arrived')"
+          size="md">
+        </app-chip-set>
+        <app-chip-set
+          *ngIf="row.po_status?.name === poStatusEnum.COMPLETE"         
+          [status]="'cyan'"
+          [isClickable]="false"
+          [list]="t('complete')"
+          [popoverTriggerFor]="completePopover"
+          [popoverTriggerOn]="'hover'" 
+          size="md">
+        </app-chip-set>
+        <app-popover #completePopover="popover" 
+        [isCustomHTML]="true" 
+        [fixedWidth]="300"      
+        [panelClass]="'hide-arrow'"
+        >
+        <div>
+          <div class="flex items-center justify-between py-xs px-md border-b border-hr">
+            <span class="text-accent-400"> {{ t("note") }} </span>            
+          </div>
+          <div class="py-xs">         
+            <div class="flex flex-col gap-sm mt-2 px-md">
+              <span >{{ row?.complete_note }}</span>
+            </div>
+          </div>
+        </div>
+        </app-popover>
+        <app-chip-set
+          *ngIf="row.po_status?.name === poStatusEnum.CANCELLED"
+          [status]="'error'"
+          [isClickable]="false"
+          [list]="t('canceled')"
+          [iconSuffix]="'document'"
+          size="md">
+        </app-chip-set>  
+  </ng-template>
+  <ng-template #paymentTypeTemplate let-col="colDef" let-index="index" let-row>
+    <app-chip-set [list]="row.payment_type_data" [displayedChipCount]="2" [size]="'md'"></app-chip-set>
+  </ng-template>
+  <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+    <div class="inline-flex gap-1 items-center">
+      <app-button [variant]="'flat'" [color]="'primary'" [size]="'md'" (clicked)="routeToPOReceiveView(row)">
+        <span>{{ t("view") }}</span>
+      </app-button>
+      <app-button [variant]="'flat'" [status]="'cyan'" [size]="'md'" (clicked)="routeToPOReceiveArrival(row)" *ngIf="listingType === 'pending'">      
+        <span>{{ t("arrive") }}</span>
+        <app-icon [icon]="'check-light'"></app-icon>
+      </app-button>
+    </div>
+  </ng-template>
+</ng-container>

@@ -1,0 +1,27 @@
+<ng-container *transloco="let t; read: 'appointmentManagement'">
+  <app-page-layout-base>
+    <app-header slotMainHeader>
+      <div slotHeaderBreadcrumb>
+        <app-breadcrumb
+        [items]="[
+          { label: t('Appointment'), url: ['../../..'] },
+          { label: t('appointment_management'), url: ['../..'] },
+          { label: t('appointment_data') }
+        ]"></app-breadcrumb>
+      </div>
+    </app-header>
+
+    <app-page [spacing]="false">
+      <app-sub-header slotPageHeader [classRoot]="'sub-header-profile'">
+        <app-patient-banner (patientVisitResponse)="setCurrentPatient($event)" [isAppointmentView]="false"
+          (editClicked)="onEditPatient()" [patientId]="patientId" />
+      </app-sub-header>
+
+      <ng-container *ngIf="!isLoading">
+        <div class="h-full overflow-auto">
+          <router-outlet></router-outlet>
+        </div>
+      </ng-container>
+    </app-page>
+  </app-page-layout-base>
+</ng-container>

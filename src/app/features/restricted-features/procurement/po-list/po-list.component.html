@@ -1,0 +1,31 @@
+<ng-container *transloco="let t; read: 'procurementPoList'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+		</app-header>
+		<app-page *ngIf="toggleListUrl.includes(router.url); else menuLayout">
+			<div slotPageSubHeader class="mb-sm">
+				<app-tab-links [appearance]="'block'">
+					<ng-container *ngFor="let item of listingTabList">
+						<app-tab-link [link]="item.path" [icon]="item.icon">
+							<div class="tab-content-multiline">
+								<span>{{ t(item.tabName) }}</span>
+								<span class="tab-text-highlighted">{{ item.count }}</span>
+							</div>
+						</app-tab-link>
+					</ng-container>
+				</app-tab-links>
+			</div>
+			<router-outlet></router-outlet>
+		</app-page>
+		<ng-template #menuLayout>
+			<app-page>
+				<div class="grid grid-cols-12 gap-md h-full overflow-auto">
+					<div class="col-span-12">
+						<router-outlet></router-outlet>
+					</div>
+				</div>
+			</app-page>
+		</ng-template>
+	</app-page-layout-base>
+</ng-container>

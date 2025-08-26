@@ -1,0 +1,24 @@
+<div class="flex flex-col gap-y-base">
+	<mat-checkbox
+		(change)="selectionChangedHandler($event)"
+		[checked]="isChecked"
+		[color]="color"
+    [disabled]="isDisabled"
+		[formControl]="control"
+		[indeterminate]="isIndeterminate"
+		[class.with-label]="label"
+    [class.checkbox-hidden]="isCheckBoxHidden"
+		class="{{ classRoot }} {{ isDisabled ? ' opacity-50 pointer-events-none select-none ' : '' }}">
+		<ng-container *ngIf="labelTemplateRef; else defualtLabel">
+			<ng-container
+				[ngTemplateOutlet]="labelTemplateRef"
+				[ngTemplateOutletContext]="{ label: (displayValue$ | async) || label }"></ng-container>
+		</ng-container>
+		<ng-template #defualtLabel>
+			<span class="{{ classLabel }}">{{ (displayValue$ | async) || label }}</span>
+		</ng-template>
+	</mat-checkbox>
+	<ng-container *ngIf="contentTemplateRef">
+		<ng-container [ngTemplateOutlet]="contentTemplateRef" [ngTemplateOutletContext]="{ label: (displayValue$ | async) || label, isChecked: !!control.value }"></ng-container>
+	</ng-container>
+</div>

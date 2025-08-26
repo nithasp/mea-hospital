@@ -1,0 +1,272 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<app-popover
+		[isPopoverVisible]="showCascade"
+		#infoPopover="popover"
+		[isCustomHTML]="true"
+		[classList]="''"
+		[fixedHeight]="fixedHeight"
+		[fixedWidth]="fixedWidth">
+		<div class="flex gap-2" [class]="heightClass" [id]="elementId">
+			<!-- <ng-container *ngIf="!parentTemp; else staticTempRef">
+				<section class="{{ parentContainerWidth }} my-2 flex flex-col gap-xxs">
+					<ng-container *ngIf="parentTitle">
+						<div class="text-label3 py-xs px-sm">
+							{{ parentTitle + " :" }}
+						</div>
+					</ng-container>
+					<div
+						class="flex flex-col overflow-y-auto min-h-[14rem]"
+						[scrollEnum]="scrollEnum.SELECT_PARENT"
+						appOnScrollLoad>
+						<ng-container *ngFor="let parent of parents">
+							<div
+								class="flex gap-1 px-2 py-3 hover:bg-light-blue-100 cursor-pointer"
+								[ngClass]="{ 'border-l-2 border-primary-500 bg-highlight': parent.selected }"
+								(click)="selectParent(parent)">
+								<span class="flex-1">
+									{{ parent.value }}
+								</span>
+								<app-icon [color]="'accent'" class="text-accent-400" [icon]="'next'" [size]="'xs'"> </app-icon>
+							</div>
+						</ng-container>
+					</div>
+				</section>
+			</ng-container>
+			<ng-template #staticTempRef>
+				<ng-container [ngTemplateOutlet]="parentTemp"> </ng-container>
+			</ng-template> -->
+
+			<!-- New parent casecade label and option template -->
+			<ng-container *ngIf="!parentTemp; else staticTempRef">
+				<section class="{{ parentContainerWidth }} my-2 flex flex-col gap-xxs">
+					<div>
+						<ng-container *ngIf="parentTitle">
+							<div class="text-label3 py-xs px-sm">
+								{{ parentTitle + " :" }}
+							</div>
+						</ng-container>
+						<ng-container *ngIf="showSelectedParentChips && selectedParent.length">
+							<div class="px-sm">
+								<app-chip-set
+									[size]="'sm'"
+									[isScrollChip]="true"
+									[list]="selectedParent"
+									[scrollableChipWidth]="'100%'"
+									class="overflow-hidden"
+                  [customLabelClass]="customLabelClass">
+								</app-chip-set>
+							</div>
+						</ng-container>
+					</div>
+					<div
+						class="flex flex-col overflow-y-auto min-h-[14rem]"
+						[scrollEnum]="scrollEnum.SELECT_PARENT"
+						appOnScrollLoad>
+						<ng-container *ngIf="!isParentLoading; else parentLoader">
+							<ng-container *ngIf="parents.length > 0; else noParentFound">
+								<ng-container *ngFor="let parent of parents">
+									<app-input-checkbox
+										[isChecked]="parent.selected ?? false"
+										[label]="parent.value + '-' + parent.value"
+										[labelTemplateRef]="parentOptionTemplate"
+										[classLabel]="'w-full'"
+										[isCheckBoxHidden]="isParentCheckBoxHidden"
+										[classRoot]="
+											'size-sm p-2 hover:bg-light-blue-100 cursor-pointer ' +
+											(parent.selected === true ? 'border-l-2 border-primary-500 bg-highlight' : '')
+										"
+										(selectionChanged)="selectParent(parent)">
+										<ng-template #parentOptionTemplate>
+											<ng-container *ngIf="parentOptionTemplateRef; else parentLabel">
+												<ng-container
+													[ngTemplateOutlet]="parentOptionTemplateRef"
+													[ngTemplateOutletContext]="{ data: parent }"></ng-container>
+											</ng-container>
+
+											<ng-template #parentLabel>
+												{{ parent.value }}
+											</ng-template>
+										</ng-template>
+									</app-input-checkbox>
+								</ng-container>
+							</ng-container>
+
+							<ng-template #noParentFound>
+								<div class="h-56">
+									<app-block-empty
+										[title]="'&nbsp;'"
+										[description]="t('no_data_found')"
+										[icon]="'no-records'"
+										[iconSize]="'5xl'"
+										[iconStyle]="'flat'"
+										[status]="'none'">
+									</app-block-empty>
+								</div>
+							</ng-template>
+						</ng-container>
+
+						<ng-template #parentLoader>
+							<app-loader-content [isLoading]="true" class="min-h-56"></app-loader-content>
+						</ng-template>
+					</div>
+				</section>
+			</ng-container>
+			<ng-template #staticTempRef>
+				<ng-container [ngTemplateOutlet]="parentTemp"> </ng-container>
+			</ng-template>
+
+			<ng-container *ngIf="!childTemp; else childTemplate">
+				<section class="{{ childContainerWidth }} my-2 flex flex-col gap-xxs">
+					<ng-container *ngIf="isChildSearchable">
+						<app-input-text
+							class="px-xs"
+							[isDisabled]="!selectedParent?.id"
+							[control]="childSearchControl"
+							[placeholder]="t('search')"
+							[isSubscript]="false">
+							<app-button [variant]="'icon'" slotPrefix>
+								<app-icon [icon]="'search'"></app-icon>
+							</app-button>
+						</app-input-text>
+					</ng-container>
+					<div>
+						<ng-container *ngIf="childTitle">
+							<div class="text-body3 text-accent-400 py-xs px-sm">
+								{{ childTitle + " :" }}
+							</div>
+						</ng-container>
+						<!-- <ng-container *ngIf="showSelectedChildChips && selectedChild.length">
+							<div class="px-sm">
+								<app-chip-set
+									[size]="'sm'"
+									[isScrollChip]="true"
+									[list]="selectedChild"
+									[displayedChipCount]="selectedChild.length"
+									[scrollableChipWidth]="'100%'"
+									[isRemovable]="true"
+									(removedChip)="unSelectChildItem($event)"
+									class="overflow-hidden">
+								</app-chip-set>
+							</div>
+						</ng-container> -->
+					</div>
+					<div
+						class="flex flex-col overflow-y-auto min-h-[14rem]"
+						[scrollEnum]="scrollEnum.SELECT_CHILD"
+						appOnScrollLoad>
+						<ng-container *ngIf="!isChildLoading; else childLoader">
+							<ng-container *ngIf="selectedParent && children.length > 0; else noChildFound">
+								<ng-container *ngFor="let child of children">
+									<app-input-checkbox
+										[isChecked]="child.selected ?? false"
+										[label]="child.value"
+										[labelTemplateRef]="childOptionTemplate"
+										[classLabel]="'w-full'"
+										[isCheckBoxHidden]="isCheckBoxHidden"
+										[classRoot]="
+											'size-sm p-2 hover:bg-light-blue-100 cursor-pointer ' +
+											(child.selected === true ? 'border-l-2 border-primary-500 bg-highlight' : '')
+										"
+										(selectionChanged)="selectChildren($event, child, true)">
+										<ng-template #childOptionTemplate>
+											<ng-container *ngIf="childOptionTemplateRef; else childLabel">
+												<ng-container
+													[ngTemplateOutlet]="childOptionTemplateRef"
+													[ngTemplateOutletContext]="{ data: child }"></ng-container>
+											</ng-container>
+
+											<ng-template #childLabel>
+												{{ child.value }}
+											</ng-template>
+										</ng-template>
+									</app-input-checkbox>
+								</ng-container>
+							</ng-container>
+
+							<ng-template #noChildFound>
+								<div class="h-56">
+									<app-block-empty
+										[title]="'&nbsp;'"
+										[description]="t('no_data_found')"
+										[icon]="'no-records'"
+										[iconSize]="'5xl'"
+										[iconStyle]="'flat'"
+										[status]="'none'">
+									</app-block-empty>
+								</div>
+							</ng-template>
+						</ng-container>
+
+						<ng-template #childLoader>
+							<app-loader-content [isLoading]="true" class="min-h-56"></app-loader-content>
+						</ng-template>
+					</div>
+				</section>
+			</ng-container>
+			<ng-template #childTemplate>
+				<ng-container [ngTemplateOutlet]="childTemp"> </ng-container>
+			</ng-template>
+		</div>
+	</app-popover>
+
+	<div
+		[popoverTriggerFor]="infoPopover"
+		popoverTriggerOn="click"
+		class="p-1 cursor-pointer min-h-[2rem] flex items-center gap-x-2 rounded {{
+			borderStyle
+		}} border-accent-200 hover:border-accent-400 active:border active:border-primary-500 {{
+			isInValid && 'border-warn-500'
+		}}"
+		(click)="showCascadeClicked()"
+		[ngClass]="{ border: !(selectedParent && selectedChild.length) }">
+		<div class="flex justify-between w-full items-center">
+			<div class="flex items-center relative">
+				<ng-container *ngIf="selectedParent && selectedChild.length > 0; else placeholderText">
+					<ng-container *ngIf="labelTemplateRef; else defaultLabel">
+						<ng-container
+							[ngTemplateOutlet]="labelTemplateRef"
+							[ngTemplateOutletContext]="{ parent: selectedParent, children: selectedChild }"></ng-container>
+					</ng-container>
+					<ng-template #defaultLabel>
+						<span class="whitespace-nowrap">
+							{{ (selectedParent?.value | isEmpty) + " : " }}
+						</span>
+						<app-chip-set
+							[isClickable]="false"
+							[list]="formatKeywordData()"
+							[displayedChipCount]="displayedChipCount"
+              (click)="overallClick($event)"
+							[size]="chipSize"
+              [customLabelClass]="customLabelClass">
+						</app-chip-set>
+					</ng-template>
+				</ng-container>
+
+				<ng-template #placeholderText>
+					<span>
+						{{ placeholder }}
+					</span>
+				</ng-template>
+
+				<ng-container *ngIf="selectedParent && selectedChild.length > 0 && showOutlineLable">
+					<span class="customer-label px-[5px]">
+						{{ placeholder }}
+					</span>
+				</ng-container>
+			</div>
+
+      <div appStopPropagation class="inline-flex items-center gap-1">
+			  <app-icon *ngIf="(childControl.value ?? []).length" class="text-accent-300" [icon]="'cross'" size="xxs" (clicked)="clear()"></app-icon>
+			  <app-icon *ngIf="isDisplayDropdownIcon" class="text-accent-300" [icon]="'drop-down'"></app-icon>
+      </div>
+		</div>
+	</div>
+
+	<ng-container *ngIf="isInValid">
+		<div class="form-field-subscript-wrapper mt-0.5">
+			<div class="mat-mdc-form-field-error">
+				{{ t("This field is required") }}
+			</div>
+		</div>
+	</ng-container>
+</ng-container>

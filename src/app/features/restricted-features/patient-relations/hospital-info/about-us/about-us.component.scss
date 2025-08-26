@@ -1,0 +1,62 @@
+// TODO: Combine
+.content-wrapper {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.toolbar-control {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.vw-40 {
+	width: 40%;
+}
+
+.header-title {
+	font-size: 14px;
+	font-weight: bold;
+}
+
+.card-detail {
+	flex-grow: 1;
+	transition: margin-left 0.4s ease-in-out;
+	border-left: 1px solid #f3f4f6;
+	width: auto;
+	background-color: #ffffff;
+	box-shadow: inset 0px -1px 0px rgba(0, 0, 0, 0.05);
+	border-radius: 8px;
+	min-height: 81.25vh;
+	height: auto;
+
+	.card-detail-title {
+		background-color: #f5fcff;
+		color: #0061b7;
+		font-weight: bold;
+		padding: 8px 16px;
+	}
+
+	.card-detail-box {
+		padding: 8px 16px;
+
+		.warning-info {
+			background-color: #ffffff;
+			padding: 4px;
+			border-radius: 4px;
+			margin-top: 16px;
+			border-left: 2px solid #02a8ff;
+
+			p {
+				display: flex;
+				justify-content: flex-start;
+				margin: 0;
+
+				i {
+					background-size: contain;
+				}
+			}
+		}
+	}
+}

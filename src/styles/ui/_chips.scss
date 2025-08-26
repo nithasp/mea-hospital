@@ -1,0 +1,389 @@
+:root {
+	.mat-mdc-standard-chip {
+		--mdc-chip-elevated-container-color: var(--chip-bg);
+		--mdc-chip-label-text-color: var(--chip-fg);
+		--mdc-chip-container-shape-radius: var(--chip-radius);
+		--mdc-chip-outline-width: 0;
+		--mdc-chip-flat-outline-width: 0;
+		--mdc-chip-flat-unselected-outline-width: 0;
+		--mdc-typography-body2-line-height: 1;
+
+		&.status-primary {
+			--mdc-chip-elevated-container-color: var(--status-primary-bg-lighter);
+			--mdc-chip-label-text-color: var(--status-primary-fg-default);
+		}
+
+		&.status-primaryDark {
+			--mdc-chip-elevated-container-color: var(--status-primary-bg-default);
+			--mdc-chip-label-text-color: var(--status-primary-fg-default);
+		}
+
+		&.status-neutral {
+			--mdc-chip-elevated-container-color: var(--status-neutral-bg-default);
+			--mdc-chip-label-text-color: var(--status-neutral-fg-darker);
+		}
+
+		&.status-info {
+			--mdc-chip-elevated-container-color: var(--status-info-bg-default);
+			--mdc-chip-label-text-color: var(--status-info-fg-darker);
+		}
+
+		&.status-error {
+			--mdc-chip-elevated-container-color: var(--status-error-bg-default);
+			--mdc-chip-label-text-color: var(--status-error-fg-default);
+
+			&.with-inverse {
+				--mdc-chip-elevated-container-color: var(--status-error-bg-inverse-default);
+				--mdc-chip-label-text-color: var(--status-error-fg-inverse-default);
+			}
+		}
+
+    &.status-red {
+			--mdc-chip-elevated-container-color: var(--warn-500);
+			--mdc-chip-label-text-color: #ffffff;
+		}
+
+		&.status-danger {
+			--mdc-chip-elevated-container-color: var(--status-danger-bg-default);
+			--mdc-chip-label-text-color: var(--status-danger-fg-darker);
+		}
+
+		&.status-success {
+			--mdc-chip-elevated-container-color: var(--status-success-bg-default);
+			--mdc-chip-label-text-color: var(--status-success-fg-darker);
+		}
+
+		&.status-active {
+			--mdc-chip-elevated-container-color: var(--status-active-bg);
+			--mdc-chip-label-text-color: var(--status-active-fg);
+		}
+
+		&.status-inactive {
+			--mdc-chip-elevated-container-color: var(--status-inactive-bg);
+			--mdc-chip-label-text-color: var(--status-inactive-fg);
+		}
+
+		&.status-triage {
+			--mdc-chip-elevated-container-color: var(--status-triage-bg);
+			--mdc-chip-label-text-color: var(--status-triage-fg);
+		}
+
+		&.status-schedule {
+			--mdc-chip-elevated-container-color: var(--status-schedule-bg);
+			--mdc-chip-label-text-color: var(--status-schedule-fg);
+		}
+
+		&.status-reschedule {
+			--mdc-chip-elevated-container-color: var(--status-reschedule-bg);
+			--mdc-chip-label-text-color: var(--status-reschedule-fg);
+		}
+
+		&.status-checkIn {
+			--mdc-chip-elevated-container-color: var(--status-checkIn-bg);
+			--mdc-chip-label-text-color: var(--status-checkIn-fg);
+		}
+
+		&.status-cancel {
+			--mdc-chip-elevated-container-color: var(--status-cancel-bg);
+			--mdc-chip-label-text-color: var(--status-cancel-fg);
+		}
+
+		&.status-nothing {
+			--mdc-chip-elevated-container-color: var(--status-nothing-bg);
+			--mdc-chip-label-text-color: var(--status-nothing-fg);
+		}
+
+		&.status-normal {
+			--mdc-chip-elevated-container-color: var(--status-normal-bg);
+			--mdc-chip-label-text-color: var(--status-normal-fg);
+		}
+
+		&.status-urgent {
+			--mdc-chip-elevated-container-color: var(--status-urgent-bg);
+			--mdc-chip-label-text-color: var(--status-urgent-fg);
+		}
+
+		&.status-minor {
+			--mdc-chip-elevated-container-color: var(--status-minor-bg);
+			--mdc-chip-label-text-color: var(--status-minor-fg);
+		}
+
+		&.status-moderate {
+			--mdc-chip-elevated-container-color: var(--status-moderate-bg);
+			--mdc-chip-label-text-color: var(--status-moderate-fg);
+		}
+
+		&.status-major {
+			--mdc-chip-elevated-container-color: var(--status-major-bg);
+			--mdc-chip-label-text-color: var(--status-major-fg);
+		}
+
+		&.status-critical {
+			--mdc-chip-elevated-container-color: var(--status-critical-bg);
+			--mdc-chip-label-text-color: var(--status-critical-fg);
+		}
+
+		&.status-cyan {
+			--mdc-chip-elevated-container-color: var(--status-cyan-bg-light);
+			--mdc-chip-label-text-color: var(--status-cyan-fg);
+		}
+
+		&.status-purple {
+			--mdc-chip-elevated-container-color: var(--status-purple-bg);
+			--mdc-chip-label-text-color: var(--status-purple-fg);
+		}
+
+		&.status-blue {
+			--mdc-chip-elevated-container-color: var(--status-blue-bg);
+			--mdc-chip-label-text-color: var(--status-blue-fg);
+
+			&.with-inverse {
+				--mdc-chip-elevated-container-color: var(--status-blue-bg);
+				--mdc-chip-label-text-color: var(--status-blue-bg);
+			}
+		}
+
+		&.status-yellow {
+			--mdc-chip-elevated-container-color: var(--status-yellow-bg);
+			--mdc-chip-label-text-color: var(--status-yellow-fg);
+
+			&.with-inverse {
+				--mdc-chip-elevated-container-color: var(--status-yellow-bg-inverse-default);
+				--mdc-chip-label-text-color: var(--status-yellow-fg-inverse-default);
+			}
+		}
+
+		&.status-orange {
+			--mdc-chip-elevated-container-color: var(--status-orange-bg);
+			--mdc-chip-label-text-color: var(--status-orange-fg);
+		}
+
+		&.status-cyan {
+			--mdc-chip-elevated-container-color: var(--status-cyan-bg-light);
+			--mdc-chip-label-text-color: var(--status-cyan-bg);
+		}
+
+		&.status-purple {
+			--mdc-chip-elevated-container-color: var(--status-purple-bg);
+			--mdc-chip-label-text-color: var(--status-purple-fg);
+		}
+    
+    &.status-severe {
+			--mdc-chip-elevated-container-color: var(--warn-300);
+			--mdc-chip-label-text-color: var(--status-error-fg);
+		}
+
+    &.status-pink {
+			--mdc-chip-elevated-container-color: var(--status-pink-bg);
+			--mdc-chip-label-text-color: var(--status-pink-fg-default);
+		}
+
+    &.status-missed {
+			--mdc-chip-elevated-container-color: var(--status-neutral-bg-gray);
+			--mdc-chip-label-text-color: var(--status-neutral-fg-gray);
+		}
+
+		.mdc-evolution-chip__action--presentational {
+			cursor: inherit;
+		}
+
+		// [removable action button]
+		&.mdc-evolution-chip--with-trailing-action .mdc-evolution-chip__action--trailing {
+			padding: var(--chip-action-padding);
+		}
+
+		.mdc-evolution-chip__icon--trailing {
+			width: var(--chip-action-size);
+			height: var(--chip-action-size);
+			font-size: var(--chip-action-size);
+		}
+	}
+
+	.mat-mdc-chip {
+		@apply font-medium;
+		backface-visibility: hidden;
+
+		.mdc-evolution-chip__cell--primary,
+		.mdc-evolution-chip__action--primary,
+		.mat-mdc-chip-action-label {
+			@apply overflow-hidden;
+		}
+
+		.chip-label {
+			@apply flex-full truncate;
+			&.chip-label-ellipsis {
+				@apply max-w-[40px] w-auto;
+			}
+		}
+
+		&.size-sm {
+			height: var(--chip-sm-height);
+			font-size: var(--chip-sm-font-size);
+
+			.mdc-evolution-chip__action--primary {
+				padding: 0 4px;
+			}
+		}
+
+		&.size-md {
+			height: var(--chip-md-height);
+			font-size: var(--chip-md-font-size);
+
+			.mdc-evolution-chip__action--primary {
+				padding: 0 6px;
+			}
+		}
+
+		&.size-lg {
+			height: var(--chip-lg-height);
+			font-size: var(--chip-lg-font-size);
+
+			.mdc-evolution-chip__action--primary {
+				padding: 0 8px;
+			}
+		}
+
+		&.size-xl {
+			height: var(--chip-xl-height);
+			font-size: var(--chip-xl-font-size);
+
+			.mdc-evolution-chip__action--primary {
+				padding: 0 10px;
+			}
+		}
+
+		&.size-xxl {
+			height: var(--chip-xxl-height);
+			font-size: var(--chip-xxl-font-size);
+
+			.mdc-evolution-chip__action--primary {
+				padding: 0 12px;
+			}
+		}
+
+		&.chip-stroked {
+			border: 1px solid var(--mdc-chip-label-text-color);
+			background-color: transparent;
+		}
+
+		&.chip-basic {
+			background-color: transparent;
+
+			.mat-mdc-chip-focus-overlay {
+				background-color: transparent;
+			}
+
+			.mdc-evolution-chip__text-label {
+				color: var(--chip-basic-fg);
+				@apply font-normal;
+			}
+		}
+	}
+
+	// [Chip as Badge]
+	.chip-badge {
+		.mat-mdc-standard-chip {
+			--chip-md-height: var(--chip-badge-height);
+			--mdc-chip-elevated-container-color: var(--chip-badge-bg);
+
+			.mdc-evolution-chip__action {
+				@apply px-base;
+			}
+		}
+
+		.mat-mdc-chip {
+			@apply font-normal;
+		}
+
+		.mdc-evolution-chip-set .mdc-evolution-chip,
+		.mdc-evolution-chip-set .mdc-evolution-chip-set__chips {
+			@apply m-0;
+		}
+	}
+
+	.nav-tab.active {
+		.chip-badge {
+			.mat-mdc-standard-chip {
+				--mdc-chip-elevated-container-color: var(--chip-badge-active-bg);
+				--mdc-chip-label-text-color: var(--chip-badge-active-fg);
+			}
+		}
+	}
+
+	.chip-dropdown {
+		@apply text-body3;
+		height: var(--chip-dropdown-height);
+		border-radius: var(--mdc-chip-container-shape-radius);
+	}
+
+	.mat-chip-list-menu-item {
+		.mdc-list-item__primary-text {
+			@apply w-full justify-between;
+		}
+	}
+
+	// [first Chips margin zero]
+	.mdc-evolution-chip-set {
+		.mdc-evolution-chip {
+			@apply ml-[0px];
+			&:not(:first-child) {
+				// @apply ml-[8px];
+			}
+		}
+
+		.mdc-evolution-chip-set__chips {
+			@apply ml-[0px];
+		}
+
+		// custom class
+		&.patient-banner-health-status-chip {
+			.mdc-evolution-chip {
+				@apply my-0;
+			}
+
+			.mdc-evolution-chip-set__chips {
+				@apply gap-x-base;
+			}
+		}
+	}
+
+	// [count chip color]//
+	.count-chip-base.mat-mdc-standard-chip {
+		&:not(.mdc-evolution-chip--disabled) {
+			.mdc-evolution-chip__text-label {
+				color: var(--primary-default);
+			}
+		}
+	}
+
+	.count-chip-rounded {
+		@apply rounded-full;
+	}
+
+	// [count chip bg color]//
+	.chip-number.mat-mdc-standard-chip {
+		&:not(.mdc-evolution-chip--disabled) {
+			background-color: var(--primary-100);
+		}
+	}
+
+	// [first Chips margin zero]
+	.mdc-evolution-chip-set {
+		.mdc-evolution-chip {
+			@apply ml-[0px];
+			&:not(:first-child) {
+				// @apply ml-[8px];
+			}
+		}
+
+		.mdc-evolution-chip-set__chips {
+			@apply ml-[0px] gap-x-2;
+		}
+
+		&.flex-no-wrap {
+			.mdc-evolution-chip-set__chips {
+				@apply flex-nowrap;
+			}
+		}
+	}
+}

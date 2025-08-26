@@ -1,0 +1,49 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<div class="tel-input">
+		<mat-form-field
+			[appearance]="appearance"
+			[class]="classes.join(' ')"
+			[class.without-subscript]="!isSubscript"
+			[floatLabel]="'always'"
+			[hideRequiredMarker]="isRequiredMarkHidden">
+			<mat-label>
+				{{ label }}
+				<mat-icon
+					*ngIf="tooltip"
+					[matTooltipPosition]="tooltipPosition"
+					[matTooltip]="tooltip"
+					svgIcon="help"></mat-icon>
+			</mat-label>
+
+			<ngx-mat-intl-tel-input
+				#phone
+				(countryChanged)="onCountryChanged($event)"
+				(ngModelChange)="onChanged()"
+				[enablePlaceholder]="true"
+				[enableSearch]="true"
+				[formControl]="control"
+				[inputPlaceholder]="placeholder ? placeholder : ''"
+				[preferredCountries]="preferredCountries"
+				[required]="isRequired"
+				name="phone">
+			</ngx-mat-intl-tel-input>
+			<div matSuffix>
+				<ng-content select="[slotSuffix]"></ng-content>
+			</div>
+			<!-- <mat-hint align="start">e.g. {{phone?.selectedCountry?.placeholder}}</mat-hint> -->
+			<mat-error *ngIf="(control?.touched || control?.dirty) && control?.invalid" class="error-message">
+				<span *ngIf="control?.hasError('required') && !control.hasError('validatePhoneNumber')">
+					{{ errorRequired || t("This field is required") }}
+				</span>
+				<span *ngIf="control.hasError('validatePhoneNumber')">
+					{{ errorPhoneNumberFormat || t("Invalid Number") }}
+				</span>
+				<ng-content select="[slotValidationError]"></ng-content>
+			</mat-error>
+
+			<mat-error *ngIf="(control?.touched || control?.dirty) && control?.valid" class="error-message">
+				<ng-content select="[slotOtherError]"></ng-content>
+			</mat-error>
+		</mat-form-field>
+	</div>
+</ng-container>

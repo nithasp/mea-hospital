@@ -1,0 +1,9 @@
+<mat-card
+	class="{{ classRoot }} status-{{ borderColor }}"
+	[ngClass]="{ 'card-elevated': isElevated }"
+	[ngStyle]="{
+		'border-radius': Rounder,
+		'border-width': isBorder ? '1px' : '0'
+	}">
+	<ng-content></ng-content>
+</mat-card>

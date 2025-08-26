@@ -1,0 +1,35 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<div class="table-responsive">
+		<table class="table w-full">
+			<thead class="table-header-default">
+				<tr>
+					<th *ngIf="config.selectable">  
+						<app-input-checkbox
+							[color]="'primary'"
+							(selectionChanged)="toggleAll($event)"
+							[isChecked]="areAllSelected()"></app-input-checkbox>
+					</th>
+					<th *ngFor="let column of config.columns">{{ column.header }}</th>
+				</tr>
+			</thead>
+			<tbody class="text-left">
+				<tr *ngFor="let row of data">
+					<td *ngIf="config.selectable">
+						<app-input-checkbox
+							[color]="'primary'"
+							[isChecked]="row.selected"
+							(selectionChanged)="onSelectionChange()"></app-input-checkbox>
+					</td>
+					<td *ngFor="let column of config.columns">
+						<ng-container
+							*ngIf="column.template; else defaultTemplate"
+							[ngTemplateOutlet]="column.template"
+							[ngTemplateOutletContext]="{ row: row }">
+						</ng-container>
+						<ng-template #defaultTemplate>{{ row[column.field] }}</ng-template>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</ng-container>

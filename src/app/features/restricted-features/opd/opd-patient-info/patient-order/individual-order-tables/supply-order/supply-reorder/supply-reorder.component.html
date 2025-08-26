@@ -1,0 +1,72 @@
+<ng-container *transloco="let t; read: 'opd'">
+<app-individual-order-tables
+    [isReorder]="true"
+		[catalogId]="'supply'"
+		[title]="'supply'"
+		[titleIcon]="'supply'"
+		[titleIconSize]="'md'"
+		[itemsCount]="rowsData.length"
+		[mode]="mode"
+>
+		<ng-container slotTable>
+			<app-generic-form-table
+				class="mt-2 catalog-form-table"
+				[isLoading]="isLoading"
+				[columns]="columns"
+				[rawData]="formValues"
+				[formData]="rowsData"
+				[showPaginator]="false"
+				[isFullBorder]="true"
+        [isRowSelectable]="!isPreOrder"
+        [checkboxPosition]="'start'"
+        [isRowClickDisabled]="true"
+        (rowSelectionChanged)="tableRowClicked($event)"
+				[cellTemplate]="{
+          supply_master: supplyMasterTemplate,
+          supply_type: supplyTypeTemplate,
+          instruction: instructionTemplate,
+          supply_quantity: quantityTemplate,
+          outlet: outletTemplate,
+          ordered_by : orderedByTemplate,
+          price: priceTemplate,
+      }">
+			</app-generic-form-table>
+		</ng-container>
+	</app-individual-order-tables>
+
+	<ng-template #supplyMasterTemplate let-col="colDef" let-index="index" let-row>
+			<div class="flex flex-col px-3">
+				<span class="text-body3">{{ row.controls.supply_item_name.value }}</span>
+				<span class="text-primary-500 text-bold text-body4">{{ row.controls.supply_item_id.value }}</span>
+			</div>
+	</ng-template>
+
+	<ng-template #supplyTypeTemplate let-col="colDef" let-index="index" let-row>
+			{{ row.controls.supply_type_name.value }}
+</ng-template>
+
+	<ng-template #instructionTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+			{{ row.controls.instruction.value }}
+	</ng-template>
+
+  <ng-template #orderedByTemplate let-col="colDef" let-index="index" let-row>
+    {{ row.controls.created_by.value | isEmpty }}
+  </ng-template>
+
+	<ng-template #quantityTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+			{{ row.controls.instruction.value }}
+	</ng-template>
+
+	<ng-template #outletTemplate let-col="colDef" let-index="index" let-row>
+			{{ row.controls.outlet_name.value }}
+	</ng-template>
+
+	<ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-row justify-between">
+			<span>
+				{{ row.controls.price.value | formatPrice }}
+			</span>
+		</div>
+	</ng-template>
+</ng-container>
+

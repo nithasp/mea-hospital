@@ -1,0 +1,91 @@
+:root {
+	// [Container for inner controls]
+	.fi-container {
+		@apply flex items-center;
+		@apply opacity-0 transition-opacity duration-200;
+	}
+
+	.fi-item {
+		@apply flex-auto min-w-0;
+		@apply flex items-center gap-base;
+	}
+
+	// [Item input & content]
+	.fi-input {
+		@apply border-none bg-none bg-transparent outline-none min-w-0;
+		font: inherit;
+	}
+
+	.fi-unit {
+		@apply text-muted;
+	}
+
+	// [Separator]
+	.fi-separator {
+		@apply inline-flex w-px h-full;
+		background-color: var(--accent-200);
+		min-height: 16px;
+	}
+
+	// [Padding adjustment: Padding on inner input control instead of form-field control]
+	.fi-padding {
+		margin: 0 calc(var(--input-md-x-padding) * -1);
+
+		.fi-item {
+			padding: 0 var(--input-md-x-padding);
+		}
+	}
+
+	// [Common base class]
+	.fi-host {
+		&.floating {
+			.fi-container {
+				@apply opacity-100;
+			}
+		}
+	}
+
+	// [Disabled]
+	.mat-form-field-disabled {
+		.fi-item {
+			@apply opacity-disabled;
+		}
+	}
+
+	// [Age field]
+	.fi-type-age {
+		.fi-input {
+			@apply text-right;
+		}
+	}
+}
+
+// [BP (mm Hg)]
+.mm-form-field {
+	@apply flex border border-accent-200 rounded-xxs items-center;
+	.mm-form-field-details {
+		@apply p-xs  border-none rounded-xxs text-accent-400 w-full;
+		&:focus-visible {
+			@apply outline-none;
+		}
+		// for number type increment decrement control hide
+		&.inc-dec-remover::-webkit-outer-spin-button,
+		&.inc-dec-remover::-webkit-inner-spin-button {
+			-webkit-appearance: none;
+			margin: 0;
+		}
+
+		/* Firefox */
+		&.inc-dec-remover[type="number"] {
+			-moz-appearance: textfield;
+		}
+	}
+
+	.mm-separator {
+		@apply text-h7 text-accent-400;
+	}
+
+	&:focus-within {
+		@apply border border-primary-500;
+	}
+}

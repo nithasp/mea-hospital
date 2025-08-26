@@ -1,0 +1,33 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+	<section
+		class="cal-cell-top px-0.5 py-xs h-full"
+		[ngClass]="{ 'border-l-2 border-cyan-500 bg-cyan-100': schedules?.length }">
+		<span class="cal-day-number">{{ scheduleData?.date | calendarDate : "monthViewDayNumber" : locale }}</span>
+
+		<ng-container *ngIf="schedules?.length">
+
+			<div class="flex gap-0.5 justify-around" (click)="openAptList($event)">
+        <div class="flex items-center gap-0.5 bg-white rounded p-xxs w-fit">
+          <app-icon [size]="'sm'" [icon]="'date-range'" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-body4">{{ totalCount }}</span>
+        </div>
+
+        <div class="flex items-center gap-0.5 bg-white rounded p-xxs w-fit">
+          <app-icon [size]="'sm'" [icon]="'verify-check'" [classRoot]="'text-cyan-default'"></app-icon>
+          <span class="text-body4">{{ confirmedCount }}</span>
+        </div>
+
+        <div class="flex items-center gap-0.5 bg-white rounded p-xxs w-fit">
+          <app-icon [size]="'sm'" [icon]="'cancel'" [classRoot]="'text-warn-default'"></app-icon>
+          <span class="text-body4">{{ cancelledCount }}</span>
+        </div>
+      </div>
+
+			<section class="flex flex-wrap gap-xs my-2">
+				<ng-container *ngFor="let event of scheduleEventData">
+					<app-individual-plan-chip class="w-[48%]" [plan]="event"></app-individual-plan-chip>
+				</ng-container>
+			</section>
+		</ng-container>
+	</section>
+</ng-container>

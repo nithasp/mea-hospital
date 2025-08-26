@@ -1,0 +1,45 @@
+<ng-container *transloco="let t; read: 'setting'">
+	<app-modal (submitted)="submit()" [isLoading]="isSubmitting" [title]="t('Device')" [templateFooter]="footer">
+		<form [formGroup]="formGroup">
+			<div class="grid-form grid-cols-2 gap-form">
+				<app-input-text
+					[control]="formGroup.controls.code"
+					[label]="'รหัสอุปกรณ์'"
+					[placeholder]="'รหัสอุปกรณ์'"
+					class="col-span-1"></app-input-text>
+				<app-input-text
+					[control]="formGroup.controls.name"
+					[label]="'ชื่ออุปกรณ์'"
+					[placeholder]="'ชื่ออุปกรณ์'"
+					class="col-span-1"></app-input-text>
+				<app-input-text
+					[type]="'number'"
+					[control]="formGroup.controls.amount"
+					[label]="'ยอดเงิน'"
+					[placeholder]="'ยอดเงิน'"
+					class="col-span-1"></app-input-text>
+				<app-input-text
+					[type]="'number'"
+					[control]="formGroup.controls.withdrawal_cycle"
+					[label]="'รอบการเบิกอุปกรณ์ (ปี)'"
+					[placeholder]="'รอบการเบิกอุปกรณ์ (ปี)'"
+					class="col-span-1"></app-input-text>
+			</div>
+		</form>
+	</app-modal>
+
+	<ng-template #footer>
+		<div class="border-t border-hr flex p-sm w-full" [ngClass]="'justify-end'">
+			<div>
+				<app-button [elementId]="'mod-can'" [mat-dialog-close]="false" [variant]="'basic'">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+				<app-button [elementId]="'mod-save'" [type]="'submit'" (clicked)="submit()">
+					<span>{{ t("Save") }}</span>
+					<app-icon [icon]="'check'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

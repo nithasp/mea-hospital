@@ -1,0 +1,89 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+	<ng-container *ngIf="supplierForm.controls as controls">
+		<div class="grid grid-cols-5 gap-4 p-4 col-span-full">
+			<h1 class="text-h7 text-primary-900 col-span-full">{{ t("principal") + " : " }}</h1>
+
+			<app-select
+				[isDisabled]="!controls.vendorIds.value"
+        [pageConfigV2]="pricipleSupplierIdFilter" 
+				[apiCallV2]="principleListApiById"
+				[isV2Apis]="true"
+				[elementId]="'supplier-id-select'"
+				[control]="controls.principalIds"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[placeholder]="t('supplier_id') + ' : '"
+				[isSubscript]="false"
+				(selectionChanged)="onPrincipalIdChanges($event)">
+			</app-select>
+			<app-select
+				class="col-span-3"
+				[isDisabled]="!controls.vendorIds.value"
+        [pageConfigV2]="pricipleSupplierNameFilter" 
+				[apiCallV2]="principleListApiByName"
+				[isV2Apis]="true"
+				[elementId]="'principal-id-select'"
+				[control]="controls.principalIds"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[placeholder]="t('principal_name') + ' : '"
+				[isSubscript]="false"
+				(selectionChanged)="onPrincipalIdChanges($event)">
+			</app-select>
+			<app-select
+				[elementId]="'contact-person-id-select'"
+				[options]="contactPersonsOptions"
+				[control]="controls.principalContactPersonId"
+				[isAsyncData]="false"
+				[isMultiple]="false"
+				[isSearchable]="true"
+				[placeholder]="t('contact_person') + ' : '"
+				[isDisabled]="!controls.principalIds.value">
+			</app-select>
+		</div>
+
+		<hr class="col-span-full" />
+
+		<div class="grid grid-cols-5 gap-4 p-4 col-span-full">
+			<h1 class="text-h7 text-primary-900 col-span-full">{{ t("manufacturer") + " : " }}</h1>
+
+			<app-select
+				[isDisabled]="!controls.principalIds.value"
+        [pageConfigV2]="manufacturerSupplierIdFilter" 
+				[apiCallV2]="manufactureListApiById"
+				[isV2Apis]="true"
+				[elementId]="'supplier-id-select'"
+				[control]="controls.manufacturerIds"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[placeholder]="t('supplier_id') + ' : '"
+				[isSubscript]="false"
+				(selectionChanged)="onManufacturerIdChanges($event)">
+			</app-select>
+			<app-select
+				[isDisabled]="!controls.principalIds.value"
+				class="col-span-3"
+        [pageConfigV2]="manufacturerSupplierNameFilter" 
+				[apiCallV2]="manufactureListApiByName"
+				[isV2Apis]="true"
+				[elementId]="'manufacturer-id-select'"
+				[control]="controls.manufacturerIds"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[placeholder]="t('manufacturer_name') + ' : '"
+				[isSubscript]="false"
+				(selectionChanged)="onManufacturerIdChanges($event)">
+			</app-select>
+			<app-select
+				[elementId]="'contact-person-id-select'"
+				[options]="contactPersonsOptions"
+				[control]="controls.manufacturerContactPersonId"
+				[isAsyncData]="false"
+				[isMultiple]="false"
+				[isSearchable]="true"
+				[placeholder]="t('contact_person') + ' : '"
+				[isDisabled]="!controls.manufacturerIds.value">
+			</app-select>
+		</div>
+	</ng-container>
+</ng-container>

@@ -1,0 +1,401 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<section class="event-scheduler flex flex-col gap-sm">
+		<div class="flex w-full items-center gap-sm {{ dateSelectionOnLeft ? 'justify-between' : 'justify-end' }}">
+			<div class="flex items-center gap-sm">
+				<app-button
+					[color]="'accent'"
+					mwlCalendarPreviousView
+					[daysInWeek]="daysInWeek"
+					[view]="validViewMode"
+					[(viewDate)]="viewDate"
+					(viewDateChange)="emitDataChanges($event); closeOpenMonthViewDay()">
+					<app-icon [icon]="'arrow-left'"></app-icon>
+				</app-button>
+
+				<div>
+					<h3>
+						<ng-container
+							*ngIf="
+								viewSelectControl.value === CalendarView.Week || viewSelectControl.value === '3days';
+								else dayMonthView
+							">
+							{{ viewDate | calendarDate : validViewMode + "ViewTitle" : locale : 0 : undefined : daysInWeek - 1 }}
+						</ng-container>
+						<ng-template #dayMonthView>
+							<app-input-day-month-year
+								[viewMode]="
+									viewSelectControl.value === 'list'
+										? CalendarView.Month
+										: $any(viewSelectControl.value) ?? CalendarView.Month
+								"
+								[selectedDate]="viewDate"
+								(dateChanged)="inputDateChanged($event)"></app-input-day-month-year>
+						</ng-template>
+					</h3>
+				</div>
+
+				<app-button
+					[color]="'accent'"
+					mwlCalendarNextView
+					[daysInWeek]="daysInWeek"
+					[view]="validViewMode"
+					[(viewDate)]="viewDate"
+					(viewDateChange)="emitDataChanges($event); closeOpenMonthViewDay()">
+					<app-icon [icon]="'arrow-right'"></app-icon>
+				</app-button>
+			</div>
+
+			<div>
+				<ng-container *ngIf="viewSelectionMode === 'dropdown'; else tabTemplate">
+					<app-select
+						[size]="'sm'"
+						[control]="viewSelectControl"
+						[options]="viewList"
+						[isAsyncData]="false"
+						[isSubscript]="false"
+						[isClearable]="false"
+						[optionTemplateRef]="optionTemplate"
+						[labelTemplateRef]="labelTemplateRef"
+						(selectionChanged)="calendarViewChange($event)">
+						<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplate>
+							{{ t(item.value) }}
+						</ng-template>
+						<ng-template #labelTemplateRef ng-optgroup-tmp let-index="index" let-item="data" let-search="search">
+							{{ t(item.value) }}
+						</ng-template>
+					</app-select>
+				</ng-container>
+
+				<ng-template #tabTemplate>
+					<app-tab
+						[tabs]="viewTabList"
+						[tabIndex]="selectedTabIndex"
+						(tabChanged)="viewTabChange($event, 'tab-change')"
+						[classRoot]="'tab-boxed body-content-hidden'"></app-tab>
+				</ng-template>
+
+				<ng-template #tabViewTemplate></ng-template>
+			</div>
+		</div>
+
+		<ng-container *ngIf="eventMode === 'STAFF' && isEventLoad; else loadViewSelectControl">
+			<app-event-blank-template></app-event-blank-template>
+		</ng-container>
+
+		<ng-template #loadViewSelectControl>
+			<ng-container [ngSwitch]="viewSelectControl.value">
+				<div class="h-[calc(100vh-15rem)] overflow-auto bg-white">
+					<ng-container *ngIf="!isLoading; else loaderTemplate">
+						<ng-container [ngTemplateOutlet]="monthCalendarTemplate" *ngSwitchCase="CalendarView.Month"></ng-container>
+						<ng-container [ngTemplateOutlet]="weekCalendarTemplate" *ngSwitchCase="CalendarView.Week"></ng-container>
+						<ng-container [ngTemplateOutlet]="weekCalendarTemplate" *ngSwitchCase="'3days'"></ng-container>
+						<ng-container [ngTemplateOutlet]="dayCalendarTemplate" *ngSwitchCase="CalendarView.Day"></ng-container>
+						<ng-container
+							[ngTemplateOutlet]="listViewTemplate"
+							[ngTemplateOutletContext]="{ data: events, locale }"
+							*ngSwitchCase="'list'"></ng-container>
+					</ng-container>
+
+					<ng-template #loaderTemplate>
+						<app-loader-content [isLoading]="isLoading"></app-loader-content>
+					</ng-template>
+				</div>
+			</ng-container>
+		</ng-template>
+
+		<!-- ?/// STAFF Mode -->
+		<ng-container *ngIf="eventMode === 'STAFF'; else defaultRoomMode">
+			<!-- header template -->
+			<ng-template #headerEvenTemplate>
+				<div *ngIf="events.length > 0" class="header-event-info">
+					{{ events[0].meta.staff_name }}
+				</div>
+			</ng-template>
+
+			<!-- STAFF Month Calendar Template -->
+			<!-- (dayClicked)="dayClicked($event.day); changeDay($event.day.date)"
+					(eventClicked)="handleEvent('Clicked', $event.event)"
+					(eventTimesChanged)="eventTimesChanged($event)" -->
+			<ng-template #monthCalendarTemplate>
+				<ng-container [ngTemplateOutlet]="headerEvenTemplate"></ng-container>
+				<mwl-calendar-month-view
+					[viewDate]="viewDate"
+					[events]="events"
+					[locale]="locale"
+					[refresh]="refresh"
+					[activeDayIsOpen]="false"
+					[cellTemplate]="customMonthEventTemplate"
+					(mwlClick)="onEmptySlotClicked($event)"
+					(eventClicked)="handleEvent('Clicked', $event.event)">
+				</mwl-calendar-month-view>
+			</ng-template>
+
+			<!-- STAFF Week Calendar Template -->
+			<ng-template #weekCalendarTemplate>
+				<ng-container [ngTemplateOutlet]="headerEvenTemplate"></ng-container>
+				<mwl-calendar-week-view
+					[viewDate]="viewDate"
+					[events]="events"
+					[refresh]="refresh"
+					[locale]="locale"
+					[daysInWeek]="daysInWeek"
+					[hourDuration]="15"
+					[hourSegments]="1"
+					[hourSegmentHeight]="40"
+					[eventTemplate]="customWeekEventTemplate"
+					(hourSegmentClicked)="handleHourClick($event)"
+					(eventClicked)="handleEvent('Clicked', $event.event)"
+					(eventTimesChanged)="eventTimesChanged($event)"
+					(dayHeaderClicked)="weekdayHeaderClicked($event)">
+				</mwl-calendar-week-view>
+			</ng-template>
+			<!-- STAFF Day Calendar Template   using hourSegmentTemplate -->
+			<ng-template #dayCalendarTemplate>
+				<ng-container [ngTemplateOutlet]="headerEvenTemplate"></ng-container>
+				<ng-container *ngIf="allowMultiplePerDay; else perDoctorTemplate">
+					<mwl-calendar-week-view-header [customTemplate]="headerTemplate"> </mwl-calendar-week-view-header>
+					<ng-template #headerTemplate let-data="weekEvent">
+						<div *ngFor="let day of events; let i = index">{{ day.meta.staff_name }}</div>
+					</ng-template>
+
+					<mwl-calendar-week-view
+						class="cal-day-view"
+						[daysInWeek]="events.length"
+						[viewDate]="viewDate"
+						[events]="events"
+						[locale]="locale"
+						[refresh]="refresh"
+						[hourDuration]="15"
+						[hourSegments]="1"
+						[eventTemplate]="customDayEventTemplate"
+						[hourSegmentHeight]="46"
+						(mwlClick)="onEmptySlotClicked($event)"
+						(hourSegmentClicked)="handleHourClick($event)"
+						(eventClicked)="handleEvent('Clicked', $event.event)"
+						(eventTimesChanged)="eventTimesChanged($event)">
+					</mwl-calendar-week-view>
+				</ng-container>
+
+				<ng-template #perDoctorTemplate>
+					<mwl-calendar-day-view
+						class="cal-day-view"
+						[viewDate]="viewDate"
+						[events]="events"
+						[locale]="locale"
+						[refresh]="refresh"
+						[hourDuration]="15"
+						[hourSegments]="1"
+						[hourSegmentHeight]="46"
+						[eventTemplate]="customDayEventTemplate"
+						(hourSegmentClicked)="handleHourClick($event)"
+						(eventClicked)="handleEvent('Clicked', $event.event)"
+						(eventTimesChanged)="eventTimesChanged($event)">
+					</mwl-calendar-day-view>
+				</ng-template>
+			</ng-template>
+			<ng-template #customDayEventTemplate let-data="day" let-locale="locale">
+				<ng-container
+					[ngTemplateOutlet]="eventsViewTemplateRef"
+					[ngTemplateOutletContext]="{ data, locale, mode: viewSelectControl.value }"></ng-container>
+			</ng-template>
+
+			<ng-template #customWeekEventTemplate let-data="week" let-locale="locale">
+				<ng-container
+					[ngTemplateOutlet]="weeksCellTemplateRef"
+					[ngTemplateOutletContext]="{ data, locale, mode: viewSelectControl.value }"></ng-container>
+			</ng-template>
+
+			<ng-template #customMonthEventTemplate let-data="month" let-locale="locale">
+				<ng-container
+					[ngTemplateOutlet]="monthCellTemplateRef"
+					[ngTemplateOutletContext]="{ data, locale, mode: viewSelectControl.value }"></ng-container>
+			</ng-template>
+		</ng-container>
+
+		<!-- ?/// END STAFF Mode -->
+
+		<ng-template #defaultRoomMode>
+			<ng-template #monthCalendarTemplate>
+				<mwl-calendar-month-view
+					[viewDate]="viewDate"
+					[events]="events"
+					[locale]="locale"
+					[refresh]="refresh"
+					[activeDayIsOpen]="false"
+					[cellTemplate]="customCellTemplate"
+					(dayClicked)="dayClicked($event.day); changeDay($event.day.date)"
+					(eventClicked)="handleEvent('Clicked', $event.event)"
+					(eventTimesChanged)="eventTimesChanged($event)">
+				</mwl-calendar-month-view>
+			</ng-template>
+
+			<ng-template #weekCalendarTemplate>
+				<ng-container *ngIf="allowMultiplePerDay; else singleWeekTemplate">
+					<app-week-room-view
+						[rooms]="rooms"
+						[viewDate]="viewDate"
+						[events]="events"
+						[locale]="locale"
+						[refresh]="refresh"
+						[daysInWeek]="daysInWeek"
+						[hourDuration]="30"
+						[hourSegments]="1"
+						[hourSegmentHeight]="46"
+						[eventTemplate]="customEventTemplate"
+						(hourSegmentClicked)="handleHourClick($event)"
+						(hourSegmentClickEvent)="handleHourClick($event)"
+						(eventClicked)="handleEvent('Clicked', $event.event)"
+						(eventTimesChanged)="eventTimesChanged($event)"
+						(userChanged)="roomChanged($event)">
+					</app-week-room-view>
+				</ng-container>
+
+				<ng-template #singleWeekTemplate>
+					<mwl-calendar-week-view
+						[viewDate]="viewDate"
+						[events]="events"
+						[refresh]="refresh"
+						[locale]="locale"
+						[refresh]="refresh"
+						[daysInWeek]="daysInWeek"
+						[hourDuration]="30"
+						[hourSegments]="1"
+						[hourSegmentHeight]="46"
+						[eventTemplate]="customEventTemplate"
+						(hourSegmentClicked)="handleHourClick($event)"
+						(eventClicked)="handleEvent('Clicked', $event.event)"
+						(eventTimesChanged)="eventTimesChanged($event)"
+						(dayHeaderClicked)="weekdayHeaderClicked($event)">
+					</mwl-calendar-week-view>
+				</ng-template>
+			</ng-template>
+
+			<ng-template #dayCalendarTemplate>
+				<ng-container *ngIf="allowMultiplePerDay; else singleDayTemplate">
+					<app-day-room-view
+						[rooms]="rooms"
+						[viewDate]="viewDate"
+						[events]="events"
+						[locale]="locale"
+						[refresh]="refresh"
+						[hourDuration]="30"
+						[hourSegments]="1"
+						[hourSegmentHeight]="46"
+						[eventTemplate]="customEventTemplate"
+						(hourSegmentClicked)="handleHourClick($event)"
+						(hourSegmentClickEvent)="handleHourClick($event)"
+						(eventClicked)="handleEvent('Clicked', $event.event)"
+						(eventTimesChanged)="eventTimesChanged($event)"
+						(userChanged)="roomChanged($event)">
+					</app-day-room-view>
+				</ng-container>
+
+				<ng-template #singleDayTemplate>
+					<mwl-calendar-day-view
+						[viewDate]="viewDate"
+						[events]="events"
+						[locale]="locale"
+						[refresh]="refresh"
+						[hourDuration]="30"
+						[hourSegments]="1"
+						[hourSegmentHeight]="46"
+						[eventTemplate]="customEventTemplate"
+						(hourSegmentClicked)="handleHourClick($event)"
+						(eventClicked)="handleEvent('Clicked', $event.event)"
+						(eventTimesChanged)="eventTimesChanged($event)">
+					</mwl-calendar-day-view>
+				</ng-template>
+			</ng-template>
+
+			<ng-template #customCellTemplate let-data="day">
+				<ng-container *ngIf="monthCellTemplateRef; else defaultEventsTemplate">
+					<ng-container
+						[ngTemplateOutlet]="monthCellTemplateRef"
+						[ngTemplateOutletContext]="{ data, locale }"></ng-container>
+				</ng-container>
+
+				<ng-template #defaultEventsTemplate>
+					<div class="cal-cell-top">
+						<span class="cal-day-number">{{ data?.date | calendarDate : "monthViewDayNumber" : locale }}</span>
+
+						<ng-container *ngIf="data?.inMonth && data.events?.length">
+							<div class="flex flex-col gap-xxs my-xs">
+								<ng-container *ngFor="let status of getCurrentDaySummary(data.events) | keyvalue">
+									<app-text-badge
+										[classRoot]="'w-full mx-2 !justify-between'"
+										[status]="$any(statusMapping[status.key]) ?? 'neutral'">
+										<span>{{ status.key }}</span>
+										<app-text-badge
+											[isInverse]="true"
+											[size]="'sm'"
+											[status]="$any(statusMapping[status.key]) ?? 'neutral'"
+											>{{ status.value.length }}
+										</app-text-badge>
+									</app-text-badge>
+								</ng-container>
+							</div>
+						</ng-container>
+					</div>
+				</ng-template>
+			</ng-template>
+
+			<ng-template #customEventTemplate let-data="weekEvent" let-locale="locale">
+				<ng-container *ngIf="eventsViewTemplateRef; else defaultEventsTemplate">
+					<ng-container
+						[ngTemplateOutlet]="eventsViewTemplateRef"
+						[ngTemplateOutletContext]="{ data, locale, mode: viewSelectControl.value }"></ng-container>
+				</ng-container>
+
+				<ng-template #defaultEventsTemplate>
+					<!-- TODO: Need to move this to OR apt comp. using eventsViewTemplateRef & convert this to default template  -->
+					<ng-container [ngSwitch]="data.event?.meta?.status">
+						<ng-container *ngSwitchCase="'scheduling'">
+							<div class="event-card border-primary-500 border-2 bg-highlight">
+								<div class="flex">
+									<app-icon
+										[classRoot]="'cursor-pointer'"
+										[icon]="'delete'"
+										(clicked)="deleteEvent(data.event)"></app-icon>
+									<app-chip
+										class="truncate"
+										[iconPrefix]="'time'"
+										[status]="'primary'"
+										[iconPrefixMessage]="getFormattedAppointmentDate(data.event)">
+										{{ getFormattedAppointmentDate(data.event) }}
+									</app-chip>
+								</div>
+							</div>
+						</ng-container>
+
+						<ng-container *ngSwitchCase="'pending'">
+							<app-appointment-template
+								[eventData]="data.event"
+								[status]="'yellow'"
+								[backgroundColor]="'white'"></app-appointment-template>
+						</ng-container>
+
+						<ng-container *ngSwitchCase="'scheduled'">
+							<ng-container *ngIf="data.meta?.or_status !== 'accepted'; else acceptedTemplate">
+								<app-appointment-template [eventData]="data.event" [status]="'primary'"></app-appointment-template>
+							</ng-container>
+
+							<ng-template #acceptedTemplate>
+								<app-appointment-template
+									[eventData]="data.event"
+									[backgroundColor]="'white'"></app-appointment-template>
+							</ng-template>
+						</ng-container>
+
+						<ng-container *ngSwitchCase="'completed'">
+							<app-appointment-template [eventData]="data.event" [status]="'cyan'"></app-appointment-template>
+						</ng-container>
+
+						<ng-container *ngSwitchDefault>
+							<app-appointment-template [eventData]="data.event" [backgroundColor]="'white'"></app-appointment-template>
+						</ng-container>
+					</ng-container>
+				</ng-template>
+			</ng-template>
+		</ng-template>
+	</section>
+</ng-container>

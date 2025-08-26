@@ -1,0 +1,174 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<form (keydown.enter)="applyFilter()" [formGroup]="filterForm">
+		<div class="flex gap-sm">
+			<ng-content></ng-content>
+
+			<ng-container *ngFor="let item of _filters">
+				<ng-container [ngSwitch]="item.name">
+					<ng-container *ngSwitchCase="filterEnum.GROUP_CHECK_SELECT1">
+						<app-group-check-select
+							(valueChanged)="applyFilter()"
+							[checkboxObsFn]="$any(item.config).checkboxObs$"
+							[group]="getFormGroup(item.name)"
+							[isReset]="resetFlag"
+							[size]="'sm'"
+							[items]="$any(item.config).items">
+						</app-group-check-select>
+					</ng-container>
+					<ng-container *ngSwitchCase="filterEnum.GROUP_SELECT_SEARCH1">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="groupTextInputTemplate"></ng-container>
+					</ng-container>
+					<ng-container *ngSwitchCase="filterEnum.GROUP_SELECT_SEARCH2">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="groupTextInputTemplate"></ng-container>
+					</ng-container>
+					<ng-container *ngSwitchCase="filterEnum.GROUP_SELECT_SEARCH3">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="groupTextInputTemplate"></ng-container>
+					</ng-container>
+					<ng-container *ngSwitchCase="filterEnum.GROUP_SELECT_SEARCH4">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="groupTextInputTemplate"></ng-container>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="filterEnum.GROUP_DATE1">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="groupSelectDateTemplate"></ng-container>
+					</ng-container>
+					<ng-container *ngSwitchCase="filterEnum.GROUP_DATE2">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="groupSelectDateTemplate"></ng-container>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="filterEnum.TEXT_INPUT1">
+						<app-input-text
+							[control]="getFormControl(item.name)"
+							[listenValueChange]="true"
+							[label]="$any(item.config).label"
+							[placeholder]="$any(item.config).placeholder || t(placeholderText)"
+							[type]="$any(item.config).inputType"></app-input-text>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="filterEnum.DATE_INPUT1">
+						<app-input-date
+							[control]="getFormControl(item.name)"
+							[isSubscript]="false"
+							[label]="$any(item.config).label"
+							[maxDate]="$any(item.config).maxDate"
+							[minDate]="$any(item.config).minDate"
+							[size]="'sm'"></app-input-date>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_INPUT1">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="autoCompleteTemplate"></ng-container>
+					</ng-container>
+					<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_INPUT2">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="autoCompleteTemplate"></ng-container>
+					</ng-container>
+					<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_INPUT3">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="autoCompleteTemplate"></ng-container>
+					</ng-container>
+					<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_INPUT4">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="autoCompleteTemplate"></ng-container>
+					</ng-container>
+					<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_MASTER_INPUT1">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="autoCompleteMasterTemplate"></ng-container>
+					</ng-container>
+					<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_MASTER_INPUT2">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="autoCompleteMasterTemplate"></ng-container>
+					</ng-container>
+					<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_MASTER_INPUT3">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="autoCompleteMasterTemplate"></ng-container>
+					</ng-container>
+					<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_MASTER_INPUT5">
+						<ng-container
+							[ngTemplateOutletContext]="{ item: item }"
+							[ngTemplateOutlet]="autoCompleteMasterTemplate"></ng-container>
+					</ng-container>
+				</ng-container>
+			</ng-container>
+
+			<app-button (clicked)="resetFilter()" [size]="'md'" [variant]="'icon'" *ngIf="showFilterRefresh">
+				<app-icon [icon]="'refresh'"></app-icon>
+			</app-button>
+
+			<ng-content select="[end]"></ng-content>
+
+			<ng-template #groupTextInputTemplate let-item="item">
+				<app-group-select-search
+					(valueChanged)="applyFilter()"
+					[group]="getFormGroup(item.name)"
+					[isReset]="resetFlag"
+					[items]="$any(item.config).items"
+					[placeholder]="$any(item.config).isMultiple ? t('Search in') : t(filterSearchTextPlaceholderText)"
+					[inputTextPlaceholder]="($any(item.config).placeholder$ | async) ?? t('Search here')"
+					[size]="'sm'"
+					[isMultiple]="$any(item.config).isMultiple"
+					[showCheckbox]="$any(item.config).showCheckbox"
+					[regexPattern]="regexPattern"
+					[type]="$any(item.config).inputType"></app-group-select-search>
+			</ng-template>
+			<ng-template #autoCompleteTemplate let-item="item">
+				<app-select
+					(selectionChanged)="applyFilter()"
+					[apiCall]="$any(item.config).dataObs$"
+					[control]="getFormControl(item.name)"
+					[isClearable]="!$any(item.config).preventClear"
+					[isAsyncData]="true"
+					[isDisabled]="!!getFormControlValue($any(item.disabledOn))"
+					[isInline]="true"
+					[isMultiple]="$any(item.config).multiple"
+					[isPaginatedData]="!!$any(item.config).isPaginatedData"
+					[showCheckbox]="$any(item.config).showCheckbox"
+					[isSearchable]="$any(item.config).searchable"
+					[isSubscript]="false"
+					[placeholder]="$any(item.config).placeholder$ | async"
+					[size]="'sm'"></app-select>
+			</ng-template>
+			<ng-template #autoCompleteMasterTemplate let-item="item">
+				<app-master-select
+					(selectionChanged)="applyFilter()"
+					[control]="getFormControl(item.name)"
+					[isDisabled]="!!getFormControlValue($any(item.disabledOn))"
+					[isInline]="true"
+					[isMultiple]="$any(item.config).multiple"
+					[isPaginatedData]="!!$any(item.config).isPaginatedData"
+					[isSearchable]="$any(item.config).searchable"
+					[isSubscript]="false"
+					[placeholder]="$any(item.config).placeholder$ | async"
+					[size]="'sm'"
+					[type]="$any(item.config).type"></app-master-select>
+			</ng-template>
+
+			<ng-template #groupSelectDateTemplate let-item="item">
+				<app-group-date
+					(valueChanged)="applyFilter()"
+					[group]="getFormGroup(item.name)"
+					[isReset]="resetFlag"
+					[items]="$any(item.config).items"
+					[size]="'sm'"></app-group-date>
+			</ng-template>
+		</div>
+	</form>
+</ng-container>

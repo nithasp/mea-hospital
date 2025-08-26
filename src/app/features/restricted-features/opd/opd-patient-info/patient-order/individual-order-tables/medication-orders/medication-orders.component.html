@@ -1,0 +1,601 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div *ngIf="!disableAlerts" class="my-2">
+    <ng-container [ngSwitch]="checkHistoryFlag">
+      <ng-container *ngSwitchCase="1">
+        <app-flag *ngIf="notifyFlagVisible" [status]="'yellow'" [icon]="'info'"
+          [title]="t('duplicate_order_same_visit', { item: checkedItemName })" [classTitle]="'text-accent-default'"
+          [isBold]="false" [isClosable]="true" (closeClicked)="notifyFlagVisible = false"></app-flag>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="-1">
+        <app-flag *ngIf="notifyFlagVisible" [status]="'error'" [icon]="'info'"
+          [title]="t('document_attached', { document_name: '' })" [classTitle]="'text-accent-default'"
+          [isBold]="false"></app-flag>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="2">
+        <app-flag *ngIf="notifyFlagVisible" [status]="'yellow'" [icon]="'info'"
+          [title]="t('max_dispensing_qty_exceeded')" [classTitle]="'text-accent-default'" [isBold]="false"
+          [isClosable]="true" (closeClicked)="notifyFlagVisible = false"></app-flag>
+      </ng-container>
+    </ng-container>
+
+    <ng-container *ngIf="showAlerts && medicationAlertsList.length">
+      <app-stacked-flag [title]="t('medication_order_alerts', { count: medicationAlertsList.length })" [icon]="'info'"
+        [isBold]="false" [status]="'danger'" [flagData]="medicationAlertsList" (handleStackedClose)="closeAlerts()"
+        (handleIndividualClose)="closeIndividualAlerts($event)"></app-stacked-flag>
+    </ng-container>
+    <ng-template #fillDueDocumentTemplate>
+      <span class="text-label3 cursor-pointer font-normal flex gap-xxs items-center" (click)="openDueDocument(0)">
+        <app-icon [size]="'sm'" [icon]="'form-management'"> </app-icon>
+        {{ t("fill_in_document") }}
+      </span>
+    </ng-template>
+  </div>
+  <app-individual-order-tables [isMasterPackage]="isMasterPackage" [catalogId]="'medication'" [title]="'medication'"
+    [titleIcon]="'capsule-pill'" [itemsCount]="rowsData.length" [mode]="mode" [componentFrom]="componentFrom"
+		[showPrint]="true" (printClicked)="printMedication()"
+    [on_behalf]="rowsData" (addRowClicked)="addRow()" (deleteRowClicked)="deleteRow($event)"
+    (deleteCatalogClicked)="deleteCatalog($event)" (usageTypeChanged)="usageTypeChanged($event)">
+    <ng-container slotTable>
+      <app-generic-form-table class="mt-2 catalog-form-table" [isLoading]="isLoading" [columns]="columns"
+        [rawData]="formValues" [formData]="rowsData" [showPaginator]="false" [isFullBorder]="true"
+        [isRowSelectable]="isRowSelectable"
+        [isRowClickDisabled]="true"
+        [rowDisabler]="medRowDisabler" [cellTemplate]="{
+          drug_item_id: medicationTemplate,
+          prescription_item: prescriptionTemplate,
+          duration: durationTemplate,
+          order_type: orderTypeTemplate,
+          medication_quantity: (isMasterPackage || (isMasterPackage && mode === 'edit'))? quantityTemplateMaster : quantityTemplate,
+          start_date: startDateTemplate,
+          note: noteTemplate,
+          outlet: outletTemplate,
+          batch: batchTemplate,
+          ordered_by : orderedByTemplate,
+          unit_price: unitPriceTemplate,
+          price: priceTemplate
+      }"
+        [rowSelectionFormatter]="rowSelectionFormatter"
+        (rowSelectionChanged)="onRowSelectionChanged($event)">
+			</app-generic-form-table>
+		</ng-container>
+	</app-individual-order-tables>
+
+  <ng-template #medicationTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container *ngIf="isEditMode(row); else viewItemName">
+      <div class="!flex items-center gap-x-sm"
+        [ngClass]="{ 'stat-orders': row?.controls?.medication_item_type_name?.value !== 'Home Med' && mode === 'edit' }">
+        <ng-container *ngIf="fetchingCheckAlerts[index]">
+          <app-loader class="basis-4" [isLoading]="fetchingCheckAlerts[index]"></app-loader>
+        </ng-container>
+        <ng-container *ngIf="allMedicationAlertsList?.[index]?.length">
+          <app-icon [icon]="'info'" [popoverTriggerFor]="popoverAlert" [popoverTriggerOn]="'hover'" class="rounded-full p-1 {{
+							hasBlockedOrders(allMedicationAlertsList[index]) ? 'bg-warn-100' : 'bg-yellow-100'
+						}}" [classRoot]="
+							hasBlockedOrders(allMedicationAlertsList[index]) ? 'text-warn-default' : 'text-yellow-default'
+						"></app-icon>
+          <app-popover #popoverAlert="popover" [classList]="'popover-radius-sm popover-dark-bg'" [fixedWidth]="350">
+            <div class="flex flex-col gap-sm p-1">
+              <ng-container *ngFor="let items of allMedicationAlertsList[index]">
+                <div class="flex gap-xxs">
+                  <app-icon [icon]="'status'" [classRoot]="
+											items.status === statusFlag.yellow ? 'text-yellow-default' : 'text-warn-default'
+										"></app-icon>
+                  {{ (items.title$ | async) ?? items.title }}
+                </div>
+              </ng-container>
+            </div>
+          </app-popover>
+        </ng-container>
+        <!-- <ng-container *ngIf="showingSameFamilyDrug[index]">
+		<app-create-order-info			<app-icon
+						[icon]="'info'"
+						[mode]="'popover'"
+						[popoverTriggerOn]="'hover'"
+						[message]="t('same_family_medication')"
+						[popoverClass]="'popover-radius-sm popover-dark-bg'"
+						[popoverPrefixIcon]="'status'"
+						[popoverPrefixIconClass]="'text-yellow-default'"
+						class="rounded-full p-1 bg-yellow-100"
+						[classRoot]="'text-yellow-default'"></app-icon>
+				</ng-container> -->
+
+        <app-select #medicationSelect [isAsyncData]="true" [control]="row?.controls?.drug_item_id"
+          [excludeSelectedItems]="true" [isReload]="row?.controls?.is_reload?.value"
+          [defaultSelectionValue]="row?.controls?.drug_item_id?.value" [isEditableSearchTerm]="true" [isV2Apis]="true"
+          [apiCallV2]="itemNameApi" [isSearchable]="true" [optionTemplateRef]="optionTemplateRef"
+          [labelTemplateRef]="labelTemplateRef"
+          [classRoot]="'no-floating-placeholder borderless custom-label-auto-height'" [showSideChecked]="true"
+          [isChipVisible]="false" [isSetDefaultValue]="false" [setInitialValueAsDefault]="false"
+          [placeholder]="t('search_medication')" [isClearable]="mode === 'add'"
+          [isGetPatchedDisplayItem]="isGetInitialPatchValue"
+          (getPatchedDisplayItem)="initialSelection($event, index)"
+          (selectionChanged)="selectionChanged($event, index)" class="flex-1">
+          <ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+            <div class="flex flex-col my-1">
+              <span class="text-body3">{{ item.value }}</span>
+              <span class="text-primary-500 text-bold text-body4">{{ item.data.item_id }}</span>
+            </div>
+          </ng-template>
+
+          <ng-template let-index="index" let-item="data" let-search="search" ng-label-tmp #labelTemplateRef>
+            <div class="flex flex-col">
+              <span class="text-body3">{{ item.value }}</span>
+              <span class="text-primary-500 text-bold text-body4">{{ item?.data?.item_id }}</span>
+            </div>
+          </ng-template>
+        </app-select>
+        <app-chip-set *ngIf="orderOrigin === 'Admit'" class="pr-2" [list]="'Admit'"></app-chip-set>
+        <div class="mb-4">
+          <ng-container *ngIf="mode === 'add'; else formEditTemplate">
+            <div class="!block">
+
+
+            <app-button *ngIf="showingHadForm[index] || showDueForm[index] || showDrugConsentForm[index] || showNonFormularyForm[index]"
+              [variant]="'dashed'" [color]="checkConsent(index) ? 'primary' : 'warn'" [size]="'md'"
+              (clicked)="openForms(index, row.getRawValue())">
+              <app-icon class="mt-1 mb-1" [icon]="'form-management'"></app-icon>
+            </app-button>
+          </div>
+          </ng-container>
+          <ng-template #formEditTemplate>
+            <app-button *ngIf="getFormVisibility(index)" [variant]="'dashed'"
+              [color]="checkConsent(index) ? 'primary' : 'warn'" [size]="'md'"
+              (clicked)="openPlacedForms(index, row.getRawValue())">
+              <app-icon class="mt-1 mb-1" [icon]="'form-management'"></app-icon>
+            </app-button>
+          </ng-template>
+        </div>
+      </div>
+    </ng-container>
+    <ng-template #viewItemName>
+      <div class="flex flex-col px-3">
+        <span class="text-body3">{{ row.controls.medication_item_name.value }}</span>
+        <span class="text-primary-500 text-bold text-body4">{{ row.controls.medication_item_id.value }}</span>
+      </div>
+    </ng-template>
+  </ng-template>
+
+  <ng-template #orderedByTemplate let-col="colDef" let-index="index" let-row>
+    {{ row?.controls?.created_by?.value | isEmpty }}
+  </ng-template>
+
+  <ng-template #prescriptionTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container *ngIf="isEditMode(row); else medicationTemplate">
+      <ng-container *ngFor="
+					let medication of row.controls.prescription_item.controls as FormArray;
+					let templateIndex = index;
+					let isLast = last
+				">
+        <section class="flex flex-row py-1">
+          <section class="flex justify-between items-center w-full gap-xs group">
+            <app-select [isAsyncData]="true" [control]="medication.controls.selected_prescription"
+              [showHeaderTemplate]="true" [isEditableSearchTerm]="true" [excludeSelectedItems]="true" [isV2Apis]="true"
+              [apiCallV2]="prescriptionCodeApi" [pageConfigV2]="prescriptionCodeFilter" [isSearchable]="true"
+              [optionTemplateRef]="optionTemplateRef" [headerTemplateRef]="prescriptionHeaderTemp"
+              [labelTemplateRef]="labelTemplateRef"
+              [classRoot]="'no-floating-placeholder borderless custom-label-auto-height'" [showSideChecked]="true"
+              [placeholder]="t('search_prescription_code')" [isClearable]="mode === 'add'"
+              [addTag]="prescriptionCodeFreeText" [selectedTags]="getSelectedPrescriptionTag(medication)"
+              (selectionChanged)="prescriptionChanged($event, index, templateIndex)" class="flex-1"
+              [ngClass]="{ hidden: !!medication.controls.prescription_code_id.value }">
+              <ng-template #prescriptionHeaderTemp>
+                <span class="text-accent-400 text-body3">{{ t("prescription_code_template") }}</span>
+              </ng-template>
+
+              <ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+                <div class="flex flex-col my-1">
+                  <span class="text-body3">{{ item.value }}</span>
+                  <app-chip-set [isClickable]="false" [list]="formatKeywordData(item?.data)"
+                    [displayedChipCount]="formatKeywordData(item?.data).length"></app-chip-set>
+                </div>
+              </ng-template>
+
+              <ng-template let-index="index" let-item="data" let-search="search" ng-label-tmp #labelTemplateRef>
+                <div class="flex flex-col">
+                  <span class="text-body3">{{ item.value ?? item.id }}</span>
+                  <span class="text-primary-500 text-bold text-body4">{{ item?.data?.item_id }}</span>
+                </div>
+              </ng-template>
+            </app-select>
+
+            <app-edit-prescription-template [ngClass]="{ hidden: !medication.controls.prescription_code_id.value }"
+              class="w-full" [mode]="mode" [status]="row.controls.order_item_status.value" [templateForm]="medication"
+              (quantityUpdated)="medicationDurationChange(index, templateIndex)" (updateClicked)="valueUpdated(index)"
+              (clearItemClicked)="prescriptionTemplateCleared(index, templateIndex)"></app-edit-prescription-template>
+
+            <div *ngIf="!isSinglePrescription" class="hidden group-hover:block">
+              <div class="flex gap-xs">
+                <ng-container
+                  *ngIf="row.controls.order_item_status.value === 'pending' || !row.controls.order_item_status.value">
+                  <app-button [size]="'sm'" (clicked)="addMoreMedication(index)">
+                    <app-icon [icon]="'plus'"></app-icon>
+                  </app-button>
+                </ng-container>
+                <app-button [size]="'sm'" [status]="'error'" [color]="'accent'"
+                  (clicked)="deletePrescription(index, templateIndex)"
+                  [isDisabled]="row.controls.prescription_item.controls.length <= 1">
+                  <app-icon [classRoot]="'text-red-default'" [icon]="'delete'"></app-icon>
+                </app-button>
+                <app-button class="-mt-1" [variant]="'icon'" [popoverTriggerFor]="popover" [popoverTriggerOn]="'hover'">
+                  <app-icon [icon]="'info'" [classRoot]="'text-primary-default'"></app-icon>
+                </app-button>
+              </div>
+            </div>
+
+            <div class="block {{ isSinglePrescription ? '' : 'group-hover:hidden' }}">
+              <ng-container *ngIf="row.controls.drug_item_id.value">
+                <app-button [variant]="'icon'" [popoverTriggerFor]="popover" [popoverTriggerOn]="'hover'">
+                  <app-icon [icon]="'info'" [classRoot]="'text-primary-default'"></app-icon>
+                </app-button>
+              </ng-container>
+            </div>
+          </section>
+
+          <app-popover #popover="popover" [classList]="'popover-radius-sm popover-dark-bg'">
+            <div class="flex flex-col gap-sm p-1">
+              <div class="flex gap-xxs">
+                <app-icon [icon]="'status'" [classRoot]="'text-primary-default'"></app-icon>
+                {{ t("indication") + " : " }}
+              </div>
+              <span class="ml-2">{{ row.controls.medication_item_indication.value | isEmpty }}</span>
+            </div>
+            <div class="flex flex-col gap-sm p-1">
+              <div class="flex gap-xxs">
+                <app-icon [icon]="'status'" [classRoot]="'text-primary-default'"></app-icon>
+                {{ t("special_note") + " : " }}
+              </div>
+              <span class="ml-2">{{ row.controls.medication_item_special_note.value | isEmpty }}</span>
+            </div>
+          </app-popover>
+        </section>
+        <hr class="w-full mb-2" *ngIf="!isLast" />
+      </ng-container>
+    </ng-container>
+
+    <ng-template #medicationTemplate>
+      {{ getPrescriptionText(row) }}
+    </ng-template>
+  </ng-template>
+
+  <ng-template #durationTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+    <ng-container *ngFor="
+				let medication of row.controls.prescription_item.controls as FormArray;
+				let templateIndex = index;
+				let isLast = last
+			">
+      <div class="!h-16 !max-h-16 mt-2">
+        <ng-container *ngIf="isEditMode(row); else durationViewTemplate">
+          <div class="h-12">
+            <app-editable-table-cell [control]="medication.controls.medication_item_duration" [inputType]="'number'"
+              (updateClicked)="valueUpdated(index)" (valueChanged)="medicationDurationChange(index, templateIndex)">
+            </app-editable-table-cell>
+          </div>
+        </ng-container>
+        <ng-template #durationViewTemplate>
+          {{ medication.controls.medication_item_duration.value }}
+        </ng-template>
+        <section class="h-4 flex items-end">
+          <hr class="w-full" *ngIf="!isLast" />
+        </section>
+      </div>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #orderTypeTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container>
+      <app-chip-status [list]="orderTypeList" [size]="'md'"
+        [activeStatusText]="getOrderTypeValue(row.controls.ipd_order_type)"
+        [activeStatus]="orderTypeColor.get(getOrderTypeValue(row.controls.ipd_order_type)) ?? 'success'"
+        (selectionChanged)="changeOrderType($event, index)">
+      </app-chip-status>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #quantityTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+		<ng-container
+			*ngFor="
+				let medication of row.controls.prescription_item.controls as FormArray;
+				let templateIndex = index;
+				let isLast = last
+			">
+			<div class="!h-16 !max-h-16 mt-2">
+				<ng-container *ngIf="isEditMode(row); else durationViewTemplate">
+					<div class="h-12">
+						<app-editable-table-cell
+							class="mt-[-10px]"
+							[control]="medication.controls.medication_item_quantity"
+							[inputType]="'number'"
+							(updateClicked)="valueUpdated(index)"
+							(valueChanged)="quantityConfirmation(index,templateIndex)">
+						</app-editable-table-cell>
+					</div>
+				</ng-container>
+				<ng-template #durationViewTemplate>
+					{{ medication.controls.medication_item_quantity.value }}
+				</ng-template>
+				<section class="h-4 flex items-end">
+					<hr class="w-full" *ngIf="!isLast" />
+				</section>
+			</div>
+		</ng-container>
+
+		<ng-template #quantityViewTemplate>
+			{{ row.controls.instruction.value }}
+		</ng-template>
+	</ng-template>
+
+  <ng-template #batchTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container *ngIf="isEditMode(row); else batchViewTemplate">
+      <div class="flex items-center gap-1">
+        
+  
+        <app-icon *ngIf="row.controls?.batch_options?.value?.length == 0 && row.controls.is_own_stock.value && !row.controls.batch.hasError('stockNotAvailable') && !row.controls.batchLoading.value"
+          [icon]="'info'"
+          [popoverTemplateRef]="errorPopover"
+          [mode]="'popover'"
+          [popoverTriggerOn]="'hover'"
+          [popoverClass]="'popover-radius-xs popover-dark-bg w-full text-white'"
+          class="rounded-full p-1 text-warn-default"
+          [classRoot]="'warn'"></app-icon>
+        
+        <ng-template #errorPopover>
+          <div class="flex items-center justify-center p-1">
+            <span>{{ t("no batch available") }}</span>
+          </div>
+        </ng-template>
+        
+        <app-icon *ngIf="row.controls.batch.hasError('insufficientQuantity') && !row.controls.batchLoading.value"
+          [icon]="'info'"
+          [popoverTemplateRef]="insufficientQuantityPopover"
+          [mode]="'popover'"
+          [popoverTriggerOn]="'hover'"
+          [popoverClass]="'popover-radius-xs popover-dark-bg w-full text-white'"
+          class="rounded-full p-1 text-warn-default"
+          [classRoot]="'warn'"></app-icon>
+
+          <app-icon *ngIf="row.controls.batch.hasError('stockNotAvailable') && !row.controls.batchLoading.value"
+          [icon]="'info'"
+          [popoverTemplateRef]="stockNotAvailablePopover"
+          [mode]="'popover'"
+          [popoverTriggerOn]="'hover'"
+          [popoverClass]="'popover-radius-xs popover-dark-bg w-full text-white'"
+          class="rounded-full p-1 text-warn-default"
+          [classRoot]="'warn'"></app-icon>
+
+          <ng-container *ngIf="row.controls.batchLoading.value">
+            <app-loader class="basis-4" [isLoading]="true"></app-loader>
+          </ng-container>
+  
+          <app-select *ngIf="row.controls.is_own_stock.value"
+          [isAsyncData]="false"
+          class="flex-1"
+			    [placeholder]="t('select_batch')"
+          [options]="row.controls.batch_options.value"
+          [control]="row.controls.batch"
+          [isChipVisible]="false"
+          [optionTemplateRef]="optionTemplateRef"
+          [customDropDownPanelWidth]="'300px'"
+          (selectionChanged)="batchSelected($event, index)"
+          [isMultiple]="true"
+          [classRoot]="'no-floating-placeholder borderless'">
+          <ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+            <div class="flex flex-col gap-4 p-2 w-full">
+              <div class="inline-flex w-full justify-between items-center">
+                <span class="text-body3 text-accent-default">{{ item?.data?.batch_info?.batch_no }}</span>
+                <span class="text-body5 text-accent-default"
+                  >{{ t("remaining_qty") }} :
+                  <span class="text-primary-default"> {{ item?.data?.remaining_item_qty }} </span>
+                </span>
+              </div>
+  
+              <span class="text-label2 text-primary-default"
+                >Mfd: {{ item?.data?.mfd_date }} / Exp: {{ item?.data?.exp_date }}</span
+              >
+            </div>
+          </ng-template>
+        
+        </app-select>
+
+        
+        <ng-template #insufficientQuantityPopover>
+          <div class="flex items-center justify-center p-1">
+            <span>{{ t("quantity_insufficient") }}</span>
+          </div>
+        </ng-template>
+
+        <ng-template #stockNotAvailablePopover>
+          <div class="flex items-center justify-center p-1">
+            <span>{{ t("stock_not_available") }}</span>
+          </div>
+        </ng-template>
+      </div>
+      
+  
+      <span *ngIf="!row.controls.is_own_stock.value">-</span>
+    </ng-container>
+
+    <ng-template #batchViewTemplate>
+      <app-chip-set [list]="constructChipSet(row.controls?.batch?.value)"></app-chip-set>
+    </ng-template>
+    
+  </ng-template>
+
+  <ng-template #quantityTemplateMaster let-col="colDef" let-index="index" let-row let-isEditing="false">
+    <!-- <ng-container *ngIf="isMasterPackage && mode === 'edit'">    -->
+      <div class="mt-5">
+        <app-editable-table-cell class="mt-[-10px]" [control]="row.controls?.medication_item_quantity"
+        [inputType]="'number'" (updateClicked)="valueUpdated(index)"
+        (valueChanged)="quantityConfirmation(index)">
+      </app-editable-table-cell>
+      </div>
+    <!-- </ng-container> -->
+    <!-- <ng-container *ngIf="isMasterPackage && mode === 'add'">
+=======
+      </div>
+    </ng-container>
+    <ng-container *ngIf="isMasterPackage && mode === 'add'">
+      <ng-container *ngFor="
+          let medication of row.controls.prescription_item.controls as FormArray;
+          let templateIndex = index;
+          let isLast = last
+        ">
+        <div class="!h-16 !max-h-16 mt-2">
+          <ng-container *ngIf="isEditMode(row); else durationViewMasterTemplate">
+            <div class="h-12">
+              <app-editable-table-cell class="mt-[-10px]" [control]="medication.controls.medication_item_quantity"
+                [inputType]="'number'" (updateClicked)="valueUpdated(index)"
+                (valueChanged)="quantityConfirmation(index,templateIndex)">
+              </app-editable-table-cell>
+            </div>
+          </ng-container>
+          <ng-template #durationViewMasterTemplate>
+            {{ medication.controls.medication_item_quantity?.value ?? 0 }}
+          </ng-template>
+          <section class="h-4 flex items-end">
+            <hr class="w-full" *ngIf="!isLast" />
+          </section>
+        </div>
+      </ng-container>
+    </ng-container> -->
+    <ng-template #quantityViewTemplate>
+      {{ row.controls.instruction.value }}
+    </ng-template>
+  </ng-template>
+
+  <ng-template #startDateTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container>
+      <ng-container *ngIf="getOrderTypeValue(row.controls.ipd_order_type) === orderTypeEnum.CONTINUE">
+        <div class="flex flex-row gap-2 items-center w-[60%]">
+          <app-input-date [classField]="'input-w-sm'" [elementId]="col.fieldId + index"
+            [control]="row.controls.ipd_start_date" [minDate]="currentDate" [isRequired]="true" [label]="t(' ')">
+          </app-input-date>
+          <h6 class="mb-3 text-accent-500">{{t('to_smallcase')}}</h6>
+          <app-input-date [classField]="'input-w-sm'" [elementId]="col.fieldId + index"
+            [control]="row.controls.ipd_end_date" [minDate]="currentDate" [isRequired]="true" [label]="t(' ')">
+          </app-input-date>
+        </div>
+      </ng-container>
+      <ng-container
+        *ngIf="getOrderTypeValue(row.controls.ipd_order_type) === orderTypeEnum.ONE_DAY || getOrderTypeValue(row.controls.ipd_order_type) === orderTypeEnum.STATS">
+        <div class="flex flex-row gap-2 items-center">
+          <app-input-date [classField]="'input-w-sm'" [elementId]="col.fieldId + index"
+            [control]="row.controls.ipd_start_date" [minDate]="currentDate" [isRequired]="true" [label]="t(' ')">
+          </app-input-date>
+          <app-input-time [classField]="'input-w-sm'" [elementId]="col.fieldId +'time' + index" [label]="t(' ')"
+            [control]="row.controls.ipd_start_time">
+          </app-input-time>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="getOrderTypeValue(row.controls.ipd_order_type) === orderTypeEnum.HOME_MED">
+        {{ "-" }}
+      </ng-container>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container>
+      <app-note-popover [control]="row.controls.ipd_note" [isFormBased]="true" [isShortcutRequired]="true"
+        [shortcutEnum]="shortcutEnum.PATIENT_ORDER">
+      </app-note-popover>
+    </ng-container>
+  </ng-template>
+  <!-- [options]="outletsList" -->
+  <ng-template #outletTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container *ngIf="isEditMode(row); else OutletIdViewTemplate">
+      <ng-container>
+        <app-select [elementId]="col.fieldId + index" [control]="row.controls.outlet_id" [isSearchable]="true"
+          [isAsyncData]="true" [isV2Apis]="true" [apiCallV2]="outletListApi"  [isRequired]="true" [isClearable]="false"
+          [showSideChecked]="true" [isSetDefaultValue]="mode === 'add'" (getInitialValueSet)="initialOutletSelected($event, index)" [setInitialValueAsDefault]="mode === 'add'"
+          [isChipVisible]="false" (selectionChanged)="valueUpdated(index); outletChanged($event,index, row)" [label]="t('outlet')">
+        </app-select>
+      </ng-container>
+    </ng-container>
+
+    <ng-template #OutletIdViewTemplate>
+      <app-select [elementId]="col.fieldId + index" [control]="row.controls.outlet_id" [isSearchable]="true"
+        [isAsyncData]="false" [options]="outletsList" [isRequired]="false" [isClearable]="false"
+        [showSideChecked]="true" [isDisabled]="true" [isSetDefaultValue]="mode === 'add'"
+        [setInitialValueAsDefault]="mode === 'add'" [isChipVisible]="false" (selectionChanged)="valueUpdated(index)"
+        [label]="t('outlet')">
+      </app-select>
+    </ng-template>
+  </ng-template>
+  <ng-template #unitPriceTemplate let-col="colDef" let-index="index" let-row>
+    {{ row?.controls?.medication_item_price?.value | formatPrice }}
+  </ng-template>
+  <ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+    <div class="flex flex-row justify-between">
+      <!-- <span>
+				{{ row.controls.price.value | formatPrice }}
+         (emitPrice)="setMedicationPrice($event, index)"
+			</span> -->
+      <app-price-info *ngIf="!isMasterPackage" [isMasterPackage]="isMasterPackage"
+        [patientUuid]="currentPatientVisit.patientIdUlid ?? null" [visitUuid]="currentPatientVisit.visitIdUlid ?? null"
+        [catalogType]="'Medication'" [visitOrderType]="visitOrderType" [control]="row.controls.price"
+        (selfPayPriceUpdated)="calculateTotalSelfPayPrice($event, index)"
+        [reimbursementPrice]="visitOrderType == 'OPD' ? row.controls.opd_reimbursement_price.value || 0 : row.controls.ipd_reimbursement_price.value || 0"
+        [selfPay]="row.controls.self_pay.value" [quantity]="row.controls.total_quantity.value"
+        [itemPriceControl]="visitOrderType == 'OPD' ? row.controls.item_opd_price : row.controls.item_ipd_price"
+        [itemId]="row.controls.drug_item_id.value" [isCustomPrice]="isCustomPrice">
+      </app-price-info>
+      <ng-container *ngIf="isMasterPackage && row">
+        <app-price-info [isMasterPackage]="isMasterPackage" [catalogType]="'Medication'"
+          [visitOrderType]="visitOrderType" [control]="row?.controls?.price"
+          (selfPayPriceUpdated)="calculateTotalSelfPayPrice($event, index)"
+          [reimbursementPrice]="visitOrderType === 'OPD' ? (row.controls?.opd_reimbursement_price?.value || 0) : (row.controls?.ipd_reimbursement_price?.value || 0)"
+          [selfPay]="row.controls?.self_pay?.value" [unitPrice]="row.controls?.medication_item_price?.value"
+          [quantity]="row.controls?.total_quantity?.value"
+          [itemPriceControl]="visitOrderType === 'OPD' ? row.controls?.item_opd_price : row.controls?.item_ipd_price"
+          [itemId]="row.controls?.drug_item_id?.value"
+          [isCustomPrice]="isCustomPrice">
+        </app-price-info>
+      </ng-container>
+      <div class="grid grid-cols-2" *ngIf="isMasterPackage">
+        <app-icon (clicked)="deleteRow(index)" [icon]="'cross'"
+          [classRoot]="'text-primary-default cursor-pointer'"></app-icon>
+      </div>
+      <div class="grid grid-cols-2" *ngIf="!isViewOnly && !isMasterPackage">
+        <ng-container [ngSwitch]="row?.controls?.order_item_status?.value">
+          <ng-container *ngSwitchCase="patientOrderStatus.PENDING">
+            <app-icon [icon]="'order-pending-filled'" [classRoot]="'text-yellow-default'"></app-icon>
+            <app-delete-patient-order *ngIf="isEditMode(row)" [mode]="mode"
+              [orderItemId]="row?.controls?.order_item_id?.value" [module]="'medication'"
+              [medicalPackageItemId]="row?.controls?.medical_package_item_id?.value"
+              [medicalPackageType]="MedicalOrderTypeEnum.MEDICAL_ORDER_TYPE_MEDICATION"
+              (deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="patientOrderStatus.CONFIRMED">
+            <div class="flex items-center gap-1">
+              <app-icon class="col-span-full" [icon]="'check-circle'" [classRoot]="'text-cyan-default'"></app-icon>
+              <app-delete-patient-order *ngIf="row.controls?.batch?.value?.length != 0" [mode]="mode"
+                [orderItemId]="row?.controls?.order_item_id?.value" [stationUuid]="stationUuid" [module]="'medication'"
+                [medicalPackageItemId]="row?.controls?.medical_package_item_id?.value"
+                [InventoryItemInfoId]="row.controls?.selected_drug_item.value?.inventory_item_info?.id"
+                [medicalPackageType]="MedicalOrderTypeEnum.MEDICAL_ORDER_TYPE_MEDICATION"
+                (deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+            </div>
+            
+          </ng-container>
+
+          <ng-container *ngSwitchCase="patientOrderStatus.CANCELLED">
+            <app-button [tooltip]="row?.controls?.cancel_reason?.value" class="col-span-full !pointer-events-auto"
+              [variant]="'icon'" [status]="'error'" [size]="'sm'">
+              <app-icon [icon]="'info'" [size]="'sm'"></app-icon>
+            </app-button>
+          </ng-container>
+
+          <ng-container *ngSwitchDefault>
+            <app-delete-patient-order *ngIf="mode === 'edit' || rowsData.length > 1" [mode]="mode"
+              [orderItemId]="row?.controls?.order_item_id?.value" [module]="'medication'"
+              [medicalPackageItemId]="row?.controls?.medical_package_item_id?.value"
+              [medicalPackageType]="MedicalOrderTypeEnum.MEDICAL_ORDER_TYPE_MEDICATION"
+              (deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+          </ng-container>
+        </ng-container>
+      </div>
+    </div>
+  </ng-template>
+</ng-container>

@@ -1,0 +1,114 @@
+.slider-root {
+	.slider-wrapper {
+		@apply flex flex-col grow;
+		.mat-mdc-slider {
+			&.mdc-slider {
+				@apply h-[18px] mx-1;
+				&.mat-primary {
+					.mdc-slider__track {
+						.mdc-slider__track--active {
+							@apply bg-accent-200;
+						}
+					}
+
+					.mdc-slider__thumb {
+						@apply w-[18px] h-[18px] -left-[9px];
+						.mdc-slider__thumb-knob {
+							--mdc-slider-handle-width: var(--slider-thumb-width);
+							--mdc-slider-handle-height: var(--slider-thumb-height);
+							--mdc-slider-handle-color: var(--primary-contrast);
+							--mdc-slider-focus-handle-color: var(--primary-contrast);
+							@apply border-0 outline-2 outline outline-primary-default;
+						}
+					}
+				}
+			}
+		}
+
+		.indicator-wrapper {
+			@apply grid grid-cols-5;
+			.indicator-step {
+				@apply text-center text-label4 text-white py-[1px] inline-block;
+				&.step-red {
+					@apply bg-warn-default;
+				}
+
+				&.step-orange {
+					@apply bg-orange-default;
+				}
+
+				&.step-yellow {
+					@apply bg-yellow-400;
+				}
+
+				&.step-cyan {
+					@apply bg-cyan-600;
+				}
+
+				&.step-natural {
+					@apply bg-accent-200 text-accent-default;
+				}
+
+				&:last-of-type {
+					@apply rounded-r;
+				}
+
+				&:first-of-type {
+					@apply rounded-l;
+				}
+			}
+		}
+
+		.ngx-slider {
+			.ngx-slider-bar {
+				@apply left-[9px];
+				width: calc(100% - 15px);
+				background: var(--accent-200);
+
+				&.ngx-slider-selection {
+					background: var(--primary-500);
+				}
+			}
+
+			.ngx-slider-tick {
+				background: var(--primary-contrast);
+				@apply border-[2px] border-primary-100 rounded-full ml-0;
+			}
+
+			.ngx-slider-pointer {
+				@apply h-[14px] w-[14px] top-[-6px];
+				&:after {
+					@apply h-[8px] w-[8px] top-[3px] left-[3px];
+					background-color: var(--primary-contrast);
+				}
+			}
+
+			// .ngx-slider-bar-wrapper {
+			// 	@apply mt-[-23px];
+			// }
+		}
+	}
+}
+
+//[pain score range slider]//
+.pain-score-slider {
+	.ngx-slider {
+		.ngx-slider-bar-wrapper {
+			@apply mt-[-23px];
+		}
+	}
+
+	.slider-wrapper {
+		.ngx-slider {
+			.ngx-slider-pointer {
+				@apply top-[-12px];
+			}
+		}
+	}
+}
+
+.range-slider {
+	.ngx-slider {
+		@apply my-7 mx-0;
+	}
+}

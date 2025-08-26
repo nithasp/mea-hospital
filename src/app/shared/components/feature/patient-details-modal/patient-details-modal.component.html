@@ -1,0 +1,146 @@
+<ng-container *ngIf="!isPatientDetailsLoading; else showLoader">
+	<ng-container *transloco="let t; read: 'opd'">
+		<app-modal
+			[templateHeader]="header"
+			[templateFooter]="footer"
+			[isClose]="false"
+			[isContentPaddingNone]="true"
+			[isDefaultHeaderVisible]="false"
+			[classRoot]="'h-full overflow-auto grid grid-rows-[auto_1fr_auto] '">
+			<div class="grid grid-cols-12 text-accent-default h-full overflow-auto">
+				<div class="col-span-10 p-md h-full overflow-auto">
+					<div class="flex items-center gap-x-lg">
+						<div>
+							<app-person [displayType]="'image'" [data]="patientDetails" [avatarSize]="'xxxl'"></app-person>
+						</div>
+						<div class="grid grid-cols-12 gap-x-sm">
+							<div class="col-span-8">
+								<app-text-info [title]="t('Patient ID :')">
+									<h2 class="text-body2">{{ patientDetails?.patientId }}</h2>
+								</app-text-info>
+								<app-text-info [title]="t('Patient Name :')">
+									<h2 class="text-body2">
+										<app-person [nameDisplayType]="'firstLastName'" [data]="patientDetails"></app-person>
+									</h2>
+								</app-text-info>
+							</div>
+							<div class="col-span-4">
+								<app-text-info [title]="t('Nationality :')">
+									<h2 class="text-body2">{{ patientDetails?.nationalityValue | isEmpty }}</h2>
+								</app-text-info>
+								<app-text-info [title]="t('Citizen ID :')">
+									<h2 class="text-body2">{{ patientDetails?.citizenId | isEmpty }}</h2>
+								</app-text-info>
+							</div>
+						</div>
+					</div>
+					<div class="grid grid-cols-2 gap-xs mt-xs">
+						<app-text-info [title]="t('Date of Birth :')">
+							<h2 class="text-body2">{{ patientDetails?.dob | commonDate | isEmpty }}</h2>
+						</app-text-info>
+						<app-text-info [title]="t('Age :')">
+							<h2 class="text-body2">
+								<ng-container *ngIf="patientDetails && patientDetails.dob">
+									<app-age-info
+										[isTitleVisible]="false"
+										[displayFormat]="ageDisplayFormatEnum.SHORT"
+										[dob]="patientDetails.dob"
+										[isNowrap]="true"></app-age-info>
+								</ng-container>
+							</h2>
+						</app-text-info>
+						<app-text-info [title]="t('Gender :')">
+							<h2 class="text-body2">{{ patientDetails?.gender | isEmpty }}</h2>
+						</app-text-info>
+						<app-text-info [title]="t('Blood Group')">
+							<h2 class="text-body2">{{ patientDetails?.bloodGroupValue | isEmpty }}</h2>
+						</app-text-info>
+						<app-text-info [title]="t('Contact No :')">
+							<h2 class="text-body2">
+								<ng-container *ngIf="patientDetails?.contactDetails?.contactNumbers?.length; else noContactData">
+									<ng-container *ngFor="let contactNumber of patientDetails?.contactDetails?.contactNumbers">
+										{{ contactNumber?.phoneWithCountryCode | isEmpty }}
+									</ng-container>
+								</ng-container>
+								<ng-template #noContactData>
+									<span>{{ "-" }}</span>
+								</ng-template>
+							</h2>
+						</app-text-info>
+						<app-text-info [title]="t('Religion :')">
+							<h2 class="text-body2">{{ patientDetails?.religionValue | isEmpty }}</h2>
+						</app-text-info>
+						<app-text-info [title]="t('Occupation :')">
+							<h2 class="text-body2">{{ patientDetails?.occupation | isEmpty }}</h2>
+						</app-text-info>
+						<app-text-info [title]="t('Email :')">
+							<h2 class="text-body2">{{ patientDetails?.contactDetails?.email | isEmpty }}</h2>
+						</app-text-info>
+					</div>
+				</div>
+				<!-- TODO:: FI ? Hide document on Patient detail Modal / Will do it again for future changes. -->
+				<!-- <div class="col-span-5 p-sm bg-accent-100 h-full overflow-auto">
+					<div class="p-md bg-card h-full flex flex-col">
+						<div>
+							<div class="flex items-center justify-between">
+								<app-text-info [title]="t('Nationality :')">
+									<h2 class="text-body2">{{ patientDetails?.nationalityValue | isEmpty }}</h2>
+								</app-text-info>
+								<app-text-info [title]="t('Citizen ID :')">
+									<h2 class="text-body2">{{ patientDetails?.citizenId | isEmpty }}</h2>
+								</app-text-info>
+							</div>
+						</div>
+
+						<div class="h-[200px] w-[320px] overflow-hidden">
+							<ng-container *ngIf="patientDetails?.patientDocuments?.length">
+								<ng-container *ngFor="let document of patientDetails.patientDocuments">
+									<app-attachment-view [attachments]="document.swiperImages"></app-attachment-view>
+								</ng-container>
+							</ng-container>
+							<img
+								*ngIf="!patientDetails?.patientDocuments?.length"
+								src="/assets/images/no-identification-found-placeholder.png"
+								alt="national-id-card-dummy"
+								class="h-full w-full" />
+						</div>
+					</div>
+				</div> -->
+			</div>
+		</app-modal>
+
+		<ng-template #header>
+			<div class="py-sm px-lg border-b border-hr">
+				<div class="flex justify-between items-center">
+					<h1 class="text-h5 font-semibold text-accent-default">{{ t("Patient Details") }}</h1>
+					<!-- TODO: patient-details dialog close on button click -->
+					<app-button (clicked)="cancel()" [variant]="'icon'" [color]="'accent'">
+						<app-icon [icon]="'cross'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+		</ng-template>
+		<ng-template #footer>
+			<div *ngIf="showFooter" class="flex items-center justify-end gap-x-sm">
+				<app-button (clicked)="openPatientInfoPrintDialog()" [color]="'primary'">
+					<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+					<span class="font-medium">{{ t("Print") }}</span>
+				</app-button>
+			</div>
+		</ng-template>
+	</ng-container>
+</ng-container>
+<ng-template #showLoader>
+	<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+</ng-template>
+<div [hidden]="true">
+	<app-guide-slip
+		[id]="'guidedSlip'"
+		[languageControlValue]="!(data?.currentLanguage === translationLanguageEnum.THAI)"
+		[patientAppointments]="patientVisitDetails"
+		class="h-full overflow-auto"></app-guide-slip>
+	<app-opd-sticker
+		[id]="'opdSticker'"
+		[languageControlValue]="!(data?.currentLanguage === translationLanguageEnum.THAI)"
+		[patientAppointments]="patientVisitDetails"></app-opd-sticker>
+</div>

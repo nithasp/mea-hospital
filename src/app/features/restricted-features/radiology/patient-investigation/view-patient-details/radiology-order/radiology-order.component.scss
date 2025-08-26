@@ -1,0 +1,138 @@
+.header-title {
+	font-size: 14px;
+	font-weight: bold;
+
+	p {
+		float: left;
+	}
+}
+
+.card-detail-box {
+	padding: 8px;
+}
+
+h4,
+p {
+	margin: 0;
+}
+
+.info-wrapper {
+	display: flex;
+	padding: 16px;
+	gap: 16px;
+}
+
+.block-content {
+	flex: 1;
+}
+
+.block-container {
+	font-size: 12px;
+
+	hr {
+		color: #bbbbbb;
+		margin: 0;
+	}
+}
+
+.side-wrapper {
+	max-width: 260px;
+}
+
+.menu-side {
+	border-right: 1px solid #f3f4f6;
+	max-width: 60px;
+}
+
+.custom-card-top-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.btn-view-noted {
+	border-radius: 4px;
+	border: 1px dashed var(--primary-primary, #00a8ff);
+	background: var(--primary-selected-bg-light, #f5fcff);
+	box-shadow: 0px 0px 0px 0px rgba(0, 0, 0, 0.05);
+	width: fit-content;
+}
+
+table {
+	width: 100%;
+}
+
+.mat-cell div {
+	margin-bottom: 1rem;
+}
+
+td {
+	width: 100px;
+
+	&.first {
+		width: 100px;
+		border-left: 1px solid #f3f4f6;
+	}
+}
+
+.ele-child {
+	padding: 0.5rem;
+	border-top: 1px solid #f3f4f6;
+}
+
+.ele-child.first-child {
+	border-top: none;
+	width: 150px !important;
+}
+
+.custom-mat-cell-fr {
+	padding-right: 0 !important;
+
+	.main-child {
+		display: flex;
+	}
+}
+
+.custom-mat-cell {
+	width: 100px;
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
+
+::ng-deep .success > button {
+	border-radius: 4px !important;
+	border: 1px dashed var(--cyan-500, #13c2c2) !important;
+	background: var(--cyan-100, #cefbec) !important;
+	color: var(--cyan-500, #13c2c2) !important;
+}
+
+.error {
+	background-color: red;
+}
+
+.ic-reprocess {
+	filter: invert(46%) sepia(28%) saturate(5928%) hue-rotate(239deg) brightness(94%) contrast(88%);
+}
+
+.ic-decline {
+	filter: invert(44%) sepia(14%) saturate(3818%) hue-rotate(321deg) brightness(93%) contrast(103%);
+}
+
+.cancel-line-throught {
+	color: #bdbdbd;
+}
+
+.modality-header {
+	padding: 0 8px;
+	min-width: 80px;
+}
+
+.check-in-box {
+	display: flex;
+	gap: 8px;
+	margin: 0 0 1rem 1rem;
+}
+
+.text-wrap {
+	text-wrap: nowrap;
+}

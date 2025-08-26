@@ -1,0 +1,69 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'chart'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="!data.isEditMode ? t('view_event') : data.eventIpdFormValue.event_id ?t('edit_event') : t('add_event')"
+  >
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<form class="border-y border-hr pt-3 w-[400px]" [formGroup]="vitalSingEventFormGroup">
+      <div class="flex">
+        <div class="flex-col flex">
+          <span class="text-accent-400 text-body3">{{t('date')}}</span>
+          <span class="text-bold text-accent-500">{{vitalSingEventFormGroup.controls.date.value | formatDateTime: 'DD-MM-YYYY'}}</span>
+        </div>
+        <div class="ml-2 flex-col flex ">
+          <span class="text-accent-400 text-body3">{{t('time')}}</span>
+          <span class="text-bold text-accent-500">{{vitalSingEventFormGroup.controls.time.value}}</span>
+        </div>
+      </div>
+			<div class="mt-2">
+				<app-select
+					[elementId]="'income-type'"
+          [isDisabled]="!data.isEditMode"
+          [classRoot]="'w-1/2'"
+					[isAsyncData]="false"
+          (selectionChanged)="eventTypeChanges($event)"
+					[control]="vitalSingEventFormGroup.controls.event_id"
+					[label]="t('type')"
+					[placeholder]="t('select_type')"
+					[options]="eventOption"
+					class="w-48">
+				</app-select>
+        <ng-container *ngIf="vitalSingEventFormGroup.controls.event_id_name.value !== 'no event' && vitalSingEventFormGroup.controls.event_id_name.value">
+          <app-input-text
+          [isDisabled]="!data.isEditMode"
+          [control]="vitalSingEventFormGroup.controls.note"
+          [label]="t(selectedEventName)"
+          [placeholder]="t(selectedEventName)"
+          >
+        </app-input-text>
+      </ng-container>
+			</div>
+		</form>
+	</ng-template>
+
+	<ng-template #footer>
+			<div class="flex gap-cta" *ngIf="data.isEditMode">
+        <ng-container *ngIf="data.eventIpdFormValue.event_id  else cancelButton;">
+          <app-button (clicked)="deleteEvent()" color="warn">
+            <app-icon [icon]="'delete'"></app-icon>
+            <span>{{ t("delete") }}</span>
+          </app-button>
+        </ng-container>
+        <ng-template #cancelButton>
+          <app-button [mat-dialog-close]="false" type="button" color="accent">
+            <app-icon [icon]="'cancel'"></app-icon>
+            <span>{{ t("cancel") }}</span>
+          </app-button>
+        </ng-template>
+				<app-button [isDisabled]="vitalSingEventFormGroup.controls.event_id_name.value === 'no event'" (clicked)="addVitalEvent()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</div>
+	</ng-template>
+</ng-container>

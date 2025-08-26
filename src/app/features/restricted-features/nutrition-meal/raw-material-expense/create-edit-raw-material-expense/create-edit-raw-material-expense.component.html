@@ -1,0 +1,61 @@
+<ng-container *transloco="let t; read: 'rawMaterialExpense'">
+  <app-dialog
+    class="cancel-dialog"
+    [description]="data?.id ? t('edit_raw_material_expense'): t('want_to_add_raw_material_expense')"
+    [icon]="'calendar-add-on'"
+    [status]="'primary'"
+    [templateContent]="content"
+    [templateFooter]="footer"
+    [title]="data?.id ? t('want_to_edit_raw_material_expense'): t('add_raw_material_expense')">
+  </app-dialog>
+
+  <!-- [Content template] -->
+  <ng-template #content>
+    <form class="border-y border-hr pt-3" [formGroup]="rawMaterialExpenseForm">
+      <div>
+        <app-input-date
+          [control]="rawMaterialExpenseForm.controls.date"
+          [label]="t('date')"
+          [placeholder]="t('date')"
+          [isRequired]="true"
+          [isClearHidden]="true"
+          [maxDate]="currentDate"
+        ></app-input-date>
+      </div>
+      <div class="flex justify-between">
+        <app-input-text
+          class="w-[48%]"
+          [type]="'number'"
+          [classField]="'inc-dec-remover'"
+          [control]="rawMaterialExpenseForm.controls.in_patient_no"
+          [label]="t('in_patient_no')"
+          [placeholder]="t('in_patient_no')"
+          [isRequired]="true"
+        ></app-input-text>
+        
+        <app-input-text
+          class="w-[48%]"
+          [type]="'number'"
+          [classField]="'inc-dec-remover'"
+          [control]="rawMaterialExpenseForm.controls.cost_per_person"
+          [label]="t('cost_per_person')"
+          [placeholder]="t('cost_per_person')"
+          [isRequired]="true"
+        ></app-input-text>
+      </div>
+    </form>
+  </ng-template>
+
+  <!-- [Footer template] -->
+  <ng-template #footer>
+    <ng-container>
+      <app-button [mat-dialog-close]="false" type="button" variant="stroked" (click)="closeDialog()" [isDisabled]="isLoading">
+        <span>{{ t('cancel') }}</span>
+      </app-button>
+      <app-button (click)="onSubmit()" [isLoading]="isLoading" [isDisabled]="isLoading">
+        <app-icon [icon]="data?.id ? 'save' : 'add-new'" [size]="'sm'"></app-icon>
+        <span>{{ t('save') }}</span>
+      </app-button>
+    </ng-container>
+  </ng-template>
+</ng-container>

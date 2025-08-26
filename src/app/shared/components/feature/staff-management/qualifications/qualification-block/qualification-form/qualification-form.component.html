@@ -1,0 +1,54 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-qualification-card
+		(deleteClicked)="deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[editIndex]="editIndex"
+		[formData]="locallyAddedQualifications"
+		mode="edit"></app-qualification-card>
+
+	<hr *ngIf="locallyAddedQualifications.length && showAddMoreOption" class="mb-md" />
+	<app-form-action-wrapper
+		(formAdded)="addNewForm($event)"
+		(formReset)="resetForm()"
+		[editIndex]="editIndex"
+		[group]="qualificationFormGroup"
+		[validatorFnConfig]="qualificationFormValue"
+		[showAddMoreOption]="showAddMoreOption">
+		<ng-container ngProjectAs="[form]">
+			<form [formGroup]="qualificationFormGroup">
+				<div
+					[ngClass]="{
+						'grid-row-3 grid': isPopupView,
+						'grid-cols-4 grid-form': !isPopupView
+					}"
+					class="gap-form">
+					<app-input-text
+						[control]="qualificationFormGroup.controls.institutionName"
+						[elementId]="'staff-qua-school'"
+						[label]="t('School')"
+						[placeholder]="t('School')">
+					</app-input-text>
+					<app-input-text
+						[control]="qualificationFormGroup.controls.degree"
+						[elementId]="'staff-qua-degree'"
+						[label]="t('Degree')"
+						[placeholder]="t('Enter Degree')">
+					</app-input-text>
+					<app-input-text
+						[control]="qualificationFormGroup.controls.field"
+						[elementId]="'staff-que-field'"
+						[label]="t('Field of Study')"
+						[placeholder]="t('Enter Field of Study')">
+					</app-input-text>
+					<app-input-year
+						[control]="qualificationFormGroup.controls.passingYear"
+						[elementId]="'staff-que-pssyr'"
+						[isDisabled]="false"
+						[label]="t('Passing Year')"
+						[maxYear]="todayDate"
+						[placeholder]="t('Select Year')"></app-input-year>
+				</div>
+			</form>
+		</ng-container>
+	</app-form-action-wrapper>
+</ng-container>

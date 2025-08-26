@@ -1,0 +1,140 @@
+<ng-container *transloco="let t; read: 'labBloodBank'">
+	<app-error-handler (reloadPage)="loadBloodDispatchedList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar">
+				<div class="flex items-center gap-xs">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						(filtersReset)="($event)"
+						[filterFormData]="sessionFilterData"
+						(filtersEmpty)="isFilterEmpty = $event"
+						(filtersReset)="pageFilterReset($event)"
+						[listingTileEnum]="listingTileEnum.LAB_BLOOD_BANK_DISPATCHED_LIST">
+					</app-page-filters>
+
+					<div *ngIf="filtersComboList.length">
+						<app-filters-combo
+							[activeFilter]="activeFilter"
+							[filtersConfig]="filtersComboList"
+							[filtersReset]="resetBtnFilter.value"
+							(filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+					</div>
+				</div>
+			</div>
+
+			<app-generic-table
+				[cellTemplate]="{
+          patient_name: patientNameTemplate,
+          status: statusTemplate,
+          note: noteTemplate,
+          menuAction: menuActionTemplate,
+        }"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[columns]="columns"
+				[data]="bloodDispatchedListData"
+				[isFilterEmpty]="isFilterEmpty"
+				[isResultItemCountVisible]="true"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[length]="totalItems"
+				[pageIndex]="pageNumber - 1">
+			</app-generic-table>
+		</app-card>
+	</app-error-handler>
+
+	<ng-template #patientNameTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex justify-between">
+			<span>
+				{{ row.blood_reserved.patient_name }}
+			</span>
+			<app-button [variant]="'icon'" [size]="'sm'">
+				<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[size]="'md'"
+			[activeStatusIcon]="'status'"
+			[activeStatusIconShow]="true"
+			[activeStatusText]="t(row.dispatched_status?.toLowerCase())"
+			[activeStatus]="
+				row.dispatched_status == bloodBankStatusEnum.DISPATCHED
+					? statusEnum.primaryDark
+					: row.dispatched_status == bloodBankStatusEnum.RETURNED
+					? statusEnum.purple
+					: statusEnum.accent
+			"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+		<div
+			*ngIf="
+				row.dispatched_note ||
+				row.return_note ||
+				row.blood_reserved.blood_stock.stock_status == bloodBankStatusEnum.DISPOSED
+			">
+			<app-notes-dialog [itemIndex]="index" [notesFrom]="bloodBankStatusEnum.DISPATCHED" [notesData]="row">
+			</app-notes-dialog>
+		</div>
+		<app-button
+			[variant]="'icon'"
+			[size]="'md'"
+			[isDisabled]="true"
+			*ngIf="
+				!row.dispatched_note &&
+				!row.return_note &&
+				row.blood_reserved.blood_stock.stock_status != bloodBankStatusEnum.DISPOSED
+			">
+			<app-icon [icon]="'note'" [size]="'sm'"></app-icon>
+		</app-button>
+	</ng-template>
+
+	<ng-template #menuActionTemplate let-col="colDef" let-index="index" let-row>
+		<app-button
+			*ngIf="row.is_active != -1"
+			[color]="'primary'"
+			[matMenuTriggerFor]="menuOptions"
+			[variant]="'icon'"
+			[ngClass]="{ 'pointer-events-none': row.dispatched_status == bloodBankStatusEnum.DISPOSED }"
+			[isDisabled]="row.dispatched_status == bloodBankStatusEnum.DISPOSED">
+			<app-icon [icon]="'more'"></app-icon>
+		</app-button>
+		<mat-menu #menuOptions="matMenu">
+			<app-button
+				[variant]="'menuItem'"
+				(clicked)="openBloodReturn(row.id)"
+				*ngIf="row.dispatched_status == bloodBankStatusEnum.DISPATCHED">
+				<app-icon [icon]="'undo'"></app-icon>
+				<span class="text-accent-500">{{ t("return") }}</span>
+			</app-button>
+
+			<app-button
+				[variant]="'menuItem'"
+				(clicked)="revertToStock(row.id)"
+				*ngIf="row.dispatched_status == bloodBankStatusEnum.RETURNED">
+				<app-icon [icon]="'redo'"></app-icon>
+				<span class="text-accent-500">{{ t("revert_to_stock") }}</span>
+			</app-button>
+
+			<app-button [variant]="'menuItem'" (clicked)="openDispatchedBloodReport(row)">
+				<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("print") }}</span>
+			</app-button>
+
+			<app-button [variant]="'menuItem'">
+				<app-icon [icon]="'report-details'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("view_report") }}</span>
+			</app-button>
+
+			<app-button [variant]="'menuItem'" (clicked)="openBloodDispose(row.id)">
+				<app-icon [icon]="'brush'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("disposed") }}</span>
+			</app-button>
+		</mat-menu>
+	</ng-template>
+</ng-container>

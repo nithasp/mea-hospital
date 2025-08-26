@@ -1,0 +1,129 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<div class="grid-form grid-cols-3 gap-form">
+		<app-img-cropper
+			[control]="basicDetailFormGroup.controls.logoDocIdUlid"
+			[elementId]="'hos-logo'"
+			[imagePath]="basicDetailFormGroup.controls.logoPath.value"
+			[modalTitle]="t('Hospital’s Logo')"
+			[uploadEndpoint]="uploadImageEnum.HOSPITAL"></app-img-cropper>
+		<hr class="col-span-full gap-primary" />
+
+		<app-text-info [elementId]="'hos-comp-name'" [title]="t('Company')"
+			><span class="text-accent-900">{{
+				basicDetailFormGroup.controls.companyName.value | isEmpty
+			}}</span></app-text-info
+		>
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.hospitalId"
+			[elementId]="'hos-id'"
+			[label]="t('Hospital ID')"></app-input-text>
+		<app-master-select
+			[type]="masterDataEnum.HOSPITAL_CATEGORIES"
+			[control]="basicDetailFormGroup.controls.hospitalType"
+			[elementId]="'hos-type'"
+			[isPaginatedData]="false"
+			[isRequired]="true"
+			[isSearchable]="false"
+			[placeholder]="t('Hospital Type')"></app-master-select>
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.englishName"
+			[elementId]="'hos-name-eng'"
+			[label]="t('Hospital Name (English)')"></app-input-text>
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.thaiName"
+			[elementId]="'hos-name-th'"
+			[label]="t('Hospital Name (Thai)')"></app-input-text>
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.regNo"
+			[elementId]="'hos-reg-no'"
+			[label]="t('Hospital Registration #')"></app-input-text>
+
+		<app-master-select
+			[type]="masterDataEnum.HOSPITAL_SIZES"
+			[control]="basicDetailFormGroup.controls.hospitalSize"
+			[elementId]="'hos-size'"
+			[isPaginatedData]="false"
+			[isSearchable]="false"
+			[placeholder]="t('Hospital Size')"></app-master-select>
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.bedCapacity"
+			[elementId]="'hos-bed-cap'"
+			[label]="t('Hospital Bed Capacity')"
+			type="number"></app-input-text>
+
+		<hr class="col-span-full gap-form-field" />
+
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.doctorLicenseHolderName"
+			[elementId]="'hos-doc-lic-name'"
+			[label]="t('Doctor License Holder Name')"></app-input-text>
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.doctorLicenseHolderId"
+			[elementId]="'hos-doc-lic-no'"
+			[label]="t('Doctor License #')"></app-input-text>
+		<app-input-tel
+			(countryChanged)="setCountryCodeForPhoneNumber($event)"
+			[control]="basicDetailFormGroup.controls.phoneNumberWithCountryCode"
+			[id]="'con-per-mobile'"
+			[label]="t('Phone Number')"></app-input-tel>
+
+		<hr class="col-span-full gap-form-field" />
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.website"
+			[elementId]="'hos-website'"
+			[label]="t('Website')"></app-input-text>
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.email"
+			[elementId]="'hos-email'"
+			[errorPattern]="t(emailErrorMessage)"
+			[label]="t('Email')"></app-input-text>
+		<app-input-text
+			[control]="basicDetailFormGroup.controls.socialMediaId"
+			[elementId]="'hos-social-med'"
+			[label]="t('Social Media ID (Line ID)')"></app-input-text>
+
+		<hr class="col-span-full gap-form-field" />
+    <app-card-inner class="col-span-2" [isElevated]="false" [classRoot]="'!bg-accent-100'">
+      <div slotCardTitle class="flex justify-between w-full">
+        <span>{{ t("Hospital Start Date") }}</span>
+        <div>
+          <app-input-slide-toggle
+            [isToggleGray]="true"
+            [size]="'sm'"
+            (toggleChange)="toggleChanged($event)"
+            [control]="basicDetailFormGroup.controls.isActive"
+            [elementId]="'active_status_toggle'" />
+        </div>
+      </div>
+      <div slotCardContent>
+        <section class="grid-cols-2 gap-form grid-form">
+          <app-input-date
+            [classRoot]="'w-full '"
+            class="!bg-white"
+            [isSubscript]="false"
+            [elementId]="'start-dt'"
+            [minDate]="startDate ?? todayDate"
+            [isDisabled]="!basicDetailFormGroup.controls.isActive.value"
+            [control]="basicDetailFormGroup.controls.startDate"
+            [label]="t('Start Date')" />
+
+          <app-input-date
+            [classRoot]="'w-full '"
+            class="!bg-white"
+            [isSubscript]="false"
+            [elementId]="'end-dt'"
+            [minDate]="startDate ?? todayDate"
+            [control]="basicDetailFormGroup.controls.endDate"
+            [isDisabled]="!basicDetailFormGroup.controls.isActive.value"
+            [label]="t('End Date')" />
+        </section>
+      </div>
+    </app-card-inner>
+
+		<app-input-textarea
+			[control]="basicDetailFormGroup.controls.note"
+			[elementId]="'hos-note'"
+			[label]="t('Note')"
+			class="col-span-1"></app-input-textarea>
+	</div>
+</ng-container>

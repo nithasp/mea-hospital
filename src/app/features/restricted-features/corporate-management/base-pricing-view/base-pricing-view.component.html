@@ -1,0 +1,26 @@
+<section>
+  <app-standard-selling-price-view [viewModelData]="viewModalData"></app-standard-selling-price-view>
+</section>
+
+<hr class="col-span-full gap-primary" />
+
+<section>
+  <app-plan-parameter-view [viewModelData]="viewModalData?.plan_parameter ? viewModalData?.plan_parameter : []"></app-plan-parameter-view>
+</section>
+
+<hr class="col-span-full gap-primary" />
+
+<section>
+  <app-pricing-reference-item-view [viewModelData]="viewModalData"></app-pricing-reference-item-view>
+</section>
+
+<hr class="col-span-full gap-primary" />
+
+<section>
+  <app-update-at-info-v2
+  [updatedAt]="viewModalData?.updated_at | formatDateTime : dateTimeFormat : true | isEmpty"
+  [updatedBy]="viewModalData?.updated_by_name"
+  [isVerticalSmall]="true"
+  [border]="'border-t'"></app-update-at-info-v2>
+</section>
+

@@ -1,0 +1,60 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <div class="flex flex-col space-y-md mt-4 ">
+
+    <app-accordion class="py-2" *ngIf="!isViewOnly">
+      <app-expansion-panel headerClass="!bg-[#F5FCFF]" classRoot="border-none" [isAction]="true">
+        <div slotTitle class="text-blue-900 text-h7">{{ t("new_orders_sheet") + " : " }}</div>
+
+        <div slotAction class="flex gap-x-sm">
+					<ng-container *ngIf="currentModule != 'lab-report' && currentModule != 'radiology-report'">
+						<app-button [variant]="'stroked'" [status]="'white'" [size]="'sm'">
+							<app-icon [icon]="'history'" [classRoot]="'text-primary-default'"></app-icon>
+							<span class="text-body3 text-accent-default">{{ t("re_order_previous_order") }}</span>
+						</app-button>
+						<app-button [variant]="'stroked'" [status]="'white'" [size]="'sm'">
+							<app-icon [icon]="'star-fill'" [classRoot]="'text-yellow-default'"></app-icon>
+							<span class="text-body3 text-accent-default">{{ t("all_favorites") }}</span>
+						</app-button>
+					</ng-container>
+        </div>
+        <div class="flex flex-col space-y-md">
+          <app-patient-order-create
+            #patientOrderCreateComp
+            [componentFrom]="patientOrderTpeEnum.ORDER_SHEET"
+            [patientOrderForm]="patientOrderForm"
+            [reset]="resetCreateOrder"
+            [severityList]="severityList"
+            [visitOrderType]="'IPD'"
+            [outletsList]="outletsList"
+            [orderTypeList]="orderTypes"
+            [orderTypeColor]="orderTypeColor"
+            [masterTypes]="masterTypes"
+            [staffTypes]="staffTypes"
+            (blockingOrder)="blockingOrder($event)"
+            [reOrderData]="reOrderList"
+            (medicationOrderConfirmation)="medicationOrderConfirmation($event)"
+            (selectedCatalogChange)="setSelectedCatalog($event)">
+          </app-patient-order-create>
+        </div>
+      </app-expansion-panel>
+    </app-accordion>
+
+    <div class="bg-card flex flex-row justify-end items-center gap-x-sm p-4 !mt-2" *ngIf="!isViewOnly">
+      <app-button [color]="'accent'" *ngIf="isPreOrder"
+      [isLoading]="isOrderCancel" (clicked)="cancelAdmissionOrder('')">
+        {{ t("cancel") }}
+      </app-button>
+
+      <app-button
+					(clicked)="placeOrder()"
+					[isDisabled]="!(totalOrderCount > 0) || isLoading || blockOrderMedication"
+					[isLoading]="isLoading">
+					{{ t("place_order", { count: totalOrderCount }) }}
+					<app-icon [icon]="'check-light'"></app-icon>
+				</app-button>
+    </div>
+
+		<app-placed-orders-sheet [currentIpdVisit]="currentIpdVisit" [orderPlacedEvent]="orderPlaced" [isViewMode]="isViewOnly"></app-placed-orders-sheet>
+
+</div>
+</ng-container>

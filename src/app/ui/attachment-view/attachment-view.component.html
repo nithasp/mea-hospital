@@ -1,0 +1,28 @@
+<ng-container *ngIf="attachments?.length && !showMultiple">
+	<div class="{{ styleClass }}">
+		<img
+			class="{{ styleClass }}"
+			(click)="openAttachmentModal()"
+			[alt]="attachments[0].altText"
+			[height]="attachments[0].height || imgHeight"
+			[src]="attachments[0].isPDF ? '/assets/images/pdf.png' : attachments[0].path"
+			[style]="attachments[0].style"
+			[title]="attachments[0].titleText"
+			[width]="attachments[0].width || imgWidth" />
+	</div>
+</ng-container>
+<ng-container *ngIf="attachments?.length && showMultiple">
+	<div class="flex gap-x-md">
+		<div class="{{ styleClass }}" *ngFor="let attachment of attachments">
+			<img
+				class="h-full w-full"
+				(click)="openAttachmentModal()"
+				[alt]="attachment.altText"
+				[height]="attachment.height || imgHeight"
+				[src]="attachment.isPDF ? '/assets/images/pdf.png' : attachment.path"
+				[style]="attachment.style"
+				[title]="attachment.titleText"
+				[width]="attachment.width || imgWidth" />
+		</div>
+	</div>
+</ng-container>

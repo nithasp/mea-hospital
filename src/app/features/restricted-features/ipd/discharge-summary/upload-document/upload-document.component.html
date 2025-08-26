@@ -1,0 +1,137 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-block-info parentClass="h-full" contentClass="h-full" [isBlockContent]="false">
+    <div slotBlockTitle>{{ t('upload_document') }}</div>
+    <div slotBlockCta>
+      <app-button  [isDisabled]="isViewOnly" elementId="print" [color]="'accent'" [size]="'sm'" (clicked)="openPrintTemplate()">
+        <app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+        <span> {{ t('print_template') }}</span>
+      </app-button>
+    </div>
+    <form *ngIf="form.controls as controls" [formGroup]="form"  class="flex flex-col gap-4 p-4 bg-white h-[334px]" [ngClass]="{'disabled': isViewOnly}">
+      <ng-container *ngIf="!isViewOnly" >
+      <app-file-upload-v2 class="block h-[52px]" type="default" [allowMultiple]="true" [isRequired]="false"
+        [uploadDocuments]="'JPG, PNG, PDF (Max file size - 50 MB)'" [maxFileUploadSize]="'50MB'" [isReset]="fileReset"
+        [fileRemoveUpload]="false" [uploadEndPoint]="UploadDocumentEnum.IPD_DISCHARGE_SUMMARY_TEMPLATE"
+        (isLoaded)="fileProcessing = $event" (fileAdded)="fileProcessing = true" (fileError)="onUploadFileError($event)"
+        (fileProcessed)="fileProcessed($event)"
+        >
+      </app-file-upload-v2>
+    </ng-container>
+
+      <div class="flex flex-col gap-2 w-full overflow-y-auto h-32">
+        <ng-container *ngIf="!fileProcessing; else loaderTemplate">
+          <ng-container *ngFor="let file of uploadedFiles$ | async; let index = index">
+            <div *ngIf="!file.isDeleted"
+              class="inline-flex gap-4 w-3/4 pe-3 border border-hr-darker rounded-xxs items-center shadow-[0px_2px_4px_0px_#0000001F] min-h-[62px] h-[62px] relative min-w-[500px]">
+              <div class="border-e border-hr-darker file-card w-[60px] flex justify-center">
+                <ng-container *ngIf="file.data$ | async as blobData; else smallLoaderTemplate">
+                  <ng-container *ngIf="blobData | blobToBlobUrl as blobUrl">
+                    <ng-container [ngSwitch]="file.type">
+                      <ng-container *ngSwitchCase="PDF_MIME_TYPE">
+                        <pdf-viewer class="block w-[60px] h-[60px]" [src]="blobUrl" [zoom]="1" [render-text]="false"
+                          [original-size]="false" [show-all]="false">
+                        </pdf-viewer>
+                      </ng-container>
+                      <ng-container *ngSwitchDefault>
+                        <div class="w-[60px] h-[60px]">
+                          <img class="w-[60px] h-[60px] object-cover rounded-s-xxs" [src]="blobUrl">
+                        </div>
+                      </ng-container>
+                    </ng-container>
+                  </ng-container>
+                </ng-container>
+              </div>
+              <div class="flex flex-col flex-grow">
+                <p
+                  class="text-body2 text-accent-500 w-[calc(100%-68px)] whitespace-nowrap overflow-hidden text-ellipsis">
+                  {{ file.name }}
+                </p>
+                <app-update-at-info-v2 classRoot="!p-0"
+                  textClass="w-[calc(100%-68px)] whitespace-nowrap overflow-hidden text-ellipsis"
+                  [updatedAt]="file.updatedAt" [updatedBy]="file.updatedBy"></app-update-at-info-v2>
+              </div>
+              <div class="inline-flex gap-1 items-center absolute right-0">
+                <ng-container *ngIf="file.data$ | async as blobData; else smallLoaderTemplate">
+                  <app-button [variant]="'basic'" [color]="'primary'" [size]="'sm'" customClass="!bg-accent-200"
+                    (clicked)="openPreviewFile(file)">
+                    <app-icon [icon]="'eye-open'"></app-icon>
+                  </app-button>
+                  <app-button *ngIf="!file.isPrinting; else smallLoaderTemplate" [variant]="'icon'" [color]="'primary'"
+                    [size]="'sm'" [matMenuTriggerFor]="menuOptions">
+                    <app-icon [icon]="'more'"></app-icon>
+                  </app-button>
+                  <mat-menu #menuOptions="matMenu">
+                    <app-button (clicked)="downloadFile(file, blobData)" [variant]="'menuItem'">
+                      <app-icon [icon]="'download'" [classRoot]="'!text-primary-default'" [size]="'sm'">
+                      </app-icon>
+                      <span class="text-accent-500">{{ t("download") }}</span>
+                    </app-button>
+                    <app-button (clicked)="openDeleteDialog(file, index)" [variant]="'menuItem'">
+                      <app-icon [icon]="'delete'" [classRoot]="'!text-primary-default'" [size]="'sm'"></app-icon>
+                      <span class="text-accent-500">{{ t("delete") }}</span>
+                    </app-button>
+                    <app-button [variant]="'menuItem'" (clicked)="openPrintDialog(file, blobData)">
+                      <app-icon [icon]="'print'" [classRoot]="'!text-primary-default'" [size]="'sm'"></app-icon>
+                      <span class="text-accent-500">{{ t("print") }}</span>
+                    </app-button>
+                  </mat-menu>
+                </ng-container>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+      </div>
+
+      <div class="overflow-y-auto pt-2">
+        <app-input-textarea class="w-full" [maxLength]="UPLOAD_DOCUMENT_NOTE_MAXLENGTH_VALIDATOR"
+          [control]="controls.uploadDocumentNote" [label]="t('note')" [placeholder]="t('input_note')" [isLength]="false"
+          [isDisabled]="isViewOnly"
+          [isSubscript]="false"></app-input-textarea>
+      </div>
+    </form>
+  </app-block-info>
+
+  <div *ngIf="selectedFile$ | async as file" class="fullscreen-modal">
+    <div *ngIf="file.data$ | async as blobData" class="modal-content">
+      <ng-container *ngIf="blobData | blobToBlobUrl as blobUrl">
+        <button class="close-btn" (click)="openPreviewFile()">Close</button>
+        <div class="h-3/4 w-full flex items-center justify-center" [ngSwitch]="file.type">
+          <ng-container *ngSwitchCase="PDF_MIME_TYPE">
+            <pdf-viewer class="block w-full h-full" [src]="blobUrl" [zoom]="1" [original-size]="false"
+              [render-text]="false" (page-rendered)="pdfPageRendered($event)">
+            </pdf-viewer>
+          </ng-container>
+          <ng-container *ngSwitchDefault>
+            <img class="fullscreen-image" [src]="blobUrl">
+          </ng-container>
+        </div>
+        <p class="modal-content-desc">{{ file.name }}</p>
+      </ng-container>
+    </div>
+    <div *ngIf="pdfRendering" class="absolute h-auto w-full">
+      <ng-container [ngTemplateOutlet]="loaderTemplate">
+      </ng-container>
+    </div>
+  </div>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" [color]="'primary'"></app-loader-content>
+  </ng-template>
+  <ng-template #smallLoaderTemplate>
+    <div class="flex items-center justify-center w-6 h-6">
+      <app-loader-content class="!w-3 !h-3" [isLoading]="true" [color]="'primary'"
+        [classRoot]="'h-3'"></app-loader-content>
+    </div>
+  </ng-template>
+
+  <ng-template #printPanelTemplate>
+    <div class="flex flex-col w-full gap-2 p-2" >
+      <app-input-checkbox elementId="discharge-summary" classLabel="whitespace-normal"
+        [control]="panelDischargeSummaryControl" [label]="t('discharge_summary')"
+        [isDisabled]="panelDischargeSummaryControl.disabled"></app-input-checkbox>
+      <app-input-checkbox elementId="medical-certificate-of-cause-of-death" classLabel="whitespace-normal"
+        [control]="panelMedicalCertificateOfCauseOfDeathControl" [label]="t('medical_certificate_of_cause_of_death')"
+        [isDisabled]="panelDischargeSummaryControl.disabled"></app-input-checkbox>
+    </div>
+  </ng-template>
+</ng-container>

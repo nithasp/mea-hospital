@@ -1,0 +1,438 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <app-patient-info-layout [showSaveAll]="false" [showCompleteVisit]="showCompleteVisit">
+    <!-- TODO : this pice of code hide for this card AV-2302  -->
+    <!-- <div slotHeaderRight>
+			<div class="flex items-center gap-base">
+				<span
+					class="text-ellipsis whitespace-nowrap overflow-hidden leading-none"
+					matTooltip="Latest Auto Save (Draft) : {{ lastUpdatedAt | commonDateTime }} "
+					matTooltipClass="whitespace-nowrap tooltip-mw-none"
+					>Auto Save
+				</span>
+				<app-icon [icon]="'verify-check'" class="text-cyan-default"></app-icon>
+			</div>
+		</div> -->
+		<div class="flex flex-col space-y-md" *ngIf="!isLoading; else loader">
+			<div class="bg-card">
+				<app-block-info>
+					<div slotBlockTitle class="py-sm">{{ t('visit_summary') }}</div>
+					<div slotBlockCta>
+						<app-button [variant]="'stroked'" [size]="'sm'" (clicked)="openPrintModal()">
+							<app-icon [icon]="'print'" [classRoot]="'text-primary-default'"></app-icon>
+							<span class="text-body3 text-accent-default">{{ t('print_visit_summary') }}</span>
+						</app-button>
+					</div>
+					<div class="space-y-md">
+						<div class="flex items-center justify-between">
+							<p class="text-body2 text-accent-default"><span class="font-medium">Type : </span> <span>{{patientVisit.visitTypeValue}} </span></p>
+							<p class="text-body2 text-accent-default">
+								<span class="font-medium">Department : </span> <span>{{patientVisit.deptName}} </span>
+							</p>
+							<p class="text-body2 text-accent-default">
+								<span class="font-medium">Doctor : </span> <app-person [data]="patientVisit.doctor"></app-person>
+							</p>
+							<p class="text-body2 text-accent-default font-medium">{{patientVisit.startDateTime }} VN : {{patientVisit.visitId}} &nbsp;
+                <span
+                    [matTooltipDisabled]="!patientVisit.dob"
+                    [matTooltip]="(dobUnknown) ? t('unknown') : patientVisit.dob | age : 'string'">
+                    Age: {{ (dobUnknown)? t('unknown') : patientVisit.dob | age : 'string' : ageDisplayFormatEnum.YEAR_WITH_SUFFIX }}
+                </span>
+
+								<ng-container *ngIf="patientVisit.isBirthdayUnknown">
+									<app-button
+										[variant]="'icon'"
+										[size]="'xs'"
+										[tooltip]="t('dob_unknown_message')"
+									>
+										<app-icon [icon]="'info'" [size]="'xs'"></app-icon>
+									</app-button>
+								</ng-container>
+              </p>
+            </div>
+          </div>
+        </app-block-info>
+      </div>
+
+      <div class="bg-card">
+        <app-block-info>
+          <div slotBlockTitle class="py-sm">Vital Signs :</div>
+          <div *ngIf="examinationNote?.vitals.length !== 0; else noData">
+            <app-table-base [columns]="[
+                'Date Time',
+								'BP(mm Hg)',
+                'MAP',
+								'Temp(°c)',
+								'PR(bpm)',
+								'RR/min',
+								'O2 Sat(%)',
+								'Height(CM.)',
+								'Weight(kg.)',
+								'BMI',
+								'BSA',
+								'Pain Score',
+								'Updated by'
+							]" [elementId]="'opd-basic-table'" [classRoot]="'basic-table'">
+              <!-- <tr>
+								<td><span class="whitespace-nowrap">26-05-2023 11:52</span></td>
+								<td>111/99</td>
+								<td>36</td>
+								<td>88</td>
+								<td>12</td>
+								<td>99</td>
+								<td>170</td>
+								<td>40</td>
+								<td>20.41</td>
+								<td>-</td>
+								<td>
+									<p class="whitespace-nowrap text-ellipsis overflow-hidden block w-24 max-w-auto">
+										VitalSignsNoteVitalSign
+									</p>
+								</td>
+							</tr>
+							<tr>
+								<td><span class="whitespace-nowrap">26-05-2023 11:52</span></td>
+								<td>111/99</td>
+								<td>36</td>
+								<td>88</td>
+								<td>12</td>
+								<td>99</td>
+								<td>170</td>
+								<td>40</td>
+								<td>20.41</td>
+								<td>-</td>
+								<td>
+									<p class="whitespace-nowrap text-ellipsis overflow-hidden block w-24 max-w-auto">
+										VitalSignsNoteVitalSign
+									</p>
+								</td>
+							</tr>
+							<tr>
+								<td><span class="whitespace-nowrap">26-05-2023 11:52</span></td>
+								<td>111/99</td>
+								<td>36</td>
+								<td>88</td>
+								<td>12</td>
+								<td>99</td>
+								<td>170</td>
+								<td>40</td>
+								<td>20.41</td>
+								<td>-</td>
+								<td>
+									<p class="whitespace-nowrap text-ellipsis overflow-hidden block w-24 max-w-auto">
+										VitalSignsNoteVitalSign
+									</p>
+								</td>
+							</tr> -->
+
+              <ng-container>
+                <tr *ngFor="let notes of examinationNote?.vitals">
+                  <td class="w-32">{{ notes.recorded_date | isEmpty }} {{ notes.recorded_time | isEmpty }}</td>
+                  <td>
+                    <span [ngClass]="validateRange(notes.bp_systolic, 'systolic') ? 'text-warn-default' : ''">
+                      {{ notes.bp_systolic | isEmpty }} /
+                    </span>
+                    <span [ngClass]="validateRange(notes.bp_diastolic, 'dyastolic') ? 'text-warn-default' : ''">
+                      {{ notes.bp_diastolic | isEmpty }}
+                    </span>
+                  </td>
+                  <td>
+                    {{ notes.map | isEmpty }}
+                  </td>
+                  <td>
+                    <span [ngClass]="validateRange(notes.temp, 'temp') ? 'text-warn-default' : ''">
+                      {{ notes.temp | isEmpty }}
+                    </span>
+                  </td>
+                  <td>
+                    <span [ngClass]="validateRange(notes.pr, 'pr') ? 'text-warn-default' : ''">
+                      {{ notes.pr | isEmpty }}
+                    </span>
+                  </td>
+                  <td>
+                    <span [ngClass]="validateRange(notes.rr, 'rr') ? 'text-warn-default' : ''">
+                      {{ notes.rr | isEmpty }}
+                    </span>
+                  </td>
+                  <td>
+                    <span [ngClass]="validateRange(notes.o2_sat, 'sat') ? 'text-warn-default' : ''">
+                      {{ notes.o2_sat | isEmpty }}
+                    </span>
+                  </td>
+                  <td>{{ notes.height | isEmpty }}</td>
+                  <td>{{ notes.weight | isEmpty }}</td>
+                  <td>{{ notes.bmi | isEmpty }}</td>
+                  <td>{{ notes.bsa | isEmpty }}</td>
+                  <td>{{ notes.pain_score | isEmpty }}</td>
+                  <td>{{ notes.updated_by_name | isEmpty }}</td>
+                </tr>
+              </ng-container>
+            </app-table-base>
+          </div>
+          <ng-template #noData>
+            <tr class="flex justify-center">
+              <td colspan="7" class="text-center">
+                {{ "No records found"}}
+              </td>
+            </tr>
+          </ng-template>
+        </app-block-info>
+        <app-block-info>
+          <div slotBlockTitle class="py-sm">Nurse Note :</div>
+          <div *ngIf="examinationNote?.nurse_note.length !== 0; else nonurseData">
+            <div class="v-notes" *ngFor="let notes of examinationNote?.nurse_note">
+              <p class="whitespace-pre-line">
+                {{notes.nurse_note | isEmpty}}
+              </p>
+              <br>
+              <app-update-at-info-v2 [border]="'!px-0'" [updatedAt]="notes.updated_at"
+                [updatedBy]="notes.updated_by_name"> </app-update-at-info-v2>
+            </div>
+          </div>
+          <ng-template #nonurseData>
+            <tr class="flex justify-center">
+              <td colspan="7" class="text-center">
+                {{ "No records found"}}
+              </td>
+            </tr>
+          </ng-template>
+        </app-block-info>
+      </div>
+
+      <div class="bg-card">
+        <app-block-info>
+          <div slotBlockTitle class="py-sm">Chief Complaint & Present Illness :</div>
+          <div class="space-y-sm" *ngIf="examinationNote?.chief_complaint.length !== 0; else noChiefData">
+            <p class="text-blue-900 text-body2 font-medium"><span>Chief Complaint : </span></p>
+            <div class="v-notes" *ngFor="let notes of examinationNote?.chief_complaint">
+              <p class="text-accent-default text-body2 whitespace-pre-line">
+                {{notes.chief_complaint | isEmpty}}
+              </p>
+              <br>
+              <app-update-at-info-v2 [border]="'!px-0'" [updatedAt]="notes.updated_at"
+                [updatedBy]="notes.updated_by_name"> </app-update-at-info-v2>
+            </div>
+          </div>
+          <ng-template #noChiefData>
+            <tr class="flex justify-center">
+              <td colspan="7" class="text-center">
+                {{ "No records found"}}
+              </td>
+            </tr>
+          </ng-template>
+          <br>
+          <div class="space-y-sm" *ngIf="examinationNote?.chief_complaint.length !== 0">
+            <p class="text-blue-900 text-body2 font-medium"><span>Present Illness : </span></p>
+            <div class="v-notes" *ngFor="let notes of examinationNote?.chief_complaint">
+              <p class="text-accent-default text-body2 whitespace-pre-line">
+                {{notes.present_illness | isEmpty}}
+              </p>
+              <br>
+              <app-update-at-info-v2 [border]="'!px-0'" [updatedAt]="notes.updated_at"
+                [updatedBy]="notes.updated_by_name"> </app-update-at-info-v2>
+            </div>
+          </div>
+        </app-block-info>
+
+        <app-block-info>
+          <div slotBlockTitle class="py-sm">Physical Examination :</div>
+          <div *ngIf="examinationNote?.physical_examination.length !== 0; else noPeData">
+            <div class="space-y-sm" *ngFor="let notes of examinationNote?.physical_examination">
+              <p class="text-accent-default text-body2 whitespace-pre-line">
+                {{notes.physical_exam | isEmpty}}
+              </p>
+              <br>
+              <app-update-at-info-v2 [border]="'!px-0'" [updatedAt]="notes.updated_at"
+                [updatedBy]="notes.updated_by_name">
+              </app-update-at-info-v2>
+            </div>
+          </div>
+          <ng-template #noPeData>
+            <tr class="flex justify-center">
+              <td colspan="7" class="text-center">
+                {{ "No records found"}}
+              </td>
+            </tr>
+          </ng-template>
+        </app-block-info>
+
+        <app-block-info>
+          <div slotBlockTitle class="py-sm">Diagnosis :</div>
+          <div class="space-y-sm" *ngIf="examinationNote?.diagnosis.length !== 0; else noDiagData">
+            <div class="space-y-xs" *ngFor="let notes of examinationNote?.diagnosis">
+              <div class="flex gap-x-base">
+                <span
+                  class="bg-accent-100 px-xxs py-base rounded-xxs w-fit text-label4 inline-block text-accent-400">{{notes?.medical_parent_code_name}}</span>
+                <span class="text-body2 text-accent-default font-medium">{{ notes?.diagnosis_type_name }}</span>
+              </div>
+              <div>
+                <p class="text-body2 text-accent-default flex gap-x-base">
+                  <span class="font-medium">{{notes?.medical_code_name_id}} :</span>
+                  <span>{{notes?.medical_code_name}}</span>
+                </p>
+                <p class="text-body2 text-accent-default flex gap-x-base">
+                  <span class="font-medium text-blue-800 whitespace-pre-line">Note :</span>
+                  <span>{{notes?.note | isEmpty}}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <ng-template #noDiagData>
+            <tr class="flex justify-center">
+              <td colspan="7" class="text-center">
+                {{ "No records found"}}
+              </td>
+            </tr>
+          </ng-template>
+        </app-block-info>
+        <app-block-info>
+          <div class="flex flex-col" *ngIf="examinationNote?.systematic_review?.length !== 0">
+            <div slotBlockTitle class="py-sm">Systematic Review :</div>
+            <div class="flex">
+              <div class="flex-1 space-y-4">
+                <div *ngFor="let review of systematicReview | slice:0:halfwayIndex">
+                  <p>{{review.name}}: {{review.value}} {{review.abnormalNote}}</p>
+                </div>
+              </div>
+              <div class="flex-1 space-y-4">
+                <div *ngFor="let review of systematicReview | slice:halfwayIndex:systematicReview?.length">
+                  <p>{{review.name}}: {{review.value}} {{review.abnormalNote}}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end mt-2">
+              <app-update-at-info-v2 [updatedAt]="examinationNote?.systematic_review?.[0]?.updated_at"
+                [updatedBy]="examinationNote?.systematic_review?.[0]?.updated_by_name"></app-update-at-info-v2>
+            </div>
+
+            <br>
+          </div>
+        </app-block-info>
+        <app-block-info>
+          <div slotBlockTitle class="py-sm">Doctor Note :</div>
+          <div *ngIf="examinationNote?.doctor_note.length !== 0; else noDocData" class="mb-2">
+            <div class="flex" *ngFor="let notes of examinationNote?.doctor_note">
+              <app-text-info *ngIf="notes.doctor_note" [title]="'Doctor Note:'" class="basis-3/4">
+                <p class="text-body2 text-accent-default basis-3/4 whitespace-pre-line">
+                  {{notes.doctor_note}}
+                </p>
+              </app-text-info>
+
+              <br>
+              <app-update-at-info-v2 *ngIf="notes.doctor_note" [border]="'!px-0'" [updatedAt]="notes.updated_at"
+                [updatedBy]="notes.updated_by_name">
+              </app-update-at-info-v2>
+            </div>
+          </div>
+          <div class="flex" *ngFor="let notes of examinationNote?.progress_note">
+            <div class="text-body2 text-accent-default basis-3/4">
+              <app-text-info *ngIf="notes.assessment" [title]="'Assessment:'">
+                <p class="whitespace-pre-line">{{notes.assessment}}</p>
+              </app-text-info>
+
+              <app-text-info *ngIf="notes.objective" [title]="'Objective:'">
+                <p class="whitespace-pre-line">{{notes.objective}}</p>
+              </app-text-info>
+
+              <app-text-info *ngIf="notes.plan" [title]="'Plan:'">
+                <p class="whitespace-pre-line">{{notes.plan}}</p>
+              </app-text-info>
+
+              <app-text-info *ngIf="notes.subjective" [title]="'Subjective:'">
+                <p class="whitespace-pre-line">{{notes.subjective}}</p>
+              </app-text-info>
+            </div>
+            <br>
+            <app-update-at-info-v2 *ngIf="notes.assessment || notes.objective || notes.plan || notes.subjective"
+              [border]="'!px-0'" [updatedAt]="notes.updated_at" [updatedBy]="notes.updated_by_name">
+            </app-update-at-info-v2>
+          </div>
+          <ng-template #noDocData>
+            <tr class="flex justify-center">
+              <td colspan="7" class="text-center">
+                {{ "No records found"}}
+              </td>
+            </tr>
+          </ng-template>
+        </app-block-info>
+      </div>
+
+      <!-- Medication table -->
+      <div class="bg-card">
+        <app-block-info>
+          <div slotBlockTitle class="py-sm">
+            <div class="flex items-center space-x-xs">
+              <app-text-badge [status]="'info'" [size]="'sm'" [isIcon]="true">
+                <app-icon [icon]="'capsule-pill'"></app-icon>
+              </app-text-badge>
+              <span> Patient Order </span>
+            </div>
+          </div>
+          <div *ngIf="placedOrdersList?.medication?.length !==0; else noplcData">
+            <app-table-base [isBorder]="true"
+              [columns]="['Medication','Medication Name', 'Prescription Template', 'Dur (Day)', 'Qty (DU)']"
+              [elementId]="'opd-basic-table'" [classRoot]="'basic-table border-table'">
+              <ng-container>
+                <tr *ngFor="let data of placedOrdersList.medication">
+                  <td>{{"Medication"}}</td>
+                  <td> {{data.drug_item_id?.item_name}}</td>
+                  <td> {{data.prescription_item[0]?.route_action_id?.action_name ?? "-"}}
+                  </td>
+                  <td> {{data.prescription_item[0]?.medication_item_duration?? '-'}}</td>
+                  <td>{{data.prescription_item[0]?.medication_item_quantity}}</td>
+                </tr>
+              </ng-container>
+            </app-table-base>
+          </div>
+          <ng-template #noplcData>
+            <tr class="flex justify-center">
+              <td colspan="7" class="text-center">
+                {{ "No records found"}}
+              </td>
+            </tr>
+          </ng-template>
+          <br>
+
+          <div
+            *ngIf="placedOrdersList.lab?.length !==0 || placedOrdersList.radiology?.length !==0 ||
+			placedOrdersList.supply?.length !==0 || placedOrdersList.service?.length !==0 || placedOrdersList.nutrition?.length !==0">
+            <app-table-base [isBorder]="true" [columns]="['Non-Medication','Item Name','Qty']"
+              [elementId]="'opd-basic-table'" [classRoot]="'basic-table border-table'">
+              <ng-container>
+                <tr *ngFor="let data of placedOrdersList.lab">
+                  <td>{{'Lab'}}</td>
+                  <td>{{data.lab_item_id.item_name_english}}</td>
+                  <td>{{'1'}}</td>
+                </tr>
+                <tr *ngFor="let data of placedOrdersList.radiology">
+                  <td>{{'Radiology'}}</td>
+                  <td>{{data.radiology_id.item_name_english}}</td>
+                  <td>{{'1'}}</td>
+                </tr>
+                <tr *ngFor="let data of placedOrdersList.supply">
+                  <td>{{'Supply'}}</td>
+                  <td>{{data.supply_master.item_name_english}}</td>
+                  <td>{{data.supply_quantity ?? '-'}}</td>
+                </tr>
+                <tr *ngFor="let data of placedOrdersList.nutrition">
+                  <td>{{'Nutrition'}}</td>
+                  <td>{{data.nutrition_item.item_name_english}}</td>
+                  <td>{{data.quantity ?? '-'}}</td>
+                </tr>
+                <tr *ngFor="let data of placedOrdersList.service">
+                  <td>{{'Procedure and Service'}}</td>
+                  <td>{{data.service_id.item_name_english}}</td>
+                  <td>{{data.item_quantity ?? '-'}}</td>
+                </tr>
+              </ng-container>
+            </app-table-base>
+          </div>
+        </app-block-info>
+      </div>
+
+    </div>
+    <ng-template #loader>
+      <app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+    </ng-template>
+  </app-patient-info-layout>
+</ng-container>

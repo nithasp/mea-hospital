@@ -1,0 +1,115 @@
+<ng-container *transloco="let t; read: 'inventoryMasterApprovalCommittee'">
+	<app-dialog
+		[icon]="'staff-user'"
+		[status]="'info'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('Select Approval Team')"
+		[description]="t('Select a team and assign each of them team positions and roles.')">
+	</app-dialog>
+
+	<ng-template #content>
+		<section class="w-full pb-3 border-b border-hr" id="selectedTeam">
+			<div class="rounded-sm p-4 pt-0 bg-accent-100">
+				<div class="flex items-baseline justify-between">
+					<p>{{ t("Select a team in which you would like to add more members") }}</p>
+
+					<!-- <div class="circles-container">
+						<span
+							*ngFor="let item of getDisplayedInitials(dataSource)"
+							class="circle"
+							[ngStyle]="{ 'background-color': item.color }">
+							<p>{{ item.initials }}</p>
+						</span>
+					</div> -->
+				</div>
+				<div class="w-full bg-white my-3">
+					<app-select
+						#teams
+						[apiCallV2]="teamStaffListApi"
+						[class]="'w-full bg-white my-2'"
+						[elementId]="'team-staff'"
+						[isAsyncData]="true"
+						[isSearchable]="true"
+						[isSetDefaultValue]="false"
+						[isSubscript]="false"
+						[isV2Apis]="true"
+						(selectionChanged)="teamSelectionChanges($event)"
+						[label]="t('select_team')"
+						[placeholder]="t('select_team')">
+					</app-select>
+				</div>
+
+				<div class="flex items-center">
+					<a class="ml-2 p-0 flex items-center cursor-pointer" (click)="openCreateTeam()">
+						<span class="text-blue-400 font-normal mr-1">{{ t("Add committee to a new approval team here") }}</span>
+						<app-icon class="text-primary-default" [color]="'primary'" [icon]="'arrow-outward'"></app-icon>
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<section class="table-staff-container overflow-y-auto max-h-48" id="itemStaffList">
+			<app-generic-form-table
+				[cellTemplate]="{
+					name: nameTemplate,
+					user_position: this.tpTemplate,
+					role: roleTemplate
+				}"
+				[columns]="columns"
+				[rawData]="formValues"
+				[formData]="rowsData"
+				[isResultItemCountVisible]="true"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[isPaginationDisabled]="true"
+				[isPaginationActionVisible]="false"
+				[showPaginator]="false">
+			</app-generic-form-table>
+
+			<ng-template #nameTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex items-center">
+					<app-text-info>{{ row.controls[col.fieldId].value | isEmpty }}</app-text-info>
+					<span *ngIf="row.get('isNewMember').value" class="ml-2">
+						<app-chip-set [list]="t('new_member')" [size]="'md'" [status]="'primary'"></app-chip-set>
+					</span>
+				</div>
+			</ng-template>
+
+			<ng-template #roleTemplate let-col="colDef" let-index="index" let-row>
+				<app-text-info>{{ row.controls[col.fieldId].value | isEmpty }}</app-text-info>
+			</ng-template>
+
+			<ng-template #tpTemplate let-col="colDef" let-index="index" let-row>
+				<app-select
+					[isAsyncData]="false"
+					[control]="row.controls[col.fieldId]"
+					[size]="'md'"
+					[options]="teamPositionsOptions"
+					[isMultiple]="false"
+					[isSearchable]="false"
+					[classRoot]="'borderless'"
+					class="w-full">
+				</app-select>
+			</ng-template>
+		</section>
+	</ng-template>
+
+	<ng-template #footer>
+		<section class="border-t border-accent-200 w-full flex justify-between pt-2">
+			<app-button [mat-dialog-close]="false" type="button" [variant]="'basic'">
+				<span>{{ t("Back") }}</span>
+			</app-button>
+			<div>
+				<app-button
+					[isLoading]="isLoading"
+					[isDisabled]="committeeTeamForm.invalid"
+					class="ml-2"
+					[color]="'primary'"
+					(clicked)="onSubmit()">
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</div>
+		</section>
+	</ng-template>
+</ng-container>

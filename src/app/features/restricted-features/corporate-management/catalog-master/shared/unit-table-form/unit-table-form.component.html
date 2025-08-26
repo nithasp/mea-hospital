@@ -1,0 +1,88 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<section class="flex flex-row items-center mt-4">
+		<span class="font-medium text-primary-900 mr-2">{{ t(unitType + "_unit") }} : </span>
+		<app-page-filters
+			[filterConfig]="filterConfig"
+			(filtersChanged)="handleFilters($event)"
+			(filtersEmpty)="isFilterEmpty = $event"
+			(filtersReset)="pageFilterReset($event)">
+		</app-page-filters>
+
+		<app-input-slide-toggle
+			[control]="showActiveItems"
+			[title]="t('active_items_only')"
+			(toggleChange)="showActiveItemToggle()"></app-input-slide-toggle>
+	</section>
+	<app-generic-form-table
+		class="mt-4 catalog-form-table"
+		[isLoading]="isLoading"
+		[columns]="columns"
+		[rawData]="formValues"
+		[formData]="rowsData"
+		[length]="totalItems"
+		[isResultItemCountVisible]="true"
+		[isFullBorder]="true"
+		(pageChanged)="pageChanged($event)"
+		(sortChanged)="sortChanged($event)"
+		[cellTemplate]="{
+      unit_english: englishUnitTemplate,
+      unit_local: localUnitTemplate,
+      is_active: statusTemplate,
+    }">
+	</app-generic-form-table>
+
+	<div class="flex justify-end mt-6">
+		<div class="multiple-entry-btn">
+			<span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+				<span>{{ t("add_more_" + unitType + "_unit") }}.</span>
+			</span>
+			<app-button (clicked)="addRow()" [elementId]="'modality-add-more'" [color]="'accent'">
+				<app-icon [icon]="'plus'"></app-icon>
+				<span>{{ t("add_more") }}</span>
+			</app-button>
+		</div>
+	</div>
+
+	<ng-template #englishUnitTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			[control]="row.controls.unit_english"
+			[placeholder]="t(col.fieldId)"
+			[classField]="'borderless'"
+			[elementId]="'unit-' + index"
+			[isInitiallyFocused]="false"
+			(keyupEnterEvent)="addRow()">
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #localUnitTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			[control]="row.controls.unit_local"
+			[placeholder]="t(col.fieldId)"
+			[classField]="'borderless'"
+			[elementId]="'unit-local-' + index"
+			(keyupEnterEvent)="addRow()">
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex mt-1 justify-around h-14">
+			<app-input-slide-toggle
+				[control]="row.controls.is_active"
+				[isChecked]="row.controls.is_active.value"
+				[isToggleGray]="true"
+				[size]="'md'"
+				[title]="row.controls.is_active.value ? t('active') : t('inactive')"
+				[labelPosition]="'before'"
+				[elementId]="'is-active-' + index">
+			</app-input-slide-toggle>
+			<app-button
+				[variant]="'icon'"
+				[size]="'sm'"
+				*ngIf="formValues.length !== 1"
+				(clicked)="removeRow(index, row.controls.id.value)">
+				<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

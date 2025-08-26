@@ -1,0 +1,107 @@
+<ng-container *transloco="let t; read: 'inventoryStockBalance'">
+  <form [formGroup]="prepackStickerForm" (ngSubmit)="onSubmit()" *ngIf="prepackStickerForm.controls as control">
+    <app-dialog [icon]="'print'" [templateContent]="content" [isDialogFooter]="true" [templateFooter]="footer"
+      [title]="t('print_sticker')" [description]="t('print_sticker_description')"
+      [descriptionClass]="'font-semibold text-black'">
+    </app-dialog>
+
+    <ng-template class="max-h-none" #content>
+      <section class="description pt-2 border-b border-accent-100">
+        <div class="grid-form grid-cols-1 gap-form-sm w-full">
+          <app-select #itemInfoList [elementId]="'itemNameAndId'" [isRequired]="true" [isAsyncData]="true"
+            [isSearchable]="true" [isV2Apis]="true" [isSubscript]="true" [control]=control.inventory_item_id
+            [apiCallV2]="itemInfoDropDownApi" [customErrorMessage]="t('item_already_added')"
+            (selectionChanged)="itemInfoSelectedChanges($event)" [label]="t('item_name_and_id')"
+            [placeholder]="t('item_name_and_id')">
+          </app-select>
+        </div>
+        <div class="grid-form grid-cols-3 gap-form-sm w-full">
+          <div>
+            <app-select [elementId]="'print-sticker-expire-count'" [placeholder]="t('expire_count')"
+              [label]="t('expire_count')" [isSearchable]="false" [isAsyncData]="false" [isMultiple]="false"
+              [options]="expireCountOptions" [control]=control.expire_count
+              (selectionChanged)="expireCountSelectedChanges($event)" />
+          </div>
+          <div>
+            <app-text-info [title]="t('exp_date') + ':'" class="text-primary-700 font-bold">
+              <span class="text-accent-400">{{ expireDateString | isEmpty }}</span>
+            </app-text-info>
+          </div>
+          <div>
+            <mat-form-field appearance="outline" [ngStyle]="{'border-radius': '8px', width: '220px' }">
+              <mat-select [(value)]="selectedLangs" (selectionChange)="onLanguageSelect($event.value)">
+                <mat-select-trigger class="flex items-center">
+                  <!-- <span class="select-prefix">{{ t("language_type") }}:&nbsp; </span> -->
+                  <app-icon *ngIf="selectedLangs" [icon]="selectedLangs.flagIcon"></app-icon>
+                  <span class="ml-1"> {{ t(selectedLangs?.name) }} </span>
+                </mat-select-trigger>
+                <mat-option *ngFor="let langs of languageValue" [value]="langs">
+                  <div class="flex items-start">
+                    <app-icon [icon]="langs.flagIcon"></app-icon>
+                    {{ t(langs.name) }}
+                  </div>
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+      </section>
+      <section>
+        <app-generic-form-table [cellTemplate]="{
+            row_index: this.rowIndexTemplate,
+						action: this.statusTemplate,
+						qty: this.inputQtyDuTemplate,
+						no_of_pack: this.inputNoOfPackTemplate					
+					}" [columns]="columns" [rawData]="formValues" [formData]="rowsData" [isResultItemCountVisible]="true"
+          [isLoading]="isLoading" [isRowHover]="true" [isPaginationDisabled]="true" [isPaginationActionVisible]="false"
+          [showPaginator]="false">
+        </app-generic-form-table>
+
+        <div class="flex justify-end mt-6">
+          <div class="multiple-entry-btn">
+            <span class="text-accent-500 flex items-center text-body3 border-r border-accent-200 pr-sm">
+              <app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+              <span>{{ t("click_add_another") }}</span>
+            </span>
+
+            <app-button (clicked)="addRow()" [size]="'md'" [color]="'accent'" [isDisabled]="(formValues.length === 5 )">
+              <app-icon [icon]="'plus'"></app-icon>
+              <span>{{ t("add") }}</span>
+            </app-button>
+          </div>
+        </div>
+        <ng-template #rowIndexTemplate let-col="colDef" let-index="index" let-row>
+          <app-text-info class="text-primary-700 font-bold">#{{ (index+1) }}</app-text-info>
+        </ng-template>
+
+        <ng-template #inputQtyDuTemplate let-col="colDef" let-index="index" let-row>
+          <app-input-text [label]="t('qty_du') + ':'" [placeholder]="t('qty_du')" [control]="row.controls[col.fieldId]">
+          </app-input-text>
+        </ng-template>
+
+        <ng-template #inputNoOfPackTemplate let-col="colDef" let-index="index" let-row>
+          <app-input-text [label]="t('number_of_pack') + ':'" [placeholder]="t('number_of_pack')"
+            [control]="row.controls[col.fieldId]">
+          </app-input-text>
+        </ng-template>
+        <ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+          <div class="flex mt-1 justify-around" *ngIf="formValues.length !== 1">
+            <app-button [variant]="'icon'" [size]="'sm'" (clicked)="removeRow(index)">
+              <app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+            </app-button>
+          </div>
+        </ng-template>
+      </section>
+    </ng-template>
+
+    <ng-template #footer>
+      <app-button [type]="'button'" (clicked)="onClose()" [variant]="'stroked'">
+        <span>{{ t("cancel") }}</span>
+      </app-button>
+      <app-button [color]="rowsData.invalid ? 'accent' : 'primary'" [isDisabled]="rowsData.invalid"
+        [isLoading]="isLoading" (clicked)="onSubmit()">
+        <span>{{ t("print_sticker") }}</span>
+      </app-button>
+    </ng-template>
+  </form>
+</ng-container>

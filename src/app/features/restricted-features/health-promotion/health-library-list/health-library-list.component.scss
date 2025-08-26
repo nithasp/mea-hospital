@@ -1,0 +1,184 @@
+:root .generic-table-no-result {
+	min-height: 80vh;
+}
+
+.tooltip-container {
+	// font-size: 12px;
+
+	.elements {
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.left-control {
+		position: relative;
+	}
+}
+
+.left-control {
+	display: flex;
+	justify-content: left;
+	align-items: center;
+}
+
+.right-control {
+	input[type="date"] {
+		width: 160px;
+		margin: 0 0.25rem;
+
+		&::-webkit-calendar-picker-indicator {
+			color: rgba(0, 0, 0, 0);
+			opacity: 1;
+			display: block;
+			background-image: url("data:image/svg+xml,%3Csvg width='12' height='14' viewBox='0 0 12 14' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3.40002 8.20028C3.23362 8.20028 3.09202 8.14188 2.97522 8.02508C2.85842 7.90828 2.80002 7.76668 2.80002 7.60028C2.80002 7.43388 2.85842 7.29228 2.97522 7.17548C3.09202 7.05868 3.23362 7.00028 3.40002 7.00028C3.56642 7.00028 3.70802 7.05868 3.82482 7.17548C3.94162 7.29228 4.00002 7.43388 4.00002 7.60028C4.00002 7.76668 3.94162 7.90828 3.82482 8.02508C3.70802 8.14188 3.56642 8.20028 3.40002 8.20028ZM6.00002 8.20028C5.83362 8.20028 5.69202 8.14188 5.57522 8.02508C5.45842 7.90828 5.40002 7.76668 5.40002 7.60028C5.40002 7.43388 5.45842 7.29228 5.57522 7.17548C5.69202 7.05868 5.83362 7.00028 6.00002 7.00028C6.16642 7.00028 6.30802 7.05868 6.42482 7.17548C6.54162 7.29228 6.60002 7.43388 6.60002 7.60028C6.60002 7.76668 6.54162 7.90828 6.42482 8.02508C6.30802 8.14188 6.16642 8.20028 6.00002 8.20028ZM8.60002 8.20028C8.43362 8.20028 8.29202 8.14188 8.17522 8.02508C8.05842 7.90828 8.00002 7.76668 8.00002 7.60028C8.00002 7.43388 8.05842 7.29228 8.17522 7.17548C8.29202 7.05868 8.43362 7.00028 8.60002 7.00028C8.76642 7.00028 8.90802 7.05868 9.02482 7.17548C9.14162 7.29228 9.20002 7.43388 9.20002 7.60028C9.20002 7.76668 9.14162 7.90828 9.02482 8.02508C8.90802 8.14188 8.76642 8.20028 8.60002 8.20028ZM1.60002 13.4003C1.26669 13.4003 0.983491 13.2808 0.750424 13.0419C0.516824 12.8029 0.400024 12.5224 0.400024 12.2003V3.40028C0.400024 3.07815 0.516824 2.79761 0.750424 2.55868C0.983491 2.31975 1.26669 2.20028 1.60002 2.20028H2.80002V0.600281H4.00002V2.20028H8.00002V0.600281H9.20002V2.20028H10.4C10.7334 2.20028 11.0166 2.31975 11.2496 2.55868C11.4832 2.79761 11.6 3.07815 11.6 3.40028V12.2003C11.6 12.5224 11.4832 12.8029 11.2496 13.0419C11.0166 13.2808 10.7334 13.4003 10.4 13.4003H1.60002ZM1.60002 12.2003H10.4V6.20028H1.60002V12.2003ZM1.60002 5.00028H10.4V3.40028H1.60002V5.00028Z' fill='%237C7C7C'/%3E%3C/svg%3E%0A");
+			background-repeat: no-repeat;
+			width: 12px;
+			height: 12px;
+			border-width: thin;
+		}
+	}
+}
+
+.filter-button {
+	height: 32px;
+	width: 80px;
+
+	&.active,
+	&:hover {
+		background-color: #f5fcff;
+		border-color: #00a8ff;
+	}
+}
+
+.filter-box {
+	
+	min-height: fit-content;
+	position: relative;
+	padding-bottom: 3rem;
+
+	hr {
+		color: #bdbdbd;
+	}
+
+	a {
+		color: #00a8ff;
+	}
+}
+
+.dropdown-filter,
+.datetime-filter {
+	cursor: pointer;
+	position: absolute;
+	background: #ffffff;
+	height: fit-content;
+	box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1), 0px 4px 6px -2px rgba(0, 0, 0, 0.05);
+	border-radius: 8px;
+	z-index: 103;
+
+	a {
+		color: #00a8ff;
+	}
+}
+
+.dropdown-filter {
+	top: 45px;
+	left: 315px;
+	width: 300px;
+}
+
+.datetime-filter {
+	top: 40px;
+	left: 273px;
+	width: 245px;
+	padding: 0 0.5rem;
+
+	span {
+		display: flex;
+		align-items: center;
+		margin: 0.5rem 0;
+
+		.dateoption {
+			margin-left: 8px;
+		}
+	}
+}
+
+.dateTime-filter-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	border-top: 1px solid #e8e8e8;
+	padding: 0.5rem 0;
+	margin-top: 0.5rem;
+}
+
+.filter-footer {
+	position: absolute;
+	bottom: 7px;
+	left: 20px;
+	width: 260px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+
+  .btn-health-cancel {
+    margin-right: 4px;
+  }
+}
+
+.status-option {
+	padding: 0.75rem 1.25rem 0.25rem;
+}
+
+.checkbox-group {
+	display: grid;
+	align-items: center;
+	margin-top: 0.5rem;
+
+	span {
+		display: flex;
+		align-items: center;
+
+		input {
+			margin-right: 8px;
+			cursor: pointer;
+		}
+
+		label {
+			margin: 0.25rem 0;
+		}
+
+		.checkbox-caption {
+	 
+			width: 100%;
+			padding: 0.25rem 0.65rem;
+			border-radius: 4px;
+
+			 
+		}
+	}
+
+	&.scroll-shadows {
+		max-height: 180px;
+		overflow-x: scroll;
+	}
+}
+
+.truncate {
+	box-sizing: unset;
+	max-width: 250px;
+	display: block;
+	white-space: nowrap;
+	margin: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	float: left;
+	clear: both;
+}
+
+.c-black {
+	color: #262626;
+	padding: 0px 8px;
+	background-color: #f4f4f4;
+	border-radius: 4px;
+}

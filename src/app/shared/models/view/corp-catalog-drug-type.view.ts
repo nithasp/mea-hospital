@@ -1,0 +1,29 @@
+import { ConcurrencyRequestV2 } from "../computed-classes/concurrencyV2";
+import { ICorpCatalogDrugType } from "../interfaces/http/ICorpCatalogDrugType";
+import { formatLocalDateTime } from "@shared/functions/date.functions";
+
+export class CorpCatalogDrugTypeViewModel extends ConcurrencyRequestV2 {
+	drug_name: string;
+	drug_description: string;
+
+	static mapFromHttpModel(httpData: ICorpCatalogDrugType): CorpCatalogDrugTypeViewModel {
+		const viewData = new CorpCatalogDrugTypeViewModel();
+
+		viewData.id = httpData.id;
+
+		viewData.is_active = httpData.is_active;
+		viewData.created_at = httpData?.created_at ? formatLocalDateTime(httpData?.created_at, "DD-MM-YYYY, hh:mm a") : "";
+		viewData.created_by = httpData.created_by;
+		viewData.created_by_name = httpData.created_by_name;
+		viewData.updated_at = httpData?.updated_at ? formatLocalDateTime(httpData?.updated_at, "DD-MM-YYYY, hh:mm a") : "";
+		viewData.updated_by = httpData.updated_by;
+		viewData.updated_by_name = httpData.updated_by_name;
+		viewData.deleted_at = httpData?.deleted_at ? formatLocalDateTime(httpData?.deleted_at, "DD-MM-YYYY, hh:mm a") : "";
+		viewData.deleted_by = httpData.deleted_by;
+		viewData.deleted_by_name = httpData.deleted_by_name;
+
+		viewData.drug_name = httpData.drug_name;
+		viewData.drug_description = httpData.drug_description;
+		return viewData;
+	}
+}

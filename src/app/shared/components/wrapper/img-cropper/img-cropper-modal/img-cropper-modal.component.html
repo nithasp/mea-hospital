@@ -1,0 +1,50 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div mat-dialog-title>
+		{{ t("Crop Image") }}
+	</div>
+	<div>
+		<mat-dialog-content>
+			<div class="grid overflow-auto h-full grid-rows-[1fr_auto]">
+				<div class="overflow-auto">
+					<image-cropper
+						(cropperReady)="cropperReady()"
+						(imageCropped)="imageCropped($event)"
+						(imageLoaded)="imageLoaded($event)"
+						(loadImageFailed)="loadImageFailed()"
+						[aspectRatio]="data.aspectRatio"
+						[canvasRotation]="canvasRotation"
+						[format]="data.logoFormat"
+						[imageChangedEvent]="data.imageChangedEvent"
+						[maintainAspectRatio]="true"
+						[transform]="transform"></image-cropper>
+				</div>
+			</div>
+		</mat-dialog-content>
+		<mat-dialog-actions [align]="'end'">
+			<div class="feture-button mr-auto">
+				<app-button (clicked)="zoomIn()" classRoot="mr-xs" variant="basic">
+					<app-icon [icon]="'zoom-in'"></app-icon>
+				</app-button>
+				<app-button (clicked)="zoomOut()" classRoot="mr-xs" variant="basic">
+					<app-icon [icon]="'zoom-out'"></app-icon>
+				</app-button>
+				<app-button (clicked)="resetImage()" classRoot="mr-xs" variant="basic">
+					<app-icon [icon]="'refresh'"></app-icon>
+				</app-button>
+			</div>
+			<div class="flex gap-cta">
+				<app-button
+					[isDisabled]="isUploading"
+					[mat-dialog-close]="false"
+					classRoot="mr-sm"
+					color="primary"
+					variant="stroked"
+					>{{ t("Cancel") }}</app-button
+				>
+				<app-button (clicked)="onFinalizeImage()" [isDisabled]="isUploading" [isLoading]="isUploading">
+					{{ t("Upload") }}
+				</app-button>
+			</div>
+		</mat-dialog-actions>
+	</div>
+</ng-container>

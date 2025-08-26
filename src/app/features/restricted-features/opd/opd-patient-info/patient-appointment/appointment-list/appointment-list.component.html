@@ -1,0 +1,172 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="bg-card">
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">{{ t("patient_appointment") }}&nbsp;:</div>
+			<app-error-handler (reloadPage)="loadPatientAppointmentList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<div class="flex items-center gap-xs">
+							<ng-container *ngIf="filtersComboList.length">
+								<app-filters-combo
+									[checkBoxStatus]="'checkbox-group combo-custom-checkbox'"
+									[activeFilter]="activeFilter"
+									[filtersConfig]="filtersComboList"
+									[filtersReset]="resetBtnFilter.value"
+									(filtersChanged)="handleComboFilters($event)">
+								</app-filters-combo>
+							</ng-container>
+							<app-btn-date-filter
+								[filterConfig]="startDateFilterConfig"
+								[resetFilter]="resetBtnFilter"
+								(filterChanges)="startDateFilterEmit($event)">
+							</app-btn-date-filter>
+						</div>
+					</div>
+
+					<app-generic-table
+						[cellTemplate]="{
+              note: this.noteTemplate,
+              status: this.statusTemplate,
+              action: this.actionTemplate,
+            }"
+						(sortChanged)="sortChanged($event)"
+						[length]="totalItems"
+						[columns]="columns"
+						(pageChanged)="pageChanged($event)"
+						[data]="patientAppointmentList"
+						[isFilterEmpty]="isFilterEmpty"
+						[pageIndex]="pageNumber - 1"
+						[showToolbar]="true"
+						[isResultItemCountVisible]="true"
+						[showToolbar]="true"
+						[columnHideable]="true"
+						[columnSortable]="true"
+						[columnPinnable]="false"
+						[showColumnMenuHeader]="true"
+						[columnChangeType]="'submit'"
+						[columnMenuHeaderText]="t('Customize Table')"
+						[headerTemplateCloseIcon]="'cross'"
+						[headerTemplateCloseIconColor]="'accent'"
+						[showColumnMenuFooter]="true"
+						[checkboxPosition]="'end'"
+						[isLoading]="isLoading"
+						[isRowHover]="true">
+					</app-generic-table>
+				</app-card>
+			</app-error-handler>
+
+			<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip
+					[size]="'md'"
+					[iconPrefix]="'status'"
+					[status]="statusColor.get(row.appointment_status.name) ?? statusEnum.primary"
+					[isClickable]="false"
+					>{{ row.appointment_status.name | titlecase }}
+				</app-chip>
+			</ng-template>
+
+			<ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+				<app-button
+					[elementId]="'note-' + index"
+					[size]="'sm'"
+					[popoverTriggerFor]="notePopover"
+					[popoverTriggerOn]="'click'"
+					[variant]="'basic'"
+					(clicked)="isPopoverVisible = true">
+					<app-icon [icon]="'note'" [size]="'sm'"></app-icon>
+					<span>{{ t("View") }}</span>
+				</app-button>
+
+				<app-popover
+					#notePopover="popover"
+					[isCustomHTML]="true"
+					[classList]="'popover-radius-xs'"
+					[position]="['below', 'center']"
+					[fixedWidth]="200"
+					[fixedHeight]="180"
+					[isPopoverVisible]="isPopoverVisible">
+					<div>
+						<div class="flex justify-between items-center m-0 py-1 px-md border-b border-hr">
+							<span class="text-h7"> {{ t("appointment_note") }} </span>
+							<app-button
+								[variant]="'icon'"
+								[size]="'md'"
+								[color]="'accent'"
+								(click)="isPopoverVisible = !isPopoverVisible">
+								<app-icon [icon]="'cancel'" [size]="'sm'"></app-icon>
+							</app-button>
+						</div>
+						<div class="py-xs px-md max-h-[50vh] overflow-auto">
+							<span class="text-label3">{{ row.appointment_note }}</span>
+						</div>
+					</div>
+				</app-popover>
+			</ng-template>
+
+			<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex justify-between items-center">
+					<div>
+						<app-button
+							[color]="'accent'"
+							[size]="'sm'"
+							(clicked)="viewClicked(row)"
+							*ngIf="
+								row.appointment_status.name === PatientAppointmentStatusEnum.VISITED ||
+									row.appointment_status.name === PatientAppointmentStatusEnum.CANCELLED ||
+									isViewOnly;
+								else editBtnTemp
+							">
+							<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("View") }}</span>
+						</app-button>
+						<ng-template #editBtnTemp>
+							<div *ngIf="!isViewOnly" class="flex gap-xs">
+								<ng-container *ngIf="row.appointment_status.name !== PatientAppointmentStatusEnum.MISSED">
+									<app-button [size]="'sm'">
+										<app-icon [icon]="'true'"></app-icon>
+									</app-button>
+									<app-button [color]="'accent'" [size]="'sm'" (clicked)="appointmentListEditEmit.emit(row)">
+										<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+										<span class="text-accent-500">{{ t("Edit") }}</span>
+									</app-button>
+								</ng-container>
+							</div>
+						</ng-template>
+					</div>
+					<app-button [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+						<app-icon [icon]="'more'"></app-icon>
+					</app-button>
+					<mat-menu #menuOptions="matMenu">
+						<app-button [variant]="'menuItem'" (clicked)="listPrintEmit.emit(row)">
+							<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("Print") }}</span>
+						</app-button>
+						<ng-container *ngIf="row.appointment_status.name == PatientAppointmentStatusEnum.MISSED">
+							<app-button
+								[variant]="'menuItem'"
+								(clicked)="appointmentListEditEmit.emit(row)">
+								<app-icon class="text-purple-400" [icon]="'intersect'" [isCustomColor]="true" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("re_create_apt") }}</span>
+							</app-button>
+						</ng-container>
+						<ng-container *ngIf="!isViewOnly">
+						<app-button
+							[variant]="'menuItem'"
+							(clicked)="listCancelEmit.emit(row)"
+							[isDisabled]="
+								row.appointment_status.name !== PatientAppointmentStatusEnum.SCHEDULED &&
+								row.appointment_status.name !== PatientAppointmentStatusEnum.RESCHEDULED
+							">
+							<app-icon [icon]="'cancel'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("cancel") }}</span>
+						</app-button>
+					 </ng-container>
+					</mat-menu>
+				</div>
+			</ng-template>
+		</app-block-info>
+	</div>
+</ng-container>
+<div>
+	<app-appointment-detail #appointmentDetailComponent></app-appointment-detail>
+</div>

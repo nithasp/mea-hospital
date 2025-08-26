@@ -1,0 +1,33 @@
+<ng-container>
+	<app-card [Rounder]="'0'" [isBorder]="false" [classRoot]="'mat-elevation-z0'" class="h-full">
+		<app-block-info [isCustomContent]="true" [isBlockContent]="false">
+			<div slotBlockTitle>
+				<div class="flex items-center justify-center">
+					<span class="pr-2" *ngIf="!compareMode"> Report: {{ labItemName }} </span>
+					<span *ngIf="!compareMode && IsReprocess"
+						><app-icon [classRoot]="'icon-status-reprocess'" [icon]="'ic-repeat'"></app-icon
+					></span>
+					<span class="pr-2" *ngIf="compareMode">Compare: {{ labItemName }}</span>
+				</div>
+			</div>
+			<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="isLoading"></app-loader-content>
+		</app-block-info>
+		<div class="order-info-container">
+			<div class="row">
+				<div>Modality</div>
+				<div>Severity</div>
+				<div>Order Date</div>
+			</div>
+			<div class="row">
+				<div>Order No</div>
+				<div>Department</div>
+				<div>Ordering doctor</div>
+			</div>
+			<div class="row">
+				<div>Result Date</div>
+				<div>Reported By</div>
+				<div>Approved By</div>
+			</div>
+		</div>
+	</app-card>
+</ng-container>

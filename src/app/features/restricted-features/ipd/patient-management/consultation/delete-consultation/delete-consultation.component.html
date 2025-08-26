@@ -1,0 +1,27 @@
+<ng-container *ngIf="!isDeleting; else loaderTemplate">
+	<app-dialog
+		[title]="'Delete Request Consult'"
+		[description]="
+			'Once deleted, this data cannot be recovered again, are you sure you want to delete this consult note ?'
+		"
+		[icon]="'delete'"
+		[status]="'error'"
+		[templateFooter]="footer">
+	</app-dialog>
+	<!-- <app-icon (clicked)="deleteRow()" [icon]="'cross'" [classRoot]="'text-primary-default cursor-pointer'"></app-icon> -->
+</ng-container>
+
+<ng-template #footer>
+	<app-button [mat-dialog-close]="'cancel'" [type]="'button'" [color]="'accent'">
+		<app-icon [icon]="'cancel'"></app-icon>
+		<span>Cancel</span>
+	</app-button>
+	<app-button [mat-dialog-close]="'delete'" [color]="'warn'" (clicked)="deleteRow()">
+		<app-icon [icon]="'delete'"></app-icon>
+		<span>Delete</span>
+	</app-button>
+</ng-template>
+
+<ng-template #loaderTemplate>
+	<app-loader-content [type]="'spinner'" [isLoading]="true"></app-loader-content>
+</ng-template>

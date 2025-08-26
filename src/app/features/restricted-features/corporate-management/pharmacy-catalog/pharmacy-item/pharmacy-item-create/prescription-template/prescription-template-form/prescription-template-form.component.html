@@ -1,0 +1,192 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<app-generic-table
+		class="mt-4 catalog-form-table"
+		[isLoading]="isLoading"
+		[columns]="columns"
+		[data]="[{}]"
+		[isFullBorder]="true"
+		[showPaginator]="false"
+		[cellTemplate]="{
+			prescription_code: prescriptionCodeTemplate,
+			route: routeTemplate,
+			dispensing_qty: dispensingQtyTemplate,
+			dispensing_unit: dispensingUnitTemplate,
+			frequency: frequencyTemplate,
+			frequency_obj:frequencyObjTemplate,
+			intake_list: intakeListTemplate,
+			dispense_every: dispenseEveryTemplate
+		}">
+	</app-generic-table>
+
+	<ng-template #prescriptionCodeTemplate let-col="colDef" let-index="index" let-row>
+		<app-select
+			#descriptionCodeDropDown
+			[elementId]="col.fieldId + templateType + language + '-' + index"
+			[isAsyncData]="true"
+			[apiCallV2]="descriptionCodeApi"
+			[isV2Apis]="true"
+			[pageConfigV2]="descriptionCodeFilter"
+			[isRequired]="true"
+			[isClearable]="false"
+			[isSearchable]="true"
+			[showSideChecked]="true"
+			[control]="templateDataControls.controls.prescription_code"
+			[optionTemplateRef]="prescriptionCodeLabelTemplateRef"
+			(selectionChanged)="changePrescriptionCode($event)"
+      [addTag]="prescriptionCodeFreeText"
+			[label]="t('prescription_code')">
+			<ng-template #prescriptionCodeLabelTemplateRef let-index="index" let-item="data" let-search="search">
+				<div class="min-h-0 pt-2 leading-none">
+					{{ item.value }}
+				</div>
+				<div class="text-primary-default font-semibold text-body4 py-2 truncate">
+					{{ getPreviewForDropDown(item.data) }}
+				</div>
+			</ng-template>
+		</app-select>
+	</ng-template>
+
+	<ng-template #dispensingQtyTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			class="w-32 block"
+			[elementId]="col.fieldId + templateType + language + '-' + index"
+			[control]="templateDataControls.controls.dispensing_quantity"
+			[placeholder]="t(col.fieldId)"
+			[classField]="'borderless'"
+			(blurEvent)="handleTextFieldChange('dispensing_quantity')">
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #dispenseEveryTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			class="w-32 block"
+			[elementId]="col.fieldId + templateType + language + '-' + index"
+			[control]="templateDataControls.controls.dispense_every"
+			[classField]="'borderless'"
+			[placeholder]="'0'"
+			(blurEvent)="handleTextFieldChange('dispense_every')"
+			[prefixTemplate]="everyTemplate"
+			[suffixTemplate]="daysTemplate">
+			<ng-template #everyTemplate>
+				<span class="text-accent-500">
+					{{ t("every") + ":" }}
+				</span>
+			</ng-template>
+			<ng-template #daysTemplate>
+				<span class="text-accent-500">
+					{{ t("days") }}
+				</span>
+			</ng-template>
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #routeTemplate let-col="colDef" let-index="index" let-row>
+		<app-select
+			[elementId]="col.fieldId + templateType + language + '-' + index"
+			[control]="templateDataControls.controls.action"
+			[isAsyncData]="false"
+			[isInline]="false"
+			[showSubscriptChip]="false"
+			[isSearchable]="false"
+			[isMultiple]="false"
+			[isClearable]="false"
+			[isRequired]="true"
+			[showSideChecked]="true"
+			[options]="routesList"
+			[labelTemplateRef]="labelTemplateRef"
+			[optionTemplateRef]="optionTemplateRef"
+			[optionGroupTemplateRef]="optionGroupTemplateRef"
+			(selectionChanged)="routeChanged($event)"
+			[groupBy]="'action_list'"
+			class="w-full">
+			<ng-template #labelTemplateRef let-index="index" let-item="data" let-search="search">
+				{{ language === "en" ? item.action_name : item.action_name_local }}
+			</ng-template>
+			<ng-template #optionGroupTemplateRef ng-optgroup-tmp let-index="index" let-item="data" let-search="search">
+				{{ language === "en" ? item.route_name : item.route_name_local }}
+			</ng-template>
+			<ng-template #optionTemplateRef ng-option-tmp let-index="index" let-item="data" let-search="search">
+				{{ language === "en" ? item.action_name : item.action_name_local }}
+			</ng-template>
+		</app-select>
+	</ng-template>
+
+	<ng-template #dispensingUnitTemplate let-col="colDef" let-index="index" let-row>
+    <span>{{ (isEnglish ? dispensingUnit.unit_english : dispensingUnit.unit_local) | isEmpty}}</span>
+	</ng-template>
+
+	<ng-template #frequencyObjTemplate let-col="colDef" let-index="index" let-row>
+		<span>{{ previewValues?.frequency_time_obj ?? showFrequency}}</span>
+	</ng-template>
+
+	<ng-template #frequencyTemplate let-col="colDef" let-index="index" let-row>
+		<app-select
+			#frequencyDropDown
+			[elementId]="col.fieldId + templateType + language + '-' + index"
+			[isAsyncData]="true"
+			[apiCallV2]="frequencyFilterApi"
+			[isV2Apis]="true"
+			[pageConfigV2]="frequencyFilter"
+			[isRequired]="true"
+			[isClearable]="false"
+			[showSideChecked]="true"
+			[control]="templateDataControls.controls.frequency"
+			(selectionChanged)="frequencyChanged($event)"
+			class="w-2/6"
+			[label]="t('frequency')">
+		</app-select>
+	</ng-template>
+
+	<ng-template #intakeListTemplate let-col="colDef" let-index="index" let-row>
+		<app-cascade-select
+			[elementId]="col.fieldId + templateType + language + '-' + index"
+			[parentApi]="intakeFilterApi"
+			[parentFilters]="intakeFilter"
+			[parentControl]="templateDataControls.controls.pharmacy_intake_options.controls.intake"
+			[parentDefaultSelectedValue]="intakeDefaultValue"
+			[childApi]="intakeOptionFilterApi"
+			[childFilters]="intakeOptionFilter"
+			[childControl]="templateDataControls.controls.pharmacy_intake_options.controls.options"
+			[childDefaultSelectedValue]="intakeOptionDefaultValue"
+			[isChildSelectionMultiple]="true"
+			[bindValuesToControl]="false"
+			(selectionChanged)="intakeChanged($event)">
+		</app-cascade-select>
+	</ng-template>
+
+	<div class="flex justify-between mt-4">
+		<div class="flex gap-x-2 items-center pl-2">
+			<span class="text-body2 font-medium text-muted">
+				{{ (language === "en" ? t("preview") : t("preview_th")) + " : " }}
+			</span>
+			<div class="flex gap-x-1 py-2 overflow-x-auto items-center">
+				<ng-container *ngFor="let chip of getPreview(); let index = index">
+					<ng-container *ngIf="chip.value">
+						<ng-container *ngIf="!chip?.position; else conditionTemplate">
+							<app-chip [value]="chip.value" [size]="'md'">
+								{{ language === "en" ? chip.value : chip.local_value ?? chip.value }}
+							</app-chip>
+						</ng-container>
+
+						<ng-template #conditionTemplate>
+							<ng-container *ngIf="getPreview()[index - 1]?.value">
+								<app-condition-template
+									*ngIf="conditionAddModeOn || chip.value !== '/'"
+									[chip]="chip"
+									[chipValue]="chip.value"
+									[index]="index"
+									(valueUpdated)="updateChipValue($event)">
+								</app-condition-template>
+							</ng-container>
+						</ng-template>
+					</ng-container>
+				</ng-container>
+			</div>
+		</div>
+
+		<app-button [variant]="'basic'" (clicked)="addCondition()">
+			<app-icon [icon]="'edit'"></app-icon>
+			{{ t("add_condition") }}
+		</app-button>
+	</div>
+</ng-container>

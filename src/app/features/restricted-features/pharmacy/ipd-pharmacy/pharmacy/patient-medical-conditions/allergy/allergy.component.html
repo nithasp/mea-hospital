@@ -1,0 +1,42 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+	<!-- TODO: change this to shared component for both OPD & IPD -->
+  <app-generic-table
+    [cellTemplate]="{
+      severity: priorityType,
+      displayAllergyStatus: statusTemplate,
+			updatedByName: updatedByNameTemplate
+    }"
+    [isPaginatorVisible]="false"
+    [showPaginator]="false"
+    [columns]="columns"
+    [data]="patientAllergyList"
+    [isLoading]="isLoading"
+    [isRowHover]="true"
+    [length]="totalItems"
+    [pageIndex]="pageNumber - 1"
+    [class]="'h-[150px]'">
+  </app-generic-table>
+
+  <ng-template #priorityType let-col="colDef" let-index="index" let-row>
+    <app-chip-set
+      class="ml-2"
+      [iconPrefix]="$any(iconForPriority.get(row.orderSeverity?.severity_type ?? 'Normal')) ?? 'priority-normal'"
+      [list]="row.orderSeverity?.severity_type | isEmpty"
+      [size]="'md'"
+      [status]="$any(statusForPriority.get(row.orderSeverity?.severity_type ?? 'Normal')) ?? 'accent'"></app-chip-set>
+  </ng-template>
+
+  <ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+    <app-chip-set
+      class="ml-2"
+      [iconPrefix]="row.displayAllergyStatus === 'Allergy Confirmed' ? 'check-guard' : '' "
+      [list]="row.displayAllergyStatus ? row.displayAllergyStatus : 'Pending'"
+      [size]="'md'"
+      [status]="row.displayAllergyStatus === 'Allergy Confirmed' ? 'error' : 'yellow'">
+    </app-chip-set>
+  </ng-template>
+
+	<ng-template #updatedByNameTemplate let-col="colDef" let-index="index" let-row>
+		{{ row.updatedByPerson | nameTranslation }}
+	</ng-template>
+</ng-container>

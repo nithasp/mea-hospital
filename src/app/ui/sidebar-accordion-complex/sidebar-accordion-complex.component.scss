@@ -1,0 +1,82 @@
+
+.side-accordion {
+  display: block;
+  max-width: 250px;
+  padding: 0;
+  font-size: 12px;
+}
+
+.side-accordion-item {
+  display: block;
+  border-bottom: solid 1px #0000000F;
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.side-accordion-item + .side-accordion-item {
+  border-top: none;
+}
+
+.side-accordion-item-header {
+  display: flex;
+  align-content: center;
+  justify-content: space-between;
+}
+
+.side-accordion-item-description {
+  font-size: 0.85em;
+  color: #999;
+}
+
+.side-accordion-item-header {
+  background: #D1F2FF;
+  padding: 8px 4px 8px 4px;
+  color: #00317A;
+  font-weight: 500;
+  span.sub-title {
+    color: #198FFF;
+  }
+}
+.side-accordion-item-body {
+  padding: 0;
+}
+
+.side-accordion-item-header:hover {
+  cursor: pointer;
+  background-color: #eee;
+}
+
+.side-accordion-item:first-child {
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+}
+
+.side-accordion-item:last-child {
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+.list-items{
+  li {
+    padding: 8px;
+    border-bottom: solid 1px #0000000F;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    &:last-child {
+      border-bottom: none;
+    }
+    &.item-active {
+      border-left: 2px solid #00A8FF;
+      background: #F5FCFF;
+    }
+  }
+ 
+}
+
+.disabled-tab {
+  pointer-events: none; 
+  opacity: 0.5; 
+}

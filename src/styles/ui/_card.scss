@@ -1,0 +1,141 @@
+:root {
+	// [Common for all cards]
+	.mat-mdc-card {
+		--mdc-elevated-card-container-shape: var(--card-radius);
+
+    @each $status in $alert-status {
+      &.status-#{$status} {
+        border-left: 3px solid var(--status-#{$status}-fg-default);
+        }
+      }
+
+
+		@apply shadow-none overflow-auto border;
+		border-color: var(--card-border-color);
+
+		&.card-elevated {
+			@apply shadow-sm;
+		}
+
+		&.card-overflow-header {
+			@apply overflow-visible;
+			.block-header {
+				@apply rounded-t-sm;
+			}
+		}
+
+		&.card-table {
+			@apply border-0;
+		}
+
+    &.card-side-bar-complex {
+		  @apply max-w-[220px];
+      @apply min-w-[215px];
+		}
+
+		&.radius-none {
+			@apply rounded-none;
+		}
+	}
+
+	.card-header,
+	.mat-mdc-card-header,
+	.mat-mdc-card-content,
+	.mat-mdc-card-actions,
+	.mat-mdc-card-footer {
+		&:empty {
+			display: none;
+		}
+	}
+
+	.mat-mdc-card-header {
+		padding: var(--card-header-padding);
+		border-top-left-radius: var(--card-radius);
+		border-top-right-radius: var(--card-radius);
+		background-color: var(--card-header-background);
+	}
+
+	.mat-mdc-card-header-text {
+		@apply w-full;
+	}
+
+	.mat-mdc-card-content {
+		padding: var(--card-content-padding);
+	}
+
+	.mat-mdc-card-actions {
+		@apply min-h-0;
+		padding: var(--card-action-padding);
+	}
+
+	.card-top-bar {
+		@apply grid grid-cols-1 border-b border-hr-darker gap-y-sm;
+		padding: 8px 16px;
+
+		.card-cta {
+			@apply justify-end flex items-center gap-cta;
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.card-top-bar {
+			@apply grid-cols-[auto_auto];
+		}
+	}
+
+	app-card-inner {
+		.mat-mdc-card {
+			--mdc-elevated-card-container-shape: 6px;
+			@apply border;
+
+			&.card-highlighted {
+				background-color: var(--primary-50);
+
+				.mat-mdc-card-content {
+					border-color: var(--accent-200);
+				}
+			}
+		}
+
+		.card-header {
+			@apply flex justify-between items-center;
+			padding: var(--card-header-padding);
+		}
+
+		.mat-mdc-card-content {
+			@apply border-t border-hr;
+		}
+	}
+
+	app-card-stroked {
+		.card-stroked-xs {
+			padding: var(--card-stroked-xs-padding);
+		}
+
+		.card-stroked-sm {
+			padding: var(--card-stroked-sm-padding);
+		}
+
+		.card-stroked-md {
+			padding: var(--card-stroked-md-padding);
+		}
+
+		.card-stroked-no-padding {
+			padding: var(--card-stroked-no-padding);
+		}
+
+		.card-stroke-info-img {
+			@apply mr-xs h-14 w-14;
+			img {
+				@apply h-14 w-14 object-cover rounded border border-hr;
+			}
+		}
+
+		.card-border-content {
+			@apply grow border-r border-hr;
+			&.card-border-none {
+				@apply border-r-0;
+			}
+		}
+	}
+}

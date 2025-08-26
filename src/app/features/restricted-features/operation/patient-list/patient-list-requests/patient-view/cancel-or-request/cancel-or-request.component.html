@@ -1,0 +1,80 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<app-dialog
+		[icon]="'info'"
+		[status]="'error'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('cancel_or_request')"
+		[description]="t('cancel_or_prompt')">
+	</app-dialog>
+
+	<ng-template #content>
+		<hr />
+		<div class="w-full">
+			<section class="grid grid-cols-2 gap-form">
+				<app-text-info [title]="t('patient_id')">
+					<span class="text-body2 text-accent-default">{{ data?.orRequestData?.patient_id | isEmpty }}</span>
+				</app-text-info>
+				<app-text-info [title]="t('patient_name')">
+					<span class="text-body2 text-accent-default">{{ data?.orRequestData?.patient_name | isEmpty }}</span>
+				</app-text-info>
+				<app-text-info [title]="t('request_number')">
+					<span class="text-body2 text-accent-default">{{ data?.orRequestData?.id | isEmpty }}</span>
+				</app-text-info>
+				<app-text-info [title]="t('request_source')">
+					<span class="text-body2 text-accent-default">{{ data?.orRequestData?.patient_type | isEmpty }}</span>
+				</app-text-info>
+				<app-text-info class="col-span-full" [title]="t('request_date') + ':'">
+					<span class="text-body2 text-accent-default">{{
+						(data?.orRequestData?.preferred_date | isEmpty) +
+							(data?.orRequestData?.preferred_time ? ", " + data.orRequestData.preferred_time : "")
+					}}</span>
+				</app-text-info>
+				<app-text-info [title]="t('surgeon_name')">
+					<div class="flex gap-xs items-center truncate">
+						<ng-container *ngIf="data?.orRequestData?.surgeon_name">
+							<app-avatar
+								[classRoot]="'!font-normal !bg-warn-100 !text-warn-800'"
+								[initials]="getInitials(data.orRequestData.surgeon_name)"
+								[size]="'sm'"
+								[isRounded]="true">
+							</app-avatar>
+						</ng-container>
+						<span class="text-body2 text-accent-default">{{ data?.orRequestData?.surgeon_name | isEmpty }}</span>
+					</div>
+				</app-text-info>
+				<app-text-info [title]="t('anesthesiologist')">
+					<div class="flex gap-xs items-center">
+						<ng-container *ngIf="data?.orRequestData?.anesthetists?.[0]?.anesthetist_name">
+							<app-avatar
+								[classRoot]="'!font-normal !bg-green-100 !text-green-800'"
+								[initials]="getInitials(data.orRequestData.anesthetists[0].anesthetist_name)"
+								[size]="'sm'"
+								[isRounded]="true">
+							</app-avatar>
+						</ng-container>
+						<span
+							class="text-body2 text-accent-default"
+							>{{ data?.orRequestData?.anesthetists?.[0]?.anesthetist_name | isEmpty }}</span
+						>
+					</div>
+				</app-text-info>
+				<hr class="col-span-full" />
+				<app-input-textarea
+					[placeholder]="t('input_text')"
+					[label]="t('note')"
+					[isRequired]="true"
+					class="col-span-full"
+					[control]="cancelNoteControl"></app-input-textarea>
+			</section>
+		</div>
+		<hr />
+	</ng-template>
+	<ng-template #footer>
+		<div>
+			<app-button (clicked)="confirmCancel()">
+				<span>{{ t("confirm") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,255 @@
+<ng-container *transloco="let t; read: 'inventoryStockBalance'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+    <section class="flex justify-between">
+      <section class="w-fit bg-white mb-4">
+        <app-button [variant]="'stroked'" (clicked)="backToList()">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+
+      <section class="w-full flex justify-end">
+          <section class="w-fit bg-white mb-4 mr-2">
+            <app-button [variant]="'stroked'">
+              <app-icon icon="upload" [classRoot]="'text-primary-default'"></app-icon>
+              <span class="text-black">{{ t("bulk_upload") }}</span>
+            </app-button>
+          </section>
+        <app-button (clicked)="save()">
+          <app-icon [icon]="'save'"></app-icon>
+          <span>{{t("save")}}</span>
+        </app-button>
+      </section>
+    </section>
+
+    <section class="overflow-auto">
+      <ng-container *ngIf="!isLoading; else loader">
+        <app-block-info [contentClass]="'bg-white'">
+          <div slotBlockTitle>{{ t("select_inventory_item") + " : " }}</div>
+          <div class="grid grid-cols-[140px_1fr_auto] gap-3">
+            <section>
+              <app-text-info [title]="t('inventory_type') + ' : '">
+                {{enumInventoryType}}
+              </app-text-info>
+            </section>
+
+            <section>
+              <ng-container *ngIf="!stockBalanceItemId else viewItem;">
+                <app-select [elementId]="'itemName'" [control]="inventoryStockBalanceForm.controls.inventory_item_id" [class]="'w-1/4'" [isRequired]="true"
+                  [isAsyncData]="true" [isSearchable]="true"
+                  [isV2Apis]="true"
+                  [isSubscript]="true"
+                  [isReload]="enumDataLoaded"
+                  [customErrorMessage]="t('item_already_added')"
+                  [pageConfigV2]="inventoryItemInfoFilter"
+                  [apiCallV2]="itemInfoApi" (selectionChanged)="itemChanged($event)" [label]="t('item_id_name') + ' : '" [placeholder]="t('item_id_name')">
+                </app-select>
+              </ng-container>
+              <ng-template #viewItem>
+                <app-text-info [title]="t('item_name') + ' : '">
+                  {{viewModelData?.item_name}}
+                </app-text-info>
+              </ng-template>
+            </section>
+
+            <section *ngIf="showOtherControls || stockBalanceItemId">
+              <app-input-slide-toggle
+              [labelPosition]="'before'"
+              [control]="inventoryStockBalanceForm.controls.is_active"
+							[title]="t('active_status')"
+							[size]="'sm'"
+              ></app-input-slide-toggle>
+            </section>
+              
+          </div>
+          <hr>
+          <div *ngIf="showOtherControls || stockBalanceItemId" class="grid grid-cols-3 gap-2 mt-4">
+            <section class="col-span-1">
+              <app-input-text
+                  [elementId]="'location'"
+                  [control]="inventoryStockBalanceForm.controls.location"
+                  [placeholder]="t('location')"
+                  [errorPattern]="t('alphabets_number_only_allowed')"
+                  [label]="t('location') + ' : '">
+              </app-input-text>
+            </section>
+
+            <section class="col-span-3">
+              <div class="flex gap-3">
+                <span class="text-primary-900 text-label2">{{t('stock_level_setting') + " : "}}</span>
+                <app-input-radio
+                [data]="stockLevel"
+                [control]="inventoryStockBalanceForm.controls.stock_level_name"
+                (selectionChanged)="chooseStockForm($event)"
+                >
+                </app-input-radio>
+              </div>
+            </section>
+          </div>
+
+          <ng-container *ngIf="inventoryStockBalanceForm.controls.stock_level_name.value === stockLevelEnum.MANUAL">
+            <ng-container [ngTemplateOutlet]="manualStockForm"></ng-container>
+          </ng-container>
+
+          <ng-container *ngIf="inventoryStockBalanceForm.controls.stock_level_name.value === stockLevelEnum.MPR_CALCULATE">
+            <ng-container [ngTemplateOutlet]="mprStockForm"></ng-container>
+          </ng-container>
+
+          <ng-template #manualStockForm>
+            <div class="grid grid-cols-3 gap-2">
+              <section class="col-span-1">
+                <app-input-text
+                    [elementId]="'minStockLevel'"
+                    [isRequired]="true"
+                    [control]="manualStockDetails.controls.minimum_stock_level"
+                    [maskPattern]="'0*'"
+                    (valueChanged)="validateMinMaxLevels('min')"
+                    [customErrorMessage]="t('min_error')"
+                    [listenValueChange]="true"
+                    [placeholder]="t('min_stock_level')"
+                    [label]="t('min_stock_level') + ' : '">
+                </app-input-text>
+              </section>
+              <section class="col-span-1">
+                <app-input-text
+                    [elementId]="'maxStockLevel'"
+                    [isRequired]="true"
+                    [control]="manualStockDetails.controls.maximum_stock_level"
+                    [customErrorMessage]="t('max_error')"
+                    (valueChanged)="validateMinMaxLevels('max')"
+                    [listenValueChange]="true"
+                    [maskPattern]="'0*'"
+                    [placeholder]="t('max_stock_level')"
+                    [label]="t('max_stock_level') + ' : '">
+                </app-input-text>
+              </section>
+              <section class="col-span-1">
+                <app-input-text
+                    [elementId]="'reorderLevel'"
+                    [control]="manualStockDetails.controls.reorder_level"
+                    [isRequired]="true"
+                    [maskPattern]="'0*'"
+                    (valueChanged)="validateMinMaxLevels('re')"
+                    [customErrorMessage]="t('reorder_error')"
+                    [listenValueChange]="true"
+                    [placeholder]="t('reorder')"
+                    [label]="t('reorder') + ' : '">
+                </app-input-text>
+              </section>
+            </div>
+          </ng-template>
+
+          <ng-template #mprStockForm>
+            <div class="grid grid-cols-4 gap-2">
+              <section class="col-span-1">
+                  <app-select
+                  [options]="stockLatestDays"
+                  [setInitialValueAsDefault]="true"
+                  [control]="mprStockDetails.controls.no_of_days"
+                  [isAsyncData]="false"
+                  [isSearchable]="false"
+                  [isRequired]="true"
+							    [placeholder]="t('latest_days')"
+							    [label]="t('latest_days') + ' : '"
+                  >
+                  </app-select>
+              </section>
+              <section class="col-span-3"></section>
+
+              <section class="col-span-1">
+                <div class="flex justify-between p-sm bg-primary-highlight h-[42px]">
+                  <span class="text-primary-900 text-label2">{{t('total_usage')}}</span>
+                  <span class="text-h6 text-primary-900">{{viewModelData?.total_usage | isEmpty}}</span>
+                </div>
+              </section>
+
+              <section class="col-span-1">
+                <div class="flex justify-between p-sm bg-primary-highlight h-[42px]">
+                  <span class="text-primary-900 text-label2">{{t('average_usage_per_day')}}</span>
+                  <span class="text-h6 text-primary-900">{{viewModelData?.avg_usage_per_day | isEmpty}}</span>
+                </div>
+              </section>
+
+              <section class="col-span-1">
+                <div class="flex justify-between p-sm bg-primary-highlight h-[42px]">
+                  <span class="text-primary-900 text-label2">{{t('average_usage_per_month')}}</span>
+                  <span class="text-h6 text-primary-900">{{viewModelData?.avg_usage_per_month | isEmpty}}</span>
+                </div>
+              </section>
+              <section class="col-span-1"></section>
+
+              <section class="col-span-1">
+                <app-input-text
+                    [elementId]="'extracode'"
+                    [isRequired]="true"
+                    [maskPattern]="'0*.00'"
+                    [control]="mprStockDetails.controls.extra_code"
+                    [classField]="'inc-dec-remover'"
+                    [placeholder]="t('extra_code')"
+                    [label]="t('extra_code') + ' : '">
+                </app-input-text>
+              </section>
+
+              <section class="col-span-1">
+                <app-input-text
+                    [elementId]="'maxcode'"
+                    [isRequired]="true"
+                    [maskPattern]="'0*.00'"
+                    [control]="mprStockDetails.controls.max_code"
+                    [classField]="'inc-dec-remover'"
+                    [placeholder]="t('max_code')"
+                    [label]="t('max_code') + ' : '">
+                </app-input-text>
+              </section>
+              <section class="col-span-2"></section>
+
+              <section class="col-span-1">
+                <app-text-info
+                [title]="t('min_stock_level') + ' : '"
+                >
+                {{viewModelData?.min_stock_level | isEmpty}}
+                </app-text-info>
+              </section>
+
+              <section class="col-span-1">
+                <app-text-info
+                [title]="t('max_stock_level') + ' : '"
+                >
+                {{viewModelData?.max_stock_level | isEmpty}}
+                </app-text-info>
+              </section>
+
+              <section class="col-span-1">
+                <app-text-info
+                [title]="t('reorder') + ' : '"
+                >
+                {{viewModelData?.reorder_stock_level}}
+                </app-text-info>
+              </section>
+
+              <section class="col-span-1">
+                <app-text-info
+                [title]="t('inventory_days') + ' : '"
+                >
+                {{viewModelData?.inventory_days | isEmpty}} 
+                </app-text-info>
+              </section>
+
+            </div>
+          </ng-template>
+
+        </app-block-info>
+        
+
+        
+        <app-catalog-element-detail [viewModelData]="catalogData"></app-catalog-element-detail>
+      </ng-container>
+    
+      <ng-template #loader>
+        <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+      </ng-template>
+    </section>
+      
+  </div>
+
+</ng-container>

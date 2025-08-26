@@ -1,0 +1,21 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Identification") }}</div>
+		<div *ngIf="isEditMode" slotBlockCta>
+			<app-button (clicked)="openIdentificationModal()" variant="icon">
+				<app-icon [icon]="'add-new'"></app-icon>
+			</app-button>
+		</div>
+		<div class="flex flex-col gap-sm">
+			<ng-container *ngIf="isEditMode; else showIdentificationForm">
+				<app-identification-card
+					[viewData]="identificationData"
+					(editClicked)="openIdentificationModal(false, $event)"
+					(deleteClicked)="deleteIdentification($event)"></app-identification-card>
+			</ng-container>
+			<ng-template #showIdentificationForm>
+				<app-identification-form [identificationData]="identificationData"></app-identification-form>
+			</ng-template>
+		</div>
+	</app-block-info>
+</ng-container>

@@ -1,0 +1,69 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+
+  <div class="flex items-center gap-xs mt-4 justify-between">
+    <app-page-filters
+      [filterConfig]="filterConfig"
+      [filterFormData]="sessionFilterData"
+      (filtersChanged)="handleFilters($event)"
+      (filtersEmpty)="isFilterEmpty = $event"
+      (filtersReset)="pageFilterReset($event)">
+    </app-page-filters>
+    <app-button [color]="'accent'" [size]="'md'" (click)="openAuthorizedUserModal()">
+      <app-icon [icon]="'add-new'"></app-icon>
+      <span>{{ t("add_user") }}</span>
+    </app-button>
+  </div>
+  <div class="mt-4 auth-user-hgt">
+    <app-generic-table
+      [cellTemplate]="{
+        staff_type: this.staffTypeTemplate,
+        specialty: this.specialtyTemplate,
+        action: this.actionTemplate,
+        department_name: this.departmentTemplate
+      }"
+      (pageChanged)="pageChanged($event)"
+      [columns]="columns"
+      [elementId]="'cli-list'"
+      [data]="userList"
+      [pageIndex]="pageNumber - 1"
+      [isLoading]="isLoading"
+      [isRowHover]="true"
+      [isFilterEmpty]="isFilterEmpty"
+      [isResultItemCountVisible]="true"
+      [length]="totalItems">
+    </app-generic-table>
+  </div>
+
+  <ng-template #staffTypeTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[size]="'md'"
+			[classRoot]="'!bg-accent-100'"
+			[activeStatusIcon]="'status'"
+			[activeStatusIconShow]="true"
+			[activeStatusText]="row.staff_type"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #specialtyTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set [isClickable]="false" [list]="formatKeywordData(row)" [displayedChipCount]="2"></app-chip-set>
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="items-center">
+			<app-button
+				[variant]="'icon'"
+				[color]="'warn'"
+				[size]="'sm'"
+				(clicked)="onRemoveUser(row)">
+				<app-icon [icon]="'remove-user'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+
+  <ng-template #departmentTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[isClickable]="false"
+			[list]="formatValueByChipSet(row.department_name)"
+			[displayedChipCount]="1"></app-chip-set>
+	</ng-template>
+</ng-container>

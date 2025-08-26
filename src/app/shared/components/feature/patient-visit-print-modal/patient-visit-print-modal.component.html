@@ -1,0 +1,13 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		[title]="t('Print Options')"
+		[classRoot]="'full-screen-detail-dialog'"
+		[isDefaultActionVisible]="false"
+		[isClose]="true">
+		<div slotTitleCenter></div>
+		<div class="h-full overflow-auto bg-background"></div>
+	</app-modal>
+</ng-container>
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+</ng-template>

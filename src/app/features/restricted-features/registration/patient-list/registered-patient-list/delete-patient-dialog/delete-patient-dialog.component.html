@@ -1,0 +1,48 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-dialog
+		[templateContent]="contant"
+		[descriptionClass]="'text-body2 font-normal text-accent-default'"
+		[templateFooter]="footer"
+		[description]="data.description ? (data.description | async) : t('Are you sure want to Delete?')"
+		[icon]="data.icon ? data.icon : 'delete'"
+		[status]="data.status ? data.status : 'error'"
+		[title]="data.title ? (data.title | async) : t('Delete')">
+	</app-dialog>
+
+	<ng-template #contant>
+		<app-input-textarea
+			[isRequired]="true"
+			[control]="reasonControl"
+			[label]="t('Reason')"
+			[placeholder]="t('Reason')"></app-input-textarea>
+		<ng-container *ngIf="visitsList?.length">
+			<div class="flex flex-col">
+				<span class="text-body3 text-warn-500"
+					>{{ t("There are ") }}{{ visitsList?.length || 0 }}{{ t(" active visits found") }}!</span
+				>
+				<span class="text-body3 text-warn-500">{{
+					t("These visits will be cancelled after click Continue deleting.")
+				}}</span>
+			</div>
+			<span class="text-label3 text-accent-500">{{ t("Visit List") }}</span>
+			<ul (click)="navigateToAppointmentList()" class="cursor-pointer list-disc pl-[20px]">
+				<li class="text-primary-500 text-body2 hover:text-primary-300" *ngFor="let item of visitsList">
+					{{ item }}
+				</li>
+			</ul>
+		</ng-container>
+	</ng-template>
+	<ng-template #footer>
+		<app-button [mat-dialog-close]="false" [type]="'button'" [color]="'accent'">
+			<span>{{ t("Discard") }}</span>
+		</app-button>
+		<app-button
+			(clicked)="onDeleteClicked(true)"
+			[isDisabled]="reasonControl.invalid || isFetchingAppointments"
+			[isLoading]="isDeleting"
+			[color]="'warn'">
+			<app-icon [icon]="'cancel'"></app-icon>
+			<span>{{ t("Continue deleting") }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

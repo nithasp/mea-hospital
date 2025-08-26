@@ -1,0 +1,36 @@
+<ng-container *transloco="let t; read: 'appointmentManagement'">
+  <app-dialog [icon]="'info'" [status]="'alert'" [templateContent]="content" [templateFooter]="footer"
+    [title]="t('check_duplicate_appointment_dialog_title')" [dialogContentClass]="'border border-accent-200'">
+  </app-dialog>
+
+  <ng-template #content>
+    <div class="bg-accent-100 p-2 gap-2 flex flex-col">
+      <div class="bg-white flex flex-col gap-2 pb-1">
+        <h1 class="text-sm text-accent-500 font-semibold">{{ t('appointment_details') }}</h1>
+        <span class="inline-flex items-center gap-2">
+          <p>{{ data.appointmentId }}</p>
+          <div class="divider"></div>
+          <p>{{ data.hospitalName | isEmpty }}</p>
+          <div class="divider"></div>
+          <p>{{ data.departmentName | isEmpty }}</p>
+          <div class="divider"></div>
+          <p>{{ data.stationName | isEmpty }}</p>
+          <div class="divider"></div>
+          <p>{{ data.doctorName | isEmpty }}</p>
+        </span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 items-center">
+        <p class="text-accent-600 font-medium">{{ t("appointment_date_and_time") }}</p>
+        <p> {{ data.startDate }}</p>
+        <p> {{ data.startTime }}-{{ data.endTime }}</p>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #footer>
+    <app-button type="button" variant="stroked" [color]="'accent'" (clicked)="onClose()">
+      <span>{{ t("close") }}</span>
+    </app-button>
+  </ng-template>
+</ng-container>

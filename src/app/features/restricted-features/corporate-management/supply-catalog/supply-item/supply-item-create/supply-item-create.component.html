@@ -1,0 +1,53 @@
+<ng-container *transloco="let t; read: 'corpSupplyCatalog'">
+	<div>
+		<section class="flex justify-between">
+			<section class="w-fit bg-white mb-4">
+				<app-button [routerLink]="'/corporate-management/supply-catalog'" [variant]="'stroked'">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</section>
+			<section>
+				<app-button *ngIf="this.supplyItemId; else addButton" (clicked)="onSubmitSupplyItem()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("update") }}</span>
+				</app-button>
+				<ng-template #addButton>
+					<app-button (clicked)="onSubmitSupplyItem()">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("add_pricing") }}</span>
+					</app-button>
+				</ng-template>
+			</section>
+		</section>
+		<!-- *ngIf="supplyItemFormGroup; else loader" -->
+		<ng-container *ngIf="!isLoading; else loader">
+			<app-supply-create-base-info
+				[baseInfoFormControl]="supplyItemFormGroup">
+      </app-supply-create-base-info>
+
+<!--			<app-supply-image-qr-upload [baseInfoFormControl]="supplyItemFormGroup"></app-supply-image-qr-upload>-->
+
+			<app-supply-create-status
+				[statusInfoFormControl]="supplyItemFormGroup"
+				[historyCheckTimeUnit]="waitingTimeUnit"
+				[disableHistory]="this.disableHistory">
+			</app-supply-create-status>
+			<!--   -->
+			<ng-container *ngIf="supplyItemId">
+				<div class="w-full mt-1">
+					<app-card>
+						<app-update-at-info-v2
+							[updatedAt]="updatedAt"
+							[updatedBy]="updatedByName"
+							[isVerticalSmall]="true"></app-update-at-info-v2>
+					</app-card>
+				</div>
+			</ng-container>
+		</ng-container>
+
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</div>
+</ng-container>

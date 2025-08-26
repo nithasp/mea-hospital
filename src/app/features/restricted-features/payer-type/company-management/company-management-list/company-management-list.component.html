@@ -1,0 +1,139 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<!-- (reloadPage)="" -->
+	<app-error-handler [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<app-block-info [isBlockContent]="false">
+				<span slotBlockTitle>{{ t("Company Contract Management") }}:</span>
+			</app-block-info>
+			<div class="custom-card-top-bar">
+				<div class="card-start">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						(filtersEmpty)="isFilterEmpty = $event"></app-page-filters>
+					<app-input-slide-toggle
+						[control]="showActiveItems"
+						[title]="t('active_items_only')"
+						(toggleChange)="showActiveItemToggle()">
+					</app-input-slide-toggle>
+				</div>
+				<div class="card-cta">
+					<!-- (clicked)="openBulkUpload()" -->
+					<app-button [color]="'accent'" [size]="'md'">
+						<app-icon [icon]="'bulk-upload'"></app-icon>
+						<span>{{ t("Bulk Upload") }}</span>
+					</app-button>
+					<app-button [elementId]="'cli-add'" [color]="'accent'" [size]="'md'" (clicked)="addNewCompany()">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("Add New") }}</span>
+					</app-button>
+				</div>
+			</div>
+			<app-generic-table
+				[cellTemplate]="{
+					action: action,
+					status: status,
+					contactPersonTemplate: contactPersonTemplate,
+					headQuartersEmail: headQuartersEmail
+				}"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[columns]="columns"
+				[elementId]="'company-list'"
+				[data]="CompanyContractdata"
+				[pageIndex]="pageNumber - 1"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[isFilterEmpty]="isFilterEmpty"
+				[isResultItemCountVisible]="true"
+				[length]="totalItems"></app-generic-table>
+		</app-card>
+	</app-error-handler>
+
+	<ng-template #headQuartersEmail let-col="colDef" let-index="index" let-row>
+		<div>
+			{{ row.headQuartersAddress.email }}
+		</div>
+	</ng-template>
+
+	<ng-template #contactPersonTemplate let-col="colDef" let-index="index" let-row>
+		<app-button
+			class="ml-1"
+			[variant]="'flat'"
+			[color]="'accent'"
+			[size]="'xs'"
+			[popoverTriggerFor]="ViewContactPersons"
+			popoverTriggerOn="click">
+			<app-icon class="text-primary-default" [icon]="'family'" [size]="'xs'"></app-icon>
+			<p class="text-small">Show</p>
+			<app-icon class="text-primary-default" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+		</app-button>
+		<app-popover
+			#ViewContactPersons="popover"
+			[fixedWidth]="450"
+			[isCustomHTML]="true"
+			[focusTrapAutoCaptureEnabled]="false"
+			[position]="['below', 'center']"
+			[classList]="'popover-radius-md'">
+			<div class="m-0 py-xs px-md border-b border-hr">
+				<div class="flex justify-between items-center">
+					<div class="flex justify-start items-center gap-3">
+						<h4 class="text-body2 font-bold">Contact Persons</h4>
+					</div>
+				</div>
+			</div>
+			<div class="py-xs px-md popover-content-body">
+				<div class="grid grid-cols-3 gap-1 popover-content-header">
+					<span>Name</span>
+					<span>Mobile</span>
+					<span>Email</span>
+				</div>
+				<div class="grid grid-cols-3 gap-1 popover-content-row" *ngFor="let person of row.contactPersons">
+					<span>{{ person?.contact_person }}</span>
+					<span>{{ person?.mobile_number }}</span>
+					<span>{{ person?.email }}</span>
+				</div>
+			</div>
+		</app-popover>
+	</ng-template>
+
+	<ng-template #status let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[size]="'md'"
+			[activeStatusIcon]="'status'"
+			[activeStatusIconShow]="true"
+			[activeStatusText]="row.isactiveStatus === 1 ? 'Active' : 'Inactive'"
+			[activeStatus]="row.isactiveStatus === 1 ? statusEnum.active : statusEnum.inactive"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<!-- (click)="ViewPatientDetail(row.id, row.doctor_name, patient_uuid, visit_uuid, row.department)" -->
+	<ng-template #action let-col="colDef" let-index="index" let-row>
+		<div class="table-cta items-center">
+			<app-button [variant]="'icon'" [color]="'primary'" [size]="'sm'" (clicked)="onViewActionClick(row)">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+			<app-button [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<!-- (clicked)="onEditClicked(row)" *ngIf="row.is_active != -1" -->
+			<mat-menu #menuOptions="matMenu">
+				<app-button [variant]="'menuItem'" (clicked)="editItem(row)">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("Edit") }}</span>
+				</app-button>
+				<app-button [variant]="'menuItem'">
+					<app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("History Log") }}</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+</ng-container>
+
+<div>
+	<app-company-management-view
+		(drawerActionButtons)="viewActionEvent($event)"
+		#companyContractViewComponent></app-company-management-view>
+</div>

@@ -1,0 +1,91 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+	<section class="flex justify-between mb-4">
+		<div class="bg-white rounded-xxs">
+			<app-button [variant]="'stroked'" [routerLink]="['../']">
+				<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-black">{{ t("back") }}</span>
+			</app-button>
+		</div>
+
+		<div>
+			<app-button [isLoading]="isSubmitting" (clicked)="onSubmit()">
+				<app-icon [icon]="'save'"></app-icon>
+				<span>{{ t("save") }}</span>
+			</app-button>
+		</div>
+	</section>
+
+	<app-block-info [classRoot]="'w-full'" [contentClass]="'bg-white flex flex-col !p-0 justify-center min-h-[220px]'">
+		<div slotBlockTitle>
+			<span>{{ t("supplier") }}</span>
+		</div>
+
+		<ng-container *ngIf="!isLoading; else loaderTemplate">
+			<!-- ? item card -->
+			<ng-container *ngIf="suppliers.length > 0; else NoSupplier">
+				<ng-container *ngFor="let supplierForm of suppliers.controls; let i = index">
+					<app-supplier-card
+						(editReq)="editSupplier(i, true)"
+						[supplierData]="supplierForm.getRawValue()"
+						class="border-b border-hr px-2 py-2 mx-2"></app-supplier-card>
+				</ng-container>
+			</ng-container>
+			<ng-template #NoSupplier>
+				<app-block-empty
+					[heightClass]="'bg-accent-100 m-sm p-sm'"
+					[title]="t('no_data_found')"
+					[isDefault]="false"
+					[description]="' '">
+				</app-block-empty>
+			</ng-template>
+			<!-- ? end -->
+			<app-vendor-and-price-information
+				class="border-b border-hr p-4"
+				[supplierForm]="supplierForm"></app-vendor-and-price-information>
+
+			<app-promotion-and-criteria-information
+				class="border-b border-hr p-4"
+				[supplierForm]="supplierForm"
+				[paymentMethodEnumData]="paymentMethodEnumData"></app-promotion-and-criteria-information>
+
+			<app-principal-and-manufacturer-information
+				class="border-b border-hr"
+				[supplierForm]="supplierForm"></app-principal-and-manufacturer-information>
+
+			<section
+				*ngIf="supplierForm.controls as controls"
+				class="inline-flex items-center justify-end text-accent-400 gap-3 p-4">
+				<hr class="flex-grow" />
+				<span class="inline-flex items-center gap-1">
+					<app-icon [icon]="'info'" [classRoot]="'text-primary-default'"></app-icon>
+					{{
+						controls.id
+							? t("before_saving_you_must_add_details_by_clicking_the_add_button")
+							: t("before_saving_you_must_add_details_by_clicking_the_save_button")
+					}}
+				</span>
+				<div class="h-4 w-[1px] bg-hr-darker"></div>
+				<ng-container [ngSwitch]="true">
+					<ng-container *ngSwitchCase="isUpdateDetail">
+						<div class="gap-2 inline-flex">
+							<app-button [elementId]="'add-item-btn'" [size]="'md'" [customClass]="'w-full'" (clicked)="onUpdate()">
+								<app-icon [icon]="'save'"></app-icon>
+								{{ t("save") }}
+							</app-button>
+						</div>
+					</ng-container>
+					<ng-container *ngSwitchDefault>
+						<app-button [elementId]="'add-item-btn'" [size]="'md'" [customClass]="'w-full'" (clicked)="onAdd()">
+							<app-icon [icon]="'add-new'"></app-icon>
+							{{ t("add") }}
+						</app-button>
+					</ng-container>
+				</ng-container>
+			</section>
+		</ng-container>
+
+		<ng-template #loaderTemplate>
+			<app-loader-content [isLoading]="true" [color]="'primary'"></app-loader-content>
+		</ng-template>
+	</app-block-info>
+</ng-container>

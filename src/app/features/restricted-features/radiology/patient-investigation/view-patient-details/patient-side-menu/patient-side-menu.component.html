@@ -1,0 +1,38 @@
+<div class="h-full bg-card overflow-auto">
+	<div class="grid grid-cols-[auto_172px] h-full overflow-auto">
+		<div class="h-full overflow-auto">
+			<app-patient-review [patientId]="patientUUID" [visitId]="visitUUID"></app-patient-review>
+		</div>
+		<div class="h-full overflow-auto border-l border-hr">
+			<div class="tabs-navigation">
+				<div class="card-detail side-tabs-menu mt-0">
+					<p class="fw-500 header-title p-2 mb-0 flex justify-between">
+						<span class="flex justify-start items-center">
+							<span class="mr-1">Menu</span>
+							<app-icon [icon]="'icon-host'" [size]="'xl'"></app-icon>
+						</span>
+					</p>
+					<hr />
+					<div class="card-detail-box">
+						<div class="tabs-nav-menu">
+							<ng-container *ngIf="!isLoading; else loader">
+								<ng-container *ngFor="let menu of menus">
+									<div
+										class="tab"
+										[routerLink]="menu.link"
+										routerLinkActive="active"
+										[routerLinkActiveOptions]="(menu.name === 'Visit Summary' || menu.name === 'Patient Order') ? { exact: false } : { exact: true }">
+										{{ menu.name }}
+									</div>
+								</ng-container>
+							</ng-container>
+							<ng-template #loader>
+								<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="isLoading"></app-loader-content>
+							</ng-template>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

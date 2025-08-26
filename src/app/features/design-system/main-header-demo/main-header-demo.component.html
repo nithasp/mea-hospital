@@ -1,0 +1,319 @@
+<!--[Header]-->
+<app-block-info>
+	<div slotBlockTitle>Header</div>
+	<app-header slotMainHeader>
+		<span slotHeaderTitle>Patient List</span>
+		<div slotHeaderBreadcrumb>
+			<app-breadcrumb [items]="item"></app-breadcrumb>
+		</div>
+		<!-- <div class="flex gap-cta" slotHeaderRight>
+			<app-button [variant]="'stroked'">
+				<app-icon [icon]="'add-new'"></app-icon>
+				<span>Action </span>
+			</app-button>
+			<app-button [variant]="'stroked'">
+				<app-icon [icon]="'add-new'"></app-icon>
+				<span>Add New Patient </span>
+			</app-button>
+		</div> -->
+	</app-header>
+</app-block-info>
+
+<!--[Tab Header]-->
+<!-- <app-block-info>
+	<div slotBlockTitle>Tab Header</div>
+	<app-header slotMainHeader>
+		<span slotHeaderTitle>Patient List</span>
+		<div slotHeaderBreadcrumb>
+			<app-breadcrumb [items]="item"></app-breadcrumb>
+		</div>
+		<div slotHeaderCenter>
+			<app-tab-links [appearance]="'boxed'">
+				<app-tab-link [isActive]="true" link="tab-1">
+					<span>Tab Name</span>
+				</app-tab-link>
+				<app-tab-link link="tab-2">
+					<span>Tab Name</span>
+				</app-tab-link>
+				<app-tab-link link="tab-3">
+					<span>Tab Name</span>
+				</app-tab-link>
+			</app-tab-links>
+		</div>
+		<div class="flex gap-cta" slotHeaderRight>
+			<app-button [variant]="'stroked'">
+				<app-icon [icon]="'add-new'"></app-icon>
+				<span>Add New Patient </span>
+			</app-button>
+			<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button [variant]="'menuItem'">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500 font-semibold">Edit</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</app-header>
+</app-block-info> -->
+
+<!--[Tab Header with Icon]-->
+<!-- <app-block-info>
+	<div slotBlockTitle>Tab Header with Icon</div>
+	<app-header slotMainHeader>
+		<span slotHeaderTitle>Patient List</span>
+		<div slotHeaderBreadcrumb>
+			<app-breadcrumb [items]="item"></app-breadcrumb>
+		</div>
+		<div class="flex space-x-md" slotHeaderCenter>
+			<app-tab-links [appearance]="'boxed'">
+				<app-tab-link [icon]="'all-patient'" [isActive]="true" link="tab-1">
+					<span>Tab Name</span>
+				</app-tab-link>
+				<app-tab-link [icon]="'dashboard'" link="tab-2">
+					<span>Tab Name</span>
+				</app-tab-link>
+				<app-tab-link link="tab-3">
+					<span>Tab Name</span>
+				</app-tab-link>
+				<app-tab-link link="tab-4">
+					<span>Tab Name</span>
+				</app-tab-link>
+			</app-tab-links>
+			<div class="border-l border-r border-hr px-md">
+				<app-button [variant]="'stroked'">
+					<app-icon [icon]="'barcode-scanner'"></app-icon>
+				</app-button>
+			</div>
+
+			<app-tab-links [appearance]="'boxed'">
+				<app-tab-link [icon]="'format-list-bullet'" [size]="'md'" link="tab-1"></app-tab-link>
+				<app-tab-link [icon]="'format-details'" [isActive]="true" [size]="'md'" link="tab-2"></app-tab-link>
+			</app-tab-links>
+		</div>
+
+		<div class="flex gap-cta" slotHeaderRight>
+			<app-button [variant]="'stroked'">
+				<app-icon [icon]="'add-new'"></app-icon>
+				<span>Add New Patient </span>
+			</app-button>
+		</div>
+	</app-header>
+</app-block-info> -->
+
+<!--[Tab Header with Icon and Scanner]-->
+<!-- <app-block-info>
+	<div slotBlockTitle>Tab Header with Icon and Scanner</div>
+	<app-header slotMainHeader>
+		<span slotHeaderTitle>Patient List</span>
+		<div slotHeaderBreadcrumb>
+			<app-breadcrumb [items]="item"></app-breadcrumb>
+		</div>
+		<div slotHeaderCenter>
+			<app-tab-links [appearance]="'boxed'">
+				<app-tab-link [isActive]="true" link="tab-1">
+					<span>Patients</span>
+				</app-tab-link>
+				<app-tab-link link="tab-2">
+					<span>Appointments</span>
+				</app-tab-link>
+				<app-tab-link link="tab-3">
+					<span>Checked-in</span>
+				</app-tab-link>
+				<app-tab-link link="tab-4">
+					<span>Completed</span>
+				</app-tab-link>
+			</app-tab-links>
+		</div>
+
+		<div class="flex gap-cta" slotHeaderRight>
+			<div class="border-r border-hr pr-sm">
+				<app-button [variant]="'stroked'">
+					<app-icon [icon]="'barcode-scanner'"></app-icon>
+				</app-button>
+			</div>
+
+			<app-button [variant]="'stroked'" class="pl-base">
+				<app-icon [icon]="'multi-add'"></app-icon>
+				<span>Mass Add </span>
+			</app-button>
+			<app-button [variant]="'stroked'">
+				<app-icon [icon]="'add-user'"></app-icon>
+				<span>Add Patient </span>
+			</app-button>
+		</div>
+	</app-header>
+</app-block-info> -->
+
+<!--[Tab Header with Details]-->
+<app-block-info>
+	<div slotBlockTitle>Header with Profile Details</div>
+	<app-header [isDetailHeader]="true" [list]="'VIP'" slotMainHeader>
+		<img [attr.loading]="'lazy'" slotHeaderPlaceholderImg src="/assets/images/header-img-placeholder.png" />
+		<span slotHeaderDetailTitle
+			>Miss. Marvin Othong Saum
+			<span class="text-muted font-normal">(M.S.) </span>
+		</span>
+		<span slotHeaderDetailDescription>น.ส.มาวิน โอทองซำ <span class="text-muted font-normal">(นางสาว.)</span> </span>
+		<div slotHeaderChipList>
+			<app-chip-set [list]="'VIP'"></app-chip-set>
+		</div>
+		<div slotHeaderBreadcrumb>
+			<app-breadcrumb [items]="item"></app-breadcrumb>
+		</div>
+		<div class="flex gap-cta" slotHeaderRight>
+			<div class="flex space-x-xl border-l border-hr border-r px-lg">
+				<div *ngFor="let item of list" class="flex flex-col">
+					<span class="text-muted text-body3">{{ item.title }}</span>
+					<span>{{ item.description }}</span>
+				</div>
+			</div>
+			<app-button [variant]="'icon'" class="pl-base">
+				<app-icon [icon]="'print'"></app-icon>
+			</app-button>
+			<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button [variant]="'menuItem'">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500 font-semibold">Edit</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</app-header>
+</app-block-info>
+
+<!--[Tab Header with Details]-->
+<app-block-info>
+	<div slotBlockTitle>Tab Header with Details</div>
+	<app-header [isDetailHeader]="true" [list]="'VIP'" slotMainHeader>
+		<img [attr.loading]="'lazy'" slotHeaderPlaceholderImg src="/assets/images/header-img-placeholder.png" />
+		<span slotHeaderDetailTitle
+			>Miss. Marvin Othong Saum
+			<span class="text-muted font-normal">(M.S.) </span>
+		</span>
+		<span slotHeaderDetailDescription>น.ส.มาวิน โอทองซำ <span class="text-muted font-normal">(นางสาว.)</span> </span>
+		<div slotHeaderChipList>
+			<app-chip-set [list]="'VIP'"></app-chip-set>
+		</div>
+		<div slotHeaderBreadcrumb>
+			<app-breadcrumb [items]="item"></app-breadcrumb>
+		</div>
+		<div class="flex gap-cta" slotHeaderRight>
+			<div class="flex space-x-9 border-l border-hr border-r px-6">
+				<div *ngFor="let item of list" class="flex flex-col">
+					<span class="text-muted text-xs">{{ item.title }}</span>
+					<span>{{ item.description }}</span>
+				</div>
+			</div>
+			<app-button [variant]="'icon'" class="pl-1">
+				<app-icon [icon]="'print'"></app-icon>
+			</app-button>
+			<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button [variant]="'menuItem'">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500 font-semibold">Edit</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</app-header>
+</app-block-info>
+
+<!--[Tab Header with Details]-->
+<app-block-info>
+	<div slotBlockTitle>Tab Header with Details</div>
+	<app-profile-header>
+		<app-avatar [src]="'/assets/images/header-img-placeholder.png'" [size]="'lg'" slotProfileImage></app-avatar>
+		<div class="flex flex-col text-accent-900 font-bold">
+			<span class="flex space-x-2">
+				<span>มาวิน โอทองซำ</span>
+				<app-button [variant]="'basic'" [size]="'sm'" [status]="'error'">
+					<app-icon [icon]="'women'" [size]="'xs'"></app-icon>
+				</app-button>
+				<app-button [variant]="'basic'" [size]="'sm'" [status]="'primary'">
+					<app-icon [icon]="'national-id'" [size]="'xs'"></app-icon>
+				</app-button>
+			</span>
+			<span> <app-chip-set [isClickable]="false" [list]="'P. ID: 23-20121'" [size]="'md'"></app-chip-set></span>
+		</div>
+		<div class="flex flex-col border-r border-l border-accent-200 px-md">
+			<div class="profile-header-details">
+				<app-icon [icon]="'cake'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-label3">23 y (03-03-2000)</span>
+			</div>
+			<div class="profile-header-details">
+				<app-icon [icon]="'phone-number'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-label3">+66940886664</span>
+			</div>
+		</div>
+		<div class="flex flex-col border-r border-accent-200 pr-md">
+			<div class="profile-header-details">
+				<app-icon [icon]="'visit'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-label3 border-r border-accent-200 pr-md">#V00426289</span>
+				<span class="text-label3">10:10 AM</span>
+				<app-chip-set [list]="'Follow-up'"></app-chip-set>
+			</div>
+			<div class="profile-header-details">
+				<app-icon [icon]="'doctor'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-label3">Dr. Oliver Hasann</span>
+				<app-chip-set [list]="'Orthopedic'"></app-chip-set>
+			</div>
+		</div>
+		<div class="flex flex-col">
+			<div class="profile-header-details">
+				<app-icon [icon]="'payment-info'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+
+				<app-chip-set
+					[list]="chipList"
+					[iconPrefix]="'self-pay'"
+					[iconColor]="'text-cyan-500'"
+					[classChipNumber]="'chip-number'"
+					[size]="'md'"></app-chip-set>
+			</div>
+			<div class="profile-header-details">
+				<app-icon [icon]="'timer'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-label3">#222</span>
+				<app-chip-set [list]="'Waiting List'"></app-chip-set>
+			</div>
+		</div>
+		<div slotProfileCTA>
+			<div class="flex gap-cta items-center">
+				<div class="flex gap-base flex-wrap border-l px-md border-accent-200 border-r w-[220px]">
+					<app-text-badge [status]="'error'">
+						<app-icon [icon]="'info'" [size]="'xs'"></app-icon>
+						<span>Allergy</span>
+						<app-text-badge [isInverse]="true" [isRounded]="true" [status]="'error'" [size]="'xs'">3</app-text-badge>
+					</app-text-badge>
+					<app-text-badge [status]="'primary'">
+						<app-icon [icon]="'info'" [size]="'xs'"></app-icon>
+						<span>Pregnant</span>
+					</app-text-badge>
+					<app-text-badge [status]="'danger'">
+						<app-icon [icon]="'info'" [size]="'xs'"></app-icon>
+						<span>Chronic Disease</span>
+						<app-text-badge [isInverse]="true" [isRounded]="true" [status]="'danger'" [size]="'xs'">1</app-text-badge>
+					</app-text-badge>
+				</div>
+				<div class="flex space-x-base pl-md">
+					<app-button [variant]="'stroked'" [size]="'sm'">
+						<app-icon [icon]="'medical-record'"></app-icon>
+					</app-button>
+					<app-button [variant]="'stroked'" [size]="'sm'" [isNotification]="true">
+						<app-icon [icon]="'notification'"></app-icon>
+					</app-button>
+					<app-button [variant]="'stroked'" [size]="'sm'">
+						<app-icon [icon]="'print'"></app-icon>
+					</app-button>
+					<app-button [variant]="'stroked'" [size]="'sm'">
+						<app-icon [icon]="'edit'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+		</div>
+	</app-profile-header>
+</app-block-info>

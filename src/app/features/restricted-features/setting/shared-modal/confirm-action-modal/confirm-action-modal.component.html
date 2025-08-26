@@ -1,0 +1,23 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-dialog
+		[templateFooter]="footer"
+		[description]="data.description ? (data.description | async) : t('Are you sure want to Update?')"
+		[icon]="'warning-rounded'"
+		[status]="'error'"
+		[title]="data.title ? (data.title | async) : t('Confirm Update')">
+	</app-dialog>
+	<ng-template #footer>
+		<app-button [mat-dialog-close]="false" [type]="'button'" [variant]="'stroked'">
+			<app-icon [icon]="'false'"></app-icon>
+			<span>{{ t("Cancel") }}</span>
+		</app-button>
+		<app-button
+			(clicked)="onConfirmClicked()"
+			[isDisabled]="isLoading"
+			[isLoading]="isLoading"
+			[color]="confirmButton.color">
+			<app-icon [icon]="confirmButton.icon"></app-icon>
+			<span>{{ confirmButton.text }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

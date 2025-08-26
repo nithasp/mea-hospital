@@ -1,0 +1,32 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-card [classRoot]="'flex flex-col card-overflow-header'">
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Rewards") }}</div>
+			<app-generic-table
+				[cellTemplate]="{ action: action }"
+				[showPaginator]="false"
+				[isResultItemCountVisible]="true"
+				[elementId]="'reward-list'"
+				[columns]="columns"
+				[data]="rewardList"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				(onColumnChange)="openSelectHealthReward()"></app-generic-table>
+		</app-block-info>
+	</app-card>
+	<ng-template #action class="w-24" let-index="index" let-row>
+		<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+			<app-icon [icon]="'more'"></app-icon>
+		</app-button>
+		<mat-menu #menuOptions="matMenu">
+			<app-button (clicked)="openSelectHealthReward(index, row)" [variant]="'menuItem'">
+				<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500 font-semibold">แก้ไข</span>
+			</app-button>
+			<app-button (clicked)="handleDeleteReward(index, row)" [variant]="'menuItem'">
+				<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500 font-semibold">ลบ</span>
+			</app-button>
+		</mat-menu>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,73 @@
+<!---Scan Patient-->
+<ng-container *transloco="let t; read: 'registration'">
+	<app-dialog
+		[status]="'danger'"
+		[icon]="'pending'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="'Scan Patient'"
+		(closeDialogEmitter)="onDialogWrapperClose($event)"
+		[isTitleCenter]="true">
+	</app-dialog>
+
+	<ng-template #content>
+		<div class="text-center">
+			<div class="mt-xs mb-md">Scan or click to fill patient information to search.</div>
+			<div><img [attr.loading]="'lazy'" src="/assets/images/scan-patient.svg" class="mx-auto" /></div>
+		</div>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex flex-col flex-auto">
+			<app-input-text
+				[control]="inputWithRequired"
+				[elementId]="'scan-pId'"
+				[isInitiallyFocused]="true"
+				(keyupEnterEvent)="onSearchClick()"
+				[label]="t('Patient ID Number')"></app-input-text>
+			<app-button (clicked)="onSearchClick()" [isBlock]="true" class="flex-auto w-full mt-xs">
+				<span>{{ t("Search") }} </span>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>
+
+<!---Patient not found-->
+<!-- <app-dialog
+	[status]="'danger'"
+	[icon]="'pending'"
+	[templateContent]="content"
+	[templateFooter]="footer"
+	[title]="'Patient not found'"
+	[isTitleCenter]="true">
+</app-dialog>
+
+<ng-template #content>
+	<div class="text-center">
+		<div class="mt-xs mb-md">Scan or click to fill patient information to search.</div>
+		<div><img [attr.loading]="'lazy'" src="/assets/images/page-not-found.svg" class="mx-auto" /></div>
+		<div class="text-label2 py-xs">
+			Sorry! we couldn't locate a patient matching the provided information. Please try again or add a new patient with
+			the information as follows
+		</div>
+		<div class="bg-highlight p-sm flex flex-col text-left space-y-xs rounded-xs">
+			<span class="text-label2 text-primary-darker">Title : นางสาว</span>
+			<span class="text-label2 text-primary-darker">First Name-Last Name : มาวิรณ์ โอทองซำ</span>
+			<span class="text-label2 text-primary-darker">Date of Birth : 03-03-2000</span>
+			<span class="text-label2 text-primary-darker">Citizen ID : 11033-00111-233</span>
+		</div>
+	</div>
+</ng-template>
+
+<ng-template #footer [align]="start">
+	<div class="flex flex-col flex-auto">
+		<app-button [mat-dialog-close]="false" [isBlock]="true" class="flex-auto w-full mt-xs">
+			<app-icon [icon]="'add-new'"></app-icon>
+			<span>Add New Patient</span>
+		</app-button>
+		<app-button [mat-dialog-close]="false" [isBlock]="true" class="flex-auto w-full mt-xs" [color]="'accent'">
+			<app-icon [icon]="'add-new'"></app-icon>
+			<span>Try Again</span>
+		</app-button>
+	</div>
+</ng-template> -->

@@ -1,0 +1,31 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <app-drawer [isDrawerHeader]="false" [classRoot]="'!w-[72%]'" #appoinmentListEditDrawer [isAutoFocus]="false">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <div class="flex items-center gap-xs">
+          <p class="text-h5">{{ t("Appointment") }}</p>
+        </div>
+      </div>
+      <div class="flex items-center">
+        <app-button (clicked)="closeDrawer()" [color]="'accent'" [variant]="'icon'">
+          <app-icon class="text-muted" [icon]="'cross'" color="accent" [size]="'md'"></app-icon>
+        </app-button>
+      </div>
+    </div>
+    <div class="flex h-screen flex-col justify-between max-h-[83vh] overflow-auto">
+      <div *ngIf="enableFormComponent" class="p-2">
+        <app-appointment-create-form
+            [formState$]="formState$"
+            [selectedPatientAppIndex]="selectedPatientAppIndex"
+            [appointmentTypeEnumOptions]="appointmentTypeOptions"
+            [leadSourceEnumOptions]="leadSourceOptions"
+            [appointmentSourceOptions]="appointmentSourceOptions"
+            [patientAppointmentForm]="patientAppointmentForm"
+            [patientOrderForm]="patientOrderForm"
+            [principalDiagnosis]="principalDiagnosis"
+						[isRecreate]="isRecreate"
+            (submitPatientAppointment)="updatePatientAppointment($event)"></app-appointment-create-form>
+      </div>
+    </div>
+  </app-drawer>
+</ng-container>

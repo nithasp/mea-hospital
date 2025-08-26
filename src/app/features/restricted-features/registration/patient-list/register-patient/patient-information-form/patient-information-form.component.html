@@ -1,0 +1,557 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<ng-container *ngIf="!isLoading">
+
+		<div *ngIf="patientDetails?.deceasedOn" class="pb-3">
+			<app-flag [icon]="'info'" [status]="'error'" [title]="t('this_patient_is_recorded_as_deceased')"
+								[classTitle]="'text-body3 !text-accent-500'" [size]="'lg'" [isBold]="false"></app-flag>
+		</div>
+
+		<div class="flex items-center gap-form">
+			<div class="border-r-[1px] border-r-hr pr-3">
+				<app-file-upload
+					[control]="basicDetailFormGroup.controls.logoDocIdUlid"
+					[uploadEndPoint]="uploadImageEnum.PATIENT"
+					[isEdit]="editProfilePic"
+					type="profile-pic"></app-file-upload>
+			</div>
+			<div class="flex-1 flex flex-col gap-y-6">
+				<app-text-info [title]="t('Patient ID')">
+					{{ patientDetails?.idUlid ? patientDetails?.patientId : "####/##" }}
+				</app-text-info>
+				<div class="flex justify-between">
+					<app-input-checkbox
+						[control]="basicDetailFormGroup.controls.concealPatient"
+						[elementId]="'patient-conceal'"
+						[label]="t('Conceal Patient')"
+						[classLabel]="'text-body3 whitespace-nowrap'"></app-input-checkbox>
+					<div class="flex flex-col gap-4">
+						<app-button
+							[color]="'accent'"
+							[size]="'sm'"
+							(clicked)="openPatientProfileSyncDialog()"
+							*ngIf="patientDetails?.patientId">
+							<app-icon [icon]="'sync'"></app-icon>
+							<span class="text-accent-500 font-semibold">{{ t("Profile Sync") }}</span>
+						</app-button>
+						<app-button
+							[color]="'accent'"
+							[size]="'sm'"
+							[isLoading]="isSyncMEAData"
+							[isDisabled]="isDisabledSyncEmployee()"
+							(clicked)="syncEmployeeData()"
+						>
+							<app-icon [icon]="'sync'"></app-icon>
+							<span class="text-accent-500 font-semibold">{{ t("sync_employee_data") }}</span>
+						</app-button>
+					</div>
+				</div>
+        <app-input-text
+				[control]="basicDetailFormGroup.controls.generalAppearance"
+				[elementId]="'patient-general-appearance'"
+				[label]="t('general_appearance')"
+				  ></app-input-text>
+			</div>
+		</div>
+		<hr class="gap-primary" />
+		<div class="grid-form grid-cols-2 gap-form mt-6">
+			<app-select
+				(selectionChanged)="setInitials($event)"
+				[apiCall]="initialsThai"
+				[control]="basicDetailFormGroup.controls.initialsThaiId"
+				[elementId]="'patient-ini-th'"
+				[isAsyncData]="true"
+				[isPaginatedData]="false"
+				[placeholder]="t('Title TH')"
+				[isSearchable]="true"
+				class="col-start-1"></app-select>
+
+			<app-input-text
+				[control]="basicDetailFormGroup.controls.firstName_th"
+				[elementId]="'patient-fname-th'"
+				[isRequired]="true"
+				(blurEvent)="onFirstNameBlur()"
+				[label]="t('First Name TH')"
+				[maxLength]="50"></app-input-text>
+
+			<app-input-text
+				[control]="basicDetailFormGroup.controls.middleName_th"
+				[elementId]="'patient-mname-th'"
+				[label]="t('Middle Name TH')"
+				[maxLength]="50"></app-input-text>
+
+			<app-input-text
+				[control]="basicDetailFormGroup.controls.lastName_th"
+				[elementId]="'patient-lname-th'"
+				(blurEvent)="checkForDuplicatePatient()"
+				[label]="t('Last Name TH')"
+				[maxLength]="50"></app-input-text>
+
+			<app-select
+				(selectionChanged)="setInitials($event, false)"
+				(getInitialValueSet)="setInitials($event, false)"
+				[apiCall]="initialsEng"
+				[control]="basicDetailFormGroup.controls.initialsId"
+				[elementId]="'patient-ini-en'"
+				[isAsyncData]="true"
+				[isPaginatedData]="false"
+				[placeholder]="t('Title')"
+				[isSearchable]="true"
+				[isSetDefaultValue]="true"
+				[defaultSelectionValue]="(basicDetailFormGroup.controls.initialLabel.value ?? '').toString()"
+				class="col-start-1"></app-select>
+
+			<app-input-text
+				[control]="basicDetailFormGroup.controls.firstName"
+				[elementId]="'patient-fname-en'"
+				[isRequired]="true"
+				(blurEvent)="onFirstNameBlur()"
+				[label]="t('First Name')"
+				[maxLength]="50"></app-input-text>
+
+			<app-input-text
+				[control]="basicDetailFormGroup.controls.middleName"
+				[elementId]="'patient-mname-en'"
+				[label]="t('Middle Name')"
+				[maxLength]="50"></app-input-text>
+
+			<app-input-text
+				[control]="basicDetailFormGroup.controls.lastName"
+				[elementId]="'patient-lname-en'"
+				[label]="t('Last Name')"
+				(blurEvent)="checkForDuplicatePatient()"
+				[maxLength]="50"></app-input-text>
+
+			<ng-container *ngIf="false; else newPatientIdNoTemplate">
+				<div class="relative">
+					<app-select
+						#citizenNo
+						(selectionChanged)="onCitizenIdSelection($event)"
+						(textChanged)="onIdentificationTextChange('citizen')"
+						(blurEvent)="onCitizenIdPassportNonThaiIdBlur('citizen')"
+						[apiCall]="getCitizenId"
+						[control]="basicDetailFormGroup.controls.citizenCardNo"
+						[elementId]="'patient-citz-id'"
+						[isAsyncData]="true"
+						[clearOnBlur]="false"
+						[isRequired]="thaiIdPassportCitizenIdValidator.citizenId"
+						[errorMinLength]="t('Please enter 13 digit Citizen ID')"
+						[errorPattern]="t('Please enter digit only')"
+						[placeholder]="t('Citizen ID')"
+						[isClearable]="!!basicDetailFormGroup.controls.citizenCardNo.value"
+						[isSearchable]="true"
+						[isEditableSearchTerm]="true"
+						[maxLength]="'13'"
+						[showSuffix]="!!duplicateCitizen.length">
+						<app-button
+							class="absolute right-11 top-0 z-[111]"
+							*ngIf="duplicateCitizen.length"
+							[popoverTriggerFor]="popoverCitizen"
+							[variant]="'icon'"
+							[color]="'warn'"
+							slotSuffix>
+							<app-icon [icon]="'info'"></app-icon>
+						</app-button>
+					</app-select>
+				</div>
+				<div class="relative">
+					<app-select
+						(selectionChanged)="onPassportSelection($event)"
+						(textChanged)="onIdentificationTextChange('passport')"
+						(blurEvent)="onCitizenIdPassportNonThaiIdBlur('passport')"
+						[apiCall]="getPassportId"
+						[control]="basicDetailFormGroup.controls.passportNo"
+						[elementId]="'patient-pass-id'"
+						[isAsyncData]="true"
+						[clearOnBlur]="false"
+						[isClearable]="!!basicDetailFormGroup.controls.passportNo.value"
+						[isRequired]="thaiIdPassportCitizenIdValidator.passport"
+						[isEditableSearchTerm]="true"
+						[placeholder]="t('Passport')"
+						[isSearchable]="true"
+						[showSuffix]="!!duplicatePassport.length">
+						<app-button
+							class="absolute right-11 top-0 z-[111]"
+							*ngIf="duplicatePassport.length"
+							[popoverTriggerFor]="popoverPassport"
+							[variant]="'icon'"
+							[color]="'warn'"
+							slotSuffix>
+							<app-icon [icon]="'info'"></app-icon>
+						</app-button>
+					</app-select>
+				</div>
+				<div class="relative">
+					<app-select
+						(selectionChanged)="onNonThaiSelection($event)"
+						(textChanged)="onIdentificationTextChange('nonThaiId')"
+						(blurEvent)="onCitizenIdPassportNonThaiIdBlur('nonThaiId')"
+						[apiCall]="getNonThaiId"
+						[control]="basicDetailFormGroup.controls.nonThaiIdentificationNo"
+						[elementId]="'patient-nthai-id'"
+						[isAsyncData]="true"
+						[clearOnBlur]="false"
+						[isRequired]="thaiIdPassportCitizenIdValidator.thaiId"
+						[placeholder]="t('Non Thai Identification Card')"
+						[errorMinLength]="t('Please enter 20 digit Non Thai Id')"
+						[isClearable]="!!basicDetailFormGroup.controls.nonThaiIdentificationNo.value"
+						[isEditableSearchTerm]="true"
+						[isSearchable]="true"
+						[showSuffix]="!!duplicateNonThaiId.length">
+						<app-button
+							*ngIf="duplicateNonThaiId.length"
+							[popoverTriggerFor]="popoverNonThaiId"
+							[variant]="'icon'"
+							[color]="'warn'"
+							slotSuffix
+							class="absolute right-11 top-0 z-[111]">
+							<app-icon [icon]="'info'"></app-icon>
+						</app-button>
+					</app-select>
+				</div>
+			</ng-container>
+
+			<ng-template #newPatientIdNoTemplate>
+				<app-input-text
+					(blurEvent)="onCitizenIdPassportNonThaiIdBlur('citizen')"
+					[control]="basicDetailFormGroup.controls.citizenCardNo"
+					[elementId]="'patient-citizen-id'"
+					[label]="t('Citizen ID')"
+					[errorMinLength]="t('Please enter 13 digit Citizen ID')"
+					[maxLength]="13">
+					<app-button
+						*ngIf="duplicateCitizen.length"
+						[popoverTriggerFor]="popoverCitizen"
+						[variant]="'icon'"
+						slotSuffix>
+						<app-icon [icon]="'info'"></app-icon>
+					</app-button>
+				</app-input-text>
+				<app-input-text
+					(blurEvent)="onCitizenIdPassportNonThaiIdBlur('passport')"
+					[control]="basicDetailFormGroup.controls.passportNo"
+					[elementId]="'patient-passport-id'"
+					[errorMinLength]="t('Please enter 20 digit Passport ID')"
+					[label]="t('Passport')"
+					[maxLength]="20">
+					<app-button
+						*ngIf="duplicatePassport.length"
+						[popoverTriggerFor]="popoverPassport"
+						[variant]="'icon'"
+						slotSuffix>
+						<app-icon [icon]="'info'"></app-icon>
+					</app-button>
+				</app-input-text>
+				<app-input-text
+					(blurEvent)="onCitizenIdPassportNonThaiIdBlur('nonThaiId')"
+					[control]="basicDetailFormGroup.controls.nonThaiIdentificationNo"
+					[elementId]="'patient-non-thai-id'"
+					[errorDuplicateValue]="t('Citizen number already exists')"
+					[label]="t('Non Thai Identification Card')"
+					[maxLength]="30">
+					<app-button
+						*ngIf="duplicateNonThaiId.length"
+						[popoverTriggerFor]="popoverNonThaiId"
+						[variant]="'icon'"
+						slotSuffix>
+						<app-icon [icon]="'info'"></app-icon>
+					</app-button>
+				</app-input-text>
+			</ng-template>
+
+			<app-input-radio
+				[control]="basicDetailFormGroup.controls.sexId"
+				[data]="radioSexTypes"
+				[elementId]="'patient-sex'"
+				[isSubscript]="true"
+				[label]="t('Sex')"
+				[isGrid]="true"
+				[isGridCols]="3"></app-input-radio>
+
+			<app-input-date
+				(dateChanged)="setAge($event)"
+				(dateReset)="onBirthDateClear()"
+				[control]="basicDetailFormGroup.controls.dateOfBirth"
+				[elementId]="'patient-dob'"
+				[isRequired]="false"
+				[isPickerHidden]="patientDetails?.patientStatus === patientStatusEnum.DECEASED"
+				[isClearHidden]="
+					!!basicDetailFormGroup.controls.isDOBUnknown.value ||
+					patientDetails?.patientStatus === patientStatusEnum.DECEASED
+				"
+				[isDisabled]="!!basicDetailFormGroup.controls.isDOBUnknown.value"
+				[label]="t('Date of Birth')"
+				[maxDate]="todayDate"></app-input-date>
+
+			<app-input-checkbox
+				(selectionChanged)="onBirthdayStatusChanged($event)"
+				[control]="basicDetailFormGroup.controls.isDOBUnknown"
+				[elementId]="'patient-unknown-dob'"
+				[label]="t('Birthday Unknown')"></app-input-checkbox>
+
+			<app-input-formatted
+				(dobChanged)="setBirthDate($event)"
+				[config]="ageConfig"
+				[control]="basicDetailFormGroup.controls.age"
+				[elementId]="'staff-age'"
+				[isDisabled]="basicDetailFormGroup.controls.isDOBUnknown.value ? false : true"
+				[label]="t('Age')"
+				[type]="'age'"></app-input-formatted>
+
+			<app-input-text
+				[control]="basicDetailFormGroup.controls.timeOfBirth"
+				[elementId]="'patient-birth-time'"
+				[label]="t('Time of Birth')"
+				[isRequired]="isBornToday"
+				[type]="'time'"></app-input-text>
+
+			<div class="grid grid-cols-2 gap-md">
+				<div>
+					<app-select
+						[apiCall]="bloodGroups"
+						[control]="basicDetailFormGroup.controls.bloodGroupId"
+						[elementId]="'patient-bld-grp'"
+						[isAsyncData]="true"
+						[isReloadDataOnClear]="true"
+						[isSearchable]="true"
+						[isEditableSearchTerm]="true"
+						[placeholder]="t('Blood Group')"></app-select>
+				</div>
+				<div>
+					<app-select
+						[apiCall]="rhFactors"
+						[control]="basicDetailFormGroup.controls.rhFactorId"
+						[elementId]="'patient-rh-fct'"
+						[isAsyncData]="true"
+						[isReloadDataOnClear]="true"
+						[isSearchable]="true"
+						[isEditableSearchTerm]="true"
+						[placeholder]="t('RH Factor')"
+						class="w-full">
+					</app-select>
+				</div>
+			</div>
+
+			<app-select
+				[apiCall]="maritalStatus"
+				[control]="basicDetailFormGroup.controls.maritalStatusId"
+				[elementId]="'patient-marital-status'"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[isReloadDataOnClear]="true"
+				[isEditableSearchTerm]="false"
+				[placeholder]="t('Marital Status')"></app-select>
+
+			<app-select
+				[apiCall]="ethnicity"
+				[control]="basicDetailFormGroup.controls.ethnicityId"
+				[elementId]="'patient-ethnicity'"
+				[isSetDefaultValue]="setDefaultValue"
+				[defaultSelectionValue]="nationalityEnum.THAI"
+				[isAsyncData]="true"
+				[isPaginatedData]="false"
+				[placeholder]="t('Ethnicity')"
+				[isSearchable]="true"></app-select>
+
+			<app-select
+				(selectionChanged)="onNationalityChange($event)"
+				[apiCall]="nationality"
+				[control]="basicDetailFormGroup.controls.nationalityId"
+				[elementId]="'patient-nationality'"
+				[isAsyncData]="true"
+				[isPaginatedData]="false"
+				[placeholder]="t('Nationality')"
+				[isSearchable]="true"></app-select>
+
+			<app-select
+				[apiCall]="religion"
+				[control]="basicDetailFormGroup.controls.religionId"
+				[elementId]="'patient-religion'"
+				[isSetDefaultValue]="setDefaultValue"
+				[defaultSelectionValue]="religionTypeEnum.BUDDHIST"
+				[isAsyncData]="true"
+				[isPaginatedData]="false"
+				[placeholder]="t('Religion')"
+				[isSearchable]="true"></app-select>
+
+			<app-input-text
+				[elementId]="'patient-occupation'"
+				[control]="basicDetailFormGroup.controls.occupation"
+				[placeholder]="t('Occupation')"
+        [label]="t('Occupation')"
+				[isRequired]="true"></app-input-text>
+
+			<app-input-text
+				[control]="basicDetailFormGroup.controls.employeeId"
+				[elementId]="'patient-emp-id'"
+				(blurEvent)="onEmployeeIdBlur()"
+				[label]="t('Employee ID')">
+				<app-button
+					*ngIf="duplicateEmployeeId.length"
+					[popoverTriggerFor]="popoverEmployeeId"
+					[variant]="'icon'"
+					slotSuffix>
+					<app-icon [icon]="'info'"></app-icon>
+				</app-button>
+			</app-input-text>
+
+			<app-select
+				[apiCall]="branchEmployee"
+				[control]="basicDetailFormGroup.controls.branchEmployee"
+				[elementId]="'patient-emp-branch'"
+				[isSearchable]="true"
+				[isAsyncData]="true"
+				[clearOnBlur]="false"
+				[isEditableSearchTerm]="true"
+				[placeholder]="t('Branch’s Employee')"></app-select>
+
+			<app-select
+				[apiCall]="employeePosition"
+				[control]="basicDetailFormGroup.controls.employeePosition"
+				[elementId]="'patient-emp-pos'"
+				[isSearchable]="true"
+				[isAsyncData]="true"
+				[clearOnBlur]="false"
+				[isEditableSearchTerm]="true"
+				[placeholder]="t('Employee_position')"></app-select>
+
+
+        <app-input-text
+				[elementId]="'patient-employer-info'"
+				[control]="basicDetailFormGroup.controls.employerInformation"
+				[placeholder]="t('employer_information')"
+        [label]="t('employer_information')"
+        *ngIf ="isNonThaiPatient"
+				></app-input-text>
+
+
+        <app-select
+				[elementId]="'patient-occupation'"
+        [apiCall]="typeOfEmployees"
+				[control]="basicDetailFormGroup.controls.typesOfEmployers"
+				[placeholder]="t('types_of_employers')"
+        [label]="t('types_of_employers')"
+        *ngIf ="isNonThaiPatient"
+				></app-select>
+
+        <app-input-text
+				[elementId]="'patient-occupation'"
+				[control]="basicDetailFormGroup.controls.registeredUnit"
+				[placeholder]="t('registered_unit')"
+        [label]="t('registered_unit')"
+        *ngIf ="isNonThaiPatient"
+				></app-input-text>
+
+			<app-input-textarea
+				[control]="basicDetailFormGroup.controls.registrationNote"
+				[elementId]="'patient-reg-note'"
+				[label]="t('Registration Note')"
+				class="col-span-full"></app-input-textarea>
+
+			<hr class="col-span-full gap-form-field" />
+
+			<app-input-radio
+				(selectionChanged)="onPatientStatusChange($event)"
+				[control]="basicDetailFormGroup.controls.patientStatusId"
+				[data]="patientStatusTypes"
+				[elementId]="'patient-status'"
+				[isSubscript]="true"
+        [isDisabled]="!isAlivePatient"
+				[label]="t('Patient Status')"></app-input-radio>
+
+			<ng-container *ngIf="basicDetailFormGroup.controls.patientStatusValue.value === patientStatusEnum.DECEASED">
+				<app-input-date
+					[control]="basicDetailFormGroup.controls.dateOfDeath"
+					[elementId]="'patient-death-date'"
+					[label]="t('Date of Death')"
+					[isClearHidden]="patientDetails?.patientStatus === patientStatusEnum.DECEASED"
+					[isPickerHidden]="patientDetails?.patientStatus === patientStatusEnum.DECEASED"
+					[minDate]="basicDetailFormGroup.controls.dateOfBirth.value"
+					[maxDate]="todayDate"></app-input-date>
+
+				<app-input-text
+					[control]="basicDetailFormGroup.controls.timeOfDeath"
+					[elementId]="'patient-death-time'"
+					[label]="t('Time of Death')"
+					[type]="'time'"></app-input-text>
+
+				<app-select
+					[apiCall]="doctorList"
+					[control]="basicDetailFormGroup.controls.doctor"
+					[elementId]="'patient-doctor'"
+					[isReset]="isResetDoctor"
+					[isEdit]="isEditDoctor"
+					[isAsyncData]="true"
+					[isPaginatedData]="true"
+					[isSearchable]="true"
+					[optionTemplateRef]="doctorOptionTemplate"
+					[placeholder]="t('Doctor')"></app-select>
+				<app-input-textarea
+					[control]="basicDetailFormGroup.controls.deathNote"
+					[elementId]="'patient-note'"
+					[label]="t('Note')"
+					class="col-span-full"></app-input-textarea>
+			</ng-container>
+		</div>
+
+		<app-popover #popoverEmployeeId="popover" [classList]="'popover-form-field'">
+			<ng-container *ngFor="let item of duplicateEmployeeId">
+				<div class="py-xxs px-sm">
+					<div class="pb-xxs">{{ t("Patient is already registered.") }}</div>
+					<div class="flex justify-start items-center gap-3 border-t border-accent-200 pt-xxs">
+						<app-person [displayType]="'image'" [data]="item"></app-person>
+						<div>
+							<app-person [data]="item" [nameDisplayType]="'fullNameWithInitialsEn'"></app-person>
+							<h4 class="text-body3">{{ item.passport }}</h4>
+						</div>
+					</div>
+				</div>
+			</ng-container>
+		</app-popover>
+		<app-popover #popoverPassport="popover" [classList]="'popover-form-field'">
+			<ng-container *ngFor="let item of duplicatePassport">
+				<div class="py-xxs px-sm">
+					<div class="pb-xxs">{{ t("The Passport is already exist!") }}</div>
+					<div class="flex justify-start items-center gap-3 border-t border-accent-200 pt-xxs">
+						<app-person [displayType]="'image'" [data]="item"></app-person>
+						<div>
+							<app-person [data]="item" [nameDisplayType]="'fullNameWithInitialsEn'"></app-person>
+							<h4 class="text-body3">{{ item.passport }}</h4>
+						</div>
+					</div>
+				</div>
+			</ng-container>
+		</app-popover>
+		<app-popover #popoverCitizen="popover" [classList]="'popover-form-field'">
+			<ng-container *ngFor="let item of duplicateCitizen">
+				<div class="py-xxs px-sm">
+					<div class="pb-xxs">{{ t("The Citizen ID is already exist!") }}</div>
+					<div class="flex justify-start items-center gap-3 border-t border-accent-200 pt-xxs">
+						<app-person [displayType]="'image'" [data]="item"></app-person>
+						<div>
+							<app-person [data]="item" [nameDisplayType]="'fullNameWithInitialsEn'"></app-person>
+							<h4 class="text-body3">{{ item.citizenId }}</h4>
+						</div>
+					</div>
+				</div>
+			</ng-container>
+		</app-popover>
+		<app-popover #popoverNonThaiId="popover" [classList]="'popover-form-field'">
+			<ng-container *ngFor="let item of duplicateNonThaiId">
+				<div class="py-xxs px-sm">
+					<div class="pb-xxs">{{ t("The Non Thai ID is already exist!") }}</div>
+					<div class="flex justify-start items-center gap-3 border-t border-accent-200 pt-xxs">
+						<app-person [displayType]="'image'" [data]="item"></app-person>
+						<div>
+							<app-person [data]="item" [nameDisplayType]="'fullNameWithInitialsEn'"></app-person>
+							<h4 class="text-body3">{{ item.nonThaiId }}</h4>
+						</div>
+					</div>
+				</div>
+			</ng-container>
+		</app-popover>
+
+		<ng-template #doctorOptionTemplate let-data="data" let-i="index">
+			<app-person [data]="data.data"></app-person>
+		</ng-template>
+	</ng-container>
+</ng-container>

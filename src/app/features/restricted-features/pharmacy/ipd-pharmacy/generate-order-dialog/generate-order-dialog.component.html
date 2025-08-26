@@ -1,0 +1,19 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+  <app-dialog
+  [templateFooter]="footer"
+  [description]="t('Are you sure you would like to generate Order in ') + currentWardName"
+  [icon]="'pending'"
+  [status]="'purple'"
+  [title]="t('Generate Order')">
+</app-dialog>
+<ng-template #footer>
+  <app-button [mat-dialog-close]="false" [type]="'button'"  [variant]="'stroked'">
+    <span>{{ t("Dismiss") }}</span>
+  </app-button>
+  <app-button [classRoot]="'!bg-purple-500'" [class]="'text-purple-500'" (click)="generateOrder()">
+    <span>{{ t("generate_order") }}</span>
+  </app-button>
+  
+
+</ng-template>
+</ng-container>

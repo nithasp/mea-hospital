@@ -1,0 +1,115 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Users") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Users') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="loadAppUserList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters
+							(filtersChanged)="handleFilters($event)"
+							[filterConfig]="filterConfig"
+							[filterFormData]="sessionFilterData"
+							[setDefaultValueAfterReset]="true"
+							(filtersEmpty)="isFilterEmpty = $event"
+							[listingTileEnum]="listingTileEnum.USER_MANAGEMENT_SETUP_APP_USER"></app-page-filters>
+						<div class="card-cta">
+							<app-button (clicked)="onAddNewUser()" [color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("Add User") }}</span>
+							</app-button>
+						</div>
+					</div>
+
+					<app-generic-table
+						[cellTemplate]="{
+							avatar: userAvatarTemplate,
+							title: userNameTemplate,
+							institution: institutionTemplate,
+							teamsChips: teamsTemplate,
+							access: accessCountTemplate,
+							status: statusTemplate,
+							view: userViewTemplate,
+							action: userActionTemplate,
+							onlineStatus: onlineStatusTemplate
+						}"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="appUserData"
+						[isFilterEmpty]="isFilterEmpty"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[length]="(totalItems$ | async) || totalItems"
+						[pageIndex]="pageNumber - 1"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+
+	<!-- Templates -->
+	<ng-template #userAvatarTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [displayType]="'image'" [data]="row"></app-person>
+	</ng-template>
+
+	<ng-template #userNameTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [data]="row"></app-person>
+	</ng-template>
+
+	<ng-template #institutionTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set [isClickable]="false" [list]="row.institutionChips" size="md" [variant]="'basic'"></app-chip-set>
+	</ng-template>
+
+	<ng-template #teamsTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set [isClickable]="false" [list]="row.teamsChips" size="md" [variant]="'basic'"></app-chip-set>
+	</ng-template>
+
+	<ng-template #onlineStatusTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center gap-2">
+			<span [ngClass]="row.onlineStatus ? 'text-green-500' : 'text-muted'">&#8226;</span>
+			<span [ngClass]="!row.onlineStatus ? 'text-muted' : ''">
+				{{ row.onlineStatus ? t("Online") : (t("Offline") | isEmpty) }}</span
+			>
+		</div>
+	</ng-template>
+
+	<ng-template #accessCountTemplate let-col="colDef" let-index="index" let-row>
+		<app-text-badge [status]="'primary'">{{ row.accessCount | number | isEmpty }}</app-text-badge>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="!!row.status ? t('Active') : t('Inactive')"
+			[activeStatus]="!!row.status ? statusEnum.active : statusEnum.inactive"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #userViewTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta">
+			<app-button (clicked)="onViewUserClick(row)" [size]="'md'" [variant]="'icon'">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #userActionTemplate let-col="colDef" let-index="index" let-row>
+		<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+			<app-icon [icon]="'more'"></app-icon>
+		</app-button>
+		<mat-menu #menuOptions="matMenu">
+			<app-button [variant]="'menuItem'" (clicked)="onPasswordResetAction(row, index)">
+				<app-icon [icon]="'lock-reset'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("Reset Password") }}</span>
+			</app-button>
+			<app-button [variant]="'menuItem'" (clicked)="onDisableUserAction(row, index)">
+				<app-icon [icon]="'decline'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("Disable User") }}</span>
+			</app-button>
+		</mat-menu>
+	</ng-template>
+</ng-container>

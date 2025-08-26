@@ -1,0 +1,48 @@
+<ng-container *transloco="let t; read: 'checkupProjectSetup'">
+  <app-block-info [classRoot]="'w-full'" [contentClass]="'bg-white flex flex-col gap-4'">
+    <div slotBlockTitle>
+      <span>{{t('project_list')}}</span>
+    </div>
+
+    <div class="inline-flex items-center justify-between w-full">
+      <div class="inline-flex gap-2 items-center">
+        <app-page-filters [filterConfig]="filterConfigSearch" [showFilterRefresh]="false" (filtersChanged)="handleFiltersSearch($event)"
+      ></app-page-filters>
+      </div>
+      <div class="inline-flex gap-2 items-center">
+        <app-button elementId="add-new" [color]="'accent'" [size]="'md'" (clicked)="routeToCreateProject()" >
+          <app-icon [icon]="'add-new'" [size]="'sm'" ></app-icon>
+          <span class="text-accent-500">{{ t('add_new_project') }}</span>
+        </app-button>
+      </div>
+    </div>
+
+    <app-card classRoot="card-table">
+      <app-generic-table
+      [columns]="columns"
+      [elementId]="'project-list'"
+      [data]="projectList"
+      [isLoading]="isLoading"
+      [length]="totalItems"
+      [isResultItemCountVisible]="true"
+      [pageIndex]="pageNumber - 1"
+      (pageChanged)="pageChanged($event)"
+      [cellTemplate]="{
+        action: actionTemplate
+      }"
+
+      >
+
+      </app-generic-table>
+
+      <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+        <div class="inline-flex items-center">
+          <app-button [variant]="'icon'"  [size]="'sm'" (clicked)="editProject(row?.id)">
+            <app-icon [icon]="'edit'" [color]="'primary'"></app-icon>
+          </app-button>
+        </div>
+      </ng-template>
+
+    </app-card>
+  </app-block-info>
+</ng-container>

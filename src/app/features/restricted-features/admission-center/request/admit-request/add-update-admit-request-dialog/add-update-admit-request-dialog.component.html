@@ -1,0 +1,198 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+	<form [formGroup]="admitRequestForm" (ngSubmit)="confirmSave()" *ngIf="admitRequestForm.controls as control">
+		<app-dialog
+			[icon]="'person-add'"
+			[isTitleCenter]="true"
+			[isClose]="true"
+			[isTitleWithIcon]="true"
+			[isLoading]="true"
+			[isDialogFooter]="true"
+			[templateContent]="content"
+			[templateFooter]="footer">
+		</app-dialog>
+
+		<ng-template #content>
+			<section class="header border-b border-hr pt-3 pb-3">
+				<p class="text-h6 font-bold text-accent-500">{{ t("add_admit_request") }}</p>
+				<span class="font-light">{{ t("title_add_admit_request_description") }}</span>
+			</section>
+
+			<section class="content border-b border-hr">
+				<div class="grid-form grid-cols-4 gap-form-sm">
+					<app-select
+						#patientIdSelect
+						[elementId]="'select-patient-id'"
+						[control]="control.patientUuid"
+						[isAsyncData]="true"
+						[isSetDefaultValue]="true"
+						[isRequired]="true"
+						[label]="'Patient ID'"
+						[apiCall]="patientIdFilterApi"
+						[label]="t('patient_id')"
+						[placeholder]="t('patient_id')"
+						[isSearchable]="true"
+						(selectionChanged)="patientIdValueChanges($event)"
+						(getInitialValueSet)="onPatientIdInitialValueSet($event)"
+						class="w-full">
+					</app-select>
+					<app-select
+						#patientNameSelect
+						[elementId]="'select-patient'"
+						[control]="control.patientNameUuid"
+						[isAsyncData]="true"
+						[apiCall]="patientNameFilterApi"
+						[isSetDefaultValue]="true"
+						[label]="'Search Patient'"
+						[isRequired]="true"
+						[label]="t('patient_name')"
+						[placeholder]="t('patient_name')"
+						[isSearchable]="true"
+						(selectionChanged)="patientNameValueChanges($event)"
+						(getInitialValueSet)="onPatientNameInitialValueSet($event)"
+						class="col-span-3">
+					</app-select>
+				</div>
+
+				<div class="grid-form grid-cols-3 gap-form-sm">
+					<label class="font-semibold text-primary-900 col-span-3">{{ t("request_info") }} :</label>
+
+					<app-select
+						[elementId]="'select-hospital'"
+						[control]="control.hospitalUuid"
+						[isAsyncData]="true"
+						[isSetDefaultValue]="true"
+						[isRequired]="true"
+						[apiCall]="hospitalListApi"
+						[label]="'Hospital'"
+						[placeholder]="'Hospital'"
+						(selectionChanged)="hospitalSelectionChanges($event)"
+						(getInitialValueSet)="onHospitalInitialValueSet($event)"
+						class="w-full">
+					</app-select>
+					<app-select
+						#departmentSelect
+						[elementId]="'select-department'"
+						[control]="control.departmentUuid"
+						[isAsyncData]="true"
+						[isSetDefaultValue]="true"
+						[isRequired]="true"
+						[apiCall]="departmentListApi"
+						[label]="'Department'"
+						[isSearchable]="true"
+						[placeholder]="'Department'"
+						(selectionChanged)="departmentSelectionChanges($event)"
+						(getInitialValueSet)="onDepartmentInitialValueSet($event)"
+						class="w-full">
+					</app-select>
+					<app-select
+						#nurseStationSelect
+						[elementId]="'select-nurse-station'"
+						[control]="control.nurseUuid"
+						[isAsyncData]="true"
+						[isSetDefaultValue]="true"
+						[isRequired]="true"
+						[apiCall]="nurseStationListApi"
+						[label]="t('nurse_station')"
+						[placeholder]="t('nurse_station')"
+						(selectionChanged)="nurseStationSelectionChanges($event)"
+						(getInitialValueSet)="onNurseStationInitialValueSet($event)"
+						class="w-full">
+					</app-select>
+
+					<app-select
+						#doctorSelect
+						[elementId]="'select-doctor'"
+						[isAsyncData]="true"
+						[isSearchable]="true"
+						[isSetDefaultValue]="true"
+						[isRequired]="false"
+						[control]="control.doctorUuid"
+						[apiCall]="doctorListApi"
+						[label]="t('doctor')"
+						[placeholder]="t('doctor')"
+						(selectionChanged)="doctorSelectionChanges($event)"
+						(getInitialValueSet)="onDoctorInitialValueSet($event)"
+						class="w-full">
+					</app-select>
+					<app-select
+						[isRequired]="true"
+						[elementId]="'select-room'"
+						[isAsyncData]="true"
+						[control]="control.roomTypeIds"
+						[isV2Apis]="true"
+						[apiCallV2]="roomTypeListApi"
+						[isSetDefaultValue]="true"
+						[isMultiple]="true"
+						[label]="t('Preferred Room Type')"
+						[placeholder]="t('Preferred Room Type')"
+						class="w-full">
+					</app-select>
+					<app-select
+						[isRequired]="true"
+						[elementId]="'select-ward'"
+						[isAsyncData]="true"
+						[control]="control.wardIds"
+						[isMultiple]="true"
+						[isV2Apis]="true"
+						[apiCallV2]="wardListApi"
+						[isSetDefaultValue]="true"
+						[label]="t('Preferred Ward')"
+						[placeholder]="t('Preferred Ward')"
+						class="w-full">
+					</app-select>
+
+					<app-input-date
+						[control]="control.admitDate"
+						[elementId]="'admit-date'"
+						[label]="t('date')"
+						[isRequired]="true"
+						suffixIcon="appointment"
+						suffixIconClass="text-primary-default"
+						class="w-full">
+					</app-input-date>
+					<app-input-time
+            [format]="24"
+						[control]="control.admitTime"
+						[label]="t('time')"
+						[placeholder]="t('time')"
+						[elementId]="'admit-time'"
+						[isRequired]="true"
+						class="w-full"></app-input-time>
+					<app-input-radio
+						*ngIf="priorityType$ | async as priorityType"
+						[isGrid]="true"
+						[isGridCols]="2"
+						[isTextNormal]="true"
+						[control]="control.priorityType"
+						[gridGap]="'sm'"
+						[isRadioChip]="true"
+						[cssClass]="'radio-light'"
+						[data]="priorityType"
+						[isSubscript]="false"
+						classRoot="!m-auto"
+						class="w-full">
+					</app-input-radio>
+
+					<app-input-textarea
+						[control]="control.note"
+						[label]="t('note')"
+						[placeholder]="'Add your note here'"
+						[maxLength]="300"
+						class="col-span-3"></app-input-textarea>
+				</div>
+			</section>
+		</ng-template>
+
+		<ng-template #footer>
+			<ng-container class="border-t border-hr pt-3 pb-3">
+				<app-button [color]="'accent'" (clicked)="close()">
+					<span class="text-accent-500">{{ t("cancel") }}</span>
+				</app-button>
+				<app-button [type]="'submit'" [isDisabled]="admitRequestForm.invalid" [isLoading]="isLoading">
+					<app-icon [icon]="'add-new'"></app-icon>
+					<span>{{ t("add") }}</span>
+				</app-button>
+			</ng-container>
+		</ng-template>
+	</form>
+</ng-container>

@@ -1,0 +1,42 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-dialog
+		[templateContent]="content"
+		[descriptionClass]="'text-body2 font-normal text-accent-default'"
+		[templateFooter]="footer"
+		[description]="data.description ? (data.description | async) : t('Are you sure want to Delete?')"
+		[icon]="'decline-status'"
+		[status]="'error'"
+		[title]="t('Cancel Visit(s)')">
+	</app-dialog>
+
+	<ng-template #content>
+		<app-text-info [elementId]="'cncl-vsts'" [title]="t('Visits')">
+			<app-chip-set
+				[displayedChipCount]="undefined"
+				[isClickable]="false"
+				[list]="data.cancelVisitChips || []"
+				[status]="'primary'"
+				size="md"></app-chip-set>
+		</app-text-info>
+		<app-input-textarea
+			[isRequired]="true"
+			[control]="reasonControl"
+			[label]="t('Reason')"
+			[placeholder]="t('Reason')"></app-input-textarea>
+	</ng-template>
+	<ng-template #footer>
+		<div class="flex-grow border-t border-hr pt-sm pb-xs flex justify-end gap-sm">
+			<app-button
+				(clicked)="onDeleteClicked(true)"
+				[isDisabled]="reasonControl.invalid"
+				[isLoading]="isCanceling"
+				[color]="'warn'">
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>{{ t("Cancel") }}</span>
+			</app-button>
+			<app-button [mat-dialog-close]="false" [type]="'button'" [color]="'accent'">
+				<span>{{ t("Discard") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

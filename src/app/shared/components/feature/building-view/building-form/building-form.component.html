@@ -1,0 +1,46 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<form [formGroup]="buildingFormGroup">
+		<div class="grid-form grid-cols-3 gap-form">
+			<app-text-info [elementId]="'bul-comp-name'" [isSubscript]="true" [title]="t('Company')">
+				<span class="text-accent-900">{{ companyName | isEmpty }}</span>
+			</app-text-info>
+
+			<app-text-info
+				[elementId]="'bul-entity-name'"
+				[isSubscript]="true"
+				[title]="buildingEntity === buildingEntityEnum.HOSPITAL ? t('Hospital') : t('Clinic')">
+				<span class="text-accent-900">{{ entityTitle | isEmpty }}</span>
+			</app-text-info>
+
+			<app-input-text
+				[control]="buildingFormGroup.controls.buildingId"
+				[elementId]="'bul-id'"
+				[label]="t('Building ID')"
+				class="col-start-1"></app-input-text>
+			<app-input-text
+				(blurEvent)="onBuildingNameBlur()"
+				[control]="buildingFormGroup.controls.buildingName"
+				[elementId]="'bul-name'"
+				[label]="t('Building Name')">
+				<app-button
+					*ngIf="duplicateBuilding.length"
+					[tooltip]="t('Name already exists.')"
+					[variant]="'icon'"
+					[color]="'warn'"
+					slotSuffix>
+					<app-icon [icon]="'info'" [color]="'warn'"></app-icon>
+				</app-button>
+			</app-input-text>
+			<app-input-text
+				[control]="buildingFormGroup.controls.description"
+				[elementId]="'bul-desc'"
+				[label]="t('Description')"
+				class="col-span-full"></app-input-text>
+			<app-input-textarea
+				[control]="buildingFormGroup.controls.note"
+				[elementId]="'bul-note'"
+				[label]="t('Note')"
+				class="col-span-full"></app-input-textarea>
+		</div>
+	</form>
+</ng-container>

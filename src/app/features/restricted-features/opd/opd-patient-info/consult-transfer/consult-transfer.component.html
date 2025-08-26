@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-info-layout
+		[addMultipleCard]="true"
+		[showMedicalRecords]="true"
+		[showCompleteVisit]="true"
+		(saveAll)="saveAll()"
+		[showMedProfile]="true">
+		<ng-container *ngIf="!isListLoading; else loader">
+			<section class="overflow-auto max-h-96 py-2" [ngClass]="{
+			'!max-h-max': isViewOnly,
+			}" appOnScrollLoad [scrollEnum]="scrollEnum.CONSULT_TRANSFER">
+				<ng-container *ngFor="let consult of consultTransferArray?.controls; let i = index">
+					<section [ngClass]="{ 'mt-2': i > 0 }">
+						<app-consult-accordion-list
+							(blurDoctorNote)="updatingFormData(i)"
+							[consultFormData]="$any(consult)"
+							[updatedInfo]="updatedInfo[i]"
+							[primaryDoctorId]="primaryDoctor"
+							(editClicked)="editClicked(i)"
+							(deleteClick)="deleteClicked(i)"
+							[consultType]="consultTypeName">
+						</app-consult-accordion-list>
+					</section>
+				</ng-container>
+			</section>
+		</ng-container>
+		<ng-container *ngIf="!isViewOnly">
+			<ng-container *ngIf="!isEnumDataLoading && !isOrganizationLoading && !isEnumLoading; else loader">
+				<app-consult-transfer-cerate-edit
+					[facilityResourceType]="facilityResourceType"
+					[stationType]="stationType"
+					[consultSameVisitForm]="consultSameVisitForm"
+					[organizationId]="organizationId"
+					[selectedConsultType]="selectedConsultType"
+					[priorityData]="priorityData"
+					[consultationType]="consultationType"
+					[typeData]="typeData"
+					[physicalTherapistReason]="physicalTherapistReason"
+					(addMoreEmitting)="addFormMoreValues($event)"
+					(updateClicking)="updateFormData($event)"
+					(consultTypeName)="getConsultTypeName($event)">
+				</app-consult-transfer-cerate-edit>
+			</ng-container>
+		</ng-container>
+
+		<ng-template #loader>
+			<div class="h-[20px] mt-4">
+				<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="true"></app-loader-content>
+			</div>
+		</ng-template>
+	</app-patient-info-layout>
+</ng-container>

@@ -1,0 +1,373 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-drawer
+		#drawerComponentRef
+		[isBackdrop]="false"
+		(closed)="onDrawerComponentClose()"
+		classRoot="drawer-light drawer-medical-details {{ showFullHeight ? 'top-offset-lg' : 'top-offset-sm' }}"
+		[isDrawerHeader]="false">
+		<div class="grid grid-rows-[auto_1fr]">
+			<!--Allergy-->
+			<ng-container *ngIf="isOPD">
+				<app-accordion [classRoot]="'expansion-header-panel-form'" *ngIf="panelStatus.isAllergyPanelClose">
+					<app-expansion-panel
+						#allergyExpansion
+						[togglePosition]="'start'"
+						[isAction]="true"
+						(opened)="isAllergyOpen($event)"
+						[expanded]="selectedDrawerPanel === patientDetailDrawerEnum.ALLERGY">
+						<div slotTitle>
+							<div class="flex items-center gap-2">
+								<span class="inline-flex items-center justify-center h-[26px] w-[26px] rounded-full bg-warn-100">
+									<app-icon [icon]="'allergy'" [size]="'sm'" class="text-warn-500"></app-icon>
+								</span>
+								<span class="text-warn-500 font-semibold">{{ t("Allergy") }}</span>
+							</div>
+						</div>
+						<div slotAction>
+							<app-button
+								*ngIf="showAllergyEdit"
+								variant="icon"
+								(clicked)="patientMedicalDetailModal(0, patientDetailDrawerEnum.ALLERGY)"
+								[size]="'sm'">
+								<app-icon icon="edit" [size]="'sm'"></app-icon>
+							</app-button>
+						</div>
+						<div slotCta class="flex justify-center">
+							<div>
+								<app-button
+									[variant]="'icon'"
+									(clicked)="removeTab(patientDetailDrawerEnum.ALLERGY)"
+									[color]="'primary'"
+									[size]="'sm'"
+									class="inline-flex">
+									<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+								</app-button>
+							</div>
+						</div>
+						<div>
+							<app-allergy 
+                [showHeader]="false" 
+                [isReload]="reReload"
+                (editAllergyIndividual)="patientMedicalDetailModal(0, patientDetailDrawerEnum.ALLERGY)" 
+                [patientId]="patientId">
+              </app-allergy>
+						</div>
+					</app-expansion-panel>
+				</app-accordion>
+			</ng-container>
+			<!--Pregnancy-->
+			<ng-container *ngIf="isOPD">
+				<app-accordion [classRoot]="'expansion-header-panel-form'" *ngIf="panelStatus.isPregnancyPanelClose">
+					<app-expansion-panel
+						#pregnancyExpansion
+						[togglePosition]="'start'"
+						[isAction]="true"
+						(opened)="isPregnancyOpen($event)"
+						[expanded]="selectedDrawerPanel === patientDetailDrawerEnum.PREGNANCY">
+						<div slotTitle>
+							<div class="flex items-center gap-2">
+								<span class="inline-flex items-center justify-center h-[26px] w-[26px] rounded-full bg-purple-100">
+									<app-icon [icon]="'human-pregnant'" [size]="'sm'" class="text-purple-500"></app-icon>
+								</span>
+								<span class="text-purple-500 font-semibold">{{ t("Pregnancy") }}</span>
+							</div>
+						</div>
+						<div slotAction>
+							<app-button
+								*ngIf="showPregnancyEdit"
+								variant="icon"
+								(clicked)="patientMedicalDetailModal(1, patientDetailDrawerEnum.PREGNANCY)"
+								[size]="'sm'">
+								<app-icon icon="edit" [size]="'sm'"></app-icon>
+							</app-button>
+						</div>
+						<div slotCta class="flex justify-center">
+							<div>
+								<app-button
+									(clicked)="removeTab(patientDetailDrawerEnum.PREGNANCY)"
+									[variant]="'icon'"
+									[color]="'primary'"
+									[size]="'sm'"
+									class="inline-flex">
+									<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+								</app-button>
+							</div>
+						</div>
+						<div class="p-md">
+							<app-pregnancy (editPregnancyIndividual)="patientMedicalDetailModal(1, patientDetailDrawerEnum.PREGNANCY, $event)" [patientId]="patientId" [isReload]="reReload" [showHeader]="false"></app-pregnancy>
+						</div>
+					</app-expansion-panel>
+				</app-accordion>
+			</ng-container>
+			<!--Patient History-->
+			<ng-container *ngIf="isOPD">
+				<app-accordion [classRoot]="'expansion-header-panel-form'" *ngIf="panelStatus.isPastHistoryPanelClose">
+					<app-expansion-panel
+						#pastHistoryExpansion
+						[togglePosition]="'start'"
+						[expanded]="selectedDrawerPanel === patientDetailDrawerEnum.PAST_HISTORY">
+						<div slotTitle>
+							<div class="flex items-center gap-2">
+								<span class="inline-flex items-center justify-center h-[26px] w-[26px] rounded-full bg-yellow-100">
+									<app-icon [icon]="'medical-record'" [size]="'sm'" class="text-yellow-500"></app-icon>
+								</span>
+								<span class="text-yellow-500 font-semibold">{{ t("Patient History") }}</span>
+							</div>
+						</div>
+						<div slotCta class="flex justify-center">
+							<div>
+								<app-button
+									(clicked)="removeTab(patientDetailDrawerEnum.PAST_HISTORY)"
+									[variant]="'icon'"
+									[color]="'primary'"
+									[size]="'sm'"
+									class="inline-flex">
+									<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+								</app-button>
+							</div>
+						</div>
+						<!--past history-->
+						<app-block-info>
+							<div slotBlockTitle>
+								<div class="flex space-x-sm">
+									<app-icon [icon]="'patient-history'" [size]="'sm'" class="text-primary-900"></app-icon>
+									<span>{{ t("Past History") }}</span>
+								</div>
+							</div>
+							<div slotBlockCta>
+								<app-button
+									variant="icon"
+									(clicked)="patientMedicalDetailModal(2, patientDetailDrawerEnum.PAST_HISTORY)">
+									<app-icon icon="edit" [size]="'sm'"></app-icon>
+								</app-button>
+							</div>
+							<app-past-history [isReload]="reReload" [patientId]="patientId"></app-past-history>
+						</app-block-info>
+						<!--Family History-->
+						<app-block-info>
+							<div slotBlockTitle>
+								<div class="flex space-x-sm">
+									<app-icon [icon]="'employee-list'" [size]="'sm'" class="text-primary-900"></app-icon>
+									<span>{{ t("Family History") }}</span>
+								</div>
+							</div>
+							<div slotBlockCta>
+								<app-button
+									variant="icon"
+									(clicked)="patientMedicalDetailModal(3, patientDetailDrawerEnum.FAMILY_HISTORY)">
+									<app-icon icon="edit" [size]="'sm'"></app-icon>
+								</app-button>
+							</div>
+							<app-family-history [isReload]="reReload" [patientId]="patientId"></app-family-history>
+						</app-block-info>
+						<!--Surgery History-->
+						<app-block-info>
+							<div slotBlockTitle>
+								<div class="flex space-x-sm">
+									<app-icon [icon]="'surgery'" [size]="'sm'" class="text-primary-900"></app-icon>
+									<span>{{ t("Surgery History") }}</span>
+								</div>
+							</div>
+							<div slotBlockCta>
+								<app-button
+									variant="icon"
+									(clicked)="patientMedicalDetailModal(4, patientDetailDrawerEnum.SURGERY_HISTORY)">
+									<app-icon icon="edit" [size]="'sm'"></app-icon>
+								</app-button>
+							</div>
+							<app-surgery-history [isReload]="reReload" [patientId]="patientId"></app-surgery-history>
+						</app-block-info>
+						<!--vaccination-->
+						<app-block-info>
+							<div slotBlockTitle>
+								<div class="flex space-x-sm">
+									<app-icon [icon]="'vaccination'" [size]="'sm'" class="text-primary-900"></app-icon>
+									<span>{{ t("Vaccination") }}</span>
+								</div>
+							</div>
+							<div slotBlockCta class="flex items-center">
+								<app-button [color]="'accent'" [size]="'sm'" (clicked)="vaccinationHistoryModal()">
+									<app-icon [icon]="'appt-history'" [color]="'primary'"></app-icon>
+									<span>{{ t("History") }}</span>
+								</app-button>
+								<div slotBlockCta>
+									<app-button
+										variant="icon"
+										(clicked)="patientMedicalDetailModal(5, patientDetailDrawerEnum.VACCINATION)">
+										<app-icon icon="edit" [size]="'sm'"></app-icon>
+									</app-button>
+								</div>
+							</div>
+							<app-patient-vaccination [isReload]="reReload" [patientId]="patientId"></app-patient-vaccination>
+						</app-block-info>
+						<!--Addiction-->
+						<app-block-info>
+							<div slotBlockTitle>
+								<div class="flex space-x-sm">
+									<app-icon [icon]="'addiction'" [size]="'sm'" class="text-primary-900"></app-icon>
+									<span>{{ t("Addiction") }}</span>
+								</div>
+							</div>
+							<div slotBlockCta>
+								<app-button variant="icon" (clicked)="patientMedicalDetailModal(6, patientDetailDrawerEnum.ADDICTION)">
+									<app-icon icon="edit" [size]="'sm'"></app-icon>
+								</app-button>
+							</div>
+							<app-addiction [isReload]="reReload" [patientId]="patientId"></app-addiction>
+						</app-block-info>
+					</app-expansion-panel>
+				</app-accordion>
+			</ng-container>
+			<!--Note Alert-->
+			<app-accordion [classRoot]="'expansion-header-panel-form'" *ngIf="panelStatus.isAlertNotesPanelClose">
+				<app-expansion-panel
+					[togglePosition]="'start'"
+					[isAction]="true"
+					(opened)="isNoteAlertOpen($event)"
+					[expanded]="selectedDrawerPanel === patientDetailDrawerEnum.NOTE_ALERT">
+					<div slotTitle>
+						<div class="flex items-center gap-2">
+							<span class="inline-flex items-center justify-center h-[26px] w-[26px] rounded-full bg-blue-100">
+								<app-icon [icon]="'notification'" [size]="'sm'" class="text-blue-500"></app-icon>
+							</span>
+							<span class="text-blue-500 font-semibold">{{ t("Note Alert") }}</span>
+						</div>
+					</div>
+					<div slotAction *ngIf="showNoteAlertFilter">
+						<app-button [variant]="'icon'" [matMenuTriggerFor]="menuOptions" [size]="'sm'">
+							<app-icon [icon]="'filter'" [size]="'sm'"></app-icon>
+						</app-button>
+						<app-button [variant]="'icon'" (clicked)="openPatientNoteHistory()" [size]="'sm'">
+							<app-icon [icon]="'note-history'" [size]="'sm'" class="text-blue-500"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu" [xPosition]="'before'">
+							<div (click)="$event.stopPropagation()" class="">
+								<div class="p-sm">
+									<app-input-slide-toggle
+										[isChecked]="!!showAllNotesControl.value"
+										[control]="showAllNotesControl"
+										[size]="'sm'"
+										[title]="t('Show All Notes')"></app-input-slide-toggle>
+								</div>
+								<hr class="border-b border-hr" />
+								<div class="p-sm">
+									<app-input-slide-toggle
+										[control]="showInactiveControl"
+										[isChecked]="!!showInactiveControl.value"
+										[size]="'sm'"
+										[title]="t('Show Inactive')"></app-input-slide-toggle>
+								</div>
+							</div>
+						</mat-menu>
+					</div>
+					<div slotCta class="flex justify-center">
+						<div>
+							<app-button
+								(clicked)="removeTab(patientDetailDrawerEnum.NOTE_ALERT)"
+								[variant]="'icon'"
+								[color]="'primary'"
+								[size]="'sm'"
+								class="inline-flex">
+								<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+					<app-note-alert-list
+						(initiateForm)="initiateNoteForm()"
+						[showAllNotes]="!!showAllNotesControl.value"
+						[showInActiveNotes]="!!showInactiveControl.value"
+						[noteAlertData]="noteAlertDrawerData"
+						[personDetail]="patientDetail"
+						[isLoading]="isLoading"></app-note-alert-list>
+				</app-expansion-panel>
+			</app-accordion>
+			<!--Change log-->
+			<ng-container *ngIf="isOPD">
+				<app-accordion [classRoot]="'expansion-header-panel-form'" *ngIf="panelStatus.isChangeLogPanelClose">
+					<app-expansion-panel
+						[togglePosition]="'start'"
+						[isAction]="true"
+						[expanded]="selectedDrawerPanel === patientDetailDrawerEnum.CHANGED_LOG">
+						<div slotTitle>
+							<div class="flex items-center gap-2">
+								<span class="inline-flex items-center justify-center h-[26px] w-[26px] rounded-full bg-green-100">
+									<app-icon [icon]="'history'" [size]="'sm'" class="text-blue-500"></app-icon>
+								</span>
+								<span class="text-green-500 font-semibold">{{ t("Changed log") }}</span>
+							</div>
+						</div>
+						<div slotCta class="flex justify-center">
+							<div>
+								<app-button
+									(clicked)="removeTab(patientDetailDrawerEnum.CHANGED_LOG)"
+									[variant]="'icon'"
+									[color]="'primary'"
+									[size]="'sm'"
+									class="inline-flex">
+									<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+								</app-button>
+							</div>
+						</div>
+						<app-block-timeline [noteAlertLogs]="noteAlertLogs"></app-block-timeline>
+					</app-expansion-panel>
+				</app-accordion>
+			</ng-container>
+		</div>
+	</app-drawer>
+
+	<app-drawer
+		#noteActionDrawer
+		(closed)="closeNoteActionDrawer()"
+		classRoot="drawer-light note-alert-drawer {{ showFullHeight ? 'top-offset-lg' : 'top-offset-sm' }}"
+		[isBackdrop]="false"
+		[isAutoFocus]="false">
+		<div slotDrawerHeader class="flex items-center gap-2">
+			<app-button [variant]="'icon'" [color]="'accent'" [size]="'md'" (clicked)="closeNoteActionDrawer()">
+				<app-icon [icon]="'arrow-left'"></app-icon>
+			</app-button>
+			<span>{{ editIndex > -1 ? t("Edit Note") : t("Add Note") }}</span>
+		</div>
+		<div [hidden]="!isNoteFormInitiate">
+			<app-note-alert-form
+				#noteAlertFormComponent
+				[data]="noteAlertDrawerData"
+				(closeNoteActionDrawerClick)="closeNoteActionDrawer()"
+				(saveAlertClick)="onSaveAlertNote()"></app-note-alert-form>
+		</div>
+	</app-drawer>
+
+	<app-drawer
+		#noteHistoryDrawer
+		[isAutoFocus]="false"
+		(closed)="onHistoryClosed()"
+		classRoot="drawer-light note-alert-drawer {{ showFullHeight ? 'top-offset-lg' : 'top-offset-sm' }}"
+		[isBackdrop]="false">
+		<div slotDrawerHeader class="flex items-center gap-2">
+			<ng-container *ngIf="data?.isMergeHistoryLog; else showNoteHistoryHeader">
+				<ng-container [ngTemplateOutlet]="mergeHistoryLogHeader"></ng-container>
+			</ng-container>
+
+			<ng-template #showNoteHistoryHeader>
+				<ng-container [ngTemplateOutlet]="noteHistoryHeader"></ng-container>
+			</ng-template>
+		</div>
+		<ng-template #noteHistoryHeader>
+			<div class="flex items-center gap-2">
+				<app-button [variant]="'icon'" [color]="'accent'" [size]="'md'" (clicked)="onHistoryClosed()">
+					<app-icon [icon]="'arrow-left'"></app-icon>
+				</app-button>
+				<span>{{ isClickedNoteAlertViewData ? t("Notes History") : t("History") }}</span>
+			</div>
+		</ng-template>
+		<ng-template #mergeHistoryLogHeader>
+			<div class="flex items-center gap-2">
+				<span>{{ t("Merge Logs") }}</span>
+			</div>
+		</ng-template>
+		<app-patient-history
+			[patientId]="patientId"
+			[patientAllNoteHistory]="isClickedNoteAlertViewData"
+			[noteAlertViewData]="noteAlertViewData"
+			[data]="data"></app-patient-history>
+	</app-drawer>
+</ng-container>

@@ -1,0 +1,13 @@
+:root {
+	.ql-toolbar.ql-snow {
+		+ .ql-container.ql-snow {
+			border-top: 1px solid #ccc;
+		}
+	}
+
+	.ql-editor {
+		&.ql-blank {
+			@apply min-h-[75px];
+		}
+	}
+}

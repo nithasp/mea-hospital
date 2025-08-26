@@ -1,0 +1,29 @@
+<ng-container *transloco="let t; read: 'patientLogin'">
+  <div class="flex flex-col items-stretch gap-xs">
+    <app-qr-scanner [stopCameraScanning]="stopCameraScanning" [resetCameraScanning]="resetCameraScanning"
+      (cameraTrigger)="scannedData($event)" (isCameraLoaded)="cameraStatus($event)" />
+    <span class="text-accent-400 text-label1">{{ t("or") }}</span>
+
+    <div class="flex flex-col items-stretch gap-xs">
+      <app-input-text [type]="'number'" [label]="t('patient_id')" [placeholder]="t('patient_id_placeholder')"
+        [control]="patientLoginForm.controls.patient_id" />
+      <app-input-text [autoComplete]="'on'" [label]="t('date_of_birth')" [placeholder]="t('dob_placeholder')"
+        [type]="showDob ? 'password' : 'text'" [control]="patientLoginForm.controls.patient_dob"
+        (keyupEnterEvent)="handleLogin()">
+        <app-button (clicked)="showDob = !showDob" [tooltipPosition]="'right'"
+          [tooltip]="showDob ? t('show_password') : t('hide_password')" [variant]="'icon'" slotSuffix>
+          <app-icon [icon]="showDob ? 'eye-open' : 'eye-close'"></app-icon>
+        </app-button>
+      </app-input-text>
+
+      <app-button [isBlock]="true" [isDisabled]="patientLoginForm.invalid" class="my-xs" (clicked)="handleLogin()"
+        [isLoading]="isLoading">
+        {{ t("login") }}
+      </app-button>
+
+      <p class="text-primary-default cursor-pointer text-center font-medium" (click)="redirectToStaffLogin()">
+        {{ t("login_as_staff") }}
+      </p>
+    </div>
+  </div>
+</ng-container>

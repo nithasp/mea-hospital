@@ -1,0 +1,8 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-block-info>
+    <div slotBlockTitle>{{ t("redemption_information") }}</div>
+    <app-generic-table [cellTemplate]="{ action: action }" [showPaginator]="false" [isResultItemCountVisible]="true"
+      [elementId]="'redemption-data'" [columns]="columns" [data]="redeemRewardData" [isLoading]="isLoading"
+      [isRowHover]="true"></app-generic-table>
+  </app-block-info>
+</ng-container>

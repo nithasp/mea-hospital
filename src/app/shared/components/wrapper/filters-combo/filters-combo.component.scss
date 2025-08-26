@@ -1,0 +1,43 @@
+.wrapper {
+	.wrapper-container {
+		@apply bg-accent-200 relative;
+
+		&.grid-rows-custom {
+			grid-template-rows: repeat(6, minmax(0, 50px));
+		}
+
+		h2 {
+			@apply py-2 px-8 text-h7;
+		}
+
+		.content-wrapper {
+			@apply bg-white;
+
+			.control-wrapper {
+				@apply bg-white border-[1px] border-background;
+
+				ul {
+					li {
+						@apply cursor-pointer rounded m-4 p-2;
+					}
+				}
+
+				.active-item {
+					@apply bg-primary-default text-white;
+				}
+			}
+
+			.details-wrapper {
+				overflow: auto;
+				height: 100%;
+				.headertable {
+					@apply bg-white rounded-xs p-0 mx-4;
+				}
+			}
+		}
+
+		.footer-content {
+			@apply w-full;
+		}
+	}
+}

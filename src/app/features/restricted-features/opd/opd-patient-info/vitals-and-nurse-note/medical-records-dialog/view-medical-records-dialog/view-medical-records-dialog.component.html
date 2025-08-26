@@ -1,0 +1,108 @@
+<app-modal
+	[title]="'Medical Records '"
+	[isClose]="false"
+	[isContentPaddingNone]="true"
+	[templateFooter]="footer"
+	[isDefaultActionVisible]="true">
+	<div slotAction>
+		<app-button [color]="'accent'" [mat-dialog-close]="false" [size]="'md'" [variant]="'icon'">
+			<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+		</app-button>
+	</div>
+
+	<!-- [view record] -->
+	<div class="grid grid-cols-6 bg-accent-200">
+		<div class="p-sm col-span-4 overflow-auto h-full">
+			<h4 class="text-h6 text-black">Preview</h4>
+			<app-card [classRoot]="'h-full'">
+				<div class="flex flex-col h-full justify-center items-center gap-sm">
+					<span>Document Preview</span>
+					<span>Test.pdf</span>
+					<div>Pagination</div>
+				</div>
+			</app-card>
+		</div>
+		<div class="flex flex-col bg-primary-contrast p-md col-span-2">
+			<div class="flex flex-col space-y-sm">
+				<h5 class="text-accent-500 text-h6">Record Detail :</h5>
+			</div>
+			<div class="flex flex-col space-y-sm mt-sm">
+				<app-text-info [title]="'Record ID :'">
+					<span class="text-body2">38622</span>
+				</app-text-info>
+				<app-text-info [title]="'Create at :'">
+					<span class="text-body2">01-02-2023, 2:33</span>
+				</app-text-info>
+				<app-text-info [title]="'Uploaded by :'">
+					<span class="text-body2">Dr. Yodman Supi</span>
+				</app-text-info>
+				<app-text-info [title]="'Uploaded by :'">
+					<span class="text-body2">Dr. Yodman Supi</span>
+				</app-text-info>
+				<app-text-info [title]="'Record Type :'">
+					<app-chip-status
+						[activeStatusIcon]="'status'"
+						[activeStatusText]="'Internal'"
+						[activeStatus]="'yellow'"
+						[isClickable]="false"></app-chip-status>
+				</app-text-info>
+				<app-text-info [title]="'File Type :'">
+					<span class="text-body3">xls, xlsx, csv</span>
+				</app-text-info>
+
+				<app-text-info [title]="'Note :'">
+					<span class="text-body3"
+						>Note : A design system for enterprise-level products A design system for enterprise-level products A design
+						system for enterprise-level products.
+					</span>
+				</app-text-info>
+			</div>
+		</div>
+	</div>
+
+	<!-- [edit record] -->
+
+	<!-- <div class="grid grid-cols-2 gap-xs p-lg">
+		<h5 class="text-h6 col-span-2">Edit Record Detail :</h5>
+		<app-input-text [label]="'Record Name'" [placeholder]="'Placeholder'"></app-input-text>
+		<app-input-radio [data]="recordData" [label]="'Record Type'"></app-input-radio>
+		<app-input-date
+			[control]="inputDateWithValue"
+			[label]="'Date and Time'"
+			[placeholder]="'Select Date'"></app-input-date>
+		<app-select
+			[isAsyncData]="false"
+			[isMultiple]="true"
+			[isSearchable]="true"
+			[label]="'Uploaded by{{Default by me}}'"
+			[options]="options"
+			[placeholder]="'Uploaded by{{Default by me}}'"
+			class="w-full">
+		</app-select>
+		<app-input-textarea [label]="'Note'" [placeholder]="'Placeholder'" class="col-span-full"></app-input-textarea>
+
+		<app-file-upload [uploadDocuments]="'JPG, PNG (Max file size - 2 MB)'" class="col-span-2"></app-file-upload>
+	</div> -->
+</app-modal>
+
+<ng-template #footer>
+	<!-- [view record] -->
+	<app-button [mat-dialog-close]="false" type="button" [variant]="'stroked'" [color]="'accent'">
+		<span>Download .PDF</span>
+	</app-button>
+	<app-button [mat-dialog-close]="false" type="button" [variant]="'stroked'" [color]="'accent'">
+		<span>Back</span>
+	</app-button>
+	<app-button>
+		<app-icon [icon]="'print'"></app-icon>
+		<span>Print</span>
+	</app-button>
+
+	<!-- [edit  record] -->
+	<!-- <app-button [mat-dialog-close]="false" type="button" [color]="'accent'">
+		<span>Cancel</span>
+	</app-button>
+	<app-button>
+		<span>Save</span>
+	</app-button> -->
+</ng-template>

@@ -1,0 +1,63 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+  <section class="flex gap-md mt-3">
+    <div class="w-[28%]">
+      <app-page-filters (filtersChanged)="handleFilters($event)"
+        [filterConfig]="filterConfig"
+        (filtersReset)="pageFilterReset($event)">
+      </app-page-filters>
+    </div>
+    <div class="w-1/5">
+      <app-select [isAsyncData]="false"
+        [options]="stockList"
+        [elementId]="'stock-list'"
+        [placeholder]="t('stock_name')"
+        [isSearchable]="true"
+        (selectionChanged)="stockSelected($event)"
+        [control]="stockControl">
+      </app-select>
+    </div>
+    <div class="w-1/5">
+      <app-select [elementId]="'department'"
+        [isAsyncData]="true"
+        [isSearchable]="true"
+        [apiCall]="departmentListApi"
+        (selectionChanged)="departmentChanged($event)"
+        [label]="t('department')"
+        [placeholder]="t('department')">
+      </app-select>
+    </div>
+    <div>
+      <app-input-date-range [elementId]="'dispensing-date'"
+        [label]="t('dispensing_date')"
+        (dateChanged)="dateChanged($event)"
+        [control]="dateRangeFilterControl"
+        [isClearable]="false">
+      </app-input-date-range>
+    </div>
+  </section>
+  <section>
+    <div class="w-1/5 flex bg-highlight py-2 px-4 justify-between">
+      <span class="text-label2 text-primary-900">{{t('total_dispense_qty')}}</span>
+      <span class="text-h6 text-primary-900">{{totalDispenseQty | formatPrice : 0}}</span>
+    </div>
+  </section>
+
+
+  <section class="mt-4">
+    <app-generic-table [columns]="columns"
+      [isLoading]="isLoading"
+      [data]="dispenseHistoryList"
+      [noResultTemplate]="noResultTemplate"
+      [isResultItemCountVisible]="true"
+      [pageIndex]="pageNumber - 1"
+      (pageChanged)="pageChanged($event)"
+      [length]="totalItems">
+    </app-generic-table>
+    <ng-template #noResultTemplate>
+      <app-block-empty [isDefault]="false"
+        [title]="t('no_data')"
+        [description]="t(' ')"></app-block-empty>
+    </ng-template>
+  </section>
+
+</ng-container>

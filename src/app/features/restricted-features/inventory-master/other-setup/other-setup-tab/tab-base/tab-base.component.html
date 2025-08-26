@@ -1,0 +1,58 @@
+<ng-container *transloco="let t; read: 'inventoryMasterOtherSetup'">
+
+  <div>
+    <ng-container [ngSwitch]="settingType ">
+      <ng-container *ngSwitchCase="settingTypeEnum.alertBeforeExpire">
+        <div class="flex flex-col gap-xs">
+          <app-input-text 
+            [elementId]="'alert-days'" 
+            [class]="'w-2/5'"
+            [control]="settingDataForm.controls.value_number" 
+            [type]="'number'"
+            [minLimit]="0"
+            [classField]="'inc-dec-remover borderless'"
+            [placeholder]="t('alert_before_expire_input')"
+            [label]="t('alert_before_expire_input')">
+          </app-input-text>
+          <app-input-textarea 
+            [control]="settingDataForm.controls.message" 
+            [maxLength]="messageMaxChar"
+            [label]="t('alert_message')" 
+            [rows]="5" 
+            [placeholder]="t('alert_message')"></app-input-textarea>
+        </div>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="settingTypeEnum.fineRatePerDay">
+        <div class="flex flex-col">
+          <app-input-text 
+            [elementId]="'fine-rate'" 
+            [class]="'w-2/5'"
+            [control]="settingDataForm.controls.value_double" 
+            [type]="'number'"
+            [minLimit]="0"
+            [classField]="'inc-dec-remover borderless'"
+            [placeholder]="t('fine_rate_per_day_input')"
+            [label]="t('fine_rate_per_day_input')">
+          </app-input-text>
+        </div>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="settingTypeEnum.vatCharge">
+        <div class="flex flex-col">
+          <app-input-text 
+            [elementId]="'vat-charge'" 
+            [class]="'w-2/5'"
+            [control]="settingDataForm.controls.value_number" 
+            [type]="'number'"
+            [minLimit]="0"
+            [classField]="'inc-dec-remover borderless'"
+            [placeholder]="t('vat_charge_input')"
+            [label]="t('vat_charge_input')">
+          </app-input-text>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+
+</ng-container>

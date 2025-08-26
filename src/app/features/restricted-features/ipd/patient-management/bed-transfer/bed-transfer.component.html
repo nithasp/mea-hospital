@@ -1,0 +1,116 @@
+<ng-container *transloco="let t; read: 'ipd'">
+    <section class="mt-1 bg-white">
+        <app-block-info   *ngIf="!isViewOnly" [classRoot]="'w-full'">
+            <div slotBlockTitle>
+                <span>{{ t("create_a_bed_transfer") }}:</span>
+            </div> 
+
+            <section *ngIf="isView">
+                <app-bed-details-view [data]="viewData"></app-bed-details-view>
+            </section>
+
+            <br>
+            <div class="flex justify-end" *ngIf="isView">
+                <app-button [color]="'accent'" (clicked)="onAdd()">
+                    <app-icon [icon]="'add-new'"></app-icon>
+                    <span>Add</span>
+                </app-button>
+            </div>
+
+            <div *ngIf="!isView">
+                <app-block-info [classRoot]="'w-full'">
+                    <div slotBlockTitle>
+                        <span>{{ t("current_bed") }}:</span>
+                    </div> 
+                    <div>
+                        <div class="grid grid-cols-12 gap-lg h-full overflow-auto">
+                            <div class="h-full overflow-hidden col-span-12">
+                                <div class="grid grid-cols-5 gap-y-4 gap-x-4">
+                                    <app-text-info [title]="t('request_patient_id')">{{
+                                        currentAdmissionDetails?.patient_id
+                                        }}</app-text-info>
+                                    <app-text-info [title]="t('request_patient_name')">{{
+                                        currentAdmissionDetails?.patient_name
+                                        }}</app-text-info>
+                                    <app-text-info [title]="t('current_ward')">{{
+                                       currentAdmissionDetails?.bookedBed?.bed_info?.room_info?.ward?.ward_name
+                                        }}</app-text-info>
+                                    <app-text-info [title]="t('current_station')">{{
+                                        currentAdmissionDetails?.bookedBed?.bed_info?.room_info?.ward?.station_name
+                                        }}</app-text-info>
+                                    <app-text-info [title]="t('current_bed')">{{
+                                        currentBedDetails?.bed
+                                        }}</app-text-info>
+                                </div>
+                            </div>
+                    
+                        </div>
+                    </div>
+                </app-block-info>
+
+                <app-block-info *ngIf="!isReadOnly">
+                    <div slotBlockTitle>
+                        <span>{{ t("transfer_to") }}:</span>
+                    </div> 
+
+                    <div>
+                        <div class="grid-form grid-cols-5 gap-form-sm mt-2" *ngIf="!isEnumDataLoading">
+                            <app-input-date [label]="'Date'" [errorRequired]="'Date is required'"
+                            [control]="bedTransferRequestFormGroup.controls.date"
+                            (dateChanged)="setDate($event)"
+                                [placeholder]="'Select Date'"></app-input-date>
+                            <app-input-time [label]="'Time'" [errorRequired]="'Time is required'"
+                            [format]="24"
+                            [control]="bedTransferRequestFormGroup.controls.time"
+                             [placeholder]="'Select Time'"></app-input-time>
+                            <app-select [elementId]="'to-station'" [isAsyncData]="true" [isRequired]="true" [label]="t('to_station')"
+                            [apiCall]="nurseStationListApi" (selectionChanged)="valuesChange($event)"
+                            [control]="bedTransferRequestFormGroup.controls.to_station" [isSearchable]="true" [placeholder]="t('to_station')" class="w-full">
+                            </app-select>
+
+                            <app-select #wardSelect [elementId]="'to-ward'" [isAsyncData]="true" [isRequired]="true" [label]="t('to_ward')"
+                            [isV2Apis]="true" 
+                            [isReset]="isWard" [pageConfigV2]="wardSelectedPageConfig"
+                            [apiCallV2]="wardListApi"
+                            [control]="bedTransferRequestFormGroup.controls.to_ward"
+                            (selectionChanged)="valuesChangeWard($event)"
+                            [isSearchable]="true" [placeholder]="t('to_ward')" class="w-full">
+                            </app-select>
+
+                            <app-select #bedSelect [elementId]="'to-bed'" [isAsyncData]="true" [isRequired]="true" [label]="t('to_bed')"
+                            [isV2Apis]="true" [isReset]="isBed" [apiCallV2]="bedListApi" [pageConfigV2]="bedSelectedPageConfig"
+                            [control]="bedTransferRequestFormGroup.controls.bed_id" [isSearchable]="true" [placeholder]="t('to_bed')" class="w-full">
+                            </app-select>
+                        </div>
+                    
+                        <app-input-textarea [label]="t('transfer_note')" [placeholder]="'Add your note here'" [maxLength]="300"
+                        [control]="bedTransferRequestFormGroup.controls.note"
+                            class="col-span-3"></app-input-textarea>
+                    
+                        <!-- <span class="flex justify-between"> -->
+                            <app-input-checkbox [label]="t('hold_current_bed')" [isChecked]="isHoldCheckbox" (selectionChanged)="onSelect($event)"
+                            [color]="'primary'"></app-input-checkbox>
+                            <!-- <app-icon [icon]="'download'"></app-icon> -->
+                        <!-- </span> -->            
+                    </div>
+                </app-block-info>
+            </div>
+
+            <div class="flex justify-end" *ngIf="!isView">
+                <app-button [color]="'primary'" class="pr-1" *ngIf="isEdit" (clicked)="onSaveAll()">
+                    <span>Save</span>
+                </app-button>
+                <app-button [color]="'accent'" (clicked)="cancel()">
+                    <span>Cancel</span>
+                </app-button>
+            </div>
+        </app-block-info>
+
+    </section>
+
+    <section class="mt-1 bg-white">
+        <app-bed-transfer-list [admissionId]="admissionId" (ViewData)="getData($event)" 
+       [reCall]="bedTransferLists"
+        [isReadOnly]="isReadOnly" (refresh)="refreshData($event)"></app-bed-transfer-list>
+    </section>
+</ng-container>

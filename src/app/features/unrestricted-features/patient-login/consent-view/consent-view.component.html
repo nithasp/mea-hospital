@@ -1,0 +1,35 @@
+<ng-container *transloco="let t; read: 'patientLogin'">
+  <ng-container *ngIf="isMeetStarted; else defaultConsentView">
+    <div class="m-auto flex flex-col justify-center w-1/2 h-full">
+      <div class="mb-lg">
+        <h2 class="font-bold text-h3 text-accent-600">{{ t("your_meet_has_started") }}</h2>
+        <span class="text-accent-400 text-label1">{{ t("thank_you_for_telemed_service") }}</span>
+      </div>
+
+      <app-button [isBlock]="true" class="my-lg" (clicked)="handleLogout()">
+        {{ t("log_out") }}
+      </app-button>
+    </div>
+  </ng-container>
+
+  <ng-template #defaultConsentView>
+    <div class="m-auto flex flex-col justify-center w-1/2 h-full">
+      <div class="mb-lg">
+        <h2 class="font-bold text-h3 text-accent-600">{{ t("telemed_consent_info") }}</h2>
+        <span class="text-accent-400 text-label1">{{ t("before_joining_telemed_session") }}</span>
+      </div>
+
+      <div *ngFor="let line of consentInformationArray">
+        <p class="text-left my-1">{{ line }}</p>
+      </div>
+
+      <app-input-checkbox [control]="isConsentAgreed" [classRoot]="'text-left mt-3'" [color]="'primary'"
+        [isChecked]="false" [label]="t('agree_telemed_consent_info')" />
+
+      <app-button [isBlock]="true" class="my-lg" [isLoading]="isLoading" [isDisabled]="!isConsentAgreed.value"
+        (clicked)="handleContinue()">
+        {{ t("continue") }}
+      </app-button>
+    </div>
+  </ng-template>
+</ng-container>

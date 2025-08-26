@@ -1,0 +1,20 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-modal
+		[title]="t('Appointment Note:')"
+		[isContentPaddingNone]="true"
+		[templateFooter]="footer"
+		[isDefaultActionVisible]="true"
+		[isContentScrollable]="true">
+		<div class="w-full overflow-auto mx-6">
+      <div [innerHTML]="data.appointmentNote ? data.appointmentNote : '-'"></div>
+		</div>
+	</app-modal>
+
+	<ng-template #footer>
+		<ng-container>
+			<app-button [mat-dialog-close]="true" type="button" [variant]="'stroked'" [color]="'accent'">
+				<span>{{ t("Close") }}</span>
+			</app-button>
+		</ng-container>
+	</ng-template>
+</ng-container>

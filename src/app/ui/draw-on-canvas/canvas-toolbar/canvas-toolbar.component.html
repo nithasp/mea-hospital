@@ -1,0 +1,54 @@
+<div class="flex flex-row items-center gap-x-xxs">
+	<app-icon
+		[classRoot]="(isBrushActive ? 'cursor-pointer text-primary-default' : 'cursor-pointer')"
+		[icon]="'pen-highlight'"
+		(clicked)="brushClickHandler()"
+	></app-icon>
+
+	<ng-container *ngIf="allowText">
+		<app-icon
+			[classRoot]="'cursor-pointer'"
+			[icon]="'text'"
+			(clicked)="addText()"
+		></app-icon>
+	</ng-container>
+
+	<div class="inline-block bg-accent-200 w-0.5 self-stretch"></div>
+
+	<app-icon
+		[classRoot]="'cursor-pointer'"
+		[icon]="'undo'"
+		[isDisabled]="isUndoDisabled"
+		(clicked)="undoClicked.emit()"
+	></app-icon>
+
+	<app-icon
+		[classRoot]="'cursor-pointer'"
+		[icon]="'redo'"
+		[isDisabled]="isRedoDisabled"
+		(clicked)="redoClicked.emit()"
+	></app-icon>
+
+	<div class="inline-block bg-accent-200 w-0.5 self-stretch"></div>
+
+	<app-icon
+		[classRoot]="'cursor-pointer'"
+		[icon]="'brush'"
+		(clicked)="clearClicked.emit()"
+	></app-icon>
+
+  <app-icon
+		[classRoot]="'cursor-pointer'"
+		[icon]="'zoom-in'"
+    [isDisabled]="zoomLevel > 2"
+    (clicked)="zoomIn()"
+	></app-icon> 
+  
+  <app-icon
+		[classRoot]="'cursor-pointer'"
+    [isDisabled]="zoomLevel == 1"
+		[icon]="'zoom-out'"
+    (clicked)="zoomOut()"
+	></app-icon>  
+  
+</div>

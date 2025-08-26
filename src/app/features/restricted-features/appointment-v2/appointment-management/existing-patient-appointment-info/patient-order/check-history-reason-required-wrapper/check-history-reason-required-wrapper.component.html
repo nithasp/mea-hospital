@@ -1,0 +1,38 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-dialog
+		[icon]="'info'"
+		[status]="'danger'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t(data.title)">
+	</app-dialog>
+
+	<!-- [Content template] -->
+	<ng-template #content>
+		<app-card class="border-l-2 border-yellow-default rounded-xxs" [classRoot]="'px-4 py-2 flex flex-col gap-y-2'">
+			<div class="flex items-center gap-2 py-2">
+				<app-button [variant]="'icon'" [isRounded]="true" [status]="'danger'">
+					<app-icon [icon]="'doctor'" class="text-yellow-default"></app-icon>
+				</app-button>
+
+				<span class="text-h6 text-accent-800">{{ t("fill_to_place_order") }}</span>
+			</div>
+			<span class="text-accent-800">{{ t("continue_to_order_info") }}</span>
+			<app-input-textarea
+				[isRequired]="true"
+				[control]="reasonFormControl"
+				[label]="t('supporting_reason_in_order')"
+				[placeholder]="t('supporting_reason_in_order')"></app-input-textarea>
+		</app-card>
+	</ng-template>
+
+	<!-- [Footer template] -->
+	<ng-template #footer>
+		<app-button (clicked)="saveReason()">
+			<span>{{ t("continue_ordering") }}</span>
+		</app-button>
+		<app-button [mat-dialog-close]="false" [color]="'accent'" type="button" variant="stroked">
+			<span>{{ t("Cancel") }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

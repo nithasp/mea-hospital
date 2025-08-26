@@ -1,0 +1,42 @@
+<div class="h-screen grid grid-cols-[200px_1fr]">
+	<div class="bg-card border-r border-accent-200 p-base overflow-auto">
+		<mat-nav-list class="gap-base">
+			<a mat-list-item routerLink="icons" routerLinkActive="active">Icons</a>
+			<a mat-list-item routerLink="button" routerLinkActive="active">Button</a>
+			<a mat-list-item routerLink="button-toggle" routerLinkActive="active">Button Toggle</a>
+			<a mat-list-item routerLink="form-controls" routerLinkActive="active">Form Controls</a>
+			<a mat-list-item routerLink="chips" routerLinkActive="active">Chips</a>
+			<a mat-list-item routerLink="tooltip" routerLinkActive="active">Tooltip</a>
+			<a mat-list-item routerLink="popover" routerLinkActive="active">Popover</a>
+			<a mat-list-item routerLink="loaders" routerLinkActive="active">Loaders</a>
+			<a mat-list-item routerLink="checkbox" routerLinkActive="active">Checkbox</a>
+			<a mat-list-item routerLink="radio-button" routerLinkActive="active">Radio Button</a>
+			<a mat-list-item routerLink="snackbar" routerLinkActive="active">Snackbar</a>
+			<a mat-list-item routerLink="modal" routerLinkActive="active">Modal</a>
+			<a mat-list-item routerLink="flag" routerLinkActive="active">Flag</a>
+			<a mat-list-item routerLink="file-upload" routerLinkActive="active">File Upload</a>
+			<a mat-list-item routerLink="img-view" routerLinkActive="active">Image View</a>
+			<a mat-list-item routerLink="pdf-view" routerLinkActive="active">PDF View</a>
+			<a mat-list-item routerLink="slide-toggle" routerLinkActive="active">Slide Toggle</a>
+			<a mat-list-item routerLink="main-header" routerLinkActive="active">Main Header</a>
+			<a mat-list-item routerLink="tabs" routerLinkActive="active">Tabs</a>
+			<a mat-list-item routerLink="cards" routerLinkActive="active">Cards</a>
+			<a mat-list-item routerLink="accordion" routerLinkActive="active">Accordion</a>
+			<a mat-list-item routerLink="drawer" routerLinkActive="active">Drawer</a>
+			<a mat-list-item routerLink="text" routerLinkActive="active">Text</a>
+			<a mat-list-item routerLink="barcode" routerLinkActive="active">Barcode</a>
+			<a mat-list-item routerLink="text-editor" routerLinkActive="active">Text Editor</a>
+			<a mat-list-item routerLink="filters-combo" routerLinkActive="active">Filters Combo</a>
+			<a mat-list-item routerLink="timer" routerLinkActive="active">Timer</a>
+			<a mat-list-item routerLink="event-scheduler" routerLinkActive="active">Event Scheduler</a>
+			<a mat-list-item routerLink="post-anesthetic" routerLinkActive="active">Post Anesthetic</a>
+			<a mat-list-item routerLink="side-bar" routerLinkActive="active">Side Bar</a>
+			<a mat-list-item routerLink="line-chart" routerLinkActive="active">Line Chart</a>
+		</mat-nav-list>
+	</div>
+	<div class="p-md overflow-auto">
+		<app-card [classRoot]="'min-h-full'">
+			<router-outlet></router-outlet>
+		</app-card>
+	</div>
+</div>

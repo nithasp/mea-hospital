@@ -1,0 +1,113 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-info-layout
+		[addMultipleCard]="true"
+		(saveAll)="onSaveAll()"
+		[showMedicalRecords]="true"
+		[showCompleteVisit]="true"
+		[showTelemed]="isTelemedVisit"
+		[showOffService]="isOpdConsultVisit"
+		[showMedProfile]="true"
+		[isLoading]="isLoading"
+		[completeButtonText]="
+			(visitDetail?.visitStatusValue === opdVisitStatusEnum.DOCTOR_COMPLETE &&
+				currentStaffType === opdStaffTypeEnum.DOCTOR &&
+				isDoctor) ||
+			visitDetail?.visitStatusValue === opdVisitStatusEnum.COMPLETED ||
+			isDoctor
+				? t('Completed')
+				: t('Complete')
+		">
+		<div class="grid grid-rows-[auto_1fr] gap-xs" *ngIf="!isLoading && !isSubmitting; else loader">
+			<app-card>
+				<app-block-info>
+					<div slotBlockTitle>{{ t("checkup_title") }}</div>
+					<app-tab
+						[classRoot]="'tab-boxed'"
+						[tabs]="checkupTabs"
+						[tabIndex]="selectedTabIndex"
+						[getActiveTab]="true"
+						[tabHeaderClass]="'px-4'"
+						(currentActiveTab)="tabChanged($event)">
+					</app-tab>
+				</app-block-info>
+			</app-card>
+		</div>
+
+		<section>
+			<ng-template #eyeTemplate>
+				<app-opd-checkup-eye [checkUpDetail]="checkUpDetail" [checkUpForm]="checkUpForm"></app-opd-checkup-eye>
+			</ng-template>
+			<ng-template #earTemplate>
+				<app-opd-checkup-ear [checkUpDetail]="checkUpDetail" [checkUpForm]="checkUpForm"></app-opd-checkup-ear>
+			</ng-template>
+			<ng-template #oralTemplate>
+				<app-opd-checkup-oral [checkUpDetail]="checkUpDetail" [checkUpForm]="checkUpForm"></app-opd-checkup-oral>
+			</ng-template>
+			<ng-template #lungsTemplate>
+				<app-opd-checkup-lungs [checkUpDetail]="checkUpDetail" [checkUpForm]="checkUpForm"></app-opd-checkup-lungs>
+			</ng-template>
+			<ng-template #ekgTemplate>
+				<section class="flex w-full flex-col gap-sm">
+					<div class="flex flex-row h-[42px] items-center gap-xl">
+						<span class="text-blue-900 text-label3">{{ t("ekg_result_summary") }}</span>
+						<div>
+							<app-input-radio
+								[elementId]="'ekg-result-summary-radio'"
+								[isGrid]="true"
+								[isGridCols]="2"
+								[isTextNormal]="true"
+								[gridGap]="'sm'"
+								[data]="ekgSummaryRadioData"
+								[isSubscript]="false"
+								[control]="ekgFormGroup.controls.ekg_result_id">
+							</app-input-radio>
+						</div>
+					</div>
+					<div>
+						<app-input-textarea
+							[elementId]="'ekg-note'"
+							[control]="ekgFormGroup.controls.note"
+							[maxLength]="messageMaxChar"
+							[label]="t('note') + ' :'"
+							[rows]="3"
+							[placeholder]="t('note')">
+						</app-input-textarea>
+					</div>
+				</section>
+			</ng-template>
+			<ng-template #chestXRayTemplate>
+				<section class="flex w-full flex-col gap-sm">
+					<div class="flex flex-row h-[42px] items-center gap-xl">
+						<span class="text-blue-900 text-label3">{{ t("chest_xray_result_summary") }}</span>
+						<div>
+							<app-input-radio
+								[elementId]="'chest-result-summary-radio'"
+								[isGrid]="true"
+								[isGridCols]="2"
+								[isTextNormal]="true"
+								[gridGap]="'sm'"
+								[data]="chestXRaySummaryRadioData"
+								[isSubscript]="false"
+								[control]="chestXRayFormGroup.controls.chest_result_id">
+							</app-input-radio>
+						</div>
+					</div>
+					<div>
+						<app-input-textarea
+							[elementId]="'chest-note'"
+							[control]="chestXRayFormGroup.controls.note"
+							[maxLength]="messageMaxChar"
+							[label]="t('note') + ' :'"
+							[rows]="3"
+							[placeholder]="t('note')">
+						</app-input-textarea>
+					</div>
+				</section>
+			</ng-template>
+		</section>
+
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</app-patient-info-layout>
+</ng-container>

@@ -1,0 +1,386 @@
+$arrow-size: 1rem; // 16px default
+
+.custom-popover-panel {
+	position: relative;
+	max-height: calc(100vh - 48px);
+	padding: 0;
+	max-width: 200px;
+	background-color: #fff;
+	border-radius: 4px;
+	font-size: 12px; // It can change the arrow size
+	outline: 0;
+	border: 1px solid var(--popover-border-color);
+	box-shadow: 0px 15px 35px rgba(60, 66, 87, 0.12), 0px 5px 15px rgba(0, 0, 0, 0.08) !important;
+
+	&[class*="custom-popover-below"] {
+		margin-top: calc(#{$arrow-size * 0.5} + 2px);
+	}
+
+	&[class*="custom-popover-above"] {
+		margin-bottom: calc(#{$arrow-size * 0.5} + 2px);
+	}
+
+	&[class*="custom-popover-before"] {
+		margin-right: calc(#{$arrow-size * 0.5} + 2px);
+
+		[dir="rtl"] & {
+			margin-right: auto;
+			margin-left: calc(#{$arrow-size * 0.5} + 2px);
+		}
+	}
+
+	&[class*="custom-popover-after"] {
+		margin-left: calc(#{$arrow-size * 0.5} + 2px);
+
+		[dir="rtl"] & {
+			margin-left: auto;
+			margin-right: calc(#{$arrow-size * 0.5} + 2px);
+		}
+	}
+
+	// override default border-radius
+	&.popover-dark-bg {
+		@apply bg-accent-500 text-white;
+	}
+
+	&.popover-radius-xs {
+		@apply rounded-xs;
+	}
+
+	&.popover-radius-sm {
+		@apply rounded-sm;
+	}
+
+	&.popover-radius-md {
+		@apply rounded-md;
+	}
+
+	&.popover-form-field {
+		min-width: max-content;
+
+		&.popover-table-detail {
+			.popover-content {
+				@apply p-0;
+			}
+		}
+	}
+
+  &.hide-arrow {
+    .custom-popover-direction-arrow {
+			@apply hidden;
+		}
+  }
+
+	&.popover-disease {
+		@apply mt-0;
+		box-shadow: none !important;
+
+		.custom-popover-direction-arrow {
+			@apply hidden;
+		}
+
+		.popover-content {
+			@apply grid grid-rows-[auto_1fr] h-full overflow-auto;
+			.popover-header {
+				height: 38px;
+				background-color: var(--table-header-bg);
+				@apply px-4 text-body2 font-semibold flex justify-between items-center;
+				&.padding-h-sm {
+					@apply px-2;
+				}
+			}
+
+			.popover-body {
+				@apply px-4 py-2 overflow-auto;
+				&.no-content-padding {
+					@apply p-0;
+				}
+			}
+			& > div {
+				@apply overflow-y-auto;
+			}
+		}
+	}
+
+	&.popover-payment-type {
+		@apply mt-0;
+		box-shadow: none !important;
+
+		.custom-popover-direction-arrow {
+			@apply hidden;
+		}
+
+		.popover-content {
+			@apply grid grid-rows-[auto_1fr] h-full overflow-auto;
+			.popover-body {
+				@apply overflow-auto;
+			}
+		}
+	}
+
+	&.popover-patient-journey {
+		@apply mt-0 rounded-sm overflow-hidden;
+		box-shadow: none !important;
+
+		.custom-popover-direction-arrow {
+			@apply hidden;
+		}
+
+		.popover-content {
+			@apply h-52 p-md rounded-sm;
+		}
+	}
+
+	// Forward Doctor
+	&.popover-forward-doctor {
+		@apply mt-0 rounded-sm;
+		box-shadow: none !important;
+
+		.custom-popover-direction-arrow {
+			@apply hidden;
+		}
+
+		.popover-content {
+			@apply p-xxs h-full overflow-visible;
+			& > div {
+				@apply h-full;
+				.forward-doc-queue-select-wrapper {
+					@apply grid grid-rows-[auto_1fr_auto] h-full;
+					.queue-select-option-wrapper {
+						@apply overflow-auto bg-accent-100 p-2 flex flex-col gap-y-2;
+						.queue-items {
+							@apply flex items-center justify-between bg-card py-2 px-4 border-l-2 border-transparent;
+							@apply hover:border-l-primary-default hover:bg-primary-highlight cursor-pointer;
+							&.active {
+								@apply bg-primary-highlight border-l-primary-default;
+							}
+						}
+					}
+
+					.queue-select-header {
+						@apply bg-card p-sm flex flex-col gap-y-sm;
+					}
+
+					.queue-select-action {
+						@apply flex justify-end bg-card pt-sm pb-base px-sm;
+					}
+				}
+			}
+		}
+	}
+
+	&.add-card-menu {
+		@apply w-[400px] overflow-auto rounded-sm border-0 shadow-md max-w-none mt-1;
+		// max-height: calc(100vh - 235px);
+
+		@apply h-full overflow-auto;
+		.add-card-menu-content {
+			@apply grid grid-rows-[auto_145px_auto] h-full overflow-auto;
+			.add-card-menu-header {
+				@apply p-5 space-y-md;
+			}
+
+			.add-card-menu-body {
+				@apply px-5 py-3 overflow-auto space-y-base;
+			}
+
+			.add-card-menu-footer {
+				@apply flex items-center justify-end gap-xs border-t border-hr;
+				@apply px-5 py-3;
+			}
+		}
+	}
+}
+
+.custom-popover-direction-arrow {
+	position: absolute;
+
+	&::before,
+	&::after {
+		position: absolute;
+		display: inline-block;
+		content: "";
+		border-width: $arrow-size * 0.5;
+		border-style: solid;
+	}
+
+	&::after {
+		border-width: calc(#{$arrow-size * 0.5} - 1px);
+	}
+}
+
+// Arrow up and down
+
+[class*="custom-popover-below"],
+[class*="custom-popover-above"] {
+	.custom-popover-direction-arrow {
+		width: $arrow-size;
+
+		&::after {
+			left: 1px;
+
+			[dir="rtl"] & {
+				right: 1px;
+				left: auto;
+			}
+		}
+	}
+}
+
+[class*="custom-popover-below"] {
+	.custom-popover-direction-arrow {
+		top: 0;
+
+		&::before,
+		&::after {
+			bottom: 0;
+			border-top-width: 0;
+		}
+	}
+}
+
+[class*="custom-popover-above"] {
+	.custom-popover-direction-arrow {
+		bottom: 0;
+
+		&::before,
+		&::after {
+			top: 0;
+			border-bottom-width: 0;
+		}
+	}
+}
+
+// Arrow left and right
+
+[class*="custom-popover-before"],
+[class*="custom-popover-after"] {
+	.custom-popover-direction-arrow {
+		height: $arrow-size;
+
+		&::after {
+			top: 1px;
+		}
+	}
+}
+
+[class*="custom-popover-before"] {
+	.custom-popover-direction-arrow {
+		right: 0;
+
+		&::before,
+		&::after {
+			left: 0;
+			border-right-width: 0;
+		}
+
+		[dir="rtl"] & {
+			right: auto;
+			left: 0;
+
+			&::before,
+			&::after {
+				left: auto;
+				right: 0;
+				border-left-width: 0;
+			}
+
+			&::before {
+				border-right-width: $arrow-size * 0.5;
+			}
+
+			&::after {
+				border-right-width: calc(#{$arrow-size * 0.5} - 1px);
+			}
+		}
+	}
+}
+
+[class*="custom-popover-after"] {
+	.custom-popover-direction-arrow {
+		left: 0;
+
+		&::before,
+		&::after {
+			right: 0;
+			border-left-width: 0;
+		}
+
+		[dir="rtl"] & {
+			left: auto;
+			right: 0;
+
+			&::before,
+			&::after {
+				right: auto;
+				left: 0;
+				border-right-width: 0;
+			}
+
+			&::before {
+				border-left-width: $arrow-size * 0.5;
+			}
+
+			&::after {
+				border-left-width: calc(#{$arrow-size * 0.5} - 1px);
+			}
+		}
+	}
+}
+
+[class*="custom-popover"] {
+	.custom-popover-direction-arrow {
+		&::before {
+			border-color: var(--popover-border-color);
+		}
+
+		&::after {
+			border-color: #fff;
+		}
+	}
+}
+
+[class*="custom-popover-below"],
+[class*="custom-popover-above"] {
+	.custom-popover-direction-arrow {
+		&::before,
+		&::after {
+			border-left-color: transparent;
+			border-right-color: transparent;
+		}
+	}
+}
+
+[class*="custom-popover-before"],
+[class*="custom-popover-after"] {
+	.custom-popover-direction-arrow {
+		&::before,
+		&::after {
+			border-top-color: transparent;
+			border-bottom-color: transparent;
+		}
+	}
+}
+
+.popover-content {
+	@apply overflow-auto p-base;
+	max-height: var(--popover-height);
+
+	&.custom-inner {
+		padding: 0;
+	}
+}
+
+// [Apply to adjust arrow position with object like icon]
+.popover-offset {
+	padding: 0 8px;
+}
+
+// for backdrop
+.cdk-overlay-backdrop {
+	&.cdk-overlay-backdrop-showing {
+		&.backdrop {
+			background-color: rgba(#6b6b6b, 0.3);
+		}
+	}
+}

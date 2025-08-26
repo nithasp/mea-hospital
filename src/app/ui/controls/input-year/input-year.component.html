@@ -1,0 +1,43 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<mat-form-field
+		[appearance]="appearance"
+		class="{{ classField }}"
+		[class.without-subscript]="!isSubscript"
+		color="primary">
+		<mat-label>
+			{{ label }}
+			<ng-content select="[label-suffix]"></ng-content>
+		</mat-label>
+		<input
+			[formControl]="control"
+			[id]="elementId ? elementId + '-year' : 'year'"
+			[matDatepicker]="picker"
+			[max]="maxYear"
+			[min]="minYear"
+			[placeholder]="placeholder || $any(label) || t('Select Year')"
+			matInput />
+		<app-button
+			(click)="clearPicker($event)"
+			*ngIf="control.value && !isClearHidden"
+			[classRoot]="'relative top-[-4px] right-[5px]'"
+			[color]="'accent'"
+			[size]="'sm'"
+			[variant]="'icon'"
+			matSuffix>
+			<span class="text-body2">x</span>
+		</app-button>
+		<mat-hint *ngIf="hint">{{ hint }}</mat-hint>
+		<mat-datepicker-toggle [for]="picker" matIconSuffix>
+			<app-icon [icon]="'date-range'" [size]="'sm'" matDatepickerToggleIcon matIconSuffix></app-icon>
+		</mat-datepicker-toggle>
+		<mat-datepicker
+			#picker
+			(yearSelected)="yearSelectedHandler($event, picker)"
+			[disabled]="isDisabled"
+			startView="multi-year"></mat-datepicker>
+		<mat-error *ngIf="control.hasError('required')">{{ errorRequired || t("This field is required") }}</mat-error>
+		<mat-error *ngIf="control.hasError('matDatepickerMin')">{{ t("Please select valid year") }}</mat-error>
+		<mat-error *ngIf="control.hasError('matDatepickerMax')">{{ t("Please select valid year") }}</mat-error>
+		<mat-error *ngIf="control.hasError('matDatepickerParse')">{{ t("Please enter valid year") }}</mat-error>
+	</mat-form-field>
+</ng-container>

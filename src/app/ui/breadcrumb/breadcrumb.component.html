@@ -1,0 +1,8 @@
+<div class="flex gap-base text-accent-500 font-normal text-label4">
+	<ng-container *ngFor="let item of items; let last = last">
+		<a [routerLink]="item.url || '.'" [queryParams]="item.queryParams">{{ item.label }}</a>
+		<ng-container *ngIf="!last">
+			<span class="text-accent-300">/</span>
+		</ng-container>
+	</ng-container>
+</div>

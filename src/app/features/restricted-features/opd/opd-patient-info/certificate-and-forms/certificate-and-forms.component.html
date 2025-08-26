@@ -1,0 +1,254 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-info-layout
+		[showMedicalRecords]="true"
+		[showCompleteVisit]="true"
+		[isLoading]="isSubmitting"
+		(saveAll)="saveAll()">
+		<ng-container *ngIf="!isPageLoading; else loaderTemplate">
+			<section>
+				<app-accordion [classRoot]="'expansion-header-panel-form mb-2'">
+					<app-certificate-form-wrapper>
+						<app-expansion-panel [isToggleVisible]="false" [isAction]="false">
+							<div slotTitle>
+								<span class="text-blue-900 font-semibold"> {{ t("document_template") }} :</span>
+							</div>
+
+							<div class="p-md">
+								<ng-container>
+									<div class="col-span-5">
+										<div class="flex items-center justify-between gap-x-md">
+											<div class="grow">
+												<div class="group-control-root">
+													<app-select
+														[isAsyncData]="false"
+														[control]="templateCertificateControl"
+														[options]="languageOptions"
+														class="basis-28"
+														[isClearable]="false"
+														(selectionChanged)="onCertificateLangChange($event)"></app-select>
+													<span class="group-separator"></span>
+
+													<app-select
+														class="w-full"
+														[isAsyncData]="false"
+														[options]="certFormsOptions"
+														[labelTemplateRef]="certificateLabelTemp"
+														[optionTemplateRef]="certificateOptTemp"
+														[control]="selectedCert"
+														[isClearable]="false"
+														(selectionChanged)="onCertificateTemplateChange($event)">
+													</app-select>
+
+													<ng-template #certificateLabelTemp let-index="index" let-item="data" let-search="search">
+														{{ t(item.value) }}
+													</ng-template>
+													<ng-template #certificateOptTemp let-index="index" let-item="data" let-search="search">
+														{{ t(item.value) }}
+													</ng-template>
+												</div>
+											</div>
+											<app-button [color]="'accent'" (clicked)="onPrintCertificateTemplate()">
+												<app-icon [icon]="'print'"></app-icon>
+												<span>{{ t("print") }}</span>
+											</app-button>
+										</div>
+									</div>
+								</ng-container>
+							</div>
+						</app-expansion-panel>
+					</app-certificate-form-wrapper>
+				</app-accordion>
+			</section>
+
+			<section>
+				<app-accordion
+					[classRoot]="'expansion-header-panel-form mb-2'"
+					*ngFor="let item of certificatesAndFormsGroupArray?.controls; let i = index">
+					<app-certificate-form-wrapper [setLang]="item.controls.certAndLangSelector.controls.languageValue.value">
+						<app-expansion-panel [togglePosition]="'start'" [isAction]="true">
+							<div slotTitle>
+								<span class="text-blue-900 font-semibold">#{{ i + 1 }}Certificate & Forms :</span>
+							</div>
+							<div
+								slotAction
+								*ngIf="
+									item.controls.certAndLangSelector.controls.certAndFormMode.value === certAndFormModes.view &&
+									!isViewOnly
+								">
+								<app-button [color]="'accent'" [size]="'sm'" (clicked)="toggleEditMode(i)">
+									<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+									<span class="text-accent-600">{{ t("Edit") }}</span>
+								</app-button>
+							</div>
+							<div slotCta class="flex justify-center" *ngIf="!isViewOnly">
+								<div>
+									<app-button
+										[variant]="'icon'"
+										[color]="'accent'"
+										[size]="'sm'"
+										class="inline-flex"
+										(clicked)="deleteForm(i)">
+										<app-icon [icon]="'cancel'" [size]="'sm'" class="text-accent-400"></app-icon>
+									</app-button>
+								</div>
+							</div>
+
+							<div class="p-md">
+								<ng-container>
+									<app-certificate-and-forms-selector
+										[certFormsOptions]="certFormsOptions"
+										[formModeTypes]="certAndFormModes"
+										[certAndFormGroup]="item"
+                    [isViewOnly]="isViewOnly"
+										[certificatesAndFormsGroupArray]="certificatesAndFormsGroupArray"
+										(languageChange)="languageFormChange($event)"
+										(certificateAndFormChange)="
+											onCertificateAndFormChange($event)
+										"></app-certificate-and-forms-selector>
+                 <div [ngClass]="{'opacity-70 select-none pointer-events-none': isViewOnly}">
+									<ng-container
+										*ngIf="
+											item.controls.certAndLangSelector.controls.certAndFormTypeValue.value ===
+											opdCertificateFormEnum.MEDICAL_CERITIFICATE
+										">
+										<app-medical-certificate-mea-form
+											[certAndFormGroup]="item"
+											[currentPatientVisit]="currentPatientVisit"
+											[currentPatientAdmission]="currentAdmissionDetails"
+											[languageValue]="languageFormChangeValue"></app-medical-certificate-mea-form>
+									</ng-container>
+
+									<ng-container
+										*ngIf="
+											item.controls.certAndLangSelector.controls.certAndFormTypeValue.value ===
+											opdCertificateFormEnum.PHYSICAL_THERAPY_CERTIFICATE
+										">
+										<app-physical-therapy-certificate
+											[certAndFormGroup]="item"
+											[currentPatientVisit]="currentPatientVisit"
+											[currentPatientAdmission]="currentAdmissionDetails"
+											[languageValue]="languageFormChangeValue"></app-physical-therapy-certificate>
+									</ng-container>
+
+									<ng-container
+										*ngIf="
+											item.controls.certAndLangSelector.controls.certAndFormTypeValue.value ===
+											opdCertificateFormEnum.MEDICAL_CERTIFICATE_5
+										">
+										<app-medical-certificate-five
+											[certAndFormGroup]="item"
+											[currentPatientVisit]="currentPatientVisit"
+											[currentPatientAdmission]="currentAdmissionDetails"></app-medical-certificate-five>
+									</ng-container>
+
+									<ng-container
+										*ngIf="
+											item.controls.certAndLangSelector.controls.certAndFormTypeValue.value ===
+											opdCertificateFormEnum.MEDICAL_CERTIFICATE_FOR_WORKING_IN_AC_ENVIRONMENTS
+										">
+										<app-medical-certificate-ac-environment
+											[certAndFormGroup]="item"
+											[currentPatientVisit]="currentPatientVisit"
+											[currentPatientAdmission]="currentAdmissionDetails"
+											[languageValue]="languageFormChangeValue">
+										</app-medical-certificate-ac-environment>
+									</ng-container>
+
+									<ng-container
+										*ngIf="
+											item.controls.certAndLangSelector.controls.certAndFormTypeValue.value ===
+											opdCertificateFormEnum.MEDICAL_CERTIFICATE_FOR_DRIVERS_LICENSE
+										">
+										<app-driver-license-certificate
+											[certAndFormGroup]="item"
+											[currentPatientVisit]="currentPatientVisit"
+											[currentPatientAdmission]="currentAdmissionDetails"></app-driver-license-certificate>
+									</ng-container>
+
+									<ng-container
+										*ngIf="
+											item.controls.certAndLangSelector.controls.certAndFormTypeValue.value ===
+											opdCertificateFormEnum.CERTIFICATES_FOR_MEDICINES_PROSTHETIC_ORGANS
+										">
+										<app-certificate-medicine-and-organ
+											[certAndFormGroup]="item"
+											[currentPatientVisit]="currentPatientVisit"
+											[currentPatientAdmission]="currentAdmissionDetails"
+											[languageValue]="languageFormChangeValue"></app-certificate-medicine-and-organ>
+									</ng-container>
+
+									<ng-container
+										*ngIf="
+											item.controls.certAndLangSelector.controls.certAndFormTypeValue.value ===
+											opdCertificateFormEnum.MEDICAL_DIVISION_MEAH
+										">
+										<app-medical-division-meah
+											[certAndFormGroup]="item"
+											[currentPatientVisit]="currentPatientVisit"
+											[currentPatientAdmission]="currentAdmissionDetails"
+											[languageValue]="languageFormChangeValue"></app-medical-division-meah>
+									</ng-container>
+
+									<ng-container
+										*ngIf="
+											item.controls.certAndLangSelector.controls.certAndFormTypeValue.value ===
+											opdCertificateFormEnum.REFERRALV2
+										">
+										<app-opd-referral-forms-v2
+											[certAndFormGroup]="item"
+											[currentPatientVisit]="currentPatientVisit"
+											[currentPatientAdmission]="currentAdmissionDetails"
+											[languageValue]="languageFormChangeValue"></app-opd-referral-forms-v2>
+									</ng-container>
+
+									<ng-container *ngIf="!item.controls.certAndLangSelector.controls.certAndFormTypeValue.value">
+										<app-block-empty [isDefault]="false" [description]="isViewOnly ? '' : 'Please Select Form'"></app-block-empty>
+									</ng-container>
+                </div>
+								</ng-container>
+							</div>
+							<ng-container
+								*ngIf="
+									item.controls.certAndLangSelector.controls.updatedAt.value ||
+									item.controls.certAndLangSelector.controls.updatedBy.value
+								">
+								<app-update-at-info-v2
+									[border]="'border-t'"
+									[updatedAt]="item.controls.certAndLangSelector.controls.updatedAt.value ?? '-'"
+									[updatedBy]="
+										item.controls.certAndLangSelector.controls.updatedBy.value ?? 'N/A'
+									"></app-update-at-info-v2>
+							</ng-container>
+						</app-expansion-panel>
+					</app-certificate-form-wrapper>
+				</app-accordion>
+			</section>
+
+			<ng-container *ngIf="!certificatesAndFormsGroupArray.controls.length">
+				<app-card>
+					<app-block-empty
+						[isDefault]="false"
+						[description]="t('Please Add Form')"
+						[heightClass]="'min-h-[270px]'"></app-block-empty>
+				</app-card>
+			</ng-container>
+
+			<section *ngIf="!isViewOnly" class="mt-4 w-full">
+				<div class="multiple-entry-btn">
+					<span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+						<app-icon [classRoot]="'mr-[4px] text-primary-default'" [icon]="'info'"></app-icon>
+						<span>{{ t("certificate_form_add_info") }}.</span>
+					</span>
+					<app-button [variant]="'dashed'" (clicked)="addCertificateAndFormSection()">
+						<app-icon [icon]="'plus'"></app-icon>
+						<span>{{ t("add_more") }}</span>
+					</app-button>
+				</div>
+			</section>
+		</ng-container>
+
+		<ng-template #loaderTemplate>
+			<app-loader-content [isLoading]="isPageLoading"></app-loader-content>
+		</ng-template>
+	</app-patient-info-layout>
+</ng-container>

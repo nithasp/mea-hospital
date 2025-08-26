@@ -1,0 +1,204 @@
+<app-card class="h-full overflow-auto" [classRoot]="'card-table'">
+	<app-block-info>
+		<div slotBlockTitle>Imaging Report</div>
+		<div class="custom-card-top-bar">
+			<div class="flex">
+				<app-filter-checkbox
+					filterName="radiology_modality_id"
+					[filterItems]="filterModalityItems"
+					[title]="'Modality Type'"
+					[supTitle]="'Modality Type'"
+					[isFilterOpen]="currentOpenFilter === 'radiology_modality_id'"
+					(filterToggled)="onFilterToggled($event)"
+					(filterApply)="onFilterApply($event)"
+					class="mx-1">
+				</app-filter-checkbox>
+
+				<app-filter-checkbox
+					filterName="severity"
+					[filterItems]="filterSeverityTypeItems"
+					[title]="'Severity Type'"
+					[supTitle]="'Severity Type'"
+					[isFilterOpen]="currentOpenFilter === 'severity'"
+					(filterToggled)="onFilterToggled($event)"
+					(filterApply)="onFilterApply($event)"
+					class="mx-1">
+				</app-filter-checkbox>
+			</div>
+			<div>
+				<app-button class="ml-1" [variant]="'teritary'" [size]="'sm'">
+					<app-icon class="text-primary-default" [icon]="'department'" [size]="'xs'"></app-icon>
+					<span>{{ department }}</span>
+				</app-button>
+
+				<app-button class="ml-1" [variant]="'teritary'" [size]="'sm'">
+					<app-icon class="text-primary-default" [icon]="'doctor'" [size]="'xs'"></app-icon>
+					<span>{{ doctorName }}</span>
+				</app-button>
+			</div>
+		</div>
+	</app-block-info>
+
+	<div *ngIf="rowItemSelection.hasValue()" class="check-in-box items-center">
+		<p>{{ ItemSelectedLength }} items are selected</p>
+		<app-button [type]="'button'" [size]="'md'" (click)="handleCheckIn()">
+			<app-icon icon="pending" size="sm"></app-icon>
+			<span>Send to RIS</span>
+		</app-button>
+	</div>
+	<app-generic-table
+		[isRowSelectable]="isShowCheckInBox"
+		(rowSelectionChanged)="rowSelectionChanged($event)"
+		[cellTemplate]="{
+			priority: priorityCol,
+			action: action,
+			instruction: instruction,
+			created_at: orderDate,
+			additionalaction: additionalaction,
+			radiology_item_item_id: item_id,
+			examination_id: examination_id,
+			modality_title: modality
+		}"
+		(pageChanged)="pageChanged($event)"
+		(sortChanged)="sortChanged($event)"
+		[columns]="columns"
+		[data]="data"
+		rowGroupBy="modality.title"
+		[elementId]="'order-request-list'"
+		[isFilterEmpty]="isFilterEmpty"
+		[isLoading]="isLoading"
+		[isResultItemCountVisible]="true"
+		[length]="totalItems"
+		[pageIndex]="pageNumber - 1"
+		[isPageSizeHidden]="true"
+		[showToolbar]="false"
+		[rowSelected]="rowSelection.selected"
+		rowSelectionKey="id"
+		[isRowClickDisabled]="true"
+		[columnHideable]="false"
+		[columnSortable]="false"
+		[showColumnMenuFooter]="true"
+		[checkboxPosition]="'start'"
+		[isRowHover]="true">
+	</app-generic-table>
+
+	<ng-template #modality let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="DisplayModalityTitle(index)">
+			<div class="inline-flex items-center">
+				<div class="text-wrap" [class.cancel-line-throught]="row.canceled_reason">
+					{{ row.radiology_modality.title }}
+				</div>
+			</div>
+		</ng-container>
+	</ng-template>
+
+	<ng-template #item_id let-col="colDef" let-index="index" let-row>
+		<span [class.cancel-line-throught]="row.canceled_reason">
+			{{ row.radiology_item.item_id }}
+		</span>
+	</ng-template>
+
+	<ng-template #examination_id let-col="colDef" let-index="index" let-row>
+		<span [class.cancel-line-throught]="row.canceled_reason">
+			{{ row.examination_id }}
+		</span>
+	</ng-template>
+
+	<ng-template #instruction let-col="colDef" let-index="index" let-row>
+		<div class="flex align-middle text-primary-default gap-0.5" [class.cancel-line-throught]="row.canceled_reason">
+			<span>Show</span>
+			<app-icon [icon]="'info'" [size]="'md'" [message]="row.radiology_item.instruction"></app-icon>
+		</div>
+	</ng-template>
+
+	<ng-template #priorityCol let-col="colDef" let-index="index" let-row>
+		<span [class.cancel-line-throught]="row.canceled_reason">
+			<app-chip-status
+				[isDisable]="!!row.canceled_reason"
+				[activeStatusText]="getSeverityStatusText(row.severity)"
+				[activeStatus]="getSeverityStatusValue(row.severity)"
+				[isClickable]="false">
+			</app-chip-status>
+		</span>
+	</ng-template>
+
+	<ng-template #orderDate let-col="colDef" let-index="index" let-row>
+		<span [class.cancel-line-throught]="row.canceled_reason">
+			{{ row.created_at | commonDateTime }}
+		</span>
+	</ng-template>
+
+	<ng-template #action let-col="colDef" let-index="index" let-row>
+		<div class="flex">
+			<ng-container>
+				<!-- PENDING Status -->
+				<ng-container *ngIf="row.status === RadiologyStatusEnum.PENDING">PENDING</ng-container>
+
+				<!-- Common Disabled Button -->
+				<ng-container
+					*ngIf="row.status === RadiologyStatusEnum.IN_PROGRESS || row.status === RadiologyStatusEnum.RIS_IN_PROGRESS">
+					<ng-container *ngTemplateOutlet="disabledButton"></ng-container>
+				</ng-container>
+
+				<!-- Manual In Progress -->
+				<ng-container *ngIf="row.status === RadiologyStatusEnum.MANUAL_IN_PROGRESS">
+					<ng-container *ngTemplateOutlet="reportedButton; context: { color: 'yellow' }"></ng-container>
+				</ng-container>
+
+				<!-- RIS Reported -->
+				<ng-container *ngIf="row.status === RadiologyStatusEnum.RIS_REPORTED">
+					<ng-container *ngTemplateOutlet="reportedButton"></ng-container>
+				</ng-container>
+
+				<!-- Manual Reported -->
+				<ng-container *ngIf="row.status === RadiologyStatusEnum.MANUAL_REPORTED">
+					<ng-container *ngTemplateOutlet="reportedButton"></ng-container>
+				</ng-container>
+
+				<!-- Print Button -->
+				<app-button
+					[variant]="'icon'"
+					[color]="'accent'"
+					class="ml-1"
+					[status]="row.status !== RadiologyStatusEnum.PENDING ? 'none' : 'disabled'"
+					[size]="'sm'"
+					(click)="row.status !== RadiologyStatusEnum.PENDING ? openPdfPreview(row) : null">
+					<app-icon
+						[icon]="'print'"
+						[classRoot]="row.status !== RadiologyStatusEnum.PENDING ? 'text-primary-default' : 'text-muted'"
+						[size]="'sm'">
+					</app-icon>
+				</app-button>
+			</ng-container>
+
+			<!-- Templates -->
+			<ng-template #disabledButton>
+				<app-button [isDisabled]="true" [size]="'sm'" variant="flat" status="disabled">
+					<app-icon [icon]="'report-details'" [color]="'primary'" [size]="'sm'"></app-icon>
+					Report
+				</app-button>
+			</ng-template>
+
+			<ng-template #reportedButton let-color="color">
+				<app-button [size]="'sm'" variant="dashed" [status]="color ?? 'cyan'" (click)="handleButtonClick(row)">
+					<app-icon [icon]="'report-details'" [color]="'primary'" [size]="'sm'"></app-icon>
+					Report
+				</app-button>
+			</ng-template>
+		</div>
+	</ng-template>
+	<ng-template #additionalaction let-col="colDef" let-index="index" let-row>
+		<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'" *ngIf="!row.canceled_reason">
+			<app-icon [icon]="'more'"></app-icon>
+		</app-button>
+		<mat-menu #menuOptions="matMenu">
+			<app-button
+				[variant]="'menuItem'"
+				(click)="onReprocessClick(row.examination_id, row.id)"
+				*ngIf="row.status !== RadiologyStatusEnum.PENDING && row.status !== RadiologyStatusEnum.IN_PROGRESS">
+				<app-icon class="ic-reprocess" [icon]="'ic-repeat'" [color]="'primary'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">Reprocess</span>
+			</app-button>
+		</mat-menu>
+	</ng-template>
+</app-card>

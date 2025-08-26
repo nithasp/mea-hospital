@@ -1,0 +1,496 @@
+<ng-container *transloco="let t; read: 'shared'" >
+	<ng-container>
+		<app-profile-header [classRoot]="classRoot" *ngIf="!isPatientDetailsLoading && patientDetail; else loader">
+			<app-person
+				[displayType]="'image'"
+				[avatarSize]="'lg'"
+				[data]="patientDetail"
+				[isConceal]="isConcealPatient"
+				slotProfileImage></app-person>
+			<div class="flex flex-col text-accent-900 font-bold">
+				<span class="flex space-x-2">
+					<span class="text-body3 whitespace-nowrap">
+						<app-person [data]="patientDetail" [isConceal]="isConcealPatient"></app-person>
+					</span>
+					<app-button
+						*ngIf="patientDetail.gender !== genderEnum.UNKNOWN"
+						[variant]="'basic'"
+						[size]="'sm'"
+						[status]="
+							!isConcealPatient ? (patientDetail.gender === genderEnum.FEMALE ? 'error' : 'primary') : 'neutral'
+						">
+						<ng-container *ngIf="!isConcealPatient">
+							<ng-container *ngIf="patientDetail.gender === genderEnum.FEMALE">
+								<app-icon [icon]="'women'" [size]="'xs'" [color]=""></app-icon>
+							</ng-container>
+							<ng-container *ngIf="patientDetail.gender === genderEnum.MALE">
+								<app-icon [icon]="'man'" [size]="'xs'" [color]=""></app-icon>
+							</ng-container>
+							<ng-container *ngIf="patientDetail.gender === genderEnum.UNKNOWN">
+								<app-icon [icon]="'question-mark'" [size]="'xs'" [color]=""></app-icon>
+							</ng-container>
+						</ng-container>
+						<span *ngIf="isConcealPatient">{{ isConcealPatient | concealPatientInfo : { isConcealPatient } }}</span>
+					</app-button>
+					<app-button
+						*ngIf="patientDetail.gender === genderEnum.UNKNOWN"
+						[variant]="'basic'"
+						[size]="'sm'"
+						[status]="'neutral'">
+						<ng-container *ngIf="!isConcealPatient && patientDetail.gender === genderEnum.UNKNOWN">
+							<app-icon [icon]="'question-mark'" [size]="'xs'" [color]=""></app-icon>
+						</ng-container>
+						<span *ngIf="isConcealPatient">{{ isConcealPatient | concealPatientInfo : { isConcealPatient } }}</span>
+					</app-button>
+
+					<app-button (clicked)="openPatientDialog()" [variant]="'basic'" [size]="'sm'" [status]="'primary'">
+						<app-icon [icon]="'national-id'" [size]="'xs'"></app-icon>
+					</app-button>
+				</span>
+				<span>
+					<app-chip-set
+						[isClickable]="false"
+						[list]="t('P. ID') + ': ' + patientDetail.patientId"
+						[size]="'md'"></app-chip-set
+				></span>
+			</div>
+			<div class="inline-flex border-r border-l border-accent-200 px-md gap-2">
+        <div class="flex flex-col">
+          <div class="profile-header-details">
+						<ng-container *ngIf="patientDetail.dob">
+							<app-icon [icon]="'cake'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+							<div class="flex flex-col text-label3 whitespace-nowrap gap-x-base">
+								<app-age-info
+									[isTitleVisible]="false"
+									[dob]="patientDetail.dob"
+									[isConceal]="isConcealPatient"
+									[displayFormat]="ageDisplayFormatEnum.SHORT"
+									></app-age-info>
+								<span class="text-accent-400">
+									( {{ patientDetail.dob | commonDate | isEmpty | concealPatientInfo : { isConcealPatient } }} )
+								</span>
+							</div>
+							<ng-container *ngIf="patientDetail.isBirthdayUnknown">
+								<app-button
+									[variant]="'icon'"
+									[size]="'xs'"
+									[tooltip]="t('dob_unknown_message')"
+								>
+									<app-icon [icon]="'info'" [size]="'xs'"></app-icon>
+								</app-button>
+							</ng-container>
+						</ng-container>
+          </div>
+          <div class="profile-header-details">
+            <app-icon [icon]="'phone-number'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+            <span class="text-label3"
+              ><ng-container
+                *ngIf="
+                  patientDetail?.contactDetails &&
+                    patientDetail?.contactDetails?.contactNumbers?.length &&
+                    patientDetail?.primaryContactWithCountryCode;
+                  else otherContact
+                ">
+                {{ patientDetail?.primaryContactWithCountryCode | isEmpty }}
+              </ng-container>
+              <ng-template #otherContact>
+                <ng-container>
+                  {{
+                    patientDetail?.contactDetails &&
+                      patientDetail?.contactDetails?.contactNumbers?.length &&
+                      !patientDetail?.contactDetails?.contactNumbers?.at(0)?.isPriorityContact &&
+                      patientDetail?.contactDetails?.contactNumbers?.at(0)?.phoneWithCountryCode | isEmpty
+                  }}
+                </ng-container>
+              </ng-template></span
+            >
+          </div>
+        </div>
+        <div *ngIf="patientDetail.deceasedOn" class="profile-header-details">
+          <app-text-badge [status]="'error'" [isRounded]="true" [size]="'sm'">
+            <app-icon
+              [icon]="'dead'"
+              [size]="'xs'">
+            </app-icon>
+            <!-- + ' : ' + (deceasedOn | formatDateTime) + ', ' + (deceasedOn | formatDateTime : 'HH:mm') -->
+          </app-text-badge>
+          <div class="flex flex-col text-label3 whitespace-nowrap gap-x-base">
+            <app-age-info
+              [isTitleVisible]="false"
+              [dob]="patientDetail.dob"
+              [ageOnDate]="patientDetail.deceasedOn"
+              [isConceal]="isConcealPatient"
+              [displayFormat]="ageDisplayFormatEnum.SHORT"></app-age-info>
+            <span class="text-accent-400">
+              ({{
+                patientDetail.deceasedOn
+                  | commonDate
+                  | isEmpty
+                  | concealPatientInfo
+                    : {
+                        isConcealPatient
+                      }
+              }})
+            </span>
+          </div>
+        </div>
+			</div>
+
+			<!-- Visit Details -->
+			<ng-container *ngIf="isAppointmentView; else admissionViewTemp">
+				<div class="flex flex-col border-r border-accent-200 pr-md">
+					<div class="profile-header-details">
+						<app-icon [icon]="'visit'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+						<span class="text-label3 border-r border-accent-200 pr-sm">{{
+							patientVisitDetail?.visitId | isEmpty
+						}}</span>
+						<span class="text-label3 whitespace-nowrap">{{
+							patientVisitDetail?.startDateTime | isEmpty
+						}}</span>
+						<app-chip-set [list]="patientVisitDetail?.visitTypeValue ?? []"></app-chip-set>
+					</div>
+					<div class="profile-header-details">
+						<app-icon [icon]="'doctor'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+
+						<ng-container *ngIf="opdConsultDoctor;else doctorNametemplate">
+              <app-chip-set [list]="doctorNamesChipSet"></app-chip-set>
+						</ng-container>
+
+						<ng-template #doctorNametemplate>
+							<span class="text-label3">
+                <ng-container *ngIf="isPreventiveMedicine && !patientVisitDetail?.doctor; else personTemplate">
+                  <span> {{ t("no_doctor") }} </span>
+                </ng-container>
+                <ng-template #personTemplate>
+                  <app-person [data]="patientVisitDetail?.doctor"></app-person>
+                </ng-template>
+              </span>
+						</ng-template>
+						<app-chip-set *ngIf="patientVisitDetail?.deptName" [list]="patientVisitDetail?.deptName ?? []"></app-chip-set>
+            <app-chip-set *ngIf="patientVisitDetail?.visitTypeValue === opdVisitTypeEnum.TELEMED" [iconPrefix]="'shopping-bag'"
+              [iconColor]="'text-primary-default'" [list]="t('shipping_option')" />
+					</div>
+				</div>
+			</ng-container>
+
+			<!-- Admission Details -->
+			<ng-template #admissionViewTemp>
+				<ng-container *ngIf="admissionId">
+					<div class="flex flex-col border-r border-accent-200 pr-md">
+						<div class="profile-header-details">
+							<span class="text-label3 text-accent-400">{{ t("AN") + " : " }}</span>
+							<span class="text-label3 border-r border-accent-200 pr-sm">{{
+								patientAdmitDetail?.an_ref | isEmpty
+							}}</span>
+
+							<span class="text-label3 border-r border-accent-200 whitespace-nowrap pr-sm">
+								{{ patientAdmitDetail?.admission_date | isEmpty }}
+							</span>
+
+							<span class="text-label3 pr-sm flex gap-xxs">
+								<app-chip-status
+									[activeStatus]="patientAdmitDetail?.npo ? 'success' : 'none'"
+									[activeStatusIconShow]="true"
+									[isClickable]="false"
+									[list]="npoChip"
+									[activeStatusText]="t('npo')">
+								</app-chip-status>
+								<ng-container *ngIf="isNpoChangeable">
+									<app-chip-status
+										[list]="yesNoChipList"
+										[activeStatusText]="patientAdmitDetail?.npo ? t('yes') : t('no')"
+										(selectionChanged)="changeAdmissionNpoData($event)">
+									</app-chip-status>
+								</ng-container>
+							</span>
+						</div>
+						<div class="profile-header-details">
+							<span class="text-label3 text-accent-400">{{ t("ward") + " : " }}</span>
+							<span class="text-label3 border-r border-accent-200 pr-sm">{{
+								patientAdmitDetail?.bookedBed?.bed_info?.room_info?.ward?.ward_name | isEmpty
+							}}</span>
+
+							<span class="text-label3 text-accent-400">{{ t("room/bed") + " : " }}</span>
+							<span class="text-label3 border-r border-accent-200 pr-sm">{{
+								(patientAdmitDetail?.bookedBed?.bed_info?.room_info?.room_number | isEmpty) +
+									" / " +
+									(patientAdmitDetail?.bookedBed?.bed_info?.bed_no | isEmpty)
+							}}</span>
+
+							<span class="text-label3 text-accent-400">{{ t("Doctor") + " : " }}</span>
+							<ng-container *ngIf="patientAdmitDetail.consulted_doctor; else DefautDoctorTemplete">
+								<app-chip-set
+									[showOnlyOneIcon]="true"
+									[list]="consulted_doctors"
+									[size]="'md'"
+									[variant]="'basic'"
+									[isClickable]="false"></app-chip-set>
+							</ng-container>
+							<ng-template #DefautDoctorTemplete>
+								<span class="text-label3">{{ patientAdmitDetail?.doctor_name | isEmpty }}</span>
+							</ng-template>
+							<!-- <span class="text-label3">{{ patientAdmitDetail?.doctor_name | isEmpty }}</span>
+							<app-chip-set
+								*ngIf="patientAdmitDetail.consulted_doctor"
+								[showOnlyOneIcon]="true"
+								[list]="consulted_doctors"
+								[size]="'md'"
+								[variant]="'basic'"
+								[isClickable]="false"></app-chip-set> -->
+						</div>
+					</div>
+				</ng-container>
+			</ng-template>
+
+			<div class="flex flex-col pr-md">
+				<div class="flex items-center gap-x-base">
+					<h3 class="text-body3 text-muted whitespace-nowrap">{{ t("Billing Code") }} :</h3>
+					<app-chip-set
+						[list]="patientVisitDetail?.orgPatientBillingCodeTitle ?? patientDetail.orgPatientBillingCodeTitle"
+						[classChipNumber]="'chip-number'"
+						[size]="'sm'"></app-chip-set>
+				</div>
+				<div class="profile-header-details">
+					<app-icon [icon]="'payment-info'" [size]="'sm'" [classRoot]="'text-blue-default'"></app-icon>
+
+					<app-chip-set
+						[list]="patientVisitDetail?.paymentPlanChips ?? patientDetail.paymentPlanChips"
+						[iconColor]="'text-cyan-500'"
+						[classChipNumber]="'chip-number'"
+						(chipItemClicked)="openPaymentTypeDetailDialog($event, patientDetail)"
+						[size]="'sm'"></app-chip-set>
+				</div>
+			</div>
+			<div slotProfileCTA>
+				<div class="flex gap-cta items-center">
+					<div
+						class="border-l px-md border-accent-200 border-r w-[210px] flex gap-x-base gap-y-1 flex-wrap items-center">
+						<ng-container *ngIf="patientDetail?.hasAllergy && !patientDetail?.patientHealthStatus?.hasAllergyAsked">
+							<ng-container *ngIf="patientDetail.profileLevelPatientData?.allergiesChips?.length">
+								<app-chip-set
+									(chipItemClicked)="togglePatientDrawer(patientDetailDrawerEnum.ALLERGY)"
+									[showOnlyOneIcon]="true"
+									[status]="'error'"
+									[tooltipPosition]="'above'"
+									[isChipsEllipsis]="true"
+									[isInverseChipCount]="true"
+									[isCountChipBase]="false"
+									[isCountChipRounded]="true"
+									[isIconPlus]="false"
+									[iconPrefix]="'check-guard'"
+									[list]="patientDetail.profileLevelPatientData.allergiesChips"
+									[displayedChipCount]="1"
+									[classRoot]="'patient-banner-health-status-chip'"></app-chip-set>
+							</ng-container>
+						</ng-container>
+						<ng-container *ngIf="!patientDetail?.hasAllergy && !patientDetail?.patientHealthStatus?.hasAllergyAsked">
+							<app-text-badge
+								class="cursor-pointer"
+								[size]="'sm'"
+								(clicked)="togglePatientDrawer(patientDetailDrawerEnum.ALLERGY)">
+								<app-icon [icon]="'check-guard'" [size]="'xs'" [classRoot]="'text-warn-500'"></app-icon>
+								<span>{{ t("Allergy") }}</span>
+							</app-text-badge>
+						</ng-container>
+						<ng-container *ngIf="patientDetail?.patientHealthStatus?.hasAllergyAsked">
+							<app-text-badge
+								class="cursor-pointer"
+								[size]="'sm'"
+								(clicked)="togglePatientDrawer(patientDetailDrawerEnum.ALLERGY)">
+								<app-icon [icon]="'info'" [size]="'xs'" [classRoot]="'text-accent-400'"></app-icon>
+								<span class="text-accent-400">{{ t("Allergy") }}</span>
+							</app-text-badge>
+						</ng-container>
+						<!--isPregnant-->
+						<ng-container *ngIf="patientDetail?.isPregnant && !patientDetail?.patientHealthStatus?.isPregnantAsked">
+							<app-text-badge
+								class="cursor-pointer"
+								[size]="'md'"
+								[status]="'purple'"
+								(clicked)="togglePatientDrawer(patientDetailDrawerEnum.PREGNANCY)">
+								<app-icon [icon]="'check-guard'" [size]="'xs'"></app-icon>
+								<span class="text-body4 font-medium">{{ t("Pregnant") }}</span>
+							</app-text-badge>
+						</ng-container>
+						<ng-container *ngIf="!patientDetail?.isPregnant && !patientDetail?.patientHealthStatus?.isPregnantAsked">
+							<app-text-badge
+								class="cursor-pointer"
+								[size]="'md'"
+								(clicked)="togglePatientDrawer(patientDetailDrawerEnum.PREGNANCY)">
+								<app-icon [icon]="'info'" [size]="'xs'" [classRoot]="'text-accent-400'"></app-icon>
+								<span class="text-accent-400 text-body4 font-medium">{{ t("Pregnant") }}</span>
+							</app-text-badge>
+						</ng-container>
+						<!--chronincDeisase-->
+						<ng-container
+							*ngIf="patientDetail?.hasChronicDisease && !patientDetail?.patientHealthStatus?.hasChronicDiseaseAsked">
+							<!--<app-text-badge
+								class="cursor-pointer"
+								[status]="'danger'"
+								[size]="'sm'"
+								(clicked)="togglePatientDrawer(patientDetailDrawerEnum.PAST_HISTORY)">
+								<app-icon [icon]="'check-guard'" [size]="'xs'"></app-icon
+								></app-text-badge>-->
+							<ng-container *ngIf="patientDetail.profileLevelPatientData?.chronicDiseasesChip?.length">
+								<app-chip-set
+									[iconPrefix]="'check-guard'"
+									[showOnlyOneIcon]="true"
+									[status]="'yellow'"
+									[isInverseChipCount]="true"
+									[isCountChipBase]="false"
+									[tooltipPosition]="'above'"
+									[isChipsEllipsis]="true"
+									[isCountChipRounded]="true"
+									[isIconPlus]="false"
+									(chipItemClicked)="togglePatientDrawer(patientDetailDrawerEnum.PAST_HISTORY)"
+									[list]="patientDetail.profileLevelPatientData.chronicDiseasesChip"
+									[displayedChipCount]="1"
+									[classRoot]="'patient-banner-health-status-chip'"></app-chip-set>
+							</ng-container>
+						</ng-container>
+						<ng-container
+							*ngIf="!patientDetail?.hasChronicDisease && !patientDetail.patientHealthStatus?.hasChronicDiseaseAsked">
+							<app-text-badge
+								class="cursor-pointer"
+								[size]="'sm'"
+								(clicked)="togglePatientDrawer(patientDetailDrawerEnum.PAST_HISTORY)">
+								<app-icon [icon]="'check-guard'" [size]="'xs'" [classRoot]="'text-yellow-500'"></app-icon>
+								<span>{{ t("Chronic Disease") }}</span>
+							</app-text-badge>
+						</ng-container>
+						<ng-container *ngIf="patientDetail?.patientHealthStatus?.hasChronicDiseaseAsked">
+							<app-text-badge
+								class="cursor-pointer"
+								[size]="'sm'"
+								(clicked)="togglePatientDrawer(patientDetailDrawerEnum.PAST_HISTORY)">
+								<app-icon [icon]="'info'" [size]="'xs'" [classRoot]="'text-accent-400'"></app-icon>
+								<span class="text-accent-400">{{ t("Chronic Disease") }}</span>
+							</app-text-badge>
+						</ng-container>
+					</div>
+					<div class="flex flex-col gap-y-base">
+						<div class="flex space-x-base">
+							<app-button
+								[variant]="'stroked'"
+								[size]="'sm'"
+								(clicked)="togglePatientDrawer(patientDetailDrawerEnum.PAST_HISTORY)"
+								[tooltip]="t('Patient History')"
+								[tooltipPosition]="'above'"
+								[classRoot]="'banner-action-button'">
+								<app-icon [icon]="'medical-record'"></app-icon>
+							</app-button>
+
+							<div
+								class="relative"
+								(click)="togglePatientDrawer(patientDetailDrawerEnum.NOTE_ALERT)"
+								[matTooltipPosition]="'above'"
+								[matTooltip]="t('Note alert')">
+								<app-button
+									[variant]="'stroked'"
+									[size]="'sm'"
+									[isNotification]="true"
+									[classRoot]="'banner-action-button'">
+									<app-icon [icon]="'notification'"></app-icon>
+								</app-button>
+								<div class="absolute -top-1.5 right-[-3px] z-[1]">
+									<app-text-badge
+										[isClickable]="false"
+										[status]="'error'"
+										*ngIf="alertNoteCount"
+										[isRounded]="true"
+										[isInverse]="true"
+										[size]="'sm'">
+										{{ alertNoteCount | number | isEmpty }}
+									</app-text-badge>
+								</div>
+							</div>
+
+							<app-button
+								(clicked)="openPrintModule()"
+								[variant]="'stroked'"
+								[size]="'sm'"
+								[tooltip]="t('Print')"
+								[tooltipPosition]="'above'"
+								[classRoot]="'banner-action-button'">
+								<app-icon [icon]="'print'"></app-icon>
+							</app-button>
+							<app-button
+								*ngIf="isViewMode"
+								[variant]="'stroked'"
+								[size]="'sm'"
+								(click)="onEditClick()"
+								[tooltip]="t('Edit')"
+								[tooltipPosition]="'above'"
+								[classRoot]="'banner-action-button'">
+								<app-icon [icon]="'edit'"></app-icon>
+							</app-button>
+							<app-button
+								[variant]="'stroked'"
+								[size]="'sm'"
+								[tooltip]="t('Shortcut')"
+								[tooltipPosition]="'left'"
+								[classRoot]="'banner-action-button'"
+								[matMenuTriggerFor]="shortcutMenu">
+								<app-icon [icon]="'arrow-outward'"></app-icon>
+							</app-button>
+						</div>
+            <div class="flex space-x-base items-center flex-nowrap">
+              <ng-container *ngIf="!isBilling else outStandingTemplate">
+                <div class="flex gap-0.5 items-center">
+                  <app-button [size]="'md'"
+                    [variant]="'icon'"
+                    [color]="'warn'">
+                    <app-icon [icon]="'payment-info-alert'"></app-icon>
+                  </app-button>
+                  <h3 class="text-body3 text-warn-500 whitespace-nowrap">
+                    {{ t("Outstanding") }} :
+                  </h3>
+                </div>
+                <div class="h-[18px] flex-grow text-right px-1.5 py-[1px] bg-accent-100 rounded-[4px]">
+                  <h3 class="text-body3 text-muted"
+                    [ngClass]="{'text-warn-default font-bold': outstandingAmount > 0}">
+                    {{ (patientVisitDetail?.outStandingAmount ?? 0) | formatPrice }}
+                  </h3>
+                </div>
+              </ng-container>
+
+              <ng-template #outStandingTemplate>
+                <app-icon [class]="'text-warn-default'"
+                  [icon]="'payment-info-alert'"></app-icon>
+                <h3 class="text-body3 text-muted whitespace-nowrap"
+                  [ngClass]="{'text-warn-default font-bold': outstandingAmount > 0}">{{ t("Outstanding") }}:</h3>
+                <div class="h-[18px] flex-grow text-right px-1.5 py-[1px] rounded-[4px]">
+                  <ng-container *ngIf="!isOutStandingLoading else loader">
+                    <h3 class="text-body3 text-muted"
+                      [ngClass]="{'text-warn-default font-bold': outstandingAmount > 0}">{{outstandingAmount | formatPrice}}</h3>
+                  </ng-container>
+                </div>
+              </ng-template>
+            </div>
+					</div>
+				</div>
+			</div>
+		</app-profile-header>
+	</ng-container>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[70px]"></app-loader-content>
+	</ng-template>
+	<mat-menu #shortcutMenu="matMenu" class="banner-shortcut-menu">
+		<app-button [variant]="'menuItem'" [classRoot]="'banner-menu-button'">
+			<app-icon [icon]="'lab'" [size]="'sm'"></app-icon>
+			<span class="text-accent-500 font-medium">{{ t("Lab") }}</span>
+		</app-button>
+		<app-button [variant]="'menuItem'" [classRoot]="'banner-menu-button'">
+			<app-icon [icon]="'radiology'" [size]="'sm'"></app-icon>
+			<span class="text-accent-500 font-medium">{{ t("Radiology") }}</span>
+		</app-button>
+		<app-button [variant]="'menuItem'" [classRoot]="'banner-menu-button'">
+			<app-icon [icon]="'medication'" [size]="'sm'"></app-icon>
+			<span class="text-accent-500 font-medium">{{ t("Pharmacy") }}</span>
+		</app-button>
+		<app-button [variant]="'menuItem'" [classRoot]="'banner-menu-button'">
+			<app-icon [icon]="'document'" [size]="'sm'"></app-icon>
+			<span class="text-accent-500 font-medium">{{ t("Billing") }}</span>
+		</app-button>
+	</mat-menu>
+</ng-container>

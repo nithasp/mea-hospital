@@ -1,0 +1,63 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+	<div>
+		<section class="flex justify-between">
+			<div class="bg-white">
+				<app-button [elementId]="'supplier-back'" [variant]="'stroked'" (clicked)="routeToBack()">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</div>
+
+			<div>
+				<app-button
+					[elementId]="'supplier-back'"
+					[isLoading]="isSubmitting"
+					[isDisabled]="isSubmitting"
+					(clicked)="onSubmit()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</div>
+		</section>
+	</div>
+
+	<div *ngIf="!isLoading; else loader">
+		<section class="flex flex-col gap-sm mt-4">
+			<app-card>
+				<app-block-info>
+					<div slotBlockTitle>{{ isEditMode ? t("edit_supplier") : t("add_supplier") }}</div>
+					<app-company
+						[supplierForm]="supplierForm"
+						[supplierDetails]="supplierDetails"
+						[isEditMode]="isEditMode"
+						[isDuplicateMode]="isDuplicateMode">
+					</app-company>
+				</app-block-info>
+			</app-card>
+
+			<app-card>
+				<app-address-v2
+					[addressData]="supplierAddressData"
+					[addressFormGroup]="addressForm"
+					[setFirstValueDefault]="true"
+					[isSetDefaultValue]="true"
+					[tittle]="t('company_address')"
+					[hideContactForm]="true"></app-address-v2>
+			</app-card>
+
+			<app-card>
+				<app-company-info [supplierForm]="supplierForm" [supplierDetails]="supplierDetails"> </app-company-info>
+			</app-card>
+		</section>
+
+		<app-update-at-info-v2
+			[classRoot]="'mt-2'"
+			[border]="'bg-white rounded-[8px]'"
+			[updatedAt]="supplierDetails.updated_at"
+			[updatedBy]="supplierDetails.updated_by_name"></app-update-at-info-v2>
+	</div>
+
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

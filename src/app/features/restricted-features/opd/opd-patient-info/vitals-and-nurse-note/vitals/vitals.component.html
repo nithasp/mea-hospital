@@ -1,0 +1,132 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="flex flex-col space-y-md" *ngIf="!isLoading; else loader">
+		<div class="bg-card">
+			<app-block-info [isBlockContent]="false">
+				<div slotBlockTitle>{{ t("Vital Signs") }} :</div>
+				<div slotBlockCta>
+					<div class="flex items-center gap-x-sm">
+						<app-button [size]="'sm'" [status]="'neutral'" (clicked)="showCompare = !showCompare">
+							<app-icon [icon]="'sort'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+							<span class="text-accent-default">{{ t("Compare") }}</span>
+						</app-button>
+						<app-button [size]="'sm'" [variant]="'flat'" [matMenuTriggerFor]="addOnMenu">
+							<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+							<span>{{ t("Add On") }}</span>
+							<app-icon [icon]="'drop-down'" [size]="'sm'"></app-icon>
+						</app-button>
+					</div>
+				</div>
+				<div class="grid grid-cols-12">
+					<div class="col-span-7 p-4 border-r border-hr space-y-4">
+						<app-blood-pressure
+							#bloodPressureComponentRef
+							[vitalTypeConfig]="vitalTypeConfig"
+							[vitalUnitConfig]="vitalUnitConfig"
+							[vitalApiData]="vitalDetails"
+							(vitalGroupRemoved)="onBasicVitalSignRemoved($event)"
+							(vitalComparisonData)="handleComparisonDataChange($event)"></app-blood-pressure>
+					</div>
+					<div class="col-span-5">
+						<!-- Height & Weight -->
+						<app-height-weight-bmi
+							#heightWeightBmiComponentRef
+							[vitalTypeConfig]="vitalTypeConfig"
+							[heightData]="vitalsAddonData[pmdTypeEnum.HEIGHT]"
+							[weightData]="vitalsAddonData[pmdTypeEnum.WEIGHT]"
+							[bmiData]="vitalsAddonData[pmdTypeEnum.BMI]"
+							[bsaData]="vitalsAddonData[pmdTypeEnum.BSA]"
+							[vitalUnitConfig]="vitalUnitConfig"></app-height-weight-bmi>
+						<!-- Pain score -->
+						<app-pain-score
+							#painScoreComponentRef
+							*ngIf="!!vitalsAddonData[pmdTypeEnum.PAIN_SCORE]"
+							[painScoreVitalType]="vitalTypeConfig[pmdTypeEnum.PAIN_SCORE]"
+							[data]="vitalsAddonData[pmdTypeEnum.PAIN_SCORE]"
+							(addOnRemoved)="onAddonRemoved($event, pmdTypeEnum.PAIN_SCORE)"></app-pain-score>
+						<!-- ESI score -->
+						<app-esi-score
+							#esiScoreComponentRef
+							*ngIf="!!vitalsAddonData[pmdTypeEnum.ESI_SCORE]"
+							[esiScoreVitalType]="vitalTypeConfig[pmdTypeEnum.ESI_SCORE]"
+							[data]="vitalsAddonData[pmdTypeEnum.ESI_SCORE]"
+							(addOnRemoved)="onAddonRemoved($event, pmdTypeEnum.ESI_SCORE)"></app-esi-score>
+						<!-- Circumference : -->
+						<app-circumference
+							#circumferenceComponentRef
+							*ngIf="
+								!!vitalsAddonData[pmdTypeEnum.HEAD_CIRCUMFERENCE] ||
+								!!vitalsAddonData[pmdTypeEnum.CHEST_CIRCUMFERENCE] ||
+								!!vitalsAddonData[pmdTypeEnum.WAIST_CIRCUMFERENCE]
+							"
+							[vitalTypeConfig]="vitalTypeConfig"
+							[circumferenceVitalUnit]="vitalUnitConfig[pmdUnitEnum.HEIGHT]"
+							[headCircumferenceData]="vitalsAddonData[pmdTypeEnum.HEAD_CIRCUMFERENCE]"
+							[chestCircumferenceData]="vitalsAddonData[pmdTypeEnum.CHEST_CIRCUMFERENCE]"
+							[waistCircumferenceData]="vitalsAddonData[pmdTypeEnum.WAIST_CIRCUMFERENCE]"
+							(addOnRemoved)="onCircumferenceAddonRemoved($event)"></app-circumference>
+						<!-- Fasting Blood Sugar : -->
+						<app-fasting-blood-sugar
+							#fastingBloodSugarComponentRef
+							*ngIf="!!vitalsAddonData[pmdTypeEnum.FBS]"
+							[fastingBloodSugarVitalType]="vitalTypeConfig[pmdTypeEnum.FBS]"
+							[fastingBloodSugarVitalUnit]="vitalUnitConfig[pmdUnitEnum.FBS]"
+							[data]="vitalsAddonData[pmdTypeEnum.FBS]"
+							(addOnRemoved)="onAddonRemoved($event, pmdTypeEnum.FBS)"></app-fasting-blood-sugar>
+						<!-- Last Menstrual Period : -->
+						<app-lmp
+							#lmpComponentRef
+							*ngIf="visitDetail?.gender === genderEnum.FEMALE && !!vitalsAddonData[pmdTypeEnum.LMP]"
+							[lmpVitalType]="vitalTypeConfig[pmdTypeEnum.LMP]"
+							[data]="vitalsAddonData[pmdTypeEnum.LMP]"
+							(addOnRemoved)="onAddonRemoved($event, pmdTypeEnum.LMP)"></app-lmp>
+					</div>
+					<app-entity-updated-at-info
+						class="col-span-full"
+						[updatedBy]="recordedBy"
+						[updatedAt]="recordedAt"></app-entity-updated-at-info>
+				</div>
+			</app-block-info>
+		</div>
+		<div class="bg-card" *ngIf="showCompare">
+			<app-vital-sign-comparison
+				(hideComparisonChart)="onHideComparisonChart()"
+				[vitalBasicData]="vitalComparisonData"></app-vital-sign-comparison>
+		</div>
+	</div>
+	<mat-menu #addOnMenu="matMenu" class="add-on-menu">
+		<div>
+			<app-button
+				[variant]="'menuItem'"
+				[classRoot]="'add-on-menu-button'"
+				(clicked)="onAddonAdded(pmdTypeEnum.PAIN_SCORE)">
+				<span class="text-accent-500 font-medium">{{ t("Pain Score") }}</span>
+			</app-button>
+			<app-button
+				[variant]="'menuItem'"
+				[classRoot]="'add-on-menu-button'"
+				(clicked)="onAddonAdded(pmdTypeEnum.ESI_SCORE)">
+				<span class="text-accent-500 font-medium">{{ t("ESI Score") }}</span>
+			</app-button>
+			<app-button
+				[variant]="'menuItem'"
+				[classRoot]="'add-on-menu-button'"
+				(clicked)="onAddonAdded(pmdTypeEnum.HEAD_CIRCUMFERENCE)">
+				<span class="text-accent-500 font-medium">{{ t("Circumference") }}</span>
+			</app-button>
+			<app-button [variant]="'menuItem'" [classRoot]="'add-on-menu-button'" (clicked)="onAddonAdded(pmdTypeEnum.FBS)">
+				<span class="text-accent-500 font-medium">{{ t("Fasting Blood Sugar") }}</span>
+			</app-button>
+			<app-button
+				[variant]="'menuItem'"
+				[classRoot]="'add-on-menu-button'"
+				*ngIf="visitDetail?.gender === genderEnum.FEMALE"
+				(clicked)="onAddonAdded(pmdTypeEnum.LMP)">
+				<span class="text-accent-500 font-medium">{{ t("Last Menstrual Period") }}</span>
+			</app-button>
+		</div>
+	</mat-menu>
+</ng-container>
+
+<ng-template #loader>
+	<app-loader-content [isLoading]="isLoading" class="min-h-[500px]"></app-loader-content>
+</ng-template>

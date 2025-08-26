@@ -1,0 +1,22 @@
+<ng-container *transloco="let t; read: 'appointmentManagement'">
+  <app-dialog [description]="t('dialog_reschedule_description')" [icon]="'info'" [status]="'alert'"
+    [templateContent]="content" [templateFooter]="footer" [title]="t('reschedule')"
+    [dialogContentClass]="'border border-accent-200'">
+  </app-dialog>
+
+  <ng-template #content>
+    <hr>
+
+    <app-input-textarea [control]="reasonControl" [label]="t('reason')" [placeholder]="t('type')"
+      [errorRequired]="t('cancel_reschedule_required_error')" [maxLength]="300"></app-input-textarea>
+  </ng-template>
+
+  <ng-template #footer>
+    <app-button type="button" variant="stroked" (clicked)="onClose()">
+      <span>{{ t("cancel") }}</span>
+    </app-button>
+    <app-button [color]="'primary'" [isDisabled]="reasonControl.invalid" (clicked)="submit()">
+      <span>{{ t("save") }}</span>
+    </app-button>
+  </ng-template>
+</ng-container>

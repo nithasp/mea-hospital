@@ -1,0 +1,10 @@
+:root {
+	.swiper-container {
+		@apply h-full;
+
+		.swiper-button-prev,
+		.swiper-button-next {
+			color: var(--primary-contrast);
+		}
+	}
+}

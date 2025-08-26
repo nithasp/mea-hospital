@@ -1,0 +1,22 @@
+<ng-container *transloco="let t; read: 'inventoryPurchaseRequest'">
+  <app-dialog
+		[templateFooter]="footer"
+		[description]="t('Confirm Switch')"
+		[icon]="'info'"
+		[status]="status.yellow"
+		[title]="t('warning')">
+	</app-dialog>
+
+  <ng-template #footer>
+    <app-button
+      (clicked)="onCloseClicked()"
+			[status]="'neutral'">
+      <span>{{ t('close') }}</span>
+		</app-button>
+		<app-button 
+    (clicked)="onConfirmClicked()" 
+    [status]="'yellow'">
+      <span>{{ t('confirm') }}</span>
+		</app-button>
+  </ng-template>
+</ng-container>

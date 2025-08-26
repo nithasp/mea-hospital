@@ -1,0 +1,400 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<section>
+		<div class="border-y border-hr pt-3 pb-3">
+			<div class="form-view-drawer">
+				<section>
+					<div class="font-normal mx-2">
+            <app-input-text
+              [elementId]="'operation'"
+              [control]="orRequestFormtoReviews.controls.operation"
+              [label]="t('operation')"
+              [placeholder]="t('operation')">
+            </app-input-text>
+					</div>
+				</section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-group-checkbox
+							[mainCheckboxControl]="orRequestFormtoReviews.controls.surgery_category"
+							[subCheckboxControl]="orRequestFormtoReviews.controls.surgery_subcategory"
+							[isAsync]="true"
+							[isRequired]="true"
+              [setInitialValueAsDefault]="orRequestFormtoReviews.controls?.id?.getRawValue() ? false : true"
+							[parentApi]="categoryListApi"
+							[parentFilters]="categoryFilter"
+							[childApi]="subCategoryListApi"
+							[childFilters]="subCategoryFilter">
+						</app-group-checkbox>
+					</div>
+				</section>
+
+				<section>
+					<div class="font-normal m-2">
+						<app-input-radio
+							[isRequired]="true"
+							[isGrid]="true"
+							[isGridCols]="3"
+							[isTextNormal]="true"
+							[gridGap]="'sm'"
+							[isRadioChip]="true"
+							[cssClass]="'radio-light'"
+							[data]="priorityData"
+              [isSubscript]="false"
+							[control]="orRequestFormtoReviews.controls.priority_status">
+						</app-input-radio>
+					</div>
+				</section>
+
+				<section>
+					<div class="mx-2 flex flex-row mx-2 gap-sm justify-between">
+            <app-input-date
+              [isRequired]="true"
+              [control]="orRequestFormtoReviews.controls.preferred_date"
+              [elementId]="'requested-date'"
+              [isDisabled]="false"
+              [minDate]="todayDate"
+              class="w-[36%]"
+              [label]="t('requested_date')"></app-input-date>
+						<app-input-time
+							[label]="t('requested_time')"
+							[placeholder]="t('requested_time')"
+							class="w-[26%]"
+							[control]="orRequestFormtoReviews.controls.preferred_time"></app-input-time>
+						<app-input-text
+							[type]="'number'"
+							[minLimit]="0"
+							[maxLimit]="24"
+							[placeholder]="'00'"
+							class="w-[13%]"
+							[classField]="'inc-dec-remover'"
+							[listenValueChange]="true"
+							[control]="hourControl"
+							(valueChanged)="onHourChanged($event)">
+							<span class="ml-1" slotSuffix>h</span>
+						</app-input-text>
+						<app-input-text
+							[type]="'number'"
+							[placeholder]="'00'"
+							class="w-[13%]"
+							[minLimit]="0"
+							[maxLimit]="59"
+							[classField]="'inc-dec-remover'"
+							[listenValueChange]="true"
+							[control]="minuteControl"
+							(valueChanged)="onMinuteChanged($event)"
+							><span class="ml-1" slotSuffix>m</span></app-input-text
+						>
+					</div>
+				</section>
+
+        <section class="col-span-full flex flex-row mx-2 gap-sm justify-between">
+            <div class="w-2/6">
+              <app-select 
+                  #hospital
+                  [elementId]="'user-hospital'" 
+                  [apiCall]="hospitalsDropdownApi" 
+                  [isAsyncData]="true" 
+                  [isSearchable]="true"
+                  [isRequired]="true" 
+                  [isSetDefaultValue]="true" 
+                  [control]="orRequestFormtoReviews.controls.hospital_uuid" 
+                  (selectionChanged)="hospitalSelectedChanges($event)"
+                  [label]="t('hospital_clinic')" 
+                  [placeholder]="t('hospital_clinic')">
+                </app-select>
+            </div>
+            <div class="w-2/6">
+              <app-select
+                #department
+                [isRequired]="true"
+                [elementId]="'user-department'"
+                [isAsyncData]="true"
+                [isSearchable]="true"
+                [isSetDefaultValue]="true"
+                [label]="t('department')"
+                [placeholder]="t('department')"
+                (getInitialValueSet)="setDepartmentInitialValue($event)"
+                [control]="orRequestFormtoReviews.controls.department_uuid"
+                [apiCall]="useDepartmentApi"
+                (selectionChanged)="departmentSelectedChanges($event)">
+              </app-select>
+            </div>
+            <div class="w-2/6">
+              <app-select
+                #nurseStation
+                [isRequired]="true"
+                [elementId]="'nurse-station'"
+                [isAsyncData]="true"
+                [isSearchable]="true"
+                [isSetDefaultValue]="true"
+                [label]="t('nurse_station')"
+                [placeholder]="t('nurse_station')"
+                [apiCall]="nurseStationApi"
+                (getInitialValueSet)="setNurseStationInitialValue($event)"
+                [control]="orRequestFormtoReviews.controls.nurse_station_id"
+                (selectionChanged)="nurseStationSelectedChanges($event)">
+              </app-select>
+            </div>
+        </section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-select
+							#surgeonSelect
+							[isRequired]="true"
+							[elementId]="'surgeon-list'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							(getInitialValueSet)="setSurgeonInitialValue($event)"
+							[apiCall]="surgeonListApi"
+							[control]="orRequestFormtoReviews.controls.surgeon_uuid"
+							(selectionChanged)="surgeonSelectedChanges($event)"
+							[label]="t('surgeon')"
+							[placeholder]="t('surgeon')">
+						</app-select>
+					</div>
+				</section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-select
+							#coSurgeonSelect
+							[showCheckbox]="true"
+							[showSubscriptChip]="false"
+							[elementId]="'co-surgeon'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[label]="t('co_surgeon')"
+							[placeholder]="t('co_surgeon')"
+							[control]="orRequestFormtoReviews.controls.co_surgeons"
+							(selectionChanged)="coSurgeonSelectedChanges($event)"
+							[isMultiple]="true"
+							[apiCall]="surgeonListApi">
+						</app-select>
+					</div>
+				</section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-select
+							#anesType
+							[showCheckbox]="true"
+							[showSubscriptChip]="false"
+							[isMultiple]="true"
+							[elementId]="'anes-type'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isV2Apis]="true"
+							[label]="t('anes_type')"
+							[placeholder]="t('anes_type')"
+							[apiCallV2]="AnesTypeListApi"
+							[pageConfigV2]="AnesTypeFilter"
+							[control]="orRequestFormtoReviews.controls.anes_type"
+							(selectionChanged)="anesTypeSelectedChanges($event)">
+						</app-select>
+					</div>
+				</section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-select
+							#anesthetists
+							[showCheckbox]="true"
+							[showSubscriptChip]="false"
+							[elementId]="'anesthetists'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isMultiple]="true"
+							[label]="t('anesthetists')"
+							[placeholder]="t('anesthetists')"
+							[control]="orRequestFormtoReviews.controls.anesthetists"
+							[apiCall]="surgeonListApi"
+							(selectionChanged)="anesthetistSelectedChanges($event)">
+						</app-select>
+					</div>
+				</section>
+				<!-- ? consent -->
+				<!-- <section class="col-span-full">
+					<p class="font-normal mx-2">{{ t("consent_form") }}&nbsp;:*</p>
+					<div class="w-[75%] relative mx-2">
+						<app-input-radio [classRoot]="'py-2'" [control]="orRequestFormtoReviews.controls.consent_form" [data]="consentFormTypeData" [isSubscript]="false">
+						</app-input-radio>
+						<app-button
+							class="z-[1] right-[10px] mt-4 absolute bg-white"
+							[size]="'xs'"
+							[elementId]="'con-per-add-more'"
+							[variant]="'stroked'">
+							<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+							<span class="text-black"> {{ t("consent_form") }}</span>
+						</app-button>
+						<app-file-upload-v2
+							[acceptedFileTypes]="['application/pdf']"
+							[allowMultiple]="true"
+							[maxFileUploadSize]="'40KB'"
+							[uploadDocuments]="'PDF (Max file size - 40 KB)'"></app-file-upload-v2>
+						<section class="flex items-center">
+							<span>{{ t("fill_tip_advance") }}</span>
+							<app-button variant="basic" [queryParamsHandling]="'merge'" [routerLink]="certificateFormsLink">
+								<app-icon [icon]="'arrow-outward'"></app-icon>
+								{{ t("certificates_forms") }}
+							</app-button>
+						</section>
+					</div>
+				</section> -->
+				<section>
+					<!-- Image show -->
+				</section>
+			</div>
+		</div>
+		<!-- ? diagnosis Details TODO: NO API -->
+		<div class="border-y border-hr pt-3 pb-3 font-normal mx-4">
+			<app-diagnosis-doctor-note [ORRequestDiagnosisData] = "orRequestDiagnosisData"  [ORRequestDiagnosis]="orRequestFormtoReviews"></app-diagnosis-doctor-note>
+		</div>
+		<!-- ? Appointment Details TODO: NO API -->
+		<ng-container *ngIf="orReviewData.or_request_type.name === 'Appointment'">
+			<div class="form-view-drawer pt-3 pb-3">
+				<span class="col-span-2 font-medium text-label1 mx-2">{{ t("appointment") }}&nbsp;:</span>
+				<section class="font-normal mx-2">
+					<app-input-radio
+						[label]="t('appointment_type')"
+						[data]="appointmentTypeData"
+						(selectionChanged)="onRadioValueChanged($event)">
+					</app-input-radio>
+				</section>
+				<section></section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-select
+							[isRequired]="true"
+							[elementId]="'user-department'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[setInitialValueAsDefault]="true"
+							[label]="t('department')"
+							[placeholder]="t('department')"
+							(getInitialValueSet)="setDepartmentInitialValue($event)"
+							[apiCall]="useDepartmentApi"
+							(selectionChanged)="departmentSelectedChanges($event)">
+						</app-select>
+					</div>
+				</section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-select
+							#nurseStation
+							[isRequired]="true"
+							[elementId]="'nurse-station'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[setInitialValueAsDefault]="true"
+							[label]="t('nurse_station')"
+							[placeholder]="t('nurse_station')"
+							[apiCall]="nurseStationApi"
+							(getInitialValueSet)="setNurseStationInitialValue($event)"
+							(selectionChanged)="nurseStationSelectedChanges($event)">
+						</app-select>
+					</div>
+				</section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-select
+							#doctorSelect
+							[isRequired]="true"
+							[elementId]="'surgeon-list'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[setInitialValueAsDefault]="true"
+							[label]="t('doctor')"
+							[placeholder]="t('doctor')"
+							(getInitialValueSet)="setSurgeonInitialValue($event)"
+							[apiCall]="surgeonListApi"
+							(selectionChanged)="surgeonSelectedChanges($event)">
+						</app-select>
+					</div>
+				</section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-select
+							#specialty
+							[isRequired]="true"
+							[elementId]="'specialty-list'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[setInitialValueAsDefault]="true"
+							[label]="t('Specialty')"
+							[placeholder]="t('Specialty')">
+						</app-select>
+					</div>
+				</section>
+				<section class="flex gap-2 mx-2">
+					<app-input-date [elementId]="'preferred_date'" [label]="t('date')" [placeholder]="'DD-MM-YYYY'">
+					</app-input-date>
+					<app-input-time [label]="t('time')" [placeholder]="'00:00'" class="w-[64%]"></app-input-time>
+				</section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-select
+							#preferredWard
+							[isRequired]="true"
+							[elementId]="'preferredward-list'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[setInitialValueAsDefault]="true"
+							[label]="t('Preferred Ward')"
+							[placeholder]="t('Preferred Ward')">
+						</app-select>
+					</div>
+				</section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-select
+							#preferredWard
+							[isRequired]="true"
+							[elementId]="'preferredRoom-list'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[setInitialValueAsDefault]="true"
+							[label]="t('Preferred Room Type')"
+							[placeholder]="t('Preferred Room Type')">
+						</app-select>
+					</div>
+				</section>
+
+				<section>
+					<div class="font-normal mx-2">
+						<app-input-text
+							[elementId]="'surgeon_contact'"
+							[label]="t('Station s Contact no.')"
+							[placeholder]="t('Station s Contact no.')"></app-input-text>
+					</div>
+				</section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-text-info [title]="t('appointment_source')">
+							<span class="text-body2">OPD</span>
+						</app-text-info>
+					</div>
+				</section>
+				<section>
+					<div class="font-normal mx-2">
+						<app-input-text
+							[elementId]="'lead_source'"
+							[label]="t('lead_source')"
+							[placeholder]="t('enter_lead_source')"></app-input-text>
+					</div>
+				</section>
+
+				<section class="col-span-full">
+					<app-input-textarea
+						[maxLength]="300"
+						[label]="t('appointment_note')"
+						[rows]="5"
+						[placeholder]="t('appointment_note_placeholder')"></app-input-textarea>
+				</section>
+			</div>
+		</ng-container>
+	</section>
+</ng-container>

@@ -1,0 +1,149 @@
+<ng-container *transloco="let t; read: 'inventoryTransferStockIn'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+    <section class="flex justify-between mb-4">
+      <section>
+        <app-button (clicked)="routeToBack()" [status]="'white'">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+
+      <section class="w-full flex justify-end gap-md" *ngIf="!isLoading">
+        <app-button [color]="'warn'" (clicked)="openCancelTR()" 
+          [isDisabled]="!isEditVisible" *ngIf="isHideCancel">
+          <app-icon [icon]="'cancel'"></app-icon>
+          <span>{{ t("cancel_tr") }}</span>
+        </app-button>
+        <app-button [status]="'white'" [isDisabled]="trStockInDetails.tr_status.name === trStatusEnum.TR_CREATED">
+          <app-icon [icon]="'print'" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("print_tr") }}</span>
+        </app-button>
+      </section>
+    </section>
+
+    <section>
+      <ng-container *ngIf="!isLoading; else loader">
+        <app-block-info [contentClass]="'bg-white'">
+          <div slotBlockTitle>{{t("transfer_request")}}</div>
+          <div class="grid grid-cols-3 gap-4">
+            <app-text-info [elementId]="'transfer-request-no'" [title]="t('transfer_request_no') + ' : '">
+              {{trStockInDetails.tr_number | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'requested-from'" [title]="t('requested_from') + ' : '">
+              {{trStockInDetails.requested_stock.stock_name | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'department'" [title]="t('department') + ' : '">
+              {{trStockInDetails.requested_stock.department_name | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'stock-type'" [title]="t('stock_type') + ' : '">
+              {{trStockInDetails.stock_type.name | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'request-to'" [title]="t('request_to') + ' : '">
+              {{trStockInDetails.request_to.stock_name | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'priority'" [title]="t('priority') + ' :'">
+              <app-chip-status [size]="'md'" [activeStatusIcon]="'status'" [activeStatusIconShow]="true"
+                [activeStatusText]="trStockInDetails.priority.name === inventoryPriorityEnum.NORMAL ? t('normal') : t('urgent')"
+                [activeStatus]="trStockInDetails.priority.name === inventoryPriorityEnum.NORMAL ? statusEnum.success : statusEnum.danger" [isClickable]="false">
+              </app-chip-status>
+            </app-text-info>
+            <app-text-info [elementId]="'tr-note'" [title]="t('tr_note') + ' :'" [class]="'col-span-full'">
+              <span class="text-accent-900"> {{ trStockInDetails.tr_note | isEmpty }}</span>
+            </app-text-info>
+          </div>
+        </app-block-info>
+
+        <section class="block-info bg-white mt-1">
+          <section class="block-content">
+            <div class="flex items-center justify-between">
+              <p class="text-h7 text-blue-900"> {{ t('transfer_request_items') + ' :' }}</p>
+              <app-button [color]="'accent'" [size]="'sm'" (clicked)="routeToEdit()" [isDisabled]="!isEditVisible" *ngIf="isHideCancel">
+                <app-icon [icon]="'edit'" [classRoot]="'text-primary-default'" [size]="'sm'"></app-icon>
+                <span>{{ t("edit") }}</span>
+              </app-button>
+              <!-- <app-button [color]="'accent'" [size]="'sm'" (clicked)="openRejectModal()"  *ngIf="!isHideCancel">
+                <app-icon [icon]="'history'" [classRoot]="'text-primary-default'" [size]="'sm'"></app-icon>
+                <span>{{ t("reject_history") }}</span>
+              </app-button> -->
+            </div>
+
+            <app-card [classRoot]="'mt-4 card-table generic-table'">
+              <app-generic-table 
+                  [cellTemplate]="{
+                     id: idTemplate
+                    }" 
+                 [elementId]="'transfer-request-table'"
+                 [class]="'max-h-[18rem]'" 
+                 [length]="transferRequestItemList.length"
+                 [data]="transferRequestItemList"
+                 [columns]="transferRequestItemColumns"
+                 [showPaginator]="false" 
+                 [isResultItemCountVisible]="true">
+              </app-generic-table>
+            </app-card>
+
+            <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+              <span>{{ index + 1 }}</span>
+            </ng-template>
+
+            <div *ngIf="isShowNote">
+              <app-text-info [elementId]="'dispatch-note'" [title]="t('dispatch_note') + ' : '" [classRoot]="'mt-4 text-accent-400'">
+                {{trStockInDetails.dispatch_note | isEmpty}}
+              </app-text-info>
+
+
+              <app-text-info [elementId]="'received_note'" [title]="t('received_note') + ' : '" [classRoot]="'mt-4 text-accent-400'">
+                {{trStockInDetails.received_note | isEmpty}}
+              </app-text-info>
+            </div>
+
+          </section>
+        </section>
+
+        <section class="w-full flex justify-end mt-4">
+          <div class="bg-yellow-200" *ngIf="isHideCancel">
+            <app-button [classRoot]="'!px-8'" [variant]="'stroked'">
+              <app-icon [icon]="'verify-check'" [classRoot]="'text-yellow-600'"></app-icon>
+              <span class="text-yellow-600">{{ t("sent") }}</span>
+            </app-button>
+          </div>
+        </section>
+
+        <section class="block-info bg-white mt-1" *ngIf="isShowNote">
+          <section class="block-content">
+            <div class="flex items-center justify-between">
+              <p class="text-h7 text-blue-900"> {{ t('receiving_items') }}</p>
+            </div>
+
+            <app-card [classRoot]="'mt-4 card-table generic-table'">
+              <app-generic-table 
+                  [cellTemplate]="{
+                     id: idTemplate,
+                    }" 
+                  [elementId]="'receiving-table'"
+                  [class]="'max-h-[18rem]'" 
+                  [length]="receivingItemList.length"
+                  [data]="receivingItemList"
+                  [columns]="receivingItemColumns"
+                  [showPaginator]="false" 
+                  [isResultItemCountVisible]="true">
+              </app-generic-table>
+            </app-card>
+
+            <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+              <span>{{ index + 1 }}</span>
+            </ng-template>
+
+          </section>
+        </section>
+        
+      </ng-container>
+
+      <ng-template #loader>
+        <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+      </ng-template>
+    </section>
+
+  </div>
+
+</ng-container>

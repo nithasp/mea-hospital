@@ -1,0 +1,55 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Patient List") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Patient List') }]"></app-breadcrumb>
+			</div>
+			<div slotHeaderRight>
+				<app-button [variant]="'stroked'" (clicked)="openMedicalRecordRequestDialog()">
+					<app-icon icon="medical-record"></app-icon>
+					<span class="text-accent-500">
+						{{ t("MR Request") }}
+					</span>
+				</app-button>
+			</div>
+		</app-header>
+		<app-page>
+			<div slotPageSubHeader class="mb-sm flex justify-between align-baseline">
+				<app-tab-links [appearance]="'block'">
+					<ng-container *ngFor="let item of listingTabs">
+						<app-tab-link [link]="item.path" [icon]="item.icon">
+							<div class="tab-content-multiline">
+								<span>{{ item.tabName }}</span>
+								<span class="tab-text-highlighted">{{ item.count }}</span>
+							</div>
+						</app-tab-link>
+					</ng-container>
+				</app-tab-links>
+
+				<app-card *ngIf="!isQCountLoading; else loader">
+					<div class="grid grid-cols-2 gap-0 text-center">
+						<div
+							class="text-body3 font-semibold text-primary-900 border-r border-accent-200 !bg-primary-highlight pl-sm py-1">
+							{{ t("Queue info") }}
+						</div>
+						<div class="text-body3 font-semibold text-primary-900 !bg-primary-highlight pr-sm py-1">
+							{{ t("Qty") }}
+						</div>
+					</div>
+					<div class="grid grid-cols-2 gap-0 text-center">
+						<ng-container *ngFor="let info of queueInfoCounts">
+							<div class="text-body3 border-r border-b border-accent-200 text-left px-xs">{{ info.label }}</div>
+							<div class="text-body3 border-b border-accent-200">{{ info.count }}</div>
+						</ng-container>
+					</div>
+				</app-card>
+
+				<ng-template #loader>
+					<app-loader [diameter]="32" [color]="'primary'" [isLoading]="true"></app-loader>
+				</ng-template>
+			</div>
+			<router-outlet></router-outlet>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

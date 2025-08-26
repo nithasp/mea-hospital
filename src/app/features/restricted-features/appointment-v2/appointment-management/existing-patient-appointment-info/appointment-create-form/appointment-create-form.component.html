@@ -1,0 +1,256 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div class="bg-card" *ngIf="!isEnumDataLoading; else loader">
+    <app-block-info>
+      <div slotBlockTitle class="py-sm">{{t('Appointment')}}&nbsp;:</div>
+        <section>
+          <div class="flex flex-row justify-between gap-sm">
+            <app-select
+                #hospital
+                [elementId]="'hospital'"
+                [class]="'w-1/4'"
+                [isRequired]="true"
+                [apiCall]="hospitalListApi"
+                [isAsyncData]="true"
+                [isSearchable]="true"
+                [isSetDefaultValue]="true"
+                [control]="patientAppointmentForm.controls.hospital_uuid"
+                (selectionChanged)="hospitalSelectionChanges($event)"
+                [label]="t('hospital_clinic')"
+                [placeholder]="t('hospital_clinic')">
+            </app-select>
+            <app-select
+                #department
+                [class]="'w-1/4'"
+                [elementId]="'user-department'"
+                [isRequired]="true"
+                [isAsyncData]="true"
+                [isSearchable]="true"
+                [isSetDefaultValue]="true"
+                [control]="patientAppointmentForm.controls.department_uuid"
+                [apiCall]="departmentListApi"
+                (selectionChanged)="departmentSelectionChanges($event)"
+                [label]="t('department')"
+                [placeholder]="t('department')">
+            </app-select>
+            <app-select
+                #nurseStation
+                [class]="'w-1/4'"
+                [elementId]="'nurse-station'"
+                [isAsyncData]="true"
+                [isSearchable]="true"
+                [isSetDefaultValue]="true"
+                [apiCall]="nurseStationListApi"
+                [defaultSelectionValue]="(patientAppointmentForm.controls.station_name.value)!?.toString() ?? ''"
+                (getInitialValueSet)="setNurseStationInitialValue($event)"
+                [control]="patientAppointmentForm.controls.station_uuid"
+                (selectionChanged)="nurseStationSelectionChanges($event)"
+                [label]="t('station')"
+                [placeholder]="t('station')">
+            </app-select>
+            <app-select
+                #doctor
+                [elementId]="'surgeon-list'"
+                [class]="'w-1/4'"
+                [isAsyncData]="true"
+                [isSearchable]="true"
+                [isSetDefaultValue]="true"
+                [apiCall]="doctorListApi"
+                [control]="patientAppointmentForm.controls.doctor_uuid"
+                (selectionChanged)="doctorSelectionChanges($event)"
+                [label]="t('doctor')"
+                [placeholder]="t('doctor')">
+            </app-select>
+          </div>
+
+          <div class="flex flex-row justify-between gap-sm">
+            <app-select
+                [elementId]="'appointment-type'"
+                [class]="'w-1/4'"
+                [options]="appointmentTypeEnumOptions"
+                [isAsyncData]="false"
+                [control]="patientAppointmentForm.controls.appointment_type"
+                [label]="t('appointment_type')"
+                [placeholder]="t('appointment_type')">
+            </app-select>
+            <app-input-text
+							[elementId]="'station-contact-no'"
+							[class]="'w-1/4'"
+							[control]="patientAppointmentForm.controls.station_contact_number"
+							[placeholder]="t('station_contact_no')"
+							[label]="t('station_contact_no')">
+						</app-input-text>
+
+						<app-text-info [class]="'w-1/4'" [title]="t('room')">
+							{{ patientAppointmentForm.controls.room_name.value }}
+						</app-text-info>
+
+            <app-input-text
+                [elementId]="'appointment-source'"
+                [class]="'w-1/4 borderless pointer-events-none'"
+                [isReadOnly]="true"
+                [control]="appointmentSourceForm"
+                [placeholder]="t('appointment_source')"
+                [label]="t('appointment_source')">
+            </app-input-text>
+            <div class="w-1/4"></div>
+            <!-- <app-select
+                [elementId]="'lead-source'"
+                [class]="'w-1/4'"
+                [options]="leadSourceEnumOptions"
+                [isAsyncData]="false"
+                [control]="patientAppointmentForm.controls.lead_source"
+                [label]="t('lead_source')"
+                [placeholder]="t('lead_source')">
+            </app-select> -->
+          </div>
+
+        </section>
+    </app-block-info>
+
+    <app-block-info>
+        <div slotBlockTitle class="py-sm">{{t('select_date_time')}}</div>
+        <section>
+          <div class="flex flex-row justify-start items-center gap-sm">
+            <div>
+              <app-button [color]="'accent'" [variant]="'icon'" [size]="'md'">
+                <app-icon [icon]="'date-range'" [size]="'lg'"></app-icon>
+              </app-button>
+            </div>
+            <span class="text-label3">{{t("apt_date_time")}}</span>
+            <div class="pt-4">
+              <app-input-date
+                  [elementId]="'apt-date-time'"
+                  [minDate]="todayDate"
+                  [isRequired]="true"
+                  [control]="patientAppointmentForm.controls.appointment_date"
+                  [label]="t('select_date')"
+                  [isSubscript]="true"
+                  [isDisabled]="!patientAppointmentForm.controls.doctor_uuid.value && !patientAppointmentForm.controls.station_uuid.value"
+                  [dateClass]="dateClass"
+                  [dateFilterFn]="filterDate"
+                  [isCustomHeader]="true"
+									[customFooterComponent]="datePickerFooter"
+                  (monthNavigate)="monthChanged($event)"
+                  (dateChanged)="onDateChanges($event)">
+              </app-input-date>
+            </div>
+            <div class="w-[20%] pt-4">
+              <app-select
+                #timeSlotSelect
+                [isDisabled]="patientAppointmentForm.controls.appointment_date.invalid || !patientAppointmentForm.controls.appointment_date.value"
+                [isAsyncData]="true"
+                [showHeaderTemplate]="true"
+                [headerTemplateRef]="headerTemplate"
+                [optionTemplateRef]="timeSlotTemplate"
+                [isClearable]="false"
+                [size]="'md'"
+								[isPaginatedData]="false"
+                [isRequired]="true"
+								[apiCall]="timeSlotListApi"
+                [control]="doctorSlotForm"
+                [classRoot]="'clock-selector'"
+                [class]="'w-full'"
+                [label]="t('select_slot')"
+                [placeholder]="t('select_slot')"
+                (selectionChanged)="doctorSlotChanged($event)">
+              </app-select>
+              <ng-template #headerTemplate>
+                <section class="flex items-center gap-xxs h-10">
+                  <app-icon [classRoot]="'text-accent-400'" [icon]="'time'"></app-icon>
+                  <span class="text-accent-400 text-body3">{{t("doctors_slot")}}</span>
+                </section>
+              </ng-template>
+
+              <ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #timeSlotTemplate>
+                <app-time-slot
+                  [slotLabel]="item.value"
+                  [isBreak]="item.data.is_break"
+                  [availableSlot]="item.data?.available_count ?? 0"
+                  [filledSlot]="item.data?.filled_count ?? 0"
+                  [statusClass]="item?.data.status ?? 'text-primary-default'">
+                </app-time-slot>
+              </ng-template>
+            </div>
+            <span class="text-label3 text-accent-400">{{t("or")}}</span>
+            <div class="w-[22%] border border-accent-200 px-2 py-2 flex items-center justify-between gap-xs">
+              <span class="text-body2">{{t("the_next")}}</span>
+              <app-input-text
+                [elementId]="'custom-time-count'"
+                [isDisabled]="false"
+                [size]="'sm'"
+                [type]="'number'"
+                [control]="customTimeCount"
+                [class]="'w-[20%] !border-0'"
+                [classField]="'!border-0 inc-dec-remover borderless'"
+                [isSubscript]="false"
+                [label]="' '"
+                (blurEvent)="setAppointmentDateFromCustom()"
+               >
+              </app-input-text>
+              <app-select
+                [elementId]="'custom-time-type'"
+                [class]="'w-[35%] borderless'"
+                [size]="'sm'"
+                [options]="customPeriodType"
+                [isAsyncData]="false"
+                [isSubscript]="false"
+                [isSetDefaultValue]="true"
+                [setInitialValueAsDefault]="true"
+                [control]="customTimeType"
+                [label]="''"
+                (selectionChanged)="setAppointmentDateFromCustom()"
+              >
+              </app-select>
+              <app-button [color]="'primary'" [variant]="'icon'" [size]="'md'">
+                <app-icon [icon]="'calendar-add-on'" [size]="'lg'"></app-icon>
+              </app-button>
+            </div>
+
+          </div>
+          <div>
+            <app-search-shortcut
+              [shortcutType]="shortcutEnum.APPOINTMENT_NOTE"
+              [isManageSize]="false"
+              [compactMode]="true"
+              [title]="t('Search Shortcut')"
+              (shortcutNoteClick)="onAppointmentNoteClick($event)">
+            </app-search-shortcut>
+            <div class="w-full">
+              <app-input-textarea
+                [control]="patientAppointmentForm.controls.appointment_note"
+                [maxLength]="300"
+                [label]="t('Appointment Note')"
+                [rows]="5"
+                [isRequired]="true"
+                [placeholder]="t('Appointment Note')"></app-input-textarea>
+            </div>
+          </div>
+        </section>
+    </app-block-info>
+
+    <div *ngIf="!isEnumDataLoading">
+      <app-appointment-preorder
+            [formState$]="formState$"
+            [resetPreOrderValue]="resetPreOrder"
+            [patientOrderForm]="patientOrderForm">
+      </app-appointment-preorder>
+    </div>
+  </div>
+
+  <section class="mt-4 w-full" *ngIf="patientAppointmentForm.controls.id.value">
+    <div class="multiple-entry-btn">
+      <span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+        <app-icon [classRoot]="'mr-[4px] text-primary-default'" [icon]="'info'"></app-icon>
+        <span>{{ t("appointment_submit_info") }}.</span>
+      </span>
+      <app-button [color]="'primary'" (clicked)="submitForm()">
+        <app-icon [icon]="'save'"></app-icon>
+        <span>{{ t("save") }}</span>
+      </app-button>
+    </div>
+  </section>
+
+  <ng-template #loader>
+    <app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="true"></app-loader-content>
+  </ng-template>
+</ng-container>

@@ -1,0 +1,74 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+	<app-dialog
+		[icon]="'copy'"
+		[templateContent]="content"
+		[isDialogFooter]="true"
+		[templateFooter]="footer"
+		[title]="t('duplicate_title')">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<p>{{ t("duplicate_desc") }}</p>
+		<div class="flex items-center align-middle">
+			<span class="mr-3">{{ t("type") }} :</span>
+			<app-input-radio
+				[isSubscript]="false"
+				[isGrid]="true"
+				[isGridCols]="2"
+				[isTextNormal]="true"
+				[control]="duplicateForm.controls.type"
+				[gridGap]="'xs'"
+				[isRadioChip]="true"
+				[cssClass]="'radio-light !bg-white'"
+				[data]="supplierType">
+			</app-input-radio>
+		</div>
+		<div class="grid-form grid-cols-2 gap-form">
+			<app-select
+				*ngIf="duplicateForm.controls.type.value! === 'supplier'"
+				[elementId]="'supplier-type'"
+				[options]="supplierTypeOptions"
+				[control]="duplicateForm.controls.supplier_type_id"
+				[isRequired]="true"
+				[size]="'md'"
+				[label]="t('supplier_type') + ' :'"
+				[isAsyncData]="false"
+				[isMultiple]="false"
+				[isSearchable]="false"
+				class="col-span-full"
+				[placeholder]="t('supplier_type') + ' :'"
+				(selectionChanged)="supplierSelectionChanges($event)">
+			</app-select>
+
+			<app-input-text
+				#supplierName
+				[label]="t('vendor_supplier_name') + ':'"
+				[placeholder]="t('vendor_supplier_name')"
+				[control]="duplicateForm.controls.name">
+			</app-input-text>
+
+			<app-input-text
+				#supplierIds
+				[label]="t('vendor_supplier_id') + ':'"
+				[placeholder]="t('vendor_supplier_id')"
+				[control]="duplicateForm.controls.id">
+			</app-input-text>
+		</div>
+	</ng-template>
+	<ng-template #footer>
+		<div class="flex w-full justify-end border-t border-hr py-3">
+			<app-button
+				[isLoading]="isLoading"
+				class="mr-4"
+				[type]="'button'"
+				[variant]="'flat'"
+				[color]="'primary'"
+				(clicked)="onDuplicate()">
+				<span>{{ t("duplicate") }}</span>
+			</app-button>
+			<app-button [mat-dialog-close]="false" [type]="'button'" [variant]="'flat'" [color]="'accent'">
+				<span>{{ t("cancel") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,120 @@
+<ng-container *transloco="let t; read: 'ipd'">
+
+    <app-block-info [classRoot]="'w-full'">
+        <div slotBlockTitle>
+            <span>{{ t("bed_transfer_list") }}:</span>
+        </div> 
+
+    <app-generic-table 
+    [cellTemplate]="{
+      action: actionTemplate,
+      to_bed: toBedTemplate,
+      from_bed: fromBedTemplate
+    }" 
+    (pageChanged)="pageChanged($event)" 
+    (sortChanged)="sortChanged($event)" 
+    [length]="totalItems"
+    [data]="bedListData" 
+    [columns]="columns" 
+    [isFilterEmpty]="isFilterEmpty" 
+    [pageIndex]="pageNumber - 1"
+    [isResultItemCountVisible]="true" 
+    [columnHideable]="true"
+    [columnSortable]="true" 
+    [columnPinnable]="false"  
+    [columnChangeType]="'submit'" 
+    [headerTemplateCloseIcon]="'cross'"
+    [headerTemplateCloseIconColor]="'accent'" 
+    [showColumnMenuFooter]="true" 
+    [checkboxPosition]="'end'"
+    [isLoading]="isLoading || isEnumLoading" 
+    [isRowHover]="true">
+</app-generic-table>
+
+<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+    <div class="flex gap-sm items-center">
+        <app-button [color]="'accent'" [size]="'sm'" (clicked)="onView(row)">
+			<app-icon [icon]="'eye-open'"></app-icon>
+			<span>{{"View"}}</span>
+		</app-button>
+    <app-button
+    *ngIf="!isReadOnly && menuCheck(row)"
+    [color]="'primary'"
+    [matMenuTriggerFor]="menuOptions"
+    [variant]="'icon'">
+    <app-icon [icon]="'more'"></app-icon>
+  </app-button>
+
+  <!-- NOT HOLD,IF OCCUPIED *ngIf="row.new_bed_status" -->
+  <mat-menu #menuOptions="matMenu"> 
+    <div *ngIf="row.is_transfer === 1">
+    <app-button [variant]="'menuItem'" [size]="'sm'" (clicked)="onEdit(row)"
+      *ngIf="row.new_bed_status === bedStatusEnum.OCCUPIED && row.nurse_accept_status !== 1 && row.is_transfer === 1">
+      <span class="text-accent-500">{{ t("Edit") }}</span>
+    </app-button>
+    <app-button [variant]="'menuItem'" [size]="'sm'" (clicked)="deleteConditionChecks(row)"
+      *ngIf="row.new_bed_status === bedStatusEnum.OCCUPIED && row.nurse_accept_status !== 1 && row.is_transfer === 1">
+      <span class="text-accent-500">{{ t("Delete") }}</span>
+    </app-button>
+    </div>
+    <!-- </mat-menu> -->
+  
+    <!-- IF HOLD -->
+    <app-button [variant]="'menuItem'" [size]="'sm'" (clicked)="releaseHold(row)"
+      *ngIf="row?.old_bed_info?.bed_status?.name === bedStatusEnum.HOLD">
+      <!-- <app-icon [icon]="'delete'"></app-icon> -->
+      <span class="text-accent-500">{{ t("Release Hold") }}</span>
+    </app-button>
+  
+    <!-- IF OCCUPIED, BACK TO HOLD  -->
+    <app-button [variant]="'menuItem'" [size]="'sm'" (clicked)="backToHold(row)"
+      *ngIf="row?.old_bed_info?.bed_status?.name === bedStatusEnum.HOLD">
+      <!-- <app-icon [icon]="'redo'"></app-icon> -->
+      <span class="text-accent-500">{{ t("Back to Hold") }}</span>
+    </app-button>
+  </mat-menu>
+    </div>
+  </ng-template>
+
+  <ng-template #toBedTemplate let-col="colDef" let-index="index" let-row>
+    <div class="flex gap-sm" *ngIf="!acrossWardFlag(row)">
+      <span class="w-12"> {{row?.bed_info?.bed_no}} </span>
+      <app-chip-status 
+      [size]="'md'"
+      [activeStatusText]="row?.new_bed_status ?? 'Occupied'"
+      [activeStatusIconShow]="true"
+      [activeStatus]="statusColor.get(row?.new_bed_status) ?? 'info'"
+      [isClickable]="false"></app-chip-status>
+    </div>
+   
+    <div class="flex gap-sm" *ngIf="acrossWardFlag(row)">
+      <span class="w-12">{{row?.bed_info?.bed_no}}</span> 
+       <div *ngIf="row?.old_bed_info?.bed_no">
+         <app-chip-status [size]="'md'" [activeStatusText]="row?.old_bed_status ?? '-'" [activeStatusIconShow]="true"
+           [activeStatus]="statusColor.get(row?.old_bed_status) ?? 'info'" [isClickable]="false"></app-chip-status>
+       </div>
+    </div>
+  </ng-template>
+
+  <ng-template #fromBedTemplate let-col="colDef" let-index="index" let-row>
+    <div class="flex gap-sm" *ngIf="!acrossWardFlag(row)">
+     <span class="w-12">{{row?.old_bed_info?.bed_no}}</span> 
+      <div *ngIf="row?.old_bed_info?.bed_no">
+        <app-chip-status [size]="'md'" [activeStatusText]="row?.old_bed_status ?? '-'" [activeStatusIconShow]="true"
+          [activeStatus]="statusColor.get(row?.old_bed_status) ?? 'info'" [isClickable]="false"></app-chip-status>
+      </div>
+    </div>
+    
+    <div class="flex gap-sm" *ngIf="acrossWardFlag(row)">
+      <span class="w-12"> {{row?.old_bed_info?.bed_no}} </span>
+      <app-chip-status 
+      [size]="'md'"
+      [activeStatusText]="row?.new_bed_status ?? 'Occupied'"
+      [activeStatusIconShow]="true"
+      [activeStatus]="statusColor.get(row?.new_bed_status) ?? 'info'"
+      [isClickable]="false"></app-chip-status>
+    </div>
+  </ng-template>
+
+</app-block-info>
+</ng-container>

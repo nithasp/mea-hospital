@@ -1,0 +1,93 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-card *ngIf="viewData.length || formData.length" [classRoot]="'card-table'">
+		<app-table-base
+			[columns]="[t('ID Type'), t('ID Number'), t('Issue Date'), t('Expire Date'), '']"
+			classRoot="basic-table">
+			<ng-container *ngIf="mode === 'view'; else showLocalData">
+				<tr *ngFor="let identification of viewData; let i = index">
+					<td>
+						<ng-container *ngIf="identification.documents.length; else noImage">
+							<app-attachment-view
+								[attachments]="identification.documents.length ? identification.images : []"
+								[styleClass]="'w-14 h-14 rounded border border-accent-200 overflow-hidden'"></app-attachment-view>
+						</ng-container>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							{{ identification.id | isEmpty }}
+						</div>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							{{ identification.validFrom | commonDate | isEmpty }}
+						</div>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							{{ identification.validTo | commonDate | isEmpty }}
+						</div>
+					</td>
+					<td class="text-right">
+						<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+							<app-icon [icon]="'more'"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu">
+							<app-button (clicked)="editClickHandler(i, identification)" [variant]="'menuItem'">
+								<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("Edit") }}</span>
+							</app-button>
+							<app-button (clicked)="deleteClickHandler(i, identification)" [variant]="'menuItem'">
+								<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("Delete") }}</span>
+							</app-button>
+						</mat-menu>
+					</td>
+				</tr>
+			</ng-container>
+			<ng-template #showLocalData>
+				<tr *ngFor="let identification of formData; let i = index" [ngClass]="{ highlighted: i === editIndex }">
+					<td>
+						<ng-container *ngIf="identification.documents.length; else noImage">
+							<app-attachment-view
+								[attachments]="identification.documents ? identification.documentsView : []"
+								[styleClass]="'w-14 h-14 rounded border border-accent-200 overflow-hidden'"></app-attachment-view>
+						</ng-container>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							{{ identification.id }}
+						</div>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							{{ identification.validFrom | commonDate | isEmpty }}
+						</div>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							{{ identification.validTo | commonDate | isEmpty }}
+						</div>
+					</td>
+					<td class="text-right">
+						<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+							<app-icon [icon]="'more'"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu">
+							<app-button (clicked)="editClickHandler(i, identification)" [variant]="'menuItem'">
+								<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("Edit") }}</span>
+							</app-button>
+							<app-button (clicked)="deleteClickHandler(i, identification)" [variant]="'menuItem'">
+								<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("Delete") }}</span>
+							</app-button>
+						</mat-menu>
+					</td>
+				</tr>
+			</ng-template>
+			<ng-template #noImage>
+				<div>-</div>
+			</ng-template>
+		</app-table-base>
+	</app-card>
+</ng-container>

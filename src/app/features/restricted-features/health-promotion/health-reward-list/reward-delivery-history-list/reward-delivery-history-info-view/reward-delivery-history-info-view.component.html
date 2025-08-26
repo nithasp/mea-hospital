@@ -1,0 +1,76 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Health Reward System") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Health Community'), url: ['..'] },
+						{ label: t('Health Reward Setting') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<app-card [classRoot]="'flex flex-col card-overflow-header'">
+				<app-block-info>
+					<div slotBlockTitle>{{ t("Reward Delivery History") }}</div>
+					<div class="grid-form grid-cols-3 gap-form flex-1">
+						<app-text-info class="mb-3" [title]="t('Ship To')">
+							{{ deliveryDetail?.county | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-3" [title]="t('Ship Address')" class="col-span-2">
+							{{ deliveryDetail?.address | isEmpty }}
+						</app-text-info>
+					</div>
+				</app-block-info>
+				<app-block-info>
+					<div slotBlockTitle>{{ t("Reward Delivery List") }}</div>
+					<app-generic-table
+						[cellTemplate]="{
+							index: indexTemplate,
+							status: statusTemplate
+						}"
+						[showPaginator]="false"
+						[elementId]="'delivery-list'"
+						[columns]="columns"
+						[data]="deliveryList"
+						[isLoading]="isLoading"
+						[isRowHover]="true"></app-generic-table>
+				</app-block-info>
+			</app-card>
+
+			<div class="flex justify-between space-x-sm mt-3">
+				<div>
+					<app-button (clicked)="handleClickBack()" type="button" variant="stroked">
+						<app-icon icon="arrow-left"></app-icon>
+						<span>{{ t("Back") }}</span>
+					</app-button>
+				</div>
+				<div slotBlockCta class="demo-block">
+					<app-button (clicked)="handleClickPrint()" [isLoading]="isProcessing">
+						<app-icon [icon]="'print'"></app-icon>
+						<span>{{ t("Print Reward Delivery Script") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+
+	<ng-template #indexTemplate let-col="colDef" let-index="index" let-row>
+		{{ index + 1 }}
+	</ng-template>
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="renderStatusName(row.status) || ''"
+			[activeStatus]="
+				row.status === 1
+					? statusEnum.neutral
+					: row.status === 2
+					? statusEnum.yellow
+					: row.status === 3
+					? statusEnum.active
+					: statusEnum.inactive
+			"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+</ng-container>

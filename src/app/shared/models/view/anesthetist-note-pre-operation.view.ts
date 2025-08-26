@@ -1,0 +1,253 @@
+import { parseDate } from "@shared/functions";
+import { IAnesthetistNotePreOp } from "../interfaces/http/IAnesthetistNotePreOp";
+import { DAYJS_DATE_FORMAT } from "@shared/constants/date-time";
+
+interface IAnesthetistNotePreOperationView {
+	id?: any;
+	oxygen?: any;
+	oxygenDescription?: any;
+	preanestheticAssessment?: any;
+	wardDescription?: any;
+	orDescription?: any;
+	opdDescription?: any;
+	rpxDescription?: any;
+	preanestheticAssessmentOtherDescription?: any;
+	psychologicalStatus?: any;
+	psychologicalStatusOtherDescription?: any;
+	preoperativesDiagnosis?: any;
+	proposedOperation?: any;
+	previousAnesthesia?: any;
+	previousAnesthesiaDescription?: any;
+	complication?: any;
+	complicationDescription?: any;
+	disease?: any;
+	diseaseDm?: any;
+	diseaseHt?: any;
+	diseaseIhd?: any;
+	diseaseCopd?: any;
+	diseaseOther?: any;
+	diseaseOtherDescription?: any;
+	familyHistory?: any;
+	currentMedications?: any;
+	currentMedicationsDescription?: any;
+	allergy?: any;
+	allergyDescription?: any;
+	habit?: any;
+	habitAlcohol?: any;
+	habitSmoking?: any;
+	habitDrugsAbuse?: any;
+	habitHerd?: any;
+	habitHerdDescription?: any;
+	functionalClass?: any;
+	lmp?: string | null;
+	contactsLen?: any;
+	mallampatiGrade?: any;
+	thyromentalDistance?: any;
+	mouthOpening?: any;
+	patencyOfNear?: any;
+	prominentIncisor?: any;
+	limitationOfHeadNeck?: any;
+	artificialAirway?: any;
+	artificialAirwayOtherDescription?: any;
+	difficultIntubationExpected?: any;
+	dental?: any;
+	normalRespiratory?: boolean | null;
+	abnormalRespiratoryDescription?: string | null;
+	normalCardiovascular?: boolean | null;
+	abnormalCardiovascularDescription?: string | null;
+	normalNeurologic?: boolean | null;
+	abnormalNeurologicDescription?: string | null;
+	normalEyeEnt?: boolean | null;
+	abnormalEyeEntDescription?: string | null;
+	normalGi?: boolean | null;
+	abnormalGiDescription?: string | null;
+	normalGenitourinary?: boolean | null;
+	abnormalGenitourinaryDescription?: string | null;
+	normalEndocrineAndMedtabolic?: boolean | null;
+	abnormalEndocrineAndMedtabolicDescription?: string | null;
+	normalSkinBreast?: boolean | null;
+	abnormalSkinBreastDescription?: string | null;
+	normalImmunologyAndHematology?: boolean | null;
+	abnormalImmunologyAndHematologyDescription?: string | null;
+	informedConsent?: any;
+	informedConsentDescription?: any;
+	npoDate?: any;
+	npoTime?: any;
+	asaPhysicalStatus?: any;
+	anesthesiaPlan?: any;
+	alternativeAnesthesiaDiscussed?: any;
+	preMedication?: any;
+	bloodPrepared?: any;
+	bloodPreparedValue?: any;
+	bloodTransfusionAccepted?: any;
+	planOfPostoperativeCare?: any;
+	planOfPostoperativeCareOtherDescription?: any;
+	planOfPostoperativePainManagementPca?: boolean | null;
+	planOfPostoperativePainManagementIvAnalgesia: boolean | null;
+	planOfPostoperativePainManagementOralAnalgesia: boolean | null;
+	planOfPostoperativePainManagementNeuraxialOpioids: boolean | null;
+	planOfPostoperativePainManagementOther: boolean | null;
+	planOfPostoperativePainManagementOtherDescription?: any;
+	riskOfAnesthesiaSoreThroat?: boolean | null;
+	riskOfAnesthesiaPruritus?: boolean | null;
+	riskOfAnesthesiaOther?: boolean | null;
+	riskOfAnesthesiaOtherDescription?: any;
+	ambulatory?: any;
+	comments?: any;
+	attendingStaff?: any;
+	assessor?: any;
+	orRequestId?: any;
+	createdAt?: any;
+	createdBy?: any;
+	updatedAt?: any;
+	updatedBy?: any;
+	deletedAt?: any;
+	deletedBy?: any;
+	vitalSign?: IVitalSign[] | null;
+	anesthetistFamilyHistories?: IAllFamilyHistory[] | null;
+}
+
+interface IVitalSign {
+	id: number;
+	bp: string | null;
+	temp: string | null;
+	pr: string | null;
+	rr: string | null;
+	o2Sat: string | null;
+	height: string | null;
+	weight: string | null;
+	spo2: string | null;
+	note: string | null;
+	dateTime: string | null;
+  vitalSignTime: string | null;
+	customFields: string | null;
+}
+
+interface IAllFamilyHistory {
+	pastDisease: string;
+	seq: string;
+}
+
+export class AnesthetistNotePreOpView implements IAnesthetistNotePreOperationView {
+	id = null;
+	oxygen = null;
+	oxygenDescription = null;
+	preanestheticAssessment = null;
+	wardDescription = null;
+	orDescription = null;
+	opdDescription = null;
+	rpxDescription = null;
+	preanestheticAssessmentOtherDescription = null;
+	psychologicalStatus = null;
+	psychologicalStatusOtherDescription = null;
+	preoperativesDiagnosis = null;
+	proposedOperation = null;
+	previousAnesthesia = null;
+	previousAnesthesiaDescription = null;
+	complication = null;
+	complicationDescription = null;
+	disease = null;
+	diseaseDm = null;
+	diseaseHt = null;
+	diseaseIhd = null;
+	diseaseCopd = null;
+	diseaseOther = null;
+	diseaseOtherDescription = null;
+	familyHistory = null;
+	currentMedications = null;
+	currentMedicationsDescription = null;
+	allergy = null;
+	allergyDescription = null;
+	habit = null;
+	habitAlcohol = null;
+	habitSmoking = null;
+	habitDrugsAbuse = null;
+	habitHerd = null;
+	habitHerdDescription = null;
+	functionalClass = null;
+	lmp: string | null = null;
+	contactsLen = null;
+	mallampatiGrade = null;
+	thyromentalDistance = null;
+	mouthOpening = null;
+	patencyOfNear = null;
+	prominentIncisor = null;
+	limitationOfHeadNeck = null;
+	artificialAirway = null;
+	artificialAirwayOtherDescription = null;
+	difficultIntubationExpected = null;
+	dental = null;
+	normalRespiratory = null;
+	abnormalRespiratoryDescription = null;
+	normalCardiovascular = null;
+	abnormalCardiovascularDescription = null;
+	normalNeurologic = null;
+	abnormalNeurologicDescription = null;
+	normalEyeEnt = null;
+	abnormalEyeEntDescription = null;
+	normalGi = null;
+	abnormalGiDescription = null;
+	normalGenitourinary = null;
+	abnormalGenitourinaryDescription = null;
+	normalEndocrineAndMedtabolic = null;
+	abnormalEndocrineAndMedtabolicDescription = null;
+	normalSkinBreast = null;
+	abnormalSkinBreastDescription = null;
+	normalImmunologyAndHematology = null;
+	abnormalImmunologyAndHematologyDescription = null;
+	informedConsent = null;
+	informedConsentDescription = null;
+	npoDate = null;
+	npoTime: string | null = null;
+	asaPhysicalStatus = null;
+	anesthesiaPlan = null;
+	alternativeAnesthesiaDiscussed = null;
+	preMedication = null;
+	bloodPrepared = null;
+	bloodPreparedValue = null;
+	bloodTransfusionAccepted = null;
+	planOfPostoperativeCare = null;
+	planOfPostoperativeCareOtherDescription = null;
+	planOfPostoperativePainManagementPca: boolean | null = null;
+	planOfPostoperativePainManagementIvAnalgesia: boolean | null = null;
+	planOfPostoperativePainManagementOralAnalgesia: boolean | null = null;
+	planOfPostoperativePainManagementNeuraxialOpioids: boolean | null = null;
+	planOfPostoperativePainManagementOther: boolean | null = null;
+	planOfPostoperativePainManagementOtherDescription: string | null = null;
+	riskOfAnesthesiaSoreThroat: boolean | null = null;
+	riskOfAnesthesiaPruritus: boolean | null = null;
+	riskOfAnesthesiaOther: boolean | null = null;
+	riskOfAnesthesiaOtherDescription = null;
+	ambulatory = null;
+	comments = null;
+	attendingStaff = null;
+	assessor = null;
+	orRequestId = null;
+	createdAt = null;
+	createdBy = null;
+	updatedAt = null;
+	updatedBy = null;
+	deletedAt = null;
+	deletedBy = null;
+	vitalSign: IVitalSign[] = [];
+	anesthetistFamilyHistories: IAllFamilyHistory[] = [];
+	updatedByName = null;
+
+	static mapFromHttpModel(httpData: IAnesthetistNotePreOp) {
+		const viewModel = new AnesthetistNotePreOpView();
+		const convertedData = JSON.parse(JSON.stringify(httpData).replace(/_(\w)/g, (_, match) => match.toUpperCase()));
+
+		for (const key of Object.keys(convertedData)) {
+			if (viewModel.hasOwnProperty(key)) {
+				(viewModel as any)[key] = (convertedData as any)[key];
+			}
+		}
+
+		viewModel.vitalSign = viewModel.vitalSign ? viewModel.vitalSign : [];
+		viewModel.anesthetistFamilyHistories = viewModel.anesthetistFamilyHistories
+			? viewModel.anesthetistFamilyHistories
+			: [];
+
+		return viewModel;
+	}
+}

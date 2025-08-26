@@ -1,0 +1,142 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<section class="block-info">
+		<section class="block-content">
+			<span class="font-medium text-primary-900 text-label2">{{ tittle }}:</span>
+			<div class="grid-form grid-cols-2 gap-form mt-2">
+				<div class="grid-cols-2 gap-form">
+					<app-input-text
+						[elementId]="'address_line_1'"
+						[label]="t('address_line_1')"
+						[placeholder]="t('address_line_1')"
+						[control]="addressFormGroup.controls.address_line_one">
+					</app-input-text>
+					<app-input-text
+						[elementId]="'address_line_2'"
+						[label]="t('address_line_2')"
+						[placeholder]="t('address_line_2')"
+						[control]="addressFormGroup.controls.address_line_two"></app-input-text>
+				</div>
+				<div class="grid-cols-2 gap-form">
+					<app-select
+						[isAsyncData]="true"
+            [isPaginatedData]="false"
+						[apiCall]="countries"
+						(selectionChanged)="onCountryChanged($event)"
+						[control]="addressFormGroup.controls.country_uuid"
+            [isSetDefaultValue]="isSetDefaultValue"
+            [setInitialValueAsDefault]="setFirstValueDefault"
+						[label]="t('country')"
+						[elementId]="'adrs-country'"
+						[placeholder]="t('country')"
+						[isSearchable]="true"></app-select>
+					<div class="flex gap-x-sm">
+						<app-select
+							class="basis-1/2"
+              #selectPostalCode
+							[apiCall]="subDistrictsForPostalCode"
+							(selectionChanged)="onPostalCodeSelected($event)"
+							[control]="addressFormGroup.controls.postal_code_uuid"
+              [isClearable]="!!addressFormGroup.controls.postal_code_uuid.value"
+							[elementId]="'postal_code'"
+							[placeholder]="t('postal_code')"
+							[isAsyncData]="true"
+							[clearOnBlur]="false"
+							[isEdit]="postalCodeEditFlag"
+							[optionTemplateRef]="subDistrictTemplateRef"
+							[isEditableSearchTerm]="true"
+							[classRoot]="'highlight-select-dropdown'"
+							[isSearchable]="true">
+						</app-select>
+						<app-select
+              #selectProvince
+							class="basis-1/2"
+							[isAsyncData]="true"
+							[apiCall]="provinces"
+							[label]="t('province')"
+							(selectionChanged)="provinceChanged($event)"
+							[control]="addressFormGroup.controls.province_uuid"
+							[placeholder]="t('province')"
+							[isSearchable]="true"></app-select>
+					</div>
+				</div>
+				<div class="flex gap-x-sm" [ngClass]="{ 'col-start-2': hideContactForm }">
+					<app-select
+            #selectDistrict
+						class="basis-1/2"
+						(selectionChanged)="districtChanged($event)"
+						[apiCall]="districts"
+						[control]="addressFormGroup.controls.district_uuid"
+						[isAsyncData]="true"
+						[label]="t('district')"
+						[placeholder]="t('district')"
+						[isSearchable]="true"></app-select>
+					<app-select
+            #selectSubDistrict
+						class="basis-1/2"
+						[isAsyncData]="true"
+						[apiCall]="subDistricts"
+						(selectionChanged)="subDistrictChanged($event)"
+						[label]="t('sub_district')"
+						[placeholder]="t('sub_district')"
+						[control]="addressFormGroup.controls.sub_district_uuid"
+						[isSearchable]="true"></app-select>
+				</div>
+				<div class="grid-cols-2 flex gap-x-sm" *ngIf="!hideContactForm">
+					<app-input-text
+						class="basis-1/2"
+						[elementId]="'contact'"
+						[label]="t('contact_telephone')"
+						[control]="addressFormGroup.controls.contact"
+						[placeholder]="t('contact')">
+					</app-input-text>
+					<app-input-text
+						class="basis-1/2"
+						[elementId]="'email'"
+						[label]="t('email')"
+						[control]="addressFormGroup.controls.email"
+						[placeholder]="t('email')">
+					</app-input-text>
+				</div>
+			</div>
+		</section>
+	</section>
+	<ng-template #subDistrictTemplateRef let-data="data" let-i="index" let-lang="language">
+		<ng-container
+			*ngIf="
+				data?.data?.zipcode && data?.data?.province?.title && data?.data?.district?.title && data?.data?.title;
+				else noData
+			">
+			<ng-container *ngIf="lang === languageEnum.ENGLISH; else thaiOption">
+				<div
+					class="block truncate px-sm"
+					matTooltip="{{ data?.data?.zipcode }}/{{ data?.data?.province?.title }}/{{ data?.data?.district?.title }}/{{
+						data?.data?.title
+					}}"
+					[matTooltipPosition]="'right'">
+					<span class="text-body3"
+						>{{ data?.data?.zipcode }} <span class="text-accent-300">/</span> {{ data?.data?.province?.title
+						}}<span class="text-accent-300">/</span> {{ data?.data?.district?.title }}
+						<span class="text-accent-300">/</span> {{ data?.data?.title }}</span
+					>
+				</div>
+			</ng-container>
+			<ng-template #thaiOption>
+				<div
+					class="block truncate px-sm"
+					matTooltip="{{ data?.data?.zipcode }}/{{ data?.data?.province?.thaiTitle }}/{{
+						data?.data?.district?.thaiTitle
+					}}/{{ data?.data?.thaiTitle }}"
+					[matTooltipPosition]="'right'">
+					<span class="text-body3"
+						>{{ data?.data?.zipcode }} <span class="text-accent-300">/</span> {{ data?.data?.province?.thaiTitle
+						}}<span class="text-accent-300">/</span> {{ data?.data?.district?.thaiTitle }}
+						<span class="text-accent-300">/</span> {{ data?.data?.thaiTitle }}</span
+					>
+				</div>
+			</ng-template>
+		</ng-container>
+	</ng-template>
+	<ng-template #noData>
+		<span class="block pl-[12px]">{{ addressFormGroup.controls.postal_code.value }}</span>
+	</ng-template>
+</ng-container>

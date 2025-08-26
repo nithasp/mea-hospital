@@ -1,0 +1,17 @@
+<app-dialog [description]="'Are you sure you want to Cancel this Admit Request ?'" [icon]="'question-mark'"
+  [status]="'error'" [templateContent]="content" [templateFooter]="footer" [title]="'Cancel Request'">
+</app-dialog>
+
+<ng-template #content>
+  <app-input-textarea [control]="reasonControl" [label]="'Reason'" [placeholder]="'Input Text'" 
+    [maxLength]="300"></app-input-textarea>
+</ng-template>
+
+<ng-template #footer>
+  <app-button [mat-dialog-close]="false" type="button" variant="stroked">
+    <span>Close</span>
+  </app-button>
+  <app-button (clicked)="submit()" [color]="'warn'">
+    <span>Cancel Request</span>
+  </app-button>
+</ng-template>

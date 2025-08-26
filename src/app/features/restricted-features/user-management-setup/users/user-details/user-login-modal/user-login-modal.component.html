@@ -1,0 +1,5 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-modal (submitted)="checkInactiveCondition()" [isLoading]="isSubmitting" [title]="t('Edit Login Details')">
+		<app-user-login-form [isEditMode]="true" [userDetails]="data.userDetails"></app-user-login-form>
+	</app-modal>
+</ng-container>

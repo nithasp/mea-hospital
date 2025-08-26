@@ -1,0 +1,11 @@
+<div class="input-field-group">
+	<div class="input-field field-phone">
+		<input type="text" [(ngModel)]="phoneno" required spellcheck="false" (ngModelChange)="onPhonenoChange($event)" />
+		<label>{{ label_phone }}</label>
+	</div>
+	<span>-</span>
+	<div class="input-field field-phone">
+		<input type="text" [(ngModel)]="phoneext" required spellcheck="false" (ngModelChange)="onPhoneextChange($event)" />
+		<label>{{ label_ext }} </label>
+	</div>
+</div>

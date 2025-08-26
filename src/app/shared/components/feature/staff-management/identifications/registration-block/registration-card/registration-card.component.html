@@ -1,0 +1,85 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="viewData.length || formData.length">
+		<ng-container *ngIf="mode === 'view'; else showLocalData">
+			<div class="grid grid-cols-4 gap-form">
+				<app-block-info-detail
+					*ngFor="let item of viewData; let i = index"
+					[cardImg]="true"
+					[size]="'no-padding'"
+					[isElevated]="false">
+					<div slotCardImg>
+						<app-attachment-view [attachments]="item.images"></app-attachment-view>
+					</div>
+					<div class="flex flex-col">
+						<app-text-info [classRoot]="'text-accent-800 text-label3 font-bold line-clamp-1'">
+							{{ item.title | isEmpty }}
+						</app-text-info>
+						<app-text-info [classRoot]="'line-clamp-1'">{{ item.number | isEmpty }}</app-text-info>
+					</div>
+					<div slotCardAction>
+						<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+							<app-icon [icon]="'more'"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu">
+							<app-button (clicked)="onEditClicked(i, item)" [variant]="'menuItem'">
+								<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("Edit") }}</span>
+							</app-button>
+							<app-button (clicked)="onDeleteClicked(i, item)" [variant]="'menuItem'">
+								<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("Delete") }}</span>
+							</app-button>
+						</mat-menu>
+					</div>
+				</app-block-info-detail>
+			</div>
+		</ng-container>
+		<ng-template #showLocalData>
+			<div class="grid grid-cols-4 gap-form">
+				<app-block-info-detail
+					*ngFor="let item of formData; let i = index"
+					[cardImg]="true"
+					[ngClass]="{ highlighted: i === editIndex }"
+					[size]="'no-padding'">
+					<div slotCardImg>
+						<app-attachment-view [attachments]="item.images"></app-attachment-view>
+					</div>
+					<div>
+						<app-text-info
+							[classRoot]="'text-accent-800 text-label3 font-bold line-clamp-1'"
+							[matTooltip]="item.title | isEmpty"
+							matTooltipPosition="before">
+							{{ item.title | isEmpty }}
+						</app-text-info>
+						<app-text-info
+							[classRoot]="'line-clamp-1'"
+							[matTooltip]="item.number | isEmpty"
+							matTooltipPosition="before"
+							>{{ item.number | isEmpty }}</app-text-info
+						>
+					</div>
+					<div slotCardAction>
+						<app-progress-status-wrapper
+							[errorMessage]="item.errorMessage"
+							[isSaved]="item.isSaved"
+							[isSaving]="item.isSaving">
+							<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+								<app-icon [icon]="'more'"></app-icon>
+							</app-button>
+							<mat-menu #menuOptions="matMenu">
+								<app-button (clicked)="onEditClicked(i, item)" [variant]="'menuItem'" [isDisabled]="i === editIndex">
+									<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+									<span class="text-accent-500">{{ t("Edit") }}</span>
+								</app-button>
+								<app-button (clicked)="onDeleteClicked(i, item)" [variant]="'menuItem'">
+									<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+									<span class="text-accent-500">{{ t("Delete") }}</span>
+								</app-button>
+							</mat-menu>
+						</app-progress-status-wrapper>
+					</div>
+				</app-block-info-detail>
+			</div>
+		</ng-template>
+	</ng-container>
+</ng-container>

@@ -1,0 +1,335 @@
+<ng-container *transloco="let t; read: 'queue'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Monitor Configuration") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Monitor Setting') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-card [classRoot]="'card-table'">
+				<div class="card-top-bar">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						(filtersEmpty)="isFilterEmpty = $event">
+					</app-page-filters>
+
+					<div class="card-cta">
+						<app-button [size]="'md'" (clicked)="addEditSetting()">
+							<app-icon [icon]="'add-new'"></app-icon>
+							<span>{{ t("add_monitor") }}</span>
+						</app-button>
+					</div>
+				</div>
+
+				<app-generic-table
+					[cellTemplate]="{ action: monitorActionTemplate }"
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					[columns]="columns"
+					[data]="dataShow"
+					[elementId]="'monitor-list'"
+					[expansionTemplate]="subTileExpandableTemplate"
+					[pageIndex]="pageNumber - 1"
+					[isLoading]="isLoading"
+					[isExpandable]="true"
+					[isFilterEmpty]="isFilterEmpty"
+					[length]="(totalItems$ | async) || totalItems"></app-generic-table>
+
+				<ng-template #monitorActionTemplate let-col="colDef" let-index="index + 1" let-row>
+					<div class="flex item-centers">
+						<app-button
+							(clicked)="addEditSetting(row)"
+							[elementId]="'monitor-view-' + index"
+							[size]="'md'"
+							[variant]="'icon'">
+							<app-icon [icon]="'edit'"></app-icon>
+						</app-button>
+
+						<app-button
+							class="ml-sm"
+							(clicked)="showMonitor(row)"
+							[elementId]="'monitor-displays-' + index"
+							[status]="'success'"
+							[size]="'md'"
+							[variant]="'icon'">
+							<app-icon [icon]="'display'"></app-icon>
+						</app-button>
+					</div>
+				</ng-template>
+				<ng-template #subTileExpandableTemplate let-col="colDef" let-index="index" let-row>
+					<table class="w-full">
+						<tbody>
+							<!-- title Layout show layout left and layout right -->
+							<tr>
+								<td class="w-[4%] min-w-[4%] mat-mdc-table mat-mdc-cell"></td>
+								<td class="w-[21%] min-w-[21%] mat-mdc-table mat-mdc-cell">
+									<span class="font-bold">{{ t("Layout Left") }}</span>
+								</td>
+								<td class="w-[20%] min-w-[20%] mat-mdc-table mat-mdc-cell">
+									<span *ngIf="functionChecktemplate(row?.template)" class="font-bold">{{ t("Layout Right") }}</span>
+								</td>
+								<td class="w-[2%] min-w-[2%] mat-mdc-table mat-mdc-cell"></td>
+							</tr>
+							<!-- template 1,2 : counter -->
+							<!-- template 3,4 : title for wait call queue -->
+							<tr>
+								<td class="w-[4%] min-w-[4%] mat-mdc-table mat-mdc-cell"></td>
+								<td class="w-[21%] min-w-[21%] mat-mdc-table mat-mdc-cell">
+									<div class="w-3/4 flex">
+										<div class="w-1/2">
+											<span> {{ t("Counter") }}: </span>
+										</div>
+										<div class="w-1/2 bg-red-700">
+											<span>
+												{{ row?.counterLeft }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="w-[20%] min-w-[20%] mat-mdc-table mat-mdc-cell">
+									<div *ngIf="functionChecktemplate(row?.template)" class="w-3/4 flex">
+										<div class="w-1/2">
+											<span> {{ t("Counter") }}: </span>
+										</div>
+										<div class="w-1/2 bg-red-700">
+											<span>
+												{{ row?.counterRight }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="w-[2%] min-w-[2%] mat-mdc-table mat-mdc-cell"></td>
+							</tr>
+							<!-- template 1,2 : Nurse Station  -->
+							<!-- template 3,4 : Title for miss Queue -->
+							<tr>
+								<td class="w-[4%] min-w-[4%] mat-mdc-table mat-mdc-cell"></td>
+								<td class="w-[21%] min-w-[21%] mat-mdc-table mat-mdc-cell">
+									<div class="w-3/4 flex">
+										<div class="w-1/2">
+											<span> {{ t("Nurse Station (1)") }}: </span>
+										</div>
+										<div class="w-1/2 bg-red-700">
+											<span>
+												{{ row?.nursestationLeft }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="w-[20%] min-w-[20%] mat-mdc-table mat-mdc-cell">
+									<div *ngIf="functionChecktemplate(row?.template)" class="w-3/4 flex">
+										<div class="w-1/2">
+											<span> {{ t("Nurse Station (4)") }}: </span>
+										</div>
+										<div class="w-1/2 bg-red-700">
+											<span>
+												{{ row?.nursestationRight }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="w-[2%] min-w-[2%] mat-mdc-table mat-mdc-cell"></td>
+							</tr>
+							<!-- Title for Queue No.  -->
+							<tr>
+								<td class="w-[4%] min-w-[4%] mat-mdc-table mat-mdc-cell"></td>
+								<td class="w-[21%] min-w-[21%] mat-mdc-table mat-mdc-cell">
+									<div class="w-3/4 flex">
+										<div class="w-1/2">
+											<span>{{ t("Title for Queue No. (2)") }}: </span>
+										</div>
+										<div class="w-1/2 bg-red-700">
+											<span>
+												{{ row?.titleforqueuenoLeft }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="w-[20%] min-w-[20%] mat-mdc-table mat-mdc-cell">
+									<div *ngIf="functionChecktemplate(row?.template)" class="w-3/4 flex">
+										<div class="w-1/2">
+											<span>{{ t("Title for Queue No. (5)") }}: </span>
+										</div>
+										<div class="w-1/2 bg-red-700">
+											<span>
+												{{ row?.titleforqueuenoRight }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="w-[2%] min-w-[2%] mat-mdc-table mat-mdc-cell"></td>
+							</tr>
+							<!-- Title for Counter  -->
+							<tr>
+								<td class="w-[4%] min-w-[4%] mat-mdc-table mat-mdc-cell"></td>
+								<td class="w-[21%] min-w-[21%] mat-mdc-table mat-mdc-cell">
+									<div class="w-3/4 flex">
+										<div class="w-1/2">
+											<span>{{ t("Title for Counter (3)") }}: </span>
+										</div>
+										<div class="w-1/2 bg-red-700">
+											<span>
+												{{ row?.titleforcounterLeft }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="w-[20%] min-w-[20%] mat-mdc-table mat-mdc-cell">
+									<div *ngIf="functionChecktemplate(row?.template)" class="w-3/4 flex">
+										<div class="w-1/2">
+											<span>{{ t("Title for Counter (6)") }}: </span>
+										</div>
+										<div class="w-1/2 bg-red-700">
+											<span>
+												{{ row?.titleforcounterRight }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="w-[2%] min-w-[2%] mat-mdc-table mat-mdc-cell"></td>
+							</tr>
+							<!-- title footer -->
+							<tr>
+								<td class="w-[4%] min-w-[4%] mat-mdc-table mat-mdc-cell"></td>
+								<td *ngIf="functionChecktemplate(row?.template)" class="w-[21%] min-w-[21%] mat-mdc-table mat-mdc-cell">
+									<div class="w-3/4 flex">
+										<div class="w-1/2">
+											<span>{{ t("Title for wait call Queue (7)") }}: </span>
+										</div>
+										<div class="w-1/2 bg-red-700">
+											<span>
+												{{ row?.titleforwaitcallqueueFooter }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td
+									*ngIf="!functionChecktemplate(row?.template)"
+									class="w-[21%] min-w-[21%] mat-mdc-table mat-mdc-cell">
+									<div class="w-3/4 flex">
+										<div class="w-1/2">
+											<span>{{ t("Title for wait call Queue (4)") }}: </span>
+										</div>
+										<div class="w-1/2 bg-red-700">
+											<span>
+												{{ row?.titleforwaitcallqueueFooter }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="w-[20%] min-w-[20%] mat-mdc-table mat-mdc-cell">
+									<div *ngIf="functionChecktemplate(row?.template)" class="w-3/4 flex">
+										<div class="w-1/2">
+											<span>{{ t("Title for miss Queue (8)") }}: </span>
+										</div>
+										<div class="w-1/2 bg-red-700">
+											<span>
+												{{ row?.titleformissqueueFooter }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="w-[2%] min-w-[2%] mat-mdc-table mat-mdc-cell"></td>
+							</tr>
+							<tr *ngIf="!functionChecktemplate(row?.template)">
+								<td class="w-[4%] min-w-[4%] mat-mdc-table mat-mdc-cell"></td>
+								<td class="w-[20%] min-w-[20%] mat-mdc-table mat-mdc-cell">
+									<div class="w-3/4 flex">
+										<div class="w-1/2">
+											<span>{{ t("Title for miss Queue (5)") }}: </span>
+										</div>
+										<div class="w-1/2 bg-red-700">
+											<span>
+												{{ row?.titleformissqueueFooter }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="w-[2%] min-w-[2%] mat-mdc-table mat-mdc-cell"></td>
+							</tr>
+
+							<tr>
+								<td class="w-[4%] min-w-[4%] mat-mdc-table mat-mdc-cell"></td>
+								<!-- ? Left -->
+								<td class="w-[21%] min-w-[21%] mat-mdc-table mat-mdc-cell">
+									<span class="font-semibold">{{ t("text_call_title_thai") }}</span>
+									<div class="w-3/4 flex">
+										<div class="w-3/3 bg-red-700">
+											<span>
+												{{ row?.leftCallSoundText1 }}
+											</span>
+											<span class="flex">
+												<span>{{ t("txt_thai") }}: </span>
+												{{ row?.leftCallSoundText2 }}
+											</span>
+											<span class="flex">
+												<span>{{ t("service_thai") }}: </span>
+												{{ row?.leftCallSoundText3 }}
+											</span>
+										</div>
+									</div>
+									<span class="font-semibold">{{ t("text_call_title_en") }}</span>
+									<div class="w-3/4 flex">
+										<div class="w-3/3 bg-red-700">
+											<span>
+												{{ row?.leftCallSoundText1TH }}
+											</span>
+											<span class="flex">
+												<span>{{ t("txt_en") }}: </span>
+												{{ row?.leftCallSoundText2TH }}
+											</span>
+											<span class="flex">
+												<span>{{ t("service_en") }}: </span>
+												{{ row?.leftCallSoundText3TH }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<!-- ? Right -->
+								<td class="w-[21%] min-w-[21%] mat-mdc-table mat-mdc-cell">
+									<span class="font-semibold">{{ t("text_call_title_thai") }}</span>
+									<div class="w-3/4 flex">
+										<div class="w-3/3 bg-red-700">
+											<span>
+												{{ row?.rightCallSoundText1 }}
+											</span>
+											<span class="flex">
+												<span>{{ t("txt_thai") }}: </span>
+												{{ row?.rightCallSoundText2 }}
+											</span>
+											<span class="flex">
+												<span>{{ t("service_thai") }}: </span>
+												{{ row?.rightCallSoundText3 }}
+											</span>
+										</div>
+									</div>
+									<span class="font-semibold">{{ t("text_call_title_en") }}</span>
+									<div class="w-3/4 flex">
+										<div class="w-3/3 bg-red-700">
+											<span>
+												{{ row?.leftCallSoundText1TH }}
+											</span>
+											<span class="flex">
+												<span>{{ t("txt_en") }}: </span>
+												{{ row?.leftCallSoundText2TH }}
+											</span>
+											<span class="flex">
+												<span>{{ t("service_en") }}: </span>
+												{{ row?.leftCallSoundText3TH }}
+											</span>
+										</div>
+									</div>
+								</td>
+								<td class="w-[2%] min-w-[2%] mat-mdc-table mat-mdc-cell"></td>
+							</tr>
+						</tbody>
+					</table>
+				</ng-template>
+			</app-card>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

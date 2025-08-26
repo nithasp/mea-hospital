@@ -1,0 +1,15 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-card [classRoot]="'flex flex-col card-overflow-header'">
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Activity Participation History") }}</div>
+			<app-generic-table
+				[showPaginator]="false"
+				[isResultItemCountVisible]="true"
+				[elementId]="'history-list'"
+				[columns]="columns"
+				[data]="historyList"
+				[isLoading]="isLoading"
+				[isRowHover]="true"></app-generic-table>
+		</app-block-info>
+	</app-card>
+</ng-container>

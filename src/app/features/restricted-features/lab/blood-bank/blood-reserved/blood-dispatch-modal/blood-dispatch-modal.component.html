@@ -1,0 +1,60 @@
+<section *transloco="let t; read: 'labBloodBank'">
+	<app-dialog
+		[isLoading]="isSubmitting"
+		[icon]="'blood'"
+		[title]="t('Dispatch Blood')"
+		[templateContent]="content"
+		[templateFooter]="footer">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<form class="border-y border-hr pt-3" [formGroup]="bloodDispatchFormGroup">
+			<div>
+				<app-input-textarea
+					[control]="bloodDispatchFormGroup.controls.dispatched_note"
+					[elementId]="'dispatch-note'"
+					[label]="t('Note')"
+					[maxLength]="300"
+					class="col-span-full"
+					[label]="t('note')"
+					[placeholder]="t('add_optional_note')">
+				</app-input-textarea>
+				<hr class="col-span-full gap-form-field" />
+
+				<div class="w-full">
+					<span> {{ t("specify_blood_bag_collector") }} </span>
+					<app-select
+						[elementId]="'dispatch-collector'"
+						[isAsyncData]="true"
+						[apiCall]="collectorStaffFilterAPI"
+						[isSearchable]="true"
+						[control]="bloodDispatchFormGroup.controls.collector_staff_id"
+						class="col-span-3"
+						[label]="t('collector')"
+						[placeholder]="t('collector')"
+						(selectionChanged)="collectorValueChanges($event)">
+					</app-select>
+				</div>
+			</div>
+		</form>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex mb-5 w-full justify-between">
+			<div class="text-body3 px-md border-accent-100 flex items-center gap-xxs text-muted py-xs">
+				<span
+					>{{ t("dispatched_by") }}
+					<app-person [data]="currentUser"></app-person>
+				</span>
+			</div>
+			<section class="flex gap-cta">
+				<app-button [mat-dialog-close]="false" type="button" color="accent">
+					<span>{{ t("cancel") }}</span>
+				</app-button>
+				<app-button (clicked)="onDispatchBloods()" [isDisabled]="isSubmitting" [isLoading]="isSubmitting">
+					<span>{{ t("btn_dispatch") }}</span>
+				</app-button>
+			</section>
+		</div>
+	</ng-template>
+</section>

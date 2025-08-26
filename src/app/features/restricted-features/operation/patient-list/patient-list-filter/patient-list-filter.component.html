@@ -1,0 +1,9 @@
+<app-page-filters-compact
+	class="mx-2 block"
+	[filterConfig]="filterConfig"
+	(filtersChanged)="handleFilters($event)"
+	[filterFormData]="sessionFilterData"
+	(filtersReset)="pageFilterReset($event)"
+  [refreshPage]="true"
+	[listingTileEnum]="listingTileEnum.OPERATION_REQUEST_LIST">
+</app-page-filters-compact>

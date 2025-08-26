@@ -1,0 +1,140 @@
+<ng-container *transloco="let t; read: 'inventoryPurchaseOrderReceive'">
+  <section>
+    <div>
+      <app-block-info [contentClass]="'bg-white'">
+        <div slotBlockTitle>{{ t("purchase_info") }}</div>
+        <div class="grid grid-cols-4 gap-4">
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('po_no')+' :' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.po_no | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('erp_po_no') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.erp_po_no | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('stock') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.stock?.stock_name | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('cost_center') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.cost_center | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('vendor_id') +' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.vendor?.vendor_id | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('vendor_name') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.vendor?.vendor_name | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('vat_type') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.vendor?.vat_type?.name  | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('vat_percentage') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.vat_percentage + '%' }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('expect_date') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.expected_date | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('fine_rate_per_day') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.fine_rate_per_day | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('budget_type') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.budget_type | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('budget_sub_type') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.budget_sub_type | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('payment_type') + ' : ' }}</app-text-title>
+            <div class="flex flex-row">
+              <div *ngFor="let payment_method_data of viewModelData?.vendor?.payment_method" class="px-1">
+                <app-text-badge [status]="'primary'">{{ payment_method_data?.name | isEmpty }}</app-text-badge>
+              </div>             
+            </div>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('purchase_type') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.purchase_type?.purchase_type_name | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('project') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.project?.project_name | isEmpty }}</span>
+          </div>
+          <div>
+            <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('po_type') + ' : ' }}</app-text-title>
+            <span class="text-accent-default">{{ viewModelData?.po_type?.name | isEmpty }}</span>
+          </div>
+        </div>
+        <div class="w-full mt-4 mb-2">
+          <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('po_note') + ' : ' }}</app-text-title>
+          <span class="text-accent-400">
+            {{ viewModelData?.po_note| isEmpty }}
+          </span>
+        </div>
+        <div class="mt-2 grid grid-cols-3 items-center gap-4">
+          <div class="grid grid-cols-3 gap-4">
+            <div>
+              <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('egp_no') + ' : ' }}</app-text-title>
+              <span class="text-accent-default">{{  viewModelData?.egp_no | isEmpty }}</span>
+            </div>
+            <div>
+              <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('egp_contract_no') + ' : ' }}</app-text-title>
+              <span class="text-accent-default">{{ viewModelData?.egp_contact_no| isEmpty }}</span>
+            </div>
+            <div>
+              <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('approval_team') + ' : ' }}</app-text-title>
+              <span class="text-accent-default">{{ viewModelData?.approval_team?.name | isEmpty }}</span>
+            </div>
+          </div>
+          <div class="mt-2 grid grid-cols-2 gap-4">
+            <div>
+              <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('pr_no') + ' : ' }}</app-text-title>
+              <span class="text-accent-400" *ngFor="let pr_no of viewModelData?.pr_nos" >
+                {{ pr_no | isEmpty }}
+              </span>              
+            </div>
+            <div>
+              <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('pr_type') + ' : ' }}</app-text-title>
+              <span class="text-accent-default">{{ viewModelData?.purchase_type?.purchase_type_name | isEmpty }}</span>
+            </div>
+          </div>
+          <div class="mt-2 grid grid-cols-1 gap-4 !bg-primary-highlight pt-2 pb-2 pr-4 pl-4" *ngIf=" viewModelData?.document?.original_file_name">
+            <div class="flex items-center rounded bg-white">
+              <div class="w-10 py-15"></div>
+              <div class="flex-auto border-l border-accent-100 pt-2 pb-2 pr-4 pl-4">
+                {{
+                  viewModelData?.document?.original_file_name
+                    ? viewModelData?.document?.original_file_name
+                    : (viewModelData?.document?.file_name | isEmpty)
+                }}               
+                <small class="text-accent-600">                 
+                  {{ t("update_by") }} {{ docUpdatedBy | titlecase }}
+                  {{ docUpdatedtime }}
+                </small>
+              </div>
+              <div class="w-10">
+                <app-icon icon="download" [classRoot]="'text-primary-default'" (clicked)="openFile(viewModelData?.document?.id)">
+                  
+                </app-icon>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="w-full mt-2 mb-2">
+          <app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t('pr_note') + ' : ' }}</app-text-title>
+          <span class="text-accent-400" *ngFor="let pr_note of viewModelData?.pr_notes" >
+            {{ pr_note | isEmpty }}
+          </span>
+        </div>
+      </app-block-info>
+    </div>
+  </section>
+</ng-container>

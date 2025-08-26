@@ -1,0 +1,60 @@
+<div class="flex justify-between" *transloco="let t; read: 'ipd'">
+  <div class="flex gap-xs">
+    <app-button type="button" (clicked)="goUpOneLevel()">
+      <app-icon [icon]="'arrow-left'"></app-icon>
+      <span>{{ t("back") }}</span>
+    </app-button>
+    <app-button *ngIf="currentConfig?.showMedicalRecord" [status]="'white'" (clicked)="openMedicalRecords()">
+      <app-icon [icon]="'i-card'" class="text-primary-default" [size]="'sm'"></app-icon>
+      <span>{{ t("medical_records") }}</span>
+    </app-button>
+    <app-button *ngIf="currentConfig?.showMedicalRecord" [status]="'white'" (clicked)="openMedicalRecords()">
+      <app-icon [icon]="'medication'" class="text-primary-default" [size]="'sm'"></app-icon>
+      <span>{{ t("med_profile") }}</span>
+    </app-button>
+  </div>
+  <div class="flex gap-xs">
+    <section class="bg-white py-1 px-3 rounded shadow-sm flex gap-xs items-center">
+      <div>{{ t("primary_doctor") + " : " }}</div>
+
+      <ng-container *ngIf="!isDoctorView && !is_started_treatment && !isViewOnly; else doctorNameTemplate">
+        <app-select
+          #doctorSelect
+          class="w-64"
+          [classRoot]="'no-floating-placeholder'"
+          [size]="'xs'"
+          [isSearchable]="true"
+          [isClearable]="false"
+          [isSubscript]="false"
+          [isAsyncData]="true"
+          [apiCall]="doctorListApi"
+          [control]="doctorControl"
+          [isDisabled]="isLoading || isDoctorView"
+          (selectionChanged)="onSelectedDoctorChanges($event)">
+        </app-select>
+      </ng-container>
+
+      <ng-template #doctorNameTemplate>
+        <div>{{ currentAdmissionDetails.doctor_name | isEmpty }}</div>
+      </ng-template>
+
+      <ng-container *ngIf="isLoading">
+        <app-loader></app-loader>
+      </ng-container>
+    </section>
+    <ng-container *ngIf="isDoctor || isNurse && opdVisitId">
+      <app-button 
+          [status]="'cyan'" 
+          [isDisabled]="isButtonDisabled()"
+          [isLoading]="completeButtonLoading"
+          (clicked)="isDoctor ? completeDoctorVisit() : completeNurseVisit()">
+          <app-icon [size]="'sm'"></app-icon>
+          <span>{{ getButtonText() }}</span>
+      </app-button>
+  </ng-container>
+    <app-button *ngIf="currentConfig?.showSaveAll" [isLoading]="isSaveAllLoading" (clicked)="onSaveAll()">
+      <app-icon [icon]="'save'" [color]="'primary'" [size]="'sm'"></app-icon>
+      <span>{{ t("save_all") }}</span>
+    </app-button>
+  </div>
+</div>

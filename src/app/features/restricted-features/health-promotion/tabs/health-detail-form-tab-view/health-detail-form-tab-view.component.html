@@ -1,0 +1,101 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-card [classRoot]="'flex flex-col card-overflow-header'">
+		<form [formGroup]="formGroup">
+			<app-block-info>
+				<div slotBlockTitle>{{ t("Health Season") }}</div>
+				<div class="flex gap-form mb-5">
+					<div class="border-r border-r-hr pr-sm space-y-md">
+						<app-avatar [src]="formGroup.get('picture')?.getRawValue()" [size]="'xxxl'" slotProfileImage></app-avatar>
+					</div>
+					<div class="grid-form grid-cols-4 gap-form flex-1">
+						<app-text-info class="col-span-3 mb-7" [title]="t('Season Name')">
+							{{ formGroup.get("title_th")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-7" [title]="t('Status')">
+							{{ formGroup.get("status_name")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-text-info class="col-span-4 mb-7" [title]="t('Description')">
+							{{ formGroup.get("description_th")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<!-- <input
+							(click)="handleClickTestDate()"
+							type="text"
+							placeholder="Datepicker"
+							class="form-control"
+							bsDatepicker
+							#dp="bsDatepicker" /> -->
+						<!-- <select
+							class="custom-select form-control from-select"
+							[(ngModel)]="locale"
+							(ngModelChange)="applyLocale(dp)">
+							<option *ngFor="let loc of locales" [value]="loc">{{ loc }}</option>
+						</select> -->
+						<!-- <div class="col-xs-12 col-12 col-sm-4 col-md-12 col-lg-4 form-group mb-3">
+							<button class="btn btn-success" (click)="dp.show()" [attr.aria-expanded]="dp.isOpen" type="button">
+								Date Picker
+							</button>
+						</div> -->
+					</div>
+				</div>
+				<div class="flex gap-form">
+					<div class="grid-form grid-cols-4 gap-form flex-1">
+						<app-text-info class="mb-7" [title]="t('Start Publish Date')">
+							{{ convertDateTimeToBuddhistFormat(formGroup.get("start_date")?.getRawValue()) | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-7" [title]="t('Start Publish Time')">
+							{{ formGroup.get("start_publish_time")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-7" [title]="t('End Publish Date')">
+							{{ convertDateTimeToBuddhistFormat(formGroup.get("end_date")?.getRawValue()) | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-7" [title]="t('End Publish Time')">
+							{{ formGroup.get("end_publish_time")?.getRawValue() | isEmpty }}
+						</app-text-info>
+					</div>
+				</div>
+			</app-block-info>
+			<app-block-info>
+				<div slotBlockTitle>{{ t("Competition details") }}</div>
+				<div class="flex gap-form">
+					<div class="grid-form grid-cols-4 gap-form flex-1">
+						<app-text-info class="mb-7" [title]="t('Season Type')">
+							{{ formGroup.get("season_type_name")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-text-info
+							*ngIf="seasonTypeValue === seasonTypeEnum.Team || seasonTypeValue === seasonTypeEnum.Department"
+							class="mb-7 justify-between"
+							[title]="t('Minimum Number of Participants')">
+							{{ formGroup.get("total_person_team")?.getRawValue() | isEmpty }} <span>{{ t("People") }}</span>
+						</app-text-info>
+						<app-text-info
+							*ngIf="seasonTypeValue === seasonTypeEnum.Department"
+							class="mb-7"
+							[title]="t('Average Number of Completed Missions')">
+							{{ formGroup.get("average_of_missions")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-input-checkbox
+							*ngIf="seasonTypeValue === seasonTypeEnum.Department"
+							[control]="formGroup.controls.leader_joins"
+							[color]="'primary'"
+							[isChecked]="false"
+							[isDisabled]="true"
+							[label]="t('Participation of Department Head')"></app-input-checkbox>
+						<app-text-info
+							*ngIf="seasonTypeValue === seasonTypeEnum.Department"
+							class="mb-7 col-span-2"
+							[title]="t('Department')">
+							{{ getDivisionListName() | isEmpty }}
+						</app-text-info>
+						<app-input-checkbox
+							*ngIf="seasonTypeValue === seasonTypeEnum.Department"
+							[control]="formGroup.controls.join"
+							[color]="'primary'"
+							[isChecked]="false"
+							[isDisabled]="true"
+							[label]="t('Activity Participation')"></app-input-checkbox>
+					</div>
+				</div>
+			</app-block-info>
+		</form>
+	</app-card>
+</ng-container>

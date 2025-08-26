@@ -1,0 +1,740 @@
+<ng-container *transloco="let t; read: 'procurement'">
+  <ng-container *ngIf="form.controls as controls">
+    <app-accordion>
+      <app-expansion-panel [isAction]="true"
+        [classRoot]="'!rounded-br-none !rounded-bl-none rounded-tl-[6px] rounded-tr-[6px]'"
+        [expanded]="true"
+        [showToggleButtonBeforeTittle]="true"
+        [togglePosition]="'beforeName'"
+        [tittleLabelClass]="'text-body3'"
+        [borderColor]="StatusEnum.primary"
+        [toggleButtonClass]="'!mr-0 !pr-0'">
+        <div slotTitle
+          class="flex flex-row items-center gap-2 pt-4 pb-2">
+          <div class="inline-flex items-center gap-1">
+            <span class="text-h7 text-primary-900">#{{ order }} {{ t("po_no") + " : " }}</span>
+
+            <ng-container [ngSwitch]="true">
+              <ng-container *ngSwitchCase="controls.po_no.value !== null">
+                {{ controls.po_no.value }}
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                <app-select class="w-20"
+                  [elementId]="'po-no'"
+                  [control]="controls.po_prefix"
+                  [placeholder]="t('type_placeholder')"
+                  [label]="t('type_placeholder')"
+                  [isSearchable]="true"
+                  [isClearable]="false"
+                  [isAsyncData]="true"
+                  [isV2Apis]="true"
+                  [apiCallV2]="poNumberListApi"
+                  [isSetDefaultValue]="true"
+                  [setInitialValueAsDefault]="true"
+                  [isSubscript]="false"
+                  [isDisabled]="isDisabled"
+                  (getInitialValueSet)="onPoPrefixChanges($event)"
+                  (selectionChanged)="onPoPrefixChanges($event)"></app-select>
+                <span class="text-body2 text-accent-400"> {{ t("will_be_generated_on_save") }} </span>
+              </ng-container>
+            </ng-container>
+          </div>
+
+          <div class="h-6 w-[1px] bg-hr-darker"></div>
+
+          <div class="inline-flex items-center gap-1">
+            <span class="text-h7 text-primary-900">{{ t("erp_po_no") + " : " }}</span>
+            <ng-container [ngSwitch]="isDisabled">
+              <ng-container *ngSwitchCase="true">
+                {{ controls.erp_po_no.value | isEmpty }}
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                <app-input-text [control]="controls.erp_po_no"
+                  [placeholder]="t('erp_po_no')"
+                  [label]="t('erp_po_no')"
+                  [isSubscript]="false"
+                  [isDisabled]="isDisabled">
+                </app-input-text>
+              </ng-container>
+            </ng-container>
+          </div>
+
+          <div class="h-6 w-[1px] bg-hr-darker"></div>
+
+          <div class="inline-flex items-center gap-1">
+            <span class="text-h7 text-primary-900">{{ t("vendor") + " : " }}</span>
+            <ng-container [ngSwitch]="isNewForm">
+              <ng-container *ngSwitchCase="true">
+                <app-select class="w-52"
+                  [elementId]="'vendor'"
+                  [control]="controls.vendor"
+                  [placeholder]="t('vendor_name_vendor_id')"
+                  [label]="t('vendor_name_vendor_id')"
+                  [isSearchable]="true"
+                  [isClearable]="false"
+                  [isAsyncData]="true"
+                  [isV2Apis]="true"
+                  [apiCallV2]="vendorsApi"
+                  [isSubscript]="false"
+                  [isRequired]="true"
+                  [isDisabled]="isDisabled"
+                  (selectionChanged)="onVendorChanges($event)"></app-select>
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                <div [ngSwitch]="controls.meta_data.value?.vendor?.company_status">
+                  <div *ngSwitchCase="1">
+                    <span class="text-h7 text-primary-default"
+                      [popoverTriggerFor]="companyRemarkPopover"
+                      [popoverTriggerOn]="'hover'">{{ controls.vendor_name.value | isEmpty }}</span>
+
+                    <app-popover #companyRemarkPopover="popover"
+                      [isCustomHTML]="true"
+                      [position]="['above', 'center']"
+                      [classList]="'popover-radius-md popover-dark-bg'">
+                      <div class="flex items-center justify-center p-1">
+                        <span>{{ controls.meta_data.value?.vendor?.company_remark?.company_remark_name | isEmpty }}</span>
+                      </div>
+                    </app-popover>
+                  </div>
+                  <div *ngSwitchDefault>
+                    <span class="text-h7 text-primary-900">{{ controls.vendor_name.value | isEmpty }}</span>
+                  </div>
+                </div>
+                <span class="text-h7 text-accent-default">{{ controls.vendor_id.value | isEmpty }}</span>
+              </ng-container>
+            </ng-container>
+
+            <app-button *ngIf="controls.meta_data.value?.vendor?.alert_setting === 1"
+              [variant]="'icon'"
+              [tooltip]="controls.meta_data.value?.vendor?.alert_message | isEmpty"
+              [size]="'sm'"
+              [status]="'error'">
+              <app-icon [icon]="'info'"
+                [size]="'xs'"></app-icon>
+            </app-button>
+          </div>
+        </div>
+
+        <div slotAction
+          class="flex items-center gap-2">
+          <app-button *ngIf="isViewMode() && !isDisabled"
+            [color]="'accent'"
+            (clicked)="switchToEditMode()">
+            <app-icon [icon]="'edit'"></app-icon>
+            <span> {{ t("edit_item") }}</span>
+          </app-button>
+        </div>
+
+        <section class="flex flex-col gap-4 w-full">
+          <div class="inline-flex items-center gap-2">
+            <span class="text-body3">
+              {{ t("payment_type") + " : " }}
+            </span>
+
+            <app-chip-set [isClickable]="false"
+              [list]="controls.payment_types.value"></app-chip-set>
+
+            <div class="h-3 w-[1px] bg-hr-darker"></div>
+            <div class="h-3 w-[1px] bg-hr-darker"></div>
+
+            <span class="text-body3">
+              {{ t("vat_type") + " : " + (controls.vat_type.value | isEmpty) }}
+            </span>
+
+            <span class="text-body3">
+              {{ t("vat_percent") + " : " + (controls.vat_percent.value | isEmpty) }}
+            </span>
+
+            <div class="h-3 w-[1px] bg-hr-darker"></div>
+
+            <div class="inline-flex items-center gap-1">
+              <span class="text-body3">
+                {{ t("expect_date") + " : " }}
+              </span>
+
+              <app-input-date [control]="controls.expect_date"
+                [elementId]="'expect-date'"
+                [label]="t('expect_date')"
+                [isSubscript]="false"
+                [isDisabled]="isDisabled"
+                suffixIcon="appointment"
+                suffixIconClass="text-primary-default">
+              </app-input-date>
+            </div>
+
+            <div class="h-3 w-[1px] bg-hr-darker"></div>
+
+            <div class="inline-flex items-center gap-1">
+              <span class="text-body3">{{ t("fine_rate_per_day") + " : " }}</span>
+              <app-input-text [control]="controls.fine_rate_per_day"
+                [placeholder]="t('fine_rate_per_day')"
+                [label]="t('fine_rate_per_day')"
+                [isSubscript]="false"
+                [maskPattern]="'999999.99'"
+                [isDisabled]="isDisabled">
+              </app-input-text>
+            </div>
+          </div>
+
+          <hr />
+
+          <div class="grid grid-cols-2 gap-4">
+            <app-input-textarea [control]="controls.po_note"
+              [placeholder]="t('input_text')"
+              [label]="t('po_note')"
+              [rows]="4"
+              [isDisabled]="isDisabled"></app-input-textarea>
+
+            <div class="grid grid-cols-4 gap-4 gap-y-2">
+              <app-input-text [control]="controls.egp_no"
+                [placeholder]="t('egp_no')"
+                [label]="t('egp_no') + ' : '"
+                [isSubscript]="false"
+                [isDisabled]="isDisabled">
+              </app-input-text>
+
+              <app-input-text [control]="controls.egp_contract_no"
+                [placeholder]="t('egp_contract_no')"
+                [label]="t('egp_contract_no') + ' : '"
+                [isSubscript]="false"
+                [isDisabled]="isDisabled">
+              </app-input-text>
+
+              <app-input-text class="col-span-2"
+                [control]="controls.approval_team_name"
+                [placeholder]="t('please_select_approval_team')"
+                [label]="t('approval_team') + ' : '"
+                [isSubscript]="false"
+                [isRequired]="true"
+                [suffixTemplate]="approvalTeamSuffixTemplate"
+                [isReadOnly]="true"
+                [isDisabled]="isDisabled"
+                (click)="isDisabled ? undefined : onSelectTeamMember()">
+                <ng-template #approvalTeamSuffixTemplate>
+                  <app-icon [icon]="'add-new'"
+                    [classRoot]="'text-primary-default'"></app-icon>
+                </ng-template>
+              </app-input-text>
+
+              <app-file-upload-v2 class="col-span-full {{ isDisabled ? '[&_.file-upload]:!bg-accent-100 pointer-events-none [&_.upload-icon]:!bg-accent-100' : '' }}"
+                type="default"
+                [uploadDocuments]="'EXCEL or PDF (Max file size - 2MB)'"
+                [maxFileUploadSize]="'2MB'"
+                [control]="controls.file"
+                [isRequired]="false"
+                [allowMultiple]="false"
+                [uploadEndPoint]="UploadDocumentEnum.PROCUREMENT_INCOMING_PR"
+                [acceptedFileTypes]="acceptedFileTypes"
+                (fileRemoved)="fileRemoved($event)"
+                (fileProcessed)="fileAdded($event)"></app-file-upload-v2>
+            </div>
+          </div>
+
+          <app-card *ngIf="formData()"
+            [classRoot]="'card-table !bg-accent-100'">
+            <!-- [isLoading]="isLoading()" -->
+            <ng-container *ngIf="{ freeTypeOptions: freeType$ | async } as data">
+              <app-generic-form-table [columns]="columns()"
+                [formData]="formData()!"
+                [showPaginator]="false"
+                [cellTemplate]="{
+								index: indexTemplate,
+								item_id_item_name: itemTemplate,
+								qty_sku: qtyTemplate,
+								erp_pr_no: erpPoNoTemplate,
+								asset_no: assetNoTemplate,
+								part_no: partNoTemplate,
+								action: actionTemplate,
+								inventory_type: inventoryTypeTemplate
+							}">
+              </app-generic-form-table>
+
+              <ng-template #indexTemplate
+                let-col="colDef"
+                let-index="index"
+                let-row>
+                <!-- {{ index + 1 }} -->
+                <ng-container *ngIf="!row.controls.is_free_item.value">
+                  {{ getDisplayIndex(index) }}
+                </ng-container>
+              </ng-template>
+
+              <ng-template #itemTemplate
+                let-col="colDef"
+                let-index="index"
+                let-row>
+                <ng-container [ngSwitch]="isViewMode()">
+                  <ng-container *ngSwitchCase="true">
+                    <div class="inline-flex items-center gap-1">
+                      <span class="{{ (row.controls.meta_data?.value?.inventory_item_info?.purchase_text_message_status && !row.controls.is_free_item.value) ? 'cursor-pointer text-primary-default' : 'pointer-events-none' }}"
+                        (click)="(row.controls.meta_data?.value?.inventory_item_info?.purchase_text_message_status && !row.controls.is_free_item.value) ? openPurchaseTextDialog((row.controls.meta_data?.value?.inventory_item_id + ' / ' + row.controls.meta_data?.value?.inventory_item_name), row.controls.meta_data?.value?.inventory_item_info?.purchase_text_message) : undefined">{{ row.controls.meta_data?.value?.inventory_item_id | isEmpty }} / {{ row.controls.meta_data?.value?.inventory_item_name | isEmpty }}</span>
+                      <app-chip-set *ngIf="row.controls.is_free_item.value"
+                        [list]="row.controls.free_type_name.value === FreeTypeEnum.IN_BILL ? t('free_item_type', { type: FreeTypeEnum.IN_BILL }) : t('free_item_type', { type: FreeTypeEnum.OUT_BILL })"
+                        [size]="'md'"
+                        [status]="row.controls.free_type_name.value === FreeTypeEnum.IN_BILL ? 'success' : 'primary'"></app-chip-set>
+                    </div>
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    <div class="grid grid-cols-5 gap-1">
+                      <app-select *ngIf="{ excludeItems: (formData()! | getItemIds$ : row.controls.item_id.value ?? 0 | async) ?? [] } as data"
+                        class="{{ row.value.is_free_item ? 'col-span-3' : 'col-span-full' }}"
+                        [classRoot]="row.value.is_free_item ? 'pt-3 [&_.ng-value-container]:!p-0 [&_.ng-value-container]:!border-0' : 'pt-3'"
+                        [control]="row.controls.item_id"
+                        [isLoading]="isLoading()"
+                        [isAsyncData]="true"
+                        [isSearchable]="true"
+                        [pageConfigV2]="inventoryItemInfoFilter"
+                        [apiCallV2]="row.value.is_free_item ? freeItemInfoApi : itemInfoApi"
+                        [isV2Apis]="true"
+                        [isRequired]="true"
+                        [elementId]="'inventory-item'"
+                        [labelTemplateRef]="labelTemplateRef"
+                        [isDisabled]="!controls.vendor.value || isDisabled"
+                        [isReset]="resetItemSelector()"
+                        [excludeSelectedItems]="true"
+                        [excludeItems]="data.excludeItems"
+                        (getInitialValueSet)="inventoryItemChanges(index, $event)"
+                        (selectionChanged)="inventoryItemChanges(index, $event)">
+                        <ng-template let-index="index"
+                          let-item="data"
+                          let-search="search"
+                          ng-label-tmp
+                          #labelTemplateRef>
+                          <div class="inline-flex items-center gap-1">
+                            <app-chip-set *ngIf="row.value.is_free_item"
+                              [list]="t('free')"
+                              [size]="'md'"
+                              [status]="row.controls.free_type_name.value === FreeTypeEnum.IN_BILL ? 'success' : 'primary'"></app-chip-set>
+                            <span>{{ item?.data?.item_id | isEmpty }}/{{ item?.data?.item_name | isEmpty }}</span>
+                          </div>
+                        </ng-template>
+                      </app-select>
+
+                      <app-select *ngIf="row.controls.is_free_item.value"
+                        class="col-span-2"
+                        [classRoot]="'pt-3 [&_.ng-value-container]:!p-0 [&_.ng-value-container]:!border-0'"
+                        [elementId]="'free-type-select'"
+                        [control]="row.controls.free_type_id"
+                        [options]="data.freeTypeOptions ?? []"
+                        [isLoading]="!data.freeTypeOptions"
+                        [isAsyncData]="false"
+                        [isSearchable]="false"
+                        [isSubscript]="false"
+                        [isSetDefaultValue]="true"
+                        [setInitialValueAsDefault]="row.controls.free_type_id.value ? false : true"
+                        [labelTemplateRef]="labelTemplateRef"
+                        [isClearable]="false"
+                        [isDisabled]="isDisabled"
+                        (selectionChanged)="freeTypeChanges(index, $event)">
+                        <ng-template let-index="index"
+                          let-item="data"
+                          let-search="search"
+                          ng-label-tmp
+                          #labelTemplateRef>
+                          <div class="inline-flex items-center gap-1">
+                            <app-chip-set [list]="item.value"
+                              [size]="'md'"
+                              [status]="item.value === FreeTypeEnum.IN_BILL ? 'success' : 'primary'"></app-chip-set>
+                          </div>
+                        </ng-template>
+                      </app-select>
+                    </div>
+                  </ng-container>
+                </ng-container>
+              </ng-template>
+
+              <ng-template #inventoryTypeTemplate
+                let-col="colDef"
+                let-index="index"
+                let-row>
+                <div class="flex items-center">
+                  <span class="pr-1"> {{ row.controls.meta_data?.value?.inventory_type?.name | isEmpty }}</span>
+                  <app-icon *ngIf="selectedPoType === InventoryPoTypeEnum.HIRING && row.controls.meta_data?.value?.inventory_type?.name !== InventoryTypeEnum.SERVICE"
+                    [isCustomColor]="true"
+                    [matTooltip]="t('service_type_alert')"
+                    [icon]="'info'"
+                    [size]="'sm'"
+                    [classRoot]="'!text-warn-default'"></app-icon>
+                </div>
+              </ng-template>
+
+              <ng-template #qtyTemplate
+                let-col="colDef"
+                let-index="index"
+                let-row>
+                <app-input-text [isRequired]="true"
+                  [control]="row.controls.qty"
+                  [maskPattern]="'000000'"
+                  [isSubscript]="false"
+                  [placeholder]="' '"
+                  [type]="'number'"
+                  [classField]="isViewMode() ? 'borderless pointer-events-none' : 'input-number-no-spin-button'"
+                  [listenValueChange]="true"
+                  [isDisabled]="isDisabled"
+                  (valueChanged)="qtyChanges(row)"></app-input-text>
+              </ng-template>
+
+              <ng-template #erpPoNoTemplate
+                let-col="colDef"
+                let-index="index"
+                let-row>
+                <ng-container [ngSwitch]="isViewMode()">
+                  <ng-container *ngSwitchCase="true">{{ row.controls.is_free_item.value ? "" : row.controls.erp_pr_no.value | isEmpty }}</ng-container>
+                  <ng-container *ngSwitchDefault>
+                    <app-input-text [control]="row.controls.erp_pr_no"
+                      [placeholder]="' '"
+                      [isSubscript]="false"
+                      [classField]="isViewMode() ? 'borderless pointer-events-none' : ''"
+                      [isDisabled]="isDisabled"></app-input-text>
+                  </ng-container>
+                </ng-container>
+              </ng-template>
+
+              <ng-template #assetNoTemplate
+                let-col="colDef"
+                let-index="index"
+                let-row>
+                <ng-container [ngSwitch]="isViewMode()">
+                  <ng-container *ngSwitchCase="true">{{ row.controls.is_free_item.value ? "" : row.controls.asset_no.value | isEmpty }}</ng-container>
+                  <ng-container *ngSwitchDefault>
+                    <app-input-text *ngIf="!row.controls.is_free_item.value"
+                      [control]="row.controls.asset_no"
+                      [placeholder]="' '"
+                      [isSubscript]="false"
+                      [classField]="isViewMode() ? 'borderless pointer-events-none' : ''"
+                      [isDisabled]="isDisabled"></app-input-text>
+                  </ng-container>
+                </ng-container>
+              </ng-template>
+
+              <ng-template #partNoTemplate
+                let-col="colDef"
+                let-index="index"
+                let-row>
+                <ng-container [ngSwitch]="isViewMode()">
+                  <ng-container *ngSwitchCase="true">{{ row.controls.is_free_item.value ? "" : row.controls.part_no.value | isEmpty }}</ng-container>
+                  <ng-container *ngSwitchDefault>
+                    <app-input-text *ngIf="!row.controls.is_free_item.value"
+                      [control]="row.controls.part_no"
+                      [placeholder]="' '"
+                      [isSubscript]="false"
+                      [classField]="isViewMode() ? 'borderless pointer-events-none' : ''"
+                      [isDisabled]="isDisabled"></app-input-text>
+                  </ng-container>
+                </ng-container>
+              </ng-template>
+
+              <ng-template #actionTemplate
+                let-col="colDef"
+                let-index="index"
+                let-row>
+                <div *ngIf="!isViewMode()"
+                  class="inline-flex items-center gap-2 justify-end w-full">
+                  <app-button *ngIf="!row.controls.is_free_item.value"
+                    [color]="'accent'"
+                    [size]="'md'"
+                    (clicked)="addFreeItem(index)">
+                    <app-icon [icon]="'add-new'"
+                      [size]="'sm'"></app-icon>
+                    <span> {{ t("free_item") }}</span>
+                  </app-button>
+
+                  <app-button [isDisabled]="formData()!.length < 2"
+                    [color]="'accent'"
+                    [size]="'md'"
+                    (clicked)="deleteItem(index)">
+                    <app-icon [icon]="'cross'"
+                      [size]="'sm'"></app-icon>
+                  </app-button>
+                </div>
+              </ng-template>
+            </ng-container>
+
+            <section *ngIf="!isViewMode()"
+              class="flex flex-col gap-4 w-full p-3 bg-white">
+              <div class="inline-flex items-center w-full justify-between">
+                <div class="inline-flex items-center gap-2">
+                  <app-button [color]="'accent'"
+                    [size]="'md'"
+                    (clicked)="openFavoriteDialog()">
+                    <app-icon [icon]="'star-outline'"
+                      [size]="'sm'"></app-icon>
+                    <span> {{ t("favorite") }}</span>
+                  </app-button>
+                  <app-button [color]="'accent'"
+                    [size]="'md'">
+                    <app-icon [icon]="'history'"
+                      [size]="'sm'"></app-icon>
+                    <span> {{ t("re_order_po") }}</span>
+                  </app-button>
+                </div>
+                <div class="inline-flex items-center gap-4">
+                  <span class="inline-flex items-center gap-1">
+                    <app-icon [icon]="'info'"
+                      [classRoot]="'text-primary-default'"></app-icon>
+                    {{ t("click_add_or_press_enter_to_another_item") }}
+                  </span>
+                  <div class="h-4 w-[1px] bg-hr-darker"></div>
+                  <app-button [elementId]="'add-more-item'"
+                    [color]="'accent'"
+                    [size]="'md'"
+                    (clicked)="addMore()">
+                    <app-icon [icon]="'add-new'"
+                      [size]="'sm'"></app-icon>
+                    {{ t("add_more") }}
+                  </app-button>
+                </div>
+              </div>
+
+              <div class="inline-flex items-center gap-2 w-full justify-end">
+                <app-button [color]="'accent'"
+                  (clicked)="cancelUpdate()">
+                  <span>{{ t("cancel") }}</span>
+                </app-button>
+                <app-button [isDisabled]="controls.items.invalid"
+                  (clicked)="saveItems()">
+                  <span>{{ t("save") }}</span>
+                </app-button>
+              </div>
+            </section>
+
+            <section *ngIf="isViewMode() && formData()?.length"
+              class="flex w-full items-center justify-end p-3">
+              <div class="grid grid-cols-4 w-3/5 gap-y-2 gap-x-4">
+                <span class="text-label2 col-span-2"> {{ t("sub_total") }} </span>
+                <span class="text-body3 text-end m-auto mr-0"> {{ controls.sub_total.value ?? 0 | formatPrice }} </span>
+                <span *ngIf="controls.net_total.value !== controls.net_total_default.value"
+                  class="text-label3 text-end underline cursor-pointer text-primary-default"
+                  (click)="resetBillReconciliation()"> {{ t("reset") }} </span>
+
+                <span class="text-label2 col-span-2 col-start-1"> {{ t("discount_per_bills") }} </span>
+                <span class="text-body3 text-end m-auto mr-0">
+                  {{ controls.discount_per_bills.value ?? 0 | formatPrice }}
+                </span>
+                <span class="text-label3 text-end"> {{ t("bill_reconciliation") }} </span>
+
+                <span class="text-label2 col-span-2"> {{ t("net_total") }} </span>
+                <ng-container [ngSwitch]="isEditReconcileNetTotal()">
+                  <ng-container *ngSwitchCase="true">
+                    <app-input-text [type]="'number'"
+                      [control]="controls.net_total_temp"
+                      [size]="'xs'"
+                      [placeholder]="'0.00'"
+                      [isSubscript]="false"
+                      [maskPattern]="'999999.99'"
+                      [classField]="'!bg-white input-number-no-spin-button'"
+                      [inputClass]="'text-right'"
+                      [isDisabled]="isDisabled">
+                    </app-input-text>
+                    <div class="grid grid-cols-2 gap-1">
+                      <app-input-text [control]="controls.net_total_reconciliation_temp"
+                        [size]="'xs'"
+                        [placeholder]="'0.00'"
+                        [isSubscript]="false"
+                        [maskPattern]="'999999.99'"
+                        [allowNegativeNumbers]="true"
+                        [classField]="'!bg-white'"
+                        [inputClass]="'text-right'"
+                        [isDisabled]="isDisabled">
+                      </app-input-text>
+                      <div class="inline-flex items-center gap-1 justify-end">
+                        <app-button [size]="'sm'"
+                          [color]="'accent'"
+                          (clicked)="discardEditReconcileNetTotal()">
+                          <app-icon [icon]="'decline-status'"
+                            [size]="'xs'"
+                            [classRoot]="'!text-warn-default'"></app-icon>
+                        </app-button>
+                        <app-button [size]="'sm'"
+                          [color]="'accent'"
+                          [isDisabled]="controls.net_total_temp.invalid"
+                          (clicked)="reconcileNetTotal(); discardEditReconcileNetTotal()">
+                          <app-icon [icon]="'check'"
+                            [size]="'xs'"
+                            [classRoot]="'!text-cyan-default'"></app-icon>
+                        </app-button>
+                      </div>
+                    </div>
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    <span class="text-body3 text-end m-auto mr-0 {{ controls.net_total_default.value !== controls.net_total.value ? '!text-label3 text-primary-default' : '' }}">
+                      {{ controls.net_total.value ?? 0 | formatPrice }}
+                    </span>
+                    <div class="inline-flex gap-1 rounded-xxs bg-accent-200 items-center justify-end">
+                      <span class="text-body3 text-accent-300">{{
+                        controls.net_total_reconciliation.value ?? 0 | formatPrice
+                        }}</span>
+                      <app-button [variant]="'icon'"
+                        [size]="'sm'"
+                        [isDisabled]="isEditReconcileVat() || isEditReconcileGrandTotal() || isDisabled || controls.net_total.value !== controls.net_total_default.value"
+                        (clicked)="editReconcileNetTotal()">
+                        <app-icon [icon]="'edit'"
+                          [size]="'xs'"></app-icon>
+                      </app-button>
+                    </div>
+                  </ng-container>
+                </ng-container>
+
+                <span class="text-label2"> {{ t("vat") }} </span>
+                <ng-container [ngSwitch]="isEditReconcileVat()">
+                  <ng-container *ngSwitchCase="true">
+                    <app-input-text class="inline-flex justify-end"
+                      [control]="controls.vat_temp"
+                      [size]="'xs'"
+                      [placeholder]="'0.00'"
+                      [isSubscript]="false"
+                      [maskPattern]="'percent.2'"
+                      [classField]="'!bg-white !w-1/3'"
+                      [inputClass]="'text-right'"
+                      [isDisabled]="isDisabled">
+                    </app-input-text>
+                    <app-input-text [type]="'number'"
+                      [control]="controls.vat_amount_temp"
+                      [minLimit]="0"
+                      [size]="'xs'"
+                      [placeholder]="'0.00'"
+                      [isSubscript]="false"
+                      [maskPattern]="'999999.99'"
+                      [classField]="'!bg-white input-number-no-spin-button'"
+                      [inputClass]="'text-right'"
+                      [isDisabled]="isDisabled">
+                    </app-input-text>
+                    <div class="grid grid-cols-2 gap-1">
+                      <app-input-text [control]="controls.vat_reconciliation_temp"
+                        [size]="'xs'"
+                        [placeholder]="'0.00'"
+                        [maskPattern]="'999999.99'"
+                        [allowNegativeNumbers]="true"
+                        [isSubscript]="false"
+                        [classField]="'!bg-white input-number-no-spin-button'"
+                        [inputClass]="'text-right'"
+                        [isDisabled]="isDisabled">
+                      </app-input-text>
+                      <div class="inline-flex items-center gap-1 justify-end">
+                        <app-button [size]="'sm'"
+                          [color]="'accent'"
+                          (clicked)="discardEditReconcileVat()">
+                          <app-icon [icon]="'decline-status'"
+                            [size]="'xs'"
+                            [classRoot]="'!text-warn-default'"></app-icon>
+                        </app-button>
+                        <app-button [size]="'sm'"
+                          [color]="'accent'"
+                          [isDisabled]="controls.vat_amount_temp.invalid"
+                          (clicked)="reconcileVat(); discardEditReconcileVat()">
+                          <app-icon [icon]="'check'"
+                            [size]="'xs'"
+                            [classRoot]="'!text-cyan-default'"></app-icon>
+                        </app-button>
+                      </div>
+                    </div>
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    <span class="text-body3 text-end m-auto mr-0 {{ controls.vat_percent.value != controls.vat.value ? '!text-label3 text-primary-default' : '' }}">
+                      {{ controls.vat.value ? (controls.vat.value ?? 0) + "%" : "" }}
+                    </span>
+                    <span class="text-body3 text-end m-auto mr-0 {{ controls.vat_amount_default.value !== controls.vat_amount.value ? '!text-label3 text-primary-default' : '' }}">
+                      {{ controls.vat_amount.value ?? 0 | formatPrice }}
+                    </span>
+                    <div class="inline-flex gap-1 rounded-xxs bg-accent-200 items-center justify-end">
+                      <span class="text-body3 text-accent-300">{{
+                        controls.vat_reconciliation.value ?? 0 | formatPrice
+                        }}</span>
+                      <app-button [variant]="'icon'"
+                        [size]="'sm'"
+                        [isDisabled]="isEditReconcileNetTotal() || isEditReconcileGrandTotal() || isDisabled || controls.net_total.value !== controls.net_total_default.value"
+                        (clicked)="editReconcileVat()">
+                        <app-icon [icon]="'edit'"
+                          [size]="'xs'"></app-icon>
+                      </app-button>
+                    </div>
+                  </ng-container>
+                </ng-container>
+
+                <span class="text-label2 col-span-2"> {{ t("grand_total") }} </span>
+                <ng-container [ngSwitch]="isEditReconcileGrandTotal()">
+                  <ng-container *ngSwitchCase="true">
+                    <app-input-text [type]="'number'"
+                      [control]="controls.grand_total_temp"
+                      [size]="'xs'"
+                      [placeholder]="'0.00'"
+                      [isSubscript]="false"
+                      [maskPattern]="'999999.99'"
+                      [classField]="'!bg-white input-number-no-spin-button'"
+                      [inputClass]="'text-right'"
+                      [isDisabled]="isDisabled">
+                    </app-input-text>
+                    <div class="grid grid-cols-2 gap-1">
+                      <app-input-text [control]="controls.grand_total_reconciliation_temp"
+                        [size]="'xs'"
+                        [placeholder]="'0.00'"
+                        [isSubscript]="false"
+                        [maskPattern]="'999999.99'"
+                        [allowNegativeNumbers]="true"
+                        [classField]="'!bg-white'"
+                        [inputClass]="'text-right'"
+                        [isDisabled]="isDisabled">
+                      </app-input-text>
+                      <div class="inline-flex items-center gap-1 justify-end">
+                        <app-button [size]="'sm'"
+                          [color]="'accent'"
+                          (clicked)="discardEditReconcileGrandTotal()">
+                          <app-icon [icon]="'decline-status'"
+                            [size]="'xs'"
+                            [classRoot]="'!text-warn-default'"></app-icon>
+                        </app-button>
+                        <app-button [size]="'sm'"
+                          [color]="'accent'"
+                          (clicked)="reconcileGrandTotal(); discardEditReconcileGrandTotal()">
+                          <app-icon [icon]="'check'"
+                            [size]="'xs'"
+                            [classRoot]="'!text-cyan-default'"></app-icon>
+                        </app-button>
+                      </div>
+                    </div>
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    <div *ngIf="{ showWarning: (controls.grand_total.value ?? 0) < (controls.meta_data.value?.vendor?.minimum_amount ?? 0) } as data"
+                      class="inline-flex items-center gap-2 m-auto mr-0">
+                      <app-button *ngIf="data.showWarning"
+                        [variant]="'icon'"
+                        [tooltip]="t('the_grand_total_does_not_meet_the_minimum_amount_set_for_this_vendor')"
+                        [size]="'sm'"
+                        [status]="'danger'">
+                        <app-icon [icon]="'info'"
+                          [size]="'xs'"></app-icon>
+                      </app-button>
+                      <span class="text-end {{ data.showWarning ? 'text-label3 text-yellow-600' : 'text-body3' }} {{ controls.grand_total_default.value !== controls.grand_total.value ? '!text-label3 text-primary-default' : '' }}">
+                        {{ controls.grand_total.value ?? 0 | formatPrice }}
+                      </span>
+                    </div>
+
+                    <div class="inline-flex gap-1 rounded-xxs bg-accent-200 items-center justify-end">
+                      <span class="text-body3 text-accent-300">{{
+                        controls.grand_total_reconciliation.value ?? 0 | formatPrice
+                        }}</span>
+                      <app-button [variant]="'icon'"
+                        [size]="'sm'"
+                        [isDisabled]="isEditReconcileVat() || isEditReconcileNetTotal() || isDisabled || controls.net_total.value !== controls.net_total_default.value"
+                        (clicked)="editReconcileGrandTotal()">
+                        <app-icon [icon]="'edit'"
+                          [size]="'xs'"></app-icon>
+                      </app-button>
+                    </div>
+                  </ng-container>
+                </ng-container>
+              </div>
+            </section>
+          </app-card>
+        </section>
+      </app-expansion-panel>
+    </app-accordion>
+
+    <app-update-at-info-v2 *ngIf="controls.updated_at.value"
+      [borderColor]="'border-status-' + StatusEnum.primary"
+      [border]="'bg-white rounded-br-[6px] rounded-bl-[6px]'"
+      [updatedAt]="controls.updated_at.value | isEmpty"
+      [updatedBy]="controls.updated_by_name.value | isEmpty">
+    </app-update-at-info-v2>
+  </ng-container>
+</ng-container>

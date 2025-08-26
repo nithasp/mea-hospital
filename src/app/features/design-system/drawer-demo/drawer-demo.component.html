@@ -1,0 +1,98 @@
+<app-block-info>
+	<div slotBlockTitle>Drawer</div>
+	<div class="demo-block">
+		<app-button (clicked)="toggleDrawer(drawerDefault)">Drawer Default</app-button>
+		<app-button (clicked)="toggleDrawer(drawerDark)">Drawer Dark</app-button>
+		<app-button (clicked)="toggleDrawer(drawerHistory)">Drawer History</app-button>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Backdrop Content</div>
+	<div class="demo-block">
+		<p>
+			Lorem ipsum, dolor sit amet consectetur adipisicing elit. Laudantium ratione ullam mollitia repellendus dolorum
+			debitis error quas veritatis, impedit sequi qui sed alias! Veritatis blanditiis porro odio at accusamus adipisci
+			eaque vero sapiente molestiae fugiat nisi cupiditate, sed eum, error a iusto laboriosam magnam. Totam impedit sed
+			autem vitae harum eaque expedita ad molestiae reprehenderit. Necessitatibus ipsa itaque velit illo totam neque sit
+			minus quam molestiae laborum. Nesciunt, commodi? Dolorum incidunt, consequuntur eligendi autem ipsum explicabo
+			cumque recusandae? Cumque eius accusantium sed ipsam eaque quod ut aperiam distinctio. Facilis earum doloremque
+			temporibus ipsam beatae dolorem sit ad, laboriosam nulla. Blanditiis.
+		</p>
+	</div>
+</app-block-info>
+
+<app-drawer #drawerDark [isBackdrop]="false" [classRoot]="'drawer-dark'">
+	<div slotDrawerHeader>Lorem, ipsum dolor</div>
+	<div class="p-md">
+		<p>
+			Lorem ipsum, dolor sit amet consectetur adipisicing elit. Aliquid tempore officia unde natus quaerat hic similique
+			sapiente, magni mollitia tenetur perferendis dolore officiis ipsam id in earum corporis odio consequatur.
+		</p>
+		<app-button (clicked)="toggleDrawer(drawerDefault)">Another Drawer</app-button>
+	</div>
+</app-drawer>
+
+<app-drawer #drawerDefault [isAutoFocus]="false">
+	<div slotDrawerHeader class="flex items-center gap-xs">
+		<app-button [variant]="'icon'" [color]="'accent'" [size]="'md'" (clicked)="toggleDrawer(drawerDefault)">
+			<app-icon [icon]="'arrow-left'"></app-icon>
+		</app-button>
+		<span>Lorem, ipsum dolor</span>
+	</div>
+	<div class="p-md">
+		<p>
+			Lorem ipsum, dolor sit amet consectetur adipisicing elit. Aliquid tempore officia unde natus quaerat hic similique
+			sapiente, magni mollitia tenetur perferendis dolore officiis ipsam id in earum corporis odio consequatur.
+		</p>
+		<app-button>Button</app-button>
+	</div>
+</app-drawer>
+
+<app-drawer #drawerHistory [isAutoFocus]="false">
+	<div slotDrawerHeader class="flex items-center gap-xs">
+		<app-button [variant]="'icon'" [color]="'accent'" [size]="'md'" (clicked)="toggleDrawer(drawerHistory)">
+			<app-icon [icon]="'arrow-left'"></app-icon>
+		</app-button>
+		<span>History</span>
+	</div>
+	<div class="timeline-root">
+		<div class="timeline-line"></div>
+		<div class="timeline-list">
+			<div class="timeline-item">
+				<div class="flex items-center gap-md relative">
+					<span class="timeline-dot"></span>
+					<app-avatar [initials]="'AD'" [size]="'md'"></app-avatar>
+					<div class="flex flex-col font-medium text-accent-500">
+						<span class="font-semibold text-accent-900">Miss. Sinn Chiwpreecha</span>
+						<span>12 hours ago</span>
+					</div>
+				</div>
+				<div>
+					<ul class="list-disc list-inside">
+						<li>Send note to “xxx” Department</li>
+						<li>Change the priority to “High”</li>
+						<li>Change the date from 12/03-12/04</li>
+					</ul>
+				</div>
+			</div>
+			<div class="timeline-item">
+				<div class="flex items-center gap-md relative">
+					<span class="timeline-dot"></span>
+					<app-avatar [initials]="'AD'" [size]="'md'"></app-avatar>
+					<div class="flex flex-col font-medium text-accent-500">
+						<span class="font-semibold text-accent-900">Miss. Sinn Chiwpreecha</span>
+						<span>12 hours ago</span>
+					</div>
+				</div>
+				<div>
+					<ul class="list-disc list-inside">
+						<li>Send note to “xxx” Department</li>
+						<li>Change the priority to “High”</li>
+						<li>Change the date from 12/03-12/04</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</app-drawer>

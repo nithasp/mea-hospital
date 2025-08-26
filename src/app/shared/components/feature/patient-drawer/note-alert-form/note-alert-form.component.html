@@ -1,0 +1,165 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-note-alert-drawer-card
+		(deleteClicked)="deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[editIndex]="editIndex"
+		[formData]="locallyAddedAlertNotes"
+		[mode]="isEditMode ? 'edit' : 'view'">
+	</app-note-alert-drawer-card>
+
+	<div class="h-full grid grid-rows-[1fr_auto]">
+		<div class="p-4 grid-form grid-cols-1 gap-form overflow-auto">
+			<div class="w-full">
+				<app-search-shortcut
+					(shortcutNoteClick)="onShortcutNoteClick($event)"
+					[shortcutType]="shortcutEnum.ALERT_NOTE"></app-search-shortcut>
+			</div>
+			<app-form-action-wrapper
+				(formAdded)="addNewForm($event)"
+				(formReset)="resetForm()"
+				[validatorFnConfig]="validatorConfig"
+				[group]="noteAlertForm"
+				[editIndex]="editIndex"
+				[showAddMoreOption]="true">
+				>
+				<div form>
+					<app-input-textarea
+						[control]="noteAlertForm.controls.note"
+						[elementId]="'alert-note'"
+						[label]="t('Note Title')"
+						class="col-span-full"></app-input-textarea>
+
+					<app-input-checkbox
+						(selectionChanged)="onCompanyWideChange($event)"
+						[color]="'primary'"
+						[control]="noteAlertForm.controls.sendToAllInstitutions"
+						[label]="t('Companywide')"
+						[classLabel]="'text-muted'"
+						[class]="'mt-[4px]'">
+					</app-input-checkbox>
+					<div class="flex flex-col gap-2">
+						<app-select
+							(selectionChanged)="setInstitution($event)"
+							(selectionChipRemoved)="setInstitution($event)"
+							[apiCall]="institutesDropdown"
+							[appearance]="'outline'"
+							[control]="noteAlertForm.controls.instituteId"
+							[elementId]="'note-inst'"
+							[isAsyncData]="true"
+							[isRequired]="true"
+							[chipData]="chipData"
+							[isMultiple]="true"
+							[isChipVisible]="true"
+							[isPaginatedData]="false"
+							[showMultiLabelName]="true"
+							[isEdit]="isEdit"
+							[pageSize]="-1"
+							[isReset]="isResetInstitution"
+							[isChipDataToggle]="isChipDataToggleIns()"
+							[showHeaderTemplate]="true"
+							[showFooterTemplate]="true"
+							[label]="t($any(noteAlertForm.controls.msoTypeValue)?.value)"
+							[placeholder]="t('Institution')"
+							[showCheckbox]="true"
+							[isDependent]="true"
+							[appendTo]="false"
+							[isSearchable]="true"
+							[isHeaderChip]="true"
+							[classRoot]="'note-dropdown-scroll-list'">
+						</app-select>
+						<app-select
+							(selectionChanged)="setDepartmentName($event)"
+							(selectionChipRemoved)="setDepartmentName($event)"
+							[apiCall]="departmentList"
+							[appearance]="'outline'"
+							[control]="noteAlertForm.controls.departmentId"
+							[elementId]="'note-dept'"
+							[isAsyncData]="true"
+							[pageSize]="-1"
+							[isPaginatedData]="false"
+							[isMultiple]="true"
+							[isChipVisible]="true"
+							[isReset]="isResetDepartment"
+							[isChipDataToggle]="isChipDataToggleDept()"
+							[isEdit]="isEditDept"
+							[showHeaderTemplate]="true"
+							[showFooterTemplate]="true"
+							[label]="t('Department')"
+							[placeholder]="t('Department')"
+							[showCheckbox]="true"
+							[isDependent]="true"
+							[isSearchable]="true"
+							[appendTo]="false"
+							[isHeaderChip]="true"
+							[classRoot]="'note-dropdown-scroll-list'">
+						</app-select>
+
+						<app-select
+							(selectionChanged)="onSelectionChange($event)"
+							[apiCall]="nursingStation"
+							[control]="noteAlertForm.controls.nursingStation"
+							[elementId]="'note-ns-station'"
+							[isAsyncData]="true"
+							[isPaginatedData]="false"
+							[isMultiple]="true"
+							[pageSize]="-1"
+							[isChipVisible]="true"
+							[isEdit]="isEditStation"
+							[isChipDataToggle]="isChipDataToggleStation()"
+							[showHeaderTemplate]="true"
+							[showFooterTemplate]="true"
+							[isReset]="isResetNursingStation"
+							[placeholder]="t('Station')"
+							[showCheckbox]="true"
+							[isSearchable]="true"
+							[isDependent]="true"
+							[isHeaderChip]="true">
+						</app-select>
+
+						<app-master-select
+							[type]="masterDataEnum.NOTE_PRIORITY"
+							[includedKeys]="[notePriorityEnum.HIGH, notePriorityEnum.MEDIUM, notePriorityEnum.LOW]"
+							[control]="noteAlertForm.controls.priorityId"
+							(selectionChanged)="onPriorityChange($event)"
+							[elementId]="'alert-note-priority'"
+							[isRequired]="false"
+							[isAsyncData]="true"
+							[label]="t('Priority')"
+							[placeholder]="t('Priority')"
+							class="w-full">
+						</app-master-select>
+
+						<app-input-date-range
+							#inputDateRangeComponent
+							[label]="t('Start Date - End Date')"
+							[control]="noteAlertForm.controls.dateRange"
+							[endDatePlaceholder]="t('End Date')"
+							[startDatePlaceholder]="t('Start Date')"
+							[isSubscript]="false"></app-input-date-range>
+
+						<app-input-checkbox
+							(selectionChanged)="onOnlyForCurrentVisit($event)"
+							*ngIf="data?.allowVisitRestriction"
+							[label]="t('Available for this visit only')"
+							[control]="noteAlertForm.controls.onlyForCurrentAppointment"></app-input-checkbox>
+					</div>
+				</div>
+			</app-form-action-wrapper>
+		</div>
+		<div class="p-4 flex justify-end gap-md items-center">
+			<app-button (clicked)="closeNoteActionDrawer()" [elementId]="'cli-can'" type="button" variant="basic">
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>{{ t("Cancel") }}</span>
+			</app-button>
+			<app-button
+				(clicked)="saveAlertNote()"
+				[elementId]="'alert-save'"
+				[isDisabled]="isSaving"
+				[isLoading]="isSaving"
+				type="button">
+				<span>{{ t("Save") }}</span>
+				<app-icon [icon]="'check'"></app-icon>
+			</app-button>
+		</div>
+	</div>
+</ng-container>

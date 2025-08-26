@@ -1,0 +1,187 @@
+<ng-container *transloco="let t; read: 'appointmentManagement'">
+
+	<app-card [classRoot]="'card-table'">
+		<div class="card-top-bar !pb-4">
+			<div class="flex items-center gap-xs">
+				<app-page-filters-compact [filterConfig]="filterConfigSearch"
+					(filtersChanged)="handleFiltersSearch($event)"
+					[filterFormData]="sessionFilterData"
+					(filtersEmpty)="pageFilterReset($event)"></app-page-filters-compact>
+
+				<app-input-date-range classField="!w-70"
+					[elementId]="'filter-date-range'"
+					[label]="t('requested_date')"
+					[control]="filterDateRangeFormControl"
+					[isSubscript]="false"></app-input-date-range>
+
+				<app-select #nurseStation
+					class="w-40"
+					[elementId]="'filter-hospital'"
+					[isAsyncData]="true"
+					[control]="filterHospitalControl"
+					[label]="t('hospital_clinic')"
+					[isSubscript]="false"
+					[apiCall]="hospitalListApi"
+					[isDisabled]="isFiltersLoading"
+					[placeholder]="t('hospital_clinic')">
+				</app-select>
+			</div>
+		</div>
+		<app-generic-table [cellTemplate]="{
+					status: statusTemplate,
+					action: viewActionTemplate,
+          diagnosis: diagnosisTemplate
+				}"
+			[data]="requestedScheduledList"
+			[columns]="columns"
+			[elementId]="'compleate-appointment-list'"
+			[isFilterEmpty]="isFilterEmpty"
+			[isResultItemCountVisible]="true"
+			[length]="totalItems"
+			[pageIndex]="pageNumber - 1"
+			[showToolbar]="true"
+			[showColumnMenuButton]="false"
+			[columnHideable]="true"
+			[columnSortable]="true"
+			[columnPinnable]="false"
+			[showColumnMenuHeader]="true"
+			[columnMenuHeaderText]="t('customize_table')"
+			[headerTemplateCloseIcon]="'cross'"
+			[headerTemplateCloseIconColor]="'accent'"
+			[columnChangeType]="'submit'"
+			[showColumnMenuFooter]="true"
+			[isLoading]="isLoading"
+			[isRowHover]="true"
+			(pageChanged)="pageChanged($event)"
+			(rowCellClicked)="onTableRowClicked($event)"
+			(sortChanged)="sortChanged($event)"
+			(columnChange)="onColumnChange($event)">
+		</app-generic-table>
+
+		<ng-template #patientNameTemplate
+			let-col="colDef"
+			let-index="index"
+			let-row>
+			{{ row.patientName | translateData: row.patientLocalName | isEmpty }}
+		</ng-template>
+
+		<ng-template #profilePicTemplate
+			let-col="colDef"
+			let-index="index"
+			let-row>
+			<app-avatar [classRoot]="'border border-accent-200'"
+				[initials]="row.patientName?.charAt(0)"
+				[size]="'md'"
+				[src]="row.profilePicture"
+				[isRounded]="true">
+			</app-avatar>
+		</ng-template>
+
+		<ng-template #unregisteredIconTemplate
+			let-col="colDef"
+			let-index="index"
+			let-row>
+			<app-icon *ngIf="row.registrationStatusName === RegistrationStatusEnum.UNREGISTERED"
+				class="text-yellow-600"
+				[icon]="'temp-hn'"
+				[message]="t('unregistered')"></app-icon>
+		</ng-template>
+
+		<ng-template #aptIDandNameTemplate
+			let-col="colDef"
+			let-index="index"
+			let-row>
+			{{ row.id }} / {{ row.appointmentType.name | isEmpty }}
+		</ng-template>
+
+		<ng-template #hospitalClinicTemplate
+			let-col="colDef"
+			let-index="index"
+			let-row>
+			{{ row.hospitalName | isEmpty }} / {{ row.hospitalName?.name | isEmpty }}
+		</ng-template>
+
+		<ng-template #departmentStationTemplate
+			let-col="colDef"
+			let-index="index"
+			let-row>
+			{{ row.departmentName | isEmpty }}
+		</ng-template>
+
+		<ng-template #diagnosisTemplate
+			let-col="colDef"
+			let-index="index"
+			let-row>
+			<app-appointment-diagnosis-template [diagnosis_list]="row.diagnosis_list"></app-appointment-diagnosis-template>
+		</ng-template>
+
+		<ng-template #paymentTypeTemplate
+			let-col="colDef"
+			let-index="index"
+			let-row>
+			<app-chip-set [isClickable]="false"
+				[list]="row.payorType"
+				[isConcealPatient]="row.isConcealPatient"
+				(chipItemClicked)="openPaymentTypeDetailDialog($event, row)"
+				size="md"
+				[isWrap]="false"></app-chip-set>
+		</ng-template>
+
+		<ng-template #paymentPlanTemplate
+			let-col="colDef"
+			let-index="index"
+			let-row>
+			<app-chip-set [isClickable]="false"
+				[list]="row.payorPlan"
+				[isConcealPatient]="row.isConcealPatient"
+				size="md"
+				[isWrap]="false"></app-chip-set>
+		</ng-template>
+
+		<ng-template #noteTemplate
+			let-index="index"
+			let-row>
+			<div>{{ row?.requested_date | isEmpty }}</div>
+		</ng-template>
+
+		<ng-template #statusTemplate
+			let-col="colDef"
+			let-index="index"
+			let-row>
+			<span class="inline-flex gap-1">
+				{{ row?.appointmentStartTime | isEmpty }}
+			</span>
+		</ng-template>
+
+		<ng-template #investigationTemplate
+			let-col="colDef"
+			let-index="index"
+			let-row>
+			<div class="flex gap-1">
+				<div class="flex items-center text-muted gap-1 p-1 bg-accent-100 rounded-[1px]">
+					<app-icon [icon]="'lab'"
+						[classRoot]="'text-muted'"></app-icon>
+					<span class="px-2">{{row?.lab_total_count | isEmpty}}</span>
+				</div>
+				<div class="flex items-center text-muted gap-1 p-1 bg-accent-100 rounded-[1px]">
+					<app-icon [icon]="'radiology'"></app-icon>
+					<span class="px-2">{{row?.radiology_total_count | isEmpty}}</span>
+				</div>
+			</div>
+		</ng-template>
+
+		<ng-template #viewActionTemplate
+			let-col="colDef"
+			let-index="index"
+			let-row>
+			<app-button (clicked)="onViewAppointment(row)"
+				[color]="'accent'"
+				[size]="'md'">
+				<app-icon [icon]="'eye-open'"
+					[color]="'primary'"
+					[size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("View") }}</span>
+			</app-button>
+		</ng-template>
+	</app-card>
+</ng-container>

@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<ng-container *ngFor="let item of displayList">
+		<app-block-info [classRoot]="'!bg-highlight'" [isBlockContent]="false">
+			<div slotBlockTitle>{{ item.date | commonDate : "EEEE, MMMM d, y" }}</div>
+			<ng-container *ngFor="let data of item.value">
+				<div class="flex items-center justify-between px-5 py-2 border-b border-accent-200 bg-white gap-4" (click)="onClickEvent(data)">
+					<div class="flex items-center gap-8">
+						<span class="min-w-[135px]">
+							{{ data.start | commonTime : "HH:mm" : true | isEmpty }} -
+							{{ data.end | commonTime : "HH:mm" : true | isEmpty }}
+						</span>
+						<div class="flex items-center gap-4">
+							<app-text-badge [status]="'danger'" [isInverse]="true" [isRounded]="true" [size]="'xs'"></app-text-badge>
+							<div class="flex items-center gap-4 ml-2">
+								<span>{{ data.meta.doctor.firstLastWithInitials }}</span>
+								<p class="text-body3 font-semibold">{{ data?.meta.departmentName | isEmpty }}</p>
+								<app-chip-set [list]="data.meta.appointmentTypeValue" [size]="'md'" [status]="'neutral'"></app-chip-set>
+							</div>
+						</div>
+					</div>
+				</div>
+			</ng-container>
+		</app-block-info>
+	</ng-container>
+</ng-container>

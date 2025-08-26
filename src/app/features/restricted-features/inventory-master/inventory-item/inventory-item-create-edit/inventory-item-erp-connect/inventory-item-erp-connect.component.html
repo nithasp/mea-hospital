@@ -1,0 +1,173 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+	<div class="mt-4">
+		<app-card>
+			<div class="p-2">
+				<div class="flex gap-3 items-center">
+					<span class="font-medium text-primary-900 text-label2 w-1/3">{{ t("erp_connect") }}:</span>
+					<div class="flex gap-3 items-center">
+						<app-button [color]="'accent'" [isDisabled]="isView || true">
+							<app-icon [icon]="'sync'"></app-icon>
+							<span>{{ t("erp_sync") }}</span>
+						</app-button>
+
+						<span class="font-medium text-primary-900 text-label2"> {{ t("latest_sync_on") }} : </span>
+						<span>
+							{{ "-" }}
+						</span>
+
+						<app-input-radio [isSubscript]="false" [data]="purchaseOptions" />
+
+						<ng-container *ngIf="!isView; else viewStsTempl">
+							<app-input-slide-toggle
+								[labelPosition]="'before'"
+								[isChecked]="false"
+								[title]="t('erp_active_Status')"
+								[isDisable]="isView || true" />
+						</ng-container>
+						<ng-template #viewStsTempl>
+							<div class="flex items-center">
+								<app-text-info [title]="t('active_status')"> </app-text-info>
+								<app-chip-status
+									[classRoot]="'ml-2'"
+									[size]="'md'"
+									[activeStatusIcon]="'status'"
+									[activeStatusIconShow]="true"
+									[activeStatusText]="itemDetails.erp_active_Status ? t('active') : t('inactive')"
+									[activeStatus]="itemDetails.erp_active_Status ? statusEnum.active : statusEnum.inactive"
+									[isClickable]="false"></app-chip-status>
+							</div>
+						</ng-template>
+					</div>
+				</div>
+
+				<div class="flex gap-3 mt-4">
+					<div class="w-1/2">
+						<div class="flex gap-3">
+							<app-input-text
+								class="w-2/5"
+								[placeholder]="t('epr_item_code')"
+								[label]="t('epr_item_code')"
+								[isDisabled]="isView || true" />
+
+							<app-input-text
+								class="w-3/5"
+								[placeholder]="t('epr_item_name')"
+								[label]="t('epr_item_name')"
+								[isDisabled]="isView || true" />
+						</div>
+						<div class="flex gap-3">
+							<app-input-text
+								class="w-2/5"
+								[placeholder]="t('epr_item_group_id')"
+								[label]="t('epr_item_group_id')"
+								[isDisabled]="isView || true" />
+
+							<app-input-text
+								class="w-3/5"
+								[placeholder]="t('epr_item_group_name')"
+								[label]="t('epr_item_group_name')"
+								[isDisabled]="isView || true" />
+						</div>
+
+						<div class="flex gap-3">
+							<app-input-text
+								class="w-2/5"
+								[placeholder]="t('gl_id')"
+								[label]="t('gl_id')"
+								[isDisabled]="isView || true" />
+
+							<app-input-text
+								class="w-3/5"
+								[placeholder]="t('gl_name')"
+								[label]="t('gl_name')"
+								[isDisabled]="isView || true" />
+						</div>
+
+						<div class="flex gap-3">
+							<app-input-text
+								class="w-[50%]"
+								[classField]="'!bg-white'"
+								[elementId]="'unit_su'"
+								[isSubscript]="false"
+								[suffixTemplate]="suUnitTemplate"
+								[label]="t('unit_su')"
+								[placeholder]="t('unit_su')"
+								[isDisabled]="isView || true">
+								<ng-template #suUnitTemplate>
+									<app-select
+										class="flex justify-end min-w-[120px] mr-[9px] border-l-0"
+										[isSubscript]="false"
+										[classRoot]="'w-[96%]'"
+										[isAsyncData]="false"
+										[isSearchable]="false"
+										[isDisabled]="isView || true">
+									</app-select>
+								</ng-template>
+							</app-input-text>
+
+							<app-input-text
+								class="w-[50%]"
+								[placeholder]="t('unit_du')"
+								[label]="t('unit_du')"
+								[suffixTemplate]="glUnitTemplate"
+								[isDisabled]="isView || true">
+								<ng-template #glUnitTemplate>
+									<span class="text-accent-300"> {{ "unit" }} </span>
+								</ng-template>
+							</app-input-text>
+						</div>
+					</div>
+
+					<div class="w-1/2">
+						<app-text-info [title]="t('erp_item_status')">-</app-text-info>
+
+						<div class="flex mt-4">
+							<app-text-info class="w-1/2" [title]="t('erp_material_type')">-</app-text-info>
+							<app-text-info class="w-1/2" [title]="t('erp_plant_id')">-</app-text-info>
+						</div>
+						<ng-container *ngIf="!isView; else viewerpStsTempl">
+							<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+								<div slotCardTitle class="flex justify-between w-full">
+									<span>{{ t("erp_sync_cost_status") }}</span>
+									<div>
+										<app-input-slide-toggle
+											[isChecked]="false"
+											[isDisable]="isView || true"
+											[isToggleGray]="true"
+											[size]="'sm'"
+											[elementId]="'erp_sync_cost_status_toggle'" />
+									</div>
+								</div>
+								<div slotCardContent>
+									<section class="grid-cols-1 gap-form grid-form">
+										<app-input-text
+											class="!bg-white"
+											[placeholder]="t('erp_unit_cost')"
+											[label]="t('erp_unit_cost')"
+											[isSubscript]="false"
+											[isDisabled]="isView || true" />
+									</section>
+								</div>
+							</app-card-inner>
+						</ng-container>
+						<ng-template #viewerpStsTempl>
+							<app-text-info [title]="t('erp_sync_cost_status')">
+								<div class="flex items-center">
+									<app-chip-status
+										[classRoot]="''"
+										[size]="'md'"
+										[activeStatusIcon]="'status'"
+										[activeStatusIconShow]="true"
+										[activeStatusText]="itemDetails.erp_sync_cost_status ? t('active') : t('inactive')"
+										[activeStatus]="itemDetails.erp_sync_cost_status ? statusEnum.active : statusEnum.inactive"
+										[isClickable]="false"></app-chip-status>
+									<span class="text-accent-900 ml-3"> {{ itemDetails.erp_unit_cost | isEmpty }}</span>
+								</div>
+							</app-text-info>
+						</ng-template>
+					</div>
+				</div>
+			</div>
+		</app-card>
+	</div>
+</ng-container>

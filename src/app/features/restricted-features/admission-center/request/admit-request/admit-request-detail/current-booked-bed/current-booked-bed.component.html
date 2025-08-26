@@ -1,0 +1,181 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+  <section class="bg-white" *ngIf="admitRequestDetails.id">
+    <app-block-info>
+      <div slotBlockTitle>
+        <ng-container *ngIf="isEdit else viewTittle;">
+          <span>
+            {{t('current_booked_bed')}}
+          </span>
+        </ng-container>
+        <ng-template #viewTittle>
+          <span>
+            {{t('booked_bed_details')}}
+          </span>
+        </ng-template>
+      </div>
+      <section *ngIf="admitRequestDetails.booked_beds.length; else bedNotBooked">
+        <section class="flex justify-between w-full p-2">
+          <section class="flex items-center">
+            <span class="text-body1 text-primary-900 font-medium">
+              {{t('an')}}: {{admitRequestDetails.admission_ref}}
+            </span>
+            <app-chip-set class="ml-2" [list]="admitRequestDetails.admit_status.name" [status]="statusForAdmitStatus.get(admitRequestDetails.admit_status.name) ?? 'primary'" [size]="'md'">
+            </app-chip-set>
+          </section>
+          <section class="flex gap-xs items-center">
+            <div class="flex gap-xs">
+              <app-icon [classRoot]="'text-primary-default'" [icon]="'time'"></app-icon>
+              <span>{{t('admitted_date_time')}}:</span>
+              <span>{{admitRequestDetails.start_date}}&nbsp;{{admitRequestDetails.start_time}}</span>
+            </div>
+            <div class="flex gap-xs">
+              <app-icon [classRoot]="'text-primary-default'" [icon]="'doctor'"></app-icon>
+              <span>{{t('primary_doctor')}}:</span>
+              <span>{{admitRequestDetails.doctor_name}}</span>
+            </div>
+            <app-button [elementId]="'print-booked-bed-form'" [color]="'accent'" [size]="'sm'" (clicked)="openBookedBedModal(admitRequestDetails)">
+              <app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+              <span> {{ t('print_booked_bed_form') }}</span>
+            </app-button>
+            <app-button [elementId]="'con-per-add-more'" [color]="'accent'" [size]="'sm'" (clicked)="openPrintModal(admitRequestDetails)">
+              <app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+              <span> {{ t('print_sticker') }}</span>
+            </app-button>
+          </section>
+
+        </section>
+        <section class="bg-primary-highlight w-full">
+          <div class="grid grid-cols-5 gap-4 p-2">
+            <div class="flex gap-xs items-center">
+              <span class="text-body1 text-primary-900 font-medium">
+                {{t('hospital')}} : 
+              </span>
+              <span class="">
+               {{bedDetails.bed_info.room_info?.ward?.hospital_name}}
+              </span>
+            </div>
+            <div class="flex gap-xs items-center">
+              <span class="text-body1 text-primary-900 font-medium">
+                {{t('building')}} : 
+              </span>
+              <span class="">
+                {{bedDetails.bed_info.room_info?.ward?.building_name}}
+              </span>
+            </div>
+            <div class="flex gap-xs items-center">
+              <span class="text-body1 text-primary-900 font-medium">
+                {{t('floor')}} : 
+              </span>
+              <span class="">
+                {{bedDetails.bed_info.room_info?.ward?.floor_name}}
+              </span>
+            </div>
+            <div class="flex gap-xs items-center col-span-2">
+              <span class="text-body1 text-primary-900 font-medium">
+                {{t('department')}} : 
+              </span>
+              <span class="">
+                {{bedDetails.bed_info.room_info?.ward?.department_name}}
+              </span>
+            </div>
+            <div class="flex gap-xs items-center">
+              <span class="text-body1 text-primary-900 font-medium">
+                {{t('ward')}} : 
+              </span>
+              <span class="">
+                {{bedDetails.bed_info.room_info?.ward?.ward_name}}
+              </span>
+            </div>
+            <div class="flex gap-xs items-center">
+              <span class="text-body1 text-primary-900 font-medium">
+                {{t('nurse_station')}} : 
+              </span>
+              <span class="">
+                {{bedDetails.bed_info.room_info?.ward?.station_name}}
+              </span>
+            </div>
+            <div class="flex gap-xs items-center">
+              <span class="text-body1 text-primary-900 font-medium">
+                {{t('room_type')}} : 
+              </span>
+              <span class="">
+                {{bedDetails.bed_info.room_info?.room_type?.room_type}}
+              </span>
+            </div>
+            <div class="flex gap-xs items-center">
+              <span class="text-body1 text-primary-900 font-medium">
+                {{t('room_no')}} : 
+              </span>
+              <span class="">
+                {{bedDetails.bed_info.room_info?.room_number}}
+              </span>
+            </div>
+            <div class="flex gap-xs items-center">
+              <span class="text-body1 text-primary-900 font-medium">
+                {{t('bed_no')}} : 
+              </span>
+              <span class="">
+                {{bedDetails.bed_info.bed_no}}
+              </span>
+            </div>
+         </div>
+        </section>
+
+        <div class="w-full mt-4">
+          <div class="flex gap-xs items-center">
+            <span class="text-label2 text-primary-900 font-medium">
+              {{t('book_bed_note')}} : 
+            </span>
+            <span class="">
+              <p>{{bedDetails.note | isEmpty}}</p>
+            </span>
+          </div>
+        </div>
+        <section class="mt-4 w-[40%]" *ngIf="bedDetails.images?.id">
+					<app-block-info-detail [cardImg]="true" [size]="'no-padding'">
+						<div slotCardImg>
+							<img [height]="200" [src]="'/assets/images/pdf.png'" alt="image files" [width]="200" />
+						</div>
+						<div class="flex flex-col">
+							<app-text-title [classRoot]="'text-accent-800 text-body2'" [spacingBottom]="'5px'" [isSemiBold]="false">
+								{{ bedDetails.images.file_name | isEmpty }}
+							</app-text-title>
+							<app-text-info [classRoot]="'text-body3 text-accent-400'"
+								>{{ t("update_by") }} {{ bedDetails.images.updated_by_name| titlecase }}
+								{{ bedDetails.images.updated_at | isEmpty }}</app-text-info
+							>
+						</div>
+						<div class="mr-sm border-l border-hr pl-xs" slotCardAction>
+							<app-progress-status-wrapper>
+                <app-button [variant]="'basic'" (clicked)="downloadPdf()">
+									<app-icon [icon]="'download'"></app-icon>
+								</app-button>
+                <app-button [variant]="'basic'" (clicked)="printPdf() ">
+									<app-icon [icon]="'print'"></app-icon>
+								</app-button>
+								<!-- <app-button [variant]="'basic'" (clicked)="openPreviewImage()">
+									<app-icon [icon]="'eye-open'"></app-icon>
+								</app-button> -->
+								<app-button (clicked)="openDeleteModal(bedDetails.images.id)" [variant]="'basic'" [color]="'warn'">
+									<app-icon [icon]="'delete'"></app-icon>
+								</app-button>
+							</app-progress-status-wrapper>
+						</div>
+					</app-block-info-detail>
+				</section>
+      </section>
+      <ng-template #bedNotBooked>
+        <div class="booked-bed-block bg-white p-2">
+          <div
+            class="bg-gradient-to-r from-[#EDF9FF] via-[#DDF3FF] to-[#EDF9FF] h-32 w-full flex flex-row items-center justify-center rounded-sm select-none">
+            <span class="text-primary-900 font-medium mr-1 text-body1">
+              {{ "Bed details will be shown here after bed has been booked" }}
+            </span>
+      
+            <img src="assets/icons/no-booked-bed.svg" alt="no_booked_bed" />
+          </div>
+        </div>
+      </ng-template>
+    </app-block-info>
+  </section>
+</ng-container>

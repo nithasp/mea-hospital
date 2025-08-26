@@ -1,0 +1,130 @@
+@use "sass:map";
+@use "@angular/material" as mat;
+@use "./colors" as colors;
+
+// ------------------------------------------------------------
+// [Generate css color variables from applied theme at runtime]
+@mixin theme-color($theme) {
+	// -------------------------------------
+	// [Get color config from applied theme]
+	$color-config: mat.get-color-config($theme);
+
+	// ------------------------------------
+	// [Extract Palettes from color config]
+	$_background: map.get($color-config, "background");
+	$_foreground: map.get($color-config, "foreground");
+	$_primary: map.get($color-config, "primary");
+	$_accent: map.get($color-config, "accent");
+	$_warn: map.get($color-config, "warn");
+	$_isDark: map.get($color-config, "is-dark");
+
+	// @debug $_primary;
+
+	// [css variables from background]
+	@include css-color-background($_background);
+
+	// [css variables from foreground]
+	@include css-color-foreground($_foreground);
+
+	// [css variables from palette]
+	@include css-color-theme($_primary, "primary");
+	@include css-color-theme($_accent, "accent");
+	@include css-color-theme($_warn, "warn");
+
+	// [css variables for extra palette regardless of theme]
+	@include css-color-extra(colors.$green-palette, "green");
+	@include css-color-extra(colors.$yellow-palette, "yellow");
+	@include css-color-extra(colors.$orange-palette, "orange");
+	@include css-color-extra(colors.$light-blue-palette, "light-blue");
+	@include css-color-extra(colors.$amber-palette, "amber");
+	@include css-color-extra(colors.$pink-palette, "pink");
+	@include css-color-extra(colors.$cyan-palette, "cyan");
+	@include css-color-extra(colors.$blue-palette, "blue");
+	@include css-color-extra(colors.$purple-palette, "purple");
+  @include css-color-extra(colors.$beige-palette, "beige");
+  
+}
+
+// ----------------------------------------------
+// [Extract colors from Theme Palette Background]
+@mixin css-color-background($_background) {
+	--background: #{map.get($_background, "background")};
+	--card: #{map.get($_background, "card")};
+	--hr: #{map.get($_background, "hr")};
+	--hr-darker: #{map.get($_background, "hr-darker")};
+	--highlight: #{map.get($_background, "highlight")};
+	--orange-highlight: #{map.get($_background, "orange-highlight")};
+	--card-light: #{map.get($_background, "card-light")};
+}
+
+// ----------------------------------------------
+// [Extract colors from Theme Palette Foreground]
+@mixin css-color-foreground($_foreground) {
+	--foreground: #{map.get($_foreground, "text")};
+	--muted: #{map.get($_foreground, "hint-text")};
+}
+
+// -----------------------------------
+// [Extract colors from Theme Palette]
+@mixin css-color-theme($_palette, $name) {
+	// --#{$name}-25: #{map.get($_palette, 25)};
+	--#{$name}-50: #{map.get($_palette, 50)};
+	--#{$name}-100: #{map.get($_palette, 100)};
+	--#{$name}-200: #{map.get($_palette, 200)};
+	--#{$name}-300: #{map.get($_palette, 300)};
+	--#{$name}-400: #{map.get($_palette, 400)};
+	--#{$name}-500: #{map.get($_palette, 500)};
+	--#{$name}-600: #{map.get($_palette, 600)};
+	--#{$name}-700: #{map.get($_palette, 700)};
+	--#{$name}-800: #{map.get($_palette, 800)};
+	--#{$name}-900: #{map.get($_palette, 900)};
+	--#{$name}-default: #{map.get($_palette, "default")};
+	--#{$name}-lighter: #{map.get($_palette, "lighter")};
+	--#{$name}-darker: #{map.get($_palette, "darker")};
+	--#{$name}-contrast: #{map.get($_palette, "default-contrast")};
+}
+
+// ------------------------------------------
+// [Extract other colors from extra Palettes]
+@mixin css-color-extra($_palette, $name) {
+	$_contrast: map.get($_palette, contrast);
+
+	--#{$name}-50: #{map.get($_palette, 50)};
+	--#{$name}-100: #{map.get($_palette, 100)};
+	--#{$name}-200: #{map.get($_palette, 200)};
+	--#{$name}-300: #{map.get($_palette, 300)};
+	--#{$name}-400: #{map.get($_palette, 400)};
+	--#{$name}-500: #{map.get($_palette, 500)};
+	--#{$name}-600: #{map.get($_palette, 600)};
+	--#{$name}-700: #{map.get($_palette, 700)};
+	--#{$name}-800: #{map.get($_palette, 800)};
+	--#{$name}-900: #{map.get($_palette, 900)};
+	--#{$name}-default: #{map.get($_palette, 500)};
+	--#{$name}-contrast: #{map.get($_contrast, 500)};
+}
+
+// -----------------------------------------------------------
+// [Light/Dark color mode background/foreground customization]
+@function setColorMode($theme, $_background, $_foreground) {
+	$color-config: map.get($theme, "color");
+	$color-config: map.merge(
+		$color-config,
+		(
+			"background": $_background
+		)
+	);
+	$color-config: map.merge(
+		$color-config,
+		(
+			"foreground": $_foreground
+		)
+	);
+	$theme: map.merge(
+		$theme,
+		(
+			"color": $color-config
+		)
+	);
+
+	@return $theme;
+}

@@ -1,0 +1,155 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<app-individual-order-tables
+		[catalogId]="'service'"
+		[title]="t('Procedure & Service')"
+		[iconColor]="'text-primary-500'"
+		[buttonColor]="'!bg-primary-100'"
+		[isReorder]="true"
+		[mode]="'edit'"
+		[showCount]="false"
+		[titleIcon]="'injection'">
+		<ng-container slotTable>
+			<app-generic-table
+				[cellTemplate]="{
+					orderType: orderTypeTemplate,
+					item_name: itemNameTemplate,
+					viewNote: viewNoteTemplate,
+					action: actionTemplate,
+          price: priceTemplate
+				}"
+        [rowDisabler]="procedureRowDisabler"
+				[isLoading]="isLoading"
+				[isPaginatorVisible]="false"
+				[columns]="columns"
+				[data]="workListServiceOrder"
+        [checkboxPosition]="'start'"
+        [isMultiSelectable]="!admissionOrderView && !isViewMode"
+        [isRowHover]="true"
+        [isRowSelectable]="!admissionOrderView && !isViewMode"
+        [isRowClickDisabled]="!admissionOrderView && !isViewMode"
+        [hasSelectedRows]="!admissionOrderView && !isViewMode"
+        [showPaginator]="false"
+        [rowSelectionFormatter]="!admissionOrderView && !isViewMode ? rowSelectionFormatter : {}"
+        [rowSelected]="!admissionOrderView && !isViewMode ? rowResourceSelection.selected : []"
+        (rowSelectionChanged)="!admissionOrderView && !isViewMode ? rowResourceSelectionChanged($event) : null"
+        [message]="message">
+			</app-generic-table>
+
+			<ng-template #orderTypeTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-set
+          [isDisabled]="row?.is_canceled === 1"
+					[size]="'md'"
+					[list]="row?.order_type?.name"
+					[status]="getStatus(row?.order_type?.name)"
+					[isClickable]="false">
+				</app-chip-set>
+			</ng-template>
+
+      <ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+        <app-price-info-view
+        [totalPrice]="row.price"
+        [totalReimbursementPrice]="row.totalReimbursementPrice"
+        [totalNonReimbursementPrice]="row.totalNonReimbursementPrice"
+        >
+        </app-price-info-view>
+      </ng-template>
+
+			<ng-template #itemNameTemplate let-col="colDef" let-index="index" let-row>
+        <div class="flex justify-between">
+          <div class="flex flex-col gap-2">
+            <span>{{ row.service_id.item_name_english }}</span>
+            <span [ngClass]="row.is_canceled === 1 ? 'text-muted' : 'text-primary-500 text-bold'">{{ row.service_id.item_id }}</span>
+          </div>
+          <ng-container *ngIf="row.is_off">
+            <app-chip-set  class="!pointer-events-auto" [list]="t('off')" [size]="'md'" [popoverTriggerFor]="offPopover" popoverTriggerOn="hover">
+            </app-chip-set>
+
+            <app-popover
+              #offPopover="popover"
+              [isCustomHTML]="true"
+              [classList]="'popover-radius-md popover-dark-bg'">
+              <div class="p-2">
+                <span> {{ t("off_by") }}: {{ row.off_by_name | isEmpty }} </span>
+                <span>
+                  {{ row.off_date_time }}
+                </span>
+              </div>
+            </app-popover>
+          </ng-container>
+          <ng-container *ngIf="row.order_item_status === patientOrderStatusEnum.CANCELLED">     
+            <div class="ml-2">
+              <app-icon
+            [icon]="'info'"
+            [popoverTriggerOn]="'hover'"
+            class="rounded-full p-1 bg-warn-100 !pointer-events-auto"
+            [classRoot]="'text-warn-default'"
+            [popoverTriggerFor]="infoPopover"
+            popoverTriggerOn="hover">
+          </app-icon>
+          <app-popover
+              #infoPopover="popover"
+              [isCustomHTML]="true"
+              [classList]="'popover-radius-md popover-dark-bg'"
+              [fixedWidth]="500">
+              <div>
+                <div class="flex gap-2 p-2">
+                  <span>
+                    {{row.updated_at}}
+                  </span>
+                </div>
+                <div class="flex gap-2 p-2">
+                  <span>
+                    {{ t("canceled_by") }}: {{row.updated_by_name}}
+                  </span>
+                </div>
+                <div class="flex gap-2 p-2">
+                  <span>
+                    {{ t("reason") }}: {{row.cancel_reason}}
+                  </span>
+                </div>
+              </div>
+            </app-popover>
+          </div>
+        </ng-container>
+
+        </div>
+			</ng-template>
+
+			<ng-template #viewNoteTemplate let-col="colDef" let-index="index" let-row>
+				<app-button
+					[color]="'primary'"
+					[isDisabled]="!row.note || row.order_item_status === patientOrderStatusEnum.CANCELLED "
+					[variant]="'basic'"
+					[size]="'sm'"
+					(clicked)="openNote(row)">
+					<app-icon [icon]="'note'" [color]="'primary'"></app-icon>
+					<span>{{ t("view") }}</span>
+				</app-button>
+			</ng-template>
+
+			<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex gap-1">
+					<app-input-checkbox
+						[color]="'primary'"
+            *ngIf="!admissionOrderView && !isViewMode"
+            [isDisabled]="row.order_item_status === patientOrderStatusEnum.CANCELLED || row.is_off === 1 || row.acknowledge_status === 0"
+						[isChecked]="selectedDone?.has(row.order_item_id) ?? false"
+						[label]="null"
+						(selectionChanged)="onDoneChecked($event, row)">
+					</app-input-checkbox>
+        <ng-container *ngIf="row.order_item_status !== patientOrderStatusEnum.CANCELLED && !isViewMode">
+					<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+						<app-icon [icon]="'more'"></app-icon>
+					</app-button>
+        </ng-container>
+					<mat-menu #menuOptions="matMenu">
+						<app-button (clicked)="deleteItem(row)" [variant]="'menuItem'">
+							<app-icon [classRoot]="'!text-warn-default'" [icon]="'decline-status'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("Cancel this order") }}</span>
+						</app-button>
+					</mat-menu>
+				</div>
+			</ng-template>
+		</ng-container>
+	</app-individual-order-tables>
+</ng-container>

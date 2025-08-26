@@ -1,0 +1,267 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+	<app-accordion>
+		<app-expansion-panel
+			[isAction]="true"
+			[classRoot]="'!rounded-[6px]'"
+			[expanded]="false"
+			[showToggleButtonBeforeTittle]="true"
+			[tittleLabelClass]="'label2'"
+			[togglePosition]="'beforeName'"
+			[borderColor]="supplierData.isPrimaryVendor ? 'primary' : ''"
+			[toggleButtonClass]="'!mr-0 !pr-0'">
+			<div slotTitle class="flex items-center gap-2 w-full">
+				<span class="whitespace-nowrap">{{ supplierData.vendorName | isEmpty }}</span>
+				<app-chip-set [list]="supplierData.vatType" [size]="'md'" [status]="'primary'"></app-chip-set>
+				<app-chip-set [list]="supplierData.vendorId" [size]="'md'" [status]="'success'"></app-chip-set>
+				<app-chip-set
+					*ngIf="supplierData.isPrimaryVendor"
+					[list]="'Primary vendor'"
+					[size]="'md'"
+					[status]="'info'"></app-chip-set>
+			</div>
+
+			<div slotAction class="flex items-center">
+				<app-button
+					[elementId]="'edit-supplier-btn'"
+					[variant]="'stroked'"
+					[size]="'sm'"
+					(click)="editSupplier(supplierData)">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">
+						{{ t("edit") }}
+					</span>
+				</app-button>
+			</div>
+
+			<div class="flex flex-col gap-4 w-full">
+				<section class="inline-flex items-center gap-2 border-b border-hr-darker pb-2">
+					<p class="text-body3">{{ t("purchase_item") + " : " }} {{ supplierData.purchaseItemName | isEmpty }}</p>
+					<div class="h-3 w-px border-r bg-hr-darker"></div>
+					<p class="text-body3">{{ t("purchase_id") + " : " }}{{ supplierData.purchaseItemId | isEmpty }}</p>
+					<div class="h-3 w-px border-r bg-hr-darker"></div>
+					<p class="text-body3">{{ t("tmt_tpu") + " : " }} {{ supplierData.tmtTpu | isEmpty }}</p>
+					<div class="h-3 w-px border-r bg-hr-darker"></div>
+					<p class="text-body3">{{ t("company_status") + " : " }} {{ supplierData.companyRemark | isEmpty }}</p>
+					<div class="h-3 w-px border-r bg-hr-darker"></div>
+					<p class="text-body3">{{ t("stock_keeping_unit_sku") + " : " }} {{ supplierData.unitName | isEmpty }}</p>
+				</section>
+
+				<section class="inline-flex items-center gap-2 border-b border-hr-darker pb-2">
+					<p class="text-body3">{{ t("sku_to_du") + " : " }} {{ supplierData.skuToDu | isEmpty }}</p>
+					<div class="h-3 w-px border-r bg-hr-darker"></div>
+					<p class="text-body3">{{ t("purchase_price") + " : " }} {{ supplierData.purchasePrice | isEmpty }}</p>
+					<div class="h-3 w-px border-r bg-hr-darker"></div>
+					<p class="text-body3">{{ t("price_per_unit") + " : " }} {{ supplierData.pricePerUnit | isEmpty }}</p>
+					<div class="h-3 w-px border-r bg-hr-darker"></div>
+					<p class="text-body3">{{ t("delivery_day", { day: supplierData.deliveryDays | isEmpty }) }}</p>
+				</section>
+
+				<section>
+					<h1 class="text-h7 text-primary-900">{{ t("promotion_criteria") + " : " }}</h1>
+
+					<ng-container *ngIf="supplierData.promotions && supplierData.promotions.length > 0; else noPromotion">
+						<ng-container *ngFor="let promotion of supplierData.promotions; index as promotionIndex">
+							<ng-container *ngIf="promotion.promotionTypeId && promotion.promotionTypeId !== null">
+								<div class="grid grid-cols-10 gap-2">
+									<div class="col-span-2">
+										<div class="flex flex-col">
+											<p class="text-body3 text-accent-400">
+												{{ t("promotion_type", { index: promotionIndex + 1 }) + " : " }}
+											</p>
+											<p class="text-body2 text-accent-500">
+												{{ promotion.promotionTypeId === 898 ? "Discount" : "Free Item" }}
+											</p>
+										</div>
+									</div>
+									<div class="col-span-4">
+										<div class="flex flex-col">
+											<label for="payment-methods-{{ promotionIndex }}" class="text-body3 text-accent-400">
+												{{ t("payment_method") + " : " }}
+											</label>
+											<div id="payment-methods-{{ promotionIndex }}" class="inline-flex items-center gap-4">
+												<ng-container
+													*ngFor="let paymentMethodForm of promotion.paymentMethods; index as paymentMethodIndex">
+													<app-input-checkbox
+														class="whitespace-nowrap"
+														[elementId]="'priority-type-' + paymentMethodIndex"
+														[isChecked]="paymentMethodForm.checked === true"
+														[label]="t(paymentMethodForm.metaData!.value + '')">
+													</app-input-checkbox>
+												</ng-container>
+											</div>
+										</div>
+									</div>
+									<div class="col-span-2">
+										<div class="flex flex-col">
+											<!-- Show minimumValue if it's available -->
+											<ng-container
+												*ngIf="
+													promotion.minimumValue !== null && promotion.minimumValue !== undefined;
+													else freeItemsQt
+												">
+												<p class="text-body3 text-accent-400">
+													{{ t("minimum_value_baht") + " : " }}
+												</p>
+												<p class="text-body2 text-accent-500">
+													{{ promotion.minimumValue }}
+												</p>
+											</ng-container>
+											<ng-template #freeItemsQt>
+												<ng-container
+													*ngIf="promotion.minimumQuantity !== null && promotion.minimumQuantity !== undefined">
+													<p class="text-body3 text-accent-400">
+														{{ t("minimum_quantity_sku") + " : " }}
+													</p>
+													<p class="text-body2 text-accent-500">
+														{{ promotion.minimumQuantity }}
+													</p>
+												</ng-container>
+											</ng-template>
+										</div>
+									</div>
+
+									<div class="col-span-2">
+										<ng-container
+											*ngIf="
+												promotion.discountRate !== null && promotion.discountRate !== undefined;
+												else freeItemsChild
+											">
+											<div class="flex flex-col">
+												<p class="text-body3 text-accent-400">
+													{{ t("discount_rate") + " : " }}
+												</p>
+												<p class="text-body2 text-accent-500">
+													{{ promotion.discountRate }}
+												</p>
+											</div>
+										</ng-container>
+										<ng-template #freeItemsChild>
+											<ng-container *ngIf="promotion.freeItems && promotion.freeItems.length > 0">
+												<ng-container *ngFor="let freeItems of promotion.freeItems; index as freeItemIndex">
+													<div class="grid grid-cols-3 gap-1">
+														<div class="flex flex-col">
+															<p class="text-body3 text-accent-400">
+																{{ t("free_item_name", { index: freeItemIndex + 1 }) + " : " }}
+															</p>
+															<p class="text-body2 text-accent-500">
+																{{ freeItems.itemName }}
+															</p>
+														</div>
+
+														<div class="flex flex-col">
+															<p class="text-body3 text-accent-400">
+																{{ t("qty_sku") + " : " }}
+															</p>
+															<p class="text-body2 text-accent-500">
+																{{ freeItems.qty }}
+															</p>
+														</div>
+
+														<div class="flex flex-col">
+															<p class="text-body3 text-accent-400">
+																{{ t("free_type") + " : " }}
+															</p>
+															<p class="text-body2 text-accent-500">
+																{{ freeItems.freeTypeName }}
+															</p>
+														</div>
+													</div>
+												</ng-container>
+											</ng-container>
+										</ng-template>
+									</div>
+								</div>
+							</ng-container>
+						</ng-container>
+					</ng-container>
+					<ng-template #noPromotion> - </ng-template>
+				</section>
+
+				<!--  -->
+
+				<section class="grid grid-cols-7 gap-2">
+					<h1 class="text-h7 text-primary-900 col-span-full">{{ t("principal_optional") + " : " }}</h1>
+
+					<div class="flex flex-col">
+						<p class="text-body3 text-accent-400">
+							{{ t("supplier_id") + " : " }}
+						</p>
+						<p class="text-body2 text-accent-500">
+							{{ supplierData.principalSupplierId | isEmpty }}
+						</p>
+					</div>
+					<div class="flex flex-col">
+						<p class="text-body3 text-accent-400">
+							{{ t("principal_name") + " : " }}
+						</p>
+						<p class="text-body2 text-accent-500">{{ supplierData.principalName | isEmpty }}</p>
+					</div>
+					<div class="flex flex-col col-span-4">
+						<p class="text-body3 text-accent-400">
+							{{ t("contact_person") + " : " }}
+						</p>
+						<p class="text-body2 text-accent-500">
+							{{ supplierData.principalContactPersonName | isEmpty }}
+						</p>
+					</div>
+				</section>
+
+				<section class="grid grid-cols-7 gap-2">
+					<h1 class="text-h7 text-primary-900 col-span-full">{{ t("manufacturer_optional") + " : " }}</h1>
+
+					<div class="flex flex-col">
+						<p class="text-body3 text-accent-400">
+							{{ t("supplier_id") + " : " }}
+						</p>
+						<p class="text-body2 text-accent-500">
+							{{ supplierData.manufacturerSupplierId | isEmpty }}
+						</p>
+					</div>
+					<div class="flex flex-col">
+						<p class="text-body3 text-accent-400">
+							{{ t("principal_name") + " : " }}
+						</p>
+						<p class="text-body2 text-accent-500">{{ supplierData.manufacturerName | isEmpty }}</p>
+					</div>
+					<div class="flex flex-col col-span-4">
+						<p class="text-body3 text-accent-400">
+							{{ t("contact_person") + " : " }}
+						</p>
+						<p class="text-body2 text-accent-500">
+							{{ supplierData.manufacturerContactPersonName | isEmpty }}
+						</p>
+					</div>
+				</section>
+
+				<section class="grid grid-cols-2 gap-2">
+					<h1 class="text-h7 text-primary-900 col-span-full">{{ t("price_proposal_quatation") + " : " }}</h1>
+
+					<app-block-info-detail *ngIf="supplierData.file as file" [cardImg]="false" [isElevated]="false">
+						<div class="flex flex-col">
+							<app-text-title
+								[classRoot]="'text-blue-500 text-body2 pb-0'"
+								[spacingBottom]="'5px'"
+								[isSemiBold]="false">
+								{{ file.original_file_name ? file.original_file_name : (file.file_name | isEmpty) }}
+							</app-text-title>
+							<app-text-info [classRoot]="'text-body3 text-accent-400'"
+								>{{ t("update_by") }} {{ file?.updated_by ?? "-" | titlecase }}
+								{{ file.updated_at }}
+							</app-text-info>
+						</div>
+						<div class="mr-sm border-l border-hr pl-xs" slotCardAction>
+							<app-progress-status-wrapper>
+								<app-button (clicked)="openFile(file.id)" [variant]="'basic'">
+									<app-icon [icon]="'eye-open'"></app-icon>
+								</app-button>
+								<app-button (clicked)="openFile(file.id)" [variant]="'basic'">
+									<app-icon [icon]="'download'"></app-icon>
+								</app-button>
+							</app-progress-status-wrapper>
+						</div>
+					</app-block-info-detail>
+				</section>
+			</div>
+		</app-expansion-panel>
+	</app-accordion>
+</ng-container>

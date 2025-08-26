@@ -1,0 +1,168 @@
+<hospital-info-layout [isLoading]="isLoading" [lastUpdatedDate]="lastUpdatedDate" (onSave)="saveAll()">
+	<ng-container *transloco="let t; read: 'cms'">
+		<div class="content-wrapper">
+			<div class="column-haft" [formGroup]="contactForm">
+				<div class="card-detail">
+					<p class="fw-500 header-title p-2 mb-0">{{ t("Contact Us") }}</p>
+					<div class="card-detail-title text-md fw-500">{{ t("Contact Information") }}</div>
+					<div class="card-detail-box mt-2">
+						<app-input-text
+							[control]="$any(contactForm).get('contact')"
+							[label]="t('Email to be contacted through')"
+							required></app-input-text>
+
+						<p class="text-md mt-1">{{ t("Input Fields") }}</p>
+						<span class="text-small">{{ t("caption Input Fields") }} </span>
+						<div class="checkbox-wrapper mt-2">
+							<div *ngFor="let checkbox of checkboxes" class="checkbox-label">
+								<input type="checkbox" [name]="checkbox" [id]="checkbox" [value]="checkbox" checked disabled />
+								<label class="text-small" [for]="checkbox">{{ checkbox }}</label>
+							</div>
+						</div>
+					</div>
+
+					<div class="card-detail-title">{{ t("Address") }}</div>
+					<div class="card-detail-box">
+						<div class="input-field-area w-100 mt-2">
+							<mat-form-field appearance="outline">
+								<mat-label>{{ t("Address Detail") }}</mat-label>
+								<textarea
+									formControlName="address_detail"
+									matInput
+									placeholder="For example, 18 Thanon Ekkachai."></textarea>
+								<mat-error *ngIf="contactForm.get('address_detail')?.hasError('required')">
+									Address detail is required.
+								</mat-error>
+							</mat-form-field>
+						</div>
+					</div>
+
+					<div class="card-detail-title text-md fw-500">{{ t("Working Hours") }}</div>
+					<div class="card-detail-box">
+						<div class="days-wrapper">
+							<div class="dropdown-days">
+								<mat-form-field appearance="outline">
+									<mat-label> {{ t("Select a day") }}</mat-label>
+									<mat-select formControlName="start_working_date">
+										<mat-option *ngFor="let day of daysOfWeek" [value]="day">
+											{{ day }}
+										</mat-option>
+									</mat-select>
+								</mat-form-field>
+							</div>
+
+							<div class="dropdown-days">
+								<mat-form-field appearance="outline">
+									<mat-label>{{ t("Select a day") }}</mat-label>
+									<mat-select formControlName="end_working_date">
+										<mat-option *ngFor="let day of daysOfWeek" [value]="day">
+											{{ day }}
+										</mat-option>
+									</mat-select>
+								</mat-form-field>
+							</div>
+						</div>
+						<div class="time-wrapper">
+							<input
+								class="dropdown-time"
+								type="time"
+								id="time-input"
+								name="start_working_time"
+								placeholder="HH:MM"
+								formControlName="start_working_time" />
+							<input
+								class="dropdown-time"
+								type="time"
+								id="time-input2"
+								name="end_working_time"
+								placeholder="HH:MM"
+								formControlName="end_working_time" />
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="column-haft">
+				<div class="card-detail">
+					<span class="flex card-title-btn">
+						<p class="fw-500 header-title p-2 mb-0">{{ t("Clinic Contact") }}</p>
+						<app-btns-primary-defualt
+							btnClass="btns btns-default text-md"
+							[label]="t('Add Clinic')"
+							iconClass="custom-icon ic-blue"
+							(click)="addClinic()"></app-btns-primary-defualt>
+					</span>
+
+					<div class="card-detail-title text-md fw-500">{{ t("Clinic Information") }}</div>
+					<div class="card-detail-box">
+						<!-- Clinic-form -->
+
+						<div
+							class="clinic-form"
+							*ngFor="let clinicFormGroup of ClinicForm; let i = index"
+							[formGroup]="clinicFormGroup">
+							<div class="title-head">
+								<span class="text-md">{{ t("Clinic") }} # {{ i + 1 }}</span>
+								<app-button (click)="removeClinic(i)" [variant]="'icon'">
+									<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+								</app-button>
+							</div>
+							<app-input-text
+								[control]="$any(clinicFormGroup).get('title')"
+								[label]="t('Title')"
+								[isRequired]="true"
+								[maxLength]="50"></app-input-text>
+
+							<div class="phone-range">
+								<div class="flex items-center justify-between mb-2">
+									<app-input-text
+										class="col-6"
+										[elementId]="'primaryphone-id-' + i"
+										[control]="$any(clinicFormGroup).get('phoneNumber')"
+										[label]="t('Phone Number')"
+										required
+										onlyNumbers
+										[maxLength]="10"></app-input-text>
+									<!--									<div class="mb-4">-</div>-->
+									<!--									<app-input-text-->
+									<!--										class="col-6 ml-2"-->
+									<!--										[elementId]="'ExtPhoneNo-id-' + i"-->
+									<!--										[control]="$any(clinicFormGroup).get('extNumber')"-->
+									<!--										[label]="t('Ext. Number')"-->
+									<!--										required></app-input-text>-->
+								</div>
+								<mat-error
+									class="custom-mat-error"
+									*ngIf="clinicFormGroup.get('phoneNumber')?.hasError('phoneNumber-' + i)">
+									{{ t("errPhoneFormat") + i }}
+								</mat-error>
+							</div>
+
+							<div class="input-field-area">
+								<mat-form-field appearance="outline">
+									<mat-label>{{ t("Note") }}</mat-label>
+									<textarea formControlName="note" matInput placeholder="Add more description about Clinic"></textarea>
+								</mat-form-field>
+							</div>
+							<hr />
+						</div>
+
+						<!-- Clinic-form -->
+
+						<div class="footer-line text-small text-muted mt-2">
+							<span class="flex items-center">
+								<svg width="15" height="15" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+									<path
+										d="M8.99976 6.99902H10.9998V4.99902H8.99976M9.99976 17.999C5.58976 17.999 1.99976 14.409 1.99976 9.99902C1.99976 5.58902 5.58976 1.99902 9.99976 1.99902C14.4098 1.99902 17.9998 5.58902 17.9998 9.99902C17.9998 14.409 14.4098 17.999 9.99976 17.999ZM9.99976 -0.000976562C8.68654 -0.000976563 7.38618 0.257681 6.17292 0.760228C4.95967 1.26278 3.85727 1.99937 2.92869 2.92796C1.05332 4.80332 -0.000244141 7.34686 -0.000244141 9.99902C-0.000244141 12.6512 1.05332 15.1947 2.92869 17.0701C3.85727 17.9987 4.95967 18.7353 6.17292 19.2378C7.38618 19.7404 8.68654 19.999 9.99976 19.999C12.6519 19.999 15.1955 18.9455 17.0708 17.0701C18.9462 15.1947 19.9998 12.6512 19.9998 9.99902C19.9998 8.6858 19.7411 7.38544 19.2386 6.17219C18.736 4.95893 17.9994 3.85654 17.0708 2.92796C16.1422 1.99937 15.0398 1.26278 13.8266 0.760228C12.6133 0.257681 11.313 -0.000976562 9.99976 -0.000976562ZM8.99976 14.999H10.9998V8.99902H8.99976V14.999Z"
+										fill="#9ca3b0" />
+								</svg>
+								<span class="ml-1"> {{ t("addMore") }} </span>
+							</span>
+							<hr />
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</ng-container>
+</hospital-info-layout>

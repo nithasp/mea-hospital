@@ -1,0 +1,239 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<section class="mt-1 bg-white">
+		<section class="mb-3" *ngIf="isViewMode; else defaultInitial">
+			<app-consultation-view
+				(statusUpdated)="reloadConsultationList()"
+				(noteUpdated)="handleNoteUpdate($event)"
+         [consultsManagementFormGroup]="consultsManagementFormGroup"
+				[addmissionData]="currentAdmissionDetails"
+				[consultData]="viewData"></app-consultation-view>
+			<div
+				*ngIf="viewData?.status?.name !== 'Off-Service' && viewData?.isMatch; else addTemplate"
+				class="flex justify-end mt-4 border-t-2 border-accent-100">
+				<app-button class="mt-1" [color]="'accent'" (click)="exitViewMode()">
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+				<app-button class="mt-1 ml-1" [isLoading]="isUpdating" (clicked)="onUpdateSecoundaryConsult()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+			<ng-template #addTemplate>
+				<div class="flex justify-end mt-6">
+					<div class="multiple-entry-btn">
+						<div class="text-accent-300 flex items-center text-body3 border-l border-accent-200 pr-sm">
+							<app-button (clicked)="exitViewMode()" [elementId]="'modality-add-more'" [color]="'accent'">
+								<app-icon [icon]="'plus'"></app-icon>
+								<span>{{ t("Add") }}</span>
+							</app-button>
+						</div>
+					</div>
+				</div>
+			</ng-template>
+		</section>
+		<ng-template #defaultInitial>
+			<app-block-info *ngIf="!isViewOnly" [classRoot]="'w-full'">
+				<div slotBlockTitle>
+					<span *ngIf="isEdit; else createNew">{{ t("edit_consults") }}:</span>
+					<ng-template #createNew>{{ t("create_new_consults") }}:</ng-template>
+				</div>
+
+				<span class="text-accent-300 pt-2">{{ t("consults_to") }} :</span>
+				<app-input-radio
+					[isGrid]="false"
+					[isTextNormal]="true"
+					[gridGap]="'sm'"
+					[cssClass]="'radio-light'"
+					[data]="consultsType"
+					[isSubscript]="false"
+					class="w-full"
+					(selectionChanged)="usageTypeChangeHandler($event)">
+				</app-input-radio>
+
+				<div *ngIf="selectedType === consultsTypeEnum.BEDSIDE">
+					<div class="grid-form grid-cols-3 gap-form-sm mt-4">
+						<app-select
+							#department
+							[elementId]="'department'"
+							[isAsyncData]="true"
+							[isRequired]="true"
+							[apiCall]="departmentApi"
+							[label]="t('department')"
+							[isReset]="isDepartmentReset"
+							[isSetDefaultValue]="true"
+							(getInitialValueSet)="onDepaermentInitialValueSet($event)"
+							[control]="consultsManagementFormGroup.controls.department_uuid"
+							[isSearchable]="true"
+							[placeholder]="t('department')"
+							(selectionChanged)="departmentSelectionChanges($event)"
+							class="w-full">
+						</app-select>
+						<app-select
+							#doctor
+							[elementId]="'bed-side-doctor'"
+							[apiCall]="doctorListApi"
+							[isAsyncData]="true"
+							[isRequired]="true"
+							[label]="t('doctor')"
+							[excludeSelectedItems]="true"
+							[excludeItems]="[currentAdmissionDetails.doctor_uuid]"
+							[isSetDefaultValue]="true"
+							(getInitialValueSet)="ondoctorInitialValueSet($event)"
+							[control]="consultsManagementFormGroup.controls.doctor_uuid"
+							[isReset]="isDoctorReset"
+							[isSearchable]="true"
+							[placeholder]="t('doctor')"
+              [excludeItems]="[currentDoctor]"
+							class="w-full"
+							(selectionChanged)="doctorsSelectionChanges($event)">
+						</app-select>
+						<div class="grid-form grid-cols-2 gap-form-sm">
+							<app-input-date
+								[label]="'Date'"
+								[minDate]="todayDate"
+								[control]="consultsManagementFormGroup.controls.start_date"
+								[placeholder]="'Date'"></app-input-date>
+							<app-input-time
+								[label]="'Time'"
+								[control]="consultsManagementFormGroup.controls.start_time"
+								[placeholder]="'Time'"></app-input-time>
+						</div>
+					</div>
+
+					<app-input-textarea
+						[label]="t('primary_consult_note')"
+						[placeholder]="'Add your note here'"
+						[maxLength]="300"
+						[control]="consultsManagementFormGroup.controls.primary_consult_note"
+						class="col-span-3"></app-input-textarea>
+				</div>
+
+				<div *ngIf="selectedType === consultsTypeEnum.OPD">
+					<div class="grid-form grid-cols-3 gap-form-sm mt-4">
+						<app-select
+							#department
+							[elementId]="'department'"
+							[isAsyncData]="true"
+							[isRequired]="true"
+							[isSetDefaultValue]="true"
+							[apiCall]="departmentApi"
+							[isReset]="isDepartmentReset"
+							[label]="t('department')"
+							(getInitialValueSet)="onDepaermentInitialValueSet($event)"
+							[control]="consultsManagementFormGroup.controls.department_uuid"
+							[isSearchable]="true"
+							[placeholder]="t('department')"
+							(selectionChanged)="departmentSelectionChanges($event)"
+							class="w-full">
+						</app-select>
+						<app-select
+							#station
+							[elementId]="'station'"
+							[apiCall]="stationApi"
+							[isAsyncData]="true"
+							[isRequired]="true"
+							[isSetDefaultValue]="true"
+							[label]="t('station')"
+							(getInitialValueSet)="onstationInitialValueSet($event)"
+							[control]="consultsManagementFormGroup.controls.station_uuid"
+							(selectionChanged)="stationSelectionChanges($event)"
+							[isSearchable]="true"
+							[placeholder]="t('station')"
+							class="w-full">
+						</app-select>
+						<app-select
+							#doctorOPD
+							[elementId]="'opd-doctor'"
+							[apiCall]="doctorListApi"
+							[isAsyncData]="true"
+							[label]="t('doctor')"
+							[excludeSelectedItems]="true"
+							[excludeItems]="[currentAdmissionDetails.doctor_uuid]"
+							[isSetDefaultValue]="true"
+							(getInitialValueSet)="ondoctorInitialValueSet($event)"
+							[control]="consultsManagementFormGroup.controls.doctor_uuid"
+							[isReset]="isDoctorReset"
+							[isSearchable]="true"
+							[placeholder]="t('doctor')"
+							(selectionChanged)="doctorsSelectionChanges($event)"
+							class="w-full">
+						</app-select>
+
+						<div class="grid-form grid-cols-2 gap-form-sm">
+							<app-input-date
+								[label]="'Date'"
+								[errorRequired]="'Date is required'"
+								[minDate]="todayDate"
+								[control]="consultsManagementFormGroup.controls.start_date"
+								[placeholder]="'Date'"></app-input-date>
+							<app-input-time
+								[label]="'Time'"
+								[control]="consultsManagementFormGroup.controls.start_time"
+								[placeholder]="'Time'"></app-input-time>
+						</div>
+						<div class="grid-form grid-cols-auto gap-form-sm">
+							<app-input-radio
+								[isGrid]="true"
+								[isGridCols]="3"
+								[isTextNormal]="true"
+								(selectionChanged)="priorityTypeChanges($event)"
+								[gridGap]="'sm'"
+								[isRadioChip]="true"
+								[cssClass]="'radio-light'"
+								[data]="consultSeverity">
+							</app-input-radio>
+						</div>
+					</div>
+					<app-input-textarea
+						[label]="t('primary_consult_note')"
+						[placeholder]="'Add your note here'"
+						[maxLength]="300"
+						[control]="consultsManagementFormGroup.controls.primary_consult_note"
+						class="col-span-3"></app-input-textarea>
+					<div class="flex gap-2">
+						<app-input-slide-toggle
+							[size]="'sm'"
+							[title]="'Consult to Physical Therapist'"
+							[control]="consultsManagementFormGroup.controls.consult_physical_therapist"
+							(toggleChange)="isConsultPhysicalChanges($event)"></app-input-slide-toggle>
+						<app-select
+							#reason
+							class="w-60"
+							*ngIf="consultsManagementFormGroup.controls.consult_physical_therapist.value"
+							[elementId]="'reason'"
+							[isAsyncData]="false"
+							[isClearable]="false"
+							[control]="consultsManagementFormGroup.controls.consult_physical_therapist_reason_id"
+							[label]="t('reason')"
+							[placeholder]="t('reason')"
+							[options]="physicalTherapistReason"></app-select>
+					</div>
+				</div>
+				<div class="flex justify-end mt-4 border-t-2 border-accent-100">
+					<app-button class="mt-1 mx-1" [color]="'accent'" (clicked)="onReset()">
+						<span>Cancel</span>
+					</app-button>
+
+					<app-button
+						*ngIf="isEdit"
+						[isDisabled]="consultsManagementFormGroup.invalid"
+						class="mt-1"
+						[isLoading]="isUpdating"
+						(clicked)="onUpdateConsult()">
+						<app-icon [icon]="'save'"></app-icon>
+						<span>Save</span>
+					</app-button>
+				</div>
+			</app-block-info>
+		</ng-template>
+	</section>
+
+	<section>
+		<app-consultation-list
+			#consultationList
+			(ViewData)="getConsultsData($event)"
+			[patientData]="patientFiltersData"
+			[userUUID]="currentUserAccess"
+			[userStaffUUID]="currentStaffUserAccess"></app-consultation-list>
+	</section>
+</ng-container>

@@ -1,0 +1,52 @@
+<app-profile-header>
+	<app-avatar [src]="profileImageSrc" [size]="'lg'" slotProfileImage></app-avatar>
+	<div class="flex flex-col text-accent-900 font-bold">
+		<span class="flex items-center space-x-2">
+			<app-chip-status
+				[activeStatusText]="!!status ? 'Active' : 'Inactive'"
+				[activeStatus]="'active'"
+				[isClickable]="false"></app-chip-status>
+			<app-icon [icon]="'doctor'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+			<span>{{ doctorName }}</span>
+		</span>
+		<span>
+			<app-chip-set [isClickable]="false" [list]="'Staff ID: ' + staffId" [size]="'md'"></app-chip-set>
+		</span>
+	</div>
+	<div class="flex flex-col border-r border-l border-accent-200 px-md">
+		<div class="profile-header-details">
+			<span class="text-label3">Specialty :</span>
+			<div class="flex">
+				<ng-container *ngFor="let specialty of specialties.slice(0, 2)">
+					<app-chip-set [list]="specialty"></app-chip-set>
+				</ng-container>
+				<ng-container *ngIf="specialties.length > 2; else noMoreSpecialties">
+					<app-chip-set
+						[list]="'+' + (specialties.length - 2)"
+						[matTooltip]="getTooltipText(specialties, 2)"></app-chip-set>
+				</ng-container>
+			</div>
+			<ng-template #noMoreSpecialties><span class="text-label3">N/a</span></ng-template>
+		</div>
+		<div class="profile-header-details">
+			<span class="text-label3">Stations:</span>
+			<ng-container *ngFor="let station of stations.slice(0, 3)">
+				<app-chip-set [list]="station"></app-chip-set>
+			</ng-container>
+			<ng-container *ngIf="stations.length > 3; else noMoreStations">
+				<app-chip-set [list]="'+' + (stations.length - 3)" [matTooltip]="getTooltipText(stations, 3)"></app-chip-set>
+			</ng-container>
+			<ng-template #noMoreStations><span class="text-label3">N/a</span></ng-template>
+		</div>
+	</div>
+	<div class="flex flex-col">
+		<div class="profile-header-details">
+			<span class="text-label3">
+				<ng-content select="[slotProfileNotes]"></ng-content>
+			</span>
+		</div>
+	</div>
+	<div slotProfileCTA>
+		<ng-content select="[slotProfileCTA]"></ng-content>
+	</div>
+</app-profile-header>

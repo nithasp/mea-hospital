@@ -1,0 +1,117 @@
+<ng-container *transloco="let t; read: 'cms'">
+	<!-- category ?? -->
+	<div class="popup-state">
+		<div class="popup-backdrop"></div>
+		<div class="popup">
+			<div class="popup-content">
+				<svg width="54" height="54" viewBox="0 0 54 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+					<rect width="54" height="54" rx="27" fill="#F5FCFF" />
+					<rect x="8" y="8" width="38" height="38" rx="19" fill="#D1F2FF" />
+					<path
+						d="M27.0003 22.6667C28.1496 22.6667 29.2518 23.1233 30.0644 23.936C30.8771 24.7486 31.3336 25.8508 31.3336 27.0001C31.3336 28.1494 30.8771 29.2516 30.0644 30.0642C29.2518 30.8769 28.1496 31.3334 27.0003 31.3334C25.851 31.3334 24.7488 30.8769 23.9362 30.0642C23.1235 29.2516 22.667 28.1494 22.667 27.0001C22.667 25.8508 23.1235 24.7486 23.9362 23.936C24.7488 23.1233 25.851 22.6667 27.0003 22.6667M27.0003 24.8334C26.4257 24.8334 25.8746 25.0617 25.4683 25.468C25.0619 25.8743 24.8336 26.4254 24.8336 27.0001C24.8336 27.5747 25.0619 28.1258 25.4683 28.5321C25.8746 28.9385 26.4257 29.1667 27.0003 29.1667C27.575 29.1667 28.1261 28.9385 28.5324 28.5321C28.9387 28.1258 29.167 27.5747 29.167 27.0001C29.167 26.4254 28.9387 25.8743 28.5324 25.468C28.1261 25.0617 27.575 24.8334 27.0003 24.8334ZM24.8336 37.8334C24.5628 37.8334 24.3353 37.6384 24.292 37.3784L23.8911 34.5076C23.2086 34.2367 22.6236 33.8684 22.0603 33.4351L19.3628 34.5292C19.1245 34.6159 18.832 34.5292 18.702 34.2909L16.5353 30.5426C16.3945 30.3042 16.4595 30.0117 16.6653 29.8492L18.9511 28.0509L18.8753 27.0001L18.9511 25.9167L16.6653 24.1509C16.4595 23.9884 16.3945 23.6959 16.5353 23.4576L18.702 19.7092C18.832 19.4709 19.1245 19.3734 19.3628 19.4709L22.0603 20.5542C22.6236 20.1317 23.2086 19.7634 23.8911 19.4926L24.292 16.6217C24.3353 16.3617 24.5628 16.1667 24.8336 16.1667H29.167C29.4378 16.1667 29.6653 16.3617 29.7086 16.6217L30.1095 19.4926C30.792 19.7634 31.377 20.1317 31.9403 20.5542L34.6378 19.4709C34.8761 19.3734 35.1686 19.4709 35.2986 19.7092L37.4653 23.4576C37.6061 23.6959 37.5411 23.9884 37.3353 24.1509L35.0495 25.9167L35.1253 27.0001L35.0495 28.0834L37.3353 29.8492C37.5411 30.0117 37.6061 30.3042 37.4653 30.5426L35.2986 34.2909C35.1686 34.5292 34.8761 34.6267 34.6378 34.5292L31.9403 33.4459C31.377 33.8684 30.792 34.2367 30.1095 34.5076L29.7086 37.3784C29.6653 37.6384 29.4378 37.8334 29.167 37.8334H24.8336ZM26.1878 18.3334L25.787 21.1609C24.487 21.4317 23.3386 22.1251 22.5045 23.0892L19.8936 21.9626L19.0811 23.3709L21.367 25.0501C20.9336 26.3176 20.9336 27.6934 21.367 28.9501L19.0703 30.6401L19.8828 32.0484L22.5153 30.9217C23.3495 31.8751 24.487 32.5684 25.7761 32.8284L26.177 35.6667H27.8236L28.2245 32.8392C29.5136 32.5684 30.6511 31.8751 31.4853 30.9217L34.1178 32.0484L34.9303 30.6401L32.6336 28.9609C33.067 27.6934 33.067 26.3176 32.6336 25.0501L34.9195 23.3709L34.107 21.9626L31.4961 23.0892C30.662 22.1251 29.5136 21.4317 28.2136 21.1717L27.8128 18.3334H26.1878Z"
+						fill="#198FFF" />
+				</svg>
+				<app-button class="close" [variant]="'icon'" (click)="closePopup()">
+					<app-icon [icon]="'close'" [size]="'sm'"></app-icon>
+				</app-button>
+				<p class="title">{{ t("Category Management") }}</p>
+				<p>{{ t("Category Caption") }}</p>
+				<hr />
+				<div *ngIf="!showForm">
+					<p class="text-md">{{ t("Category Labels") }}</p>
+					<div *ngIf="loading" class="loading-state">
+						<mat-progress-bar mode="query"></mat-progress-bar>
+						<p class="text-center">{{ t("Loading") }}</p>
+					</div>
+					<div *ngIf="!loading">
+						<div class="label-lists">
+							<div class="label-list-item scroll-shadows">
+								<div
+									*ngFor="let card of categoryOptions; let i = index"
+									class="card"
+									draggable="true"
+									(dragstart)="onDragStart($event, i)"
+									(dragover)="onDragOver($event)"
+									(drop)="onDrop($event, i)">
+									<div class="label-card-details">
+										<div class="drag-icon">
+											<svg width="15" height="6" viewBox="0 0 18 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+												<path
+													d="M0 6V4H2V6H0ZM0 2V0H2V2H0ZM4 6V4H6V6H4ZM4 2V0H6V2H4ZM8 6V4H10V6H8ZM8 2V0H10V2H8ZM12 6V4H14V6H12ZM12 2V0H14V2H12ZM16 6V4H18V6H16ZM16 2V0H18V2H16Z"
+													fill="#384252" />
+											</svg>
+										</div>
+										<div class="inside">
+											<div class="card-label text-md fw-500">
+												<span>
+													<label class="switch">
+														<input
+															id="{{ card.id }}"
+															type="checkbox"
+															[(ngModel)]="card.is_active"
+															(ngModelChange)="toggleCardActiveStatus(card)" />
+														<span class="slider round"></span>
+													</label>
+												</span>
+												<span class="colorCode" [style.color]="colorCodes[card.color - 1]"> • </span>
+												{{ card.title }}
+											</div>
+											<span class="text-small">{{ card.number_of_contents }} {{ t("Units") }}</span>
+										</div>
+										<div class="action-area">
+											<app-button [variant]="'icon'" (click)="editCard(card)">
+												<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+											</app-button>
+											<app-button *ngIf="card.number_of_contents < 1" [variant]="'icon'" (click)="deleteCard(card.id)">
+												<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+											</app-button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<hr />
+					</div>
+					<app-btns-primary-defualt
+						label="{{ t('Create Category') }}"
+						btnClass="btns btns-primary w-100"
+						iconClass="custom-icon ic-white"
+						(click)="showForm = true"></app-btns-primary-defualt>
+				</div>
+
+				<form *ngIf="showForm" [formGroup]="categoryForm" (ngSubmit)="onSubmitCreateCategory()">
+					<div class="create-category">
+						<a class="flex items-center" (click)="back()">
+							<app-icon [icon]="'arrow-left'"></app-icon>
+							<span class="fw-500">{{ isEditing ? t("Edit Category Label") : t("Create Category Label") }}</span>
+						</a>
+						<div class="tag-preview">
+							<input *ngIf="!isEditing" formControlName="preview" type="text" [value]="displayTitle" readonly />
+							<input *ngIf="isEditing" type="text" value="{{ displayTitle }}" readonly />
+						</div>
+						<app-input-text
+							[control]="$any(categoryForm).get('title')"
+							[label]="t('Title')"
+							[isRequired]="true"
+							[maxLength]="15"></app-input-text>
+						<div class="input-field-area">
+							<mat-form-field appearance="outline">
+								<mat-label>{{ t("Description") }}</mat-label>
+								<textarea formControlName="description" matInput [placeholder]="t('DescriptionPlaceHolder')"></textarea>
+							</mat-form-field>
+						</div>
+						<hr />
+						<app-btns-primary-defualt
+							class="float-right"
+							label="{{ t('Submit') }}"
+							btnClass="btns btns-primary"
+							iconClass="custom-icon ic-white"></app-btns-primary-defualt>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<!-- category ?? -->
+</ng-container>

@@ -1,0 +1,61 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+	<ng-container *ngIf="!isLoading; else loading">
+		<section class="flex justify-between mb-4">
+			<div class="bg-white rounded-xxs">
+				<app-button [variant]="'stroked'" (clicked)="routeToBack()">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</div>
+
+			<div>
+				<app-button [isLoading]="isSubmitting" [isDisabled]="isSubmitting" (clicked)="onSubmit()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</div>
+		</section>
+
+		<section>
+			<app-inventory-item-base-info
+				[isEdit]="isEdit"
+				[isView]="isView"
+				[type]="itemType"
+				[basicInfoForm]="inventoryItemsForm"
+				[itemDetails]="itemDetails" />
+
+			<app-inventory-item-status
+				class="mt-2"
+				[isEdit]="isEdit"
+				[isView]="isView"
+				[type]="itemType"
+				[statusForm]="inventoryItemsForm"
+				[itemDetails]="itemDetails" />
+
+			<app-inventory-item-erp-connect
+				class="mt-2"
+				[isEdit]="isEdit"
+				[isView]="isView"
+				[type]="itemType"
+				[erpConnectForm]="inventoryItemsForm"
+				[itemDetails]="itemDetails" />
+
+			<app-inventory-item-purchase-price
+				class="mt-2"
+				[isEdit]="isEdit"
+				[isView]="isView"
+				[type]="itemType"
+				[purchasePriceForm]="inventoryItemsForm"
+				[itemDetails]="itemDetails" />
+		</section>
+
+		<app-update-at-info-v2
+			[classRoot]="'mt-2'"
+			[border]="'bg-white rounded-[8px]'"
+			[updatedAt]="this.itemDetails?.updated_at | isEmpty"
+			[updatedBy]="this.itemDetails?.updated_by_name | isEmpty"></app-update-at-info-v2>
+	</ng-container>
+	<ng-template #loading>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

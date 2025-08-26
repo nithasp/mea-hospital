@@ -1,0 +1,419 @@
+<ng-container *transloco="let t; read: 'inventoryManual'">
+	<div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+		<section class="flex justify-between mb-4">
+			<section>
+				<app-button (clicked)="routeToBack()" [status]="'white'">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</section>
+
+			<section class="w-full flex justify-end gap-md">
+				<!-- !isEditMode -->
+				<app-button (clicked)="save()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</section>
+		</section>
+		<section>
+			<ng-container *ngIf="!isPageLoading; else loader">
+				<app-block-info [contentClass]="'bg-white'">
+					<div slotBlockTitle>{{ isEditMode ? t("edit_dispatch_receive") : t("new_dispatch_receive") }}{{ " :" }}</div>
+					<div class="grid grid-cols-4 gap-x-4 gap-y-6">
+						<app-text-info [title]="t('dispatch_no') + ' : '" [classRoot]="!isEditMode ? 'text-accent-400' : ''">
+							{{ isEditMode ? "MR23000010" : t("Dispatch No. will be generated on Submit") }}
+						</app-text-info>
+						<app-text-info [title]="t('dispatch_date') + ' : '" [classRoot]="!isEditMode ? 'text-accent-400' : ''">
+							{{ isEditMode ? "YYYY-MM-DD" : t("Dispatch Date will be generated on Submit") }}
+						</app-text-info>
+						<app-text-info [title]="t('stock_name') + ' : '" [classRoot]="!isEditMode ? 'text-accent-400' : ''">
+							{{ stockName }}
+						</app-text-info>
+					</div>
+					<div class="grid grid-cols-2 gap-x-4 gap-y-4 mt-2">
+						<div class="grid grid-cols-4 gap-x-4 gap-y-4">
+							<app-text-info
+								[title]="t('dispatch_category') + ' : '"
+								[classRoot]="!isEditMode ? 'text-accent-400' : ''">
+								<app-input-radio
+									class="col-span-full"
+									[data]="listRadio"
+									[control]="manualDispatchForm.controls.manual_dispatch_category"
+									[isBlock]="false"
+									[isSubscript]="false"
+									(selectionChanged)="dispatchCateChangeHandler($event)"></app-input-radio>
+							</app-text-info>
+							<ng-container [ngSwitch]="selectedCategory">
+								<app-select
+									*ngSwitchCase="'Dispatch'"
+									class="col-span-full"
+									[elementId]="'manual-dispatch-type'"
+									[placeholder]="t('dispatch_receive_type')"
+									[label]="t('dispatch_receive_type')"
+									[options]="manualdispatchType"
+									[isSubscript]="false"
+									[isSearchable]="false"
+									[isClearable]="false"
+									[isAsyncData]="false"
+									[control]="manualDispatchForm.controls.manual_dispatch_type"></app-select>
+
+								<app-select
+									*ngSwitchCase="'Dispatch to Stock'"
+									class="col-span-full"
+									[elementId]="'manual-dispatch-type'"
+									[placeholder]="t('dispatch_receive_type')"
+									[label]="t('dispatch_receive_type')"
+									[options]="manualdispatchToStockType"
+									[isSubscript]="false"
+									[isSearchable]="false"
+									[isClearable]="false"
+									[isAsyncData]="false"
+									[control]="manualDispatchForm.controls.manual_dispatch_type"></app-select>
+							</ng-container>
+							<app-input-text
+								[isSubscript]="false"
+								class="col-span-2"
+								[placeholder]="t('to')"
+								[label]="t('to')"
+								[control]="manualDispatchForm.controls.dispatch_to">
+							</app-input-text>
+
+							<app-select
+								class="col-span-2"
+								#staffSelect
+								[elementId]="'dispatch-by'"
+								[placeholder]="t('dispatch_by')"
+								[label]="t('dispatch_by')"
+								[apiCall]="StaffListApi"
+								[isSubscript]="false"
+								[isV2Apis]="false"
+								[isSearchable]="true"
+								[isClearable]="false"
+								[isAsyncData]="true"
+								[control]="manualDispatchForm.controls.dispatch_by_uuid"
+								(selectionChanged)="onDispatchByValueChanged($event)"></app-select>
+
+							<ng-container [ngSwitch]="selectedCategory">
+								<app-select
+									*ngSwitchCase="'Dispatch'"
+									class="col-span-2"
+									[elementId]="'receive-no'"
+									[placeholder]="t('ref_manual_receive_no')"
+									[label]="t('ref_manual_receive_no')"
+									[apiCallV2]="manualReceieveItemListApi"
+									[pageConfigV2]="manualReceieveAPiFilter"
+									[control]="manualDispatchForm.controls.ref_receive_id"
+									[isV2Apis]="true"
+									[isSubscript]="false"
+									[isSearchable]="true"
+									[isClearable]="false"
+									[isAsyncData]="true"
+									(selectionChanged)="onManualReceieveValueChanged($event)"></app-select>
+
+								<app-select
+									*ngSwitchCase="'Dispatch to Stock'"
+									class="col-span-2"
+									[elementId]="'manual-dispatch-no'"
+									[placeholder]="t('distination_stock')"
+									[label]="t('distination_stock')"
+									[apiCallV2]="destinationStockListApi"
+									[pageConfigV2]="destinationStockAPiFilter"
+									[isSubscript]="false"
+									[isV2Apis]="true"
+									[isSearchable]="true"
+									[isClearable]="false"
+									[isAsyncData]="true"
+									(selectionChanged)="onDestinationStockChanged($event)"
+									[control]="manualDispatchForm.controls.destination_stock">
+								</app-select>
+							</ng-container>
+							<div class="col-span-2 flex items-center">
+								<p class="text-body3 font-semi pr-3">{{ t("priority") + " :" }}</p>
+								<app-input-radio
+									*ngIf="priorityType$ | async as priorityType"
+									[isGrid]="true"
+									[isGridCols]="2"
+									[isTextNormal]="true"
+									[gridGap]="'sm'"
+									[control]="manualDispatchForm.controls.priority"
+									[isRadioChip]="true"
+									[cssClass]="'radio-light'"
+									[data]="priorityType"
+									[isSubscript]="false"
+									classRoot="!m-auto"
+									class="w-auto">
+								</app-input-radio>
+							</div>
+						</div>
+
+						<div class="grid grid-cols-2 gap-x-4 gap-y-1">
+							<p class="text-h7 text-blue-900 col-span-full">{{ t("document_file") }}</p>
+							<div class="col-span-full">
+								<app-file-upload-v2
+									(fileRemoved)="fileRemoved($event)"
+									(fileProcessed)="fileAdded($event)"
+									[uploadDocuments]="'Excel or PDF (Max file size - 2 MB)'"
+									[maxFileUploadSize]="'2MB'"
+									[control]="documentControl"
+									[isRequired]="false"
+									[allowMultiple]="false"
+									[uploadEndPoint]="uploadDocumentEnum.MANUAL_DISPATCH_FILES_UPLOAD"
+									type="default"></app-file-upload-v2>
+							</div>
+
+							<app-input-text
+								class="col-span-full"
+								[placeholder]="t('dispatch_note')"
+								[label]="t('dispatch_note')"
+								[control]="manualDispatchForm.controls.dispatch_note"></app-input-text>
+						</div>
+					</div>
+				</app-block-info>
+
+				<section class="block-info bg-white mt-1">
+					<section class="block-content">
+						<div class="flex items-center justify-between">
+							<p class="text-h7 text-blue-900">{{ t("dispatch_receive_items") + " :" }}</p>
+						</div>
+						<app-card [classRoot]="'mt-4 card-table generic-table'">
+							<app-generic-form-table
+								[class]="'max-h-[16rem]'"
+								[isLoading]="isLoading"
+								[columns]="columns"
+								[rawData]="formValues"
+								[formData]="rowsData"
+								[showPaginator]="false"
+								[cellTemplate]="{
+									id: idTemplate,
+									item_name: itemNameTemplate,
+									delete_row: deleteTemplate,
+									dispense_qty: inputTemplate,
+									batch_no: batchTemplate,
+									note: NoteTemplate
+								}">
+							</app-generic-form-table>
+						</app-card>
+
+						<ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+							<span>{{ index + 1 }}</span>
+						</ng-template>
+
+						<ng-template #itemNameTemplate let-col="colDef" let-index="index" let-row>
+							<div>
+								<app-select
+									#itemName
+									[elementId]="'item-name-' + index"
+									[size]="'sm'"
+									[control]="row.controls.inventory_item_id"
+									[isAsyncData]="true"
+									[isRequired]="true"
+									[isSubscript]="true"
+									[isV2Apis]="true"
+									[apiCallV2]="itemNameListApi"
+									[pageConfigV2]="itemNameFilter"
+									[labelTemplateRef]="labelTemplateRef"
+									[isSearchable]="true"
+									[isSubscript]="false"
+									[customErrorMessage]="t('item_already_added')"
+									[setInitialValueAsDefault]="false"
+									[label]="t('item_id_name')"
+									[placeholder]="t('item_id_name')"
+									(selectionChanged)="onItemNameValueChanged($event, index)">
+									<ng-template #labelTemplateRef ng-optgroup-tmp let-index="index" let-item="data" let-search="search">
+										{{ item.data?.item_id }} / {{ item.value }}
+									</ng-template>
+								</app-select>
+							</div>
+						</ng-template>
+						<!-- [classRoot]="'no-floating-placeholder borderless'" -->
+						<ng-template #inputTemplate let-col="colDef" let-index="index" let-row>
+							<div>
+								<app-input-text
+									[elementId]="'required-qty'"
+									[size]="'sm'"
+									[class]="'w-full'"
+									[control]="row.controls.dispense_qty"
+									[type]="'number'"
+									[classField]="'inc-dec-remover'"
+									[label]="t('Dispense Qty (DU)')"
+									[isSubscript]="false"
+									[listenValueChange]="true"
+									(blurEvent)="onCheckBatchAvaliable(row, index)"
+									(valueChanged)="onCheckBatchAvaliable(row, index)">
+								</app-input-text>
+							</div>
+						</ng-template>
+
+						<ng-template #batchTemplate let-col="colDef" let-index="index" let-row>
+							<div>
+								<app-select
+									[elementId]="'batch-no-' + index"
+									[size]="'sm'"
+									[class]="'w-full'"
+									[classRoot]="'no-floating-placeholder borderless'"
+									[customDropDownPanelWidth]="'300px'"
+									[showSideChecked]="true"
+									[label]="t('batch_no')"
+									[options]="batchSelectedOptions"
+									[optionTemplateRef]="optionTemplateRef"
+									[isRequired]="true"
+									[isSubscript]="true"
+									[isSearchable]="false"
+									[isClearable]="false"
+									[isAsyncData]="false"
+									[isSetDefaultValue]="true"
+									[setInitialValueAsDefault]="true"
+									(getInitialValueAsDefault)="onBatchSelected($event, row)"
+									(selectionChanged)="onBatchSelected($event, row)">
+									<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+										<div class="flex flex-col gap-2 p-2 w-full">
+											<div class="inline-flex w-full justify-between items-center">
+												<span class="text-body3 text-accent-default">{{ item.data.batch_info.batch_no }}</span>
+												<span class="text-body4 text-accent-default"
+													>{{ t("remaining_qty") }} :
+													<span class="text-primary-default"> {{ item.data.remaining_item_qty }} </span>
+												</span>
+											</div>
+											<span class="text-label2 text-primary-default">
+												Mfd: {{ item.data.mfd_date }} / Exp: {{ item.data.exp_date }}
+											</span>
+										</div>
+									</ng-template>
+								</app-select>
+							</div>
+						</ng-template>
+
+						<ng-template #mfdDateTemplate let-col="colDef" let-index="index" let-row>
+							<div>
+								<!-- {{ row.mfd_date }} -->
+								<!-- <app-input-date
+									[elementId]="'mfd-date-' + index"
+									[control]="row.controls.mfd_date"
+									[classField]="'input-w-sm'"
+									[suffixIconClass]="'text-primary-default'"
+									[isRequired]="true"
+									[isSubscript]="true"
+									[label]="t('mfd_date')">
+								</app-input-date> -->
+							</div>
+						</ng-template>
+
+						<ng-template #expDateTemplate let-col="colDef" let-index="index" let-row>
+							<div>
+								<!-- {{ row.exp_date }} -->
+								<!-- <app-input-date
+									[elementId]="'mfd-date-' + index"
+									[classField]="'input-w-sm'"
+									[control]="row.controls.exp_date"
+									[suffixIconClass]="'text-primary-default'"
+									[isRequired]="true"
+									[isSubscript]="true"
+									[minDate]="todayDate"
+									[label]="t('exp_date')">
+								</app-input-date> -->
+							</div>
+						</ng-template>
+
+						<ng-template #NoteTemplate let-col="colDef" let-index="index" let-row>
+							<app-button
+								[color]="'primary'"
+								[variant]="'dashed'"
+								[size]="'sm'"
+								[popoverTriggerFor]="popover3"
+								[classRoot]="'!bg-white !border-accent-300'"
+								popoverTriggerOn="click"
+								(clicked)="openNote(row, index)">
+								<app-icon [icon]="row?.note ? 'form-checked' : 'note'" [color]="'primary'"></app-icon>
+								<span>{{ row?.note ? t("view_note") : t("note") }}</span>
+							</app-button>
+
+							<app-popover
+								#popover3="popover"
+								[fixedWidth]="350"
+								[isCustomHTML]="true"
+								[isPopoverVisible]="isPopoverOpen"
+								[closeOnBackdropClick]="false"
+								[position]="['below', 'center']"
+								[classList]="''"
+								(clicked)="openNote(row, index)">
+								<div class="m-0 py-xs px-md border-b border-hr">
+									<div class="flex justify-between items-center">
+										<div class="flex justify-start items-center gap-3">
+											<span class="font-bold">{{ t("note") + ":" }}</span>
+										</div>
+										<div class="flex justify-start items-center">
+											<app-button [variant]="'icon'" slotPrefix (clicked)="isEdit = true">
+												<app-icon [icon]="'edit'" [classRoot]="'text-primary-default-300'"></app-icon>
+											</app-button>
+											<app-button [variant]="'icon'" slotPrefix (clicked)="closeNote()">
+												<app-icon [icon]="'cross'" [classRoot]="'text-accent-300'"></app-icon>
+											</app-button>
+										</div>
+									</div>
+								</div>
+
+								<div class="py-xs px-md" *ngIf="isEdit; else showRead">
+									<app-input-textarea
+										[elementId]="'note-' + index"
+										[control]="noteControl"
+										[label]="'Label'"
+										[placeholder]="'Input Text'"
+										(valueChanged)="noteChange($event)">
+									</app-input-textarea>
+								</div>
+
+								<ng-template #showRead>
+									<div class="py-xs px-md" *ngIf="!isEdit">
+										<span class="whitespace-pre-wrap">
+											{{ row.controls.note?.value | isEmpty }}
+										</span>
+									</div>
+								</ng-template>
+
+								<div class="flex justify-end items-center border-t border-hr" *ngIf="isEdit">
+									<div class="py-xxs px-md flex flex-row justify-end">
+										<div class="flex flex-row gap-2">
+											<app-button [size]="'sm'" [color]="'accent'" (clicked)="closeNote()">
+												{{ t("cancel") }}
+											</app-button>
+											<app-button [size]="'sm'" (clicked)="saveNote(index)" [isLoading]="isLoading">
+												{{ t("save") }}
+											</app-button>
+										</div>
+									</div>
+								</div>
+							</app-popover>
+						</ng-template>
+
+						<div class="flex justify-end mt-6">
+							<div class="multiple-entry-btn">
+								<span class="text-accent-400 flex items-center text-body3 border-r border-accent-200 pr-sm">
+									<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+									<span>{{ t("add_more_hint") }}.</span>
+								</span>
+								<app-button (clicked)="addRow()" [elementId]="'add-more'" [color]="'accent'">
+									<app-icon [icon]="'plus'"></app-icon>
+									<span>{{ t("add_more") }}</span>
+								</app-button>
+							</div>
+						</div>
+
+						<ng-template #deleteTemplate let-col="colDef" let-index="index" let-row>
+							<div *ngIf="index > 0">
+								<app-icon
+									(clicked)="removeRow(index, row.id)"
+									[icon]="'cross'"
+									[classRoot]="'text-primary-default cursor-pointer'">
+								</app-icon>
+							</div>
+						</ng-template>
+					</section>
+				</section>
+			</ng-container>
+			<ng-template #loader>
+				<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+			</ng-template>
+		</section>
+	</div>
+</ng-container>

@@ -1,0 +1,52 @@
+:host {
+	::ng-deep {
+		.read-only {
+			pointer-events: none;
+
+			app-select,
+			app-input-date {
+				pointer-events: none !important;
+
+				app-button {
+					pointer-events: none !important;
+				}
+
+				mat-datepicker-toggle {
+					pointer-events: none !important;
+				}
+
+				.mat-mdc-form-field-icon-suffix {
+					pointer-events: none !important;
+				}
+			}
+		}
+
+		.physical-history-card {
+			@apply flex flex-row justify-between m-4 flex-wrap gap-md;
+
+			.admission-date-time-block {
+				@apply w-1/2;
+			}
+
+			.vital-sign-block {
+				@apply justify-end flex items-center gap-cta;
+			}
+		}
+
+		@media (max-width: 1500px) {
+			.physical-history-card {
+				.admission-date-time-block, .vital-sign-block {
+					@apply w-full
+				}
+			}
+		}
+	}
+}
+
+.floating {
+	.divider {
+		height: 16px;
+		width: 4px;
+		background-color: var(--hr-darker);
+	}
+}

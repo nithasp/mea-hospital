@@ -1,0 +1,17 @@
+<div class="block-info {{ parentClass }}" [class.with-custom-content]="isCustomContent">
+	<div class="block-header {{ classRoot }}">
+		<div class="block-title" [class.flex-grow]="isTitleGrow">
+			<ng-content select="[slotBlockTitle]"></ng-content>
+		</div>
+		<div class="block-cta">
+			<ng-content select="[slotBlockCta]"></ng-content>
+		</div>
+	</div>
+	<div class="{{ contentClass }} {{ isBlockContent ? 'block-content' : 'block-content-no-padding' }}">
+		<ng-content></ng-content>
+	</div>
+	<div *ngIf="isShowFooter" class="block-footer">
+		<hr class="mb-2" />
+		<ng-content select="[slotBlockFooter]"></ng-content>
+	</div>
+</div>

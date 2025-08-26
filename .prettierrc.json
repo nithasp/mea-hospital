@@ -1,0 +1,12 @@
+{
+	"tabWidth": 2,
+	"useTabs": true,
+	"semi": true,
+	"bracketSpacing": true,
+	"arrowParens": "avoid",
+	"trailingComma": "none",
+	"bracketSameLine": true,
+	"printWidth": 120,
+	"useEditorConfig": true,
+	"endOfLine": "auto"
+}

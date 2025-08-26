@@ -1,0 +1,116 @@
+.action-box {
+	width: 400px;
+}
+
+.select-box {
+	width: 150px;
+}
+
+.order-info-container {
+	display: grid;
+
+	grid-template-rows: 1fr 1fr 1fr;
+	padding: 8px;
+
+	.row {
+		display: grid;
+		gap: 8px;
+		grid-template-columns: 1fr 1fr 1fr;
+		border-bottom: 1px solid var(--hr);
+		align-content: center;
+		align-items: center;
+		height: 42px;
+	}
+}
+
+.order-result-container {
+	display: grid;
+	grid-template-rows: 1fr 2fr 1fr 1fr;
+	padding: 8px;
+
+	.row {
+		display: grid;
+		padding: 16px 0;
+		grid-template-columns: 150px 1fr;
+		min-height: 42px;
+		border-bottom: 1px solid var(--hr);
+	}
+}
+
+
+::ng-deep .mat-select-panel {
+	background: #FFFFFF !important;
+}
+
+::ng-deep .mat-table-sticky {
+	position: sticky;
+	left: 0;
+	background: white;
+	z-index: 10;
+}
+
+
+.header-report {
+	font-size: 12px;
+
+	.grid-item {
+		min-height: 25px;
+
+	}
+}
+
+.bg-gray-200 {
+	background-color: #edf2f7;
+}
+
+.bg-gray-100 {
+	background-color: #f7fafc;
+}
+
+.header-cell {
+	min-width: 130px;
+	text-align: left;
+	padding: 8px 12px;
+	// border-bottom: 1px solid #f7f7f7;
+	background-color: #ffffff;
+	font-size: 12px;
+}
+
+.result-value {
+	min-width: 40px;
+}
+
+.sticky-column {
+	position: sticky;
+	z-index: 2;
+	background-color: #f5fcff !important;
+}
+
+.sticky-column-right {
+	position: sticky;
+	right: 0;
+	z-index: 2;
+	width: 130px;
+}
+
+.col-width {
+	width: 130px;
+}
+
+
+.order-info-container {
+	display: grid;
+
+	grid-template-rows: 1fr 1fr 1fr;
+	padding: 8px;
+
+	.row {
+		display: grid;
+		gap: 8px;
+		grid-template-columns: 1fr 1fr 1fr;
+		border-bottom: 1px solid var(--hr);
+		align-content: center;
+		align-items: center;
+		height: 42px;
+	}
+}

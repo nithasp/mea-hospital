@@ -1,0 +1,46 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 h-full'">
+		<div slotCardTitle class="flex justify-between w-full border-b border-accent-200 py-1.5">
+			<span>{{ t(title) }}</span>
+			<div>
+				<app-input-slide-toggle
+					[isChecked]="false"
+					[isToggleGray]="true"
+					[isChecked]="group.controls.is_active.value == 1"
+					[control]="group.controls.is_active"
+					[size]="'sm'"
+					[elementId]="'toggle' + title">
+				</app-input-slide-toggle>
+			</div>
+		</div>
+		<div slotCardContent>
+			<app-input-radio
+				[isGrid]="true"
+				[isDisabled]="group.controls.is_active.value == 0"
+				[isGridCols]="3"
+				[isTextNormal]="true"
+				[gridGap]="'sm'"
+				[isRadioChip]="true"
+				[cssClass]="'radio-light'"
+				[control]="group.controls.alert_condition_status"
+				[data]="radioData"
+				[contentTemplateRef]="radioInstitutionsTemplate">
+			</app-input-radio>
+			<p class="text-label4 text-accent-400">
+				{{ t(tip) }}
+			</p>
+
+			<div *ngIf="footerTemplate">
+				<ng-container [ngTemplateOutlet]="footerTemplate"> </ng-container>
+			</div>
+		</div>
+		<ng-template #radioInstitutionsTemplate let-item="item">
+			<span
+				class="cursor-pointer {{
+					item.value !== group.controls.alert_condition_status.value && 'text-accent-400'
+				}} font-medium"
+				>{{ t(item.description) }}</span
+			>
+		</ng-template>
+	</app-card-inner>
+</ng-container>

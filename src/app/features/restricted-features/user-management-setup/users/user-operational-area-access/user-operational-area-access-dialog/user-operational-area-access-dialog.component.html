@@ -1,0 +1,12 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-modal
+		[isContentPaddingNone]="true"
+		[title]="t('Edit Map Access for User')"
+		(submitted)="attachOaAccessToUser()"
+		[isLoading]="isLoading">
+		<app-user-operational-area-access-block
+			[userIdUlid]="data.userIdUlid"
+			[isViewMode]="false"
+			[disableCheckbox]="false"></app-user-operational-area-access-block>
+	</app-modal>
+</ng-container>

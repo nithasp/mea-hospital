@@ -1,0 +1,96 @@
+<ng-container *transloco="let t; read: 'shared'">
+  <app-dialog [icon]="'settings'" [status]="'info'" [templateContent]="content" [templateFooter]="footer"
+    [title]="addUpdateShortcut ? (isEditMode ? (data.titleEdit ?? t('Shortcut')) : (data.titleCreate ?? t('Shortcut'))) : t('Shortcut')">
+  </app-dialog>
+
+  <ng-template #content>
+    <span>{{ data.description ? data.description : t("Manage all your Shortcut of your contents here.") }}</span>
+    <hr class="gap-priamry" />
+    <ng-container *ngIf="!isLoading; else loaderTemplate">
+      <ng-container *ngIf="shortcutList$ | async as shortcutList; else loaderTemplate">
+        <ng-container *ngIf="shortcutList.length; else emptyTemplate">
+          <span class="text-label3 text-black" *ngIf="!addUpdateShortcut">{{ t("Shortcut") }} ({{ shortcutList.length
+            }}) :</span>
+          <div class="drag-boundary" *ngIf="!addUpdateShortcut">
+            <div>
+              <div class="flex flex-col space-y-xs" cdkDropList [cdkDropListDisabled]="true"
+                (cdkDropListDropped)="noteItemDropped($event)">
+                <div *ngFor="let shortcut of shortcutList; let i = index" class="flex items-center gap-xs" cdkDrag
+                  cdkDragBoundary=".drag-boundary">
+                  <div class="flex items-center flex-1 gap-x-xs">
+                    <app-icon cdkDragHandle [classRoot]="'text-primary-500 cursor-move'" [color]="'primary'"
+                      [icon]="'drag-horizontal'" [size]="'sm'"></app-icon>
+                    <div class="p-xs bg-accent-100 w-full rounded-xxs text-label3 text-accent-500">
+                      {{ shortcut?.title }}
+                    </div>
+                  </div>
+                  <div class="flex gap-xs">
+                    <app-button [size]="'sm'" [classRoot]="'square-action-button'" [variant]="'stroked'"
+                      (clicked)="onEditShortcut(shortcut, i)">
+                      <app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+                    </app-button>
+                    <app-button [size]="'sm'" [classRoot]="'square-action-button'" [variant]="'stroked'"
+                      (clicked)="onDeleteShortcut(shortcut, i)">
+                      <app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+                    </app-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+
+    <div *ngIf="addUpdateShortcut">
+      <span class="text-black flex items-center space-x-xs">
+        <app-icon class="cursor-pointer" [icon]="'arrow-left'" [classRoot]="'text-black'"
+          (clicked)="onCancel()"></app-icon>
+        <span class="text-label3">{{ t("back_to_template") }}</span>
+      </span>
+      <ng-container [ngTemplateOutlet]="data.formContent"></ng-container>
+    </div>
+  </ng-template>
+
+  <ng-template #footer>
+    <div class="flex justify-end border-t border-hr gap-xs w-full p-sm">
+      <app-button [isBlock]="true" class="flex-auto" *ngIf="!addUpdateShortcut && !isEmpty"
+        (clicked)="addUpdateShortcut = true">
+        <app-icon [icon]="'add-new'"></app-icon>
+        <span>{{ t("Create Shortcut") }}</span>
+      </app-button>
+      <ng-container *ngIf="addUpdateShortcut">
+        <app-button class="flex-auto" [variant]="'basic'" (clicked)="onCancel()">
+          <span>{{ t("Cancel") }}</span>
+        </app-button>
+        <app-button (clicked)="onSubmit()" [isLoading]="isLoading" [color]="'accent'"
+          [isDisabled]="isLoading || shortcutForm.invalid">
+          <app-icon [icon]="'save'"></app-icon>
+          <span>{{ isEditMode ? t("Update") : t("Save") }}</span>
+        </app-button>
+        <app-button (clicked)="onSubmit(true)" [isLoading]="isLoading" [isDisabled]="isLoading || shortcutForm.invalid">
+          <span>{{ isEditMode ? t("UpdateAndApply") : t("SaveAndApply") }}</span>
+        </app-button>
+      </ng-container>
+    </div>
+  </ng-template>
+
+  <ng-template #emptyTemplate>
+    <app-block-empty *ngIf="!addUpdateShortcut" [isDefault]="false" [description]="t('template_block_empty_title')">
+      <div customContent class="flex flex-col gap-4 items-center justify-center">
+        <p class="text-accent-400 text-xs	">
+          {{ t('template_block_empty_description') }}
+        </p>
+        <app-button [isBlock]="true" (clicked)="addUpdateShortcut = true">
+          <app-icon [icon]="'add-new'"></app-icon>
+          <span>{{ t("Create Shortcut") }}</span>
+        </app-button>
+      </div>
+    </app-block-empty>
+  </ng-template>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content *ngIf="!addUpdateShortcut" class="!h-40" [isLoading]="true" [color]="'primary'"
+      [classRoot]="'h-40'"></app-loader-content>
+  </ng-template>
+</ng-container>

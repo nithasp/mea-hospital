@@ -1,0 +1,191 @@
+.sidenav {
+	@apply relative grid grid-rows-[auto_1fr_auto] h-full z-[300];
+	@apply overflow-auto;
+	@apply bg-card border-r border-accent-100;
+	width: var(--sidenav-width);
+	transition-property: top, bottom, width;
+	transition-duration: 300ms, 300ms, 350ms;
+	transition-timing-function: linear, linear, ease;
+
+	@at-root .active & {
+		width: var(--sidenav-width);
+
+		.menu-text,
+		.user__info {
+			@apply opacity-100;
+			transform: translateZ(0);
+		}
+	}
+
+	.sidenav-logo {
+		@apply flex justify-center items-center py-xxs px-sm;
+		@apply border-b border-accent-100;
+		height: var(--sidenav-header-height);
+	}
+
+	.menu-icon {
+		@apply absolute top-1/2 right-1 -mt-xs;
+		@apply -rotate-90 transition-transform duration-500 ease-in-out;
+	}
+
+	.sidenav-menu {
+		@apply px-base py-xs overflow-auto;
+		font-size: var(--sidenav-font-size);
+		line-height: var(--sidenav-line-height);
+
+		.menu-list {
+			@apply list-none;
+			@apply flex flex-col gap-base;
+		}
+
+		.menu-link {
+			@apply flex items-start gap-xs relative py-xxs px-xxs;
+			@apply rounded no-underline capitalize cursor-pointer;
+		}
+
+		.menu-text {
+			@apply block h-auto leading-[1.16];
+			transition: opacity 250ms linear, transform 250ms linear;
+		}
+
+		.menu-item {
+			& > .menu-link {
+				@apply pr-md;
+				@apply bg-accent-100;
+				transition: opacity 250ms linear, transform 250ms linear;
+			}
+
+			&.active {
+				& > .menu-link {
+					@apply font-bold;
+					@apply bg-primary-default text-primary-contrast;
+				}
+			}
+
+			@at-root &.active .menu-icon {
+				@apply rotate-0;
+			}
+		}
+	}
+
+	.sub-menu-list {
+		@apply flex flex-col gap-base;
+		@apply overflow-hidden invisible opacity-0 max-h-0;
+		@apply transition-all duration-300 ease-out;
+		@apply text-accent-default;
+		// transition: visibility 275ms, opacity 275ms, max-height 280ms;
+		// transition-timing-function: ease-out;
+
+		a {
+			i {
+				@apply font-normal;
+				font-size: var(--sidenav-font-size);
+			}
+
+			& > span {
+				@apply whitespace-pre-wrap;
+			}
+
+			&:hover {
+				@apply bg-primary-50;
+			}
+
+			&.active {
+				@apply shadow bg-primary-50 text-primary-default;
+				@apply font-bold;
+			}
+		}
+
+		li {
+			@apply relative;
+
+			&::before {
+				@apply content-blank block absolute w-px;
+				@apply bg-accent-400 opacity-75;
+				height: calc(100% - 20px);
+				top: 25px;
+				left: 0.78rem;
+			}
+		}
+	}
+
+	.menu-item {
+		&.active {
+			.sub-menu-list {
+				@apply visible opacity-100 ease-in-out;
+				@apply pt-xxs pb-[2px] max-h-[1000px];
+				@apply duration-500;
+			}
+		}
+	}
+}
+
+// [User profile]
+.profile {
+	@apply relative;
+	// @apply border-t border-accent-100;
+	box-shadow: 0px -1px 3px rgba(0, 0, 0, 0.06), 0px -1px 2px rgba(0, 0, 0, 0.06);
+
+	.profile-detail {
+		@apply py-base px-xs cursor-pointer;
+	}
+
+	.user-info {
+		@apply flex flex-col;
+		@apply whitespace-nowrap;
+		transition: opacity 250ms linear, transform 250ms linear;
+	}
+
+	.user-name {
+		@apply truncate font-bold text-body3 text-primary-default;
+		width: calc(var(--sidenav-width) - 50px);
+	}
+
+	.user-role {
+		font-size: var(--sidenav-font-size-sm);
+	}
+
+	.profile-dropdown {
+		@apply border-t border-accent-100 overflow-hidden;
+		@apply opacity-0 invisible max-h-px ease-out;
+		transition: visibility 275ms, opacity 275ms, max-height 280ms;
+	}
+}
+
+.profile-dropdown {
+	.mdc-list-item {
+		@apply px-md cursor-pointer;
+
+		&.mdc-list-item--with-one-line {
+			--mdc-list-list-item-one-line-container-height: 32px;
+			@apply cursor-pointer;
+			&:hover {
+				@apply bg-highlight;
+			}
+		}
+	}
+
+	.profile-dropdown-content {
+		@apply flex items-center gap-xxs w-full;
+	}
+}
+
+// [Hide scrollbar but keep scroll functionality]
+// [for Chrome, Safari and Opera]
+.sidenav-menu::-webkit-scrollbar {
+	display: none;
+}
+
+// [for IE, Edge and Firefox]
+.sidenav-menu {
+	-ms-overflow-style: none;
+	/* IE and Edge */
+	scrollbar-width: none;
+	/* Firefox */
+}
+
+.router-link-active {
+	@apply rounded-xs;
+	@apply font-bold;
+	@apply bg-primary-default text-primary-contrast;
+}

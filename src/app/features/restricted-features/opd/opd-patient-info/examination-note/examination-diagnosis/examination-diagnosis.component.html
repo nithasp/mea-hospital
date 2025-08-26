@@ -1,0 +1,80 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<section class="bg-white {{ classRoot }}">
+		<app-block-info>
+			<div slotBlockTitle>{{ t("diagnosis") }} :</div>
+			<div *ngIf="!isViewOnly" class="flex gap-xxs" slotBlockCta>
+				<app-button [size]="'sm'" [color]="'accent'" [matMenuTriggerFor]="favorateLists">
+					<app-icon [icon]="'star-outline'"></app-icon>
+					<span>{{ t("favorite") }}</span>
+				</app-button>
+				<mat-menu #favorateLists="matMenu" class="mat-mdc-menu-panel text-accent-800">
+					<div class="p-2" (click)="$event.stopPropagation()">
+						<mat-selection-list
+							class="list-hild-symbols"
+							#item
+							[multiple]="false"
+							(selectionChange)="handleFavSelection($event)">
+							<mat-list-option *ngFor="let item of favoriteList" [value]="item" (click)="selectFavorite(item)">
+								<app-icon [icon]="'star-fill'" [size]="'sm'" [classRoot]="' text-yellow-default'"></app-icon>
+								{{ item.medical_code_name_id }} : {{ item.medical_code_name }}
+							</mat-list-option>
+						</mat-selection-list>
+					</div>
+				</mat-menu>
+
+				<app-button [size]="'sm'" [color]="'accent'" (clicked)="openReDiagnosisDialog()">
+					<app-icon [icon]="'history'"></app-icon>
+					<span>{{ t("re_diagnosis") }}</span>
+				</app-button>
+			</div>
+
+			<section class="flex flex-col gap-xs" *ngIf="diagnosisForms">
+				<app-group-select-search
+					#groupSelectComponent
+					*ngIf="!isViewOnly"
+					[classRoot]="'diagnosis-parent'"
+					[type]="'select'"
+					[items]="medicalCodeParent"
+					[isClearable]="true"
+					[isAsyncData]="true"
+					[isV2Apis]="true"
+					[isDependent]="true"
+					[excludeSelectedItems]="true"
+					[excludeItems]="diagnosisForms.value | getMedicalCodeIds"
+					[apiCallV2]="medicalCodeChildApi"
+					[isResetAutocomplete]="resetMedicalCodeChild"
+					(optionChange)="medicalCodeChanged($event)"
+					(selectionChanged)="onChildSelect($event)"
+					[optionTemplateRef]="optionTemplateRef"
+					[optionParentTemplateRef]="optionParentTemplateRef">
+					<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionParentTemplateRef>
+						<div class="flex flex-col my-1">
+							<!-- <span class="text-body3">{{ item.value }}</span> -->
+							<span class="text-primary-500 text-bold text-body4">{{ item?.data.code_name }}</span>
+						</div>
+					</ng-template>
+					<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+						<div class="flex flex-col my-1">
+							<span class="text-body3">{{ item?.data.code_id }}</span>
+							<span class="text-primary-500 text-bold text-body4">{{ item?.data.english_name }}</span>
+						</div>
+					</ng-template>
+				</app-group-select-search>
+				<form>
+					<div>
+						<div *ngFor="let diagnosisFormGroup of diagnosisForms.controls; let i = index">
+							<div class="mt-3">
+								<app-examination-diagnosis-item
+									[diagnosisFormGroup]="diagnosisFormGroup"
+									[diagnosisTypes]="diagnosisTypes"
+									[getMedicalParentCode]="getMedicalParentCode"
+									(deleteClick)="removeDiagnosis(i)">
+								</app-examination-diagnosis-item>
+							</div>
+						</div>
+					</div>
+				</form>
+			</section>
+		</app-block-info>
+	</section>
+</ng-container>

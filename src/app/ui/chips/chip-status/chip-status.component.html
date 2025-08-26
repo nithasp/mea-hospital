@@ -1,0 +1,38 @@
+<div class="flex items-center">
+	<mat-chip-set class="chip-status {{ classRoot }}">
+		<mat-chip
+			[disableRipple]="!isClickable"
+			[matMenuTriggerFor]="isClickable ? chipMenu : null"
+			[ngClass]=""
+			class="size-{{ size }} {{ isDisable ? 'chip-status-disabled' : 'status-' + activeStatus }}">
+			<ng-container *ngIf="isClickable; else nonClickable">
+				<div class="flex items-center gap-base">
+					<app-icon [icon]="activeStatusIcon" [size]="'xs'" *ngIf="activeStatusIconShow"></app-icon>
+					<span class="status-text leading-none">{{ activeStatusText }}</span>
+					<app-icon [icon]="'drop-down'"></app-icon>
+				</div>
+			</ng-container>
+			<ng-template #nonClickable>
+				<section class="flex items-center">
+					<app-icon [icon]="activeStatusIcon" [size]="'xs'" *ngIf="activeStatusIconShow"></app-icon>
+					<span class="status-text leading-none">{{ activeStatusText }}</span>
+				</section>
+			</ng-template>
+		</mat-chip>
+		<mat-menu #chipMenu="matMenu">
+			<ng-container *ngFor="let item of filteredList">
+				<ng-container *ngIf="item.value && item.value !== activeStatusText">
+					<button (click)="onSelectionChanged(item.id)" mat-menu-item>
+						{{ item.value }}
+					</button>
+				</ng-container>
+				<ng-container *ngIf="item.value$ | async as text">
+					<button *ngIf="text !== activeStatusText" (click)="onSelectionChanged(item.id)" mat-menu-item>
+						{{ text }}
+					</button>
+				</ng-container>
+			</ng-container>
+		</mat-menu>
+	</mat-chip-set>
+	<app-loader *ngIf="isLoading"></app-loader>
+</div>

@@ -1,0 +1,103 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="h-full overflow-auto grid grid-rows-[auto_1fr] gap-y-sm">
+		<div class="flex items-center justify-between">
+			<div>
+				<app-button *ngIf="showAppointment" [size]="'md'" [status]="'white'">
+					<app-icon [icon]="'appointment'" class="text-primary-default" [size]="'sm'"></app-icon>
+					{{ t("Appointment") }}
+				</app-button>
+			</div>
+			<ng-content select="[slotHeaderLeft]"></ng-content>
+			<div class="flex justify-between align-right">
+				<app-button *ngIf="showBack" [status]="'white'" [size]="'md'" (clicked)="onBack()">
+					<app-icon class="text-primary-default" [icon]="'arrow-left'" [size]="'sm'"></app-icon>
+					<span>{{ t("Back") }}</span>
+				</app-button>
+				<div class="flex items-center justify-end gap-xs">
+					<ng-content select="[slotHeaderRight]"></ng-content>
+					<app-button [size]="'md'" [status]="'white'" *ngIf="showMedicalRecords" (clicked)="medicalRecordDialog()">
+						<app-icon [icon]="'i-card'" class="text-primary-default" [size]="'sm'"></app-icon>
+						<span>{{ t("Medical records") }}</span>
+					</app-button>
+					<app-button [size]="'md'" [status]="'white'" *ngIf="showDischarge" (clicked)="dischargeRecordDialog()">
+						<app-icon [icon]="'check'" class="text-primary-default" [size]="'sm'"></app-icon>
+						<span>{{ t("Discharge") }}</span>
+					</app-button>
+					<app-button
+						[size]="'md'"
+						[status]="'cyan'"
+						*ngIf="showCheckIn && !isViewOnly"
+						[isDisabled]="isCheckInLoading"
+						[isLoading]="isCheckInLoading"
+						(clicked)="checkIn.emit(true)">
+						<app-icon [icon]="'check'" [size]="'sm'"></app-icon>
+						<span>{{ t("Check In") }}</span>
+					</app-button>
+					<app-button
+						[size]="'md'"
+						[status]="'cyan'"
+						*ngIf="showCompleteVisit && !isViewOnly"
+						[isDisabled]="isCompleteVisitLoading"
+						[isLoading]="isCompleteVisitLoading"
+						(clicked)="completeVisit.emit()">
+						<app-icon [icon]="'check'" [size]="'sm'"></app-icon>
+						<span>{{ completeButtonText || t("Complete") }}</span>
+					</app-button>
+					<app-button
+						*ngIf="showAdmissionOrder && !admitButtonText?.length"
+						[size]="'md'" [status]="'cyan'"
+						[matMenuTriggerFor]="menuOptions">
+						<app-icon [icon]="'check'" [size]="'sm'"></app-icon>
+						<span>{{ admitButtonText || t("Admit") }}</span>
+					</app-button>
+					<app-button *ngIf="admitButtonText" [size]="'md'" [variant]="'dashed'" [status]="'cyan'" [classRoot]="'!w-full'" class="w-[60%]">
+						<app-icon [icon]="'verified'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500">{{ admitButtonText }}</span>
+					</app-button>
+					<mat-menu #menuOptions="matMenu">
+						<app-button [variant]="'menuItem'" (clicked)="billed('bill')">
+							{{ t("billed") }}
+						</app-button>
+						<app-button [variant]="'menuItem'" (clicked)="billed('')">
+							{{ t("without_billed") }}
+						</app-button>
+					</mat-menu>
+					<app-button
+						*ngIf="showSaveAll && !isViewOnly"
+						[size]="'md'"
+						(clicked)="onSaveAll()"
+						[isDisabled]="isLoading"
+						[isLoading]="isLoading">
+						<app-icon [icon]="'save'" [color]="'primary'" [size]="'sm'"></app-icon>
+						<span>{{ saveAllText ?? t("Save All") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</div>
+		<div class="overflow-auto">
+			<ng-content></ng-content>
+		</div>
+	</div>
+
+	<app-popover
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'after']"
+		[elevation]="0"
+		[backdropClass]="'backdrop'"
+		#dischargeType="popover"
+		class="discharge-type-menu">
+		<ng-container [ngTemplateOutlet]="dischargeTypeTemplate"></ng-container>
+	</app-popover>
+
+	<app-popover
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'before']"
+		[elevation]="0"
+		[backdropClass]="'backdrop'"
+		[panelClass]="'add-card-menu'"
+		#addCardMenu="popover">
+		<ng-container [ngTemplateOutlet]="addCardTemplate"></ng-container>
+	</app-popover>
+</ng-container>

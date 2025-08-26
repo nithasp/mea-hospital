@@ -1,0 +1,12 @@
+.custom-text-white {
+	color: white;
+}
+
+.container {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	width: 100%;
+	min-width: 800px;
+	max-width: 100vw;
+}

@@ -1,0 +1,327 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <app-dialog [icon]="'plan-details'"
+    [templateContent]="content"
+    [templateFooter]="footer"
+    [title]="t('medical_package')"
+    [isTitleWithIcon]="true"
+    [dialogContentClass]="'border border-accent-200 h-[85dvh] !max-h-full'">
+  </app-dialog>
+
+  <ng-template #content>
+    <div *ngIf="activeLanguage$ | async as activeLanguage"
+      class="w-full gap-3 flex flex-col rounded-xs {{ isPlaceOrderLoading() ? 'pointer-events-none' : '' }}">
+      <app-accordion>
+        <app-expansion-panel [classRoot]="'body-padding-none'"
+          [headerClass]="'!bg-highlight'">
+          <div slotTitle
+            class="text-primary-900 text-h7"> {{ t("add_new_medical_package") }}</div>
+          <section class="p-2 grid grid-cols-2 gap-2">
+            <ng-container *ngIf="!isLoading(); else loading">
+              <app-flag *ngIf="medicalPackageData()?.alert"
+                class="col-span-2"
+                [icon]="'info'"
+                [status]="'danger'"
+                [size]="'lg'"
+                [title]="t('this_package_is_already_ordered_for_this_patient')"
+                [isClosable]="true"></app-flag>
+
+              <app-select [isAsyncData]="true"
+                [isSearchable]="true"
+                [pageConfigV2]="medicalPackageFilter"
+                [apiCallV2]="medicalPackageListApi"
+                [isV2Apis]="true"
+                [elementId]="'medical-package'"
+                [optionTemplateRef]="optionTemplateRef"
+                [showSideChecked]="true"
+                [isSubscript]="false"
+                [placeholder]="t('search_order')"
+                [showSuffix]="true"
+                (selectionChanged)="medicalPackageChanges($event)">
+                <ng-template let-index="index"
+                  let-item="data"
+                  let-search="search"
+                  ng-option-tmp
+                  #optionTemplateRef>
+                  <div class="flex flex-col w-full">
+                    {{ (activeLanguage === TranslationLanguageEnum.ENGLISH ? item?.data?.package_name :
+                    item?.data?.package_name_th) | isEmpty }}
+                    <span class="text-primary-default">
+                      {{ item?.data?.item_id | isEmpty }}
+                    </span>
+                  </div>
+                </ng-template>
+              </app-select>
+
+              <ng-container *ngIf="!isMedicalPackageListLoading(); else loading">
+                <section *ngIf="medicalPackageData() as medicalPackageData"
+                  class="col-start-1 col-span-2 h-[40vh] overflow-auto">
+                  <app-accordion>
+                    <app-expansion-panel [classRoot]="'body-padding-none'"
+                      [borderColor]="'border-transparent'"
+                      [showToggleButtonBeforeTittle]="true"
+                      [togglePosition]="'beforeName'"
+                      [toggleButtonClass]="'!mr-0 !pr-0'"
+                      [isAction]="true">
+                      <div slotTitle
+                        class="inline-flex items-center gap-2 text-label2">
+                        <app-button [customClass]="'pointer-events-none'"
+                          [variant]="'basic'"
+                          [size]="'sm'"
+                          [status]="'primary'">
+                          <app-icon [icon]="'plan-details'"
+                            [size]="'xs'"></app-icon>
+                        </app-button>
+                        <span>
+                          {{ activeLanguage === TranslationLanguageEnum.ENGLISH ?
+                          medicalPackageData.medical_package.package_name :
+                          medicalPackageData.medical_package.package_name_th }}
+                        </span>
+                        <app-chip-set [size]="'md'"
+                          [list]="medicalPackageData.medical_package.is_custom_price ? 'Custom' : 'Actual Item'"
+                          [status]="medicalPackageData.medical_package.is_custom_price ? StatusEnum.success : StatusEnum.purple"
+                          [isClickable]="false">
+                        </app-chip-set>
+                      </div>
+
+                      <div slotAction
+                        class="flex items-center gap-2">
+                        <p *ngIf="medicalPackageData.medical_package.is_custom_price"
+                          class="self-center text-label2 text-black">
+                          {{ t("total_package_price", { price: medicalPackageData.medical_package.total_price |
+                          formatPrice }) }}
+                        </p>
+                      </div>
+
+                      <div class="flex flex-col gap-2 pt-2">
+                        <div *ngIf="!!medicalPackageForm.controls!.medication.controls.items.length"
+                          class="px-2">
+                          <app-medication-order-list [itemType]="'medication'"
+                            [workListMedicationOrder]="medicalPackageForm.controls!.medication | orderListData"
+                            [admissionOrderView]="true"
+                            [customColumns]="medicationOrderListcustomColumns()"></app-medication-order-list>
+                        </div>
+
+                        <div *ngIf="!!medicalPackageForm.controls!.radiology.controls.items.length"
+                          class="px-2">
+                          <app-radiology-order-list [itemType]="'radiology'"
+                            [workListRadiologyOrder]="medicalPackageForm.controls!.radiology | orderListData"
+                            [admissionOrderView]="true"
+                            [customColumns]="radiologyOrderListcustomColumns()">
+                          </app-radiology-order-list>
+                        </div>
+
+                        <div *ngIf="!!medicalPackageForm.controls!.lab.controls.items.length"
+                          class="px-2">
+                          <app-lab-order-list [itemType]="'lab'"
+                            [workListLabOrder]="medicalPackageForm.controls!.lab | orderListData"
+                            [admissionOrderView]="true"
+                            [customColumns]="labOrderListcustomColumns()"></app-lab-order-list>
+                        </div>
+
+                        <div *ngIf="!!medicalPackageForm.controls!.procedure.controls.items.length"
+                          class="px-2">
+                          <app-procedure-service-order-list [itemType]="'service'"
+                            [workListServiceOrder]="medicalPackageForm.controls!.procedure | orderListData"
+                            [admissionOrderView]="true"
+                            [customColumns]="procedureOrderListcustomColumns()"></app-procedure-service-order-list>
+                        </div>
+
+                        <div *ngIf="!!medicalPackageForm.controls!.supply.controls.items.length"
+                          class="px-2">
+                          <app-supply-order-list [itemType]="'supply'"
+                            [workListSupplyOrder]="medicalPackageForm.controls!.supply | orderListData"
+                            [admissionOrderView]="true"
+                            [customColumns]="supplyOrderListcustomColumns()"></app-supply-order-list>
+                        </div>
+
+                        <div *ngIf="!!medicalPackageForm.controls!.custom.controls.items.length"
+                          class="px-2">
+                          <app-custom-order-list [itemType]="'custom'"
+                            [workCustomOrder]="medicalPackageForm.controls!.custom | orderListData"
+                            [admissionOrderView]="true"></app-custom-order-list>
+                        </div>
+                      </div>
+                    </app-expansion-panel>
+                  </app-accordion>
+                </section>
+              </ng-container>
+
+              <section class="col-start-1 col-span-2 justify-end inline-flex">
+                <app-button [isLoading]="isSelectPackageLoading()"
+                  [isDisabled]="!medicalPackageData() || isSelectPackageLoading()"
+                  (clicked)="selectPackage()">
+                  {{ t("select_package") }}
+                </app-button>
+              </section>
+            </ng-container>
+          </section>
+        </app-expansion-panel>
+      </app-accordion>
+
+      <app-block-info class="border-hr-darker border rounded-xxs"
+        parentClass="h-full"
+        contentClass="h-full bg-white"
+        [isBlockContent]="false">
+        <div slotBlockTitle>{{ t("active_medical_package") }}</div>
+
+        <ng-container *ngIf="!isActiveMedicalPackageListLoading(); else loading">
+          <ng-container *ngIf="activeMedicalPackageForms.controls.length; else activeMedicalPackageEmptyTemplate">
+            <div *ngFor="let activeMedicalPackageForm of activeMedicalPackageForms.controls; let i = index"
+              class="flex flex-col gap-4 p-4">
+              <ng-container *ngIf="activeMedicalPackages()[i] as activeMedicalPackage">
+                <app-expansion-panel [classRoot]="'body-padding-none'"
+                  [borderColor]="'border-transparent'"
+                  [showToggleButtonBeforeTittle]="true"
+                  [togglePosition]="'title'"
+                  [matPanelTitleClass]="'!m-0 !flex-grow-0'"
+                  [panelTitleClass]="'!flex-row'"
+                  [matActionClass]="'!flex-grow'"
+                  [toggleButtonClass]="'!m-0 !pr-0'"
+                  [isAction]="true">
+                  <div slotTitle
+                    class="inline-flex items-center gap-2 text-label2">
+                    <app-input-checkbox [control]="activeMedicalPackageForm.controls.selected"
+                      [isDisabled]="activeMedicalPackageForm.value?.metaData?.package_complete_status === 1"
+                      (selectionChanged)="selectActiveMedicalPackageChanges($event, i)"></app-input-checkbox>
+                  </div>
+
+                  <div slotAction
+                    class="inline-flex justify-between items-center w-full">
+                    <div class="inline-flex items-center gap-2 text-label2">
+                      <app-button [customClass]="'pointer-events-none'"
+                        [variant]="'basic'"
+                        [size]="'sm'"
+                        [status]="'primary'">
+                        <app-icon [icon]="'plan-details'"
+                          [size]="'xs'"></app-icon>
+                      </app-button>
+                      <span class="text-label2 text-black">
+                        {{ activeLanguage === TranslationLanguageEnum.ENGLISH ?
+                        activeMedicalPackage.package_name :
+                        activeMedicalPackage.package_name_th
+                        }}
+                      </span>
+                      <app-chip-set [size]="'md'"
+                        [list]="activeMedicalPackage.is_custom_price ? 'Custom' : 'Actual Item'"
+                        [status]="activeMedicalPackage.is_custom_price ? StatusEnum.success : StatusEnum.purple"
+                        [isClickable]="false">
+                      </app-chip-set>
+                    </div>
+
+                    <div class="inline-flex items-center gap-2">
+                      <div class="h-6 w-[1px] bg-hr-darker"></div>
+                      <p class="self-center text-label2 text-black">
+                        {{ t("select_date") + " : " + activeMedicalPackage.select_date }}
+                      </p>
+                      <div class="h-6 w-[1px] bg-hr-darker"></div>
+                      <p *ngIf="activeMedicalPackage.is_custom_price"
+                        class="self-center text-label2 text-black">
+                        {{ t("total_package_price", { price: activeMedicalPackage.total_package_price | formatPrice })
+                        }}
+                      </p>
+                      <div class="h-6 w-[1px] bg-hr-darker"></div>
+                      <div class="inline-flex items-center gap-2 text-label2">
+                        <span class="text-label2 text-black">
+                          {{ t("billing_status") + " : " }}
+                        </span>
+                        <app-chip-set [size]="'md'"
+                          [list]="activeMedicalPackage.billing_status ? 'Unpaid' : 'Unpaid'"
+                          [status]="StatusEnum.error"
+                          [isClickable]="false">
+                        </app-chip-set>
+                      </div>
+                      <app-button *ngIf="!activeMedicalPackageForm.value?.metaData?.package_complete_status && !activeMedicalPackageForm.value?.metaData?.is_order_placed"
+                        [size]="'sm'"
+                        [variant]="'stroked'"
+                        (clicked)="removePackage(activeMedicalPackage)">
+                        <app-icon [icon]="'delete'"
+                          [classRoot]="'text-warn-default'"
+                          [size]="'xs'"></app-icon>
+                        <span class="text-black">{{ t("remove_package") }}</span>
+                      </app-button>
+                    </div>
+                  </div>
+
+                  <ng-container *ngFor="let item of activeMedicalPackageForm.controls.patientOrders.controls">
+                    <app-active-medical-package [form]="item"
+                      [outletsList]="outletsList()"
+                      [severityList]="severityList()"
+                      [masterTypes]="masterTypes()!"
+                      [staffTypes]="staffTypes()!"
+                      [medicationOrderCustomColumns]="medicationOrderCustomColumns()"
+                      [radiologyOrderCustomColumns]="radiologyOrderCustomColumns()"
+                      [labOrderCustomColumns]="labOrderCustomColumns()"
+                      [procedureAndServiceOrderCustomColumns]="procedureAndServiceOrderCustomColumns()"
+                      [supplyOrderCustomColumns]="supplyOrderCustomColumns()"
+                      [isCompleted]="activeMedicalPackageForm.value?.metaData?.package_complete_status === 1"
+                      (rowSelectionChanged)="activeMedicalPackageItemRowSelectionChanged($event, i)"></app-active-medical-package>
+                  </ng-container>
+
+                  <div class="p-2 bg-highlight inline-flex justify-between w-full mt-2">
+                    <div>
+                      <app-update-at-info-v2 *ngIf="activeMedicalPackageForm.value?.metaData?.package_complete_status"
+                        [updatedAt]="activeMedicalPackageForm.value?.metaData?.updated_at | isEmpty"
+                        [updatedBy]="activeMedicalPackageForm.value?.metaData?.updated_by_name | isEmpty">
+                      </app-update-at-info-v2>
+                    </div>
+                    <app-button [status]="activeMedicalPackageForm.value?.metaData?.package_complete_status ? 'success' : 'cyan'"
+                      [size]="'sm'"
+                      [isDisabled]="!activeMedicalPackageForm.value?.metaData?.can_complete || activeMedicalPackageForm.value?.metaData?.package_complete_status === 1"
+                      (clicked)="completeMedicalPackage(activeMedicalPackageForm)">
+                      <app-icon [icon]="'check'"
+                        [size]="'xs'"></app-icon>
+                      <span> {{ activeMedicalPackageForm.value?.metaData?.package_complete_status ? t("completed_package") : t("complete_package") }} </span>
+                    </app-button>
+                  </div>
+                </app-expansion-panel>
+              </ng-container>
+            </div>
+          </ng-container>
+        </ng-container>
+      </app-block-info>
+    </div>
+  </ng-template>
+
+  <ng-template #inputOrderQtyTemplate
+    let-col="colDef"
+    let-index="index"
+    let-row>
+    <app-input-text *ngIf="row.value.meta_data.remaining_quantity && row.value.meta_data.package_complete_status === 0; else orderQtyViewTemplate"
+      class="block w-28"
+      [control]="row.controls.order_qty"
+      [maskPattern]="'000000'"
+      [placeholder]="' '"
+      [type]="'number'"
+      [maxLimit]="row.value.meta_data.remaining_quantity"
+      [isRequired]="true"
+      [classField]="'input-number-no-spin-button'"></app-input-text>
+    <ng-template #orderQtyViewTemplate>
+      <span> {{ row.value.order_qty ?? 0 }}</span>
+    </ng-template>
+  </ng-template>
+
+  <ng-template #footer>
+    <app-button [isDisabled]="!isSomeMedicalPackageSelected() || isPlaceOrderLoading()"
+      [isLoading]="isPlaceOrderLoading()"
+      (clicked)="placeOrder()">
+      {{ t("place_order_medical_package") }}
+    </app-button>
+  </ng-template>
+
+  <ng-template #loading>
+    <app-loader-content [isLoading]="true"
+      class="min-h-[220px] col-span-2"></app-loader-content>
+  </ng-template>
+
+  <ng-template #activeMedicalPackageEmptyTemplate>
+    <app-block-empty [isDefault]="false"
+      [defaultCustomContent]="false">
+      <div customContent
+        class="flex flex-col align-items-center">
+        <p class="text-accent-500 text-h7 text-center"> {{ t("no_package_available_for_this_patient") }} </p>
+        <p class="text-accent-500 text-h7 text-center"> {{
+          t("please_search_for_a_medical_package_above_to_add_one") }} </p>
+      </div>
+    </app-block-empty>
+  </ng-template>
+</ng-container>

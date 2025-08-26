@@ -1,0 +1,58 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="grid grid-rows-[1fr_auto] h-full">
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Doctor Note :") }}</div>
+			<div slotBlockCta>
+				<div class="flex space-x-xxs items-center">
+					<span class="text-accent-800 font-medium text-body3">{{ t("Provided by") }}</span>
+					<app-input-slide-toggle [size]="'sm'" [isTitle]="false"></app-input-slide-toggle>
+				</div>
+			</div>
+			<div class="flex flex-col space-y-md">
+				<app-search-shortcut
+					*ngIf="currentStaffType === opdStaffEnum.DOCTOR"
+					[isManageSize]="false"
+					[shortcutType]="shortcutEnum.DOCTOR_NOTE"
+					[title]="t('Doctor Note Shortcut')"
+					(shortcutNoteClick)="onShortcutNoteClick($event)"></app-search-shortcut>
+
+				<app-block-action-detail [bgColor]="'accent-100'">
+					<div slotCardDetail class="bg-accent-200 px-xxs py-base rounded-xxs w-fit text-label4">
+						{{ t("Label") + "*" }}
+					</div>
+					<div
+						class="text-ellipsis line-clamp-3 text-label2"
+						[popoverTriggerFor]="notePopover"
+						popoverTriggerOn="hover"
+						[innerHTML]="doctorNoteControl.value">
+						<app-popover
+							#notePopover="popover"
+							[focusTrapAutoCaptureEnabled]="false"
+							[fixedWidth]="350"
+							[position]="['below', 'after']">
+							<div [innerHTML]="doctorNoteControl.value"></div>
+						</app-popover>
+					</div>
+
+					<div slotFooterAction>
+						<app-entity-updated-at-info
+							[updatedAt]="doctorNoteView?.updatedAt"
+							[updatedBy]="doctorNoteView?.updatedBy"
+							[isVerticalSmall]="true"></app-entity-updated-at-info>
+					</div>
+				</app-block-action-detail>
+
+				<app-input-text-editor
+					*ngIf="currentStaffType === opdStaffEnum.DOCTOR"
+					[control]="doctorNoteControl"
+					[width]="'full'"
+					[editNote]="editDoctorFlag"
+					[isMaxHeight]="true"
+					[placeholder]="t('Doctor note')"></app-input-text-editor>
+			</div>
+		</app-block-info>
+		<app-entity-updated-at-info
+			[updatedAt]="doctorNoteView?.updatedAt"
+			[updatedBy]="doctorNoteView?.updatedBy"></app-entity-updated-at-info>
+	</div>
+</ng-container>

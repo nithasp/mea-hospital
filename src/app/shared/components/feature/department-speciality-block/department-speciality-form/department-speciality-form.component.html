@@ -1,0 +1,39 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="flex flex-col">
+		<app-department-speciality-table
+			[elementId]="'dep-spe'"
+			(deleteClicked)="deleteClickHandler($event)"
+			(editClicked)="editClickHandler($event)"
+			[formData]="locallyAddedSpecialities"
+			[editIndex]="editIndex"
+			mode="edit"></app-department-speciality-table>
+
+		<hr *ngIf="locallyAddedSpecialities.length" class="gap-primary" />
+
+		<app-form-action-wrapper
+			(formAdded)="addNewForm($event)"
+			(formReset)="resetForm()"
+			[editIndex]="editIndex"
+			[group]="specialityFormGroup"
+			[validatorFnConfig]="specialityFormValue"
+			[showAddMoreOption]="showAddMoreOption">
+			<ng-container ngProjectAs="[form]">
+				<form [formGroup]="specialityFormGroup">
+					<div class="grid-form grid-cols-3 gap-form">
+						<app-input-text
+							[control]="specialityFormGroup.controls.title"
+							[elementId]="'dep-spe-title'"
+							[errorDuplicateValue]="t('Speciality already exists')"
+							[label]="t('Speciality/Subspeciality')"></app-input-text>
+
+						<app-input-textarea
+							[control]="specialityFormGroup.controls.description"
+							[elementId]="'dep-spe-desc'"
+							[label]="t('Description')"
+							class="col-span-full"></app-input-textarea>
+					</div>
+				</form>
+			</ng-container>
+		</app-form-action-wrapper>
+	</div>
+</ng-container>

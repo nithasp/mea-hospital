@@ -1,0 +1,213 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<div class="grid grid-rows-[1fr_auto] h-full overflow-auto">
+		<div class="overflow-auto">
+			<app-error-handler (reloadPage)="loadData()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters-compact
+							[showSearchBox]="false"
+							[filterConfig]="filterConfig"
+							(filtersChanged)="handleFilters($event)"
+							[filterFormData]="sessionFilterData"
+							(filtersEmpty)="isFilterEmpty = $event"
+							[clearText]="t('Clear all selection')"></app-page-filters-compact>
+						<ng-container *ngIf="cardActionTemplate">
+							<ng-container [ngTemplateOutlet]="cardActionTemplate"></ng-container>
+						</ng-container>
+						<!-- <ng-container
+							*ngIf="allowMultiple && this.currentSelectedRecordStatus === medicalRecordDocStatusEnum.PENDING_APPROVAL">
+							<div class="border-t border-hr-darker pt-xs px-md col-start-1 col-span-full -mx-md">
+								<div class="flex gap-x-md">
+									<app-flag
+										[size]="'lg'"
+										[icon]="'info'"
+										[status]="'info'"
+										[isBold]="false"
+										[title]="
+											t('Approval Requests are now being selected to Approve or Reject', {
+												count: selectedRequests.length
+											})
+										"></app-flag>
+									<app-button
+										[color]="'primary'"
+										(clicked)="manageMultipleSelection()"
+										[variant]="'stroked'"
+										[size]="'md'">
+										<app-icon [icon]="'cancel'"></app-icon>
+										<span class="text-accent-default">{{ t("Cancel") }}</span>
+									</app-button>
+									<app-button
+										[size]="'md'"
+										[isDisabled]="!selectedRequests.length"
+										(clicked)="updateStatusDialog(medicalRecordDocStatusEnum.REJECTED)"
+										[color]="'warn'">
+										<app-icon [icon]="'decline-status'"></app-icon>
+										<span>{{ t("Reject") }}</span>
+									</app-button>
+									<app-button
+										[size]="'md'"
+										[isDisabled]="!selectedRequests.length"
+										(clicked)="updateStatusDialog(medicalRecordDocStatusEnum.APPROVED)"
+										[variant]="'flat'"
+										[status]="'cyan'">
+										<app-icon [icon]="'check'" [size]="'lg'"></app-icon>
+										<span>{{ t("Approve") }}</span>
+									</app-button>
+								</div>
+							</div>
+						</ng-container> -->
+						<!-- <ng-container
+							*ngIf="
+								allowMultiple &&
+								(this.currentSelectedRecordStatus === medicalRecordDocStatusEnum.PENDING_RECEIVED ||
+									this.currentSelectedRecordStatus === medicalRecordDocStatusEnum.RETURN_OVER_DUE)
+							">
+							<div class="border-t border-hr-darker pt-xs px-md col-start-1 col-span-full -mx-md">
+								<div class="flex gap-x-md">
+									<app-flag
+										[size]="'lg'"
+										[icon]="'info'"
+										[status]="'info'"
+										[isBold]="false"
+										[title]="
+											t('Return Requests are now being selected to Receive', {
+												count: selectedRequests.length
+											})
+										"></app-flag>
+									<app-button (clicked)="manageMultipleSelection()" [variant]="'stroked'" [color]="'primary'">
+										<app-icon [icon]="'cancel'"></app-icon>
+										<span class="text-accent-default">{{ t("Cancel") }}</span>
+									</app-button>
+									<app-button
+										[isDisabled]="!selectedRequests.length"
+										(clicked)="updateStatusDialog(medicalRecordDocStatusEnum.RECEIVED)"
+										[variant]="'flat'"
+										[status]="'cyan'">
+										<app-icon [icon]="'check'" [size]="'lg'"></app-icon>
+										<span>{{ t("Receive") }}</span>
+									</app-button>
+								</div>
+							</div>
+						</ng-container> -->
+					</div>
+					<app-generic-table
+						[cellTemplate]="{
+							name: patientNameTemplate,
+							opdStatus: opdMedicalRecordStatusTemplate,
+							ipdStatus: ipdMedicalRecordStatusTemplate,
+							action: patientActionTemplate
+						}"
+						(rowSelectionChanged)="rowSelectionChanged($event)"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="patientsMedicalRecords"
+						[isLoading]="isLoading"
+						[isFilterEmpty]="isFilterEmpty"
+						[isRowHover]="true"
+						[checkboxPosition]="'end'"
+						[length]="(totalItems$ | async) || totalItems"
+						[pageIndex]="pageNumber - 1"></app-generic-table>
+
+					<!-- add this to if select multiple -->
+					<!-- [rowSelected]="rowSelected"
+						[hasSelectedRows]="true"
+						[isRowSelectable]="allowMultiple"
+						[rowSelectionFormatter]="rowSelectionFormatter"
+						[rowSelectionComparatorFn]="rowSelectorComparatorFn"
+						[isMultiSelectable]="allowMultiple" -->
+				</app-card>
+			</app-error-handler>
+		</div>
+	</div>
+
+	<ng-template #patientAvatarTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [displayType]="'image'" [data]="row"></app-person>
+	</ng-template>
+	<ng-template #patientNameTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [data]="row"></app-person>
+	</ng-template>
+	<ng-template #opdMedicalRecordStatusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[iconPrefix]="'status'"
+			[list]="row.opdStatusLabel"
+			[size]="'md'"
+			[status]="row.opdStatusColor"></app-chip-set>
+	</ng-template>
+	<ng-template #ipdMedicalRecordStatusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[iconPrefix]="'status'"
+			[list]="row.ipdStatusLabel"
+			[size]="'md'"
+			[status]="row.ipdStatusColor"></app-chip-set>
+	</ng-template>
+	<!-- filter status template -->
+	<ng-template #medicalRecordFilterStatusTemplate let-col="colDef" let-index="index" let-label="label">
+		<app-chip-set
+			[iconPrefix]="'status'"
+			[list]="label"
+			[size]="'md'"
+			[status]="getMedicalRecordStatusColor(label)"></app-chip-set>
+	</ng-template>
+	<ng-template #patientActionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center gap-xs justify-between">
+			<app-button variant="flat" color="accent" size="sm" (click)="openDetailsDialog(row)">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+			<div>
+				<app-button
+					[color]="'accent'"
+					[matMenuTriggerFor]="
+						row.opdStatusLabel === medicalRecordStatusEnum.NO_REQUESTED &&
+						row.ipdStatusLabel === medicalRecordStatusEnum.NO_REQUESTED
+							? null
+							: menuOptions
+					"
+					[variant]="'icon'"
+					[isDisabled]="
+						row.opdStatusLabel === medicalRecordStatusEnum.NO_REQUESTED &&
+						row.ipdStatusLabel === medicalRecordStatusEnum.NO_REQUESTED
+					">
+					<app-icon [icon]="'more'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+		<mat-menu #menuOptions="matMenu">
+			<app-button
+				[status]="'error'"
+				[isDisabled]="isReporting"
+				[variant]="'menuItem'"
+				*ngIf="row.opdStatusLabel === medicalRecordStatusEnum.ACTIVE"
+				(clicked)="reportMedicalRecord(medicalRecordStatusEnum.LOST, requestFromEnum.OPD, row.idUlid, index)">
+				<!-- <app-button class="absolute right-11 top-0 z-[111]" [variant]="'icon'" [color]="'warn'">
+				</app-button> -->
+				<app-icon [icon]="'warning-circle'" [isCustomColor]="true" class="text-warn-default"></app-icon>
+				<span class="text-accent-500">{{ t("Report record OPD lost") }}</span>
+			</app-button>
+			<app-button
+				[isDisabled]="isReporting"
+				[variant]="'menuItem'"
+				*ngIf="row.ipdStatusLabel === medicalRecordStatusEnum.ACTIVE"
+				(clicked)="reportMedicalRecord(medicalRecordStatusEnum.LOST, requestFromEnum.IPD, row.idUlid, index)">
+				<app-icon [icon]="'warning-circle'" [isCustomColor]="true" class="text-warn-default"></app-icon>
+				<span class="text-accent-500">{{ t("Report record IPD lost") }}</span>
+			</app-button>
+			<app-button
+				[isDisabled]="isReporting"
+				[variant]="'menuItem'"
+				*ngIf="row.opdStatusLabel === medicalRecordStatusEnum.LOST"
+				(clicked)="reportMedicalRecord(medicalRecordStatusEnum.ACTIVE, requestFromEnum.OPD, row.idUlid, index)">
+				<app-icon [icon]="'verify-check'" [isCustomColor]="true" class="text-cyan-500"></app-icon>
+				<span class="text-accent-500">{{ t("Report record OPD found") }}</span>
+			</app-button>
+			<app-button
+				[isDisabled]="isReporting"
+				[variant]="'menuItem'"
+				*ngIf="row.ipdStatusLabel === medicalRecordStatusEnum.LOST"
+				(clicked)="reportMedicalRecord(medicalRecordStatusEnum.ACTIVE, requestFromEnum.IPD, row.idUlid, index)">
+				<app-icon [icon]="'verify-check'" [isCustomColor]="true" class="text-cyan-default"></app-icon>
+				<span class="text-accent-500">{{ t("Report record IPD found") }}</span>
+			</app-button>
+		</mat-menu>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,22 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-dialog [description]="t('are_you_sure_you_want_to_cancel_this_return_medicines')" [icon]="'cancel'"
+    [status]="'error'" [templateContent]="content" [templateFooter]="footer"
+    [dialogContentClass]="'border border-accent-200'" [title]="t('cancel_order')">
+  </app-dialog>
+
+  <ng-template #content>
+    <app-input-textarea [isRequired]="true" [control]="reasonControl" [label]="t('reason')"
+      [placeholder]="t('input_text')"></app-input-textarea>
+  </ng-template>
+
+  <ng-template #footer>
+    <div class="pb-2 pr-2 inline-flex gap-2">
+      <app-button type="button" variant="stroked" (clicked)="onClose()">
+        <span>{{ t("close") }}</span>
+      </app-button>
+      <app-button (clicked)="submit()" [color]="'warn'">
+        <span>{{ t("cancel_order") }}</span>
+      </app-button>
+    </div>
+  </ng-template>
+</ng-container>

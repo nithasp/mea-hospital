@@ -1,0 +1,100 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="flex flex-col">
+		<div class="-mx-3 px-3 pb-3 mb-3 flex items-center justify-between flex-grow-0 flex-wrap border-b border-hr">
+			<div class="flex items-center justify-between gap-4 flex-grow">
+				<div class="flex items-center gap-4" [ngClass]="{ isDialogView: 'flex-col items-start' }">
+					<app-button
+						[size]="'lg'"
+						[tooltip]="t('Announcement')"
+						[status]="'error'"
+						[variant]="'icon'">
+						<app-icon [icon]="'notification'" [size]="'xl'"></app-icon>
+					</app-button>
+					<div>
+						<h5 class="text-h5 mb-1">{{ t("Announcement") }}</h5>
+						<p>{{ t("All announcements from hospital will show here") }}</p>
+					</div>
+				</div>
+				<div class="flex items-center gap-4 px-3 pb-3">
+<!--					<app-button [color]="'primary'" [size]="'md'" [variant]="'icon'" (clicked)="onManageAnnouncement()">-->
+<!--						<app-icon [icon]="'tune'" [size]="'sm'"></app-icon>-->
+<!--					</app-button>-->
+					<app-button
+						[color]="'accent'"
+						[size]="'md'"
+						[variant]="'icon'"
+						*ngIf="isDialogView"
+						(clicked)="onDialogClose()">
+						<app-icon [icon]="'cancel'" [size]="'sm'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+		</div>
+		<div class="flex items-center justify-between gap-4 flex-grow px-3 -mx-3">
+			<div class="flex-grow-0" *ngIf="isManageAnnouncement">
+				<app-button [variant]="'basic'" [size]="'sm'" (clicked)="onManageAnnouncement()">
+					<app-icon [icon]="'arrow-left'" [size]="'xs'"></app-icon>
+					<span>{{ t("Back") }}</span>
+				</app-button>
+			</div>
+<!--			<app-page-filters-compact-->
+<!--				class="w-full"-->
+<!--				(filtersChanged)="handleFilters($event)"-->
+<!--				[filterConfig]="filterConfig"-->
+<!--				[filterFormData]="sessionFilterData"-->
+<!--				(filtersEmpty)="isFilterEmpty = $event"-->
+<!--				[isManageSize]="true"-->
+<!--				[listingTileEnum]="listingTileEnum.GENERAL_ADMIN_USER_ANNOUNCEMENT"></app-page-filters-compact>-->
+<!--			[filterTitle]="t('Date Filter')"-->
+<!--			[filterIcon]="'calendar_add'"-->
+		</div>
+
+		<div
+			class="flex-grow-1 overflow-y-auto -mx-3 mb-3 px-3 pt-3 pb-9 h-full max-h-[350px] overflow-auto"
+
+			appOnScrollLoad
+			[scrollEnum]="scrollEnum.USER_ANNOUNCEMENT">
+			<div class="grid grid-cols-1 gap-2">
+				<ng-container *ngIf="userAnnouncementsData.length && !isLoading; else defaultNoResultTpl">
+					<app-card [isElevated]="true" *ngFor="let userAnnouncement of userAnnouncementsData">
+						<app-announcement-list
+							(acknoledgementChange)="onAcknowledgedUserAnnouncement(true, $event)"
+							(selectionChange)="onAnnouncementSelection($event)"
+							[announcementUserView]="userAnnouncement"
+							[isManageAnnouncement]="isManageAnnouncement"></app-announcement-list>
+					</app-card>
+				</ng-container>
+			</div>
+			<ng-template #defaultNoResultTpl>
+				<ng-container *ngIf="!isLoading; else loader">
+					<app-block-empty icon="warning" [isShowDescription]="false"></app-block-empty>
+				</ng-container>
+				<ng-template #loader>
+					<app-loader-content [isLoading]="true" class="min-h-[100px]"></app-loader-content>
+				</ng-template>
+			</ng-template>
+		</div>
+		<ng-container *ngIf="isManageAnnouncement">
+			<div
+				class="py-3 px-3 flex items-center justify-end gap-4 border-t border-hr flex-grow-0 absolute inset-x-[10px] bottom-0 bg-white">
+				<app-button
+					[status]="isDisabled ? 'disabled' : 'accent'"
+					[isDisabled]="isActionButtonDisabled"
+					(clicked)="onDeleteUserAnnouncement()">
+					<app-icon
+						[icon]="'delete'"
+						[isCustomColor]="true"
+						[ngClass]="isActionButtonDisabled ? 'text-accent-default' : 'text-warn-default'"></app-icon>
+					{{ t("Delete") }}
+				</app-button>
+				<app-button
+					[color]="isActionButtonDisabled ? 'accent' : 'primary'"
+					[isDisabled]="isActionButtonDisabled"
+					(clicked)="onAcknowledgedUserAnnouncement()">
+					<app-icon [icon]="'verify-check'"></app-icon>
+					{{ t("Mark as Acknowledged") }}
+				</app-button>
+			</div>
+		</ng-container>
+	</div>
+</ng-container>

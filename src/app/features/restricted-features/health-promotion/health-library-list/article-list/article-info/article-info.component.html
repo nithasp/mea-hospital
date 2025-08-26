@@ -1,0 +1,142 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Competitions Management System") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[{ label: t('Health Community'), url: ['..'] }, { label: t('Health Library') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<app-card [classRoot]="'flex flex-col card-overflow-header'">
+				<form [formGroup]="formGroupArticle">
+					<app-block-info *ngIf="!isViewMode; else viewMode">
+						<div slotBlockTitle>
+							{{ isEditMode ? t("Edit Article") : t("Add Article") }}
+						</div>
+						<div class="grid-form grid-cols-4 gap-form flex-1">
+							<app-input-text
+								[control]="formGroupArticle.controls.title"
+								class="col-span-3"
+								[label]="t('Article Title')"></app-input-text>
+							<app-select
+								[control]="formGroupArticle.controls.status"
+								[isAsyncData]="false"
+								[label]="t('Status')"
+								[options]="statusOptions"
+								[placeholder]="t('Status')"></app-select>
+							<app-input-text
+								[control]="formGroupArticle.controls.description"
+								class="col-span-2"
+								[label]="t('Description')"
+								[placeholder]="t('Description')"></app-input-text>
+							<app-select
+								[control]="formGroupArticle.controls.level"
+								[isAsyncData]="false"
+								[label]="t('user_groups')"
+								[options]="settingMemberLevelList"
+								[placeholder]="t('user_groups')"
+                [isMultiple]="true"
+                (selectionChanged)="selectionChangedMemberLevelList($event)"
+                (selectionChipRemoved)="selectionChipRemovedMemberLevelList($event)"
+								class="col-span-1"></app-select>
+							<app-input-text
+								[control]="formGroupArticle.controls.mea_coin"
+								[type]="'number'"
+								[hint]="t('MEA Coin Help Text')"
+								[minLimit]="0"
+								[label]="t('MEA Coin Amount')"
+								[placeholder]="t('MEA Coin Amount')"
+								class="col-span-1"></app-input-text>
+						</div>
+						<div class="grid-form grid-cols-5 gap-form flex-1 mt-2">
+							<app-input-date
+								[maxDate]="formGroupArticle.controls.end_date.value"
+								[isDisabled]="isDisabledDateAndTime"
+								[control]="formGroupArticle.controls.start_date"
+								[label]="t('Start Publish Date')"
+								[errorRequired]="'Date is required'"
+								[placeholder]="t('Start Publish Date')"></app-input-date>
+							<app-input-time
+								[isDisabled]="isDisabledDateAndTime"
+								[control]="formGroupArticle.controls.start_publish_time"
+								[format]="24"
+								[label]="t('Start Publish Time')"
+								[errorRequired]="'Time is required'"
+								[placeholder]="t('Start Publish Time')"></app-input-time>
+							<app-input-date
+								[minDate]="formGroupArticle.controls.start_date.value"
+								[isDisabled]="isDisabledDateAndTime"
+								[control]="formGroupArticle.controls.end_date"
+								[label]="t('End Publish Date')"
+								[errorRequired]="'Date is required'"
+								[placeholder]="t('End Publish Date')"></app-input-date>
+							<app-input-time
+								[isDisabled]="isDisabledDateAndTime"
+								[control]="formGroupArticle.controls.end_publish_time"
+								[format]="24"
+								[label]="t('End Publish Time')"
+								[errorRequired]="'Time is required'"
+								[placeholder]="t('End Publish Time')"></app-input-time>
+							<app-text-info [title]="t('Publishing Schedule')">
+								<app-input-checkbox
+									[control]="formGroupArticle.controls.flag"
+									[color]="'primary'"
+									[label]="t('Never Expires')"></app-input-checkbox>
+							</app-text-info>
+							<app-text-info class="col-span-full" [title]="t('Attach a Picture')">
+								<app-upload-image
+									(imageUploaded)="handleImageUploaded($event)"
+									[uploadUrl]="uploadMultipleImgUrl"
+									[imageValueList]="pictureImages">
+								</app-upload-image>
+							</app-text-info>
+							<app-text-info class="col-span-full mt-4" [title]="t('Detail')">
+								<app-input-text-editor
+									*ngIf="isEditMode ? hasClassRoomDetail : true"
+									[editNote]="true"
+									[control]="formGroupArticle.controls.detail"
+									[width]="'full'"
+									[editorModulesConfig]="editorConfig"
+									[placeholder]="t('Detail')"
+									class="article-info"
+									[ngClass]="isDetailError() ? 'invalid' : ''">
+								</app-input-text-editor>
+								<div
+									class="text-error text-[#ef4444ed] text-[10px] mt-[5px]"
+									[ngClass]="
+										formGroupArticle.controls.detail.status === 'INVALID' && formGroupArticle.controls.detail?.touched
+											? 'block'
+											: 'hidden'
+									">
+									{{ t("required_field") }}
+								</div>
+							</app-text-info>
+						</div>
+					</app-block-info>
+					<ng-template #viewMode>
+						<app-article-info-view
+							[formGroupArticle]="formGroupArticle"
+							[statusOptions]="statusOptions"
+							[pictureImages]="pictureImages">
+						</app-article-info-view>
+					</ng-template>
+				</form>
+			</app-card>
+			<div class="flex justify-between space-x-sm mt-3">
+				<div>
+					<app-button (clicked)="handleClickBack()" type="button" variant="stroked">
+						<app-icon icon="arrow-left"></app-icon>
+						<span>{{ t("Back") }}</span>
+					</app-button>
+				</div>
+				<div *ngIf="!isViewMode" slotBlockCta class="demo-block">
+					<app-button (clicked)="handleClickSave()" [isLoading]="isProcessing">
+						<app-icon [icon]="'check'"></app-icon>
+						<span>{{ t("Save") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

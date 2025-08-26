@@ -1,0 +1,116 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+	<app-dialog
+		[icon]="'pharmacy-return'"
+		[status]="'purple'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('return_medicines')"
+    [description]="t('return_medicines_description')"
+    >
+	</app-dialog>
+
+  <ng-template #content>
+    <div class="my-2">
+      <span class="text-accent-400">{{t('returned_orders')}}</span>
+      <div class="h-[70px] w-full bg-yellow-100 rounded border-l-[3px] border-solid border-yellow-300 p-2">
+        <div class="flex justify-between w-full items-center">
+          <ng-container *ngIf="data.category === 'Medication'">
+          <div class="flex gap-2 items-center">
+            <app-icon [icon]="'info'"  [size]="'sm'" [classRoot]="'!text-yellow-default'"></app-icon>
+            <span class="font-semibold text-accent-900"> {{data.data.medication_item_name}}</span>
+          </div>
+          <div>
+            <span class="text-yellow-600 font-bold"> {{data.data.medication_item_id}}</span>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="data.category === 'Supply'">
+          <div class="flex gap-2 items-center">
+            <app-icon [icon]="'info'"  [size]="'sm'" [classRoot]="'!text-yellow-default'"></app-icon>
+            <span class="font-semibold text-accent-900"> {{data.data.supply_item_id}}</span>
+          </div>
+          <div>
+            <span class="text-yellow-600 font-bold"> {{data.data.supply_item_name}}</span>
+          </div>
+        </ng-container>
+        </div>
+        <div class="flex mt-2 w-full justify-between">
+            <div class="flex ml-[22px]">
+              <span class="font-semibold text-accent-900">{{t('batch_no')}} : </span>
+              <span class="font-semibold text-accent-900"> 6012222</span>
+            </div>
+            <ng-container *ngIf="data.category === 'Medication'">
+            <div class="flex">
+              <span class="font-semibold text-accent-900">{{t('outlet')}} :</span>
+              <span class="font-semibold text-accent-900"> {{data.data.outlet_name}}</span>
+            </div>
+            </ng-container>
+            <ng-container *ngIf="data.category === 'Supply'">
+              <span class="font-semibold text-accent-900">{{t('outlet')}} :</span>
+              <span class="font-semibold text-accent-900"> {{data.data.outlet_name}}</span>
+            </ng-container>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-col">
+      <ng-container *ngIf="data.category === 'Medication'">
+      <div class="flex justify-between w-full items-center">
+        <div class="flex flex-col items-start">        
+          <span class="text-accent-400">{{t('dispensed_quantity')}} :</span>
+          <span>{{medicationQuantity}}</span>
+        </div>
+         <app-input-text
+         [elementId]="'returned_quantity'"
+         [control]="returnQuantity"
+         [type]="'number'"
+         [maxLimit]="medicationQuantity"
+         [classField]="'inc-dec-remover'"
+         [label]="t('returned_quantity')"
+         [placeholder]="t('returned_quantity')"
+         ></app-input-text>
+      </div>
+      </ng-container>
+      <ng-container *ngIf="data.category === 'Supply'">
+        <div class="flex justify-between w-full items-center">
+          <div class="flex flex-col items-start">        
+            <span class="text-accent-400">{{t('dispensed_quantity')}} :</span>
+            <span>{{data.data.supply_quantity}}</span>
+          </div>
+           <app-input-text
+           [elementId]="'returned_quantity'"
+           [control]="returnQuantity"
+           [type]="'number'"
+           [maxLimit]="data.data.supply_quantity"
+           [suffixTemplate]="qtySuffixTemplate"
+           [classField]="'inc-dec-remover'"
+           [label]="t('returned_quantity')"
+           [placeholder]="t('returned_quantity')"
+           ></app-input-text>
+
+           <ng-template #qtySuffixTemplate>
+            <span class="truncate">
+              {{ data.data.supply_quantity_name }}
+            </span>
+          </ng-template>
+        </div>
+        </ng-container>
+      <hr/>
+      <app-input-textarea
+      [elementId]="'reason'"
+      [control]="returnMessage"
+      [label]="t('reason')"
+      [placeholder]="t('reason')"
+      [maxLength]="300"
+      ></app-input-textarea>
+    </div>
+  </ng-template>
+
+	<ng-template #footer>
+    <app-button (clicked)="onClose()" [color]="'accent'" type="button">
+			<span>{{ t("dismiss") }}</span>
+		</app-button>
+		<app-button (clicked)="onReturnMedication()" [classRoot]="'!bg-purple-default'">
+      <app-icon [icon]="'pharmacy-return'" ></app-icon>
+			<span>{{ t("return_order") }}</span>
+		</app-button>
+
+	</ng-template>

@@ -1,0 +1,134 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+	<ng-container *ngIf="supplierForm.controls as controls">
+		<h1 class="text-h7 text-primary-900 col-span-full">{{ t("add_vendor") + " : " }}</h1>
+
+		<app-select
+			#vendorIdSelect
+      [pageConfigV2]="vendorListIdFilter" 
+			[apiCallV2]="vendorListApiById"
+			[isV2Apis]="true"
+			[elementId]="'vendor-id-select'"
+			[control]="controls.vendorIds"
+			[isAsyncData]="true"
+			[isSearchable]="true"
+			[placeholder]="t('vendor_id') + ' : '"
+			[isSubscript]="false"
+			(selectionChanged)="onVendorIdChanges($event)">
+		</app-select>
+		<div class="inline-flex items-center gap-4 col-span-3">
+			<app-select
+				#vendorNameSelect
+				class="flex-grow"
+        [pageConfigV2]="vendorListNameFilter" 
+				[apiCallV2]="vendorListApiByName"
+				[isV2Apis]="true"
+				[elementId]="'vendor-name-select'"
+				[control]="controls.vendorIds"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[placeholder]="t('vendor_name') + ' : '"
+				[isSubscript]="false"
+				(selectionChanged)="onVendorNameChanges($event)">
+			</app-select>
+			<app-input-slide-toggle
+				[control]="controls.isPrimaryVendor"
+				[size]="'sm'"
+				[title]="t('primary_vendor')"></app-input-slide-toggle>
+		</div>
+
+		<hr class="col-span-full" />
+
+		<app-input-text
+			[elementId]="'purchase-item-id'"
+			[control]="controls.purchaseItemId"
+			[label]="t('purchase_item_id') + ' : '"
+			[placeholder]="t('purchase_item_id')"
+			[isSubscript]="false"></app-input-text>
+		<app-input-text
+			[elementId]="'purchase-item-name'"
+			[control]="controls.purchaseItemName"
+			[label]="t('purchase_item_name') + ' : '"
+			[placeholder]="t('purchase_item_name')"
+			[isSubscript]="false"></app-input-text>
+		<app-input-text
+			[elementId]="'tmt-tpu'"
+			[control]="controls.tmtTpu"
+			[label]="t('tmt_tpu') + ' : '"
+			[placeholder]="t('tmt_tpu')"
+			[isSubscript]="false"></app-input-text>
+		<div class="flex flex-col">
+			<p class="text-body3 text-accent-400">
+				{{ t("vat_type") + " : " }}
+			</p>
+			<p class="text-body2 text-accent-500">
+				{{ controls.vatType.value | isEmpty }}
+			</p>
+		</div>
+		<div class="flex flex-col">
+			<p class="text-body3 text-accent-400">
+				{{ t("company_remark") + " : " }}
+			</p>
+			<p class="text-body2 text-accent-500">
+				{{ controls.companyRemark.value | isEmpty }}
+			</p>
+		</div>
+		<div class="flex flex-col">
+			<p class="text-body3 text-accent-400">
+				{{ t("contact_person") + " : " }}
+			</p>
+			<p class="text-body2 text-accent-500">
+				{{ controls.contactPerson.value | isEmpty }}
+			</p>
+		</div>
+		<div class="flex flex-col">
+			<p class="text-body3 text-accent-400">
+				{{ t("delivery_days") + " : " }}
+			</p>
+			<p class="text-body2 text-accent-500">
+				{{ controls.deliveryDays.value | isEmpty }}
+			</p>
+		</div>
+
+		<h1 class="text-h7 text-primary-900 col-span-full">{{ t("price_and_unit") + " : " }}</h1>
+
+		<app-select
+			[options]="unitOptions"
+			[elementId]="'sku-select'"
+			[control]="controls.skuId"
+			[isSearchable]="true"
+			[label]="t('stock_keeping_unit_sku') + ' : '"
+			[placeholder]="t('select_unit')"
+			[isClearable]="false"
+			[isAsyncData]="false"
+			(selectionChanged)="onUnitChanges($event)">
+		</app-select>
+		<app-input-text
+			[maskPattern]="'999999'"
+			[elementId]="'sku-to-du'"
+			(blurEvent)="calculatePricePerUnit()"
+			[control]="controls.skuToDu"
+			[label]="t('sku_to_du') + ' : '"
+			[placeholder]="t('sku_to_du')"
+			[isSubscript]="false"></app-input-text>
+		<app-input-text
+			[maskPattern]="'999999.99'"
+			[elementId]="'purchase-price'"
+			(blurEvent)="calculatePricePerUnit()"
+			[control]="controls.purchasePrice"
+			[label]="t('purchase_price') + ' : '"
+			[placeholder]="t('purchase_price')"
+			[isSubscript]="false"></app-input-text>
+		<div class="flex flex-col">
+			<p class="text-body3 text-accent-400">
+				{{ t("price_per_unit") + " : " }}
+			</p>
+			<p class="text-body2 text-accent-500">
+				{{
+					controls.pricePerUnit.value
+						? (controls.pricePerUnit.value | formatPrice)
+						: (controls.pricePerUnit.value | isEmpty)
+				}}
+			</p>
+		</div>
+	</ng-container>
+</ng-container>

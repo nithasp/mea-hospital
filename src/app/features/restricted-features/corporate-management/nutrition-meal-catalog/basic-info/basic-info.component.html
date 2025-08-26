@@ -1,0 +1,203 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<form [formGroup]="basicInfoFormControl">
+		<app-card>
+			<app-block-info>
+				<div slotBlockTitle>
+					<span>{{ t('new_nutrition_item') }}</span>
+				</div>
+				<span class="font-medium text-primary-900 text-label2">{{t("basic_info")}}</span>
+				<div class="grid-form grid-cols-2 gap-form mt-2">
+					<app-input-text
+						[isRequired]="true"
+						[control]="basicInfoFormControl.controls.item_id"
+						[elementId]="actionsName === 'GROUP' ? 'group_id' : 'item_id'"
+						[label]="actionsName === 'GROUP' ? t('group_id') : t('item_id')"
+						[placeholder]="t('item_id')">
+					</app-input-text>
+					<app-input-chips
+						[chipsListLength]="5"
+						[control]="basicInfoFormControl.controls.search_keyword"
+						[chipSize]="'sm'"
+						[elementId]="'nutrition_search_keyword'"
+						[label]="t('nutrition_search_keyword')"
+						[placeholder]="t('nutrition_search_keyword')"
+						[chipsList]="keyWords"></app-input-chips>
+					<section class="flex gap-form">
+						<app-input-text
+							[isRequired]="true"
+							[control]="basicInfoFormControl.controls.item_name_english"
+							[elementId]="'item_name_english'"
+							class="w-4/6"
+							[label]="actionsName === 'GROUP' ? t('nutrition_group_name') : t('nutrition_item_name')"
+							[placeholder]="actionsName === 'GROUP' ? t('nutrition_group_name') : t('nutrition_item_name')">
+						</app-input-text>
+						<app-select
+							#englishUnitDropDown
+							[isAsyncData]="true"
+							[apiCallV2]="orderEnglishUnitApi"
+							[isV2Apis]="true"
+							[pageConfigV2]="unitEnglishFilter"
+							[elementId]="'unit_english_id'"
+							[label]="t('unit')"
+							[control]="basicInfoFormControl.controls.unit_english_id"
+              (selectionChanged)="unitEnglishChanges($event)"
+							[isRequired]="true"
+							class="w-2/6"
+							[placeholder]="t('unit')"></app-select>
+					</section>
+					<section class="flex gap-form">
+						<app-input-text
+							[elementId]="'item_name_local'"
+							[control]="basicInfoFormControl.controls.item_name_local"
+							class="w-4/6"
+							[label]="actionsName === 'GROUP' ? t('nutrition_group_name_local') : t('nutrition_item_name_local')"
+							[placeholder]="actionsName === 'GROUP' ? t('nutrition_group_name_local') : t('nutrition_item_name_local')">
+						</app-input-text>
+						<app-select
+							#localUnitDropDown
+							[isAsyncData]="true"
+							[apiCallV2]="orderLocalUnitApi"
+							[isV2Apis]="true"
+							[elementId]="'unit_local_id'"
+							[pageConfigV2]="unitLocalFilter"
+							[label]="t('unit_local')"
+							[control]="basicInfoFormControl.controls.unit_local_id"
+              (selectionChanged)="unitLocalChanges($event)"
+							class="w-2/6"
+							[placeholder]="t('unit_local')"></app-select>
+					</section>
+					<section class="grid-cols-2 gap-form">
+						<section class="flex gap-form">
+							<app-select
+								[apiCallV2]="nutritionCategoryApi"
+								[isV2Apis]="true"
+								[pageConfigV2]="unitNutritionCategoryFilter"
+								[isAsyncData]="true"
+								[elementId]="'category_id'"
+								[control]="basicInfoFormControl.controls.category_id"
+								class="w-1/2"
+								[isAsyncData]="true"
+								[label]="t('nutrition_category')"
+								[placeholder]="t('nutrition_category')"
+								[isSearchable]="true"
+								(selectionChanged)="nutritionCategoryChanges($event)"></app-select>
+							<app-select
+								[options]="subCategory"
+								[notFoundText]="subCategoryOptionsMessage"
+								[isAsyncData]="false"
+								[isLoading]="subCategoryLoading"
+								[control]="basicInfoFormControl.controls.sub_category_id"
+								class="w-1/2"
+								[label]="t('nutrition_sub-category')"
+								[placeholder]="t('nutrition_sub_category')"
+								[isSearchable]="true"></app-select>
+						</section>
+						<section class="flex gap-form">
+							<app-input-text
+                [maxLimit]="9999"
+								class="w-1/2"
+								[elementId]="'total_calorie'"
+								[control]="basicInfoFormControl.controls.total_calorie"
+								class="w-4/6"
+								[label]="t('total_calorie')"
+								[type]="'number'"
+								[placeholder]="t('total_calorie')">
+							</app-input-text>
+							<!-- <app-input-chips
+								class="w-1/2"
+								[chipsListLength]="5"
+								[chipSize]="'sm'"
+								[elementId]="'lab_keyword'"
+								[label]="t('lab_keyword')"
+								[placeholder]="t('medical_child_enter_keyword')"
+								[chipsList]="keyWords">
+							</app-input-chips> -->
+							<app-card-inner class="w-1/2" [isElevated]="false" [classRoot]="'!bg-accent-100'">
+								<div slotCardTitle class="flex justify-between w-full">
+									<span>{{ t("halal_status") }}</span>
+									<div>
+										<app-input-slide-toggle
+											[control]="basicInfoFormControl.controls.halal_status"
+											[isChecked]="false"
+											[isToggleGray]="true"
+											[size]="'sm'"
+											[elementId]="'halal_status'">
+										</app-input-slide-toggle>
+									</div>
+								</div>
+							</app-card-inner>
+						</section>
+					</section>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("order_notification_message") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[control]="basicInfoFormControl.controls.order_confirm_text_status"
+									[isChecked]="false"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'"
+									(toggleChange)="showNotificationOrder($event)">
+									>
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<app-input-textarea
+                [maxLength]="textAreaMaxLength"
+								[control]="basicInfoFormControl.controls.order_confirm_text"
+                [isDisabled]="disableNotificationOrder"
+								[isRequired]="true"
+								[rows]="4"
+								[isSubscript]="false"
+								[classField]="'!bg-white'"
+								[isLength]="false"
+								[label]="t('type_notification_message_here')"
+								[placeholder]="t('type_notification_message_here')">
+							</app-input-textarea>
+							<p class="text-label4 text-[#7C7C7C]">{{ t("notification_message_hint") }}</p>
+						</div>
+					</app-card-inner>
+
+					<app-input-textarea
+            [maxLength]="textAreaMaxLength"
+						[control]="basicInfoFormControl.controls.instruction_english"
+						[rows]="2"
+						[elementId]="'instruction'"
+						[isLength]="false"
+						[label]="t('instruction')"
+						[placeholder]="t('instruction')">
+					</app-input-textarea>
+					<app-input-textarea
+            [maxLength]="textAreaMaxLength"
+						[control]="basicInfoFormControl.controls.instruction_local"
+						[rows]="2"
+						[elementId]="'instruction_local'"
+						[isLength]="false"
+						[label]="t('instruction_local')"
+						[placeholder]="t('instruction_local')">
+					</app-input-textarea>
+					<app-input-textarea
+            [maxLength]="textAreaMaxLength"
+						[control]="basicInfoFormControl.controls.description_english"
+						[rows]="2"
+						[elementId]="'nutrition_description'"
+						[isLength]="false"
+						[label]="t('nutrition_description')"
+						[placeholder]="t('nutrition_description')">
+					</app-input-textarea>
+					<app-input-textarea
+            [maxLength]="textAreaMaxLength"
+						[control]="basicInfoFormControl.controls.description_local"
+						[rows]="2"
+						[elementId]="'description_local'"
+						[isLength]="false"
+						[label]="t('nutrition_description_local')"
+						[placeholder]="t('nutrition_description_local')">
+					</app-input-textarea>
+				</div>
+			</app-block-info>
+		</app-card>
+	</form>
+</ng-container>

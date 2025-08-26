@@ -1,0 +1,358 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="bg-card esi" [formGroup]="examinationNoteForm">
+		<app-block-info [isCustomContent]="true">
+			<div slotBlockTitle class="flex items-center">
+				{{ t("Vital Signs") }} : &nbsp;
+				<app-icon [icon]="'info'" [popoverTriggerFor]="popover4" popoverTriggerOn="click"></app-icon>
+			</div>
+			<app-popover
+				#popover4="popover"
+				[fixedWidth]="550"
+				[isCustomHTML]="true"
+				[focusTrapAutoCaptureEnabled]="false"
+				[position]="['below', 'center']"
+				[classList]="'popover-radius-md'">
+				<div>
+					<app-table-base
+						[columns]="['Vital Sign', 'Normal in adult', '0-1 month', '1-12 month', '1-3 yrs', '3-15 yrs']"
+						[elementId]="'opd-basic-table'"
+						[classRoot]="'basic-table'">
+						<tr>
+							<td>
+								<span class="whitespace-nowrap"> {{ t("Body Temperature") }}</span>
+							</td>
+							<td></td>
+							<td></td>
+							<td>36 - 37.8</td>
+							<td></td>
+							<td></td>
+						</tr>
+						<tr>
+							<td>
+								<span class="whitespace-nowrap">{{ t("BP Systolic") }}</span>
+							</td>
+							<td>90-140</td>
+							<td>60-76</td>
+							<td>80-110</td>
+							<td>90-120</td>
+							<td>100-140</td>
+						</tr>
+						<tr>
+							<td>
+								<span class="whitespace-nowrap">{{ t("BP Diastolic") }}</span>
+							</td>
+							<td>36-37.8</td>
+							<td>31-45</td>
+							<td>50-70</td>
+							<td>60-80</td>
+							<td>60-90</td>
+						</tr>
+						<tr>
+							<td>
+								<span class="whitespace-nowrap">{{ t("Pulse Rate") }}</span>
+							</td>
+							<td>60-100</td>
+							<td>100-180</td>
+							<td>80-130</td>
+							<td>80-120</td>
+							<td>60-100</td>
+						</tr>
+						<tr>
+							<td>
+								<span class="whitespace-nowrap">{{ t("Respiratory Rate") }}</span>
+							</td>
+							<td>12-20</td>
+							<td><60</td>
+							<td><50</td>
+							<td><40</td>
+							<td><30</td>
+						</tr>
+						<tr>
+							<td>
+								<span class="whitespace-nowrap">{{ t("O2 sat") }}</span>
+							</td>
+							<td></td>
+							<td></td>
+							<td>95-100</td>
+							<td></td>
+							<td></td>
+						</tr>
+					</app-table-base>
+				</div>
+			</app-popover>
+			<div slotBlockCta>
+				<div class="flex items-center gap-x-sm">
+					<app-button [size]="'sm'" [status]="'neutral'" (clicked)="showComparisionChart = !showComparisionChart">
+						<app-icon [icon]="'sort'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+						<span class="text-accent-default">{{ t("Compare") }}</span>
+					</app-button>
+				</div>
+			</div>
+			<div class="p-4" *ngIf="vitalsFormArrayValues.length">
+				<app-generic-form-table
+					class="mt-4 catalog-form-table"
+					[isLoading]="isLoading"
+					[isFullBorder]="true"
+					[columns]="columns"
+					[formData]="vitalsFormArray"
+					[rawData]="vitalsFormArrayValues"
+					[showPaginator]="false"
+					[showToolbar]="true"
+					[columnHideable]="true"
+					[columnSortable]="true"
+					[columnPinnable]="false"
+					[showColumnMenuHeader]="true"
+					[columnChangeType]="'submit'"
+					[columnMenuHeaderText]="t('Customize Table')"
+					[headerTemplateCloseIcon]="'cross'"
+					[headerTemplateCloseIconColor]="'accent'"
+					[showColumnMenuFooter]="true"
+					[checkboxPosition]="'end'"
+					(columnChange)="_columnChange($event)"
+					[cellTemplate]="{
+						dateTime: dateTimeTemplate,
+						systolic: bpTemplate,
+						map: valueTemplate,
+						temperature: inputTemplate,
+						pulseRate: inputTemplate,
+						respiratoryRate: inputTemplate,
+						o2Sat: inputTemplate,
+						height: heightTemplate,
+						weight: heightTemplate,
+						bmi: valueTemplate,
+						bsa: valueTemplate,
+						painScore: inputTemplate,
+						esiScore: esiTemplate,
+						waist: inputTemplate,
+						head: inputTemplate,
+						chest: inputTemplate,
+						fastingBloodSugar: inputTemplate,
+						lmp: dateTemplate,
+						note: noteTemplate,
+						updated_by_name: updatedByTemplate
+					}">
+				</app-generic-form-table>
+
+				<div class="flex justify-end mt-6">
+					<div class="multiple-entry-btn">
+						<app-button
+							*ngIf="!isViewOnly"
+							[elementId]="'vitals-add-more'"
+							(clicked)="addEmptyForm()"
+							[color]="'accent'">
+							<app-icon [icon]="'plus'"></app-icon>
+							<span>{{ t("add_more") }}</span>
+						</app-button>
+					</div>
+				</div>
+
+				<ng-template #valueTemplate let-col="colDef" let-index="index" let-row>
+					<span class="text-body3">{{ row.controls[col.fieldId]?.value | isEmpty }}</span>
+				</ng-template>
+
+				<ng-template #inputTemplate let-col="colDef" let-index="index" let-row>
+					<div *ngIf="isRowValueByLoggedUser(row); else showRead">
+						<app-input-text
+							(blurEvent)="onChangeValue(row, col.fieldId, index)"
+							[type]="'number'"
+							[control]="row.controls[col.fieldId]"
+							[placeholder]="t(col.valueFieldPath)"
+							[classField]="
+								fieldRangeExceed?.[index]?.[col.fieldId]
+									? 'error-border-highlight input-w-sm inc-dec-remover'
+									: 'input-w-sm inc-dec-remover'
+							"
+							[elementId]="'vitals-' + index"
+							[isSubscript]="false">
+						</app-input-text>
+					</div>
+					<ng-template #showRead>
+						<span class="text-body3" [ngClass]="{'text-warn-default': validateRange(row.controls[col.fieldId].value, col.fieldId)}">{{ row.controls[col.fieldId].value | isEmpty }}</span>
+					</ng-template>
+				</ng-template>
+
+				<ng-template #heightTemplate let-col="colDef" let-index="index" let-row>
+					<div *ngIf="isRowValueByLoggedUser(row); else showRead">
+						<app-input-text
+							[type]="'number'"
+							[control]="row.controls[col.fieldId]"
+							[placeholder]="t(col.valueFieldPath)"
+							(blurEvent)="calculateBMI(row)"
+							[classField]="'borderless input-w-sm inc-dec-remover'"
+							[elementId]="'vitals-' + index"
+							[isSubscript]="false">
+						</app-input-text>
+					</div>
+					<ng-template #showRead>
+						<span class="text-body3">{{ row.controls[col.fieldId].value | isEmpty }}</span>
+					</ng-template>
+				</ng-template>
+
+				<ng-template #bpTemplate let-col="colDef" let-index="index" let-row>
+					<div
+						class="mm-form-field bp-input"
+						[ngClass]="fieldRangeExceed?.[index]?.[col.fieldId] ? '!border-warn-500' : ''"
+						*ngIf="isRowValueByLoggedUser(row); else showRead">
+						<input
+							id="bp-systolic"
+							type="number"
+							[placeholder]="t('systolic')"
+							(blur)="calculateMAP(row);onChangeValue(row, col.fieldId, index);"
+							[formControl]="row.controls[col.fieldId]"
+							class="mm-form-field-details text-body2 inc-dec-remover" />
+						<div class="mm-separator">/</div>
+						<input
+							id="bp-diastolic"
+							type="number"
+							[placeholder]="t('diastolic')"
+							(blur)="calculateMAP(row);onChangeValue(row, col.fieldId, index);"
+							[formControl]="row.controls['diastolic']"
+							class="mm-form-field-details text-body2 inc-dec-remover" />
+					</div>
+					<ng-template #showRead>
+						<span class="text-body3" [ngClass]="{'text-warn-default': validateBpRange(row)}">
+							{{ row.controls[col.fieldId].value | isEmpty }} /{{ row.controls["diastolic"].value | isEmpty }}
+						</span>
+					</ng-template>
+				</ng-template>
+
+				<ng-template #esiTemplate let-col="colDef" let-index="index" let-row>
+					<div class="flex items-center justify-around" *ngIf="isRowValueByLoggedUser(row); else showRead">
+						<app-chip-status
+							[activeStatusText]="row.controls[col.fieldId].value"
+							(selectionChanged)="row.controls[col.fieldId].setValue($event)"
+							[activeStatus]="esiFieldChipColor(row)"
+							[list]="chipStatus"
+              [size]="'md'">
+						</app-chip-status>
+					</div>
+					<ng-template #showRead>
+            <div class="flex items-center justify-around">
+              <app-chip-status
+                [isClickable]="false"
+                [activeStatusText]="row.controls[col.fieldId].value"
+                [activeStatus]="esiFieldChipColor(row)"
+                [size]="'md'"></app-chip-status>
+              </div>
+					</ng-template>
+				</ng-template>
+
+				<ng-template #dateTemplate let-col="colDef" let-index="index" let-row>
+					<div class="flex items-center" *ngIf="isRowValueByLoggedUser(row); else showRead">
+						<app-input-date
+							[classField]="'input-w-sm'"
+							[control]="row.controls[col.fieldId]"
+							[label]="t('Select Date')"
+							[isSubscript]="false"
+							[placeholder]="'Select Date'"></app-input-date>
+					</div>
+					<ng-template #showRead>
+						<span class="text-body3">{{ row.controls[col.fieldId].value | isEmpty }}</span>
+					</ng-template>
+				</ng-template>
+				<ng-template #dateTimeTemplate let-col="colDef" let-index="index" let-row>
+					<div class="flex gap-2" *ngIf="isRowValueByLoggedUser(row); else showRead">
+						<app-input-date
+							id="date"
+							[control]="row.controls['recorded_date']"
+							[classField]="'input-w-sm'"
+							[label]="t('Select Date')"
+              [maxDate]="todayDate"
+							[isSubscript]="false"
+							[placeholder]="'Select Date'"></app-input-date>
+						<app-input-time
+							id="time"
+							[label]="t('recorded_time')"
+							[placeholder]="t('time')"
+              [format]="24"
+							class="w-32"
+							[control]="row.controls['recorded_time']"></app-input-time>
+					</div>
+					<ng-template #showRead>
+						<span class="text-body3">{{ row.controls[col.valueFieldPath]?.value.split("-").reverse().join("-") | isEmpty }} {{row.controls.recorded_time?.value | isEmpty}}</span>
+					</ng-template>
+				</ng-template>
+
+				<ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+					<app-button
+						*ngIf="!isViewOnly"
+						[color]="'primary'"
+						[variant]="'dashed'"
+						[size]="'sm'"
+						[popoverTriggerFor]="popover3"
+						popoverTriggerOn="click"
+						(clicked)="openNote(row.value.note)">
+						<app-icon [icon]="row.value.note ? 'form-checked' : 'note'" [color]="'primary'"></app-icon>
+						<!-- <app-icon *ngIf="row.value.note" [icon]="'form-checked'" [color]="'primary'"></app-icon> -->
+						<!-- <span *ngIf="row.value.note === null">{{ t("note") }}</span> -->
+						<span>{{ row.value.note ? t('view_note') : t('note') }}</span>
+					</app-button>
+
+					<app-popover
+						#popover3="popover"
+						[fixedWidth]="350"
+						[isCustomHTML]="true"
+						[isPopoverVisible]="isPopoverOpen"
+						[closeOnBackdropClick]="false"
+						[position]="['below', 'center']"
+						[classList]="'popover-radius-md'">
+						<div class="m-0 py-xs px-md border-b border-hr">
+							<div class="flex justify-between items-center">
+								<div class="flex justify-start items-center gap-3">
+									<span>{{ t("note") }} :</span>
+								</div>
+								<div class="flex justify-start items-center" *ngIf="!isEdit">
+									<app-icon
+										[icon]="'edit'"
+										[size]="'sm'"
+										(clicked)="isEdit = true"
+										*ngIf="isRowValueByLoggedUser(row)"></app-icon>
+									&nbsp;
+									<app-icon [icon]="'cross'" [size]="'sm'" (clicked)="closeNote(row)"></app-icon>
+								</div>
+							</div>
+						</div>
+						<div class="py-xs px-md" *ngIf="isEdit && isRowValueByLoggedUser(row); else showRead">
+							<app-input-textarea
+								[control]="row.controls[col.fieldId]"
+								[label]="'Label'"
+								[placeholder]="'Input Text'"></app-input-textarea>
+						</div>
+						<ng-template #showRead>
+              <div class="py-xs px-md" *ngIf="!isEdit">
+                <span class="whitespace-pre-wrap">
+                  {{ row.value.note | isEmpty }}
+                </span>
+              </div>
+            </ng-template>
+						<div class="flex justify-end items-center" *ngIf="isEdit">
+							<app-button [size]="'sm'" (clicked)="getNote(row)" *ngIf="isRowValueByLoggedUser(row)">
+								<span>{{ t("save") }}</span>
+							</app-button>
+							&nbsp;
+							<app-button [size]="'sm'" class="pr-4" (clicked)="closeNote(row)">
+								<span>{{ t("cancel") }}</span>
+							</app-button>
+						</div>
+						<br />
+					</app-popover>
+				</ng-template>
+
+				<ng-template #updatedByTemplate let-col="colDef" let-index="index" let-row>
+					<div class="flex justify-center items-center">
+						<span class="uby pr-4">{{ row.controls[col.fieldId].value | isEmpty }}</span>
+						<app-icon
+							*ngIf="checkFor(row)"
+							(clicked)="removeVitalSign(index)"
+							[icon]="'cancel'"
+							[classRoot]="'text-primary-default cursor-pointer'"></app-icon>
+					</div>
+				</ng-template>
+			</div>
+
+			<ng-container *ngIf="showComparisionChart">
+				<app-vital-signs-compare-chart [visitDetail]="visitDetail" (hideComparisonChart)="showComparisionChart=false"></app-vital-signs-compare-chart>
+			</ng-container>
+		</app-block-info>
+	</div>
+</ng-container>

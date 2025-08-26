@@ -1,0 +1,64 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-modal
+		[title]="t('Card Reader')"
+		[classRoot]="'full-screen-detail-dialog'"
+		[isDefaultActionVisible]="false"
+		[isClose]="false">
+		<div slotAction>
+			<div class="flex space-x-4">
+				<app-button [type]="'button'" [variant]="'basic'" (clicked)="onClose(true)">
+					<app-icon [icon]="'decline-status'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+				<app-button [type]="'button'" [variant]="'stroked'" (clicked)="onClose()">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span class="text-accent-default">{{ t("No") }}</span>
+				</app-button>
+				<app-button [isLoading]="isUpdate" [isDisabled]="isUpdate" (clicked)="onUpdate()" [type]="'button'">
+					<app-icon [icon]="'verify-check'"></app-icon>
+					<span>{{ t("Yes") }}</span>
+				</app-button>
+			</div>
+		</div>
+		<div class="logs-wrapper h-full">
+			<!-- Content Top Header -->
+			<!-- Content Body -->
+			<ng-container *ngIf="!isLoading; else showLoader">
+				<ng-container *ngFor="let item of patientColumnData; let i = index">
+					<div class="logs-row">
+						<div class="logs-col">
+							<span>{{ item.columnName }} </span>
+						</div>
+						<ng-container *ngFor="let rowData of item.columnData; let j = index">
+							<div class="logs-col word-break justify-space-between">
+								<div class="w-7">
+									<input
+										type="radio"
+										[name]="rowData.key"
+										[value]="rowData.key"
+										[checked]="rowData.isSelected"
+										(change)="onSelectionChange($event, rowData, i, item.columnData, j)" />
+								</div>
+								<div class="pl-4 space-x-2">
+									<ng-container>
+										<span *ngIf="rowData.key !== 'dateOfBirth'">{{ rowData.displayValue | isEmpty }}</span>
+										<span *ngIf="rowData.key === 'dateOfBirth'">{{ rowData.displayValue | commonDate | isEmpty }}</span>
+									</ng-container>
+								</div>
+								<app-text-badge
+									*ngIf="j === 0 && rowData.displayValue === 'All'"
+									[status]="'primary'"
+									class="ml-auto"
+									>{{ t("Card Reader") }}</app-text-badge
+								>
+							</div>
+						</ng-container>
+					</div>
+				</ng-container>
+			</ng-container>
+			<ng-template #showLoader>
+				<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+			</ng-template>
+		</div>
+	</app-modal>
+</ng-container>

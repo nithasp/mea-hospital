@@ -1,0 +1,12 @@
+:host {
+	.inverse-slide-toggle-bg {
+		::ng-deep {
+			.mdc-switch:enabled .mdc-switch__track::before {
+        background: var(--mdc-switch-selected-track-color) !important;
+			}
+      .mdc-switch:enabled .mdc-switch__track::after {
+				background: var(--mdc-switch-unselected-hover-track-color) !important;
+    }
+		}
+	}
+}

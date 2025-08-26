@@ -1,0 +1,147 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Company") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: companyDetails?.title || t('Company') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="loadCompanyDetails()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'flex flex-col'">
+					<ng-container *ngIf="companyDetails && !isLoading; else loader">
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Basic Info") }}</div>
+							<div slotBlockCta>
+								<app-button (clicked)="openBasicInfoModal()" [elementId]="'basic-info-pencil'" variant="icon">
+									<app-icon icon="edit"></app-icon>
+								</app-button>
+							</div>
+							<div class="grid grid-cols-4 gap-y-md gap-x-md">
+								<div class="col-span-full">
+									<img
+										*ngIf="companyDetails.logoPath"
+										[alt]="companyDetails.logoDocIdUlid"
+										[id]="'comp-logo'"
+										[src]="companyDetails.logoPath"
+										class="max-h-11 object-cover" />
+									<app-img-placeholder
+										*ngIf="!companyDetails.logoPath"
+										[elementId]="'comp-logo'"
+										[height]="44"
+										[text]="t('No Logo Uploaded')"
+										[width]="176"></app-img-placeholder>
+								</div>
+								<app-text-info [elementId]="'comp-reg-id'" [title]="t('Company Registration ID')">{{
+									companyDetails.id | isEmpty
+								}}</app-text-info>
+								<app-text-info [elementId]="'comp-name-eng'" [title]="t('Company Name (English)')">{{
+									companyDetails.title | isEmpty
+								}}</app-text-info>
+								<app-text-info [elementId]="'comp-name-th'" [title]="t('Company Name (Thai)')">{{
+									companyDetails.thaiTitle | isEmpty
+								}}</app-text-info>
+								<app-text-info [elementId]="'comp-tax-id'" [title]="t('Company Tax ID')">{{
+									companyDetails.taxId | isEmpty
+								}}</app-text-info>
+								<app-text-info [elementId]="'comp-type'" [title]="t('Company Type')">{{
+									companyDetails.categoryValue | isEmpty
+								}}</app-text-info>
+								<app-text-info [elementId]="'comp-start-dt'" [title]="t('Company Start Date')">{{
+									companyDetails.startDate | commonDate | isEmpty
+								}}</app-text-info>
+								<app-text-info [elementId]="'comp-website'" [title]="t('Website')">{{
+									companyDetails.website | isEmpty
+								}}</app-text-info>
+								<app-text-info [elementId]="'comp-email'" [title]="t('Email')">{{
+									companyDetails.email | isEmpty
+								}}</app-text-info>
+								<app-text-info [elementId]="'comp-social-med'" [title]="t('Social Media ID (Line ID)')">{{
+									companyDetails.socialMediaId | isEmpty
+								}}</app-text-info>
+								<app-text-info [elementId]="'comp-note'" [title]="t('Note')" class="col-span-full">{{
+									companyDetails.note | isEmpty
+								}}</app-text-info>
+							</div>
+						</app-block-info>
+
+						<app-contact-person-block
+							[saveContactPersonFn]="saveContactPersonFn"
+							(deleteContactPerson)="deleteContactPersonFn($event)"
+							[isDeleteLoading]="isDeleting"
+							(dataUpdated)="dataUpdated($event)"
+							[contactPersonEntity]="contactPersonEntityEnum.COMPANY"
+							[id]="companyDetails.idUlid"
+							[isLoading]="isLoading"
+							[savedContactPersons]="companyDetails.contactPersons"
+							[isEditMode]="true"></app-contact-person-block>
+
+						<app-address-block
+							[saveAddressFn]="saveAddressFn"
+							(dataUpdated)="dataUpdated($event)"
+							(deleteAddress)="deleteAddressFn($event)"
+							[addressEntity]="addressEntityEnum.COMPANY"
+							[entityId]="companyDetails.idUlid"
+							[entityName]="companyDetails.title"
+							[isLoading]="isLoading"
+							[savedAddresses]="companyDetails.addresses"
+							[isEditMode]="true"></app-address-block>
+
+						<app-block-info>
+							<div slotBlockTitle>{{ t("HIS Installation") }}</div>
+							<div slotBlockCta>
+								<app-button (clicked)="openHISInstallationModal()" [elementId]="'inst-pencil'" variant="icon">
+									<app-icon icon="edit"></app-icon>
+								</app-button>
+							</div>
+							<div class="grid grid-cols-4 gap-y-md gap-x-md">
+								<app-text-info [elementId]="'system-id'" [title]="t('System ID')">{{
+									companyDetails.hisInstallationDetail.systemId | isEmpty
+								}}</app-text-info>
+								<app-text-info [elementId]="'system-name'" [title]="t('System Name')">{{
+									companyDetails.hisInstallationDetail.systemName | isEmpty
+								}}</app-text-info>
+								<app-text-info [elementId]="'system-version'" [title]="t('System Version')">{{
+									companyDetails.hisInstallationDetail.systemVersion | isEmpty
+								}}</app-text-info>
+								<app-text-info [elementId]="'inst-description'" [title]="t('Description')" class="col-span-full">{{
+									companyDetails.hisInstallationDetail.description | isEmpty
+								}}</app-text-info>
+							</div>
+						</app-block-info>
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Site Name") }}</div>
+							<div slotBlockCta>
+								<app-button (clicked)="openSiteDetailModal()" [elementId]="'site-pencil'" variant="icon">
+									<app-icon icon="edit"></app-icon>
+								</app-button>
+							</div>
+							<div class="grid grid-cols-4 gap-y-md gap-x-md">
+								<app-text-info
+									*ngIf="companyDetails.siteDetails.facilityValue !== companyFacilityEnum.OTHER"
+									[elementId]="'fac-hos'"
+									[title]="t('Facility (Hospital)')">
+									-
+								</app-text-info>
+								<app-text-info
+									*ngIf="companyDetails.siteDetails.facilityValue === companyFacilityEnum.OTHER"
+									[elementId]="'fac-other'"
+									[title]="t('Facility (Other)')">
+									{{ companyDetails.siteDetails.otherFacilityName | isEmpty }}
+								</app-text-info>
+							</div>
+						</app-block-info>
+
+						<app-entity-updated-at-info
+							[updatedAt]="latestUpdatedAt"
+							[updatedBy]="latestUpdatedBy"></app-entity-updated-at-info>
+					</ng-container>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[var(--layout-base-offset)]"></app-loader-content>
+		</ng-template>
+	</app-page-layout-base>
+</ng-container>

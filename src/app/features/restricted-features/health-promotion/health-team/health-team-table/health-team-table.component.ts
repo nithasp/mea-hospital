@@ -1,0 +1,362 @@
+import { Observable, of, tap } from "rxjs";
+
+import { AfterViewInit, Component, OnInit, TemplateRef, ViewChild } from "@angular/core";
+import { MatDialog } from "@angular/material/dialog";
+import { PageEvent } from "@angular/material/paginator";
+import { Sort } from "@angular/material/sort";
+import { Router, ActivatedRoute } from "@angular/router";
+import { TRANSLOCO_SCOPE, TranslocoService } from "@jsverse/transloco";
+import { DeleteDialogWrapperComponent } from "@shared/components/wrapper/delete-dialog-wrapper/delete-dialog-wrapper.component";
+import { DEFAULT_PAGE_SIZE, DIALOG_WIDTH, TABLE_LOAD_DELAY } from "@shared/constants/utility";
+import { ErrorHandlerEnum } from "@shared/enums/error-handler.enum";
+import { FilterEnum } from "@shared/enums/filter.enum";
+import { ListingTileEnum } from "@shared/enums/listing-tile.enum";
+import { hasFilterDataInSessionStorage } from "@shared/functions/filter.functions";
+import { getDefaultErrorHandlerConfig, setNullIfEmpty } from "@shared/functions/utility.functions";
+import { IFilterConfig, IFilterData, IFilterGroupSelectSearchConfig } from "@shared/models/interfaces/computed/IFilter";
+import { UtilityService } from "@shared/services/global-services/base/utility.service";
+import { IChipStatus } from "@ui/chips/chips.interfaces";
+import { AutoCompleteOption } from "@ui/shared-resources/class/auto-complete.class";
+import { StatusEnum } from "@ui/shared-resources/enum/status.enum";
+import { ITableColumn } from "@ui/tables/generic-table/model/generic-table.model";
+import { ITab } from "@ui/tabs/tab/tab.interfaces";
+
+import { CustomBaseComponent } from "../../../setting/core/components/base/custom-base.component";
+import { IHealthComunityFilters } from "../../../setting/core/interfaces/base/IFilters";
+import { IStatus } from "../../core/interfaces/http/IStatus";
+import { HealthCareWrapperService } from "../../core/services/wrapper/health-care-wrapper.service";
+
+import { classRoomViewModel } from "../../core/views/classRoom.view";
+import { TeamListModel } from "../../core/views/teamList.view";
+
+@Component({
+	selector: "app-health-team-table",
+	templateUrl: "./health-team-table.component.html",
+	styleUrls: ["./health-team-table.component.scss"],
+	providers: [{ provide: TRANSLOCO_SCOPE, useValue: "healthPromotion" }]
+})
+export class HealthTeamTableComponent extends CustomBaseComponent implements OnInit, AfterViewInit {
+	@ViewChild("actionTemplate") actionTemplate!: TemplateRef<any>;
+	dataList: TeamListModel[] = [];
+	columns: ITableColumn<TeamListModel>[];
+	totalItems$: Observable<number>;
+	totalItems: number = 0;
+
+	listingTileEnum = ListingTileEnum;
+	sessionFilterData: IFilterData;
+
+	filterConfig: Array<IFilterConfig> = [];
+	isFilterEmpty: boolean = true;
+
+	isLoading = false;
+	errorHandlerConfig = getDefaultErrorHandlerConfig(ErrorHandlerEnum.SOCIAL_WORK_HEALTH_TEAM);
+
+	statusEnum = StatusEnum;
+	pageConfig: IHealthComunityFilters = {
+		page: 1,
+		per_page: DEFAULT_PAGE_SIZE,
+		search_word: "",
+		search_in: ""
+	};
+
+	tabs: ITab[] = [];
+
+	chipStatus: IChipStatus[] = [
+		{
+			id: 1,
+			value: "Draft",
+			status: "neutral"
+		},
+		{
+			id: 2,
+			value: "Active",
+			status: "active"
+		},
+		{
+			id: 3,
+			value: "InActive",
+			status: "inactive"
+		}
+	];
+
+	statusOptions: AutoCompleteOption<IStatus>[] = [];
+
+	// Filter
+	selectedCategory: string[] = [];
+	paramFilterStatus: string = "";
+	selectedStatus: number[] = [];
+	selectedStatusLabels: string[] = [];
+	filterCount: number = 0;
+	isFilterOpen: boolean = false;
+
+	constructor(
+		private router: Router,
+		private translocoService: TranslocoService,
+		private utilityService: UtilityService,
+		private matDialog: MatDialog,
+		private healthCareWrapperService: HealthCareWrapperService,
+		private route: ActivatedRoute
+	) {
+		super();
+	}
+
+	ngOnInit() {
+		this.setDefaultPage(this.pageConfig);
+		this.getFilterConfig();
+		this.checkForPreviousFilters();
+	}
+
+	ngAfterViewInit() {
+		setTimeout(() => {
+			this.setTableConfig();
+			this.fetchDataList();
+			this.getStatusList();
+		}, TABLE_LOAD_DELAY);
+	}
+
+	get pageNumber(): number {
+		return (this.pageConfig.page as number) || 1;
+	}
+
+	getFilterConfig() {
+		this.filterConfig = [
+			{
+				name: FilterEnum.GROUP_SELECT_SEARCH1,
+				type: "group_select_search",
+				isGroupControl: true,
+				config: {
+					inputType: "text",
+					items: [
+						// TODO: update search filter to use new employee code to search
+						{
+							id: "team_name",
+							displayValue$: this.translocoService.selectTranslate("team_name", {}, "healthPromotion"),
+							value: "team_name"
+						},
+						{
+							id: "division",
+							displayValue$: this.translocoService.selectTranslate("Departments", {}, "healthPromotion"),
+							value: "division"
+						},
+						{
+							id: "create_by",
+							displayValue$: this.translocoService.selectTranslate("Create By", {}, "healthPromotion"),
+							value: "create_by"
+						}
+					]
+				} as IFilterGroupSelectSearchConfig
+			}
+		];
+	}
+
+	checkForPreviousFilters() {
+		const filterData = hasFilterDataInSessionStorage(this.listingTileEnum.SOCIAL_WORK_MEA_CHAT_BOT);
+		if (filterData && filterData.data) {
+			this.sessionFilterData = filterData.data;
+			this.isFilterEmpty = filterData.isFilterEmpty;
+		} else {
+			this.fetchDataList();
+		}
+	}
+
+	getStatusList() {
+		this.healthCareWrapperService
+			.getStatusList()
+			.pipe(this.pickFirstOrUntil())
+			.subscribe({
+				next: response => {
+					this.statusOptions = response;
+					this.chipStatus = response;
+				},
+				error: err => this.utilityService.displayErrorSnackbar(err)
+			});
+	}
+	renderStatusName(status: number) {
+		const findData = this.statusOptions.find(e => e.id === status);
+		if (findData) {
+			return findData.value as string;
+		}
+		return "";
+	}
+
+	openAddFaq() {
+		this.router.navigate(["../add"], { relativeTo: this.route });
+	}
+
+	handleClickViewDetail(row: classRoomViewModel) {
+		this.router.navigate([`../view/${row.id}`], { relativeTo: this.route });
+	}
+
+	handleClickEditDetail(row: classRoomViewModel) {
+		this.router.navigate([`../edit/${row.id}`], { relativeTo: this.route });
+	}
+
+	openConfirmDeleteDialog(row: classRoomViewModel) {
+		this.matDialog
+			.open(DeleteDialogWrapperComponent, {
+				autoFocus: false,
+				width: DIALOG_WIDTH,
+				data: {
+					description: this.translocoService.selectTranslate("Comfirm Deletion Of Team Topic", {}, "healthPromotion"),
+					title: this.translocoService.selectTranslate("Confirm Deletion of Team Topic", {}, "healthPromotion"),
+					deleteActionCallback: () => this.deleteTeam(row.id),
+					successMsg: this.translocoService.translate("Team deleted successfully", {}, "healthPromotion")
+				}
+			})
+			.afterClosed()
+			.pipe(this.pickFirstOrUntil())
+			.subscribe({
+				next: (response: boolean) => {
+					if (response) {
+						this.fetchDataList();
+					}
+				}
+			});
+	}
+
+	deleteTeam = (teamId: number) => {
+		return this.healthCareWrapperService.deleteTeam(teamId);
+	};
+
+	handleFilters(filterData: IFilterData) {
+		let keyword = filterData.groupSelectSearch1.searchText;
+		let selectedItemId = filterData.groupSelectSearch1.selectedItemId;
+		keyword = setNullIfEmpty(keyword as string);
+		selectedItemId = setNullIfEmpty(selectedItemId as string);
+
+		this.pageConfig = {
+			...this.pageConfig,
+			search_word: keyword ?? "",
+			search_in: selectedItemId ?? ""
+		};
+
+		this.handlePageOnFiltersChange(this.pageConfig);
+		this.fetchDataList();
+	}
+
+	fetchDataList() {
+		this.unsubscribeSubscriptionList();
+		this.subscriptionList = this.healthCareWrapperService
+			.getTeamList(this.pageConfig)
+			.pipe(this.pickFirstOrUntil())
+			.pipe(
+				tap({
+					subscribe: () => (this.isLoading = true),
+					finalize: () => (this.isLoading = false)
+				})
+			)
+			.subscribe({
+				next: response => {
+					this.dataList = response.items;
+					this.totalItems = response.total_record ?? 0;
+				},
+				error: err => this.utilityService.displayErrorSnackbar(err)
+			});
+	}
+
+	pageChanged(data: PageEvent) {
+		this.setFilterPage(this.pageConfig, data);
+		this.fetchDataList();
+	}
+
+	sortChanged(data: Sort) {
+		this.setSortFields(this.pageConfig, data);
+		this.fetchDataList();
+	}
+
+	private setTableConfig() {
+		this.columns = [
+			{
+				columnLabel: this.translocoService.selectTranslate("Number", {}, "healthPromotion"),
+				valueFieldPath: null,
+				fieldId: "index",
+				type: "sequence",
+				width: "50px"
+			},
+			{
+				columnLabel: this.translocoService.selectTranslate("Create Date", {}, "healthPromotion"),
+				valueFieldPath: ["create_date_buddhist_format"],
+				fieldId: "create_date_buddhist_format",
+				width: "100px"
+			},
+			{
+				columnLabel: this.translocoService.selectTranslate("Departments", {}, "healthPromotion"),
+				valueFieldPath: ["division"],
+				fieldId: "division"
+			},
+			{
+				columnLabel: this.translocoService.selectTranslate("team_name", {}, "healthPromotion"),
+				valueFieldPath: ["team_name"],
+				fieldId: "team_name"
+			},
+			{
+				columnLabel: this.translocoService.selectTranslate("number_of_members", {}, "healthPromotion"),
+				valueFieldPath: ["total"],
+				fieldId: "total"
+			},
+			{
+				columnLabel: this.translocoService.selectTranslate("last_participated_activity", {}, "healthPromotion"),
+				valueFieldPath: ["activity"],
+				fieldId: "activity"
+			},
+			{
+				columnLabel: this.translocoService.selectTranslate("Last Modified Date", {}, "healthPromotion"),
+				valueFieldPath: ["update_at_buddhist_format"],
+				fieldId: "update_at_buddhist_format"
+			},
+			{
+				columnLabel: this.translocoService.selectTranslate("Create By", {}, "healthPromotion"),
+				valueFieldPath: ["create_by"],
+				fieldId: "create_by"
+			},
+			{
+				columnLabel: of(" "),
+				valueFieldPath: null,
+				fieldId: "action",
+				cellTemplate: this.actionTemplate,
+				pinned: "right",
+				width: "50px"
+			}
+		];
+	}
+
+	// Customize filter
+	toggleFilter() {
+		this.isFilterOpen = !this.isFilterOpen;
+	}
+
+	ApplyFilter() {
+		this.toggleFilter();
+
+		this.pageConfig = {
+			...this.pageConfig,
+			group_by_status: this.paramFilterStatus
+		};
+
+		this.handlePageOnFiltersChange(this.pageConfig);
+		this.fetchDataList();
+	}
+
+	clearFilters() {
+		this.selectedCategory = [];
+		this.selectedStatus = [];
+		this.selectedStatusLabels = [];
+		this.paramFilterStatus = "";
+	}
+
+	onStatusChange(status: any): void {
+		const statusId = status.id;
+		const index = this.selectedStatus.indexOf(statusId);
+		if (index !== -1) {
+			this.selectedStatus.splice(index, 1);
+		} else {
+			this.selectedStatus.push(statusId);
+		}
+
+		this.paramFilterStatus = this.selectedStatus.join(",");
+
+		if (this.selectedStatus.length === 0) {
+			this.paramFilterStatus = this.statusOptions.map((i: any) => i.id).join(",");
+		}
+	}
+}

@@ -1,0 +1,59 @@
+<ng-container *transloco="let t; read: 'checkupProjectSetup'">
+  <app-block-info [classRoot]="'w-full'" [contentClass]="'bg-white flex flex-col gap-4'">
+    <div slotBlockTitle>
+      <span>{{t('project_info')}}</span>
+    </div>
+
+    <section class="mx-4 grid grid-cols-[200px_1fr_1fr_1fr_0.75fr_1fr] gap-4">
+      <section class="col-span-1">
+        <app-text-info [title]="t('project_id') + ' : '">
+              {{projectSetupForm.controls.project_id?.value | isEmpty}}
+        </app-text-info>
+      </section>
+
+      <section class="col-span-1">
+        <app-input-text [control]="projectSetupForm.controls.project_name"
+        [isRequired]="true"
+        [label]="t('project_name')">
+          
+        </app-input-text>
+      </section>
+
+      <section class="col-span-1">
+        <app-input-date [control]="projectSetupForm.controls.project_start_date"
+        [minDate]="todayDate"
+        [isRequired]="true"
+				[label]="t('project_start_date')"
+
+        >
+        </app-input-date>
+        
+      </section>
+
+      <section class="col-span-1">
+        <app-input-date [control]="projectSetupForm.controls.project_end_date"
+        [minDate]="projectSetupForm.controls.project_start_date.value || todayDate"
+        [isRequired]="true"
+				[label]="t('project_end_date')"
+        >
+        </app-input-date>
+        
+      </section>
+
+      <section class="col-span-1 items-center">
+        <app-input-checkbox [control]="projectSetupForm.controls.project_annual_checkup"
+          [isChecked]="false" [label]="t('annual_check_up')"></app-input-checkbox>
+      </section>
+
+      <section class="col-span-1 justify-self-end">
+        <app-button [color]="'accent'" (clicked)="openEmployeeUploadDialog()" [isDisabled]="!isEditMode">
+          <app-icon [icon]="'upload'"></app-icon>
+          <span>{{t("upload_employee")}}</span>
+        </app-button>
+      </section>
+    </section>
+
+    
+  </app-block-info>
+</ng-container>
+

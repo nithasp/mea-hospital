@@ -1,0 +1,45 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-dialog
+		(canceled)="cancelHandler()"
+		[isLoading]="isProcessing"
+		[title]="
+			!newMedicalRecordReq || (newMedicalRecordReq && isEditMode)
+				? t('Medical Record Request')
+				: t('Medical Record Request sent successfully')
+		"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[icon]="!newMedicalRecordReq || (newMedicalRecordReq && isEditMode) ? 'medical-record' : 'verify-check'"
+		[status]="!newMedicalRecordReq || (newMedicalRecordReq && isEditMode) ? 'primary' : 'success'">
+	</app-dialog>
+
+	<div [hidden]="true">
+		<app-medical-record-request-info-print
+			[id]="'requestInfo'"
+			[data]="newMedicalRecordReq"></app-medical-record-request-info-print>
+	</div>
+
+	<ng-template #content>
+		<app-request-patient-doc-form
+			class="mt-4"
+			[isEditMode]="isEditMode"
+      [isDefaultOpdSelection]="data?.isOpdDefault!"
+			[patientDocRequestData]="newMedicalRecordReq"></app-request-patient-doc-form>
+	</ng-template>
+
+	<ng-template #footer>
+		<ng-container *ngIf="!newMedicalRecordReq || (newMedicalRecordReq && isEditMode); else buttonTemplate">
+			<app-button [isLoading]="isProcessing" (clicked)="addRequest()">{{ t("Submit") }}</app-button>
+		</ng-container>
+		<ng-template #buttonTemplate>
+			<app-button [variant]="'stroked'" (clicked)="onPrintMedicalInfo()">
+				<app-icon [icon]="'print'"></app-icon>
+				<span>{{ t("Print") }}</span>
+			</app-button>
+			<app-button [color]="'accent'" (clicked)="onEditRequest()">
+				<app-icon [icon]="'edit'"></app-icon>
+				<span>{{ t("Edit Request") }}</span>
+			</app-button>
+		</ng-template>
+	</ng-template>
+</ng-container>

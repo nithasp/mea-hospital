@@ -1,0 +1,37 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<ng-container *ngIf="isDefault; else cardEmpty">
+		<div class="{{ heightClass }} flex flex-col items-center justify-center">
+			<div class="empty-state-icon icon-style-{{ iconStyle }} status-{{ status }}">
+				<span class="empty-state-bg-1"></span>
+				<span class="empty-state-bg-2"></span>
+				<app-icon [icon]="icon" [size]="iconSize"></app-icon>
+			</div>
+
+			<app-text-title *ngIf="!customTitle" [spacingBottom]="'4px'" classRoot="text-accent-500">{{
+				title || t("No records available")
+			}}</app-text-title>
+			<app-text-title *ngIf="customTitle" [spacingBottom]="'4px'" classRoot="text-accent-500">{{
+				customTitle
+			}}</app-text-title>
+			<span
+				*ngIf="!customTitle && isShowDescription"
+				class="text-accent-500 text-body3 text-center mb-md max-w-[220px]"
+				>{{ description || t("Please add data to view in the list") }}</span
+			>
+			<div class="flex space-x-sm">
+				<ng-content></ng-content>
+			</div>
+		</div>
+	</ng-container>
+
+	<ng-template #cardEmpty>
+		<div class="{{ heightClass }} flex flex-col items-center justify-center space-y-2">
+			<img src="/assets/images/empty-card.svg" alt="Empty" />
+      <ng-container *ngIf="defaultCustomContent">
+        <h2 class="text-body2 text-accent-400 font-semibold">{{ title || t("No records available") }}</h2>
+        <h3 class="text-body2 text-accent-300 font-medium">{{ description || t("Empty") }}</h3>
+      </ng-container>
+			<ng-content select="[customContent]"></ng-content>
+		</div>
+	</ng-template>
+</ng-container>

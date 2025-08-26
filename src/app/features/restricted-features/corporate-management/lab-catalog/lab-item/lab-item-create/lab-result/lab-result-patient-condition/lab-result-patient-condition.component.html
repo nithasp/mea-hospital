@@ -1,0 +1,15 @@
+<app-select
+	[control]="control"
+	[isAsyncData]="false"
+	[isInline]="false"
+	[showSubscriptChip]="false"
+	[isSearchable]="true"
+	[isMultiple]="true"
+	[isRequired]="true"
+	[showCheckbox]="true"
+  [isClearable]="false"
+	[options]="patientConditionList"
+	[groupBy]="'type'"
+	(selectionChanged)="patientConditionChanged($event)"
+	class="w-full">
+</app-select>

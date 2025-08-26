@@ -1,0 +1,57 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-modal [templateFooter]="footer" [title]="t('Rubric')">
+		<form [formGroup]="rubricForm">
+			<ng-container>
+				<div *ngIf="!isViewMode; else viewMode" class="grid-form grid-cols-3 gap-form">
+					<app-input-text
+						[type]="'number'"
+						[control]="rubricForm.controls.amount"
+						class="col-span-2"
+						[label]="t('Minimum Number of Questions Answered Correctly')"
+						[placeholder]="t('Minimum Number of Questions Answered Correctly')"></app-input-text>
+					<app-input-text
+						[control]="rubricForm.controls.mea_coin"
+						[type]="'number'"
+						[hint]="t('MEA Coin Help Text')"
+						[minLimit]="0"
+						[label]="t('MEA Coin Amount')"
+						[placeholder]="t('MEA Coin Amount')"></app-input-text>
+					<app-input-text
+						[control]="rubricForm.controls.compliment"
+						class="col-span-full"
+						[label]="t('Compliment')"
+						[placeholder]="t('Compliment')"></app-input-text>
+				</div>
+				<ng-template #viewMode>
+					<div class="grid-form grid-cols-3 gap-form">
+						<app-text-info class="col-span-2 mb-3" [title]="t('Minimum Number of Questions Answered Correctly')">
+							{{ rubricForm.get("amount")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-3" [title]="t('MEA Coin Amount')">
+							{{ rubricForm.get("mea_coin")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-text-info class="col-span-full mb-3" [title]="t('Compliment')">
+							{{ rubricForm.get("compliment")?.getRawValue() | isEmpty }}
+						</app-text-info>
+					</div>
+				</ng-template>
+			</ng-container>
+		</form>
+	</app-modal>
+	<ng-template #footer>
+		<div class="w-full flex justify-between">
+			<div>
+				<app-button [mat-dialog-close]="false" type="button" variant="stroked">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+			</div>
+			<div *ngIf="!isViewMode" slotBlockCta class="demo-block">
+				<app-button (clicked)="handleClickSave()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,63 @@
+
+.checkbox-group {
+	display: grid;
+	align-items: center;
+	margin-top: 0.5rem;
+
+	span {
+		display: flex;
+		align-items: center;
+
+		input {
+			margin-right: 8px;
+			cursor: pointer;
+		}
+
+		label {
+			margin: 0.25rem 0;
+		}
+
+		.checkbox-caption {
+			background-color: #f4f4f4;
+			width: 100%;
+			padding: 0.25rem 0.65rem;
+			border-radius: 4px;
+
+			&.tag-VISITED {
+				background-color: #dcfce7;
+				color: #15803d;
+			}
+
+			&.tag-SCHEDULED {
+				background-color: #e0f2fe;
+				color: #0369a1;
+			}
+
+			&.tag-RESCHEDULED {
+				background-color: #fff1a3;
+				color: #b36e00;
+			}
+
+			&.tag-MISSED {
+				background-color: #7C7C7C;
+				color: #FFFFFF;
+			}
+
+      &.tag-CANCELED {
+				background-color: #FEE6D9;
+				color: #ed4646;
+			}
+      &.tag-WAITINGLIST {
+				background-color: #F4F4F4;
+				color: #7C7C7C;
+			}
+
+
+		}
+	}
+
+	&.scroll-shadows {
+		max-height: 180px;
+		overflow-x: scroll;
+	}
+}

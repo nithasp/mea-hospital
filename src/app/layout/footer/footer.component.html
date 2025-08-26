@@ -1,0 +1,38 @@
+<!-- <ng-container *transloco="let t">
+	<footer class="app-footer">
+		<ul class="footer-nav">
+			<li class="dropdown-menu">
+				<app-button
+					[classRoot]="'btn-text'"
+					[matMenuTriggerFor]="menuLanguage"
+					[size]="'sm'"
+					[variant]="'basic'"
+					color="accent">
+					{{ activeLanguage }}
+					<app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+				</app-button>
+				<mat-menu #menuLanguage="matMenu">
+					<app-button (clicked)="onLangChange(translationLanguageEnum.ENGLISH)" [variant]="'menuItem'"
+						>English (UK)
+					</app-button>
+					<app-button (clicked)="onLangChange(translationLanguageEnum.THAI)" [variant]="'menuItem'">Thai</app-button>
+				</mat-menu>
+			</li>
+			<li>
+				<app-button [size]="'sm'" [status]="'moderate'" [tooltip]="t('Notification')" [variant]="'icon'">
+					<app-icon [icon]="'notification'" [size]="'sm'"></app-icon>
+				</app-button>
+			</li>
+			<li>
+				<app-button [size]="'sm'" [status]="'major'" [tooltip]="t('Help')" [variant]="'icon'">
+					<app-icon [icon]="'help'" [size]="'sm'"></app-icon>
+				</app-button>
+			</li>
+		</ul>
+
+		<div class="flex gap-xs text-label4">
+			<span>{{ t("Powered By") }}:</span>
+			<img [attr.loading]="'lazy'" src="assets/images/logo-alyssa.svg" />
+		</div>
+	</footer>
+</ng-container> -->

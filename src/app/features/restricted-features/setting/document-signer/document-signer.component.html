@@ -1,0 +1,73 @@
+<ng-container *transloco="let t; read: 'setting'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Setting") }} - {{ t("Document Signer") }}</span>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="fetchDataList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters
+							(filtersChanged)="handleFilters($event)"
+							[filterConfig]="filterConfig"
+							[filterFormData]="sessionFilterData"
+							(filtersEmpty)="isFilterEmpty = $event"
+							[listingTileEnum]="listingTileEnum.CORP_SETUP_CLINIC"></app-page-filters>
+						<!-- <div class="card-cta">
+							<app-button
+								(clicked)="openDocumentSignerFormModal(false)"
+								[elementId]="'set-docs-add'"
+								[color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("Register") }}</span>
+							</app-button>
+						</div> -->
+					</div>
+
+					<app-generic-table
+						[cellTemplate]="{ action: actionTemplate }"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[elementId]="'set-docs-list'"
+						[data]="dataList"
+						[pageIndex]="pageNumber - 1"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[isFilterEmpty]="isFilterEmpty"
+						[length]="(totalItems$ | async) || totalItems"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex justify-end">
+			<app-button
+				[elementId]="'set-tmr-action' + index"
+				[color]="'accent'"
+				[matMenuTriggerFor]="menuOptions"
+				[variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button
+					[elementId]="'set-tmr-edit' + index"
+					(clicked)="openDocumentSignerFormModal(true, row)"
+					[variant]="'menuItem'">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("Edit") }}</span>
+				</app-button>
+				<!-- <app-button
+					[elementId]="'set-tmr-view' + index"
+					(clicked)="onDeleteDocumentSignerClick(row)"
+					[variant]="'menuItem'"
+					[color]="'warn'">
+					<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("Delete") }}</span>
+				</app-button> -->
+			</mat-menu>
+		</div>
+	</ng-template>
+</ng-container>

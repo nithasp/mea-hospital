@@ -1,0 +1,40 @@
+<ng-container *transloco="let t; read: 'checkupProjectSetup'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+    <section class="flex justify-between">
+      <section class="w-fit bg-white mb-4">
+        <app-button [variant]="'stroked'" (clicked)="backToList()">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+      <section class="w-full flex justify-end gap-md">
+        <app-button (clicked)="save()">
+          <app-icon [icon]="'save'"></app-icon>
+          <span>{{t("save")}}</span>
+        </app-button>
+      </section>
+    
+    </section>
+
+
+    <section class="overflow-auto" >
+      <section *ngIf="!isLoading && !isSaving; else loader">
+        <section>
+          <app-project-info [projectSetupForm]="projectSetupForm" [isEditMode]="isEditMode" [projectId]="projectId"></app-project-info>
+        </section>
+        <section class="mt-4">
+          <app-project-medical-package [projectSetupForm]="projectSetupForm" [isEditMode]="isEditMode"></app-project-medical-package>
+        </section>
+
+        <section class="mt-4">
+          <app-project-details [projectId]="projectId" />
+        </section>
+      </section>
+    </section>
+
+    <ng-template #loader>
+      <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+    </ng-template>
+  </div>
+</ng-container>
+

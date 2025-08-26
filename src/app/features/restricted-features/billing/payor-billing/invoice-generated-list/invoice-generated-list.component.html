@@ -1,0 +1,54 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-error-handler (reloadPage)="onPageReload()">
+    <div class="h-full overflow-auto">
+      <app-card [classRoot]="'card-table'">
+        <app-block-info [isBlockContent]="false">
+          <div slotBlockTitle> {{ t('invoice_generated') }} </div>
+        </app-block-info>
+        <div class="card-top-bar gap-xs">
+          <div class="grid grid-cols-3 gap-xs items-center">
+            <app-input-date-range [elementId]="'filter-date-range'" [label]="t('select_date_range')"
+              [control]="filterDateRangeFormControl" [isSubscript]="false" />
+
+            <app-select [control]="payorPlanFormControl" [apiCallV2]="payorPlanListApi" [isV2Apis]="true"
+              [showHeaderTemplate]="true" [showAllSelectionChip]="true" [showCheckbox]="true"
+              [elementId]="'payor-plan-select'" [isMultiple]="true" [isChipVisible]="true" [isAsyncData]="true"
+              [isSearchable]="true" [label]="t('payor_plan')" [placeholder]="t('payor_plan')" [isSubscript]="false">
+            </app-select>
+          </div>
+
+          <div class="card-cta flex items-center">
+            <app-button [size]="'md'" (clicked)="handleApply()" [isDisabled]="!isFilterApplied || isLoading"
+              [isLoading]="isLoading">
+              <span>{{ t('apply') }}</span>
+            </app-button>
+          </div>
+        </div>
+
+        <app-generic-table [columns]="columns" [data]="payorInvoiceGeneratedData" [length]="totalItems"
+          [isLoading]="isLoading" [pageIndex]="pageNumber - 1" [isResultItemCountVisible]="true"
+          (sortChanged)="sortChanged($event)" (pageChanged)="pageChanged($event)" [cellTemplate]="{
+            payor_plan: payerPlanTemplate,
+            action: actionTemplate,
+          }" />
+
+        <ng-template #payerPlanTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip-set [displayedChipCount]="1" [list]="row.payor_plan_name"></app-chip-set>
+        </ng-template>
+
+        <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+          <app-button (clicked)="navigateToBillingData({
+              patientUlid: row.patient_uuid,
+              visitUlid: row.visit_uuid,
+              admissionId: row.admission_id,
+              payorType: row.payor_type,
+              payorPlanId: row.payor_plan_id,
+              billId: row.bill_id
+            })" [variant]="'flat'" [color]="'primary'" [size]="'sm'">
+            <span>{{ t("invoice_detail") }}</span>
+          </app-button>
+        </ng-template>
+      </app-card>
+    </div>
+  </app-error-handler>
+</ng-container>

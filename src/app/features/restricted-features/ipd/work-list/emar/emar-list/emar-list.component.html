@@ -1,0 +1,360 @@
+<ng-container *transloco="let t; read: 'ipd'">
+    <section class="relative">
+      <div class="bg-primary-highlight ">
+        <div class="flex">
+          <div class="w-[15%]">
+            <div class="flex items-center justify-center h-[60px] border-r-[1px] border-r-accent-200">
+              <span class="text-primary-900 text-label2">{{t('medication_name')}}</span>
+            </div>
+            <div class="pb-2">
+              <span class="text-primary-900 text-label2">{{t('order_type')}} :  {{t('continue')}}</span>
+            </div>
+          </div>
+          <div class="w-[85%]">
+            <div class="flex items-center justify-center border-b-[1px] border-b-accent-200">
+                <span class="text-primary-900 text-label2">{{t('time')}}</span>
+            </div>
+            <div class="grid grid-flow-col grid-cols-24">
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">00</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">01</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">02</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">03</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">04</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">05</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">06</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">07</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">08</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">09</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">10</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">11</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">12</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">13</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">14</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">15</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">16</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">17</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">18</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">19</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">20</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">21</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">22</span>
+              <span class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200">23</span>
+            </div>
+          </div>
+        </div> 
+      </div>  
+      <div>
+        <ng-container *ngFor="let item of emarData">
+          <div class="flex" *ngIf="item.order_type?.name === orderTypeEnum.CONTINUE  && item.order_item_status !='cancelled' ">
+            <div class="w-[15%] border-r-[1px] border-r-accent-200 pl-1 pt-1.5 pb-1">
+              <div class="felx w-full flex gap-[1em] justify-start">
+                <span class="text-label2 justify-start font-resize-13px">{{item?.drug_item_id?.item_name}}</span>
+                <!-- for Off button -->
+                <ng-container *ngIf="item?.is_off === 1"> 
+                  <div class="text-label2 justify-end">
+                    <app-button [isDisabled]="item?.is_off === 1" [color]="'accent'" [size]="'sm'" [popoverTriggerFor]="popoverOff">
+                      <app-icon [icon]="'decline-status'" [size]="'xs'"
+                        [color]="'warn'"></app-icon>
+                      <span>Off</span>
+                    </app-button>
+                    <app-popover #popoverOff="popover" [fixedWidth]="220" [isCustomHTML]="true" [focusTrapAutoCaptureEnabled]="false"
+                    [position]="['below', 'after']">
+                    <div>
+                      <div class=" flex px-md">
+                        {{ getTime(item)}}
+                      </div>
+                      <div class=" flex px-md">
+                        {{item?.updated_by_name }}
+                      </div>
+                    </div>
+                  </app-popover>
+                  </div>
+                </ng-container>
+              </div>
+              <span class="text-label2 text-accent-400 font-resize-13px" *ngFor="let prescription of item?.prescription_item">
+                {{ prescription.intake_id?.intake_name }}/{{prescription.intake_options[0].intake_option_id.option_name}}/{{ prescription.frequency_id?.frequency_name }}
+              </span>
+              <div class="flex items-center font-resize-13px">
+                <app-icon [icon]="'appointment'" [classRoot]="'text-accent-400'"></app-icon> 
+                <span class="text-accent-400 block w-56">{{convertDate(item?.start_date_time)}} {{t('to')}} {{convertDate(item?.end_date_time)}}</span>
+              </div>
+            </div>
+            <div class="w-[85%] " *ngFor="let value of item?.patient_emars">
+              <div class="grid  grid-cols-24 grid-flow-col">
+                  <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.INACTIVE"
+						       [ngTemplateOutlet]="inActiveTemplate">
+                  </ng-container>
+
+                  <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.TAKEN"
+						       [ngTemplateOutlet]="takenTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+                  </ng-container>
+
+                  <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.MISSED"
+						       [ngTemplateOutlet]="pendingTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+                  </ng-container>
+
+                  <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.SKIPPED"
+                  [ngTemplateOutlet]="skippedTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+                  </ng-container>
+
+                  <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.TO_BE_TAKEN"
+                  [ngTemplateOutlet]="toBeTakenTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+                  </ng-container>
+
+                  <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.ONGOING"
+                  [ngTemplateOutlet]="onGoingTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+                  </ng-container>
+
+                  <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.COMPLETED"
+                  [ngTemplateOutlet]="completedTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+                  </ng-container>
+
+                  <ng-container *ngIf="value.emar_status?.name === ONGOING_COMPLETED"
+                  [ngTemplateOutlet]="completeEndTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+                  </ng-container>
+
+                  <ng-container *ngIf="value.emar_status?.name === EMPTY"
+                  [ngTemplateOutlet]="emptyTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+                  </ng-container>
+              </div>
+            </div>
+        </div>
+        </ng-container>       
+      </div>
+      <div class="bg-primary-highlight ">
+        <div class="flex py-2">
+          <div class="w-[15%]">
+            <div>
+              <span class="text-primary-900 text-label2">{{t('order_type')}} :  {{t('one_day')}}</span>
+            </div>
+          </div>
+          <div class="w-[85%]">
+          </div>
+        </div> 
+      </div>  
+      <div>
+        <ng-container *ngFor="let item of emarData">
+          <div class="flex" *ngIf="(item.order_type?.name === orderTypeEnum.ONE_DAY || item.order_type?.name === orderTypeEnum.STATS)   && item.order_item_status !='cancelled' ">
+            <div class="w-[15%] border-r-[1px] border-r-accent-200 pl-1 pt-1.5 pb-1">
+              <div class="felx w-full flex gap-[1em] justify-start">
+                <span class="text-label2 justify-start font-resize-13px">{{item?.drug_item_id?.item_name}}</span>
+                <!-- for Off button -->
+                <ng-container *ngIf="item?.is_off === 1"> 
+                  <div class="text-label2 justify-end">
+                    <app-button [isDisabled]="item?.is_off === 1" [color]="'accent'" [size]="'sm'" [popoverTriggerFor]="popoverOf" >
+                      <app-icon [icon]="'decline-status'" [size]="'xs'"
+                        [color]="'warn'"></app-icon>
+                      <span>Off</span>
+                    </app-button>
+                    <app-popover #popoverOf="popover" [fixedWidth]="220" [isCustomHTML]="true" [focusTrapAutoCaptureEnabled]="false"
+                      [position]="['below', 'after']">
+                      <div>
+                        <div class=" flex px-md">
+                          {{ getTime(item)}}
+                        </div>
+                        <div class=" flex px-md">
+                          {{item?.updated_by_name }}
+                        </div>
+                      </div>
+                    </app-popover>
+                  </div>
+                </ng-container>
+                <!-- for Stat button -->
+                <ng-container *ngIf="item.order_type?.name === orderTypeEnum.STATS"> 
+                  <div class="text-label2 justify-end">
+                    <app-chip-set [list]="'Stat'" [status]="'error'"></app-chip-set>
+                  </div>
+                </ng-container>
+              </div>
+              <span class="text-label2 text-accent-400 block w-56 font-resize-13px" *ngFor="let prescription of item?.prescription_item">
+                {{ prescription.intake_id?.intake_name }}/{{prescription.intake_options[0].intake_option_id.option_name}}/{{ prescription.frequency_id?.frequency_name }}
+              </span>
+              <div class="flex items-center font-resize-13px">
+                <app-icon [icon]="'appointment'" [classRoot]="'text-accent-400'"></app-icon> 
+                <span class="text-accent-400">{{convertDate(item?.start_date_time)}}</span>
+              </div>
+            </div>
+            <div class="w-[85%] " *ngFor="let value of item?.patient_emars">
+              <div class="grid  grid-cols-24 grid-flow-col">
+                <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.INACTIVE"
+                [ngTemplateOutlet]="inActiveTemplate">
+               </ng-container>
+
+               <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.TAKEN"
+                [ngTemplateOutlet]="takenTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+               </ng-container>
+
+               <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.MISSED"
+                [ngTemplateOutlet]="pendingTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+               </ng-container>
+
+               <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.SKIPPED"
+               [ngTemplateOutlet]="skippedTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+               </ng-container>
+
+               <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.TO_BE_TAKEN"
+               [ngTemplateOutlet]="toBeTakenTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+               </ng-container>
+
+               <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.ONGOING"
+               [ngTemplateOutlet]="onGoingTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+               </ng-container>
+
+               <ng-container *ngIf="value.emar_status?.name === emarStatusEnum.COMPLETED"
+               [ngTemplateOutlet]="completedTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+               </ng-container>
+
+               <ng-container *ngIf="value.emar_status?.name === ONGOING_COMPLETED"
+               [ngTemplateOutlet]="completeEndTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+               </ng-container>
+
+               <ng-container *ngIf="value.emar_status?.name === EMPTY" 
+               [ngTemplateOutlet]="emptyTemplate" [ngTemplateOutletContext]="{ $implicit: value, otherData: item }">
+               </ng-container>
+              </div>
+            </div>
+        </div>
+          
+        </ng-container>
+      </div>
+     <ng-container *ngIf="currentTime">
+       <div 
+       [ngStyle]="{left: timePosition[currentTime]+'%'}"
+       class="absolute w-[1px] bg-warn-400 h-[96%]  top-[23px]">
+     
+       </div>
+     </ng-container>
+    </section>  
+
+    <ng-template #inActiveTemplate>
+      <div class="  border-[1px] border-accent-200 h-[60px] flex items-center justify-center"
+      [ngClass]="{'bg-accent-100 select-none pointer-events-none cursor-not-allowed': true}">
+      <app-icon [icon]="''"></app-icon>
+      </div>
+    </ng-template>
+
+    <ng-template #takenTemplate let-item let-otherData="otherData">
+      <div class="border-[1px] border-accent-200 h-[60px] flex items-center justify-center bg-cyan-100"
+      >
+      <app-icon [popoverTriggerFor]="popover1" [icon]="'check'" [isCustomColor]="true" [ngClass]="'text-white rounded-full bg-green-500'"></app-icon>
+      <app-popover #popover1="popover" [fixedWidth]="220" [isCustomHTML]="true" [focusTrapAutoCaptureEnabled]="false"
+        [position]="['below', 'after']">
+        <div>
+          <div class=" flex px-md">
+            {{item?.emar_status?.name}} {{","}} {{ getTime(item) | formatDateTime :dateTimeFormat  }}          </div>
+          <div class=" flex px-md">
+            {{otherData?.updated_by_name }}
+          </div>
+        </div>
+      </app-popover>
+      </div>
+    </ng-template>
+
+    <ng-template #pendingTemplate let-item let-otherData="otherData">
+      <div class="text-primary-900 text-label2 text-center border-r-[1px] border-r-accent-200 h-[60px] flex items-center justify-center bg-accent-100 cursor-pointer"
+      (dblclick)="openDialog(item,otherData)">
+      <app-icon [icon]="'time'" [popoverTriggerFor]="popover1"  [isCustomColor]="true" [ngClass]="'text-white rounded-full bg-accent-300 p-0.5'" [size]="'sm'"></app-icon>
+      <app-popover #popover1="popover" [fixedWidth]="220" [isCustomHTML]="true" [focusTrapAutoCaptureEnabled]="false"
+        [position]="['below', 'after']">
+        <div>
+          <div class=" flex px-md">
+            {{item?.emar_status?.name}} {{","}} {{ getTime(item) | formatDateTime :dateTimeFormat}}
+          </div>
+          <div class=" flex px-md">
+            {{otherData?.updated_by_name }}
+          </div>
+        </div>
+      </app-popover>
+      </div>
+    </ng-template>
+
+    <ng-template #skippedTemplate let-item let-otherData="otherData">
+       <div class="border-[1px] border-accent-200 h-[60px] flex items-center justify-center"
+       [ngClass]="{'bg-warn-100': true}">
+       <app-icon [popoverTriggerFor]="popover1" [icon]="'cross'" [isCustomColor]="true" [ngClass]="'text-white rounded-full bg-warn-500 p-0.5'" [size]="'sm'"></app-icon>
+      <app-popover #popover1="popover" [fixedWidth]="220" [isCustomHTML]="true" [focusTrapAutoCaptureEnabled]="false"
+        [position]="['below', 'after']">
+        <div>
+          <div class=" flex px-md">
+            {{item?.emar_status?.name}} {{","}} {{ getTime(item) | formatDateTime :dateTimeFormat}}
+          </div>
+          <div class=" flex px-md">
+            {{otherData?.updated_by_name }}
+          </div>
+          <div class=" flex px-md" *ngIf="item?.skip_reason">
+            {{"Reason :"}} {{item?.skip_reason ?? "-"}}
+          </div>
+        </div>
+      </app-popover>
+       </div>
+    </ng-template>
+
+    <ng-template #toBeTakenTemplate let-item let-otherData="otherData">
+      <div class="border-[1px] border-accent-200 h-[60px] flex items-center justify-center bg-primary-100 cursor-pointer" (dblclick)="openDialog(item,otherData)">
+      <app-icon [icon]="'time'" [isCustomColor]="true" [ngClass]="'text-white rounded-full bg-primary-500 p-0.5'" [size]="'sm'"></app-icon>
+      </div>
+    </ng-template>
+
+    <ng-template #onGoingTemplate let-item let-otherData="otherData">
+      <div class="border-[1px] border-accent-200 h-[60px] flex items-center justify-center max-w-[55px] bg-cyan-100 cursor-pointer"
+      (dblclick)="openDialog(item,otherData)">
+      <app-icon [popoverTriggerFor]="popover75" *ngIf="item?.on_going_status === 1"  [icon]="'check'" [isCustomColor]="true" [ngClass]="'text-white rounded-full bg-green-500'"></app-icon>
+      <app-popover #popover75="popover" [fixedWidth]="220" [isCustomHTML]="true" [focusTrapAutoCaptureEnabled]="false"
+        [position]="['below', 'after']">
+        <div>
+          <div class=" flex px-md">
+            {{item?.emar_status?.name}} {{","}} {{ getTime(item) | formatDateTime :dateTimeFormat}}
+          </div>
+          <div class=" flex px-md">
+            {{otherData?.updated_by_name }}
+          </div>
+        </div>
+      </app-popover>
+      </div> 
+    </ng-template>
+
+    <ng-template #completedTemplate let-item let-otherData="otherData">
+      <div class="border-[1px] border-accent-200 h-[60px] flex items-center justify-center max-w-[55px] bg-cyan-100 cursor-pointer">
+      <app-icon [popoverTriggerFor]="popover11" *ngIf="item?.emar_status?.name === COMPLETED" [icon]="'check'" [isCustomColor]="true" [ngClass]="'text-white rounded-full bg-green-500'"></app-icon>
+      <app-popover #popover11="popover" [fixedWidth]="220" [isCustomHTML]="true" [focusTrapAutoCaptureEnabled]="false"
+        [position]="['below', 'after']">
+        <div>
+          <div class=" flex px-md">
+            {{item?.emar_status?.name === COMPLETED ? ONGOING_COMPLETED : item?.emar_status?.name }} {{","}} {{ getOnGoAndComplete(otherData,'start') | formatDateTime :dateTimeFormat}}
+          </div>
+          <div class=" flex px-md">
+            {{otherData?.updated_by_name }}
+          </div>
+        </div>
+      </app-popover>
+      </div> 
+    </ng-template>
+
+    <ng-template #completeEndTemplate let-item let-otherData="otherData">
+      <div class="border-[1px] border-accent-200 h-[60px] flex items-center justify-center max-w-[55px] bg-cyan-100 cursor-pointer">
+      <app-icon [popoverTriggerFor]="popover22" [isCustomColor]="true" class="text-green-500"
+       *ngIf="item?.emar_status?.name === ONGOING_COMPLETED" [icon]="'decline-status'"></app-icon>
+      <app-popover #popover22="popover" [fixedWidth]="220" [isCustomHTML]="true" [focusTrapAutoCaptureEnabled]="false"
+      [position]="['below', 'after']">
+      <div>
+        <div class=" flex px-md">
+          {{ item?.emar_status?.name === ONGOING_COMPLETED ? COMPLETED : item?.emar_status?.name }} {{","}} {{ getOnGoAndComplete(otherData,'end') | formatDateTime :dateTimeFormat}}
+        </div>
+        <div class=" flex px-md">
+          {{otherData?.updated_by_name }}
+        </div>
+      </div>
+    </app-popover>
+      </div> 
+    </ng-template>
+
+    <ng-template #emptyTemplate let-item let-otherData="otherData">
+      <div class="border-[1px] border-accent-200 h-[60px] flex items-center justify-center max-w-[55px] cursor-pointer"
+      [ngClass]="{'bg-white': true}" (dblclick)="openDialog(item,otherData)">
+      <app-icon [icon]="''"></app-icon>
+      </div>
+    </ng-template>
+
+
+
+</ng-container>

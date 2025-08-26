@@ -1,0 +1,29 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<div class="bg-white">
+		<app-block-info>
+			<div slotBlockTitle class="">{{ t("or_room_schedule") }}&nbsp;:</div>
+			<div class="demo-block w-full">
+				<app-schedule-calendar
+					#OR_schedule_calender
+					class="w-full"
+					[viewSelectionMode]="'tab'"
+					[initialView]="CalendarView.Day"
+					[events]="eventData"
+					[rooms]="rooms"
+					(eventUpdated)="eventUpdate($event)"
+					[statusMapping]="statusMapping"
+					(eventAdded)="eventAdding($event)"></app-schedule-calendar>
+			</div>
+			<div class="flex justify-end mt-4">
+				<section class="flex gap-4">
+					<app-button [color]="'warn'" (clicked)="cancelClicked.emit()" *ngIf="isCancelBtnVisible">
+						<span>{{ t("cancel") }}</span>
+					</app-button>
+					<app-button [color]="'primary'" (clicked)="confirmClicked.emit()" *ngIf="isConfirmBtnVisible" >
+						<span>{{ t("confirm") }}</span>
+					</app-button>
+				</section>
+			</div>
+		</app-block-info>
+	</div>
+</ng-container>

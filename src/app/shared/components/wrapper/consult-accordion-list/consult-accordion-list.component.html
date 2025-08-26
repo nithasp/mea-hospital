@@ -1,0 +1,172 @@
+<ng-container *transloco="let t; read: 'shared'">
+  <app-accordion>
+    <app-expansion-panel [isAction]="true" [classRoot]="
+			requestingInfo?.requestByDate
+				? '!rounded-br-none !rounded-bl-none rounded-tl-[6px] rounded-tr-[6px]'
+				: '!rounded-[6px]'
+		" [expanded]="false" [showToggleButtonBeforeTittle]="true" [tittleLabelClass]="'text-body3'"
+      [togglePosition]="'beforeName'" [borderColor]="'primary'" [toggleButtonClass]="'!mr-0 !pr-0'">
+      <div slotTitle class="flex items-center">
+        <span>{{ t('to') + ' :' }}</span>
+
+        <span class="ml-2 pr-2 border-r border-accent-200">{{ consultFormData.controls.doctor_name.value | isEmpty
+          }}</span>
+
+        <ng-container *ngIf="
+                    isTransferTypeForm(consultFormData) &&
+                    consultFormData.controls.consult_transfer_admit_type_name.value &&
+                    consultFormData.controls.consult_transfer_admit_type_name.value === 'Transfer'
+                  ">
+          <span class="ml-2 pr-2 border-r border-accent-200">
+            {{ consultFormData.controls.institution_name.value | isEmpty }}
+          </span>
+        </ng-container>
+
+        <span class="ml-2 pr-2 border-r border-accent-200">
+          {{ consultFormData.controls.department_name.value | isEmpty }}
+        </span>
+
+        <span class="ml-2 pr-2 border-r border-accent-200">{{ consultFormData.controls.nurse_station_name.value |
+          isEmpty }}</span>
+
+        <span class="ml-2 pr-2">
+          {{ consultFormData.controls.date.value | formatDateTime | isEmpty }}
+        </span>
+
+        <span class="pr-2 border-r border-accent-200">
+          {{ consultFormData.controls.time.value | isEmpty }}
+        </span>
+
+        <app-chip-set class=" ml-2" [list]="consultFormData.controls.consult_transfer_admit_type_name.value"
+          [size]="'md'" [status]="
+					consultFormData.controls.consultation_type_name.value === 'Appointment' ? 'yellow' : 'primary'
+				"></app-chip-set>
+
+        <app-chip-set class="ml-2" [iconPrefix]="
+					$any(iconForPriority.get(consultFormData.controls.priority_type_name.value ?? 'Normal')) ?? 'priority-normal'
+				" [list]="consultFormData.controls.priority_type_name.value | isEmpty" [size]="'md'" [status]="
+					$any(statusForPriority.get(consultFormData.controls.priority_type_name.value ?? 'Normal')) ?? 'cyan'
+				"></app-chip-set>
+
+      </div>
+      <div slotAction class="flex items-center gap-2">
+        <ng-container>
+          <ng-container *ngIf="!isSecondaryDoctor">
+            <app-button *ngIf="!isViewOnly" [isDisabled]="consultFormData.controls.id.value ? false : true"
+              (clicked)="editConsult()" class="pr-2 border-r bg-white border-accent-200" [elementId]="'con-per-edit'"
+              [variant]="'stroked'">
+              <app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+              <span> {{ t('Edit') }}</span>
+            </app-button>
+          </ng-container>
+        </ng-container>
+        <!--			<app-button class="pr-2 border-r border-accent-200" [elementId]="'con-per-add-more'" [color]="'accent'">-->
+        <!--				<app-icon [icon]="'print'" [size]="'sm'"></app-icon>-->
+        <!--				<span> {{ "Print" }}</span>-->
+        <!--			</app-button>-->
+
+        <app-icon *ngIf="!isViewOnly" class="cursor-pointer" (clicked)="deleteConsult()" [size]="'lg'" [icon]="'delete'"
+          [classRoot]="'text-warn-default'"></app-icon>
+      </div>
+      <div>
+        <section class="flex items-center">
+          <!-- <ng-container *ngIf="
+						isTransferTypeForm(consultFormData) &&
+						consultFormData.controls.consult_transfer_admit_type_name.value &&
+						consultFormData.controls.consult_transfer_admit_type_name.value === 'Transfer'
+					">
+            <span class="pr-2 border-r border-accent-200">
+              {{ consultFormData.controls.institution_name.value | isEmpty }}
+            </span>
+          </ng-container> -->
+
+          <span>{{ t('from') + ' :' }}</span>
+
+          <span class="ml-2 pr-2 border-r border-accent-200">{{ consultFormData.controls.previous_doctor_name.value | isEmpty
+            }}</span>
+
+          <span class="ml-2 pr-2 border-r border-accent-200">
+            {{ consultFormData.controls.department_name.value | isEmpty }}
+          </span>
+
+          <span class="ml-2 pr-2 border-r border-accent-200">{{ consultFormData.controls.nurse_station_name.value |
+            isEmpty }}</span>
+
+          <span class="ml-2">{{
+            consultFormData.controls.physical_therapist_reason_name.value |
+            isEmpty }}</span>
+        </section>
+
+        <!-- <hr class="w-full mt-2" /> -->
+        <!-- <section class="flex items-center mt-2">
+          <span *ngIf="
+						consultFormData.controls.consult_transfer_admit_type_name.value &&
+						consultFormData.controls.consult_transfer_admit_type_name.value !== 'Transfer'
+					" class="pr-2 border-r border-accent-200">
+            {{ consultFormData.controls.consultation_type_name.value | isEmpty }}
+          </span>
+          <span class="ml-2 pr-2 border-r border-accent-200">
+            {{ consultFormData.controls.date.value | isEmpty }}
+          </span>
+          <span class="ml-2 pr-2 border-r border-accent-200">
+            {{ consultFormData.controls.time.value | isEmpty }}
+          </span>
+          <span *ngIf="consultType === 'transfer'" class="ml-2 pr-2 border-r border-accent-200">
+            {{ "02-3868888" }}
+          </span>
+          <span *ngIf="consultType === 'transfer'" class="ml-2 pr-2 border-r border-accent-200">
+            {{ "Call Center" }}
+          </span>
+          <span *ngIf="consultType === 'transfer'" class="ml-2 pr-2 border-r border-accent-200">
+            {{ "Friend/Family" }}
+          </span>
+          <span class="ml-2">{{ consultFormData.controls.physical_therapist_reason_name.value | isEmpty }}</span>
+        </section> -->
+
+        <hr class="w-full mt-2 mb-4" />
+        <ng-container *ngIf="consultFormData.controls.id.value">
+          <ng-container *ngIf="
+            consultFormData.controls.consult_transfer_admit_type_name.value &&
+            consultFormData.controls.consult_transfer_admit_type_name.value !== 'Transfer'
+          ">
+            <app-input-textarea [isLength]="false" (blurEvent)="blurDoctorNoteField()"
+              [control]="consultFormData.controls.primary_doctor_note" [isDisabled]="!isDoctorView || !isPrimaryDoctor"
+              [label]="t('primary_doctor_consult_note') + ' :'">
+            </app-input-textarea>
+
+            <section class="flex justify-end w-full">
+              <app-update-at-info-v2 [updatedAt]="consultForm.value.primary_doctor_note_updated_info?.updated_at ?? ''"
+                [updatedBy]="consultForm.value.primary_doctor_note_updated_info?.updated_by ?? ''">
+              </app-update-at-info-v2>
+            </section>
+
+            <app-input-textarea [isLength]="false" (blurEvent)="blurDoctorNoteField()"
+              [control]="consultFormData.controls.doctor_note" [isDisabled]="!(isDoctorView && isSecondaryDoctor)"
+              [label]="t('doctor_consult_note') + ' :'">
+            </app-input-textarea>
+
+            <section class="flex justify-end w-full">
+              <app-update-at-info-v2 [updatedAt]="consultForm.value.doctor_note_updated_info?.updated_at ?? ''"
+                [updatedBy]="consultForm.value.doctor_note_updated_info?.updated_by ?? ''">
+              </app-update-at-info-v2>
+            </section>
+          </ng-container>
+
+          <app-input-textarea *ngIf="
+						consultFormData.controls.consult_transfer_admit_type_name.value &&
+						consultFormData.controls.consult_transfer_admit_type_name.value === 'Transfer'
+					" [isLength]="false" (blurEvent)="blurDoctorNoteField()" [isDisabled]="true"
+            [label]="t('primary_doctor_transfer_note') + ' :'">
+          </app-input-textarea>
+        </ng-container>
+
+      </div>
+    </app-expansion-panel>
+  </app-accordion>
+  <ng-container *ngIf="requestingInfo?.requestByDate">
+    <app-update-at-info-v2 [type]="'requested'" [borderColor]="'border-status-primary'"
+      [border]="'bg-white rounded-br-[6px] rounded-bl-[6px]'" [updatedAt]="requestingInfo?.requestByDate"
+      [updatedBy]="requestingInfo.requestByName">
+    </app-update-at-info-v2>
+  </ng-container>
+</ng-container>

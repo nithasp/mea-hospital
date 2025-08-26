@@ -1,0 +1,19 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<app-card [classRoot]="'card-table p-4 w-full'">
+		<div class="flex justify-between">
+			<app-tab-links [appearance]="'boxed'">
+				<ng-container *ngFor="let item of listingTabs">
+					<app-tab-link [link]="item.path" [queryParams]="item.queryParams">
+						<div class="tab-content-multiline">
+							<span>{{ t(item.tabName) }}</span>
+						</div>
+					</app-tab-link>
+				</ng-container>
+			</app-tab-links>
+		</div>
+
+		<section class="mt-4">
+			<router-outlet></router-outlet>
+		</section>
+	</app-card>
+</ng-container>

@@ -1,0 +1,137 @@
+<!-- <p>consultation-view works!</p> -->
+<app-accordion>
+	<app-expansion-panel
+		[isAction]="true"
+		[classRoot]="'!rounded-br-none !rounded-bl-none rounded-tl-[6px] rounded-tr-[6px]'"
+		[expanded]="true"
+		[showToggleButtonBeforeTittle]="true"
+		[tittleLabelClass]="'text-body3'"
+		[togglePosition]="'beforeName'"
+		[borderColor]="'primary'"
+		[toggleButtonClass]="'!mr-0 !pr-0'">
+		<div slotTitle class="grid grid-cols-6 items-center gap-xs">
+      <ng-container *ngIf="isDoctorName(); else showSelect">
+        <span class="col-span-3">{{ consultData.doctor_name }}</span>
+        <app-chip-set
+        [iconPrefix]="'check'"
+				[size]="'md'"
+				[displayedChipCount]="1"
+				[list]="'sent'"
+				[status]="'primary'"
+				[isClickable]="false">
+			</app-chip-set>
+      </ng-container>
+      <ng-template #showSelect>
+        <app-select
+          [elementId]="'opd-doctor'"
+          [isAsyncData]="true"
+          [label]="'doctor'"
+          [apiCall]="doctorListApi"
+          [control]="doctor_uuid"
+          [isDisabled]="isOffService()"
+          [isSearchable]="true"
+          [placeholder]="'doctor'"
+          [class]="'col-span-3'"
+          (selectionChanged)="doctorsSelectionChanges($event)"
+          [isSubscript]="false">
+         
+        </app-select>
+        <app-button [isLoading]="isUpdating" (clicked)="onUpdateConsult()" [status]="'neutral'" [size]="'sm'">
+          <app-icon [icon]="'vector'"  [classRoot]="'text-primary-default'" [size]="'sm'"></app-icon>
+          <span>send</span>
+        </app-button>
+      </ng-template>
+      
+      
+			<app-chip-set
+				[size]="'md'"
+				[displayedChipCount]="1"
+				[list]="'Consult'"
+				[status]="'primary'"
+				[isClickable]="false">
+			</app-chip-set>
+			<app-chip-set
+				[size]="'md'"
+				[displayedChipCount]="1"
+				[iconPrefix]="'priority-normal'"
+				[list]="'Normal'"
+				[status]="'success'"
+				[isClickable]="false">
+			</app-chip-set>
+		</div>
+		<div slotAction class="flex items-center gap-2" *ngIf="consultData.isMatch && !isOffService()">
+			<app-button
+				[isLoading]="isUpdatingConsult"
+				[elementId]="'con-per-add-more'"
+				[status]="isRequested() && !isEditConsult ? 'cyan' : 'neutral'"
+				[size]="'sm'"
+				(clicked)="updateConsultationStatus()">
+				<app-icon [icon]="'logout'" [size]="'sm'"></app-icon>
+				<span>{{ isRequested() ? "On service" : "Off service" }}</span>
+			</app-button>
+		</div>
+		<div>
+			<section class="flex items-center">
+				<!-- <span class="pr-2 border-r border-accent-200"> {{ consultData.department_name | isEmpty }}</span> -->
+				<span class="pr-2 ml-2 border-r border-accent-200"> {{ consultData.ward_name | isEmpty }}</span>
+				<span class="pr-2 ml-2 border-r border-accent-200"> {{ consultData.station_name | isEmpty }}</span>
+				<span class="pr-2 ml-2 border-r border-accent-200">
+					{{ consultData.date | formatDateTime | isEmpty }}
+				</span>
+			</section>
+			<hr class="w-full mt-2" />
+			<section
+				class="mt-2"
+				[ngStyle]="isRequested() || (isOnService() && consultData.isMatch) ? { background: '#ebebeb' } : {}">
+				<app-input-textarea
+					[isDisabled]="true"
+					[isSubscript]="false"
+					[label]="'Primary doctor note'"
+					[placeholder]="'Add your note here'"
+					[control]="consultsManagementViewFormGroup.controls.primary_consult_note"
+					[maxLength]="300"
+					class="w-full"></app-input-textarea>
+			</section>
+			<div class="mt-1 text-end text-muted" style="font-size: 11px">
+				Updated On: {{ consultData?.primary_consult_note?.updated_at | formatDateTime }}
+			</div>
+
+			<div *ngIf="!isRequested() || consultData.isEdit || isEditConsult">
+				<hr class="w-full mt-2" />
+				<ng-container *ngIf="isOnService() && consultData.isMatch; else defaultTemplate">
+					<hr class="w-full mt-2 mb-4" />
+					<section class="flex items-center mt-2">
+						<app-input-textarea
+							[floatLabel]="'always'"
+							[isDisabled]="!isOnService()"
+							[label]="'Secondary Doctor consult note'"
+							[control]="consultsManagementViewFormGroup.controls.other_consult_note"
+							[placeholder]="'Add your note here'"
+							[maxLength]="300"
+							class="w-full"></app-input-textarea>
+					</section>
+				</ng-container>
+				<ng-template #defaultTemplate>
+					<section class="flex items-center mt-2">
+						<app-input-textarea
+							[isDisabled]="true"
+							[isSubscript]="false"
+							[label]="'Secondary Doctor consult note'"
+							[control]="consultsManagementViewFormGroup.controls.other_consult_note"
+							[placeholder]="'Add your note here'"
+							[maxLength]="300"
+							class="w-full mat-mdc-form-field-viewmode"></app-input-textarea>
+					</section>
+				</ng-template>
+				<div class="mt-1 text-end text-muted" style="font-size: 11px">
+					Updated On:
+					<span *ngIf="consultData.other_consult_note">
+						{{ consultData.other_consult_note.updated_at | formatDateTime }} by
+						{{ consultData.other_consult_note.updated_by_name | isEmpty }}
+					</span>
+				</div>
+			</div>
+		</div>
+		<!-- ? 		-->
+	</app-expansion-panel>
+</app-accordion>

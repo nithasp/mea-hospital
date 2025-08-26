@@ -1,0 +1,66 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<section class="flex justify-between">
+		<section class="w-fit bg-white mb-4">
+			<app-button (clicked)="routeToBack()" [variant]="'stroked'">
+				<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-black">{{ t("Back") }}</span>
+			</app-button>
+		</section>
+		<section class="flex">
+			<ng-container>
+				<div class="flex gap-x-xs">
+					<section class="w-fit bg-white mb-4 mr-2" *ngIf="!duplicatePage">
+						<app-button (clicked)="openDuplicateItemModal()" [variant]="'stroked'">
+							<app-icon icon="copy" [classRoot]="'text-primary-default'"></app-icon>
+							<span class="text-black">{{ t("duplicate_plan") }}</span>
+						</app-button>
+					</section>
+					<app-button (clicked)="onSubmitCorporatePlan()">
+						<app-icon [icon]="'save'"></app-icon>
+						<span>{{ t("Save") }}</span>
+					</app-button>
+				</div>
+			</ng-container>
+			<ng-template #addButton>
+				<app-button (clicked)="onSubmitCorporatePlan()">
+					<app-icon [icon]="'add-new'"></app-icon>
+					<span>{{ t("Add") }}</span>
+				</app-button>
+			</ng-template>
+		</section>
+	</section>
+
+	<app-card>
+		<app-block-info>
+			<div slotBlockTitle>
+				<span>{{ !corporatePlanId ? t("add_corporate_plan") : t("edit_corporate_plan") }}</span>
+			</div>
+
+			<ng-container *ngIf="!isLoading; else loader">
+				<app-plan-basic-info-form
+					[baseInfoFormControl]="payerCorpPlanItemFormGroup"
+					[corpItemId]="corporatePlanId"
+					[companyName]="CorpName">
+				</app-plan-basic-info-form>
+			</ng-container>
+		</app-block-info>
+	</app-card>
+
+	<ng-container *ngIf="!isLoading; else loader">
+		<div class="mt-3">
+			<app-plan-basic-discount-factor-list
+				#discountFactorForm
+				[baseInfoFormControl]="payerCorpPlanItemFormGroup"
+				[corpItemId]="corporatePlanId">
+			</app-plan-basic-discount-factor-list>
+		</div>
+	</ng-container>
+
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+
+	<app-card *ngIf="corporatePlanId">
+		<app-update-at-info-v2 [updatedAt]="updatedAt" [updatedBy]="updatedByName"></app-update-at-info-v2>
+	</app-card>
+</ng-container>

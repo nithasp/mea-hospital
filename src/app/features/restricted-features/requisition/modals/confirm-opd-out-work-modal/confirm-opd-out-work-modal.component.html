@@ -1,0 +1,44 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-dialog
+		[status]="'success'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="'ข้อมูลการเบิก OPD เอกชนนอกเวลา'">
+	</app-dialog>
+
+	<!-- [Content template] -->
+	<ng-template #content>
+		<div class="space-y-md">
+			<h2 class="text-center">สิทธิการเบิก OPD เอกชนนอกเวลาคงเหลือ</h2>
+			<div *ngIf="balanceAmountNow === 0" class="text-warn-default">
+				ปี {{ rightWithdrawnData?.year_now | isEmpty }} จำนวนเงินคงเหลือ
+				{{ numberToCurrency(balanceAmountNow) || "0.00" }} บาท
+			</div>
+			<div *ngIf="balanceAmountNow !== 0">
+				ปี {{ rightWithdrawnData?.year_now | isEmpty }} จำนวนเงินคงเหลือ
+				{{ numberToCurrency(balanceAmountNow) | isEmpty }} บาท
+			</div>
+			<div *ngIf="balanceAmountOld === 0" class="text-warn-default">
+				ปี {{ rightWithdrawnData?.year_old | isEmpty }} จำนวนเงินคงเหลือ
+				{{ numberToCurrency(balanceAmountOld) || "0.00" }} บาท
+			</div>
+			<div *ngIf="balanceAmountOld !== 0">
+				ปี {{ rightWithdrawnData?.year_old | isEmpty }} จำนวนเงินคงเหลือ
+				{{ numberToCurrency(balanceAmountOld) | isEmpty }} บาท
+			</div>
+			<div class="text-center">ต้องการดำเนินการต่อหรือไม่</div>
+		</div>
+	</ng-template>
+
+	<!-- [Footer template] -->
+	<ng-template #footer>
+		<app-button [mat-dialog-close]="false" type="button" variant="stroked">
+			<app-icon [icon]="'cancel'"></app-icon>
+			<span>Cancel</span>
+		</app-button>
+		<app-button (clicked)="handleConfirmContinue()">
+			<app-icon [icon]="'check'"></app-icon>
+			<span>Confirm Discharge</span>
+		</app-button>
+	</ng-template>
+</ng-container>

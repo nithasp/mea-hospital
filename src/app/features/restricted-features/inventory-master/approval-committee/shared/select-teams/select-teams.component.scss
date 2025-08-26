@@ -1,0 +1,29 @@
+.circles-container {
+  display: inline-flex;
+  margin-top: 10px;
+}
+
+.circle {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border:2px solid white;
+  color: white;
+  font-weight: 500;
+  margin-left: -10px; /* Overlapping effect */
+  font-size: 14px;
+  text-transform: uppercase;
+}
+.table-staff-container {
+  .sticky {
+    z-index: 110;
+  }
+.td { 
+  .mat-column-teamPosition {
+      width: 210px;
+    }
+  }
+}

@@ -1,0 +1,196 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<app-error-handler (reloadPage)="loadPatientList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar">
+				<div class="flex items-center gap-xs">
+					<app-page-filters-compact
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						[refreshPage]="true"
+						(filtersChanged)="handleFiltersSearch($event)"
+						(resetted)="filterResetCheck($event)"
+						(filtersReset)="pageFilterReset($event)"></app-page-filters-compact>
+					<app-select
+						class="w-40"
+						[isSubscript]="false"
+						[isAsyncData]="true"
+						[isMultiple]="true"
+						[isV2Apis]="true"
+						[isReset]="isWardReset"
+						(selectionChanged)="selectingWard($event)"
+						[pageConfigV2]="wardSelectedPageConfig"
+						[apiCallV2]="wardListApi"
+						[label]="t('ward')"
+						[placeholder]="t('ward')">
+					</app-select>
+				</div>
+				<div class="card-cta">
+					<app-button
+						[variant]="'stroked'"
+						[size]="'md'"
+						(clicked)="onExcelPdfExport()"
+						[isDisabled]="isDataExporting"
+						[isLoading]="isDataExporting">
+						<app-icon [icon]="'excel'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+
+			<app-generic-table
+				[cellTemplate]="{
+					payment_type: paymentTypeTemplate,
+					nurse_visit_status: statusTemplate,
+					action: actionTemplate,
+					ward: wardTemplate,
+					wardStatus: wardTemplate2,
+					bed: bedTemplate,
+					bedStatus: bedTemplate2,
+					room: roomTemplate
+				}"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[length]="totalItems"
+				[data]="patientListData"
+				[columns]="columns"
+				[isFilterEmpty]="isFilterEmpty"
+				[pageIndex]="pageNumber - 1"
+				[showToolbar]="true"
+				[isResultItemCountVisible]="true"
+				[showToolbar]="true"
+				[columnHideable]="true"
+				[columnSortable]="true"
+				[columnPinnable]="false"
+				[showColumnMenuHeader]="true"
+				[columnChangeType]="'submit'"
+				[columnMenuHeaderText]="t('customize_table')"
+				[headerTemplateCloseIcon]="'cross'"
+				[headerTemplateCloseIconColor]="'accent'"
+				[showColumnMenuFooter]="true"
+				[checkboxPosition]="'end'"
+				[isLoading]="isLoading || isEnumLoading"
+				[isRowHover]="true">
+			</app-generic-table>
+
+			<!-- <ng-template #specialityTemplate let-col="colDef" let-index="index" let-row>
+        <app-chip-set [isClickable]="false" [list]="formatChipSetData(row.ward)" [displayedChipCount]="2"></app-chip-set>
+      </ng-template> -->
+
+			<ng-template #paymentTypeTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-set [isClickable]="false" [list]="row.payer_type_chips" [displayedChipCount]="1"></app-chip-set>
+			</ng-template>
+
+			<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusText]="row?.nurse_visit_status?.med_label"
+					[activeStatusIconShow]="true"
+					[activeStatus]="statusColor.get(row?.nurse_visit_status?.med_label) ?? 'primary'"
+					[isClickable]="false"></app-chip-status>
+			</ng-template>
+
+			<ng-template #wardTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex gap-1">
+					<div *ngIf="row.transient_patient_consultations; else defaultTemplate" class="flex relative">
+						<div class="border-l-primary-default border-l-2 -left-2 h-full absolute"></div>
+						<app-chip-set
+							[list]="wardName(row.bed)"
+							[size]="'md'"
+							[variant]="'basic'"
+							[isClickable]="false"></app-chip-set>
+					</div>
+					<ng-template #defaultTemplate>
+						<app-chip-set
+							[list]="wardName(row.bed)"
+							[size]="'md'"
+							[variant]="'basic'"
+							[isClickable]="false"></app-chip-set>
+					</ng-template>
+				</div>
+			</ng-template>
+
+			<ng-template #wardTemplate2 let-col="colDef" let-index="index" let-row>
+				<div class="flex gap-1" *ngIf="transferHoldCheck(row.bed) !== null">
+					<app-chip-set
+						[status]="'danger'"
+						[isClickable]="false"
+						[list]="transferHoldCheck(row.bed)"
+						size="sm"
+						[isWrap]="false"></app-chip-set>
+				</div>
+			</ng-template>
+
+			<ng-template #roomTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-set [isClickable]="false" [list]="roomIDs(row.bed)" size="md" [isWrap]="false"></app-chip-set>
+			</ng-template>
+
+			<ng-template #bedTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex gap-4">
+					<app-chip-set [isClickable]="false" [list]="bedIDs(row.bed)" size="md" [isWrap]="false"></app-chip-set>
+					<!-- <app-chip-set [status]="bedStatusColours(row.bed)" [isClickable]="false" [list]="bedStatusCheck(row.bed)" size="sm" [isWrap]="false"></app-chip-set> -->
+				</div>
+			</ng-template>
+
+			<ng-template #bedTemplate2 let-col="colDef" let-index="index" let-row>
+				<div class="flex gap-4">
+					<app-chip-set
+						[status]="bedStatusColours(row.bed)"
+						[isClickable]="false"
+						[list]="bedStatusCheck(row.bed)"
+						size="sm"
+						[isWrap]="false"></app-chip-set>
+				</div>
+			</ng-template>
+
+			<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex gap-sm">
+					<app-button
+						[size]="'sm'"
+						*ngIf="!showCheckInStatus(row)"
+						[variant]="'dashed'"
+						[isDisabled]="!checkStatus(row?.nurse_visit_status?.med_label) || row.isRowLoading"
+						[isLoading]="row.isRowLoading"
+						(clicked)="admitPatient(row)">
+						<span>{{ t("admit") }}</span>
+					</app-button>
+
+					<app-button
+						*ngIf="checkInShow(row)"
+						[size]="'sm'"
+						[variant]="'dashed'"
+						[isLoading]="row.isRowLoading"
+						[isDisabled]="!showCheckInStatus(row) || row.isRowLoading"
+						(clicked)="checkInPatient(row)">
+						<span>{{ t("checkin") }}</span>
+					</app-button>
+
+					<div *ngIf="checkLockStatus(row?.nurse_visit_status?.med_label)">
+						<app-button
+							*ngIf="row.is_locked === 0"
+							[size]="'sm'"
+							[variant]="'dashed'"
+							[isDisabled]="row.isRowLoading"
+							(clicked)="lockPatient(row, 1)">
+							<app-icon [icon]="'national-id'"></app-icon> <span>{{ t("lock") }}</span>
+						</app-button>
+
+						<app-button
+							*ngIf="row.is_locked === 1"
+							[size]="'sm'"
+							[variant]="'dashed'"
+							[isDisabled]="row.isRowLoading"
+							(clicked)="lockPatient(row, 0)">
+							<app-icon [icon]="'national-id'"></app-icon> <span>{{ t("unlock") }}</span>
+						</app-button>
+					</div>
+
+					<app-button
+						[size]="'sm'"
+						[isDisabled]="row?.nurse_visit_status?.med_label == ipdVisitStatusEnum.PENDING || row.isRowLoading"
+						(clicked)="viewPatientData(row)">
+						<span>{{ t("view") }}</span>
+					</app-button>
+				</div>
+			</ng-template>
+		</app-card>
+	</app-error-handler>
+</ng-container>

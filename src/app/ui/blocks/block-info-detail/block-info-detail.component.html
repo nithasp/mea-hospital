@@ -1,0 +1,19 @@
+<app-card-stroked class="{{ classRoot }}" [classRoot]="cardClassRoot" [isElevated]="isElevated">
+	<div
+		class="card-stroked-{{ size }} flex justify-between {{ bgColor }}"
+		[ngClass]="isItemStart ? 'items-start' : 'items-center'">
+		<div
+			[ngClass]="{ 'card-border-content': isGrow, 'card-border-none': isGrow && isCardBorderNone }"
+			class="flex items-center">
+			<div *ngIf="cardImg" class="card-stroke-info-img flex-shrink-0">
+				<ng-content select="[slotCardImg]"></ng-content>
+			</div>
+			<div [ngClass]="{ 'w-full': isGrow && !cardImg }" [class.flex-grow]="headerContentGrow">
+				<ng-content></ng-content>
+			</div>
+		</div>
+		<div>
+			<ng-content select="[slotCardAction]"></ng-content>
+		</div>
+	</div>
+</app-card-stroked>

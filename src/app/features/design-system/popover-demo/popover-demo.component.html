@@ -1,0 +1,114 @@
+<!-- Trigger on Hover -->
+<app-block-info>
+	<div slotBlockTitle>Content styles</div>
+	<div class="demo-block">
+		<app-button [popoverTriggerFor]="popover1">Popover</app-button>
+		<app-button [popoverTriggerFor]="popover2" popoverTriggerOn="hover">Popover</app-button>
+	</div>
+
+	<app-popover #popover1="popover"> Lorem, ipsum dolor.</app-popover>
+	<app-popover
+		#popover2="popover"
+		[fixedWidth]="400"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'after']">
+		<div>
+			<div class="m-0 py-xs px-md border-b border-hr text-h7 text-primary-darker">Custom content</div>
+			<div class="py-xs px-md">
+				Lorem ipsum dolor sit amet consectetur adipisicing elit. Fugiat, sapiente reiciendis? Hic totam neque quaerat,
+				reiciendis natus perferendis. Praesentium ea maiores enim alias distinctio quam illo cumque possimus ullam
+				autem.
+			</div>
+		</div>
+	</app-popover>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Position | Default: below-after</div>
+	<div class="demo-block">
+		<app-button [popoverTriggerFor]="popover101">below-after</app-button>
+		<app-button [popoverTriggerFor]="popover102">below-center</app-button>
+		<app-button [popoverTriggerFor]="popover103">below-before</app-button>
+		<app-button [popoverTriggerFor]="popover104">above-after</app-button>
+		<app-button [popoverTriggerFor]="popover105">above-center</app-button>
+		<app-button [popoverTriggerFor]="popover106">above-before</app-button>
+		<app-button [popoverTriggerFor]="popover107">after-below</app-button>
+		<app-button [popoverTriggerFor]="popover108">after-center</app-button>
+		<app-button [popoverTriggerFor]="popover109">after-above</app-button>
+		<app-button [popoverTriggerFor]="popover110">before-below</app-button>
+		<app-button [popoverTriggerFor]="popover111">before-center</app-button>
+		<app-button [popoverTriggerFor]="popover112">before-above</app-button>
+	</div>
+	<app-popover #popover101="popover">{{ textSimple }}</app-popover>
+	<app-popover #popover102="popover" [position]="['below', 'center']">{{ textSimple }}</app-popover>
+	<app-popover #popover103="popover" [position]="['below', 'before']">{{ textSimple }}</app-popover>
+	<app-popover #popover104="popover" [position]="['above', 'after']">{{ textSimple }}</app-popover>
+	<app-popover #popover105="popover" [position]="['above', 'center']">{{ textSimple }}</app-popover>
+	<app-popover #popover106="popover" [position]="['above', 'before']">{{ textSimple }}</app-popover>
+	<app-popover #popover107="popover" [position]="['after', 'below']">{{ textSimple }}</app-popover>
+	<app-popover #popover108="popover" [position]="['after', 'center']">{{ textSimple }}</app-popover>
+	<app-popover #popover109="popover" [position]="['after', 'above']">{{ textSimple }}</app-popover>
+	<app-popover #popover110="popover" [position]="['before', 'below']">{{ textSimple }}</app-popover>
+	<app-popover #popover111="popover" [position]="['before', 'center']">{{ textSimple }}</app-popover>
+	<app-popover #popover112="popover" [position]="['before', 'above']">{{ textSimple }}</app-popover>
+</app-block-info>
+
+<!-- Trigger on click -->
+<app-block-info>
+	<div slotBlockTitle>Trigger on click</div>
+	<div class="demo-block">
+		<app-button [popoverTriggerFor]="popover3" popoverTriggerOn="click">Popover</app-button>
+	</div>
+	<app-popover
+		#popover3="popover"
+		[fixedWidth]="350"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'center']"
+		[classList]="'popover-radius-md'">
+		<div class="m-0 py-xs px-md border-b border-hr">
+			<div class="flex justify-between items-center">
+				<div class="flex justify-start items-center gap-3">
+					<app-avatar [src]="'/assets/images/dummy-doctor.png'" [size]="'md'" slotProfileImage></app-avatar>
+					<div>
+						<h3 class="text-body2 font-bold">Dr. Mok Anand</h3>
+						<h4 class="text-body3">General medicine</h4>
+					</div>
+				</div>
+				<div>
+					<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+						<app-icon [icon]="'more'" [size]="'lg'"></app-icon>
+					</app-button>
+					<mat-menu #menuOptions="matMenu">
+						<app-button [variant]="'menuItem'">
+							<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500 font-semibold">Edit</span>
+						</app-button>
+					</mat-menu>
+				</div>
+			</div>
+		</div>
+		<div class="py-xs px-md">
+			<div class="grid grid-cols-2 gap-3">
+				<app-text-info [title]="'Date'">
+					<span class="text-body2">16/06/2023</span>
+				</app-text-info>
+				<app-text-info [title]="'Time'">
+					<span class="text-body2">12:00 PM - 12:30 PM</span>
+				</app-text-info>
+				<app-text-info [title]="'Visit Type'">
+					<span class="text-body2">Future appointment</span>
+				</app-text-info>
+				<app-text-info [title]="'Priority'">
+					<span class="text-body2">Normal</span>
+				</app-text-info>
+				<app-text-info [title]="'Appointment Note'" class="col-span-full">
+					<span class="text-body2"
+						>Montes vitae eget nibh venenatis in in pellentesque amet lectus. Leo quis tempor</span
+					>
+				</app-text-info>
+			</div>
+		</div>
+	</app-popover>
+</app-block-info>

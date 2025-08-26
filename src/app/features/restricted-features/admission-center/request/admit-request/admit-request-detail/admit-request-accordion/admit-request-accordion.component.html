@@ -1,0 +1,95 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+  <div *ngIf="admitRequestDetails.id">
+    <app-accordion>
+      <app-expansion-panel [isAction]="true"
+        [classRoot]="'!rounded-br-none !rounded-bl-none rounded-tl-[6px] rounded-tr-[6px]'"
+        [expanded]="false"
+        [showToggleButtonBeforeTittle]="true"
+        [tittleLabelClass]="'text-body3'"
+        [togglePosition]="'beforeName'"
+        [borderColor]="'primary'"
+        [toggleButtonClass]="'!mr-0 !pr-0'">
+        <div slotTitle class="flex items-center gap-xs">
+          <span>{{t('admit_request')}}:{{ admitRequestDetails.doctor_name | isEmpty }}</span>
+          <app-chip-set
+              [size]="'md'"
+              [displayedChipCount]="3"
+              [list]="admitRequestDetails.admit_type.name"
+              [status]="admitRequestDetails.admit_type.name == admitRequestTypeEnum.DIRECT_ADMISSION ? statusEnum.primary : statusEnum.purple"
+              [isClickable]="false">
+          </app-chip-set>
+          <app-chip-set
+              [size]="'md'"
+              [displayedChipCount]="3"
+              [iconPrefix]="admitRequestDetails.severity_status.name == admitRequestSeverityEnum.NORMAL ? 'priority-normal' : 'drop-up'"
+              [list]="admitRequestDetails.severity_status.name"
+              [status]="admitRequestDetails.severity_status.name == admitRequestSeverityEnum.NORMAL ? statusEnum.success : statusEnum.yellow"
+              [isClickable]="false">
+          </app-chip-set>
+        </div>
+        <div slotAction class="flex items-center gap-2">
+					<p class="self-center text-label3 text-black">
+						{{ t("admit_req_id") + ": " + admitRequestDetails.id }}
+					</p>
+          <app-button [elementId]="'con-per-add-more'" [isDisabled]="!admitRequestDetails.visit_uuid" [color]="'accent'" [size]="'sm'" (clicked)="openPrintModal()">
+            <app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+            <span> {{ t('opd_summary') }}</span>
+          </app-button>
+        </div>
+        <div>
+          <section class="flex items-center">
+            <span class="pr-2 border-r border-accent-200">
+              {{t('department')}}: {{ admitRequestDetails.department_name| isEmpty }}</span>
+            <span class="pr-2 ml-2 border-r border-accent-200">
+              {{t('nurse_station')}}: {{ admitRequestDetails.station_name | isEmpty }}</span>
+            <span class="ml-2">
+              {{t('primary_doctor')}}: {{ admitRequestDetails.doctor_name | isEmpty }}</span>
+          </section>
+          <hr class="w-full mt-2" />
+          <section class="flex items-center mt-2">
+            <span class="pr-2 border-r border-accent-200">
+              {{t('date_time')}}: {{ admitRequestDetails.start_date | isEmpty }}</span>
+            <span class="pr-2 ml-2 border-r border-accent-200">
+              {{(admitRequestDetails.start_time)}}
+            </span>
+            <span class="pr-2 ml-2 border-r border-accent-200 flex items-center">
+              {{t('ward')}}:
+              <app-chip-set class="ml-2" [list]="wardName" [size]="'md'"></app-chip-set>
+            </span>
+            <span class="pr-2 ml-2 flex items-center">
+              {{t('room_type')}}:
+              <app-chip-set class="ml-2" [list]="roomTypeName" [size]="'md'">
+              </app-chip-set>
+            </span>
+          </section>
+          <hr class="w-full mt-2 mb-4" />
+          <section class="flex items-center mt-2">
+            <span>
+              {{t('chief_complaint')}} : {{chiefComplaintData | isEmpty}}
+            </span>
+          </section>
+          <hr class="w-full mt-2 mb-4" />
+          <section class="flex items-center mt-2">
+            <span class="flex items-center">
+              {{t('diagnosis')}} :
+              <app-chip-set class="ml-2" [list]="admitRequestDetails.admit_diagnosis | diagnosisFormat" [status]="'primary'"
+                [size]="'md'">
+              </app-chip-set>
+            </span>
+          </section>
+          <hr class="w-full mt-2 mb-4" />
+          <section class="flex items-center mt-2">
+            <span>
+              {{t('doctor_admission_note')}} : {{admitRequestDetails.note | isEmpty}}
+            </span>
+          </section>
+        </div>
+      </app-expansion-panel>
+    </app-accordion>
+    <ng-container>
+      <app-update-at-info-v2 [borderColor]="'border-status-primary'"
+        [border]="'bg-white rounded-br-[6px] rounded-bl-[6px]'" [updatedAt]="admitRequestDetails.updated_at" [updatedBy]="admitRequestDetails.updated_by_name">
+      </app-update-at-info-v2>
+    </ng-container>
+  </div>
+</ng-container>

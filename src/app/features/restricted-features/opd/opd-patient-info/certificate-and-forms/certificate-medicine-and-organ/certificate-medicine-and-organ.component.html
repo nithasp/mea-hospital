@@ -1,0 +1,266 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="space-y-sm">
+		<section>
+			<div class="flex flex-row items-center">
+				<span class="text-h6">{{ t("put_check_mark") }}</span>
+				<app-icon [icon]="'check-light'"></app-icon>
+				<span class="text-h6 mx-1">{{ t("in_the_box") }}</span>
+				<app-input-checkbox [isDisabled]="true" [classRoot]="'checkbox-align-top'"> </app-input-checkbox>
+				<span class="text-h6 ml-1">{{ t("filter_the_text") }}</span>
+			</div>
+		</section>
+		<section>
+			<div class="grid grid-cols-3 gap-lg pt-md">
+				<div>
+					<app-input-text 
+            [isReadOnly]="true"
+            [isDisabled]="isViewMode"
+            [placeholder]="t('Doctor Name :')"
+            [control]="DoctorNameFormControl"
+            [label]="t('Doctor Name :')" 
+            [elementId]="'med-cert-trtmnt-rcvr-day'"> 
+          </app-input-text>
+				</div>
+				<div>
+					<app-input-text 
+            [isDisabled]="isViewMode"
+						[control]="prostheticCertificateRequestForm.controls.professional_number"
+            [placeholder]="t('license_number')" 
+            [isReadOnly]="true"
+            [label]="t('medical_license_no :')" 
+            [elementId]="'med-cert-trtmnt-rcvr-day'">
+					</app-input-text>
+				</div>
+				<div></div>
+			</div>
+			<div class="grid gap-lg pt-md">
+				<div>
+					<div>
+						<app-input-text
+              [isDisabled]="isViewMode"
+						  [control]="PatientNameFormControl"
+							[label]="t('that')"
+              [isReadOnly]="true"
+							[placeholder]="t('Patient name :')"
+							[isSubscript]="false"
+						></app-input-text>
+					</div>
+				</div>
+				<div>
+					<div>
+						<app-input-text
+              [isDisabled]="isViewMode"
+              [control]="DiagnosisDiseaseFormControl"
+							[label]="t('the_patient_is_ill_with_a_disease')"
+							[placeholder]="t('free_text')"
+							[isSubscript]="false"
+						></app-input-text>
+					</div>
+				</div>
+				<div></div>
+			</div>
+		</section>
+		<section>
+			<div class="flex flex-col">
+				<div class="flex flex-row">
+					<div class="flex flex-row w-48">
+						<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">1</div>
+						<span class="ml-3">{{ t("required") }}</span>
+					</div>
+					<div class="flex flex-row w-full flex-wrap gap-y-sm">
+						<div class="w-1/4">
+							<app-input-checkbox 
+                [isDisabled]="isViewMode"
+						    [control]="prostheticCertificateRequestForm.controls.medication_required"
+                [label]="t('medication')" 
+                [classRoot]="'checkbox-align-top'"> 
+              </app-input-checkbox>
+						</div>
+						<div class="w-1/4">
+							<app-input-checkbox
+                [isDisabled]="isViewMode"
+						    [control]="prostheticCertificateRequestForm.controls.blood_required"
+								[label]="t('blood_and_its_components_or_substitutes')"
+								[classRoot]="'checkbox-align-top'">
+							</app-input-checkbox>
+						</div>
+						<div class="w-1/4">
+							<app-input-checkbox 
+                [isDisabled]="isViewMode"
+						    [control]="prostheticCertificateRequestForm.controls.nutrition_required"
+                [label]="t('intravenous_fluids_or_nutrition')" 
+                [classRoot]="'checkbox-align-top'">
+							</app-input-checkbox>
+						</div>
+						<div class="w-1/4">
+							<app-input-checkbox 
+                [isDisabled]="isViewMode"
+						    [control]="prostheticCertificateRequestForm.controls.oxygen_required"
+                [label]="t('oxygen')" 
+                [classRoot]="'checkbox-align-top'"> 
+              </app-input-checkbox>
+						</div>
+            <div class="w-1/4">
+							<app-input-checkbox 
+                [isDisabled]="isViewMode"
+						    [control]="prostheticCertificateRequestForm.controls.prosthetic_organ_required"
+                [label]="t('prosthetic_organs')" 
+                [classRoot]="'checkbox-align-top'">
+							</app-input-checkbox>
+						</div>
+						<div class="w-1/4">
+							<app-input-checkbox 
+                [isDisabled]="isViewMode"
+						    [control]="prostheticCertificateRequestForm.controls.lenses_required"
+                [label]="t('artificial_lenses')" 
+                [classRoot]="'checkbox-align-top'">
+							</app-input-checkbox>
+						</div>
+						<div class="w-1/4 flex flex-row">
+							<app-input-checkbox 
+                [isDisabled]="isViewMode"
+						    (selectionChanged)="isOtherNoteDisabled = !isOtherNoteDisabled"
+						    [control]="prostheticCertificateRequestForm.controls.other_required"
+                [label]="t('other')" 
+                [classRoot]="'checkbox-align-top mr-2'"> 
+              </app-input-checkbox>
+							<app-input-text
+						    [control]="otherDetailsFormControl"
+								[label]="t('note')"
+								[placeholder]="t('Free Text')"
+                [isDisabled]="isOtherNoteDisabled || isViewMode"
+								[elementId]="'med-cert-trtmnt-rcvr-day'">
+							</app-input-text>
+						</div>
+					</div>
+				</div>
+				<!-- <div class="mt-6">
+					<div class="flex flex-row">
+						<div class="w-44"></div>
+						<div class="w-2/12">
+							<app-input-checkbox 
+                [isDisabled]="isViewMode"
+						    [control]="prostheticCertificateRequestForm.controls.prosthetic_organ_required"
+                [label]="t('prosthetic_organs')" 
+                [classRoot]="'checkbox-align-top'">
+							</app-input-checkbox>
+						</div>
+						<div class="w-2/12">
+							<app-input-checkbox 
+                [isDisabled]="isViewMode"
+						    [control]="prostheticCertificateRequestForm.controls.lenses_required"
+                [label]="t('artificial_lenses')" 
+                [classRoot]="'checkbox-align-top'">
+							</app-input-checkbox>
+						</div>
+						<div class="flex flex-row">
+							<app-input-checkbox 
+                [isDisabled]="isViewMode"
+						    (selectionChanged)="isOtherNoteDisabled = !isOtherNoteDisabled"
+						    [control]="prostheticCertificateRequestForm.controls.other_required"
+                [label]="t('other')" 
+                [classRoot]="'checkbox-align-top mr-2'"> 
+              </app-input-checkbox>
+							<app-input-text
+						    [control]="prostheticCertificateRequestForm.controls.other_details"
+								[label]="t('note')"
+								[placeholder]="t('Free Text')"
+                [isDisabled]="isOtherNoteDisabled || isViewMode"
+								[elementId]="'med-cert-trtmnt-rcvr-day'">
+							</app-input-text>
+						</div>
+					</div>
+				</div>
+				<div></div> -->
+			</div>
+		</section>
+		<section>
+			<div class="flex flex-col">
+				<div class="flex flex-row">
+					<div class="flex flex-row w-1/3">
+						<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">2</div>
+						<span class="ml-3">{{ t("required_must_undergo_examination") }}</span>
+					</div>
+					<div class="flex flex-row w-full">
+						<div class="w-2/12">
+							<app-input-checkbox
+                [isDisabled]="isViewMode"
+						    [control]="prostheticCertificateRequestForm.controls.lab_examination"
+                [label]="t('laboratory')" 
+                [classRoot]="'checkbox-align-top'"> 
+              </app-input-checkbox>
+						</div>
+						<div class="w-1/4">
+							<app-input-checkbox 
+                [isDisabled]="isViewMode"
+						    [control]="prostheticCertificateRequestForm.controls.xray_examination"
+                [label]="t('x-ray')" 
+                [classRoot]="'checkbox-align-top'"> 
+              </app-input-checkbox>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+		<section class="mt-8">
+			<div class="flex flex-col">
+				<span>{{ t("certificate_medicine_title_1") }}</span>
+				<span>{{ t("certificate_medicine_title_2") }}</span>
+			</div>
+			<div>
+				<div class="flex flex-row w-full">
+					<div class="w-6 h-6 p-1 mt-3 text-center rounded-full text-primary-400 bg-accent-100">1</div>
+					<div class="w-full ml-3 mt-3">
+						<app-input-textarea
+              [isDisabled]="isViewMode"
+						  [control]="serviceAreaAFormControl"
+							[label]="t('hospital')"
+							[placeholder]="t('free_text')"
+							[isSubscript]="false"
+							[isLength]="false"
+							[rows]="4"></app-input-textarea>
+					</div>
+				</div>
+				<div class="flex flex-row">
+					<div class="w-6 h-6 p-1 mt-3 text-center rounded-full text-primary-400 bg-accent-100">2</div>
+					<div class="w-full ml-3 mt-3">
+						<app-input-textarea
+              [isDisabled]="isViewMode"
+						  [control]="serviceAreaBFormControl"
+							[label]="t('hospital')"
+							[placeholder]="t('free_text')"
+							[isSubscript]="false"
+							[isLength]="false"
+							[rows]="4"></app-input-textarea>
+					</div>
+				</div>
+				<div class="flex flex-row">
+					<div class="w-6 h-6 p-1 mt-3 text-center rounded-full text-primary-400 bg-accent-100">3</div>
+					<div class="w-full ml-3 mt-3">
+						<app-input-textarea
+              [isDisabled]="isViewMode"
+						  [control]="serviceAreaCFormControl"
+							[label]="t('hospital')"
+							[placeholder]="t('free_text')"
+							[isSubscript]="false"
+							[isLength]="false"
+							[rows]="4"></app-input-textarea>
+					</div>
+				</div>
+				<div class="flex flex-row">
+					<div class="w-6 h-6 p-1 mt-3 text-center rounded-full text-primary-400 bg-accent-100">4</div>
+					<div class="w-full ml-3 mt-3">
+						<app-input-textarea
+              [isDisabled]="isViewMode"
+						  [control]="serviceAreaDFormControl"
+							[label]="t('hospital')"
+							[placeholder]="t('free_text')"
+							[isSubscript]="false"
+							[isLength]="false"
+							[rows]="4"></app-input-textarea>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</ng-container>

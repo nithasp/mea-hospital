@@ -1,0 +1,225 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<form [formGroup]="baseInfoFormControl">
+		<app-card>
+			<app-block-info>
+				<div slotBlockTitle>
+					<span *ngIf="!isEdit; else editHeader">{{
+						actionsName === "GROUP" ? t("new_lab_group") : t("new_lab_item")
+					}}</span>
+					<ng-template #editHeader>
+						<span>{{ actionsName === "GROUP" ? t("edit_lab_group") : t("edit_lab_item") }}</span></ng-template
+					>
+					:
+				</div>
+
+				<span class="font-medium text-primary-900 text-label2">{{ t("basic_info") }}:</span>
+				<div class="grid-form grid-cols-2 gap-form mt-2">
+					<app-input-text
+						[elementId]="actionsName === 'GROUP' ? 'lab_group_id' : 'lab_item_id'"
+						[control]="baseInfoFormControl.controls.item_id"
+						[label]="actionsName === 'GROUP' ? t('lab_group_id') : t('lab_item_id')"
+						[placeholder]="actionsName === 'GROUP' ? t('group_id') : t('item_id')">
+					</app-input-text>
+					<app-input-chips
+						[chipsListLength]="5"
+						[chipSize]="'sm'"
+						[elementId]="'lab_keyword'"
+						[control]="baseInfoFormControl.controls.search_keyword"
+						[label]="t('lab_keyword')"
+						[placeholder]="t('medical_child_enter_keyword')"
+						[chipsList]="keyWords"></app-input-chips>
+					<section class="flex gap-form">
+						<app-input-text
+							[elementId]="'lab_name'"
+							[control]="baseInfoFormControl.controls.item_name_english"
+							class="w-4/6"
+							[label]="actionsName === 'GROUP' ? t('lab_name_group') : t('lab_name_item')"
+							[placeholder]="actionsName === 'GROUP' ? t('lab_group_en') : t('lab_item_en')">
+						</app-input-text>
+						<app-select
+							#englishUnitDropDown
+							[isAsyncData]="true"
+							[apiCallV2]="orderEnglishUnitApi"
+							[isV2Apis]="true"
+							[pageConfigV2]="unitEnglishFilter"
+							[label]="t('ordering_unit')"
+							[isRequired]="true"
+							(selectionChanged)="unitEnglishChanges($event)"
+							[control]="baseInfoFormControl.controls.unit_english"
+							class="w-2/6"
+							[placeholder]="t('ordering_unit')"></app-select>
+					</section>
+					<section class="flex gap-form">
+						<app-input-text
+							[elementId]="'lab_name_th'"
+							[control]="baseInfoFormControl.controls.item_name_local"
+							class="w-4/6"
+							[label]="actionsName === 'GROUP' ? t('lab_group_th_label') : t('lab_item_th_label')"
+							[placeholder]="actionsName === 'GROUP' ? t('group_name_th') : t('item_name_th')">
+						</app-input-text>
+						<app-select
+							#localUnitDropDown
+							[isAsyncData]="true"
+							[apiCallV2]="orderLocalUnitApi"
+							[isV2Apis]="true"
+							[pageConfigV2]="unitLocalFilter"
+							(selectionChanged)="unitLocalChanges($event)"
+							[control]="baseInfoFormControl.controls.unit_local"
+							[label]="t('ordering_unit_th')"
+							class="w-2/6"
+							[placeholder]="t('ordering_unit_th')">
+						</app-select>
+					</section>
+					<section class="grid-cols-2 gap-form">
+						<section class="flex gap-form">
+							<app-select
+								class="w-1/2"
+								[apiCallV2]="labClassApi"
+								[control]="baseInfoFormControl.controls.lab_class_id"
+								[isV2Apis]="true"
+								[isRequired]="true"
+								[pageConfigV2]="labClassFilter"
+								[isAsyncData]="true"
+								[label]="t('lab_class')"
+								[placeholder]="t('lab_class')"
+								[isSearchable]="true"></app-select>
+							<app-select
+								class="w-1/2"
+								[apiCallV2]="labSpecimenAPi"
+								[isRequired]="true"
+								[control]="baseInfoFormControl.controls.specimen_id"
+								[isV2Apis]="true"
+								[pageConfigV2]="labSpecimenFilter"
+								[isAsyncData]="true"
+								[label]="t('specimen')"
+								[placeholder]="t('specimen')"
+								[isSearchable]="true">
+							</app-select>
+						</section>
+						<div class="relative">
+							<app-input-text
+								[suffixTemplate]="turnaroundTimeUnitTemplate"
+								[elementId]="'turnaround_time'"
+								[control]="baseInfoFormControl.controls.turnaround_time"
+								class="w-4/6"
+								[label]="t('turnaround_time')"
+								[placeholder]="t('turnaround_time')">
+							</app-input-text>
+							<ng-template #turnaroundTimeUnitTemplate>
+								<app-select
+									class="flex justify-end min-w-[120px] mr-[9px] border-l-0"
+									[isSubscript]="false"
+									[control]="baseInfoFormControl.controls.time_unit"
+									[classRoot]="'w-[96%]'"
+									[isAsyncData]="false"
+									[isSetDefaultValue]="!isEdit"
+									[isClearable]="false"
+									[setInitialValueAsDefault]="!isEdit"
+									[options]="waitingTimeUnit"
+									[isSearchable]="false">
+								</app-select>
+							</ng-template>
+						</div>
+						<app-select
+							class="w-1/2"
+							[apiCallV2]="labCategoryApi"
+							[control]="baseInfoFormControl.controls.lab_category"
+							[isV2Apis]="true"
+							[pageConfigV2]="categoryFilter"
+							[isAsyncData]="true"
+							[label]="t('category')"
+							[placeholder]="t('category')"
+							[isSearchable]="true"></app-select>
+						<app-select
+							class="w-2/6"
+							[options]="subCategory"
+							[notFoundText]="subCategoryOptionsMessage"
+							[isAsyncData]="false"
+							[control]="baseInfoFormControl.controls.lab_sub_category"
+							[label]="t('lab_sub_category')"
+							[placeholder]="t('lab_sub_category')"></app-select>
+					</section>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("order_notification_message") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[control]="baseInfoFormControl.controls.order_confirm_text_status"
+									[isChecked]="false"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'"
+									(toggleChange)="showNotificationOrder($event)">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<app-input-textarea
+								[isRequired]="true"
+								[isDisabled]="disableNotificationOrder"
+								[rows]="4"
+								[maxLength]="descMaxChar"
+								[control]="baseInfoFormControl.controls.order_confirm_text"
+								[isSubscript]="false"
+								[classField]="'!bg-white'"
+								[isLength]="false"
+								[label]="t('type_notification_message_here')"
+								[placeholder]="t('type_notification_message_here')">
+							</app-input-textarea>
+							<p class="text-label4 text-[#7C7C7C]">{{ t("notification_message_hint") }}</p>
+						</div>
+					</app-card-inner>
+
+					<app-input-textarea
+						[rows]="2"
+						[maxLength]="descMaxChar"
+						[elementId]="'instruction_en'"
+						[control]="baseInfoFormControl.controls.instruction_english"
+						[isLength]="false"
+						[label]="t('instruction_en')"
+						[placeholder]="t('instruction_en')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="2"
+						[maxLength]="descMaxChar"
+						[isLength]="false"
+						[elementId]="'instruction_th'"
+						[control]="baseInfoFormControl.controls.instruction_local"
+						[label]="t('instruction_th')"
+						[placeholder]="t('instruction_th')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="2"
+						[maxLength]="descMaxChar"
+						[isLength]="false"
+						[elementId]="'description_en'"
+						[control]="baseInfoFormControl.controls.description_english"
+						[label]="t('description_en')"
+						[placeholder]="t('description_en')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="2"
+						[maxLength]="descMaxChar"
+						[elementId]="'description_th'"
+						[control]="baseInfoFormControl.controls.description_local"
+						[isLength]="false"
+						[label]="t('description_th')"
+						[placeholder]="t('description_th')">
+					</app-input-textarea>
+
+					<div class="col-span-full flex justify-end items-center gap-sm" *ngIf="actionsName === 'ITEM'">
+						<app-input-checkbox
+							[control]="baseInfoFormControl.controls.blood_related"
+							[label]="t('mark_as_blood_type')"
+							class="w-72">
+						</app-input-checkbox>
+						<app-icon
+							[icon]="'info'"
+							[classRoot]="'text-primary-default'"
+							[message]="t('mark_as_blood_type_tooltip')"></app-icon>
+					</div>
+				</div>
+			</app-block-info>
+		</app-card>
+	</form>
+</ng-container>

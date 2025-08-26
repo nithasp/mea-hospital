@@ -1,0 +1,212 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<form [formGroup]="admitRequestCreateEditForm" *ngIf="admitRequestCreateEditForm.controls as control">
+		<app-card>
+			<app-block-info>
+				<div slotBlockTitle>Admit Request</div>
+				<div class="flex flex-col gap-4">
+					<section class="grid grid-cols-4 gap-4">
+						<app-select
+							[elementId]="'user-department'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isRequired]="true"
+							[isSetDefaultValue]="true"
+							[control]="control.departmentUuid"
+							[apiCall]="departmentListApi"
+							(selectionChanged)="departmentSelectedChanges($event)"
+							(getInitialValueSet)="onDepartmentInitialValueSet($event)"
+							[label]="t('department')"
+							[placeholder]="t('department')">
+						</app-select>
+						<app-select
+							#nurseStation
+							[elementId]="'nurse-station'"
+							[isAsyncData]="true"
+							[isSetDefaultValue]="true"
+							[isRequired]="true"
+							[control]="control.nurseStationUuid"
+							[apiCall]="nurseStationListApi"
+							(selectionChanged)="nurseStationSelectedChanges($event)"
+							[setInitialValueAsDefault]="control.id ? false : true"
+							(getInitialValueSet)="onNurseStationInitialValueSet($event)"
+							[label]="t('nurse_station')"
+							[placeholder]="t('nurse_station')">
+						</app-select>
+						<app-select
+							#doctorSelect
+							[elementId]="'doctor-list'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[isRequired]="true"
+							[control]="control.doctorUuid"
+							[apiCall]="doctorListApi"
+							[excludeSelectedItems]="true"
+							(selectionChanged)="doctorSelectedChanges($event)"
+							[setInitialValueAsDefault]="true"
+							(getInitialValueSet)="onDoctorInitialValueSet($event)"
+							[label]="t('doctor')"
+							[placeholder]="t('doctor')">
+						</app-select>
+						<app-select
+							#preferredWard
+							[elementId]="'preferredward-list'"
+							[isAsyncData]="true"
+							[control]="control.wards"
+							(selectionChanged)="wardsChanges($event)"
+							[isMultiple]="true"
+							[isV2Apis]="true"
+							[apiCallV2]="wardListApi"
+							[isSetDefaultValue]="true"
+							[label]="t('Preferred Ward')"
+							[placeholder]="t('Preferred Ward')">
+						</app-select>
+					</section>
+
+					<section class="grid grid-cols-10 gap-4">
+						<app-select
+							#preferredRoomType
+							[elementId]="'preferredRoom-list'"
+							[isAsyncData]="true"
+							[control]="control.roomType"
+							[isV2Apis]="true"
+							[apiCallV2]="roomTypeListApi"
+							[isSetDefaultValue]="true"
+							[isMultiple]="true"
+							[label]="t('Preferred Room Type')"
+							[placeholder]="t('Preferred Room Type')"
+							(selectionChanged)="roomTypesChanges($event)"
+							class="col-span-3">
+						</app-select>
+						<app-input-date
+							[control]="control.admitDate"
+							[elementId]="'admit-date'"
+							[label]="t('date')"
+							[isRequired]="true"
+							suffixIcon="appointment"
+							suffixIconClass="text-primary-default"
+							class="col-span-2">
+						</app-input-date>
+						<app-input-time
+							[control]="control.admitTime"
+              [format]="24"
+							[label]="t('time')"
+							[placeholder]="t('time')"
+							[elementId]="'admit-time'"
+							[isRequired]="true"
+							class="col-span-2"></app-input-time>
+						<app-input-radio
+							#urgentRadio
+							[isGrid]="true"
+							[isGridCols]="2"
+							[isTextNormal]="true"
+							(selectionChanged)="priorityTypeChanges($event)"
+							[control]="control.priorityType"
+							[gridGap]="'sm'"
+							[isRadioChip]="true"
+							[cssClass]="'radio-light'"
+							[data]="urgentData"
+							class="col-span-3">
+						</app-input-radio>
+					</section>
+
+					<section class="grid grid-cols-1 gap-4">
+						<label class="text-primary-900 font-semibold" for="">{{ t("diagnosis") }}</label>
+						<ng-container *ngIf="control.principalDiagnosisChild.value">
+							<app-cascade-select
+								[parentControl]="control.principalDiagnosisParent"
+								[childControl]="control.principalDiagnosisChild"
+								[placeholder]="'Principal Diagnosis'"
+								[parentTitle]="'Principal Diagnosis'"
+								[parentApi]="medicalCodeParent"
+								[parentDefaultSelectedValue]="control.principalDiagnosisParent.value"
+								[childDefaultSelectedValue]="control.principalDiagnosisChild.value"
+								[childApi]="medicalCodeChlid"
+								[isChildSearchable]="true"
+								[childFilters]="medicalCodeChlidFilter"
+								[isChildSelectionMultiple]="true"
+								[parentFilters]="medicalCodeParentFilter"
+								[childOptionTemplateRef]="diagnosisCascadeTemplate"
+								[showOutlineLable]="true"
+								[isDisplayDropdownIcon]="true"
+								class="w-full"
+								[borderStyle]="'!border'"
+								[isParentCheckBoxHidden]="true"
+								[labelTemplateRef]="diagnosisLabelTempalate"
+								(selectionChanged)="principalDiagnosisSelectionChanged($event)">
+							</app-cascade-select>
+						</ng-container>
+						<app-input-textarea
+							[control]="control.admissionNote"
+							[label]="'Admission note :'"
+							[placeholder]="'Add your note here'"
+							[maxLength]="300"></app-input-textarea>
+					</section>
+
+					<section class="flex flex-row items-center justify-end text-accent-400 gap-3">
+						<hr class="flex-grow" />
+						<span class="flex flex-row items-center">
+							<app-icon [icon]="'info'" [size]="'xs'" class=""></app-icon>
+							Before saving, you must add details by clicking the "Add" button.
+						</span>
+						<div class="divider"></div>
+						<ng-container [ngSwitch]="true">
+							<ng-container *ngSwitchCase="control.id.value !== null">
+								<div class="gap-2 inline-flex">
+									<app-button [size]="'md'" [color]="'accent'" (clicked)="onCancelUpdate()">
+										<span>Cancel</span>
+									</app-button>
+									<app-button
+										[elementId]="'add-item-btn'"
+										[size]="'md'"
+										[color]="'accent'"
+										[customClass]="'w-full'"
+										(clicked)="onUpdate()">
+										<app-icon [icon]="'save'"></app-icon>
+										Update
+									</app-button>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchDefault>
+								<app-button
+									[elementId]="'add-item-btn'"
+									[size]="'md'"
+									[color]="'accent'"
+									[customClass]="'w-full'"
+									(clicked)="onAdd()">
+									<app-icon [icon]="'add-new'"></app-icon>
+									Add
+								</app-button>
+							</ng-container>
+						</ng-container>
+					</section>
+				</div>
+			</app-block-info>
+		</app-card>
+	</form>
+
+	<ng-template let-item="data" #diagnosisCascadeTemplate>
+		<div class="flex flex-col gap-xxs">
+			<span>{{ item?.data?.code_id | isEmpty }}</span>
+      <app-text-badge [status]="'primary'">{{ item.value | translateData: item.thaiValue }}</app-text-badge>
+		</div>
+	</ng-template>
+
+	<ng-template let-parentItem="parent" let-childrenItem="children" #diagnosisLabelTempalate>
+		<app-chip-set
+			[status]="'info'"
+			[isClickable]="false"
+			[list]="parentItem?.value | isEmpty"
+			[displayedChipCount]="1"
+			[size]="'md'">
+		</app-chip-set>
+		&nbsp;:&nbsp;
+		<app-chip-set
+			class="pointer-events-none"
+			[isClickable]="false"
+			[list]="formatKeywordData(childrenItem)"
+			[displayedChipCount]="3"
+			[size]="'md'">
+		</app-chip-set>
+	</ng-template>
+</ng-container>

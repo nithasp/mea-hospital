@@ -1,0 +1,49 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <section class="py-2 flex flex-col gap-2 min-h-[220px]">
+    <div class="inline-flex gap-2 items-center p-2">
+      <app-button elementId="decrease-date-btn" color="accent" size="sm" (clicked)="decreaseDate()">
+        <app-icon [icon]="'arrow-left'"></app-icon>
+      </app-button>
+
+      <app-input-day-month-year [viewMode]="CalendarView.Day" [selectedDate]="viewDate" [isSingleTab]="true" [minDate]="admissionDate" [maxDate]="todayDate"
+        (dateChanged)="inputDateChanged($event)"></app-input-day-month-year>
+
+      <app-button elementId="increase-date-btn" color="accent" size="sm" (clicked)="increaseDate()">
+        <app-icon [icon]="'arrow-right'"></app-icon>
+      </app-button>
+    </div>
+
+    <ng-container *ngIf="!isLoading && doctorProgressNoteForm; else loaderTemplate">
+      <ng-container *ngIf="doctorProgressNoteForm.controls.notes as noteForms">
+        <ng-container *ngIf="noteForms.length; else emptyTemplate">
+          <ng-container *ngFor="let form of noteForms.controls; index as index; trackBy: trackByIndex">
+            <app-doctor-progress-note-card class="mb-4 {{ index > 0 ? 'mt-4' : '' }}" [doctorProgressNoteForm]="form"
+              [orderIndex]="index" [selectedOrderIndex]="selectedOrderIndex"
+              [triggerViewRefresh$]="triggerDoctorProgressNoteCardViewRefresh$"
+              (onSelectTemplate)="onSelectTemplate($event, index)" (onEditing)="setSelectedOrderIndex($event)"
+              (onDeleteNote)="openDeleteDialog()"
+              (updateAndApply)="onUpdateAndApply($event, index)"></app-doctor-progress-note-card>
+            <hr *ngIf="index < noteForms.controls.length - 1">
+          </ng-container>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </section>
+
+  <ng-template #emptyTemplate>
+    <app-block-empty [isDefault]="false" [description]="t('progress_note_block_empty_title')">
+      <div customContent class="flex flex-col gap-4 items-center">
+        <p class="text-accent-400 text-xs	">
+          {{ t('progress_note_block_empty_description') }}
+        </p>
+        <app-button *ngIf="currentUser.medType?.label === StaffTypeEnum.DOCTOR" (clicked)="addBlankNote()">
+          {{ t('start') }}
+        </app-button>
+      </div>
+    </app-block-empty>
+  </ng-template>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" [color]="'primary'" [classRoot]="'h-40'"></app-loader-content>
+  </ng-template>
+</ng-container>

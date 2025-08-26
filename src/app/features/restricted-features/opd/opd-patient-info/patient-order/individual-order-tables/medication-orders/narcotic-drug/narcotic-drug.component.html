@@ -1,0 +1,25 @@
+<section>
+	<ng-container>
+		<app-doctor-info-block
+			[organizationId]="narcoticPatientInfo.organizationIdUlid"
+			[doctorDetails]="narcoticPatientInfo.doctor"
+			[hospitalName]="narcoticPatientInfo.institutionName"></app-doctor-info-block>
+	</ng-container>
+	<ng-container>
+		<app-hospital-info-block [hospitalId]="narcoticPatientInfo.institutionId"></app-hospital-info-block>
+	</ng-container>
+	<ng-container>
+		<app-medication-info-block [title]="Title" [medicationData]="$any(rowData)"></app-medication-info-block>
+	</ng-container>
+	<ng-container>
+		<app-common-patient-info [currentVisitPatientInfo]="narcoticPatientInfo"></app-common-patient-info>
+	</ng-container>
+
+	<ng-container>
+		<app-doctor-sign-block
+			[isDisabled]="isDisabled"
+			[signCheckBoxControl]="doctorSignatureControl"
+			[signedDate]="currentData"></app-doctor-sign-block>
+	</ng-container>
+	<hr />
+</section>

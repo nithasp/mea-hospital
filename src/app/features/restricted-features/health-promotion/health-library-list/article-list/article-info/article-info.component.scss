@@ -1,0 +1,8 @@
+app-input-text-editor.article-info.invalid::ng-deep {
+  .quill-editor.ql-container.ql-snow {
+    @apply border border-solid border-[#ef4444ed] border-t-[#ef4444ed];
+    .ql-editor::before {
+      @apply text-[#ef4444ed]
+    }
+  }
+}

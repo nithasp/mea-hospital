@@ -1,0 +1,278 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+  <app-card [Rounder]="'0px'" [classRoot]="'card-table'">
+    <div class="card-top-bar bg-primary-highlight mb-2 no-border">
+      <span class="col-span-full font-medium text-primary-900 text-label2">{{ t("plan_parameter") }}</span>
+    </div>
+    <div class="table-container overflow-auto min-h-[100px]">
+      <table mat-table
+        [dataSource]="((basePricingForm.controls.planParameter | payerPlanDatasource : showingItemMap) | async) ?? []">
+        <ng-container>
+          <ng-container matColumnDef="corpCompanyName">
+            <th mat-header-cell *matHeaderCellDef>{{ t("company_name") }}</th>
+            <td mat-cell *matCellDef="let element" [style.min-width.px]="200">
+              <span [popoverTriggerFor]="popoverCompanyDetail"> {{ element.corpCompanyName.value | isEmpty }} </span>
+              <app-popover #popoverCompanyDetail="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+                <div class="bg-accent-600 px-2 py-1.5 rounded-xxs">
+                  <ul class='marker:text-green list-outside list-disc ml-6 marker:text-primary-default text-white'>
+                    <li>{{ element.corpCompanyId.value | isEmpty }}</li>
+                    <li>{{ element.corpCompanyName.value | isEmpty }}</li>
+                  </ul>
+                </div>
+              </app-popover>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="corpPlanName">
+            <th mat-header-cell *matHeaderCellDef>{{ t("plan_name") }}</th>
+            <td mat-cell *matCellDef="let element" [style.min-width.px]="200">
+              <span [popoverTriggerFor]="popoverPlanDetail">
+                {{ element.corpPlanName.value | isEmpty }}
+              </span>
+              <app-popover #popoverPlanDetail="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+                <div class="bg-accent-600 px-2 py-1.5 rounded-xxs">
+                  <ul class='marker:text-green list-outside list-disc ml-6 marker:text-primary-default text-white'>
+                    <li>{{ element.corpPlanCode.value | isEmpty }}</li>
+                    <li>{{ element.corpPlanName.value | isEmpty }}</li>
+                  </ul>
+                </div>
+              </app-popover>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="parameterOpdPrice">
+            <th mat-header-cell *matHeaderCellDef>{{ t("opd_price") }}</th>
+            <td mat-cell *matCellDef="let element" [style.max-width.px]="100">
+              <app-input-text [isSubscript]="false" [control]="element.parameterOpdPrice" [maskPattern]="'999999.99'"
+                [placeholder]="' '" [listenValueChange]="true"
+                (valueChanged)="parameterOpdPriceChanges($event, element)"></app-input-text>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="parameterOpdDC">
+            <th mat-header-cell *matHeaderCellDef>{{ t("dc_persentage") }}</th>
+            <td mat-cell *matCellDef="let element" [style.max-width.px]="80">
+              <app-input-text [isSubscript]="false" [control]="element.parameterOpdDC" [maskPattern]="'percent.2'"
+                [placeholder]="' '" [listenValueChange]="true"
+                (valueChanged)="parameterOpdDCChanges($event, element)"></app-input-text>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="parameterOpdCover">
+            <th mat-header-cell *matHeaderCellDef>{{ t("cover") }}</th>
+            <td mat-cell *matCellDef="let element">
+              <app-input-checkbox [classLabel]="'font-normal text-label3'" [color]="'primary'" [isSubscript]="false"
+                [control]="element.parameterOpdCover" (selectionChanged)="parameterOpdCoverChanges($event, element)">
+              </app-input-checkbox>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="parameterOpdReimbPrice">
+            <th mat-header-cell *matHeaderCellDef>
+              <span [popoverTriggerFor]="popoverOpdReimbPrice">{{ t("reimb_baht") }}</span>
+              <app-popover #popoverOpdReimbPrice="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+                <div class="bg-accent-600 px-2 py-1.5 rounded-xxs text-white">
+                  {{ t('reimbursement_price') }}
+                </div>
+              </app-popover>
+            </th>
+            <td mat-cell *matCellDef="let element" [style.max-width.px]="210">
+              <app-input-text [isSubscript]="true" [control]="element.parameterOpdReimbPrice"
+              [maskPattern]="'999999.99'" [placeholder]="' '" [isDisabled]="element.parameterOpdReimbPrice.disabled"
+              [listenValueChange]="true"
+              [customErrorMessage]="t('price_should_be_less_than_opd_price')"
+              (valueChanged)="parameterOpdReimbPricehanges($event, element)"
+              ></app-input-text>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="parameterOpdReimbName">
+            <th mat-header-cell *matHeaderCellDef>{{ t("reimb_name") }}</th>
+            <td mat-cell *matCellDef="let element" [style.width.px]="100">
+              <app-note-popover [titleText]="t('order_name')" [labelText]="t('order_name')"
+                [control]="element.parameterOpdReimbName" [isFormBased]="true"
+                [noteDefaultClass]="'!border-primary-500'" [noteFilledClass]="''"
+                [noteBtnVariant]="element.parameterOpdReimbName.value ? 'flat' : 'dashed'"
+                [noteBtnTheme]="element.parameterOpdReimbName.value ? 'accent' : 'primary'"
+                [btnTextClass]="element.parameterOpdReimbName.value ? '' : 'text-primary-default'"
+                [btnText]="element.parameterOpdReimbName.value ? t('added') : t('add')"
+                [isDisabled]="element.parameterOpdReimbName.disabled">
+              </app-note-popover>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="parameterIpdPrice">
+            <th mat-header-cell *matHeaderCellDef>{{ t("ipd_price") }}</th>
+            <td mat-cell *matCellDef="let element" [style.max-width.px]="100">
+              <app-input-text [isSubscript]="false" [control]="element.parameterIpdPrice" [maskPattern]="'999999.99'"
+                [placeholder]="' '" [listenValueChange]="true"
+                (valueChanged)="parameterIpdPriceChanges($event, element)"></app-input-text>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="parameterIpdDC">
+            <th mat-header-cell *matHeaderCellDef>{{ t("dc_persentage") }}</th>
+            <td mat-cell *matCellDef="let element" [style.max-width.px]="80">
+              <app-input-text [isSubscript]="false" [control]="element.parameterIpdDC" [maskPattern]="'percent.2'"
+                [placeholder]="' '" [listenValueChange]="true"
+                (valueChanged)="parameterIpdDCChanges($event, element)"></app-input-text>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="parameterIpdCover">
+            <th mat-header-cell *matHeaderCellDef>{{ t("cover") }}</th>
+            <td mat-cell *matCellDef="let element">
+              <app-input-checkbox [classLabel]="'font-normal text-label3'" [color]="'primary'" [isSubscript]="false"
+                [control]="element.parameterIpdCover"
+                (selectionChanged)="parameterIpdCoverChanges($event, element)"></app-input-checkbox>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="parameterIpdReimbPrice">
+            <th mat-header-cell *matHeaderCellDef>
+              <span [popoverTriggerFor]="popoverIpdReimbPrice">{{ t("reimb_baht") }}</span>
+              <app-popover #popoverIpdReimbPrice="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+                <div class="bg-accent-600 px-2 py-1.5 rounded-xxs text-white">
+                  {{ t('reimbursement_price') }}
+                </div>
+              </app-popover>
+            </th>
+            <td mat-cell *matCellDef="let element" [style.max-width.px]="210">
+              <app-input-text [isSubscript]="true" [control]="element.parameterIpdReimbPrice"
+                [maskPattern]="'999999.99'" [placeholder]="' '" [isDisabled]="element.parameterIpdReimbPrice.disabled"
+                [listenValueChange]="true"
+                [customErrorMessage]="t('price_should_be_less_than_ipd_price')"
+                (valueChanged)="parameterIpdReimbPricehanges($event, element)"></app-input-text>
+            </td>
+          </ng-container>
+        </ng-container>
+
+        <ng-container matColumnDef="parameterIpdReimbName">
+          <th mat-header-cell *matHeaderCellDef>{{ t("reimb_name") }}</th>
+          <td mat-cell *matCellDef="let element" [style.min-width.px]="100" [style.max-width.px]="100">
+            <app-note-popover [btnText]="t('add')" [titleText]="t('order_name')" [labelText]="t('order_name')"
+              [control]="element.parameterIpdReimbName" [isFormBased]="true" [noteDefaultClass]="'!border-primary-500'"
+              [noteFilledClass]="''" [noteBtnVariant]="element.parameterIpdReimbName.value ? 'flat' : 'dashed'"
+              [noteBtnTheme]="element.parameterIpdReimbName.value ? 'accent' : 'primary'"
+              [btnTextClass]="element.parameterIpdReimbName.value ? '' : 'text-primary-default'"
+              [btnText]="element.parameterIpdReimbName.value ? t('added') : t('add')"
+              [isDisabled]="element.parameterIpdReimbName.disabled">
+            </app-note-popover>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="header-row-searh-input-group">
+          <th mat-header-cell *matHeaderCellDef [attr.colspan]="2">
+            <div class="font-normal text-label3">
+              <app-page-filters [showFilterRefresh]="false" [filterConfig]="filterConfig"
+                [filterFormData]="sessionFilterData" (filtersChanged)="handleFilters($event)"
+                (filtersEmpty)="isFilterEmpty = $event" (filtersReset)="pageFilterReset($event)">
+              </app-page-filters>
+            </div>
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="header-row-opd-standard-selling-price">
+          <th mat-header-cell *matHeaderCellDef [style.background-color]="'#f5fcff'">
+            <app-input-checkbox [classLabel]="'font-normal text-label3'" [color]="'primary'" [isChecked]="false"
+              [label]="t('standard_pricing')" [isSubscript]="false"
+              [control]="basePricingForm.controls.opdStandardSellingPriceChecked"
+              (selectionChanged)="opdStandardSellingPriceChanges($event)"></app-input-checkbox>
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="header-row-opd-dc">
+          <th mat-header-cell *matHeaderCellDef [style.background-color]="'#f5fcff'" [style.max-width.px]="80">
+            <app-input-text [isSubscript]="false" [maskPattern]="'percent.2'" [placeholder]="' '"
+              [control]="basePricingForm.controls.opdDiscountPercent"></app-input-text>
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="header-row-opd-cover">
+          <th mat-header-cell *matHeaderCellDef [style.background-color]="'#f5fcff'">
+            <app-input-checkbox [classLabel]="'font-normal text-label3'" [color]="'primary'" [isChecked]="false"
+              [isSubscript]="false" [placeholder]="' '" [control]="basePricingForm.controls.opdCoverChecked"
+              (selectionChanged)="opdCoverCheckedChanges($event)"></app-input-checkbox>
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="header-row-opd-reimbursement-price">
+          <th mat-header-cell *matHeaderCellDef [style.background-color]="'#f5fcff'" [style.max-width.px]="100">
+            <app-input-text [isDisabled]="basePricingForm.controls.opdReimbursement.disabled"
+              [maskPattern]="'999999.99'" [isSubscript]="false" [placeholder]="' '"
+              [control]="basePricingForm.controls.opdReimbursement"></app-input-text>
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="header-row-opd-reimbursement-name">
+          <th mat-header-cell *matHeaderCellDef [style.background-color]="'#f5fcff'" [style.max-width.px]="100">
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="header-row-ipd-standard-selling-price">
+          <th mat-header-cell *matHeaderCellDef [style.background-color]="'#f5fcff'">
+            <app-input-checkbox [classLabel]="'font-normal text-label3'" [color]="'primary'" [isChecked]="false"
+              [label]="t('standard_pricing')" [isSubscript]="false"
+              [control]="basePricingForm.controls.ipdStandardSellingPriceChecked"
+              (selectionChanged)="ipdStandardSellingPriceChanges($event)"></app-input-checkbox>
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="header-row-ipd-dc">
+          <th mat-header-cell *matHeaderCellDef [style.background-color]="'#f5fcff'" [style.max-width.px]="80">
+            <app-input-text [isSubscript]="false" [maskPattern]="'percent.2'" [placeholder]="' '"
+              [control]="basePricingForm.controls.ipdDiscountPercent"></app-input-text>
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="header-row-ipd-cover">
+          <th mat-header-cell *matHeaderCellDef [style.background-color]="'#f5fcff'">
+            <app-input-checkbox [classLabel]="'font-normal text-label3'" [color]="'primary'" [isChecked]="false"
+              [isSubscript]="false" [placeholder]="' '" [control]="basePricingForm.controls.ipdCoverChecked"
+              (selectionChanged)="ipdCoverCheckedChanges($event)"></app-input-checkbox>
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="header-row-ipd-reimbursement-price">
+          <th mat-header-cell *matHeaderCellDef [style.background-color]="'#f5fcff'" [style.max-width.px]="100">
+            <app-input-text [isDisabled]="basePricingForm.controls.ipdReimbursement.disabled"
+              [maskPattern]="'999999.99'" [isSubscript]="false" [placeholder]="' '"
+              [control]="basePricingForm.controls.ipdReimbursement"></app-input-text>
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="header-row-ipd-reimbursement-name" [style.max-width.px]="100">
+          <th mat-header-cell *matHeaderCellDef [style.background-color]="'#f5fcff'">
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="loading-header">
+          <th mat-header-cell *matHeaderCellDef [attr.colspan]="12" class="!p-0">
+            <mat-progress-bar *ngIf="basePricingComponent.isPayerPlanLoading" class="!absolute top-0"
+              mode="indeterminate"></mat-progress-bar>
+          </th>
+        </ng-container>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            <ng-container *transloco="let t; read: 'ui'">
+              <app-block-empty [icon]="'warning'" [status]="'alert'"
+                [description]="t('Your search did not match any data. Please try again.')">
+              </app-block-empty>
+            </ng-container>
+          </td>
+        </tr>
+
+        <tr [style.background-color]="'transparent'" [style.color]="'black'" mat-header-row
+          *matHeaderRowDef="customColumns">
+        </tr>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        <tr [style.background-color]="'transparent'" [style.color]="'black'" mat-header-row
+          *matHeaderRowDef="['loading-header']" class="relative !h-0"></tr>
+      </table>
+    </div>
+    <mat-paginator [pageSize]="pageSize" [pageSizeOptions]="[5, 10, 15, 20, 25]" [itemCount]="length" [length]="length"
+      [pageIndex]="pageIndex ? pageIndex : 0" [isResultItemCountVisible]="true" (page)="onPageChanges($event)"
+      [showFirstLastButtons]="true" appCustomPaginator></mat-paginator>
+  </app-card>
+</ng-container>

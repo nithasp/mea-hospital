@@ -1,0 +1,130 @@
+<section *transloco="let t; read: 'shared'">
+	<app-dialog
+		[icon]="'bulk-upload'"
+		[isClose]="false"
+		[isTitleWithIcon]="true"
+		[isLoading]="false"
+		[templateHeader]="header"
+		[templateContent]="content"
+		[isDialogFooter]="isDirectUploadRecords && totalItems > 0"
+    [templateFooter]="footer">
+	</app-dialog>
+
+	<ng-template #header>
+		<div class="flex">
+      <h1 *ngIf="dialogInjectData.listTitle$"
+        class="text-accent-default text-h5">{{ dialogInjectData.listTitle$ | async }}</h1>
+      <h1 *ngIf="!dialogInjectData.listTitle$"
+        class="text-accent-default text-h5">{{ t("Bulk Upload") }}</h1>
+			<div class="flex gap-4 absolute right-5">
+				<app-button (clicked)="fetchUploadedFiles()" [color]="'accent'" [size]="'md'" [variant]="'icon'">
+					<app-icon [icon]="'refresh'" [size]="'sm'" [message]="t('refresh')"></app-icon>
+				</app-button>
+				<app-button
+					(clicked)="onClose()"
+					[color]="'accent'"
+					[mat-dialog-close]="false"
+					[size]="'md'"
+					[variant]="'icon'">
+					<app-icon [icon]="'cancel'" [size]="'sm'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+    <h2 *ngIf="dialogInjectData.listDescription$"
+      class="text-body3">{{ dialogInjectData.listDescription$ | async }}</h2>
+	</ng-template>
+
+	<ng-template #content>
+    <app-tab *ngIf="isTabView"
+      [classRoot]="'tab-boxed'"
+      [tabs]="dialogInjectData.tabsConfig"
+      class="w-full"
+      [tabIndex]="dialogInjectData.selectedTabIndex"
+      [getActiveTab]="true"
+      (currentActiveTab)="tabChanged($event)" />
+
+		<div class="flex flex-col bg-highlight gap-2 items-center">
+			<app-file-upload
+				(fileAdded)="fileAdded($event)"
+				(fileRemoved)="fileRemoved()"
+				[classList]="'mt-2 bulk-upload'"
+				[allowMultiple]="false"
+				[isReset]="isReset"
+				[uploadDocuments]="t('CSV or XLSX')"
+				[type]="'bulk-import'">
+			</app-file-upload>
+      <app-button *ngIf="isShowDownloadTemplate"
+        (clicked)="downloadFile()"
+        [variant]="'stroked'"
+        [size]="'sm'"
+        [classRoot]="'mb-3 !bg-white'">
+        <app-icon [icon]="'excel'"
+          [size]="'sm'"></app-icon>
+        <span>{{ t("download_template") }}</span>
+      </app-button>
+		</div>
+		<app-generic-table
+			[class]="'h-[calc(82vh-12rem)]'"
+			[cellTemplate]="cellTemplates"
+			(pageChanged)="pageChanged($event)"
+			(sortChanged)="sortChanged($event)"
+			[columns]="tableColumns"
+			[data]="tableListData"
+			[isLoading]="isTableLoading"
+			[isRowHover]="true"
+			[isResultItemCountVisible]="true"
+			[length]="totalItems"
+			[pageIndex]="pageNumber - 1"
+			[isRowSelectable]="false">
+		</app-generic-table>
+	</ng-template>
+
+	<ng-template #rowIndexTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-row gap-0.5 place-items-center justify-center">
+			<span>{{ row.id }}</span>
+		</div>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip
+			[iconSuffix]="row.status === 'error' ? 'info' : ''"
+			[iconSuffixMessage]="row.reason"
+			[status]="getVariant(row.status)">
+			{{ row.status }}
+		</app-chip>
+	</ng-template>
+
+	<ng-template #createdDateTemplate let-col="colDef" let-index="index" let-row>
+		{{ row.created_at }}
+	</ng-template>
+
+	<ng-template #updatedDateTemplate let-col="colDef" let-index="index" let-row>
+		{{ row.updated_at }}
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+    <div class="flex gap-2 items-center justify-center">
+      <app-button *ngIf="isShowViewAction" [size]="'sm'"
+        (clicked)="viewUploadedRecords(row.id)">
+        {{ t("View") }}
+      </app-button>
+      <app-button *ngIf="isShowDeleteAction"
+        [size]="'xs'"
+        [status]="'error'"
+        [isDisabled]="row.status === fileStatus['COMPLETED'].label"
+        (clicked)="deleteUploadedFile(row.id)">
+        <app-icon [icon]="'delete'"
+          [size]="'xs'"></app-icon>
+      </app-button>
+    </div>
+	</ng-template>
+
+  <ng-template #footer>
+    <div class="flex flex-grow gap-3 p-4 justify-end">
+      <app-button (clicked)="uploadRecordsByFile()">
+        <app-icon [icon]="'export'"></app-icon>
+        <span>{{ t("Upload") }}</span>
+      </app-button>
+    </div>
+  </ng-template>
+</section>

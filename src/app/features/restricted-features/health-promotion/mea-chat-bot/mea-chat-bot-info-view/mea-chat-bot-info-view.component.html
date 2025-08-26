@@ -1,0 +1,23 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-block-info>
+    <div slotBlockTitle>{{ t("view_faq") }}</div>
+    <div class="grid-form grid-cols-4 gap-form flex-1">
+      <app-text-info class="col-span-3 mb-3" [title]="t('Question')">
+        {{ formGroupFaq.get("title")?.getRawValue() | isEmpty }}
+      </app-text-info>
+      <app-text-info class="mb-3" [title]="t('Status')">
+        {{ renderStatusName(formGroupFaq.get("status")?.getRawValue()) | isEmpty }}
+      </app-text-info>
+    </div>
+    <div class="grid-form gap-form flex-1 mt-2">
+      <app-text-info class="col-span-3 mb-3" [title]="t('answer')">
+        {{ formGroupFaq.get("detail")?.getRawValue() | isEmpty }}
+      </app-text-info>
+    </div>
+    <div class="grid-form grid-cols-5 gap-form flex-1 mt-2">
+      <app-text-info class="col-span-full mb-3" [title]="t('Attach a Picture')">
+        <app-upload-image [isViewMode]="true" [imageValueList]="pictureImages"> </app-upload-image>
+      </app-text-info>
+    </div>
+  </app-block-info>
+</ng-container>

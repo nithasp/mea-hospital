@@ -1,0 +1,104 @@
+<ng-container *transloco="let t; read: 'nutritionMeal'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>
+				{{ t("Summary Prepare & Serve Meal") }}
+			</span>
+			<div slotHeaderRight>
+				<app-button [variant]="'stroked'" (clicked)="openMedicalRecordRequestDialog()">
+					<app-icon icon="medical-record"></app-icon>
+					<span class="text-accent-500">
+						{{ t("MR Request") }}
+					</span>
+				</app-button>
+			</div>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[{ label: 'Nutrition Meal / Prepare Serve Meal / Summary Prepare & Serve Meal' }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-card [isBorder]="false" [classRoot]="'card-table'">
+				<section class="flex justify-between !bg-accent-100">
+					<section class="w-fit bg-white mb-4">
+						<app-button [variant]="'stroked'" (clicked)="routeToBack()">
+							<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+							<span class="text-black">{{ "Back to Prepare & Serve Meal" }}</span>
+						</app-button>
+					</section>
+				</section>
+				<app-block-info [isBlockContent]="false">
+					<div slotBlockTitle>
+						{{ t("Summary Prepare & Serve Meal") }}
+					</div>
+					<div class="'card-table'">
+						<div class="custom-card-top-bar">
+							<div class="flex items-center">
+								<app-page-filters
+									[filterConfig]="filterConfig"
+									[filterFormData]="sessionFilterData"
+									(filtersChanged)="handleFilters($event)">
+								</app-page-filters>
+
+								<div style="width: 200px">
+									<app-select
+										class="mx-2 w-full"
+										[elementId]="'user-department'"
+										[isAsyncData]="true"
+										[isSubscript]="false"
+										[apiCall]="useDepartmentApi"
+										(selectionChanged)="departmentSelectedChanges($event)"
+										[label]="'Department'"
+										[placeholder]="'Department'">
+									</app-select>
+								</div>
+
+								<app-input-date
+									class="mx-2 block"
+									[control]="visitDateControl"
+									(dateChanged)="onVisitDateChange($event)"
+									(dateReset)="onVisitDateReset()"
+									[isSubscript]="false"
+									[placeholder]="'Select Date'"></app-input-date>
+
+								<div *ngIf="filtersComboList.length">
+									<app-filters-combo
+										class="mx-2 block"
+										[activeFilter]="activeFilter"
+										[filtersConfig]="filtersComboList"
+										(filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+								</div>
+							</div>
+
+							<div class="card-cta">
+								<app-button *ngIf="data.length > 0" (clicked)="onPrintSummary()" [variant]="'stroked'" [size]="'md'">
+									<app-icon [icon]="'print'"></app-icon>
+								</app-button>
+							</div>
+						</div>
+					</div>
+				</app-block-info>
+
+				<app-generic-table
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					[length]="totalItems"
+					[data]="data"
+					[columns]="columns"
+					[isRowClickDisabled]="true"
+					[isFilterEmpty]="isFilterEmpty"
+					[pageIndex]="pageNumber - 1"
+					[isResultItemCountVisible]="true"
+					(columnChange)="onTableColumnChanges($event)"
+					[columnHideable]="true"
+					[columnSortable]="true"
+					[columnPinnable]="false"
+					[showColumnMenuFooter]="true"
+					[isLoading]="isLoading"
+					[isRowHover]="true">
+				</app-generic-table>
+			</app-card>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

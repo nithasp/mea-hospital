@@ -1,0 +1,7 @@
+export enum TimerEnumStatus {
+	YET_TO_START = "YET_TO_START",
+	START = "Start",
+	PROCEDURE_STARTED = "Done",
+	PROCEDURE_DONE = "Reset",
+	PROCEDURE_COMPLETED = "PROCEDURE_COMPLETED"
+}

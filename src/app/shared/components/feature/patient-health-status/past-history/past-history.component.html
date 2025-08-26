@@ -1,0 +1,27 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="!isLoading; else loader">
+		<ng-container *ngIf="chronicDiseaseData?.length; else noRecordFound"></ng-container>
+		<div class="flex flex-col gap-y-sm">
+			<app-card-inner *ngFor="let disease of chronicDiseaseData">
+				<div slotCardTitle>
+					<div class="flex flex-col">
+						<span class="text-label3"> {{ disease.title | isEmpty }} </span>
+						<span class="text-body3 text-accent-400">
+							{{ disease?.month | commonDate : "MMMM" | isEmpty }}
+							{{ disease?.year | isEmpty }}</span
+						>
+					</div>
+				</div>
+				<div slotCardContent>
+					<p class="text-body3">{{ disease.note | isEmpty }}</p>
+				</div>
+			</app-card-inner>
+		</div>
+	</ng-container>
+	<ng-template #noRecordFound>
+		<span class="flex justify-center items-center h-full"> {{ t("No records available") }} </span>
+	</ng-template>
+</ng-container>
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+</ng-template>

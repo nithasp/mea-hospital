@@ -1,0 +1,200 @@
+<ng-container *transloco="let t; read: 'appointmentManagement'">
+	<app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar !pb-4">
+				<div class="inline-flex gap-xs items-center">
+					<app-page-filters [filterConfig]="filterConfigSearch" [filterFormData]="sessionFilterData"
+														(filtersChanged)="handleFiltersSearch($event)"
+														(filtersReset)="pageFilterReset($event)"></app-page-filters>
+					<ng-container *ngIf="filtersComboList$ | async as filtersComboList">
+						<app-filters-combo [filtersConfig]="filtersComboList" [filtersReset]="resetBtnFilter.value"
+															 (filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+					</ng-container>
+					<app-input-date-range classField="!w-70" [elementId]="'filter-date-range'"
+																[label]="t('filter_date')" [control]="filterDateRangeFormControl"
+																[isSubscript]="false"></app-input-date-range>
+					<ng-container *ngIf="!isDoctorView && !isNurseView">
+						<app-select #nurseStation class="w-40" [elementId]="'filter-nurse-station'" [isAsyncData]="true"
+							[control]="filterNurseStationControl" [apiCall]="nurseStationListApi" [label]="t('station')" [isSubscript]="false"
+							[isDisabled]="isFiltersLoading" [placeholder]="t('station')" (selectionChanged)="nurseStationSelectedChanges($event)">
+						</app-select>
+					</ng-container>
+					<ng-container *ngIf="!isDoctorView">
+						<app-select #doctorSelect class="w-40" [elementId]="'filter-doctor-list'" [isAsyncData]="true"
+							[control]="filterDoctorStationControl" [apiCall]="doctorListApi" [label]="t('all_doctor')" [isSearchable]="true"
+							[isSubscript]="false" [isDisabled]="isFiltersLoading" [placeholder]="t('doctor')"
+							(selectionChanged)="doctorSelectedChanges($event)">
+						</app-select>
+					</ng-container>
+				</div>
+				<div class="inline-flex gap-xs items-center justify-end">
+					<app-button [elementId]="'bulk-upload-btn'" [color]="'accent'" [size]="'md'"
+											(clicked)="openBulkUploadDialog()">
+						<app-icon [icon]="'bulk-upload'"></app-icon>
+						{{ t("bulk_upload") }}
+					</app-button>
+					<app-button [elementId]="'download-document-btn'" [variant]="'stroked'" (clicked)="downloadDocument()"
+											[isLoading]="isDownloadingDocument">
+						<app-icon [icon]="'download'"></app-icon>
+					</app-button>
+					<app-button [elementId]="'add-new-btn'" [size]="'md'" [color]="'primary'" (clicked)="onAddNew()">
+						<app-icon [icon]="'plus'"></app-icon>
+						{{ t("add_new") }}
+					</app-button>
+				</div>
+			</div>
+
+			<app-generic-table [cellTemplate]="{
+					status: statusTemplate,
+					action: viewActionTemplate,
+				}" [data]="appointmentScheduledList" [columns]="columns" [elementId]="'scheduled-appointment-list'"
+												 [isFilterEmpty]="isFilterEmpty" [isResultItemCountVisible]="true" [length]="totalItems"
+												 [pageIndex]="pageNumber - 1" [showToolbar]="true" [columnHideable]="true"
+												 [columnSortable]="true"
+												 [showColumnMenuButton]="true"
+												 [columnPinnable]="false" [showColumnMenuHeader]="true"
+												 [columnMenuHeaderText]="t('customize_table')"
+												 [headerTemplateCloseIcon]="'cross'" [headerTemplateCloseIconColor]="'accent'"
+												 [columnChangeType]="'submit'"
+												 [showColumnMenuFooter]="true" [isLoading]="isLoading" [isRowHover]="true"
+												 (pageChanged)="pageChanged($event)"
+												 (rowCellClicked)="onTableRowClicked($event)" (sortChanged)="sortChanged($event)"
+												 (columnChange)="onColumnChange($event)">
+			</app-generic-table>
+
+      <ng-template #patientNameTemplate let-col="colDef" let-index="index" let-row>
+        {{ row.patientName | translateData: row.patientLocalName | isEmpty }}
+      </ng-template>
+
+			<ng-template #profilePicTemplate let-col="colDef" let-index="index" let-row>
+				<app-avatar [classRoot]="'border border-accent-200'" [initials]="row.patientName?.charAt(0)" [size]="'md'"
+										[src]="row.profilePicture" [isRounded]="true">
+				</app-avatar>
+			</ng-template>
+
+			<ng-template #unregisteredIconTemplate let-col="colDef" let-index="index" let-row>
+				<app-icon *ngIf="row.registrationStatusName === RegistrationStatusEnum.UNREGISTERED" class="text-yellow-600"
+									[icon]="'temp-hn'" [message]="t('unregistered')"></app-icon>
+			</ng-template>
+
+			<ng-template #appointmentDateTimeTemplate let-col="colDef" let-index="index" let-row>
+				{{ row.appointmentDateTime }}
+			</ng-template>
+
+      <ng-template #createDateTimeTemplate let-col="colDef" let-index="index" let-row>
+				{{ row.created_at | formatDateTime : "DD-MM-YYYY HH:mm" : true | isEmpty }}
+			</ng-template>
+
+      <ng-template #diagnosisTemplate let-col="colDef" let-index="index" let-row>
+				<app-appointment-diagnosis-template [diagnosis_list]="row.diagnosis_list"></app-appointment-diagnosis-template>
+      </ng-template>
+
+			<ng-template #paymentTypeTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-set [isClickable]="false" [list]="row.payorType" [isConcealPatient]="row.isConcealPatient"
+											(chipItemClicked)="openPaymentTypeDetailDialog($event, row)" size="md"
+											[isWrap]="false"></app-chip-set>
+			</ng-template>
+
+			<ng-template #paymentPlanTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-set [isClickable]="false" [list]="row.payorPlan" [isConcealPatient]="row.isConcealPatient" size="md"
+											[isWrap]="false"></app-chip-set>
+			</ng-template>
+
+			<ng-template #noteTemplate let-index="index" let-row>
+				<app-note-popover [isOnlyView]="true" [notes]="row.appointmentNote" [isShortcutRequired]="false"
+													[noteBtnVariant]="'basic'" [btnTextClass]="'!text-primary-default'" [noteDefaultClass]="''">
+				</app-note-popover>
+			</ng-template>
+
+			<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip [size]="'md'" [iconPrefix]="'status'"
+									[status]="statusColor.get(row.appointmentStatus.name) ?? StatusEnum.primary" [isClickable]="false">
+          <span class="inline-flex gap-1">
+            {{ row.appointmentStatus.name | titlecase }}
+						<app-icon [icon]="'warning-rounded'" [size]="'sm'" [message]="row.rescheduledNote ?? '-'"
+											*ngIf="row.appointmentStatus.name === PatientAppointmentStatusEnum.RESCHEDULED">
+            </app-icon>
+          </span>
+				</app-chip>
+			</ng-template>
+
+			<ng-template #aptIdAptTypeTemplate let-col="colDef" let-index="index" let-row>
+				{{ row.id }} / {{ row.appointmentType.name }}
+			</ng-template>
+
+			<ng-template #hospitalClinicTemplate let-col="colDef" let-index="index" let-row>
+				{{ row.hospitalName }}
+			</ng-template>
+
+			<ng-template #departmentStationTemplate let-col="colDef" let-index="index" let-row>
+				{{ row.departmentName }} / {{ row.stationName }}
+			</ng-template>
+
+      <ng-template #doctorTemplate let-col="colDef" let-index="index" let-row>
+				{{ row.doctorName ? row.doctorName : t('unspecified') }}
+			</ng-template>
+
+			<ng-template #investigationTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex gap-1">
+					<div class="flex items-center text-muted gap-1 p-1 bg-accent-100 rounded-[1px]">
+						<app-icon [icon]="'lab'" [classRoot]="'text-muted'"></app-icon>
+						<span class="px-2">{{row?.lab_total_count | isEmpty}}</span>
+					</div>
+					<div class="flex items-center text-muted gap-1 p-1 bg-accent-100 rounded-[1px]">
+						<app-icon [icon]="'radiology'"></app-icon>
+						<span class="px-2">{{row?.radiology_total_count | isEmpty}}</span>
+					</div>
+				</div>
+			</ng-template>
+
+			<ng-template #viewActionTemplate let-col="colDef" let-index="index" let-row>
+				<div class="inline-flex gap-2 items-center">
+					<app-button [variant]="row.isConfirmed ? 'stroked' : 'flat'" size="sm"
+											[status]="row.isConfirmed ? 'primary' : 'none'"
+											[customClass]="row.isConfirmed ? 'w-[22px] !border-cyan-500 !bg-cyan-100' : 'w-[22px]'"
+											(clicked)="onConfirmAppointment(row)">
+                      <app-icon
+                        [icon]="'check'"
+                        [size]="'lg'"
+                        [class.text-cyan-600]="row.isConfirmed"
+                        [message]="(row.isConfirmed
+                            ? (t('confirmed_date_and_time') + ' : ' + (row.confirmedDateTime))
+                            : '')">
+                      </app-icon>
+					</app-button>
+
+					<app-button (clicked)="onViewAppointment(row)" [color]="'accent'" [size]="'md'">
+						<app-icon [icon]="'eye-open'" [color]="'primary'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500">{{ t("View") }}</span>
+					</app-button>
+
+					<app-button [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+						<app-icon [icon]="'more'"></app-icon>
+					</app-button>
+					<mat-menu #menuOptions="matMenu">
+						<app-button (clicked)="onEditAppointment(row)" [variant]="'menuItem'">
+							<app-icon class="text-cyan-500" [icon]="'edit'" [isCustomColor]="true" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("edit") }}</span>
+						</app-button>
+						<app-button (clicked)="onPrintAppointment(row)" [variant]="'menuItem'">
+							<app-icon class="text-cyan-500" [icon]="'print'" [isCustomColor]="true" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("print") }}</span>
+						</app-button>
+						<app-button (clicked)="onCancelAppointment(row)" [variant]="'menuItem'">
+							<app-icon class="text-warn-default" [icon]="'delete'" [isCustomColor]="true" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("cancel") }}</span>
+						</app-button>
+            <app-button (clicked)="showHistoryLog(row.id)" [variant]="'menuItem'">
+							<app-icon class="text-cyan-500" [icon]="'history'" [isCustomColor]="true" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("history_log") }}</span>
+						</app-button>
+					</mat-menu>
+				</div>
+			</ng-template>
+		</app-card>
+	</app-error-handler>
+</ng-container>
+
+<app-appointment-view-drawer #appointmentViewTemplate
+														 (drawerActionButtons)="appointmentViewDrawerActionEvent($event)"></app-appointment-view-drawer>
+<app-appointment-history-log #appointmentHistoryLog></app-appointment-history-log>

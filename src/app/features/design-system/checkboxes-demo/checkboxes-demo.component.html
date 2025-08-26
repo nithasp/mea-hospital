@@ -1,0 +1,33 @@
+<app-block-info>
+	<div slotBlockTitle>Checkbox</div>
+	<div class="demo-form">
+		<app-input-checkbox [color]="'primary'" [isChecked]="false" [label]="'Checkbox'"></app-input-checkbox>
+		<app-input-checkbox [color]="'primary'" [isChecked]="true" [label]="'Checkbox Checked'"></app-input-checkbox>
+		<app-input-checkbox
+			[color]="'primary'"
+			[isChecked]="false"
+			[isDisabled]="true"
+			[label]="'Checkbox Disabled'"></app-input-checkbox>
+		<app-input-checkbox
+			[color]="'primary'"
+			[isChecked]="true"
+			[isDisabled]="true"
+			[label]="'Checkbox Checked Disabled'"></app-input-checkbox>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Checkbox color variant</div>
+	<div class="demo-form">
+		<app-input-checkbox [color]="'primary'" [isChecked]="true" [label]="'Checkbox Primary'"></app-input-checkbox>
+		<app-input-checkbox [color]="'accent'" [isChecked]="true" [label]="'Checkbox Neutral'"></app-input-checkbox>
+		<app-input-checkbox [color]="'warn'" [isChecked]="true" [label]="'Checkbox Warn'"></app-input-checkbox>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Checkbox indeterminate</div>
+	<div class="demo-form">
+		<app-input-checkbox [color]="'primary'"></app-input-checkbox>
+	</div>
+</app-block-info>

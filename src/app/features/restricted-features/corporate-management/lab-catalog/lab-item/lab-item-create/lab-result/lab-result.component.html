@@ -1,0 +1,236 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<app-card [classRoot]="'mt-4'">
+		<app-block-info class="resultBlock">
+			<div slotBlockTitle>{{ t("lab_result") }}:</div>
+			<div class="flex justify-between">
+				<app-input-radio
+					[control]="labItemFormControl.controls.result_type"
+					[label]="t('result_type')"
+					[isRequired]="true"
+					[data]="labResultTypes"
+					(selectionChanged)="changeResultType($event)">
+				</app-input-radio>
+				<ng-container *ngIf="selectedResultType == 'value'">
+					<app-select
+						[control]="labItemFormControl.controls.result_unit"
+						[label]="t('unit')"
+						[placeholder]="t('unit')"
+						[isInline]="false"
+						[isAsyncData]="true"
+						[apiCallV2]="resultUnitApi"
+						[isV2Apis]="true"
+						[pageConfigV2]="resultUnitFilter"
+						[isSearchable]="true"
+						[isRequired]="isResultUnit"
+						[showCheckbox]="true"
+						(selectionChanged)="changeUnit($event)"
+						class="w-44 mr-6">
+					</app-select>
+				</ng-container>
+			</div>
+
+			<div>
+				<ng-container *ngIf="selectedResultType == 'value'">
+					<app-generic-table
+						[columns]="valueColumns"
+						[data]="labResultRawData"
+						[elementId]="'lab-result'"
+						[isLoading]="isLoading"
+						[showPaginator]="false"
+						[rowClassFormatter]="rowClassFormatter"
+						[headerTemplate]="{ 
+              normal_range: headerTemplate,  
+              critical_range: headerTemplate,  
+              diff_value: headerTemplate,
+            }"
+						[cellTemplate]="{
+							patient_condition: patientConditionCellTemplate,
+							normal_range: normalRangeCellTemplate,
+							critical_range: criticalRangeCellTemplate,
+							diff_value: diffValueCellTemplate
+						}">
+					</app-generic-table>
+				</ng-container>
+
+				<ng-container *ngIf="selectedResultType == 'choice'">
+					<app-generic-table
+						[columns]="choiceColumns"
+						[data]="labResultRawData"
+						[elementId]="'lab-result-choice'"
+						[isLoading]="isLoading"
+						[showPaginator]="false"
+						[headerTemplate]="{ 
+              choice: choiceHeaderTemplate,  
+            }"
+						[cellTemplate]="{
+              patient_condition: patientConditionCellTemplate,
+              choice: choiceCellTemplate,
+            }">
+					</app-generic-table>
+				</ng-container>
+
+				<ng-template #headerTemplate let-col="colDef" let-index="index" let-row>
+					<div class="flex items-center gap-1">
+						<div>{{ col.columnLabel | async }}</div>
+						<app-popover
+							#infoPopover="popover"
+							[isCustomHTML]="true"
+							[classList]="'popover-radius-md popover-dark-bg'"
+							[fixedWidth]="500">
+							<div class="flex gap-2 p-2">
+								<app-icon [classRoot]="row.tooltipClass" [icon]="'status'"> </app-icon>
+								<span>
+									{{ t(col.tooltip) }}
+								</span>
+							</div>
+						</app-popover>
+						<app-icon
+							[classRoot]="'text-primary-default'"
+							[icon]="'info'"
+							[size]="'xs'"
+							[popoverTriggerFor]="infoPopover"
+							popoverTriggerOn="hover"></app-icon>
+					</div>
+				</ng-template>
+
+				<ng-template #choiceHeaderTemplate let-col="colDef" let-index="index" let-row>
+					<div class="flex items-center gap-1">
+						<div>{{ col.columnLabel | async }}</div>
+						<app-popover
+							#infoPopover="popover"
+							[isCustomHTML]="true"
+							[classList]="'popover-radius-md popover-dark-bg'"
+							[fixedWidth]="500">
+							<div>
+								<div class="flex gap-2 p-2">
+									<app-icon [classRoot]="'text-primary-default'" [icon]="'status'"> </app-icon>
+									<span>
+										{{ t("choice_normal_tooltip") }}
+									</span>
+								</div>
+								<div class="flex gap-2 p-2">
+									<app-icon [classRoot]="'text-yellow-default'" [icon]="'status'"> </app-icon>
+									<span>
+										{{ t("choice_abnormal_tooltip") }}
+									</span>
+								</div>
+								<div class="flex gap-2 p-2">
+									<app-icon [classRoot]="'text-warn-default'" [icon]="'status'"> </app-icon>
+									<span>
+										{{ t("choice_critical_tooltip") }}
+									</span>
+								</div>
+							</div>
+						</app-popover>
+						<app-icon
+							[classRoot]="'text-primary-default'"
+							[icon]="'info'"
+							[size]="'xs'"
+							[popoverTriggerFor]="infoPopover"
+							popoverTriggerOn="hover"></app-icon>
+					</div>
+				</ng-template>
+
+				<ng-template #patientConditionCellTemplate let-col="colDef" let-index="index" let-row>
+          <app-lab-result-patient-condition
+            [control]="row.controls.patient_condition_id"
+            [patientCondition]="patientCondition"
+            [isAllPatientSelected]="isAllPatientSelected"
+            [isOtherItemsSelected]="isOthersSelected"
+            [rowIndex]="index"
+            (emitTableDataChanges)="patientConditionChange($event)"
+          ></app-lab-result-patient-condition>
+				</ng-template>
+
+				<ng-template #normalRangeCellTemplate let-col="colDef" let-index="index" let-row>
+					<app-lab-result-value-range
+						[low]="row.controls.normal_range_low"
+						[high]="row.controls.normal_range_high"
+						[unit]="selectedUnit"
+						(valueChanged)="emitTableDataChanges()"></app-lab-result-value-range>
+				</ng-template>
+
+				<ng-template #criticalRangeCellTemplate let-col="colDef" let-index="index" let-row>
+					<app-lab-result-value-range
+						[low]="row.controls.critical_range_low"
+						[high]="row.controls.critical_range_high"
+						[unit]="selectedUnit"
+						(valueChanged)="emitTableDataChanges()"></app-lab-result-value-range>
+				</ng-template>
+
+				<ng-template #diffValueCellTemplate let-col="colDef" let-index="index" let-row>
+					<div class="flex">
+						<app-input-text
+							[control]="row.controls.diff_value"
+							[isRequired]="true"
+							[type]="'text'"
+							[size]="'sm'"
+							[placeholder]="'0'"
+							[classField]="'!w-32 borderless'"
+							[listenValueChange]="true"
+							(valueChanged)="emitTableDataChanges()"
+							(keyupEnterEvent)="addNewRow()">
+							<span class="text-accent-default" slotSuffix> {{ selectedUnit }} </span>
+						</app-input-text>
+
+						<app-button
+							[variant]="'icon'"
+							[size]="'sm'"
+							*ngIf="labResultRawData.length !== 1"
+							(clicked)="removeBulkRecord(index)">
+							<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+						</app-button>
+					</div>
+				</ng-template>
+
+				<ng-template #choiceCellTemplate let-col="colDef" let-index="index" let-row>
+					<app-button
+						class="absolute right-0"
+						[variant]="'icon'"
+						[size]="'sm'"
+						*ngIf="labResultRawData.length !== 1"
+						(clicked)="removeBulkRecord(index)">
+						<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+					</app-button>
+					<app-lab-result-choice-item
+						[classList]="'border-b border-accent-200'"
+						[type]="'possible_value'"
+						[formValues]="row"
+						(rowAdded)="addIndividualChoice($event.type, index)"
+						(valueChanged)="emitTableDataChanges()"
+						(choiceItemDelete)="emitLabResultRecordDelete($event)"></app-lab-result-choice-item>
+					<app-lab-result-choice-item
+						[classList]="'border-b border-accent-200'"
+						[type]="'abnormal_value'"
+						[formValues]="row"
+						(rowAdded)="addIndividualChoice($event.type, index)"
+						(valueChanged)="emitTableDataChanges()"
+						(choiceItemDelete)="emitLabResultRecordDelete($event)"></app-lab-result-choice-item>
+					<app-lab-result-choice-item
+						[type]="'critical_value'"
+						[formValues]="row"
+						(rowAdded)="addIndividualChoice($event.type, index)"
+						(valueChanged)="emitTableDataChanges()"
+						(choiceItemDelete)="emitLabResultRecordDelete($event)"></app-lab-result-choice-item>
+				</ng-template>
+			</div>
+
+			<div class="flex justify-end mt-6" *ngIf="selectedResultType != 'text'">
+				<div class="multiple-entry-btn">
+					<span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+						<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+						<span>{{ t("add_more_lab_result") }}.</span>
+					</span>
+					<app-button
+            (clicked)="addNewRow()"
+            [isDisabled]="isAllPatientSelected"
+						[elementId]="'con-per-add-more'"
+						[color]="'accent'">
+						<app-icon [icon]="'plus'"></app-icon>
+						<span>{{ t("add_more") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</app-block-info>
+	</app-card>
+</ng-container>

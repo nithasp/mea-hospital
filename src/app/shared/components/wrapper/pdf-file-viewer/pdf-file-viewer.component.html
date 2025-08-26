@@ -1,0 +1,65 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<section>
+		<app-modal
+			[isLoading]="isLoading"
+			[isDefaultHeaderVisible]="false"
+			[isContentPaddingNone]="true"
+			[templateHeader]="header"
+			[templateFooter]="footer">
+			<ng-template #header>
+				<div [class]="'p-sm flex items-center justify-between border-b border-hr'">
+					<div [class]="'text-h5 font-semibold'">{{ data.title || t("preview") }}</div>
+					<app-icon [icon]="'cross'" [size]="'sm'" (clicked)="onClose()" class="cursor-pointer"></app-icon>
+				</div>
+			</ng-template>
+
+			<ng-template #footer>
+				<div [class]="'flex w-full py-2 mr-4 justify-end gap-xs'">
+					<app-button (clicked)="onClose()" [color]="'accent'">
+						<span>{{ t("back") }}</span>
+					</app-button>
+				</div>
+			</ng-template>
+
+			<div [class]="'grid grid-cols-3 gap-2'">
+				<div [class]="'p-2 bg-accent-200 col-span-full'">
+					<h2 [class]="'text-body1 p-2 font-semibold'">{{ t("preview") }}</h2>
+
+					<div [class]="'h-[calc(100vh-18.5rem)]'" id="printable-area">
+						<ng-container>
+							<pdf-viewer
+								#pdfViewerComp
+								class="w-full"
+								[src]="pdfUrl"
+								[fit-to-page]="true"
+								[show-all]="false"
+                [ngStyle]="{ height: 'inherit' }"
+								[(page)]="currentPage"
+								(after-load-complete)="getTotalPages()"></pdf-viewer>
+
+							<section class="flex items-center absolute bottom-[90px] left-0 w-full justify-center z-[31]">
+								<div class="flex gap-xs items-center justify-end bg-white w-[96%] p-sm">
+									<div>
+										{{ t("page_info", { currentPage, totalPages }) }}
+									</div>
+									<app-button [variant]="'icon'" (clicked)="lastPage()" [isDisabled]="currentPage == 1">
+										<app-icon [classRoot]="'rotate-180'" [icon]="'page-last'"></app-icon>
+									</app-button>
+									<app-button [variant]="'icon'" (clicked)="prevPage()" [isDisabled]="currentPage == 1">
+										<app-icon [classRoot]="'rotate-180'" [icon]="'next'"></app-icon>
+									</app-button>
+									<app-button [variant]="'icon'" (clicked)="nextPage()" [isDisabled]="currentPage == totalPages">
+										<app-icon [icon]="'next'"></app-icon>
+									</app-button>
+									<app-button [variant]="'icon'" (clicked)="firstPage()" [isDisabled]="currentPage == totalPages">
+										<app-icon [icon]="'page-last'"></app-icon>
+									</app-button>
+								</div>
+							</section>
+						</ng-container>
+					</div>
+				</div>
+			</div>
+		</app-modal>
+	</section>
+</ng-container>

@@ -1,0 +1,100 @@
+<section *transloco="let t; read: 'opd'">
+	<app-dialog [icon]="'document'" [templateContent]="content" [templateFooter]="footer" [title]="t('due_full_form')">
+	</app-dialog>
+
+	<ng-template #content>
+		<div class="flex justify-end gap-x-xs -mt-12">
+			<app-button [size]="'md'" type="button" color="accent" [variant]="'stroked'" (clicked)="isEdit = !isEdit">
+				<app-icon [icon]="!isEdit ? 'edit' : 'eye-open'" [size]="'sm'"></app-icon>
+				{{ t(!isEdit ? "Edit" : "View") }}
+			</app-button>
+			<app-button [size]="'md'" (clicked)="openPrintModal()" *ngIf="data.mode === 'edit'">
+				<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+				{{ t("Print") }}
+			</app-button>
+		</div>
+		<app-doctor-info-block
+			[organizationId]="data.visitData.organizationIdUlid"
+			[doctorDetails]="data.visitData.doctor"
+			[hospitalName]="data.visitData.institutionName"
+			[orderDateTime]="data.createdDateTime"></app-doctor-info-block>
+
+		<app-common-patient-info [currentVisitPatientInfo]="data.visitData"></app-common-patient-info>
+
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">{{ t("indication") }}</div>
+
+			<div class="flex gap-sm items-baseline">
+				<span>{{ t("specify") + " : " }}</span>
+				<app-input-text
+					[isDisabled]="!isEdit"
+					[placeholder]="t('please_specify_indication')"
+					[control]="dueFormGroup.controls.indication_reason"
+					[isSubscript]="false"></app-input-text>
+			</div>
+		</app-block-info>
+
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">{{ t("supporting_reasons_in_ordering") }}</div>
+
+			<div>
+				<ng-container *ngFor="let reason of supportingReasons">
+					<ng-container *ngIf="reason.value !== 'Other'; else othersInputTemplate">
+						<app-input-checkbox
+							[isDisabled]="!isEdit"
+							[isChecked]="isSupportReasonChecked(reason.id)"
+							[label]="reason.value"
+							(selectionChanged)="supportingReasonChange($event, reason.id)">
+						</app-input-checkbox>
+					</ng-container>
+
+					<ng-template #othersInputTemplate>
+						<div class="flex gap-xs items-center">
+							<app-input-checkbox
+								[isDisabled]="!isEdit"
+								[isChecked]="isSupportReasonChecked(reason.id)"
+								[label]="reason.value"
+								(selectionChanged)="supportingReasonChange($event, reason.id)">
+							</app-input-checkbox>
+							<app-input-text
+								[isDisabled]="!isEdit"
+								[placeholder]="t('please_specify')"
+								[isSubscript]="false"
+								[control]="dueFormGroup.controls.support_reason"></app-input-text>
+						</div>
+					</ng-template>
+				</ng-container>
+			</div>
+		</app-block-info>
+
+		<app-medication-info-block
+			[title]="t('medication_dispensing_details')"
+			[medicationData]="$any(data.medicationRowData)"
+			[topContentTemplate]="topContentTemplate">
+			<ng-template #topContentTemplate>
+				<app-input-radio
+					[data]="dispensingReasons"
+					[control]="dueFormGroup.controls.medical_dispensing_detail"
+					[isDisabled]="!isEdit">
+				</app-input-radio>
+			</ng-template>
+		</app-medication-info-block>
+
+		<app-doctor-sign-block
+			[isDisabled]="!isEdit"
+			[signCheckBoxControl]="dueFormGroup.controls.due_consent"></app-doctor-sign-block>
+	</ng-template>
+
+	<ng-template #footer>
+		<div>
+			<app-button [mat-dialog-close]="false" type="button" variant="stroked" class="mr-2">
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>Cancel</span>
+			</app-button>
+			<app-button (clicked)="onSubmitDueForm()" [isDisabled]="!isEdit">
+				<app-icon [icon]="'document'"></app-icon>
+				<span>Save</span>
+			</app-button>
+		</div>
+	</ng-template>
+</section>

@@ -1,0 +1,59 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-page-layout-base>
+    <app-header slotMainHeader>
+      <span slotHeaderTitle>{{ t("healthcare_center_setting_title") }}</span>
+      <div slotHeaderBreadcrumb>
+        <app-breadcrumb [items]="[
+						{ label: t('Health Community'), url: ['..'] },
+						{ label: t('healthcare_center_setting_sub_title') }
+					]"></app-breadcrumb>
+      </div>
+    </app-header>
+    <app-page>
+      <app-card [classRoot]="'flex flex-col card-overflow-header'">
+        <app-block-info>
+          <div slotBlockTitle>{{ t("manage_member_level") }}</div>
+          <app-text-info class="col-span-3 mb-7" [title]="t('Season Name')">
+            {{memberLevel}}
+          </app-text-info>
+        </app-block-info>
+        <app-block-info class="condition-title">
+          <div slotBlockTitle class="flex justify-between items-center py-1.5">
+            <span>{{ t("conditions") }}</span>
+            <div class="card-cta">
+              <app-button (clicked)="openSelectHealthMission()" [color]="'accent'">
+                <app-icon [icon]="'add-new'"></app-icon>
+                <span>{{ t("add_mission") }}</span>
+              </app-button>
+            </div>
+          </div>
+          <app-generic-table [cellTemplate]="{
+							index: indexTemplate,
+							action: actionTemplate
+						}"[showPaginator]="false" [elementId]="'manage-member-level'" [columns]="columns" [data]="memberInfo"
+            [isLoading]="isLoading" [isRowHover]="true"></app-generic-table>
+        </app-block-info>
+      </app-card>
+      <div class="flex justify-between space-x-sm mt-3">
+        <div>
+          <app-button (clicked)="handleClickBack()" type="button" variant="stroked">
+            <app-icon icon="arrow-left"></app-icon>
+            <span>{{ t("Back") }}</span>
+          </app-button>
+        </div>
+      </div>
+    </app-page>
+  </app-page-layout-base>
+
+  <ng-template #indexTemplate let-col="colDef" let-index="index" let-row>
+    {{ index + 1 }}
+  </ng-template>
+
+  <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+    <div class="table-cta">
+      <app-button (clicked)="openConfirmDeleteDialog(row)" [size]="'md'" [variant]="'icon'" [color]="'accent'">
+        <app-icon [icon]="'delete'"></app-icon>
+      </app-button>
+    </div>
+  </ng-template>
+</ng-container>

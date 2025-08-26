@@ -1,0 +1,191 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<ng-container *ngIf="isEventLoad; else loadView">
+		<app-block-empty
+			[status]="'info'"
+			icon="search"
+			[title]="t('Select the department, station, or doctor to show available slots')"
+			[isShowDescription]="true"
+			[description]="t('The doctor or station’s schedule will be displayed here.')"
+			[heightClass]="'h-[20rem] max-h-[20rem]'"></app-block-empty>
+	</ng-container>
+	<ng-template #loadView>
+		<div class="event-scheduler flex flex-col gap-sm">
+			<div class="cal-container">
+				<div class="cal-header">
+					<div>
+						<div class="flex items-center gap-sm">
+							<app-button
+								[color]="'accent'"
+								mwlCalendarPreviousView
+								[daysInWeek]="5"
+								[view]="view"
+								[(viewDate)]="viewDate"
+								(viewDateChange)="closeOpenMonthViewDay()">
+								<app-icon [icon]="'arrow-left'"></app-icon>
+							</app-button>
+
+							<div>
+								<h3>
+									<ng-container *ngIf="viewSelectControl.value === CalendarView.Week; else dayMonthView">
+										{{ viewDate | calendarDate : view + "ViewTitle" : locale : 0 : undefined : 5 - 1 }}
+									</ng-container>
+									<ng-template #dayMonthView>
+										<app-input-day-month-year
+											[viewMode]="$any(viewSelectControl.value) ?? CalendarView.Month"
+											[selectedDate]="viewDate"
+											(dateChanged)="inputDateChanged($event)"></app-input-day-month-year>
+									</ng-template>
+								</h3>
+							</div>
+
+							<app-button
+								[color]="'accent'"
+								mwlCalendarNextView
+								[daysInWeek]="5"
+								[view]="view"
+								[(viewDate)]="viewDate"
+								(viewDateChange)="closeOpenMonthViewDay()">
+								<app-icon [icon]="'arrow-right'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+					<div>
+						<ng-container #tabTemplate>
+							<app-tab
+								[tabs]="viewTabList"
+								[tabIndex]="selectedTabIndex"
+								(tabChanged)="viewTabChange($event)"
+								[classRoot]="
+									selectedTabIndex === 2 && (objectKeys(doctorsEvents) ?? []).length > 1
+										? 'disabled-month-week-tab tab-boxed body-content'
+										: 'tab-boxed body-content'
+								"></app-tab>
+						</ng-container>
+					</div>
+				</div>
+				<ng-template #currentTimeMarkerTemplate>
+					<!-- <div
+						class="current-time-marker"
+						style="height: 2px; background-color: red; width: 100%; position: absolute"></div> -->
+				</ng-template>
+				<ng-container *ngIf="view !== CalendarView.Day" [ngTemplateOutlet]="customHeaderTemplate"></ng-container>
+				<ng-template #customHeaderTemplate>
+					<div class="header-event-info">
+						<div class="flex" *ngIf="events[0]?.meta?.headerDept; else headerStation">
+							<span class="font-medium text-accent-400">
+								{{ events[0]?.meta?.doctor }}
+							</span>
+
+							<div *ngIf="events[0]?.meta?.deptReq; else headerDeptTemplate">
+								<span class="text-accent-300 ml-1"> {{ events[0]?.meta?.deptReq }}</span>
+							</div>
+
+							<ng-template #headerDeptTemplate>
+								<div class="flex" *ngFor="let department of events | getDeptUnique : 'title'">
+									<span class="text-accent-300 ml-1">{{ department.title }}, </span>
+								</div>
+							</ng-template>
+						</div>
+						<ng-template #headerStation>
+							<span class="font-medium text-accent-400 text-center">
+								{{ events[0]?.meta?.headerStation }}
+							</span></ng-template
+						>
+					</div>
+				</ng-template>
+				<div class="cal-view inline-flex">
+					<mwl-calendar-month-view
+						class="flex-grow"
+						*ngIf="view === CalendarView.Month"
+						[locale]="locale"
+						[viewDate]="viewDate"
+						[events]="events"
+						[activeDayIsOpen]="false"
+						[cellTemplate]="customCellTemplate">
+					</mwl-calendar-month-view>
+
+					<mwl-calendar-week-view
+						class="flex-grow"
+						*ngIf="view === CalendarView.Week"
+						[viewDate]="viewDate"
+						[events]="events"
+						[locale]="locale"
+						[hourDuration]="15"
+						[hourSegments]="1"
+						[hourSegmentHeight]="46"
+						[eventTemplate]="customEventTemplate"
+						[currentTimeMarkerTemplate]="currentTimeMarkerTemplate">
+					</mwl-calendar-week-view>
+
+					<ng-container *ngIf="view === CalendarView.Day">
+						<ng-container *ngIf="selectedDoctors.length > 0; else defaults">
+							<ng-container *ngFor="let doctor of selectedDoctors; let index = index">
+								<div class="flex flex-col flex-grow day-view">
+									<div class="inline-flex sticky z-[2] bg-white top-0">
+										<div class="border border-accent-100 px-1 py-4 w-[66px]" *ngIf="!index"></div>
+										<div class="border border-accent-100 px-1 py-2 flex-grow">
+											<p class="text-accent-400 font-medium align-center text-center">
+												{{ doctor.name }}
+											</p>
+										</div>
+									</div>
+									<div class="scroll-container" #scrollContainer>
+										<mwl-calendar-day-view
+											[viewDate]="viewDate"
+											[locale]="locale"
+											[events]="getDoctorEvent()[doctor.id]"
+											[hourDuration]="15"
+											[hourSegmentHeight]="34"
+											[hourSegments]="1"
+											[eventTemplate]="customEventTemplate"
+											[currentTimeMarkerTemplate]="currentTimeMarkerTemplate">
+										</mwl-calendar-day-view>
+									</div>
+								</div>
+							</ng-container>
+						</ng-container>
+						<ng-template #defaults>
+							<div class="flex flex-col flex-grow day-view">
+								<div class="inline-flex sticky z-[2] bg-white top-0">
+									<div class="border border-accent-100 px-1 py-2 flex-grow">
+										<p class="text-accent-400 font-medium align-center text-center">
+											{{ events[0]?.meta?.headerStation }}
+										</p>
+									</div>
+								</div>
+								<mwl-calendar-day-view
+									[viewDate]="viewDate"
+									[locale]="locale"
+									[events]="events"
+									[hourDuration]="15"
+									[hourSegmentHeight]="34"
+									[hourSegments]="1"
+									[eventTemplate]="customEventTemplate"
+									[currentTimeMarkerTemplate]="currentTimeMarkerTemplate">
+								</mwl-calendar-day-view>
+							</div>
+						</ng-template>
+					</ng-container>
+
+					<ng-template #customEventTemplate let-data="weekEvent" let-locale="locale">
+						<ng-container *ngIf="eventsViewTemplateRef">
+							<ng-container
+								[ngTemplateOutlet]="eventsViewTemplateRef"
+								[ngTemplateOutletContext]="{ data, mode: view }"></ng-container>
+						</ng-container>
+					</ng-template>
+
+					<ng-template #customCellTemplate let-data="day" let-locale="locale">
+						<ng-container *ngIf="monthCellTemplateRef; else defaultEventsTemplate">
+							<ng-container
+								[ngTemplateOutlet]="monthCellTemplateRef"
+								[ngTemplateOutletContext]="{ data, mode: view }"></ng-container>
+						</ng-container>
+
+						<ng-template #defaultEventsTemplate> </ng-template>
+					</ng-template>
+				</div>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,166 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-container *ngIf="formData?.length">
+		<ng-container *ngIf="mode === 'view'; else showLocalData">
+			<div class="space-y-md">
+				<app-block-info-detail *ngFor="let allergyData of formData">
+					<div class="border border-accent-200 rounded-sm p-sm">
+						<div class="border-b border-background pb-xs flex justify-between items-center">
+							<div class="">
+								<div class="border border-r">
+                  <span class="text-label3 text-accent-500">{{ t('allergy_type') }}&nbsp;:&nbsp;</span>
+                  <span class="text-label3 text-accent-400">{{ allergyData?.masGenericName?.generic_name | isEmpty }}</span>
+                </div>
+							</div>
+							<div class="flex justify-between gap-xs items-center">
+								<div class="text-label3 text-accent-400">
+									{{ t("Duration") }}
+									<span class="text-accent-500">
+										{{ allergyData.durationInYears | isEmpty }} {{ t("years") }}
+										{{ allergyData.durationInMonths | isEmpty }} {{ t("months") }}
+									</span>
+								</div>
+							</div>
+						</div>
+						<div class="flex flex-col space-y-xs my-md">
+							<span class="text-label3 text-accent-400">{{ t("Symptoms") }}</span>
+							<p>{{ allergyData.symptoms | isEmpty }}</p>
+						</div>
+						<div class="flex flex-col space-y-xs mb-md">
+							<span class="text-label3 text-accent-400">{{ t("Note") }}</span>
+							<p>{{ allergyData.note | isEmpty }}</p>
+						</div>
+						<div class="flex items-center space-x-md">
+							<span class="text-body3 text-accent-400">{{ t("Confirmation status") }} :</span>
+							<app-chip-set [list]="'Confirm'" [size]="'md'" [status]="'success'" [isClickable]="false"></app-chip-set>
+						</div>
+						<div class="flex items-center space-x-md mb-md">
+							<span class="text-body3 text-accent-400">{{ t("Naranjo result") }} :</span>
+							<app-chip-set
+								[list]="'9 = Definite'"
+								[size]="'md'"
+								[status]="'primary'"
+								[isClickable]="false"></app-chip-set>
+						</div>
+						<div class="flex flex-col space-y-xs">
+							<span class="text-label3 text-accent-400">{{ t("Description") }} :</span>
+							<p>Morbi aliquam in pulvinar enim tincidunt at viverra consectetur. Blandit est sagittis sit.</p>
+						</div>
+					</div>
+				</app-block-info-detail>
+			</div>
+		</ng-container>
+
+		<ng-template #showLocalData>
+			<div class="space-y-md">
+				<div *ngFor="let allergyData of formData; let index = index">
+					<div class="border border-accent-200 rounded-sm p-sm">
+						<div class="border-b border-background pb-xs flex justify-between items-center">
+              <div class="flex flex-row gap-xs">
+                  <div class="border-r border-accent-200 pr-2">
+                    <span class="text-label3 text-accent-500">{{ t('allergy_type') }}&nbsp;:&nbsp;</span>
+                    <span class="text-body3 text-accent-500">{{ allergyData?.allergyCategory }}</span>
+                  </div>
+                  <div class="border-r border-accent-200 pr-2">
+                    <span class="text-label3 text-accent-500">
+                      {{ allergyData?.masGenericName?.generic_name ? t('generic_name') : t('item_name') }}&nbsp;:&nbsp;
+                    </span>
+                    <span class="text-body3 text-accent-500">
+                      {{ allergyData?.masGenericName?.generic_name || allergyData?.title | titlecase | isEmpty }}
+                    </span>
+                   
+                  </div>
+                  <div class="border-accent-200 pr-2">
+                    <ng-container [ngSwitch]="allergyData?.allergyStatus">
+                      <ng-container *ngSwitchCase="'AllergyConfirmed'">
+                        <app-chip-status [activeStatusIcon]="'check-guard'" [activeStatusIconShow]="true"  [activeStatusText]="'Confirmed'"
+                          [activeStatus]="statusEnum.error" [isClickable]="false"></app-chip-status>
+                      </ng-container>
+                      <ng-container *ngSwitchCase="'NoKnownAllergy'">
+                        <app-chip-status [activeStatusText]="'No Known Allergy'"
+                          [activeStatus]="statusEnum.none" [isClickable]="false"></app-chip-status>
+                      </ng-container>
+                      <ng-container *ngSwitchCase="'UnderWatch'">
+                        <app-chip-status [activeStatusText]="'Under Watch'"
+                          [activeStatus]="statusEnum.none" [isClickable]="false"></app-chip-status>
+                      </ng-container>
+                    </ng-container>
+                    
+                  </div>
+                  
+							</div>
+							<div class="flex justify-between gap-xs items-center">
+                <ng-container *ngIf="allergyData.allergySeverityLevel">
+                  <app-chip-set
+                    [iconPrefix]="'status'"
+                    [list]="allergyData.allergySeverityLevel"
+                    [isClickable]="false"
+                    [status]="allergyData.severityColor"></app-chip-set>
+                </ng-container>
+                <div class="text-label3 text-accent-400">
+									{{ t("Duration") }}
+									<span class="text-accent-500" >
+										{{ getAllergyDuration(allergyData?.startDate, allergyData?.latestDate ? allergyData?.latestDate : todayDate ) }} {{ t("days") }}
+									</span>
+								</div>
+
+								<app-button [color]="'accent'" [variant]="'icon'" [matMenuTriggerFor]="menuOptions" [size]="'sm'">
+									<app-icon [icon]="'more'"></app-icon>
+								</app-button>
+								<mat-menu #menuOptions="matMenu">
+									<app-button [variant]="'menuItem'" [size]="'sm'" (clicked)="onEditClicked(index, allergyData)">
+										<app-icon [icon]="'edit'" [size]="'sm'" class="text-primary-default"></app-icon>
+										<span class="text-accent-500 font-medium">{{ t("Edit") }}</span>
+									</app-button>
+									<app-button [variant]="'menuItem'" [color]="'warn'" [size]="'md'" (clicked)="onDeleteClicked(index)">
+										<app-icon [icon]="'delete'" [size]="'sm'" class="text-primary-default"></app-icon>
+										<span class="text-accent-500 font-medium">{{ t("Delete") }}</span>
+									</app-button>
+								</mat-menu>
+							</div>
+						</div>
+						<div class="flex items-center gap-1">
+							<span class="text-label3 text-accent-400">{{ t("Symptoms")  + ':' }}</span>
+							<p>{{ allergyData.symptoms | isEmpty }}</p>
+						</div>
+            <div class="grid grid-cols-5 mt-1">
+              <div class="col-span-1">
+                <app-text-info [title]="t('Naranjo Score')  + ':'">
+                  <app-chip [iconSuffix]="'info'" [status]="'primary'">{{allergyData?.actualNaranJoScore | isEmpty}}</app-chip>
+                </app-text-info>
+              </div>
+              <div class="col-span-1">
+                <app-text-info [title]="t('Start Date Allergy')  + ':'">
+                  {{allergyData?.startDate | formatDateTime : undefined : false | isEmpty}}
+                </app-text-info>
+              </div>
+
+              <div class="col-span-1">
+                <app-text-info [title]="t('Last Date Allergy') + ':'">
+                  {{allergyData?.latestDate | formatDateTime : undefined : false | isEmpty}}
+                </app-text-info>
+              </div>
+
+              <div class="col-span-1">
+                <app-text-info [title]="t('Note')  + ':'">
+                  {{allergyData?.note | isEmpty}}
+                </app-text-info>
+              </div>
+              
+            </div>
+					
+            <ng-container *ngIf="allergyData?.updatedAt">
+              <app-entity-updated-at-info
+                class="block mt-md"
+                [updatedAt]="allergyData.updatedAt"
+                [updatedBy]="allergyData.updatedBy"
+                [borderColor]="'border-transparent'"
+                [isHorizontalSmall]="true"
+                [isVerticalSmall]="true"></app-entity-updated-at-info>
+            </ng-container>
+					</div>
+				</div>
+			</div>
+			<hr class="gap-primary" />
+		</ng-template>
+	</ng-container>
+</ng-container>

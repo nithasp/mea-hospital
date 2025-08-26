@@ -1,0 +1,49 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+  <div class="bg-white">
+    <ng-container *ngIf="basePricingForm.controls as controls">
+      <div class="grid grid-cols-3 gap-4 p-4">
+        <label class="text-h7 col-span-full">
+          {{ t('reference_item') + ' : ' }}
+        </label>
+
+        <app-input-text [elementId]="'adp-type'" [label]="t('adp_type') + ' : '" [placeholder]="t('adp_type')"
+          [control]="controls.adpType" [isSubscript]="false" [maskCustomPatterns]="maskPattern"
+          [maskPattern]="'B{100}'"></app-input-text>
+        <app-input-text [elementId]="'adp-code'" [label]="t('adp_code') + ' : '" [placeholder]="t('adp_code')"
+          [control]="controls.adpCode" [isSubscript]="false" [maskCustomPatterns]="maskPattern"
+          [maskPattern]="'B{100}'"></app-input-text>
+        <app-input-text [elementId]="'product-category'" [label]="t('product_category') + ' (สกส.)' + ' : '"
+          [placeholder]="t('product_category')" [control]="controls.productCategory" [isSubscript]="false"
+          [maskCustomPatterns]="maskPattern" [maskPattern]="'B{100}'"></app-input-text>
+        <app-input-text [elementId]="'fwf-item-code'" [label]="t('fwf_item_code') + ' : '"
+          [placeholder]="t('fwf_item_code')" [control]="controls.fwfItemCode" [isSubscript]="false"
+          [maskCustomPatterns]="maskPattern" [maskPattern]="'B{100}'"></app-input-text>
+        <app-input-text [elementId]="'medical-expenses-subcategory'" [label]="t('medical_expenses_subcategory') + ' : '"
+          [placeholder]="t('medical_expenses_subcategory')" [control]="controls.medicalExpensesSubcategory"
+          [isSubscript]="false" [maskCustomPatterns]="maskPattern" [maskPattern]="'B{100}'"></app-input-text>
+        <app-input-text [elementId]="'treatment-cost-group'" [label]="t('treatment_cost_group') + ' : '"
+          [placeholder]="t('treatment_cost_group')" [control]="controls.treatmentCostGroup" [isSubscript]="false"
+          [maskCustomPatterns]="maskPattern" [maskPattern]="'B{100}'"></app-input-text>
+        <div class="grid grid-cols-3 gap-4">
+          <app-input-text [elementId]="'ucef-code'" [label]="t('ucef_code') + ' : '" [placeholder]="t('ucef_code')"
+            [control]="controls.ucefCode" [isSubscript]="false" [maskCustomPatterns]="maskPattern"
+            [maskPattern]="'B{100}'"></app-input-text>
+          <app-input-text class="col-span-2" [elementId]="'ucef-name'" [label]="t('ucef_name') + ' : '"
+            [placeholder]="t('ucef_name')" [control]="controls.ucefName" [isSubscript]="false"
+            [maskCustomPatterns]="maskPattern" [maskPattern]="'B{100}'"></app-input-text>
+        </div>
+        <app-input-text [elementId]="'state-item-code'" [label]="t('state_item_code') + ' : '"
+          [placeholder]="t('state_item_code')" [control]="controls.stateItemCode" [isSubscript]="false"
+          [maskCustomPatterns]="maskPattern" [maskPattern]="'B{100}'"></app-input-text>
+        <app-input-text [elementId]="'simb-category'" [label]="t('simb_category') + ' : '"
+          [placeholder]="t('simb_category')" [control]="controls.simbCategory" [isSubscript]="false"
+          [maskCustomPatterns]="maskPattern" [maskPattern]="'B{100}'"></app-input-text>
+      </div>
+
+      <hr>
+
+      <app-update-at-info-v2 *ngIf="controls.updatedAt.value" [updatedAt]="controls.updatedAt.value | isEmpty"
+        [updatedBy]="controls.updatedByName.value | isEmpty"></app-update-at-info-v2>
+    </ng-container>
+  </div>
+</ng-container>

@@ -1,0 +1,86 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-drawer
+		#noteAlertListDrawer
+		(closed)="drawerClosedHandler()"
+		[classRoot]="'drawer-light note-alert-drawer'"
+		[isBackdrop]="false">
+		<div slotDrawerHeader>
+			<div class="font-bold flex items-center space-x-2">
+				<app-text-badge [status]="'primary'" [isRounded]="true">
+					<app-icon [icon]="'notification'" [size]="'xs'"></app-icon>
+				</app-text-badge>
+				<span class="text-primary-default">{{ t("Note Alert") }}</span>
+				<app-text-badge [status]="'error'" [isRounded]="true" [isInverse]="true" [size]="'sm'">{{
+					notificationCount | number | isEmpty
+				}}</app-text-badge>
+			</div>
+		</div>
+
+		<!--		<app-note-alert-display-content-->
+		<!--			[noteAlerts]="noteAlerts"-->
+		<!--			[isLoading]="isLoading"-->
+		<!--			[noteAlertData]="data"></app-note-alert-display-content>-->
+	</app-drawer>
+
+	<app-drawer
+		#noteActionDrawer
+		(closed)="closeNoteActionDrawer()"
+		[classRoot]="'drawer-light note-alert-drawer'"
+		[isBackdrop]="false"
+		[isAutoFocus]="false">
+		<div slotDrawerHeader class="flex items-center gap-2">
+			<app-button [variant]="'icon'" [color]="'accent'" [size]="'md'" (clicked)="closeNoteActionDrawer()">
+				<app-icon [icon]="'arrow-left'"></app-icon>
+			</app-button>
+			<span>{{ editIndex > -1 ? t("Edit Note") : t("Add Note") }}</span>
+		</div>
+		<!--<app-note-alert-form
+			#noteAlertFormComponent
+			[showAllowVisitRestriction]="showAllowVisitRestriction"
+			(saveAlertClick)="onSaveAlertNote()"></app-note-alert-form>-->
+	</app-drawer>
+
+	<app-drawer #noteHistoryDrawer [isAutoFocus]="false" classRoot="drawer-light note-alert-drawer" [isBackdrop]="false">
+		<div slotDrawerHeader>
+			<ng-container *ngIf="data?.isMergeHistoryLog; else showNoteHistoryHeader">
+				<ng-container [ngTemplateOutlet]="mergeHistoryLogHeader"></ng-container>
+			</ng-container>
+		</div>
+		<ng-template #showNoteHistoryHeader>
+			<ng-container [ngTemplateOutlet]="noteHistoryHeader"></ng-container>
+		</ng-template>
+		<ng-container *ngIf="!isHistoryLoading; else loader">
+			<div class="bg-white px-lg py-xs shadow-sm">
+				<app-input-text
+					[control]="searchControl"
+					[placeholder]="t('Search')"
+					[isSubscript]="false"
+					[classField]="'input-w-sm'">
+					<app-button [variant]="'icon'" slotPrefix>
+						<app-icon [icon]="'search'" [classRoot]="'text-accent-300'"></app-icon>
+					</app-button>
+				</app-input-text>
+			</div>
+			<app-block-timeline [noteAlertLogs]="noteAlertLogs"></app-block-timeline>
+		</ng-container>
+	</app-drawer>
+
+	<ng-template #mergeHistoryLogHeader>
+		<div class="flex items-center gap-2">
+			<span>{{ t("Merge Logs") }}</span>
+		</div>
+	</ng-template>
+	<ng-template #noteHistoryHeader>
+		<div class="flex items-center gap-2">
+			<app-button [variant]="'icon'" [color]="'accent'" [size]="'md'" (clicked)="noteHistoryDrawer.close()">
+				<app-icon [icon]="'arrow-left'"></app-icon>
+			</app-button>
+			<span>{{ t("History") }}</span>
+		</div>
+	</ng-template>
+
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+	<ng-template #noRecordFound></ng-template>
+</ng-container>

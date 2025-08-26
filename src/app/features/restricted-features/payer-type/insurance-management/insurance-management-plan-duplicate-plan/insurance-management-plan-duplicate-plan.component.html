@@ -1,0 +1,56 @@
+<section *transloco="let t; read: 'payerType'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'copy'"
+		[templateFooter]="footer"
+		[templateContent]="content"
+		[title]="t('duplicate_plan_to')"
+		[description]="t('select_location_copy')">
+	</app-dialog>
+
+	<ng-template #content>
+		<app-select
+			[isAsyncData]="false"
+			[classRoot]="'!bg-white'"
+			[elementId]="'payer_type'"
+			[isRequired]="true"
+			[control]="payerDuplicationFrom.controls.payer_type"
+			[label]="t('payer_type')"
+			[options]="payerTypeDisplayOption"
+			(selectionChanged)="payerTypeSelect($event)"
+			[isSearchable]="false"
+			[placeholder]="t('payer_type_label')">
+		</app-select>
+		<app-select
+			#companyName
+			[pageConfigV2]="companyNameFilter"
+			[isV2Apis]="true"
+			[isRequired]="true"
+			[apiCallV2]="companyNameFromApi"
+			[classRoot]="'!bg-white'"
+			[elementId]="'company_name'"
+			[label]="t('company_name_label')"
+			[isSearchable]="false"
+			[control]="payerDuplicationFrom.controls.company_id"
+			[placeholder]="t('company_name_label')"
+			(selectionChanged)="onCompanySelected($event)">
+		</app-select>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="w-full">
+			<hr class="col-span-full border-hr-darker pb-2" />
+		</div>
+		<section>
+			<app-button (clicked)="copyItem()">
+				<app-icon [icon]="'copy'"></app-icon>
+				<span>{{ t("copy") }}</span>
+			</app-button>
+
+			<app-button class="ml-2" [mat-dialog-close]="false" type="button" color="accent">
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>{{ t("cancel") }}</span>
+			</app-button>
+		</section>
+	</ng-template>
+</section>

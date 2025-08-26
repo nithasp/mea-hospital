@@ -1,0 +1,38 @@
+<ng-container *transloco="let t; read: 'corpPatientBillingCode'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("price") }}:</span>
+
+		<section class="col-span-2">
+			<span class="font-medium mx-2">{{ t("condition_price") }}&nbsp;:</span>
+			<span>{{ viewModalData.condition_price }}</span>
+		</section>
+
+		<div class="col-span-2 bg-primary-highlight">
+			<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">
+				{{ t("mark_up") }} / {{ t("mark_down") }}:
+			</span>
+		</div>
+
+		<section class="col-span-2">
+			<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2"> {{ t("all") }}</span>
+		</section>
+
+		<section class="flex">
+			<app-generic-table
+				[columns]="columns"
+				[data]="[viewModalData.all_mark | isEmpty]"
+				[showPaginator]="false"></app-generic-table>
+		</section>
+
+		<section class="col-span-2">
+			<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2"> {{ t("income_type") }}:</span>
+		</section>
+
+		<section class="col-span-2">
+			<app-generic-table
+				[columns]="columnSup"
+				[data]="viewModalData.sup_mark | isEmpty"
+				[showPaginator]="false"></app-generic-table>
+		</section>
+	</div>
+</ng-container>

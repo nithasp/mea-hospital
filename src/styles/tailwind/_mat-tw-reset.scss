@@ -1,0 +1,6 @@
+// MatInput focus border issue fix
+.mat-mdc-form-field {
+	.mdc-notched-outline__notch {
+		border-right-style: hidden;
+	}
+}

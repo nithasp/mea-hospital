@@ -1,0 +1,13 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-block-info [isBlockContent]="false">
+    <div slotBlockTitle>{{ t('discharge_order') }}</div>
+    <form *ngIf="form.controls as controls" [formGroup]="form" class="grid grid-cols-5 gap-4 p-4 w-full bg-white">
+      <ng-container formArrayName="dischargeOrders"
+        *ngFor="let dischargeOrderForm of controls.dischargeOrders.controls; let index = index">
+        <app-input-checkbox classRoot="!opacity-100" elementId="'discharge-order-' + index"
+          [control]="dischargeOrderForm.controls.checked" [label]="t(dischargeOrderForm.value.metaData!.value + '')"
+          [isDisabled]="controls.dischargeInitOrders.disabled || isViewOnly"></app-input-checkbox>
+      </ng-container>
+    </form>
+  </app-block-info>
+</ng-container>

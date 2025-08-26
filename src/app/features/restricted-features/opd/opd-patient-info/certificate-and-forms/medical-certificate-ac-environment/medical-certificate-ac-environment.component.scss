@@ -1,0 +1,6 @@
+.blood-pressure-box {
+	display: grid;
+	align-items: center;
+	column-gap: 4px;
+	grid-template-columns:  minmax(0, 1fr) auto  minmax(0, 1fr);
+}

@@ -1,0 +1,48 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<div>
+		<section class="flex justify-between">
+			<section class="w-fit bg-white mb-4">
+				<app-button [routerLink]="'/corporate-management/lab-catalog/lab-group'" [variant]="'stroked'">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">Back</span>
+				</app-button>
+			</section>
+			<section>
+				<app-button *ngIf="this.labGroupId; else addButton" (clicked)="onSubmitLabItem()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+				<ng-template #addButton>
+					<app-button (clicked)="onSubmitLabItem()">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("add_pricing") }}</span>
+					</app-button>
+				</ng-template>
+			</section>
+		</section>
+		<ng-container *ngIf="labGroupFormGroup; else loader">
+			<app-base-info
+				[baseInfoFormControl]="labGroupFormGroup"
+				[actionsName]="'GROUP'"
+				[waitingTimeUnit]="waitingTimeUnit"
+				[keyWords]="this.keyWords"></app-base-info>
+			<app-lab-group-form #labItemFrom></app-lab-group-form>
+			<app-lab-status-conditions
+				[disableHistory]="this.disableHistory"
+				[actionsName]="'GROUP'"
+				[labStatusConditionsFormControl]="labGroupFormGroup"
+				[historyCheckTimeUnit]="waitingTimeUnit"></app-lab-status-conditions>
+			<app-reference-item [referenceItemFormControl]="labGroupFormGroup" [actionsName]="'GROUP'"></app-reference-item>
+
+			<app-update-at-info-v2
+				*ngIf="labGroupId"
+				[updatedAt]="updated_at"
+				[updatedBy]="updated_by"
+				[isVerticalSmall]="true">
+			</app-update-at-info-v2>
+		</ng-container>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</div>
+</ng-container>

@@ -1,0 +1,44 @@
+<!-- Single Selection Mode (Independent of Categories) -->
+<mat-form-field appearance="outline" *ngIf="!isDependent">
+	<mat-label>Select option(s)</mat-label>
+	<mat-select [(value)]="selectedOptions" [multiple]="multiple" (selectionChange)="onSelect($event.value)">
+		<mat-option *ngFor="let option of options" [value]="option">{{ option.viewValue }}</mat-option>
+	</mat-select>
+</mat-form-field>
+
+<!-- Update the chip list for both independent and dependent options to handle single and multiple selections uniformly -->
+<!-- <mat-chip-listbox *ngIf="selectedOptions.length">
+	<mat-chip *ngFor="let option of selectedOptions" (removed)="removeSelectedOption(option)">
+		{{ option.viewValue }}
+		<mat-icon matChipRemove>cancel</mat-icon>
+	</mat-chip>
+</mat-chip-listbox> -->
+
+<!-- Category Selection Mode (Dependent Options) -->
+<ng-container *ngIf="isDependent">
+	<!-- Parent Category Selection - Always Single Selection -->
+	<mat-form-field appearance="outline">
+		<mat-label>Select a category</mat-label>
+		<mat-select [(value)]="selectedCategory" (selectionChange)="onSelectParent($event.value)">
+			<mat-option *ngFor="let category of options" [value]="category">{{ category.parent }}</mat-option>
+		</mat-select>
+	</mat-form-field>
+
+	<!-- Child Options Selection - Configurable for Multiple Selection -->
+	<ng-container *ngIf="selectedCategory?.children?.length">
+		<mat-form-field appearance="outline">
+			<mat-label>Select child option(s)</mat-label>
+			<mat-select [(value)]="selectedChild" [multiple]="multiple" (selectionChange)="onSelectChild($event.value)">
+				<mat-option *ngFor="let child of selectedCategory.children" [value]="child">{{ child.viewValue }}</mat-option>
+			</mat-select>
+		</mat-form-field>
+	</ng-container>
+
+	<!-- Display selected child options as chips -->
+	<!-- <mat-chip-listbox *ngIf="selectedChild.length">
+		<mat-chip-option *ngFor="let child of selectedChild" (removed)="removeSelectedOption(child)">
+			{{ child.viewValue }}
+			<mat-icon matChipRemove>cancel</mat-icon>
+		</mat-chip-option>
+	</mat-chip-listbox> -->
+</ng-container>

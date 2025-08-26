@@ -1,0 +1,92 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<section class="mt-2">
+		<app-card [classRoot]="'p-3'">
+			<span class="font-medium text-primary-900 text-label2">{{ t("lab_group") }}:</span>
+			<mat-table
+				class="w-[100%] mt-4 border-x border-y border-hr"
+				#table
+				[dataSource]="dataSource"
+				cdkDropList
+				[cdkDropListData]="dataSource"
+				(cdkDropListDropped)="dropTable($event)">
+				<ng-container matColumnDef="sequence">
+					<th mat-header-cell *matHeaderCellDef class="w-[10%]">{{ t("sequence") }}</th>
+					<td class="align-middle text-center" mat-cell *matCellDef="let element; let i = index" cdkDragHandle>
+						<section class="flex">
+							<app-icon [color]="'accent'" class="text-accent-300" [icon]="'priority-normal'"></app-icon>
+							<span>{{ i + 1 }}</span>
+						</section>
+					</td>
+				</ng-container>
+
+				<ng-container matColumnDef="lab_item">
+					<th mat-header-cell *matHeaderCellDef class="w-[20%]">{{ t("lab_item_id") }}</th>
+					<td mat-cell *matCellDef="let element" class="align-middle text-center">
+						<span>
+							{{ element.item_id | isEmpty }}
+						</span>
+					</td>
+				</ng-container>
+
+				<ng-container matColumnDef="selected_lab_id">
+					<th mat-header-cell *matHeaderCellDef class="w-[90%]">{{ t("selected_lab_item") }}</th>
+					<td mat-cell *matCellDef="let element; let index = index" class="align-middle text-center">
+						<section class="w-full">
+							<app-select
+								[isAsyncData]="true"
+								[excludeSelectedItems]="true"
+								[excludeItems]="element.excludeItems"
+								[isV2Apis]="true"
+								[isSetDefaultValue]="true"
+								[isClearable]="false"
+								[defaultSelectionValue]="element.id"
+								[apiCallV2]="labItemAPi"
+								[pageConfigV2]="labItemFilter"
+								[isSearchable]="true"
+								[isSubscript]="false"
+								[isRequired]="true"
+								[groupBy]="'type'"
+								(selectionChanged)="patchLabItem($event, index)"
+								class="w-[90%]">
+							</app-select>
+						</section>
+					</td>
+				</ng-container>
+				<ng-container matColumnDef="action">
+					<th mat-header-cell *matHeaderCellDef class="w-[10%]"></th>
+					<td mat-cell *matCellDef="let element; let i = index" class="align-middle text-center">
+						<ng-container *ngIf="dataSource.length > 1">
+							<app-button [variant]="'icon'" [size]="'sm'" (clicked)="removeRow(i)">
+								<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+							</app-button>
+						</ng-container>
+					</td>
+				</ng-container>
+
+				<tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+				<tr
+					mat-row
+					*matRowDef="let row; columns: displayedColumns"
+					cdkDrag
+					[cdkDragData]="row"
+					previewClass="drag-preview"></tr>
+			</mat-table>
+			<div class="flex justify-end mt-6">
+				<div class="multiple-entry-btn">
+					<span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+						<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+						<span>{{ t("add_more_lab_item") }}.</span>
+					</span>
+					<app-button
+						(clicked)="addNewRow()"
+						[isDisabled]="isCommonTypeAdded"
+						[elementId]="'con-per-add-more'"
+						[color]="'accent'">
+						<app-icon [icon]="'plus'"></app-icon>
+						<span>{{ t("add_more") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</app-card>
+	</section>
+</ng-container>

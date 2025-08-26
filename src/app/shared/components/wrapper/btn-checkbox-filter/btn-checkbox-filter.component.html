@@ -1,0 +1,99 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-button
+		(clicked)="toggleFilter()"
+		[popoverTriggerFor]="keywordsPopover"
+		popoverTriggerOn="click"
+		variant="stroked"
+		color="accent"
+		[size]="'md'">
+		{{ _filter.buttonText$ | async }}
+		<span class="rounded text-label3 text-primary-500 border-accent-300" [hidden]="!selectedValues.length"
+			>+{{ selectedValues.length }}</span
+		>
+		<app-icon [icon]="'tune'" [color]="'primary'" [classRoot]="'text-primary-default'" [size]="'xs'"></app-icon>
+	</app-button>
+
+	<app-popover
+		#keywordsPopover="popover"
+    (closed)="toggleFilter()"
+		[fixedWidth]="350"
+		[isPopoverVisible]="isFilterOpen"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'center']"
+		[classList]="'popover-radius-xs filterCheckBox'">
+    <ng-container *ngIf="showSearch">
+      <div class="m-0">
+        <app-input-text [elementId]="'typeSearch'" [isSubscript]="false" [placeholder]="t('Search filter here')">
+          <app-button [variant]="'icon'" slotPrefix>
+            <app-icon [icon]="'search'" [classRoot]="'text-accent-300'"></app-icon>
+          </app-button>
+        </app-input-text>
+      </div>
+    </ng-container>
+
+		<div class="py-xs px-md border-b border-hr">
+			<span class="mb-2"> {{ _filter.label$ | async }} : {{ selectedValues.length }}/{{ _filter.items.length }} </span>
+			<ul class="max-h-[200px] overflow-y-auto">
+				<li
+					*ngFor="let eachEle of _filter.items; let i = index"
+					class="mt-1"
+					[ngClass]="{
+						'bg-accent-100 color-accent-400': !isSelectedFilter(eachEle.id),
+						'bg-primary-highlight color-primary-500': isSelectedFilter(eachEle.id)
+					}">
+					<div class="flex flex-row gap-2 items-center w-full label">
+						<app-input-checkbox
+							[color]="'primary'"
+							[isChecked]="isSelectedFilter(eachEle.id)"
+							[labelTemplateRef]="avatarTemplate"
+							[label]="null"
+							(selectionChanged)="onValueChecked($event, i)">
+						</app-input-checkbox>
+						<ng-template #avatarTemplate let-item="keyword">
+							<div class="flex flex-row gap-2 items-center min-w-max">
+								<app-avatar
+									*ngIf="_filter.showAvatarOnValue"
+									[classRoot]="'border border-accent-200 !bg-green-200'"
+									[initials]="getInitials(eachEle.value)"
+									[size]="'xs'"
+									[isRounded]="true">
+								</app-avatar>
+								<span
+									*ngIf="_filter.showAvatarOnValue"
+									[ngClass]="{
+										'text-accent-400': !isSelectedFilter(eachEle.id),
+										'text-primary-500': isSelectedFilter(eachEle.id)
+									}"
+									>{{ eachEle.value }}</span
+								>
+								<span
+									*ngIf="!_filter.showAvatarOnValue"
+									[ngClass]="{
+										'!text-accent-400': !isSelectedFilter(eachEle.id),
+										'!text-primary-500': isSelectedFilter(eachEle.id)
+									}"
+									>• {{ eachEle.value }}</span
+								>
+							</div>
+						</ng-template>
+					</div>
+				</li>
+			</ul>
+		</div>
+
+		<div class="py-xs px-md flex flex-row justify-between">
+			<app-button [variant]="'flat'" (clicked)="clearFilter()" [size]="'sm'">
+				{{ t("Clear Selection") }}
+			</app-button>
+			<div class="flex flex-row gap-2">
+				<app-button [color]="'accent'" (clicked)="toggleFilter()" [size]="'sm'">
+					{{ t("Cancel") }}
+				</app-button>
+				<app-button (clicked)="applyFilter()" [size]="'sm'">
+					{{ t("Apply") }}
+				</app-button>
+			</div>
+		</div>
+	</app-popover>
+</ng-container>

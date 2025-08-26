@@ -1,0 +1,224 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<form [formGroup]="opdOutWorkFormControl">
+		<app-block-info>
+			<div slotBlockTitle>รายละเอียดเบิกค่ารักษา OPD เอกชนนอกเวลา</div>
+			<ng-container>
+				<div *ngIf="!isViewMode; else viewMode" class="grid-form grid-cols-3 gap-form">
+					<app-input-date
+						[control]="opdOutWorkFormControl.controls.doc_receive_date"
+						[minDate]="isInvoice ? null : currentDateLastYear"
+						[label]="'วันที่รับเอกสาร'"
+						[errorRequired]="'Date is required'"
+						[placeholder]="'วันที่รับเอกสาร'"></app-input-date>
+					<app-select
+						[control]="opdOutWorkFormControl.controls.cause_treatment"
+						[isAsyncData]="false"
+						[label]="'สาเหตุการไปรักษา'"
+						[options]="treatmentOption"
+						[placeholder]="'สาเหตุการไปรักษา'">
+					</app-select>
+					<app-input-text
+						[control]="opdOutWorkFormControl.controls.receipt_no"
+						[label]="'เลขที่ใบเสร็จ'"
+						[placeholder]="'เลขที่ใบเสร็จ'"></app-input-text>
+					<app-input-date
+						[control]="opdOutWorkFormControl.controls.admitted_date"
+						[maxDate]="
+							opdOutWorkFormControl.controls.doc_receive_date.value
+								? formatLocalDate(opdOutWorkFormControl.controls.doc_receive_date.value)
+								: null
+						"
+						[label]="'วันที่เข้า รพ.'"
+						[errorRequired]="'Date is required'"
+						[placeholder]="'วันที่เข้า รพ.'"></app-input-date>
+					<app-input-date
+						[minDate]="isInvoice ? null : minReceiptDate"
+						[maxDate]="docReceiveDate"
+						[control]="opdOutWorkFormControl.controls.receipt_date"
+						[label]="'วันที่ออกใบเสร็จ'"
+						[errorRequired]="'Date is required'"
+						[errorInvalidDate]="getErrorInvalidDateText(opdOutWorkFormControl.controls.receipt_date.getRawValue())"
+						[placeholder]="'วันที่ออกใบเสร็จ'"></app-input-date>
+					<!-- <app-input-text
+						[control]="opdOutWorkFormControl.controls.service_time"
+						[type]="'time'"
+						[label]="'เวลาที่เข้ารับบริการ'"
+						[placeholder]="'เวลาที่เข้ารับบริการ'"></app-input-text> -->
+					<app-input-time
+						[isDisabled]="!opdOutWorkFormControl.controls.admitted_date.value"
+						[control]="opdOutWorkFormControl.controls.service_time"
+						[label]="'เวลาที่เข้ารับบริการ'"
+						[errorInvalidTime]="isWorkDay ? 'กรุณาเลือกเวลานอกเวลาทำการ' : ''"
+						[format]="24"
+						[placeholder]="'เวลาที่เข้ารับบริการ'"></app-input-time>
+					<app-select
+						[control]="opdOutWorkFormControl.controls.hospital_id"
+						class="col-span-2"
+						[isAsyncData]="false"
+						[isSearchable]="true"
+						[label]="'รพ.ที่รักษา'"
+						[options]="searchHospitalOption"
+						[placeholder]="'รพ.ที่รักษา'">
+					</app-select>
+					<app-text-info [title]="t('ประเภท รพ.')">{{
+						opdOutWorkFormControl.get("hospital_type")?.getRawValue() | isEmpty
+					}}</app-text-info>
+				</div>
+				<ng-template #viewMode>
+					<div class="grid-form grid-cols-3 gap-form">
+						<app-text-info [title]="t('วันที่รับเอกสาร')">{{
+							opdOutWorkFormControl.get("doc_receive_date")?.getRawValue()
+								? formatToThaiDate(opdOutWorkFormControl.get("doc_receive_date")?.getRawValue())
+								: (null | isEmpty)
+						}}</app-text-info>
+						<app-text-info [title]="t('สาเหตุการไปรักษา')">{{
+							renderTreatmentName(opdOutWorkFormControl.get("cause_treatment")?.getRawValue()) | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('เลขที่ใบเสร็จ')">{{
+							opdOutWorkFormControl.get("receipt_no")?.getRawValue() | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('วันที่เข้า รพ.')">{{
+							opdOutWorkFormControl.get("admitted_date")?.getRawValue()
+								? formatToThaiDate(opdOutWorkFormControl.get("admitted_date")?.getRawValue())
+								: (null | isEmpty)
+						}}</app-text-info>
+						<app-text-info [title]="t('วันที่ออกใบเสร็จ')">{{
+							opdOutWorkFormControl.get("receipt_date")?.getRawValue()
+								? formatToThaiDate(opdOutWorkFormControl.get("receipt_date")?.getRawValue())
+								: (null | isEmpty)
+						}}</app-text-info>
+						<app-text-info [title]="t('เวลาที่เข้ารับบริการ')">{{
+							opdOutWorkFormControl.get("service_time")?.getRawValue() | isEmpty
+						}}</app-text-info>
+						<app-text-info class="col-span-2" [title]="t('รพ.ที่รักษา')">{{
+							renderHospitalName(opdOutWorkFormControl.get("hospital_id")?.getRawValue()) | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('ประเภท รพ.')">{{
+							opdOutWorkFormControl.get("hospital_type")?.getRawValue() | isEmpty
+						}}</app-text-info>
+					</div>
+				</ng-template>
+			</ng-container>
+		</app-block-info>
+		<app-block-info>
+			<div slotBlockTitle>ค่าใช้จ่าย</div>
+			<ng-container>
+				<div *ngIf="!isViewMode; else viewModeExpense" class="grid-form grid-cols-3 gap-form">
+					<!-- <app-input-checkbox
+						[control]="opdOutWorkFormControl.controls.back_payment"
+						class="col-start-1"
+						[color]="'primary'"
+						[isChecked]="false"
+						[label]="'เบิกย้อนหลัง'"></app-input-checkbox> -->
+
+					<app-text-info [title]="t('รอบใบเบิก')">{{
+						opdOutWorkFormControl.get("back_payment")?.getRawValue() === true
+							? "เบิกย้อนหลัง"
+							: opdOutWorkFormControl.get("back_payment")?.getRawValue() === false
+							? "เบิกปีปัจจุบัน"
+							: (null | isEmpty)
+					}}</app-text-info>
+					<app-input-text
+						[control]="opdOutWorkFormControl.controls.dentistry_amount"
+						[type]="'number'"
+						[label]="'ค่าทันตกรรม'"
+						[placeholder]="'ค่าทันตกรรม'">
+						<div slotSuffix>บาท</div>
+					</app-input-text>
+
+					<app-text-info class="col-start-1" [title]="t('จำนวนเงินที่เบิกแล้ว')">
+						{{
+							opdOutWorkFormControl.get("withdrawn_funds")?.getRawValue()
+								? numberToCurrency(opdOutWorkFormControl.get("withdrawn_funds")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท
+					</app-text-info>
+					<app-text-info [title]="t('จำนวนเงินคงเหลือ')">
+						{{
+							opdOutWorkFormControl.get("balance_amount")?.getRawValue()
+								? numberToCurrency(opdOutWorkFormControl.get("balance_amount")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท
+					</app-text-info>
+
+					<app-input-text
+						[control]="opdOutWorkFormControl.controls.receipt_amount"
+						[type]="'number'"
+						class="col-start-1"
+						[label]="'จำนวนเงินทั้งหมด'"
+						[placeholder]="'จำนวนเงินทั้งหมด'">
+						<div slotSuffix>บาท</div>
+					</app-input-text>
+					<app-input-text
+						[control]="opdOutWorkFormControl.controls.available_funds"
+						[type]="'number'"
+						[label]="'จำนวนเงินที่เบิกได้'"
+						[placeholder]="'จำนวนเงินที่เบิกได้'">
+						<div slotSuffix>บาท</div>
+					</app-input-text>
+				</div>
+
+				<ng-template #viewModeExpense>
+					<div class="grid-form grid-cols-3 gap-form">
+						<!-- <app-input-checkbox
+							[control]="opdOutWorkFormControl.controls.back_payment"
+							class="col-start-1"
+							[color]="'primary'"
+							[isChecked]="false"
+							[label]="'เบิกย้อนหลัง'"></app-input-checkbox> -->
+						<app-text-info [title]="t('รอบใบเบิก')">{{
+							opdOutWorkFormControl.get("back_payment")?.getRawValue() === true
+								? "เบิกย้อนหลัง"
+								: opdOutWorkFormControl.get("back_payment")?.getRawValue() === false
+								? "เบิกปีปัจจุบัน"
+								: (null | isEmpty)
+						}}</app-text-info>
+
+						<app-text-info [title]="t('ค่าทันตกรรม')"
+							>{{
+								opdOutWorkFormControl.get("dentistry_amount")?.getRawValue()
+									? numberToCurrency(opdOutWorkFormControl.get("dentistry_amount")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<app-text-info class="col-start-1" [title]="t('จำนวนเงินที่เบิกแล้ว')"
+							>{{
+								opdOutWorkFormControl.get("withdrawn_funds")?.getRawValue()
+									? numberToCurrency(opdOutWorkFormControl.get("withdrawn_funds")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<app-text-info [title]="t('จำนวนเงินคงเหลือ')">
+							{{
+								opdOutWorkFormControl.get("balance_amount")?.getRawValue()
+									? numberToCurrency(opdOutWorkFormControl.get("balance_amount")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท
+						</app-text-info>
+						<app-text-info class="col-start-1" [title]="t('จำนวนเงินทั้งหมด')">
+							{{
+								opdOutWorkFormControl.get("receipt_amount")?.getRawValue()
+									? numberToCurrency(opdOutWorkFormControl.get("receipt_amount")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท
+						</app-text-info>
+						<app-text-info [title]="t('จำนวนเงินที่เบิกได้')">
+							{{
+								opdOutWorkFormControl.get("available_funds")?.getRawValue()
+									? numberToCurrency(opdOutWorkFormControl.get("available_funds")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท
+						</app-text-info>
+					</div>
+				</ng-template>
+			</ng-container>
+		</app-block-info>
+	</form>
+</ng-container>

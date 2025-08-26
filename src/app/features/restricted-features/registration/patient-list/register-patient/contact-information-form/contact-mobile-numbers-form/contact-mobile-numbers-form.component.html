@@ -1,0 +1,60 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-contact-mobile-numbers-card
+		(deleteClicked)=" isV2 ? deleteClickHandlerV2($event) : deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[editIndex]="editIndex"
+		[formData]="locallyAddedMobileNumbers"
+		[mode]="isEditMode ? 'edit' : 'view'"></app-contact-mobile-numbers-card>
+
+	<ng-container *ngIf="isEditMode">
+		<app-form-action-wrapper
+			(formAdded)="addNewForm($event)"
+			(formReset)="resetForm()"
+			[validatorFnConfig]="validatorConfig"
+			[group]="contactInfoForm"
+			[editIndex]="editIndex"
+			[showAddMoreOption]="showAddMoreOption">
+			<div class="grid grid-cols-4 gap-form" [ngClass]="{ 'mt-xl': locallyAddedMobileNumbers.length > 0 }" form>
+				<app-master-select
+					*ngIf="!isV2"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					(selectionChanged)="onPhoneTypeSelected($event)"
+					[control]="contactInfoForm.controls.phoneType"
+					[type]="masterDataEnum.PHONE_TYPES"
+					[elementId]="'patient-phone-type'"
+					[isPaginatedData]="false"
+					[placeholder]="t('Phone Type')"></app-master-select>
+
+					<app-select *ngIf="isV2" (selectionChanged)="onPhoneTypeSelected($event)" [options]="phoneTypesV2"
+					[elementId]="'patient-phone-type'"
+                    [control]="contactInfoForm.controls.phoneType"
+                    [isAsyncData]="false" [isPaginatedData]="false" [placeholder]="t('Phone Type')"[isSearchable]="false"
+                    class="col-start-1"></app-select>
+
+				<app-input-tel
+					(countryChanged)="onCountryChanged($event)"
+					[control]="contactInfoForm.controls.phoneWithCountryCode"
+					[errorPhoneNumberFormat]="'Invalid phone number'"
+					[label]="t('Phone Number')"
+					[elementId]="'patient-contact-phone-number'"
+					[errorRequired]="t('Phone number is required')"
+					[isReset]="phoneNumberReset"
+					class=""></app-input-tel>
+
+				<app-input-text
+					[elementId]="'patient-contact-phone-ext'"
+					[control]="contactInfoForm.controls.phoneNumberExtension"
+					[label]="t('Phone Extension')"
+					[placeholder]="t('Phone extension')"></app-input-text>
+
+				<app-input-slide-toggle
+					[isChecked]="!!contactInfoForm.controls.isPriorityContact.value"
+					[size]="'sm'"
+					[elementId]="'phone-primary-contact'"
+					[control]="contactInfoForm.controls.isPriorityContact"
+					[title]="t('Primary Contact Info')"></app-input-slide-toggle>
+			</div>
+		</app-form-action-wrapper>
+	</ng-container>
+</ng-container>

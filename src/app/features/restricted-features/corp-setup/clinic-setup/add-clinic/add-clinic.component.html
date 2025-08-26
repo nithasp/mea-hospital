@@ -1,0 +1,50 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Add Clinic") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Clinics'), url: ['..'] }, { label: t('Add') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<div class="flex flex-col gap-md">
+				<app-card [classRoot]="'flex flex-col'">
+					<app-block-info>
+						<div slotBlockTitle>{{ t("Basic Info") }}</div>
+						<app-clinic-basic-info-form [companyDetails]="companyDetails"></app-clinic-basic-info-form>
+					</app-block-info>
+				</app-card>
+
+				<app-card [classRoot]="'flex flex-col'">
+					<app-contact-person-block [contactPersonEntity]="contactPersonEntityEnum.CLINIC"></app-contact-person-block>
+				</app-card>
+
+				<app-card [classRoot]="'flex flex-col'">
+					<app-address-block [addressEntity]="addressEntityEnum.CLINIC"></app-address-block>
+				</app-card>
+
+				<app-card [classRoot]="'flex flex-col'">
+					<app-department-speciality-block
+						[departmentSpecialityEntity]="departmentSpecialityEntityEnum.CLINIC"></app-department-speciality-block>
+				</app-card>
+
+				<div class="actions flex justify-end gap-cta">
+					<app-button (clicked)="back()" [elementId]="'cli-can'" type="button" variant="basic">
+						<app-icon [icon]="'cancel'"></app-icon>
+						<span>{{ t("Cancel") }}</span>
+					</app-button>
+					<app-button
+						(clicked)="addClinic()"
+						[elementId]="'cli-save'"
+						[isDisabled]="isSubmitting"
+						[isLoading]="isSubmitting"
+						type="button">
+						<span>{{ t("Save") }}</span>
+						<app-icon [icon]="'check'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

@@ -1,0 +1,26 @@
+<section *transloco="let t; read: 'corpPharmacyCatalog'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'copy'"
+		[templateFooter]="footer"
+		[title]="t('duplicate_item')"
+		[description]="t('duplicate_description')">
+	</app-dialog>
+
+	<ng-template #footer>
+		<div class="w-full">
+			<hr class="col-span-full border-hr-darker pb-2" />
+		</div>
+		<section>
+			<app-button (clicked)="copyItem()">
+				<app-icon [icon]="'copy'"></app-icon>
+				<span>{{ t("copy") }}</span>
+			</app-button>
+
+			<app-button class="ml-2" [mat-dialog-close]="false" type="button" color="accent">
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>{{ t("cancel") }}</span>
+			</app-button>
+		</section>
+	</ng-template>
+</section>

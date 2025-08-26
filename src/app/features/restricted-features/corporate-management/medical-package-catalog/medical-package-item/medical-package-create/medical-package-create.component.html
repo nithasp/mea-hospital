@@ -1,0 +1,74 @@
+<ng-container *transloco="let t; read: 'corpMedicalPackageCatalog'">
+  <div>
+    <section class="flex justify-between">
+      <section class="w-fit bg-white mb-4">
+        <app-button [routerLink]="'/corporate-management/medical-package-catalog'" [variant]="'stroked'">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+      <section>
+        <app-button *ngIf="this.packageItemId; else addButton" (clicked)="onSubmitMedicalPackageItem()">
+          <app-icon [icon]="'save'"></app-icon>
+          <span>{{ t("update") }}</span>
+        </app-button>
+        <ng-template #addButton>
+          <app-button (clicked)="onSubmitMedicalPackageItem()">
+            <app-icon [icon]="actualPrice ? 'save': 'add-new' "></app-icon>
+            <span>{{actualPrice ? t("save") : t("add_pricing") }}</span>
+          </app-button>
+        </ng-template>
+      </section>
+    </section>
+    <!-- <ng-container *ngIf="!isLoading; else loader"> -->
+      <app-card>
+        <app-block-info>
+          <div slotBlockTitle>{{ t("new_medical_package") }}:</div>
+          <app-medical-package-create-base-info
+            [disableNotificationOrder]="disableNotificationOrder"
+            [baseInfoFormControl]="medicalPacakgeItemGroup" [keyWords]="keyWords"></app-medical-package-create-base-info>
+        </app-block-info>
+      </app-card>
+      <app-card>
+        <app-block-info>
+          <div slotBlockTitle>{{ t("add_item_to_medical_pacakage") }}:</div>
+          <div>
+            <app-patient-order-create #patientOrderCreateComp [isMasterPackage]="true" [visitOrderType]="visitOrderType"
+              [patientOrderForm]="patientOrderForm" [reset]="resetPreOrderForm" [severityList]="severityList"
+              [outletsList]="outletsList" [masterTypes]="masterTypes" [staffTypes]="staffTypes"
+              (blockingOrder)="blockingOrder($event)" [reOrderData]="reOrderList" [preOrders]="true" [mode]="mode"
+              (medicationOrderConfirmation)="medicationOrderConfirmation($event)"
+              [medicalPackage]="true"
+              (selectedCatalogChange)="setSelectedCatalog($event)">
+            </app-patient-order-create>
+          </div>
+        </app-block-info>
+      </app-card>
+      <div class="flex flex-row-reverse !bg-primary-highlight py-2">
+        <div>
+          <div class="flex flex-col !bg-primary-highlight">
+            <div class="mt-2 grid items-center content-center grid-cols-3 gap-4">
+              <div class="w-120 ">
+                <app-text-title [classRoot]="'text-primary-900 !py-0'">{{ t('total_quantity')}}</app-text-title>
+              </div>
+              <div class="w-120"> </div>
+              <div class="w-120"><span class="font-medium text-primary-900 text-label2"></span> {{ totalOrderCount }} Items</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ng-container *ngIf="packageItemId">
+        <div class="w-full mt-1">
+          <app-card>
+            <app-update-at-info-v2 [updatedAt]="updatedAt" [updatedBy]="updatedByName"
+              [isVerticalSmall]="true"></app-update-at-info-v2>
+          </app-card>
+        </div>
+      </ng-container>
+    <!-- </ng-container> -->
+
+    <ng-template #loader>
+      <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+    </ng-template>
+  </div>
+</ng-container>

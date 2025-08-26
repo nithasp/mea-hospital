@@ -1,0 +1,26 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-block-info>
+    <div slotBlockTitle>{{ t("exercise_information_30_days_past") }}</div>
+    <app-generic-table [cellTemplate]="{ action: action }" [showPaginator]="false" [isResultItemCountVisible]="true"
+      [elementId]="'exercise-data'" [columns]="columns1" [data]="exerciseData" [isLoading]="isLoading"
+      [isRowHover]="true"></app-generic-table>
+  </app-block-info>
+  <!-- <app-block-info>
+    <div slotBlockTitle>ข้อมูลการเข้าร่วมซีซั่น</div>
+    <app-generic-table [cellTemplate]="{ action: action }" [showPaginator]="false" [isResultItemCountVisible]="true"
+      [elementId]="'season-data'" [columns]="columns2" [data]="exerciseData" [isLoading]="isLoading"
+      [isRowHover]="true"></app-generic-table>
+  </app-block-info> -->
+  <app-block-info>
+    <div slotBlockTitle>{{ t("dietary_information") }}</div>
+    <app-generic-table [cellTemplate]="{ action: action }" [showPaginator]="false" [isResultItemCountVisible]="true"
+      [elementId]="'food-data'" [columns]="columns3" [data]="surveyData" [isLoading]="isLoading"
+      [isRowHover]="true"></app-generic-table>
+  </app-block-info>
+  <app-block-info>
+    <div slotBlockTitle>{{ t("personal_life_satisfaction_data") }}</div>
+    <app-generic-table [cellTemplate]="{ action: action }" [showPaginator]="false" [isResultItemCountVisible]="true"
+      [elementId]="'happy-data'" [columns]="columns4" [data]="happyData" [isLoading]="isLoading"
+      [isRowHover]="true"></app-generic-table>
+  </app-block-info>
+</ng-container>

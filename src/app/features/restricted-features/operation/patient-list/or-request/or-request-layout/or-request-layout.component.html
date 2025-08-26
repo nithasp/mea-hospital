@@ -1,0 +1,38 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<app-page>
+    <app-sub-header slotPageHeader [classRoot]="'sub-header-profile'">
+      <ng-container *ngIf="!isLoading && orReviewsViewModel">
+        <app-patient-banner
+          [isAppointmentView]="orReviewsViewModel.admission_id ? false : true"
+          [visitId]="orReviewsViewModel.visit_uuid"
+          [admissionId]="orReviewsViewModel.admission_id"
+          [patientId]="orReviewsViewModel.patient_uuid"
+          (patientVisitResponse)="setVisitResponse($event)"
+          (patientAdmissionResponse)="setIpdVisitResponse($event)"
+          (editClicked)="onEditPatient()" />
+      </ng-container>
+    </app-sub-header>
+		<div class="grid grid-cols-[auto_1fr] gap-sm h-full overflow-auto">
+			<div class="h-full bg-card overflow-auto">
+				<div class="grid grid-cols-[auto_172px] h-full overflow-auto">
+          <!--NOTE - Uncomment if patient review is required -->
+					<div class="h-full overflow-auto">
+            <ng-container *ngIf="!isLoading && (orReviewsViewModel?.patient_uuid && orReviewsViewModel?.visit_uuid)">
+              <app-patient-review 
+                [patientId]="$any(orReviewsViewModel?.patient_uuid)" 
+                [visitId]="$any(orReviewsViewModel?.visit_uuid)"
+                (selectedVisitChange)="visitChanged($event)"
+              ></app-patient-review>
+            </ng-container>
+					</div>
+					<div class="h-full overflow-auto border-l border-hr">
+						<app-or-request-sidenav></app-or-request-sidenav>
+					</div>
+				</div>
+			</div>
+			<div class="h-full overflow-auto">
+				<router-outlet></router-outlet>
+			</div>
+		</div>
+	</app-page>
+</ng-container>

@@ -1,0 +1,48 @@
+<ng-container *transloco="let t; read: 'payerGovernmentManagement'">
+	<div>
+		<section class="flex justify-between">
+			<section class="w-fit bg-white mb-4">
+				<app-button (clicked)="routeToBack()" [variant]="'stroked'">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</section>
+			<section>
+				<app-button *ngIf="this.isEdit; else addButton" (clicked)="onSubmitGovernmentInfo()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+				<ng-template #addButton>
+					<app-button (clicked)="onSubmitGovernmentInfo()">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("add") }}</span>
+					</app-button>
+				</ng-template>
+			</section>
+		</section>
+		<section class="bg-white">
+			<ng-container *ngIf="!isLoading; else loader">
+				<app-basic-info-form
+					[baseInfoFormControl]="governmentInfoFormGroup"
+					[governmentInfoItemId]="governmentInfoItemId">
+				</app-basic-info-form>
+				<hr />
+				<app-address-form-v2
+					[addressFormGroup]="governmentInfoFormGroup.controls.head_quarters"
+					[tittle]="t('head_quarters')"></app-address-form-v2>
+				<hr />
+				<app-address-form-v2
+					[addressFormGroup]="governmentInfoFormGroup.controls.business_office"
+					[tittle]="t('business_office')"></app-address-form-v2>
+				<hr />
+				<app-address-form-v2
+					[addressFormGroup]="governmentInfoFormGroup.controls.invoice_address"
+					[tittle]="t('invoice_address')"></app-address-form-v2>
+			</ng-container>
+		</section>
+
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</div>
+</ng-container>

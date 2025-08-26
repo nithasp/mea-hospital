@@ -1,0 +1,96 @@
+<ng-container *transloco="let t; read: 'masterModal'">
+	<app-dialog
+		(closeDialogEmitter)="onClose()"
+		[icon]="'settings'"
+		[title]="t('manage_chronic_disease')"
+		[description]="t('manage_all_chronic_disease')"
+		[descriptionClass]="'border-b-2 border-accent-200 pb-2'"
+		[templateContent]="contentTemplate"
+		[templateFooter]="footerTemplate"
+		[isLoading]="isLoading">
+	</app-dialog>
+
+	<ng-template #contentTemplate>
+		<ng-container *ngIf="pageView == 'list'; else formPage">
+			<ng-container *ngIf="chronicDiseases.length > 0; else noContent">
+				<span class="font-bold">
+					{{ t("chronic_disease_count", { count: totalChronicDisease }) }}
+				</span>
+				<ul [scrollEnum]="scrollEnum.PATIENT_JOURNEY" appOnScrollLoad class="max-h-40 overflow-auto">
+					<li class="w-full flex flex-row items-center justify-between gap-2" *ngFor="let chronic of chronicDiseases">
+						<span
+							class="px-2 py-1 my-1 bg-accent-100 flex-1 font-bold hover:bg-primary-50 hover:text-primary-default cursor-pointer"
+							(click)="onClose(chronic)">
+							{{ chronic.english_name }}
+						</span>
+						<app-button [variant]="'stroked'" [size]="'md'" [classRoot]="'mr-2'" (click)="setFormData(chronic, true)">
+							<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+						</app-button>
+					</li>
+				</ul>
+			</ng-container>
+
+			<ng-template #noContent>
+				<app-block-empty
+					[title]="'&nbsp;'"
+					[description]="t('There is no chronic disease type now, Please create a new one')"
+					[icon]="'no-records'"
+					[iconSize]="'5xl'"
+					[iconStyle]="'flat'"
+					[status]="'none'"></app-block-empty>
+			</ng-template>
+		</ng-container>
+
+		<ng-template #formPage>
+			<div class="flex flex-row items-center font-bold">
+				<app-icon
+					[icon]="'arrow-left'"
+					(clicked)="toggleView('list', false)"
+					[classRoot]="'cursor-pointer mr-2'"></app-icon>
+				<span>{{ t("back_to_chronic") }}</span>
+			</div>
+			<div>
+				<app-input-text
+					[control]="chronicDiseaseFormGroup.controls.english_name"
+					[label]="t('chronic_disease_ip_label')"
+					[placeholder]="t('Input Text')"
+					[listenValueChange]="true"
+					[isRequired]="true"
+					[errorMaxLength]="t('maxlength_error', { count: '20' })">
+				</app-input-text>
+
+				<div class="mt-2">
+					<app-input-slide-toggle
+						[control]="chronicDiseaseFormGroup.controls.is_active"
+						[title]="
+							chronicDiseaseFormGroup.controls.is_active.value ? t('active') : t('inactive')
+						"></app-input-slide-toggle>
+				</div>
+			</div>
+		</ng-template>
+	</ng-template>
+
+	<ng-template #footerTemplate>
+		<div class="border-t-2 border-accent-200 w-full pt-2">
+			<ng-container *ngIf="pageView == 'list'; else formPage">
+				<app-button class="w-full text-center" [classRoot]="'w-full'" (clicked)="toggleView('form', false)">
+					<app-icon [icon]="'add-new'"></app-icon>
+					<span>{{ t("create_chronic_disease") }}</span>
+				</app-button>
+			</ng-container>
+
+			<ng-template #formPage>
+				<div class="flex flex-row justify-end gap-1">
+					<app-button (clicked)="submitChronicDisease('save')">
+						{{ t("Save") }}
+					</app-button>
+					<app-button
+						[isDisabled]="!chronicDiseaseFormGroup.controls.is_active.value"
+						(clicked)="submitChronicDisease('apply')">
+						{{ t("Save & Apply") }}
+					</app-button>
+				</div>
+			</ng-template>
+		</div>
+	</ng-template>
+</ng-container>

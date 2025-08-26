@@ -1,0 +1,101 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<div class="flex items-center gap-1 mt-4">
+		<section class="flex flex-row items-center mt-4">
+			<span class="font-medium text-primary-900 mr-2">{{ t("drug_family_name") }} </span>
+			<app-popover
+				#infoPopover="popover"
+				[isCustomHTML]="true"
+				[classList]="'popover-radius-md popover-dark-bg'"
+				[fixedWidth]="500">
+				<div class="flex gap-2 p-2">
+					<app-icon [classRoot]="'text-primary-default'" [icon]="'status'"> </app-icon>
+					<span>
+						{{ t("drug_family_info") }}
+					</span>
+				</div>
+			</app-popover>
+			<app-icon
+				[classRoot]="'text-primary-default mr-1'"
+				[icon]="'info'"
+				[size]="'xs'"
+				[popoverTriggerFor]="infoPopover"
+				popoverTriggerOn="hover">
+			</app-icon>
+			<div class="mr-2">:</div>
+			<app-page-filters
+				[filterConfig]="filterConfig"
+				(filtersChanged)="handleFilters($event)"
+				(filtersEmpty)="isFilterEmpty = $event"
+				(filtersReset)="pageFilterReset($event)">
+			</app-page-filters>
+
+			<app-input-slide-toggle
+				[control]="showActiveItems"
+				[title]="t('active_items_only')"
+				(toggleChange)="showActiveItemToggle()"></app-input-slide-toggle>
+		</section>
+	</div>
+
+	<app-generic-form-table
+		class="mt-4 catalog-form-table"
+		[isLoading]="isLoading"
+		[columns]="columns"
+		[rawData]="formValues"
+		[isFullBorder]="true"
+		(pageChanged)="pageChanged($event)"
+		(sortChanged)="sortChanged($event)"
+		[formData]="rowsData"
+		[length]="totalItems"
+		[isResultItemCountVisible]="true"
+		[cellTemplate]="{
+      drug_family_name: actionTemplate,
+      drug_family_description: actionTemplate,
+      is_active: statusTemplate,
+    }">
+	</app-generic-form-table>
+
+	<div class="flex justify-end mt-6">
+		<div class="multiple-entry-btn">
+			<span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+				<span>{{ t("add_more_drug_family") }}.</span>
+			</span>
+			<app-button (clicked)="addRow()" [elementId]="'drug-family-add-more'" [color]="'accent'">
+				<app-icon [icon]="'plus'"></app-icon>
+				<span>{{ t("add_more") }}</span>
+			</app-button>
+		</div>
+	</div>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			[control]="row.controls[col.fieldId]"
+			[placeholder]="t(col.fieldId)"
+			[classField]="'borderless'"
+			[elementId]="'drugFamily-' + index"
+			[isInitiallyFocused]="false"
+			(keyupEnterEvent)="addRow()">
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center justify-around">
+			<app-input-slide-toggle
+				[control]="row.controls.is_active"
+				[isChecked]="row.controls.is_active.value"
+				[isToggleGray]="true"
+				[size]="'sm'"
+				[title]="row.controls.is_active.value === 1 ? t('active') : t('inactive')"
+				[labelPosition]="'before'"
+				[elementId]="'active-' + index">
+			</app-input-slide-toggle>
+			<app-button
+				[variant]="'icon'"
+				[size]="'sm'"
+				[ngClass]="{ invisible: formValues.length === 1 }"
+				(clicked)="removeRow(index, row.controls.id.value)">
+				<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

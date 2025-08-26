@@ -1,0 +1,19 @@
+.ql-toolbar.ql-snow {
+	border: 1px solid #f9fafb;
+	background-color: #f9fafb;
+	font-family: "IBM Plex Sans Thai", sans-serif;
+	padding: 10px;
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+}
+
+.ql-editor.ql-blank {
+	min-height: 240px;
+}
+
+.border-red {
+	.ql-editor.ql-blank {
+		border: 1px solid #ef4444;
+		border-radius: 4px;
+	}
+}

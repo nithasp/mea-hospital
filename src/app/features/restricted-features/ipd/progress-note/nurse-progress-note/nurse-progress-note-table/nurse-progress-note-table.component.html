@@ -1,0 +1,103 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <section class="flex flex-col">
+    <app-search-shortcut-v2 *ngIf="currentUser.medType?.label === StaffTypeEnum.NURSE" [formContent]="formContent"
+      [isManageSize]="false" [compactMode]="true" [titleCreate]="t('doctor_progress_note_shortcut_dialog_create_title')"
+      [titleEdit]="t('doctor_progress_note_shortcut_dialog_edit_title')"
+      [dialogDescription]="t('doctor_progress_note_shortcut_dialog_description')"
+      (shortcutNoteClick)="onTemplateClick($event)" (updateAndApply)="onUpdateAndApply($event)">
+    </app-search-shortcut-v2>
+
+    <app-table-base
+      [columns]="currentUser.medType?.label === StaffTypeEnum.NURSE ? [t('time'), t('focus'), t('assessment'), t('intervention'), t('evaluation'), ''] : [t('time'), t('focus'), t('assessment'), t('intervention'), t('evaluation')]"
+      [elementId]="'appointment-table'" [classRoot]="'basic-table'">
+      <ng-container *ngFor="let formGroup of nurseProgressNoteForm.controls.notes.controls; index as index">
+        <ng-container *ngIf="formGroup.controls as control">
+          <tr class="hover:!bg-white">
+            <ng-container [ngSwitch]="true">
+              <ng-container *ngSwitchCase="selectedIndex === index">
+                <td class="w-[160px]">
+                  <div class="flex flex-col">
+                    <app-input-time [control]="control.progressNoteTime" [label]="t('create_time')"
+                      [isSubscript]="false" [isRequired]="true" [format]="24"
+                      classField="bg-white !w-32"></app-input-time>
+                    <p class="text-body5 text-[#6B7280]" *ngIf="control.nurseUpdateByName.value">
+                      {{ t('by') }} {{control.nurseUpdateByName.value | isEmpty}}
+                    </p>
+                  </div>
+                </td>
+                <td>
+                  <app-input-textarea [control]="control.focus" [placeholder]="t('input_focus_nurse')"
+                    [isSubscript]="false"></app-input-textarea>
+                </td>
+                <td>
+                  <app-input-textarea [control]="control.assessment" [placeholder]="t('input_assessment_nurse')"
+                    [isSubscript]="false"></app-input-textarea>
+                </td>
+                <td>
+                  <app-input-textarea [control]="control.intervention" [placeholder]="t('input_intervention')"
+                    [isSubscript]="false"></app-input-textarea>
+                </td>
+                <td>
+                  <app-input-textarea [control]="control.evaluation" [placeholder]="t('input_evaluation')"
+                    [isSubscript]="false"></app-input-textarea>
+                </td>
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                <td class="w-[160px]">
+                  <div class="flex flex-col">
+                    <p class="text-body3 text-accent-500">
+                      {{control.progressNoteTime.value | commonTime : "HH:mm" : false : "h:mm A" | isEmpty}}
+                    </p>
+                    <p class="text-body5 text-[#6B7280]">
+                      {{control.nurseUpdateByName.value | isEmpty}}
+                    </p>
+                  </div>
+                </td>
+                <td>
+                  {{control.focus.value | isEmpty}}
+                </td>
+                <td>
+                  {{control.assessment.value | isEmpty}}
+                </td>
+                <td>
+                  {{control.intervention.value | isEmpty}}
+                </td>
+                <td>
+                  {{control.evaluation.value | isEmpty}}
+                </td>
+              </ng-container>
+            </ng-container>
+            <td class="w-[100px]" *ngIf="currentUser.medType?.label === StaffTypeEnum.NURSE">
+              <div class="flex items-center gap-2">
+                <app-button *ngIf="selectedIndex !== index" [size]="'md'" [variant]="'icon'" (clicked)="onEdit(index)">
+                  <app-icon [icon]="'edit'"></app-icon>
+                </app-button>
+                <app-button [size]="'md'" [variant]="'icon'" (clicked)="onDelete(index)">
+                  <app-icon [icon]="'delete'"></app-icon>
+                </app-button>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+      </ng-container>
+    </app-table-base>
+  </section>
+
+
+  <ng-template #formContent>
+    <div class="flex flex-col gap-2 mt-4 w-full" *ngIf="progressNoteTemplateForm.controls as control">
+      <app-input-text [control]="control.templateTitle" [elementId]="'template-title'" [label]="t('template_title')"
+        [placeholder]="t('input_template_title')"></app-input-text>
+      <section class="flex flex-col gap-4 w-full">
+        <app-input-textarea [control]="control.focus" [label]="t('focus')" [placeholder]="t('input_focus')"
+          [isSubscript]="false"></app-input-textarea>
+        <app-input-textarea [control]="control.assessment" [label]="t('assessment')"
+          [placeholder]="t('input_assessment')" [isSubscript]="false"></app-input-textarea>
+        <app-input-textarea [control]="control.intervention" [label]="t('intervention')"
+          [placeholder]="t('input_intervention')" [isSubscript]="false"></app-input-textarea>
+        <app-input-textarea [control]="control.evaluation" [label]="t('evaluation')"
+          [placeholder]="t('input_evaluation')" [isSubscript]="false"></app-input-textarea>
+      </section>
+    </div>
+  </ng-template>
+</ng-container>

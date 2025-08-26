@@ -1,0 +1,28 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Clinic") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[{ label: t('Clinics'), url: ['..'] }, { label: clinicName || t('Clinic') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<div class="mb-sm" slotPageSubHeader>
+				<app-tab-links [appearance]="'boxed'" [elementId]="'cli-info'" class="inline-flex">
+					<app-tab-link link="info">
+						<span>{{ t("Clinic Info") }}</span>
+					</app-tab-link>
+					<app-tab-link [badge]="buildingCount || (buildingCount$ | async | number)" link="building">
+						<span>{{ t("Building") }} </span>
+					</app-tab-link>
+					<app-tab-link [badge]="departmentCount || (departmentCount$ | async | number)" link="department">
+						<span>{{ t("Department") }}</span>
+					</app-tab-link>
+				</app-tab-links>
+			</div>
+			<router-outlet></router-outlet>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

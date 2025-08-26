@@ -1,0 +1,90 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<app-card>
+		<app-block-info>
+			<div slotBlockTitle>
+				<span>{{ t("discount_factor") }}</span>
+			</div>
+
+			<div class="space-x-xs" slotBlockCta>
+				<ng-container *ngIf="!isEditMode; else saveModeTemplate">
+					<app-button (clicked)="historyLogClicked()" [color]="'accent'" [size]="'sm'">
+						<app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500">{{ t("history_log") }}</span>
+					</app-button>
+
+					<app-button (clicked)="isEditMode = true" [color]="'accent'" [size]="'sm'">
+						<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500">{{ t("edit") }}</span>
+					</app-button>
+				</ng-container>
+
+				<ng-template #saveModeTemplate>
+					<app-button [color]="'accent'" [size]="'sm'" (clicked)="handleCancel()">
+						<span class="text-accent-500">{{ t("cancel") }}</span>
+					</app-button>
+
+					<app-button (clicked)="handleSave()" [size]="'sm'">
+						<span>{{ t("save") }}</span>
+					</app-button>
+				</ng-template>
+			</div>
+
+			<div class="flex gap-x-sm items-center mb-4">
+				<div class="flex flex-col">
+					<span class="text-accent-400 text-body3">{{ t("discount_type") + " :" }}</span>
+					<app-input-checkbox
+						[color]="'primary'"
+						[control]="baseInfoFormControl.controls.discount_factor_type"
+						[label]="t('payer')"></app-input-checkbox>
+				</div>
+
+				<app-flag
+					size="lg"
+					class="basis-auto"
+					[status]="'info'"
+					[icon]="'info'"
+					[title]="t('payer_type_info')"
+					[isBold]="false"></app-flag>
+			</div>
+
+			<app-page-filters
+				[filterConfig]="filterConfig"
+				[filterFormData]="sessionFilterData"
+				(filtersChanged)="handleFilters($event)"
+				(filtersEmpty)="isFilterEmpty = $event"
+				[listingTileEnum]="listingTileEnum.PAYER_TYPE_CORP_PLAN_DISCOUNT">
+			</app-page-filters>
+
+			<div class="mt-4">
+				<app-generic-table
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					[columns]="columns"
+					[data]="incomeTypeListData"
+					[isFilterEmpty]="isFilterEmpty"
+					[isResultItemCountVisible]="true"
+					[isLoading]="isLoading"
+					[isRowHover]="true"
+					[length]="totalItems"
+					[pageIndex]="pageNumber - 1"
+					[cellTemplate]="{
+            s_no: serialNoTemplate,
+            opd_discount: discountTemplate,
+            ipd_discount: discountTemplate,
+          }">
+					<ng-template #serialNoTemplate let-col="colDef" let-index="index" let-row>
+						{{ (pageNumber - 1) * (pageConfig.page_size ?? defaultPageSize) + (index + 1) }}
+					</ng-template>
+					<ng-template #discountTemplate let-col="colDef" let-index="index" let-row>
+						<ng-container *ngIf="!isEditMode; else editDiscountTemplate">
+							{{ getFormControlByIndex(row, col.fieldId).value | isEmpty }}
+						</ng-container>
+						<ng-template #editDiscountTemplate>
+							<app-input-text [control]="getFormControlByIndex(row, col.fieldId)"></app-input-text>
+						</ng-template>
+					</ng-template>
+				</app-generic-table>
+			</div>
+		</app-block-info>
+	</app-card>
+</ng-container>

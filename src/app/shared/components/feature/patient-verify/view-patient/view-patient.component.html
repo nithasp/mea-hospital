@@ -1,0 +1,198 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-page-layout-base>
+		<app-header *ngIf="!isCreateVisit" slotMainHeader>
+			<span slotHeaderTitle>{{ t("View Patient") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[{ label: t('Patient List'), url: ['..'] }, { label: t('View Patient') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page [spacing]="!isCreateVisit">
+			<!-- TODO: need to fix it by using PatientViewModel -->
+			<app-sub-header *ngIf="!isCreateVisit && visitId" slotPageHeader [classRoot]="'sub-header-profile'">
+				<app-patient-banner [patientId]="patientId" [visitId]="visitId!" (patientVisitResponse)="saveVisitResponse($event)" (editClicked)="patientEditClick()" />
+			</app-sub-header>
+			<div class="grid grid-rows-[auto_1fr] gap-md h-full">
+				<div class="flex justify-between space-x-3" *ngIf="patientId && patientDetails">
+					<div class="flex justify-start">
+						<ng-container *ngIf="!isCreateVisit">
+							<app-entity-updated-at-info
+								[updatedAt]="patientDetails?.updatedAt"
+								[updatedBy]="patientDetails?.updatedBy"></app-entity-updated-at-info>
+
+							<app-note-alert
+								class="py-xxs"
+								[isDisabled]="isPatientDetailsLoading"
+								[title]="t('History')"
+								[isButton]="true"
+								[showCount]="false"
+								[buttonVariant]="'basic'"
+								[allowVisitRestriction]="false"
+								[personDetail]="patientDetails"
+								[isViewHistoryLog]="true"
+								[isPageSubHeader]="true"
+								[historyType]="historyLogEnum.PATIENT_INFO"
+								[organizationId]="organizationId"
+								[personId]="patientDetails?.idUlid"></app-note-alert>
+						</ng-container>
+					</div>
+				</div>
+				<div class="grid grid-cols-12 gap-lg h-full overflow-auto">
+					<app-card class="h-full overflow-auto col-span-6" [classRoot]="'h-full'">
+						<ng-container *ngIf="!isPatientDetailsLoading; else loader">
+							<app-block-info>
+								<div slotBlockTitle>
+									{{ t("Basic Info") }}
+								</div>
+								<div class="grid grid-cols-2 gap-y-4 gap-x-4">
+									<app-text-info [title]="t('Citizen ID')">{{
+										patientDetails.citizenId | isEmpty | concealPatientInfo : { isConcealPatient }
+									}}</app-text-info>
+									<app-text-info [title]="t('Passport #')">{{
+										patientDetails.passport | isEmpty | concealPatientInfo : { isConcealPatient }
+									}}</app-text-info>
+									<app-text-info [title]="t('Non Thai ID Card')">{{
+										patientDetails.nonThaiId | isEmpty | concealPatientInfo : { isConcealPatient }
+									}}</app-text-info>
+									<app-text-info [title]="t('Sex')">{{
+										t(patientDetails.gender | isEmpty) | concealPatientInfo : { isConcealPatient }
+									}}</app-text-info>
+									<app-text-info [title]="t('Date of Birth')">{{
+										patientDetails.dob | commonDate | isEmpty | concealPatientInfo : { isConcealPatient }
+									}}</app-text-info>
+									<app-age-info
+										[displayFormat]="ageDisplayFormatEnum.SHORT"
+										[isConceal]="isConcealPatient"
+										[dob]="patientDetails.dob"
+										[title]="t('Age')"></app-age-info>
+
+									<app-text-info [title]="t('Time of Birth')">{{
+										patientDetails.dobTime | commonTime | isEmpty | concealPatientInfo : { isConcealPatient }
+									}}</app-text-info>
+									<app-text-info [title]="t('Blood Group')">{{
+										patientDetails.bloodGroupValue | isEmpty
+									}}</app-text-info>
+									<app-text-info [title]="t('Marital Status')">{{
+										patientDetails.maritalStatusValue | isEmpty
+									}}</app-text-info>
+									<app-text-info [title]="t('Ethnicity')">{{ patientDetails.ethnicityValue | isEmpty }}</app-text-info>
+									<app-text-info [title]="t('Nationality')">{{
+										patientDetails.nationalityValue | isEmpty
+									}}</app-text-info>
+									<app-text-info [title]="t('Religion')">{{ patientDetails.religionValue | isEmpty }}</app-text-info>
+									<app-text-info [title]="t('Occupation')">{{ patientDetails.occupation | isEmpty }}</app-text-info>
+									<app-text-info [title]="t('Employee ID')">{{ patientDetails.employeeId | isEmpty }}</app-text-info>
+									<app-text-info [title]="t('Branch’s Employee')">{{
+										patientDetails.branchEmployee | isEmpty
+									}}</app-text-info>
+									<app-text-info [title]="t('Registration Note')" class="col-span-full">{{
+										patientDetails.registrationNote | isEmpty
+									}}</app-text-info>
+									<hr class="col-span-full" />
+									<app-text-info [title]="t('Patient Status')">{{
+										patientDetails.patientStatus
+											? patientDetails.patientStatus === patientStatusEnum.DECEASED
+												? t("Deceased")
+												: t("Alive")
+											: (patientDetails.patientStatus | isEmpty)
+									}}</app-text-info>
+									<ng-container *ngIf="patientDetails.patientStatus === patientStatusEnum.DECEASED">
+										<app-text-info [title]="t('Date of Death')">{{
+											patientDetails.dod | commonDate | isEmpty
+										}}</app-text-info>
+										<app-text-info [title]="t('Time of Death')">{{
+											patientDetails.deathTime | commonTime | isEmpty
+										}}</app-text-info>
+										<app-text-info [title]="t('Doctor')">{{ patientDetails.doctorName | isEmpty }}</app-text-info>
+										<app-text-info [title]="t('Note')" class="col-span-full">{{
+											patientDetails.patientStatusNote | isEmpty
+										}}</app-text-info>
+									</ng-container>
+								</div>
+							</app-block-info>
+		
+						</ng-container>
+					</app-card>
+          <app-card class="h-full overflow-auto col-span-6" [classRoot]="'h-full'">
+						<ng-container *ngIf="!isPatientDetailsLoading; else loader">
+							<app-tab [classRoot]="'tab-card'" [tabs]="tabs"></app-tab>
+						</ng-container>
+					</app-card>
+				</div>
+			</div>
+		</app-page>
+<ng-template #medicalBenefitTab>
+			<app-text-info *ngIf="!isCreateVisit" [title]="t('Billing Code')">{{
+				patientDetails.billingCodeValue | isEmpty
+			}}</app-text-info>
+			<app-patient-medical-benefit-form
+				[medicalBenefitDetails]="visitId ? paymentData : patientDetails.patientPaymentMethods"
+				[billingCodeValue]="patientDetails.billingCodeId"
+				[isEditAllowed]="isCreateVisit"
+				[isCreateVisitTab]="isCreateVisit"
+				#medicalBenefitForm></app-patient-medical-benefit-form>
+		</ng-template>
+
+		<ng-template #documentTab>
+			<ng-container *ngIf="isCreateVisit; else showReadOnlyDoc">
+				<app-patient-document-form
+					#documentForm
+					[documentData]="patientDetails.patientDocuments"
+					[showAddMoreOption]="true"
+					[isEditMode]="isCreateVisit"></app-patient-document-form>
+			</ng-container>
+			<ng-template #showReadOnlyDoc>
+				<div class="flex flex-col gap-sm">
+					<app-block-info-detail
+						[cardImg]="true"
+						[size]="'no-padding'"
+						[isGrow]="true"
+						[headerContentGrow]="true"
+						*ngFor="let doc of patientDetails.patientDocuments">
+						<div slotCardImg>
+							<app-attachment-view
+								[id]="doc.idUlid"
+								[showPrint]="true"
+								[attachments]="doc.swiperImages || []"></app-attachment-view>
+						</div>
+						<div class="flex flex-col pr-4">
+							<app-text-title [classRoot]="'text-accent-800 text-body2'" [spacingBottom]="'0px'" [isSemiBold]="false">
+								{{ doc.documentName | isEmpty }}
+							</app-text-title>
+							<!--<ng-container *ngIf="!doc.recordedVersion || doc.recordedVersion === 1">
+								<app-text-info [classRoot]="'text-body3'">{{ doc.documentName | isEmpty }}</app-text-info>
+							</ng-container>-->
+							<ng-container>
+								<app-entity-updated-at-info
+									[templateRef]="updatedUserData"
+									[updatedAt]="doc.updatedAt"
+									[updatedBy]="doc.updatedBy">
+								</app-entity-updated-at-info>
+							</ng-container>
+							<ng-template #updatedUserData let-updatedByUser="updatedByUser">
+								<div class="flex">
+									<div class="text-body3 text-accent-400 flex-1 truncate w-20">
+										{{ t("Updated by") }}
+										<app-person [data]="updatedByUser"></app-person>
+										{{ doc.updatedAt | commonDate : "dd-MM-yyyy HH:mm" | isEmpty }}
+									</div>
+								</div>
+							</ng-template>
+						</div>
+						<div class="mr-sm pl-xs" slotCardAction>
+							<app-button [variant]="'basic'" (clicked)="downloadDocument(doc)">
+								<app-icon [icon]="'download'"></app-icon>
+							</app-button>
+							<app-button [variant]="'basic'" (clicked)="openPrintDialog(doc)">
+								<app-icon [icon]="'print'"></app-icon>
+							</app-button>
+						</div>
+					</app-block-info-detail>
+				</div>
+			</ng-template>
+		</ng-template>
+	</app-page-layout-base>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,47 @@
+<ng-container>
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>View Patient</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: 'Patient List', url: ['..'] }, { label: 'View Patient' }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-sub-header slotPageHeader [classRoot]="'sub-header-profile'">
+				<app-patient-banner
+					(patientDetailResponse)="setCurrentPatient($event)"
+					[isAppointmentView]="false"
+					(patientVisitResponse)="setCurrentVisit($event)"
+					[isViewMode]="false"
+					[visitId]="visitId"
+					[patientId]="patientId" />
+			</app-sub-header>
+
+			<div class="grid grid-cols-[auto_1fr] gap-sm h-full overflow-auto">
+				<div class="h-full bg-card overflow-auto">
+					<div class="grid grid-cols-[auto_172px] h-full overflow-auto">
+						<div class="h-full overflow-auto">
+							<app-patient-review [patientId]="patientId" [visitId]="visitId"></app-patient-review>
+						</div>
+						<div class="h-full overflow-auto border-l border-hr">
+							<!--							<app-side-nav></app-side-nav>-->
+						</div>
+					</div>
+				</div>
+				<div class="h-full overflow-auto">
+					<!-- ? back -->
+					<div class="page-control mb-3">
+						<app-button [size]="'md'" [color]="'accent'" (click)="goBack()">
+							<app-icon [icon]="'arrow-left'" [size]="'sm'"></app-icon>
+							<span>Back</span>
+						</app-button>
+					</div>
+					<!-- ? back -->
+					<!-- app card? -->
+					<!-- ? -->
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

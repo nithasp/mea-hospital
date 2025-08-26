@@ -1,0 +1,47 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="flex flex-col gap-xs p-sm">
+		<div class="flex justify-between items-center">
+			<span class="text-body3 font-semibold">
+				{{ t("instruction") + " :" }}
+			</span>
+
+			<div *ngIf="!isEditMode">
+				<app-button [variant]="'icon'" (clicked)="isEditMode = true">
+					<app-icon [icon]="'edit'"></app-icon>
+				</app-button>
+				<app-button [variant]="'icon'" [color]="'accent'" (clicked)="cancelEdit()">
+					<app-icon [icon]="'cross'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+
+		<hr />
+
+		<ng-container *ngIf="isEditMode; else viewMode">
+			<app-input-text [control]="control" [isSubscript]="false" [isInitiallyFocused]="true"></app-input-text>
+
+			<app-button [variant]="'basic'" (clicked)="resetControl()" class="place-self-end">
+				{{ t("clear_instruction") | isEmpty }}
+			</app-button>
+
+			<hr />
+
+			<div class="space-x-sm place-self-end">
+				<app-button [color]="'accent'" (clicked)="cancelEdit()">
+					{{ t("Cancel") }}
+				</app-button>
+
+				<app-button (clicked)="closePopover()">
+					{{ t("Save") }}
+					<app-icon [icon]="'check-light'"></app-icon>
+				</app-button>
+			</div>
+		</ng-container>
+
+		<ng-template #viewMode>
+			<span class="text-body2">
+				{{ control.value }}
+			</span>
+		</ng-template>
+	</div>
+</ng-container>

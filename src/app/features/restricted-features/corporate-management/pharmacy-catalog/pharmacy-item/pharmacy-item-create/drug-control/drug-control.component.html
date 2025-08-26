@@ -1,0 +1,184 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<form>
+		<mat-card class="my-4 p-3">
+			<span class="font-medium text-primary-900 text-label2">{{ t("drug_control") }}:</span>
+			<div class="grid-form grid-cols-2 gap-form mt-2">
+				<section>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("permission_control") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[control]="drugControlFormControl.controls.permission_control"
+									[isChecked]="false"
+									[isToggleGray]="true"
+									[size]="'sm'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<p class="text-label4 text-accent-400">
+								{{ t("permission_control_tip") }}
+							</p>
+						</div>
+					</app-card-inner>
+					<app-card-inner class="mt-2" [isElevated]="false" [classRoot]="'mt-2 !bg-accent-100'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("due") }}</span>
+							<div>
+								<app-input-slide-toggle
+									(toggleChange)="dueChanges($event)"
+									[isChecked]="false"
+									[control]="drugControlFormControl.controls.due_status"
+									[isToggleGray]="true"
+									[size]="'sm'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<ng-container *ngIf="showDueFields">
+								<section class="flex">
+									<app-input-text
+										[control]="drugControlFormControl.controls.due_form_name"
+										[elementId]="'document_attached'"
+										[label]="t('document_attached')"
+										class="w-5/6 !bg-white"
+										[isSubscript]="
+											drugControlFormControl.controls.due_form_name.touched &&
+											drugControlFormControl.controls.due_form_name.invalid
+										"
+										[classRoot]="'!bg-white'"
+										[placeholder]="t('document_attached')">
+									</app-input-text>
+									<app-button class="w-1/6 ml-2" variant="basic">
+										<app-icon [icon]="'eye-open'"></app-icon>
+										{{ t("preview") }}
+									</app-button>
+								</section>
+								<ng-container *ngIf="!isFileAdded; else filePreview">
+									<app-file-upload-v2
+										(fileRemoved)="fileRemoved($event)"
+										(fileProcessed)="fileAdded($event)"
+										[uploadDocuments]="'JPG, PNG, (Max file size - 2 MB)'"
+										[control]="drugControlFormControl.controls.due_file"
+										[label]="t('due_form')"
+										[isRequired]="false"
+										[uploadEndPoint]="uploadDocumentEnum.PHARMA_DUE_UPLOAD"
+										type="default"></app-file-upload-v2>
+								</ng-container>
+								<ng-template #filePreview>
+									<section class="mt-4">
+										<app-block-info-detail [cardImg]="true" [size]="'no-padding'">
+											<div slotCardImg>
+												<img [height]="200" [src]="dueImageSrc" alt="due image" [width]="200" />
+											</div>
+											<div class="flex flex-col">
+												<app-text-title
+													[classRoot]="'text-accent-800 text-body2'"
+													[spacingBottom]="'5px'"
+													[isSemiBold]="false">
+													{{ imageSwiperItem.file_name | isEmpty }}
+												</app-text-title>
+												<app-text-info [classRoot]="'text-body3'"
+													>{{ t("update_by") }} {{ imageSwiperItem?.updatedBy ?? "N/A" | titlecase }}
+													{{ dueFileUploadTime | isEmpty }}</app-text-info
+												>
+											</div>
+											<div class="mr-sm border-l border-hr pl-xs" slotCardAction>
+												<app-progress-status-wrapper>
+													<app-button (clicked)="openPrintDialog()" [variant]="'basic'">
+														<app-icon [icon]="'print'"></app-icon>
+													</app-button>
+													<app-button
+														(clicked)="fileRemoved(this.imageSwiperItem.id)"
+														[variant]="'basic'"
+														[color]="'warn'">
+														<app-icon [icon]="'delete'"></app-icon>
+													</app-button>
+												</app-progress-status-wrapper>
+											</div>
+										</app-block-info-detail>
+									</section>
+								</ng-template>
+							</ng-container>
+							<p class="text-label4 text-accent-400">
+								{{ t("due_tip") }}
+							</p>
+						</div>
+					</app-card-inner>
+				</section>
+				<section>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("had") }}</span>
+							<div>
+								<app-input-slide-toggle
+									(toggleChange)="hadChanges($event)"
+									[isChecked]="false"
+									[control]="drugControlFormControl.controls.had_status"
+									[isToggleGray]="true"
+									[size]="'sm'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<ng-container *ngIf="showHadFields">
+								<p class="text-accent-400">{{ t("had_tittle") }}</p>
+								<app-input-textarea
+									[rows]="3"
+									[maxLength]="descMaxChar"
+									[isSubscript]="false"
+									[classField]="'!bg-white mt-2'"
+									[isLength]="false"
+									[control]="drugControlFormControl.controls.pharmacokinetics"
+									[label]="t('had_harmacokinetics')"
+									[placeholder]="t('enter_had_harmacokinetics_description')">
+								</app-input-textarea>
+								<app-input-textarea
+									[rows]="3"
+									[maxLength]="descMaxChar"
+									[isSubscript]="false"
+									[classField]="'!bg-white mt-4'"
+									[isLength]="false"
+									[control]="drugControlFormControl.controls.had_dosage_description"
+									[label]="t('had_dosage')"
+									[placeholder]="t('enter_had_dosage_description')">
+								</app-input-textarea>
+								<app-input-textarea
+									[rows]="3"
+									[maxLength]="descMaxChar"
+									[isSubscript]="false"
+									[classField]="'!bg-white mt-4'"
+									[isLength]="false"
+									[control]="drugControlFormControl.controls.notify_ordering_person"
+									[label]="t('message_to_notify_ordering_person')"
+									[placeholder]="t('message_to_notify_ordering_person')">
+								</app-input-textarea>
+								<!-- <section class="flex mt-2">
+									<app-select
+										[apiCallV2]="dueDocumentApi"
+										[isV2Apis]="true"
+										class="w-5/6"
+										[classRoot]="'!bg-white'"
+										[isAsyncData]="true"
+										[control]="drugControlFormControl.controls.had_attachment"
+										[elementId]="'document_attached'"
+										[label]="t('document_attached')"
+										[placeholder]="t('document_attached')"
+										[isSearchable]="true"></app-select>
+									<app-button class="w-1/6 ml-2" variant="basic">
+										<app-icon [icon]="'eye-open'"></app-icon>
+										{{ t("preview") }}
+									</app-button>
+								</section> -->
+							</ng-container>
+							<p class="text-label4 text-accent-400">
+								{{ t("had_tip") }}
+							</p>
+						</div>
+					</app-card-inner>
+				</section>
+			</div>
+		</mat-card>
+	</form>
+</ng-container>

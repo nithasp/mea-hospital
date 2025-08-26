@@ -1,0 +1,133 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-error-handler [errorHandlerConfig]="errorHandlerConfig">
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">
+				{{ t("patients_appointment") }}&nbsp;&nbsp;
+				<app-button [size]="'md'" [variant]="'icon'" (click)="collapse()">
+					<app-icon *ngIf="collapsed" [icon]="'drop-up'"></app-icon>
+					<app-icon *ngIf="!collapsed" collapsed [icon]="'drop-down'"></app-icon>
+				</app-button>
+			</div>
+
+			<div slotBlockCta class="h-[34px]">
+				<app-tab
+					[classRoot]="'tab-boxed'"
+					[tabs]="tabs"
+					[tabIndex]="selectedTabIndex"
+					[getActiveTab]="true"
+					[tabHeaderClass]="'px-4'"
+					(currentActiveTab)="tabChanged($event)">
+				</app-tab>
+			</div>
+			<div class="flex flex-col space-y-md" *ngIf="collapsed">
+				<div *ngIf="selectedTabIndex === 0">
+					<app-card [classRoot]="'card-table'">
+						<div class="card-top-bar">
+							<div class="flex items-center gap-xs">
+								<div *ngIf="filtersComboList.length">
+									<app-filters-combo
+										#comboFilter
+										[checkBoxStatus]="'checkbox-group combo-custom-checkbox'"
+										[activeFilter]="activeFilter"
+										[filtersConfig]="filtersComboList"
+										[filtersReset]="resetBtnFilter.value"
+										(filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+								</div>
+
+								<app-btn-date-filter
+									[filterConfig]="startDateFilterConfig"
+									[resetFilter]="resetBtnFilter"
+									(filterChanges)="startDateFilterEmit($event)">
+								</app-btn-date-filter>
+							</div>
+
+							<div class="card-cta">
+								<app-button [color]="'accent'">
+									<app-icon [icon]="'bulk-upload'"></app-icon>
+									<span>{{ t("Print All") }}</span>
+								</app-button>
+							</div>
+						</div>
+
+						<app-generic-table
+							[cellTemplate]="{
+                          status: this.statusTemplate,
+                          action: this.actionTemplate,
+                        }"
+							(pageChanged)="pageChanged($event)"
+							(sortChanged)="sortChanged($event)"
+							[length]="totalItems"
+							[data]="ListData"
+							[columns]="columns"
+							[isFilterEmpty]="isFilterEmpty"
+							[pageIndex]="pageNumber - 1"
+							[showToolbar]="true"
+							[isResultItemCountVisible]="true"
+							[showToolbar]="true"
+							[columnHideable]="true"
+							[columnSortable]="true"
+							[columnPinnable]="false"
+							[columnChangeType]="'submit'"
+							[headerTemplateCloseIcon]="'cross'"
+							[headerTemplateCloseIconColor]="'accent'"
+							[showColumnMenuFooter]="true"
+							[checkboxPosition]="'end'"
+							[isRowHover]="true">
+						</app-generic-table>
+					</app-card>
+				</div>
+				<div *ngIf="selectedTabIndex === 1">
+					<app-event-scheduler-demo></app-event-scheduler-demo>
+				</div>
+			</div>
+		</app-block-info>
+	</app-error-handler>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[size]="'md'"
+			[activeStatusIcon]="'status'"
+			[activeStatusIconShow]="true"
+			[activeStatusText]="row.is_active === 1 ? t('active') : t('inactive')"
+			[activeStatus]="row.is_active === 1 ? statusEnum.active : statusEnum.inactive"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta items-center">
+			<app-button [variant]="'icon'" [color]="'primary'" [size]="'sm'">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+			<app-button *ngIf="row.is_active !== -1" [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button (clicked)="onEditClicked(row.id)" [variant]="'menuItem'">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("Edit") }}</span>
+				</app-button>
+				<app-button [variant]="'menuItem'">
+					<app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("history_log") }}</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+</ng-container>
+
+<section>
+	<app-popover
+		#roomViewPopover="popover"
+		[fixedWidth]="600"
+		[fixedHeight]="400"
+		[isPopoverVisible]="isPopoverOpen"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'after']"
+		[classList]="'popover-radius-xs'"
+		[closeOnBackdropClick]="false">
+		<section class="p-8">
+			<app-custom-appointment-combo-filter (canceling)="cancelFilter()"></app-custom-appointment-combo-filter>
+		</section>
+	</app-popover>
+</section>

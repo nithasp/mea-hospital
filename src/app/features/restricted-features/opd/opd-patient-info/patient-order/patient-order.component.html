@@ -1,0 +1,338 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-info-layout
+		[addMultipleCard]="true"
+		[showMedicalRecords]="true"
+		[showCompleteVisit]="true"
+		[showSaveAll]="false"
+		[showMedProfile]="true">
+		<div *ngIf="activeLanguage$ | async as activeLanguage" class="flex flex-col space-y-md">
+			<div class="bg-card" *ngIf="!isViewOnly">
+				<app-block-info>
+					<div slotBlockTitle class="py-sm">{{ t("new_patient_orders") + " : " }}</div>
+
+					<div slotBlockCta class="flex gap-x-sm">
+						<ng-container *ngIf="currentModule != 'lab-report' && currentModule != 'radiology-report'">
+							<ng-container *ngIf="currentPatientVisit?.patientId">
+								<app-button
+									*ngIf="{ activeMedicalPackages: activeMedicalPackages$ | async } as data"
+									[isLoading]="isActiveMedicalPackageCountLoading()"
+									[isDisabled]="isActiveMedicalPackageCountLoading()"
+									[variant]="'stroked'"
+									[status]="'white'"
+									[size]="'sm'"
+									(clicked)="openMedicalPackagesDialog()">
+									<app-icon [icon]="'plan-details'" [classRoot]="'text-primary-default'"></app-icon>
+									<span class="text-body3 text-accent-default">{{ t("medical_packages") }}</span>
+									<app-button *ngIf="data.activeMedicalPackages?.content?.length" [color]="'accent'" [size]="'xs'"
+										[isDisabled]="true">
+										<span class="text-primary-default"> + {{ (data.activeMedicalPackages?.content ?? []).length }}</span>
+									</app-button>
+								</app-button>
+							</ng-container>
+							<app-button
+								[variant]="'stroked'"
+								[status]="'white'"
+								[size]="'sm'"
+								[isLoading]="isPlacedOrdersLoading"
+								[isDisabled]="isPlacedOrdersLoading"
+								(clicked)="openReorderModal()">
+								<app-icon [icon]="'history'" [classRoot]="'text-primary-default'"></app-icon>
+								<span class="text-body3 text-accent-default">{{ t("re_order_previous_order") }}</span>
+							</app-button>
+							<app-button [variant]="'stroked'" [status]="'white'" [size]="'sm'" (clicked)="openFavoriteModal()">
+								<app-icon [icon]="'star-fill'" [classRoot]="'text-yellow-default'"></app-icon>
+								<span class="text-body3 text-accent-default">{{ t("all_favorites") }}</span>
+							</app-button>
+						</ng-container>
+					</div>
+					<div class="flex flex-col space-y-md">
+						<app-patient-order-create
+							#patientOrderCreateComp
+							[patientOrderForm]="patientOrderForm"
+							[reset]="resetCreateOrder"
+							[severityList]="severityList"
+							[outletsList]="outletsList"
+              [componentFrom]="patientOrderTpeEnum.PATIENT_ORDER"
+							[masterTypes]="masterTypes"
+							[staffTypes]="staffTypes"
+              [visitOrderType]="'OPD'"
+							[displayPreviousVisitMedicationAlert]="displayPreviousVisitMedicationAlert"
+							(blockingOrder)="blockingOrder($event)"
+							[reOrderData]="reOrderList"
+							(medicationOrderConfirmation)="medicationOrderConfirmation($event)"
+							(selectedCatalogChange)="setSelectedCatalog($event)"></app-patient-order-create>
+					</div>
+				</app-block-info>
+			</div>
+
+			<div
+				class="bg-card flex flex-row justify-end items-center gap-x-sm p-4 !mt-2"
+				*ngIf="selectedCatalogs.length > 0">
+				<app-button [color]="'accent'" [isDisabled]="isLoading" (clicked)="resetPlaceOrderForm()">
+					{{ t("Cancel") }}
+				</app-button>
+
+				<app-button
+					(clicked)="placeOrder()"
+					[isDisabled]="!(totalOrderCount > 0) || isLoading || blockOrderMedication"
+					[isLoading]="isLoading">
+					{{ t("place_order", { count: totalOrderCount }) }}
+					<app-icon [icon]="'check-light'"></app-icon>
+				</app-button>
+			</div>
+
+			<div class="bg-card">
+				<app-block-info>
+					<div slotBlockTitle class="py-sm">{{ t("placed_patient_orders") }}</div>
+
+					<div class="flex flex-col space-y-md">
+						<div class="flex flex-row gap-x-sm items-center">
+							<app-input-text
+								[control]="placedOrderSearchControl"
+								[placeholder]="t('search_order')"
+								[isSubscript]="false"
+								class="w-[30%]">
+								<div slotPrefix>
+									<app-icon class="text-primary-default mx-1" [icon]="'search'"></app-icon>
+								</div>
+								<div slotSuffix>
+									<app-icon
+										class="text-accent-300 mx-1 cursor-pointer"
+										(clicked)="resetPlacedOrderSearch()"
+										[icon]="'cross'"
+										[size]="'sm'"></app-icon>
+								</div>
+							</app-input-text>
+
+							<span>&nbsp;:&nbsp;</span>
+
+							<app-chip-set
+								[list]="catalogSearchChips"
+								[displayedChipCount]="catalogSearchChips.length"
+								[isScrollChip]="true"
+								[isClickable]="true"
+								[iconColor]="'text-primary-default'"
+								[size]="'xxl'"
+								[scrollableChipWidth]="'100%'"
+								[isScrollIconFilled]="true"
+								(chipItemClicked)="toggleSearchableCatalogs($event)"
+								class="overflow-hidden"></app-chip-set>
+						</div>
+
+						<ng-container *ngIf="!isPlacedOrdersLoading; else placedOrderLoading">
+							<ng-container *ngIf="!placedOrdersList.length; else placedOrdersListTemplate">
+								<app-block-empty
+									[isDefault]="false"
+									[description]="
+										t(placedOrderSearchControl.value ? 'no_data_found' : 'no_orders_placed')
+									"></app-block-empty>
+							</ng-container>
+						</ng-container>
+						<ng-template #placedOrderLoading>
+							<app-loader-content [isLoading]="true" class="min-h-[270px]"></app-loader-content>
+						</ng-template>
+
+						<ng-template #placedOrdersListTemplate>
+							<div class="flex flex-col">
+								<div class="px-2 {{ getSearchValue('radiology') ?? 'hidden' }}">
+									<app-radiology-orders
+										*ngIf="!!placedPatientOrderForm.controls.radiology.controls.items.length"
+										[radiologyForm]="placedPatientOrderForm.controls.radiology"
+										[mode]="mode()"
+                    [visitOrderType]="'OPD'"
+										[severityList]="severityList"
+                    (totalRadiologySelfPayPrice)="updateTotalSelfPayPrice($event, 0)"
+										(updateClicked)="radiologyUpdate($event)"></app-radiology-orders>
+								</div>
+
+								<div class="px-2 {{ getSearchValue('lab') ?? 'hidden' }}">
+									<app-lab-orders
+										*ngIf="!!placedPatientOrderForm.controls.lab.controls.items.length"
+										[labForm]="placedPatientOrderForm.controls.lab"
+										[mode]="mode()"
+                    [visitOrderType]="'OPD'"
+                    (totalLabSelfPayPrice)="updateTotalSelfPayPrice($event, 1)"
+										[severityList]="severityList"
+										[outletsList]="outletsList"
+										(updateClicked)="labOrderUpdate($event)"></app-lab-orders>
+								</div>
+
+								<div class="px-2 {{ getSearchValue('nutrition') ?? 'hidden' }}">
+									<app-nutrion-meal-orders
+										*ngIf="!!placedPatientOrderForm.controls.nutrition.controls.items.length"
+										[nutrionForm]="placedPatientOrderForm.controls.nutrition"
+										[mode]="mode()"
+                    (totalNutritionSelfPayPrice)="updateTotalSelfPayPrice($event, 2)"
+                    [visitOrderType]="'OPD'"
+										(updateClicked)="nutritionOrderUpdate($event)"></app-nutrion-meal-orders>
+								</div>
+
+								<div class="px-2 {{ getSearchValue('procedure_service') ?? 'hidden' }}">
+									<app-procedure-order
+										*ngIf="!!placedPatientOrderForm.controls.procedure.controls.items.length"
+										(updateClicked)="procedureUpdate($event)"
+										[procedureForm]="placedPatientOrderForm.controls.procedure"
+										[mode]="mode()"
+                    [visitOrderType]="'OPD'"
+                    (totalProcedureSelfPayPrice)="updateTotalSelfPayPrice($event, 3)"
+										[severityList]="severityList"
+										[masterTypes]="masterTypes"
+										[staffTypes]="staffTypes"></app-procedure-order>
+								</div>
+
+								<div class="px-2 {{ getSearchValue('supply') ?? 'hidden' }}">
+									<app-supply-order
+										*ngIf="!!placedPatientOrderForm.controls.supply.controls.items.length"
+										[supplyForm]="placedPatientOrderForm.controls.supply"
+										[mode]="mode()"
+                    [visitOrderType]="'OPD'"
+                    (totalSupplySelfPayPrice)="updateTotalSelfPayPrice($event, 4)"
+										[outletsList]="outletsList"
+										(updateClicked)="supplyOrderUpdate($event)"></app-supply-order>
+								</div>
+
+								<div class="px-2 {{ getSearchValue('medication') ?? 'hidden' }}">
+									<app-medication-orders
+										*ngIf="!!placedPatientOrderForm.controls.medication.controls.items.length"
+										[medicationForm]="placedPatientOrderForm.controls.medication"
+                    (totalMedicationSelfPayPrice)="updateTotalSelfPayPrice($event, 5)"
+										[mode]="mode()"
+                    [visitOrderType]="'OPD'"
+										[outletsList]="outletsList"
+										(updateClicked)="medicationOrderUpdate($event)"></app-medication-orders>
+								</div>
+
+                <div *ngIf="placedMedicalPackageForms.controls.length" class="{{ getSearchValue('medical_package') ?? 'hidden' }}">
+                  <div *ngFor="let placedMedicalPackageForm of placedMedicalPackageForms.controls; let i = index"
+                    class="flex flex-col gap-4 p-2">
+                    <app-expansion-panel [classRoot]="'body-padding-none'" [borderColor]="'border-transparent'"
+                      [showToggleButtonBeforeTittle]="true" [togglePosition]="'beforeName'"
+                      [toggleButtonClass]="'!m-0 !pr-0'" [isAction]="true">
+                      <div slotTitle class="inline-flex items-center gap-2 text-label2">
+                        <div class="inline-flex items-center gap-2 text-label2">
+                          <span class="text-label2 text-black">
+                            {{ activeLanguage === TranslationLanguageEnum.ENGLISH ?
+                            placedMedicalPackageForm.value.patient_medical_package!.package_name :
+                            placedMedicalPackageForm.value.patient_medical_package!.package_name_th
+                            }}
+                          </span>
+                          <app-chip-set [size]="'md'"
+                            [list]="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price ? 'Custom' : 'Actual Item'"
+                            [status]="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price ? StatusEnum.success : StatusEnum.purple"
+                            [isClickable]="false">
+                          </app-chip-set>
+                        </div>
+                      </div>
+
+                      <div slotAction class="inline-flex justify-between items-center w-full">
+                        <div class="inline-flex items-center gap-2">
+                          <div class="h-6 w-[1px] bg-hr-darker"></div>
+                          <p class="self-center text-label2 text-black">
+                            {{ t("select_date") + " : " + placedMedicalPackageForm.value.patient_medical_package!.select_date }}
+                          </p>
+                          <div class="h-6 w-[1px] bg-hr-darker"></div>
+                          <p *ngIf="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price" class="self-center text-label2 text-black">
+                            {{ t("total_package_price", { price: placedMedicalPackageForm.value.patient_medical_package!.total_package_price | formatPrice })
+                            }}
+                          </p>
+
+                          <app-button *ngIf="placedMedicalPackageForm.value.order_status !== PatientOrderStatusEnum.CANCELLED"
+                            [size]="'sm'" [variant]="'stroked'" (clicked)="cancelMedicalPackage(placedMedicalPackageForm)">
+                            <app-icon [icon]="'cancel'" [classRoot]="'text-primary-default'" [size]="'xs'"></app-icon>
+                            <span class="text-black">{{ t("cancel") }}</span>
+                          </app-button>
+                          <app-button *ngIf="placedMedicalPackageForm.value.order_status === PatientOrderStatusEnum.CANCELLED"
+                            class="col-span-full !pointer-events-auto" [tooltip]="placedMedicalPackageForm.value.order_canceled_reason!"
+                            [variant]="'icon'" [status]="'error'" [size]="'sm'">
+                            <app-icon [icon]="'info'" [size]="'sm'"></app-icon>
+                          </app-button>
+                        </div>
+                      </div>
+
+                      <div class="[&_app-button]:hidden [&_[role='rowgroup']_app-button]:!block [&_app-select]:!pointer-events-none">
+                        <div class="px-2">
+                          <app-radiology-orders
+                            *ngIf="!!placedMedicalPackageForm.controls.radiology.controls.items.length"
+                            [radiologyForm]="placedMedicalPackageForm.controls.radiology"
+                            [mode]="mode()"
+                            [visitOrderType]="'OPD'"
+                            [severityList]="severityList"
+                            [isCustomPrice]="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price"
+                            (totalRadiologySelfPayPrice)="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price ? undefined : updateTotalSelfPayPrice($event, 0)"
+                            (updateClicked)="radiologyUpdate($event)"></app-radiology-orders>
+                        </div>
+
+                        <div class="px-2">
+                          <app-lab-orders
+                            *ngIf="!!placedMedicalPackageForm.controls.lab.controls.items.length"
+                            [labForm]="placedMedicalPackageForm.controls.lab"
+                            [mode]="mode()"
+                            [visitOrderType]="'OPD'"
+                            (totalLabSelfPayPrice)="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price ? undefined : updateTotalSelfPayPrice($event, 1)"
+                            [severityList]="severityList"
+                            [outletsList]="outletsList"
+                            [isCustomPrice]="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price"
+                            (updateClicked)="labOrderUpdate($event)"></app-lab-orders>
+                        </div>
+
+                        <div class="px-2">
+                          <app-procedure-order
+                            *ngIf="!!placedMedicalPackageForm.controls.procedure.controls.items.length"
+                            (updateClicked)="procedureUpdate($event)"
+                            [procedureForm]="placedMedicalPackageForm.controls.procedure"
+                            [mode]="mode()"
+                            [visitOrderType]="'OPD'"
+                            (totalProcedureSelfPayPrice)="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price ? undefined : updateTotalSelfPayPrice($event, 3)"
+                            [severityList]="severityList"
+                            [masterTypes]="masterTypes"
+                            [staffTypes]="staffTypes"
+                            [isCustomPrice]="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price"
+                            ></app-procedure-order>
+                        </div>
+
+                        <div class="px-2">
+                          <app-supply-order
+                            *ngIf="!!placedMedicalPackageForm.controls.supply.controls.items.length"
+                            [supplyForm]="placedMedicalPackageForm.controls.supply"
+                            [mode]="mode()"
+                            [visitOrderType]="'OPD'"
+                            (totalSupplySelfPayPrice)="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price ? undefined : updateTotalSelfPayPrice($event, 4)"
+                            [outletsList]="outletsList"
+                            [isCustomPrice]="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price"
+                            (updateClicked)="supplyOrderUpdate($event)"></app-supply-order>
+                        </div>
+
+                        <div class="px-2">
+                          <app-medication-orders
+                            *ngIf="!!placedMedicalPackageForm.controls.medication.controls.items.length"
+                            [medicationForm]="placedMedicalPackageForm.controls.medication"
+                            (totalMedicationSelfPayPrice)="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price ? undefined : updateTotalSelfPayPrice($event, 5)"
+                            [mode]="mode()"
+                            [visitOrderType]="'OPD'"
+                            [outletsList]="outletsList"
+                            [isCustomPrice]="placedMedicalPackageForm.value.patient_medical_package!.is_custom_price"
+                            (updateClicked)="medicationOrderUpdate($event)"></app-medication-orders>
+                        </div>
+                      </div>
+                    </app-expansion-panel>
+                  </div>
+                </div>
+							</div>
+              <div class="p-2 flex justify-end items-center gap-2">
+                <span class="text-label5 font-bold text-primary-900">{{t('total_price')}} : </span>
+                <span>{{ (customMedicalPackagePriceTotal() + totalSelfPayPrice()) | formatPrice }}</span>
+              </div>
+						</ng-template>
+					</div>
+				</app-block-info>
+			</div>
+
+			<div class="bg-card border-t border-accent-200 !mt-0">
+				<app-update-at-info-v2
+					[type]="'created'"
+					[updatedAt]="createdAt"
+					[updatedBy]="createdBy"></app-update-at-info-v2>
+			</div>
+		</div>
+	</app-patient-info-layout>
+</ng-container>

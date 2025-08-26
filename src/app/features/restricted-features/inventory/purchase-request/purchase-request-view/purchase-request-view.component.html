@@ -1,0 +1,223 @@
+<ng-container *transloco="let t; read: 'inventoryPurchaseRequest'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+    <section class="flex justify-between">
+      <section class="w-fit bg-white mb-4">
+        <app-button [variant]="'stroked'" (clicked)="backToList()">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+      <section class="w-full flex justify-end gap-md">
+        <app-button [color]="'warn'" (clicked)="openCancelPR()" [isDisabled]="listingType == PRListEnum.COMPLETE || prData?.pr_status == prStatus.PO_GENERATE || prData?.pr_status == prStatus.CANCELLED || isLoading">
+          <app-icon [icon]="'cancel'"></app-icon>
+          <span>{{ t("cancel_pr") }}</span>
+        </app-button>
+        <app-button [status]="'white'" [isDisabled]="true">
+          <app-icon [icon]="'print'" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("print_pr") }}</span>
+        </app-button>
+      </section>
+    
+    </section>
+
+    <section class="overflow-auto">
+      <ng-container *ngIf="!isLoading; else loader">
+        <app-block-info [contentClass]="'bg-white'">
+          <div slotBlockTitle>{{ t("add_pr") }}{{" :"}}</div>
+          <div class="grid grid-cols-4 gap-x-4 gap-y-6">
+            <app-text-info  [title]="t('pr_no') + ' : '" [classRoot]="'text-accent-400'">
+              {{prData?.pr_no | isEmpty }}
+            </app-text-info>
+
+            <app-text-info  [title]="t('pr_type') + ' : '" [elementId]="'pr_type'">
+              {{prData?.pr_type_data?.name | isEmpty }}
+            </app-text-info>
+
+
+            <app-text-info [title]="t('stock_name') + ' : '" [elementId]="'stock_name'">
+              {{selectedStock?.stock_name | isEmpty}}
+            </app-text-info>
+
+            <app-text-info [title]="t('cost_center') + ' : '" [elementId]="'cost_center'">
+              {{selectedStock?.cost_center! | formatPrice | isEmpty}}
+            </app-text-info>
+
+            <app-text-info [title]="t('budget_type') + ' : '" [elementId]="'budget_type'">
+              {{prData?.budget_type | isEmpty}}
+            </app-text-info>
+
+            <app-text-info [title]="t('budget_sub_type') + ' : '" [elementId]="'budget_sub_type'">
+              {{prData?.budget_sub_type | isEmpty}}
+            </app-text-info>
+
+            <section class="col-span-1"></section>
+
+            <app-text-info [elementId]="'priority'" [title]="t('priority') + ' :'">
+              <app-chip-status [size]="'md'" [activeStatusIcon]="'status'" [activeStatusIconShow]="true"
+                [activeStatusText]="prData?.priority_name === priority.NORMAL ? t('normal') : t('urgent')"
+                [activeStatus]="prData?.priority_name === priority.NORMAL ? statusEnum.success : statusEnum.danger" [isClickable]="false">
+              </app-chip-status>
+            </app-text-info>
+
+            <app-text-info [elementId]="'pr-note'" [title]="t('pr_note') + ' :'" [class]="'col-span-2'">
+              <span class="text-accent-900"> {{ prData?.pr_notes | isEmpty }}</span>
+            </app-text-info>
+
+              
+            <app-text-info [title]="t('document_file') + ' : '">
+              <span *ngIf="!prData?.pr_document_detail" class="text-accent-900">{{t('no_document')}}</span>
+              <app-block-info-detail  *ngIf="prData?.pr_document_detail"  [cardImg]="true" [size]="'no-padding'">
+                <div slotCardImg>
+                  <img [height]="200" [src]="prData?.pr_document_type === 'pdf' ? '/assets/images/pdf.png' : '/assets/images/attachment-dummy.jpg'" alt="image files" [width]="200" />
+                </div>
+                <div class="flex flex-col">
+                  <app-text-title [classRoot]="'text-accent-800 text-body2'" [spacingBottom]="'5px'" [isSemiBold]="false">
+                    {{ prData?.pr_document_detail?.original_file_name | isEmpty }}
+                  </app-text-title>
+                  <app-text-info [classRoot]="'text-body3 text-accent-400'"
+                    >{{ t("update_by") }} {{ prData?.pr_document_detail?.updated_by_name| titlecase }}
+                    {{ prData?.pr_document_detail?.updated_at | isEmpty }}</app-text-info
+                  >
+                </div>
+                <div class="mr-sm border-l border-hr pl-xs" slotCardAction>
+                  <app-progress-status-wrapper>
+                    <app-button [variant]="'basic'" (clicked)="downloadFile()">
+                      <app-icon [icon]="'download'"></app-icon>
+                    </app-button>
+                  </app-progress-status-wrapper>
+                </div>
+              </app-block-info-detail>
+            </app-text-info>
+
+            
+            
+          </div>
+        </app-block-info>
+
+        <app-block-info [contentClass]="'bg-white'">
+          <div slotBlockTitle class="flex items-center justify-between gap-3 p-1">
+            <span>
+              {{t("items_list")}}
+            </span>
+            
+            <app-input-radio [data]="itemOptions"
+            [class]="'flex items-center'"
+            [control]="itemControl"
+            ></app-input-radio>
+            
+          </div>
+
+          <div slotBlockCta>
+            <app-button [color]="'accent'" [size]="'sm'" [isDisabled]="listingType == PRListEnum.COMPLETE || prData?.pr_status == prStatus.PO_GENERATE || prData?.pr_status == prStatus.CANCELLED" (clicked)="editPr()">
+              <app-icon [icon]="'edit'" [classRoot]="'text-primary-default'"  [size]="'sm'"></app-icon>
+              <span>{{ t("edit") }}</span>
+            </app-button>
+          </div>
+
+          <app-card [classRoot]="'mt-4 card-table generic-table'">
+            <ng-container *ngIf="itemControl.value === prItemFreshnessEnum.EXISTING_ITEM">
+              <app-generic-table 
+                  [cellTemplate]="{
+                     id: idTemplate,
+                     pr_note: prNoteTemplate,
+                     vat_percent: vatPercentTemplate,
+                     inventory_item_id: itemIdNameTemplate,
+                     vendor_id_name: vendorIdNameTemplate
+                    }" 
+                 [elementId]="'purchase-request-table'"
+                 [class]="'max-h-[18rem]'" 
+                 [length]="prData.purchase_request_items.length"
+                 [data]="prData.purchase_request_items"
+                 [columns]="columns"
+                 [pageSize]="purchaseRequestItemConfig.page_size ?? 5"
+                 [isPaginationOnFrontEnd]="true"
+                 [pageSizeOptions]="[5,10,15]"
+                 [isResultItemCountVisible]="true">
+              </app-generic-table>
+            </ng-container>
+
+            <ng-container *ngIf="itemControl.value === prItemFreshnessEnum.NEW_ITEM">
+              <app-generic-table 
+                  [cellTemplate]="{
+                     id: idTemplate,
+                     pr_note: prNoteTemplate,
+                     vat_percent: vatPercentTemplate,
+                     inventory_item_id: itemIdNameTemplate,
+                     vendor_id_name: vendorIdNameTemplate
+                    }" 
+                 [elementId]="'purchase-request-table'"
+                 [class]="'max-h-[18rem]'" 
+                 [isPaginationOnFrontEnd]="true"
+                 [length]="prData.purchase_request_items.length"
+                 [data]="prData.purchase_request_items"
+                 [columns]="newItemColumns"
+                 [pageSize]="purchaseRequestItemConfig.page_size ?? 5"
+                 [pageSizeOptions]="[5,10,15]"
+                 [isResultItemCountVisible]="true">
+              </app-generic-table>
+            </ng-container>
+            
+          </app-card>
+
+          <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+            <span>{{ index + 1 }}</span>
+          </ng-template>
+              
+          <ng-template #prNoteTemplate let-col="colDef" let-index="index" let-row>
+            <app-note-popover [isOnlyView]="true" [notes]="row?.note ?? '-'" [isDisabled]="!row?.note">
+            </app-note-popover>
+          </ng-template>
+
+          <ng-template #vatPercentTemplate let-col="colDef" let-index="index" let-row>
+            <span *ngIf="prData?.item_type_name === prItemFreshnessEnum.EXISTING_ITEM && (row?.vendor_id || row?.vendor_name)">{{vatPercent | isEmpty}}</span>
+            <span *ngIf="prData?.item_type_name === prItemFreshnessEnum.NEW_ITEM && (row?.vendor_id || row?.vendor_name)">{{row?.vat_charges | isEmpty}}</span>
+          </ng-template>
+
+          <ng-template #itemIdNameTemplate let-col="colDef" let-index="index" let-row>
+            <span *ngIf="prData?.item_type_name === prItemFreshnessEnum.EXISTING_ITEM">
+              {{row?.inventory_item_id | isEmpty }} / {{row?.inventory_item_name | isEmpty}}
+            </span>
+            <span *ngIf="prData?.item_type_name === prItemFreshnessEnum.NEW_ITEM">{{row?.inventory_item_name | isEmpty}}</span>
+          </ng-template>
+
+          <ng-template #vendorIdNameTemplate let-col="colDef" let-index="index" let-row>
+            <span *ngIf="prData?.item_type_name === prItemFreshnessEnum.EXISTING_ITEM">
+              {{row?.vendor_id | isEmpty }} / {{row?.vendor_name | isEmpty}}
+            </span>
+            <span *ngIf="prData?.item_type_name === prItemFreshnessEnum.NEW_ITEM">{{row?.vendor_name | isEmpty}}</span>
+          </ng-template>
+
+          <ng-template #noResultTemplate>
+            <app-block-empty [isDefault]="false" [title]="t('no_data')" [description]="' '"></app-block-empty>
+          </ng-template>
+
+        </app-block-info>
+
+        <section *ngIf="prData?.pr_status === prStatus.PR_SENT" class="w-full flex justify-end mt-4">
+          <div class="bg-yellow-200">
+            <app-button [isDisabled]="true" [classRoot]="'!px-8'" [variant]="'stroked'">
+              <app-icon [icon]="'verify-check'" [classRoot]="'text-yellow-600'"></app-icon>
+              <span class="text-yellow-600">{{ t("sent") }}</span>
+            </app-button>
+          </div>
+        </section>
+
+        <section *ngIf="prData?.pr_status !== prStatus.PR_SENT" class="w-full flex justify-end mt-4">
+          <app-button [status]="'yellow'" [isLoading]="isSending" [classRoot]="'!px-8'" (clicked)="sendPr()" [isDisabled]="prData?.pr_status !== prStatus.PR_CREATED || isSending">
+            <app-icon [icon]="'vector'"></app-icon>
+            <span>{{ t("send") }}</span>
+          </app-button>
+        </section>
+
+
+      </ng-container>
+
+      <ng-template #loader>
+        <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+      </ng-template>
+
+    </section>
+  </div>
+
+</ng-container>
+

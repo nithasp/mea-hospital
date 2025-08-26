@@ -1,0 +1,22 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Certificates") }}</div>
+		<div *ngIf="isEditMode" slotBlockCta>
+			<app-button (clicked)="openCertificateModal(true)" variant="icon">
+				<app-icon [icon]="'add-new'"></app-icon>
+			</app-button>
+		</div>
+		<div class="flex flex-col gap-sm">
+			<ng-container *ngIf="isEditMode; else showCertificateForm">
+				<app-certificate-card
+					(deleteClicked)="deleteClickHandler($event)"
+					(editClicked)="editClickHandler($event)"
+					[viewData]="savedCertificates"
+					mode="view"></app-certificate-card>
+			</ng-container>
+			<ng-template #showCertificateForm>
+				<app-certificate-form [companyId]="organizationId" [showAddMoreOption]="true"></app-certificate-form>
+			</ng-template>
+		</div>
+	</app-block-info>
+</ng-container>

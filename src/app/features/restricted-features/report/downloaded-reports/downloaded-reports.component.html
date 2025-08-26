@@ -1,0 +1,79 @@
+<ng-container *transloco="let t; read: 'report'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table !rounded-none'">
+					<app-block-info [isBlockContent]="false">
+						<div class="inline-flex items-center gap-4" slotBlockTitle>
+							{{ t("downloaded_reports_list") }}
+							<app-page-filters (filtersReset)="onFiltersReset()"></app-page-filters>
+						</div>
+					</app-block-info>
+
+					<app-generic-table
+						[cellTemplate]="{
+							status: statusTemplate,
+							action: actionTemplate,
+							condition: conditionTemplate
+						}"
+						[data]="downloadedReportsList"
+						[columns]="columns"
+						[elementId]="'downloaded-reports-list'"
+						[isResultItemCountVisible]="true"
+						[length]="totalItems"
+						[pageIndex]="pageNumber - 1"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						(pageChanged)="pageChanged($event)">
+					</app-generic-table>
+
+					<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+						<app-chip
+							[size]="'md'"
+							[status]="statusColor.get(row.canDownloadStatus)!"
+							[iconSuffix]="row.status === DownloadedReportEnum.FAILED ? 'info' : ''"
+							[iconSuffixMessage]="row.errorReason"
+							[isClickable]="false">
+							{{ row.canDownloadStatus }}
+						</app-chip>
+					</ng-template>
+
+					<ng-template #conditionTemplate let-col="colDef" let-index="index" let-row>
+						<app-button size="sm" [color]="'accent'" (clicked)="openViewCondition(row)">
+							<app-icon icon="eye-open"></app-icon>
+							{{ t("view") }}
+						</app-button>
+					</ng-template>
+
+					<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+						<div class="flex gap-sm">
+							<app-button
+								[size]="'sm'"
+								[isDisabled]="row.canDownloadStatus !== DownloadedReportEnum.READY"
+								(clicked)="onDownloadReport(row)">
+								<app-icon icon="download"></app-icon>
+								{{ t("download") }}
+							</app-button>
+
+							<div *ngIf="row.canDownloadStatus === DownloadedReportEnum.FAILED">
+								<app-button
+                  [elementId]="'regenerate-report'"
+									[isDisabled]="isRegenerateLoading"
+                  [tooltip]="t('Re-Generate')"
+									(click)="regenerateReport(row.id)"
+									[classRoot]="'!bg-yellow-400'"
+									[size]="'sm'">
+									<app-icon  [icon]="'refresh'"></app-icon>
+								</app-button>
+							</div>
+						</div>
+					</ng-template>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

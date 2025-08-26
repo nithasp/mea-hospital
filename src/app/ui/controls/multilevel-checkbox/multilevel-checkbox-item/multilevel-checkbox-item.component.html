@@ -1,0 +1,72 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<app-accordion class="w-full expansion-panel-body-custom-style">
+		<app-expansion-panel
+			[isAction]="true"
+			[expanded]="data?.isChecked ?? false"
+			[classRoot]="'p-2'"
+			[headerClass]="
+				(!data?.isChecked ? 'bg-primary-highlight' : 'bg-primary-highlight border-l-2 border-primary-500') + ' hover:bg-primary-200'
+			">
+			<div slotTitle class="flex items-center">
+				<app-input-checkbox
+					[isChecked]="data?.isChecked ?? false"
+					[control]="mainCheckboxControl"
+					[labelTemplateRef]="parentLabel"
+					(selectionChanged)="checkboxChange($event);">
+					<ng-template #parentLabel>
+            <ng-container *ngIf="parentLabelTemplateRef;else defaultParentLabelTemplate">
+              <ng-container
+                [ngTemplateOutlet]="parentLabelTemplateRef"
+                [ngTemplateOutletContext]="{ item: data }"></ng-container>
+            </ng-container>
+
+            <ng-template #defaultParentLabelTemplate>
+              <div class="text-label3">
+                {{
+                  (data.label$ | async) ||
+                    (activeLanguage === translationLanguageEnum.THAI && data?.thai_value ? data.thai_value : data.value)
+                }}
+              </div>
+            </ng-template>
+					</ng-template>
+				</app-input-checkbox>
+			</div>
+
+			<div slotAction class="flex items-center gap-2">
+				<app-button [variant]="'basic'" [size]="'sm'" [isDisabled]="!isAnySelected" (clicked)="clearSelection()">
+					{{ t("clear_selection") }}
+				</app-button>
+			</div>
+
+			<div>
+				<ng-container *ngFor="let child of data.children; let index = index">
+					<app-input-checkbox
+						[isChecked]="child?.isChecked ?? false"
+						[labelTemplateRef]="childLabel"
+						[classRoot]="'size-sm p-2 hover:bg-light-blue-100 cursor-pointer'"
+            (selectionChanged)="childCheckboxChange($event, index)">
+						<ng-template #childLabel>
+              <ng-container *ngIf="childLabelTemplateRef;else defaultChildLabelTemplate">
+                <ng-container
+                  [ngTemplateOutlet]="childLabelTemplateRef"
+                  [ngTemplateOutletContext]="{ item: child }"></ng-container>
+              </ng-container>
+
+              <ng-template #defaultChildLabelTemplate>
+                <div class="w-60 h-8 flex items-center text-body3">
+                  {{
+                    (child.label$ | async) ||
+                      (activeLanguage === translationLanguageEnum.THAI && child?.thai_value
+                        ? child.thai_value
+                        : child.value)
+                  }}
+                </div>
+              </ng-template>
+  
+						</ng-template>
+					</app-input-checkbox>
+				</ng-container>
+			</div>
+		</app-expansion-panel>
+	</app-accordion>
+</ng-container>

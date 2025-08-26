@@ -1,0 +1,33 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<mat-card class="my-4 p-3">
+		<span class="font-medium text-primary-900 text-label2">{{ t("opd_prescription_template") + " : " }}</span>
+
+		<div>
+			<app-prescription-template-form
+				[prescriptionFormControl]="prescriptionFormControl"
+				[previewValues]="previewValues"
+				[previewConditionList]="previewConditionList"
+				[templateType]="'opd'"
+				[language]="'en'"
+				[conditionAddModeOn]="conditionAddModeOn"
+				(previewChanged)="previewChanged($event)"
+				(conditionAddModeChanged)="opdConditionAddModeChanged($event)"
+				(previewConditionChanged)="opdPreviewConditionChanged($event)">
+			</app-prescription-template-form>
+		</div>
+
+		<div>
+			<app-prescription-template-form
+				[prescriptionFormControl]="prescriptionFormControl"
+				[previewValues]="previewValues"
+				[previewConditionList]="previewConditionList"
+				[templateType]="'opd'"
+				[language]="'local'"
+				[conditionAddModeOn]="conditionAddModeOn"
+				(previewChanged)="previewChanged($event)"
+				(conditionAddModeChanged)="opdConditionAddModeChanged($event)"
+				(previewConditionChanged)="opdPreviewConditionChanged($event)">
+			</app-prescription-template-form>
+		</div>
+	</mat-card>
+</ng-container>

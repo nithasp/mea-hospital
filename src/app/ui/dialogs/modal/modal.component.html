@@ -1,0 +1,68 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<div class="{{ classRoot }}">
+		<div mat-dialog-title *ngIf="isDefaultHeaderVisible">
+			<div class="flex justify-between items-center h-full">
+				<div class="flex space-x-md items-center">
+					<span class="text-accent-500">{{ title }}</span>
+					<span *ngIf="titleSubHeader" class="text-muted text-label3">
+						<span class="text-accent-200 mr-md">|</span> {{ titleSubHeader }}</span
+					>
+				</div>
+				<ng-content select="[slotTitleCenter]"></ng-content>
+				<ng-container *ngIf="isClose; else action">
+					<div class="flex items-center gap-sm">
+						<app-button *ngIf="showPrint" (clicked)="onClickPrint()" [variant]="'basic'">
+							<app-icon [icon]="'print'"></app-icon>
+						</app-button>
+						<app-button
+							[color]="'accent'"
+							[mat-dialog-close]="false"
+							[size]="'md'"
+							[elementId]="'mod-close'"
+							[variant]="'icon'">
+							<app-icon [icon]="'cross'"></app-icon>
+						</app-button>
+					</div>
+				</ng-container>
+				<ng-template #action>
+					<ng-content select="[slotAction]"></ng-content>
+				</ng-template>
+			</div>
+		</div>
+		<ng-container *ngIf="templateHeader">
+			<ng-container *ngTemplateOutlet="templateHeader"></ng-container>
+		</ng-container>
+
+		<mat-dialog-content
+			[class.mat-dialog-no-padding]="isContentPaddingNone"
+			[class.mat-dialog-content-scroll]="isContentScrollable">
+			<ng-content></ng-content>
+		</mat-dialog-content>
+
+		<mat-dialog-actions *ngIf="isDefaultActionVisible" [align]="'end'" class="flex gap-cta">
+			<ng-container *ngIf="templateFooter; else showDefaultActions">
+				<ng-container *ngTemplateOutlet="templateFooter"></ng-container>
+			</ng-container>
+			<ng-template #showDefaultActions>
+				<app-button
+					(clicked)="cancelHandler($event)"
+					[elementId]="'mod-can'"
+					[mat-dialog-close]="false"
+					[variant]="'basic'">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ labelCancel || t("Cancel") }}</span>
+				</app-button>
+				<app-button
+					(clicked)="submitHandler($event)"
+					[elementId]="'mod-save'"
+					[isDisabled]="isLoading"
+					[isLoading]="isLoading"
+					[type]="'submit'">
+					<app-icon *ngIf="isPrefixIcon" [icon]="submitIcon"></app-icon>
+					<span>{{ labelSubmit || t("Save") }}</span>
+					<app-icon *ngIf="!isPrefixIcon" [icon]="submitIcon"></app-icon>
+				</app-button>
+			</ng-template>
+		</mat-dialog-actions>
+	</div>
+</ng-container>

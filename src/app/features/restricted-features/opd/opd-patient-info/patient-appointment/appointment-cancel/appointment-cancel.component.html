@@ -1,0 +1,33 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-dialog
+		[templateContent]="contant"
+		[descriptionClass]="'text-body2 font-normal text-accent-default'"
+		[templateFooter]="footer"
+		[description]="t('cancel_appointment_desc')"
+		[icon]="'cancel'"
+    [status]="'error'"
+		[title]="t('cancel_appointment')">
+	</app-dialog>
+
+	<ng-template #contant>
+		<app-input-textarea
+			[isRequired]="true"
+			[control]="reasonControl"
+			[label]="t('reason')"
+      [maxLength]="100"
+			[placeholder]="t('enter_reason')"></app-input-textarea>
+	</ng-template>
+	<ng-template #footer>
+    <app-button [color]="'accent'" [mat-dialog-close]="false">
+      <span class="text-accent-500">{{t('close')}}</span>
+    </app-button>
+		<app-button
+			(clicked)="submitCancel()"
+			[isDisabled]="isDeleting"
+			[isLoading]="isDeleting"
+			[color]="'warn'">
+			<app-icon [icon]="'cancel'"></app-icon>
+			<span>{{ t("Cancel") }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

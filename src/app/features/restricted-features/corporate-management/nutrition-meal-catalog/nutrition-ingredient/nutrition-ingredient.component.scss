@@ -1,0 +1,12 @@
+::ng-deep {
+	//TODO: remove important here, add input to get header class in component
+	.resultBlock {
+		.block-header {
+			@apply bg-card #{!important};
+		}
+
+		.mat-mdc-form-field-has-icon-suffix [matsuffix] {
+			display: block;
+		}
+	}
+}

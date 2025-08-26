@@ -1,0 +1,10 @@
+<div class="month-view">
+	<div class="header">
+		<div class="day-slot" *ngFor="let day of weekDays">{{ day }}</div>
+	</div>
+	<div class="content">
+		<div class="week" *ngFor="let week of weeks">
+			<div class="day-slot" *ngFor="let day of week">{{ day }}</div>
+		</div>
+	</div>
+</div>

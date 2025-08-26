@@ -1,0 +1,33 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'delete'"
+		[status]="'error'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('delete_confirm_title')">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<span> {{t('sure_to_delete_medical_record')}} </span>
+	</ng-template>
+
+	<ng-template #footer>
+    <div class="w-full border-y border-hr pt-2">
+      <div class="flex pb-4 mr-4 justify-end">
+        
+        <section class="flex gap-cta">
+          <app-button (clicked)="onClose()" [color]="'accent'">
+            <app-icon [icon]="'cancel'"></app-icon>
+            <span>{{ t("cancel") }}</span>
+          </app-button>
+          <app-button (clicked)="onDeleteMedicalRecord()" [color]="'warn'" [isDisabled]="isLoading">
+            <app-icon [icon]="'delete'"></app-icon>
+            <span>{{ t("delete") }}</span>
+          </app-button>
+        </section>
+      </div>
+    </div>
+
+	</ng-template>
+</ng-container>

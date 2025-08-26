@@ -1,0 +1,31 @@
+<div class="space-y-2 p-4 border-b border-hr" *transloco="let t; read: 'opd'">
+	<div class="flex items-center justify-between">
+		<h2 class="text-body2 text-blue-900 font-semibold">{{ t("Pain score") }} :</h2>
+		<div>
+			<app-button
+				[size]="'sm'"
+				[variant]="'flat'"
+				[status]="'neutral'"
+				classRoot="square-action-button"
+				(clicked)="addOnRemoved.emit(data?.idUlid)">
+				<app-icon [icon]="'cross'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+			</app-button>
+		</div>
+	</div>
+	<div>
+		<div class="bg-primary-highlight">
+			<div class="py-1.5 pl-2">
+				<p class="text-label4 font-medium text-blue-900">{{ t("Pain score") }} (0-10)</p>
+			</div>
+		</div>
+		<div class="py-1 pl-2">
+			<app-input-slider
+				class="pain-score-slider"
+				[control]="painScoreForm.controls.value"
+				[maxValue]="10"
+				[sliderOptionConfig]="sliderOptionConfig"
+				[classRoot]="'w-full flex items-center justify-between gap-x-xxs'"
+				[isRangeIndicator]="false"></app-input-slider>
+		</div>
+	</div>
+</div>

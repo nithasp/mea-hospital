@@ -1,0 +1,79 @@
+<ng-container *transloco="let t; read: 'inventoryMasterApprovalCommittee'">
+	<app-card>
+		<app-block-info>
+			<div slotBlockTitle>{{ t("committee_team") }}</div>
+
+			<app-error-handler (reloadPage)="loadTeamsList()" [errorHandlerConfig]="errorHandlerConfig">
+				<div class="flex mb-2 justify-between">
+					<div class="flex items-center gap-xs">
+						<app-page-filters
+							(filtersChanged)="handleFilters($event)"
+							[filterConfig]="filterConfig"
+							[filterFormData]="sessionFilterData"
+							(filtersEmpty)="isFilterEmpty = $event">
+						</app-page-filters>
+					</div>
+					<div class="card-cta">
+						<app-button [elementId]="'add-new-btn'" [size]="'md'" [color]="'accent'" (clicked)="onAddNew({})">
+							<app-icon [icon]="'add-new'"></app-icon>
+							{{ t("create_team") }}
+						</app-button>
+					</div>
+				</div>
+
+				<app-generic-table
+					[cellTemplate]="{
+						action: this.actionTemplate,
+						users: this.teamMemberTemplate
+					}"
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					[columns]="columns"
+					[data]="teamStaffList"
+					[isFilterEmpty]="isFilterEmpty"
+					[isResultItemCountVisible]="true"
+					[isLoading]="isLoading"
+					[isRowHover]="true"
+					[length]="totalItems"
+					[pageIndex]="pageNumber - 1">
+				</app-generic-table>
+
+				<ng-template #teamMemberTemplate let-col="colDef" let-index="index" let-row>
+					<!-- {{ row.users | json }} -->
+					<ng-container *ngIf="row.users.length > 1; else singleMemberTemplate">
+						<app-chip-set [list]="mapTeamMembersToChips(row.users)" [size]="'md'" [variant]="'basic'"></app-chip-set>
+					</ng-container>
+					<ng-template #singleMemberTemplate>
+						<p class="px-2">{{ row.users[0]?.user_info?.name | isEmpty }}</p>
+					</ng-template>
+				</ng-template>
+
+				<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+					<div class="flex justify-center">
+						<app-button
+							[elementId]="'teams-re-action' + index"
+							[color]="'primary'"
+							[matMenuTriggerFor]="menuOptions"
+							[variant]="'icon'">
+							<app-icon [icon]="'more'"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu">
+							<app-button [elementId]="'teams-re-edit' + index" [variant]="'menuItem'" (clicked)="onAddNew(row)">
+								<app-icon [icon]="'edit'" [classRoot]="'!text-primary-default'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("edit") }}</span>
+							</app-button>
+							<app-button
+								[elementId]="'teams-re-view' + index"
+								[variant]="'menuItem'"
+								[color]="'warn'"
+								(clicked)="openDeleteModal(row)">
+								<app-icon [icon]="'delete'" [classRoot]="'!text-warn-default'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("delete") }}</span>
+							</app-button>
+						</mat-menu>
+					</div>
+				</ng-template>
+			</app-error-handler>
+		</app-block-info>
+	</app-card>
+</ng-container>

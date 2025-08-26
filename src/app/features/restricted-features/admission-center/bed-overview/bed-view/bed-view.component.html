@@ -1,0 +1,32 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+  <app-sub-header *ngIf="patientId" slotPageHeader [classRoot]="'sub-header-profile'">
+    <app-patient-banner [isViewMode]="false" [patientId]="patientId" />
+  </app-sub-header>
+  <app-page>
+    <div>
+      <section class="w-fit bg-white mb-4">
+        <app-button [routerLink]="['/admission-center/bed-overview/bed-list']" [variant]="'stroked'">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+    </div>
+
+    <section *ngIf="!isLoading; else loaderTemplate">
+      <app-bed-appointment-accordion
+        [isEdit]="isEdit"
+        [admitRequestDetails]="admitRequestDetails">
+      </app-bed-appointment-accordion>
+      <div class="mt-4" *ngIf="admitRequestDetails?.admit_status?.name != admitRequestStatusEnum.PENDING || !isEdit">
+        <app-current-bed-detail
+          [isEdit]="isEdit"
+          [admitRequestDetails]="admitRequestDetails"
+          [currentBedDetail]="currentBedDetail">
+        </app-current-bed-detail>
+      </div>
+    </section>
+    <ng-template #loaderTemplate>
+      <app-loader-content [isLoading]="true"></app-loader-content>
+  </ng-template>
+  </app-page>
+</ng-container>

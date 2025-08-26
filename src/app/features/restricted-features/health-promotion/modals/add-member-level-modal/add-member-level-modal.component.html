@@ -1,0 +1,39 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-modal [templateFooter]="footer" [title]="t('add_member_level')">
+    <form [formGroup]="formGroupAddMemberLevel">
+      <div class="flex gap-form">
+        <div class="grid-form grid-cols-3 gap-form flex-1">
+          <app-select [isAsyncData]="false" [label]="t('Mission')" 
+          [control]="formGroupAddMemberLevel.controls.condition_id"
+          [options]="missionConditionOptions"
+            [placeholder]="t('Mission')">
+          </app-select>
+          <app-input-text [type]="'number'" [label]="t('Amount')" 
+          [control]="formGroupAddMemberLevel.controls.amount"
+          [placeholder]="t('Amount')">
+            <div *ngIf="unitSuffix" slotSuffix>{{ unitSuffix }}</div>
+          </app-input-text>
+          <app-select [isAsyncData]="false"
+          [control]="formGroupAddMemberLevel.controls.average_type"
+          [label]="t('average')" [options]="averageType" [placeholder]="t('average')">
+          </app-select>
+        </div>
+      </div>
+    </form>
+  </app-modal>
+  <ng-template #footer>
+    <div class="flex justify-between w-full">
+      <div>
+        <app-button [mat-dialog-close]="false" type="button" variant="stroked">
+          <app-icon [icon]="'cancel'"></app-icon>
+          <span>{{ t("Cancel") }}</span>
+        </app-button>
+      </div>
+      <div slotBlockCta class="demo-block">
+        <app-button (click)="addMission()" >
+          <app-icon [icon]="'check'"></app-icon>
+          <span>{{ t("Save") }}</span>
+        </app-button>
+      </div>
+    </div>
+  </ng-template></ng-container>

@@ -1,0 +1,69 @@
+<app-card
+	[Rounder]="'0'"
+	[isBorder]="false"
+	[classRoot]="'card-side-bar-complex'"
+	[style.max-width]="maxWidth"
+	[style.min-height]="minHeight"
+	[style.min-width]="minWidth">
+	<app-block-info
+		[style.max-width]="maxWidth"
+		[style.min-height]="minHeight"
+		[isBlockContent]="false"
+		[isCustomContent]="true">
+		<div slotBlockTitle>List</div>
+
+		<ng-container *ngIf="isLoading; else contentTemplate">
+			<!-- Loading State -->
+			<app-loader-content [isLoading]="true" [classRoot]="'h-40'"></app-loader-content>
+		</ng-container>
+
+		<ng-template #contentTemplate>
+			<!-- Check if Data is available -->
+			<ng-container *ngIf="data.data && data.data.length > 0; else defaultNoResult">
+				<!-- Data Available -->
+				<mat-tab-group animationDuration="0ms">
+					<mat-tab *ngFor="let tab of tabContents; let tabIndex = index" [label]="tab.label">
+						<cdk-accordion class="side-accordion">
+							<cdk-accordion-item
+								*ngFor="let visit of tab.visits; let visitIndex = index"
+								#accordionItem="cdkAccordionItem"
+								class="side-accordion-item"
+								[expanded]="visitIndex === 0">
+								<div class="side-accordion-item-header" (click)="accordionItem.toggle()">
+									{{ visit.visit_created_at | commonDateTime }}
+									<span class="ml-2 text-primary-default">Visit No: {{ visit.visit_no }}</span>
+									<app-icon
+										[classRoot]="'text-primary-default'"
+										[icon]="accordionItem.expanded ? 'drop-up' : 'drop-down'"></app-icon>
+								</div>
+								<div class="side-accordion-item-body" *ngIf="accordionItem.expanded">
+									<ul class="list-items">
+										<li
+											*ngFor="let item of visit.test_items; let itemIndex = index"
+											[ngClass]="{ 'item-active': item.isActive }"
+											(click)="setActiveItem(item)">
+											{{ item.test_name }}
+											<app-icon
+												[classRoot]="getStatusClass(item.status)"
+												[icon]="getStatusIcon(item.status)"></app-icon>
+										</li>
+									</ul>
+								</div>
+							</cdk-accordion-item>
+						</cdk-accordion>
+					</mat-tab>
+				</mat-tab-group>
+			</ng-container>
+
+			<!-- No Data Available -->
+			<ng-template #defaultNoResult>
+				<div class="py-4">
+					<app-block-empty
+						icon="warning"
+						[title]="'No record available'"
+						[description]="'Please check back later.'"></app-block-empty>
+				</div>
+			</ng-template>
+		</ng-template>
+	</app-block-info>
+</app-card>

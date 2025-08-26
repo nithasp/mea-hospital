@@ -1,0 +1,100 @@
+<div class="relative mb-12">
+	<app-accordion>
+		<app-expansion-panel
+			[isAction]="true"
+			[classRoot]="''"
+			[expanded]="true"
+			[showToggleButtonBeforeTittle]="true"
+			[tittleLabelClass]="'text-body3'"
+			[togglePosition]="'beforeName'"
+			[borderColor]="'purple'"
+			[toggleButtonClass]="'!mr-0 !pr-0'">
+			<div slotTitle class="flex items-center gap-1 w-full">
+				<span class="whitespace-nowrap">Admit Request : {{ paitentAdmitRequestData.doctorRequestName | isEmpty }}</span>
+				<app-chip-set [list]="'Admission'" [size]="'md'" [status]="'purple'"></app-chip-set>
+				<ng-container [ngSwitch]="paitentAdmitRequestData.status">
+					<ng-container *ngSwitchCase="'URGENT'">
+						<app-chip-set
+							[iconPrefix]="'priority-normal'"
+							[list]="'URGENT' | isEmpty"
+							[size]="'md'"
+							[status]="'warning'"></app-chip-set>
+					</ng-container>
+					<ng-container *ngSwitchDefault>
+						<app-chip-set
+							[iconPrefix]="'priority-normal'"
+							[list]="'Normal' | isEmpty"
+							[size]="'md'"
+							[status]="'primary'"></app-chip-set>
+					</ng-container>
+				</ng-container>
+			</div>
+			<div slotAction class="flex items-center gap-1">
+				<app-button [size]="'sm'" [color]="'accent'">
+					<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+					{{ "OPD Summary" }}
+				</app-button>
+			</div>
+
+			<div class="inline-flex items-center gap-1 pb-1">
+				<p class="text-body3">Department : {{ paitentAdmitRequestData.DepartmentName | isEmpty }}</p>
+				<div class="h-3 w-px border-r border-accent-300"></div>
+				<p class="text-body3">Station : {{ paitentAdmitRequestData.stationName | isEmpty }}</p>
+				<div class="h-3 w-px border-r border-accent-300"></div>
+				<p class="text-body3">Primary doctor : {{ paitentAdmitRequestData.primaryDoctor | isEmpty }}</p>
+			</div>
+
+			<hr />
+
+			<div class="inline-flex items-center gap-1 py-1">
+				<p class="text-body3">Date&Time</p>
+				<p class="text-body3">{{ paitentAdmitRequestData.date | isEmpty }}</p>
+				<div class="h-3 w-px border-r border-accent-300"></div>
+				<p class="text-body3">{{ paitentAdmitRequestData.time | isEmpty }}</p>
+				<div class="h-3 w-px border-r border-accent-300"></div>
+				<div class="inline-flex items-center gap-1">
+					<ng-container *ngFor="let ward of paitentAdmitRequestData.wards">
+						<app-chip-set [isClickable]="false" [list]="ward"></app-chip-set>
+					</ng-container>
+				</div>
+				<div class="h-3 w-px border-r border-accent-300"></div>
+				<div class="inline-flex items-center gap-1">
+					<ng-container *ngFor="let rooms of paitentAdmitRequestData.roomType">
+						<app-chip-set [isClickable]="false" [list]="rooms"></app-chip-set>
+					</ng-container>
+				</div>
+			</div>
+
+			<hr />
+
+			<div class="inline-flex items-center gap-1 py-1">
+				<p class="text-body3">Chief Complaint :</p>
+				<p class="text-body3">{{ paitentAdmitRequestData.chiefComplaint | isEmpty }}</p>
+			</div>
+
+			<hr />
+
+			<div class="inline-flex items-center gap-1 py-1">
+				<p class="text-body3">Diagnosis :</p>
+				<ng-container *ngFor="let diag of paitentAdmitRequestData.diagnosisList">
+					<app-chip-set [isClickable]="false" [list]="diag" [status]="'info'" [displayedChipCount]="1"></app-chip-set>
+				</ng-container>
+			</div>
+			<hr />
+			<div class="inline-flex items-center gap-1 py-1">
+				<p class="text-body3">Doctor amission note :</p>
+				<p class="text-body3">{{ paitentAdmitRequestData.doctorAdmitNote | isEmpty }}</p>
+			</div>
+		</app-expansion-panel>
+	</app-accordion>
+
+	<div class="absolute bottom-[-25px] w-full">
+		<div class="mx-4 h-px bg-[#e5e7eb]"></div>
+		<app-update-at-info-v2
+			[borderColor]="'border-status-purple'"
+			[border]="'bg-white rounded-br-[6px] rounded-bl-[6px] border-r border-r-[#e5e7eb] border-b-[#e5e7eb]'"
+			[updatedAt]="'dd-MM-yyyy, h:mm a'"
+			[updatedBy]="'Admin AA'">
+		</app-update-at-info-v2>
+	</div>
+</div>

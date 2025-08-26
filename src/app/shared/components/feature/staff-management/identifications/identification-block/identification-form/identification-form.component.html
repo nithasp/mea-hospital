@@ -1,0 +1,67 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-identification-card
+		[formData]="locallyAddedIdentification"
+		mode="edit"
+		(editClicked)="editIdentification($event)"
+		(deleteClicked)="deleteIdentification($event)"></app-identification-card>
+	<hr *ngIf="locallyAddedIdentification.length" class="gap-primary" />
+	<app-form-action-wrapper
+		(formAdded)="addNewForm($event)"
+		(formReset)="resetForm()"
+		[group]="identificationFormGroup"
+		[validatorFnConfig]="identificationFormValue"
+		[editIndex]="editIndex"
+		[showAddMoreOption]="!isEditMode">
+		<ng-container ngProjectAs="[form]">
+			<form [formGroup]="identificationFormGroup">
+				<div class="flex space-x-lg">
+					<div class="grid-form grid-cols-2 gap-form w-4/6">
+						<app-master-select
+							[type]="masterDataEnum.PERSON_IDENTITY_TYPE"
+							[control]="identificationFormGroup.controls.personIdentityType"
+							[elementId]="'staff-ident-type'"
+							[label]="t('ID Type')"
+							[placeholder]="t('ID Type')"
+							class="w-full">
+						</app-master-select>
+
+						<app-input-text
+							[control]="identificationFormGroup.controls.id"
+							[elementId]="'staff-ident-id'"
+							[label]="t('ID Number')"
+							[maxLength]="100"
+							[placeholder]="t('Enter ID Number')"></app-input-text>
+
+						<app-input-date
+							[control]="identificationFormGroup.controls.validFrom"
+							[elementId]="'staff-ident-isdt'"
+							[label]="t('Issue Date')"
+							[placeholder]="t('Issue Date')">
+						</app-input-date>
+
+						<app-input-date
+							[control]="identificationFormGroup.controls.validTo"
+							[elementId]="'staff-ident-exdt'"
+							[label]="t('Expire Date')"
+							[minDate]="identificationFormGroup.controls.validFrom.value"
+							[placeholder]="t('Expire Date')">
+						</app-input-date>
+					</div>
+					<div class="grow">
+						<app-file-upload
+							(fileProcessed)="fileProcessed($event)"
+							(fileRemoved)="removedDocs($event)"
+							[allowMultiple]="true"
+							[control]="identificationFormGroup.controls.documents"
+							[isRequired]="false"
+							[isEdit]="imageEdit"
+							[isReset]="imageReset"
+							[uploadEndPoint]="uploadImageEnum.STAFF_IDENTIFICATION"
+							type="default"
+							[label]="t('Upload ID')"></app-file-upload>
+					</div>
+				</div>
+			</form>
+		</ng-container>
+	</app-form-action-wrapper>
+</ng-container>

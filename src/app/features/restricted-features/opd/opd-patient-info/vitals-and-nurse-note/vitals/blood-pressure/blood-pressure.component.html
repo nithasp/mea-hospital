@@ -1,0 +1,111 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="space-y-2">
+		<h2 class="text-body2 text-blue-900 font-semibold">{{ t("Basic") }} :</h2>
+		<div>
+			<app-table-base
+				[columns]="['Date & Time', 'BP (mm Hg)', 'MAP', 'Temp(°c)', 'PR(bpm)', 'RR/min', 'O2Sat(%)', 'Note', '']"
+				[elementId]="'opd-basic-table'"
+				[classRoot]="'basic-table opd-basic-table'">
+				<ng-container *ngFor="let control of vitalBasicFormArray.controls; let i = index">
+					<tr>
+						<td>
+							<p class="text-body2 text-primary-default text-right font-normal whitespace-nowrap">
+								<span *ngIf="!control.value.idUlid">{{ t("New item") }}</span>
+								<span *ngIf="control.value.idUlid">
+									{{ control.controls?.dateTime?.value | commonDateTime : " " }}
+								</span>
+							</p>
+						</td>
+						<td width="20%">
+							<div class="mm-form-field">
+								<input
+									id="bp-systolic"
+									[formControl]="control.controls.vitals.controls.systolic.controls.value"
+									type="number"
+									[min]="0"
+									(blur)="calculateMAP(control)"
+									[placeholder]="t('BP')"
+									class="mm-form-field-details text-body2 inc-dec-remover" />
+								<div class="mm-separator">/</div>
+								<input
+									id="bp-diastolic"
+									[min]="0"
+									[formControl]="control.controls.vitals.controls.diastolic.controls.value"
+									type="number"
+									(blur)="calculateMAP(control)"
+									class="mm-form-field-details text-body2 inc-dec-remover" />
+							</div>
+						</td>
+						<td>
+							<span>{{ control.controls.vitals.controls.map.controls.value?.value | number : "1.2-2" | isEmpty }}</span>
+						</td>
+						<td>
+							<app-input-text
+								[type]="'number'"
+								[control]="control.controls.vitals.controls.temperature.controls.value"
+								[placeholder]="'°c'"
+								[isSubscript]="false"
+								[classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+						</td>
+						<td>
+							<app-input-text
+								[type]="'number'"
+								[control]="control.controls.vitals.controls.pulseRate.controls.value"
+								[placeholder]="t('PR')"
+								[isSubscript]="false"
+								[classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+						</td>
+						<td>
+							<app-input-text
+								[type]="'number'"
+								[control]="control.controls.vitals.controls.respiratoryRate.controls.value"
+								[placeholder]="t('RR')"
+								[isSubscript]="false"
+								[classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+						</td>
+						<td>
+							<app-input-text
+								[type]="'number'"
+								[control]="control.controls.vitals.controls.o2Sat.controls.value"
+								[placeholder]="t('02')"
+								[isSubscript]="false"
+								[classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+						</td>
+						<td>
+							<app-input-slide-toggle
+								[control]="control.controls.isNoteAdded"
+								[isTitle]="false"
+								[size]="'sm'"></app-input-slide-toggle>
+						</td>
+						<td>
+							<app-button
+								(clicked)="onControlRemoved(control, i)"
+								[size]="'sm'"
+								[variant]="'flat'"
+								[status]="'neutral'"
+								classRoot="square-action-button">
+								<app-icon [icon]="'cross'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+							</app-button>
+						</td>
+					</tr>
+					<tr *ngIf="!!control.controls.isNoteAdded.value">
+						<td colspan="1"></td>
+						<td colspan="8">
+							<app-input-text
+								[control]="control.controls.note"
+								[placeholder]="t('Note')"
+								[isSubscript]="false"
+								[size]="'sm'"></app-input-text>
+						</td>
+					</tr>
+				</ng-container>
+			</app-table-base>
+		</div>
+	</div>
+	<div>
+		<app-button [variant]="'dashed'" class="w-full" classRoot="w-full background-white" (clicked)="onAddItem()">
+			<app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+			<span class="text-accent-default">{{ t("Add item") }}</span>
+		</app-button>
+	</div>
+</ng-container>

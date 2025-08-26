@@ -1,0 +1,12 @@
+::ng-deep {
+	app-orrequest {
+    .block-info {
+      @apply flex flex-col;
+  
+      .block-header {
+        @apply flex justify-between items-center;
+        height: var(--block-header-height);
+      }
+    }
+	}
+}

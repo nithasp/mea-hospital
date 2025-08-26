@@ -1,0 +1,187 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-dialog
+		[icon]="'form-checked'"
+		[isTitleWithIcon]="true"
+		[templateHeader]="headerTemplate"
+		[templateContent]="contentTemplate"
+		[templateFooter]="footerTemplate"
+		[templateSubHeader]="subHeaderTemplate"
+		[isContentScrollGrid]="true"></app-dialog>
+
+	<ng-template #headerTemplate>
+		<div>
+			<h1 class="text-accent-default text-h5">{{ t("Re - Diagnosis") }}</h1>
+			<h2 class="text-body2">{{ t("See all Visits") }}</h2>
+		</div>
+	</ng-template>
+
+	<ng-template #subHeaderTemplate>
+		<div class="flex items-center justify-between mt-lg">
+			<div class="basis-80">
+				<app-input-text
+					[control]="reDiagnosisControl"
+					[placeholder]="t('Search')"
+					class="w-full"
+					[classRoot]="'bg-accent-100'">
+					<app-button [variant]="'icon'" slotPrefix>
+						<app-icon [icon]="'search'"></app-icon>
+					</app-button>
+				</app-input-text>
+			</div>
+			<div>
+				<app-button [variant]="'stroked'" [size]="'md'" [status]="'info'" [matMenuTriggerFor]="menu">
+					<span class="text-accent-default">{{ t("All Visits") }}</span>
+					<app-icon [icon]="'tune'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+
+	<ng-template #contentTemplate>
+		<div class="flex flex-col gap-md" id="rediagnosis-list">
+			<ng-container *ngFor="let diagnosis of groupedDiagnosisData">
+				<div class="pb-sm space-y-md" [id]="'visit-id-' + diagnosis.visitId">
+					<div>
+						<div class="flex items-center gap-x-xxs bg-primary-highlight py-2 px-4">
+							<span
+								class="text-body5 h-5 w-5 rounded-full bg-blue-100 text-primary-default flex items-center justify-center">
+								{{ t("OPD") }}
+							</span>
+							<h2 class="text-body2 text-blue-900 font-semibold">
+								{{ diagnosis.date | commonDate : "dd-MM-YYYY" }} : {{ diagnosis.date | commonDate : "HH:mm" }}
+							</h2>
+							<app-text-badge [size]="'sm'">
+								<span class="text-primary-default">{{ t("VN:") }} {{ diagnosis.visitId }}</span>
+							</app-text-badge>
+						</div>
+					</div>
+					<div class="space-y-md px-lg">
+						<ng-container *ngIf="diagnosis.diagnoses.length">
+							<div class="flex items-center gap-x-base">
+								<div class="flex items-center gap-x-base">
+									<h2 class="text-accent-default text-body2 font-medium whitespace-nowrap">{{ t("Diagnosis :") }}</h2>
+								</div>
+							</div>
+							<ng-container *ngFor="let item of diagnosis.diagnoses; let i = index">
+								<ng-container
+									*ngIf="item.diagnosisTypeValue === diagnosisEnum.PRINCIPLE_DIAGNOSIS"
+									[ngTemplateOutlet]="rediagnosisDiagnoses"
+									[ngTemplateOutletContext]="{ data: item, index: i }"></ng-container>
+							</ng-container>
+						</ng-container>
+						<ng-container *ngIf="diagnosis.diagnoses.length">
+							<div class="flex items-center gap-x-base">
+								<div class="flex items-center gap-x-base">
+									<app-button [size]="'sm'" [variant]="'flat'" [status]="'neutral'" classRoot="square-action-button">
+										<app-icon [icon]="'drop-down'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+									</app-button>
+								</div>
+								<div class="grow-1 border-t border-accent-100 w-full border-b-0 mt-0.5"></div>
+							</div>
+							<ng-container *ngFor="let item of diagnosis.diagnoses; let i = index">
+								<ng-container
+									*ngIf="item.diagnosisTypeValue !== diagnosisEnum.PRINCIPLE_DIAGNOSIS"
+									[ngTemplateOutlet]="rediagnosisDiagnoses"
+									[ngTemplateOutletContext]="{ data: item, index: i }"></ng-container>
+							</ng-container>
+						</ng-container>
+						<ng-template #rediagnosisDiagnoses let-item="data" let-i="index" let-isPrincipal="isPrincipal">
+							<div class="flex items-center gap-x-md">
+								<div>
+									<app-input-checkbox
+										(selectionChanged)="onCheckBoxClick($event, item)"
+										[color]="'primary'"
+										[isChecked]="item.isLock"></app-input-checkbox>
+								</div>
+								<div class="grow">
+									<app-block-action-detail
+										[bgColor]="'primary-highlight'"
+										[isBorder]="true"
+										[borderColor]="item.borderColor || ''">
+										<div slotCardDetail>
+											<div class="flex items-center gap-x-sm">
+												<span
+													class="bg-accent-100 px-xxs py-base rounded-xxs w-fit text-label4 inline-block text-accent-400"
+													>{{ item.icdType | isEmpty }}</span
+												>
+												<h2 class="text-body2 text-accent-default font-normal">
+													{{ t("Type :") }} {{ item.diagnosisTypeValue | isEmpty }}
+												</h2>
+											</div>
+										</div>
+										<div>
+											<h2 class="text-body2 text-accent-default font-medium">{{ item.title | isEmpty }}</h2>
+										</div>
+									</app-block-action-detail>
+								</div>
+							</div>
+						</ng-template>
+					</div>
+				</div>
+			</ng-container>
+		</div>
+	</ng-template>
+
+	<ng-template #footerTemplate>
+		<div class="flex items-center justify-end gap-x-sm">
+			<app-button [variant]="'flat'" [status]="'neutral'">
+				<app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-accent-default">Cancel</span>
+			</app-button>
+			<app-button (clicked)="onRediagnosis()">
+				<span>{{ t("Re - Diagnosis") }}{{ selectedDiagnosisCount ? "(" + selectedDiagnosisCount + ")" : "" }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<mat-menu #menu="matMenu" [xPosition]="'before'">
+		<div (click)="$event.stopPropagation()" class="h-[400px]">
+			<app-patient-review
+				[patientId]="currentPatientVisit.patientIdUlid"
+				[visitId]="currentPatientVisit.visitIdUlid"
+				[isParentCall]="true"
+				[apiCall]="diagnosisApiCall"
+				[isEdit]="isMyVisitToggled"
+				[isExpand]="true"
+				[isPaddingSmall]="true"
+				[isScrollGuideAd]="false"
+				[isExpandToggle]="false"
+				[isPatientReview]="false"
+				(selectedVisitId)="onTimelineClicked($event)"
+				[sidebarTitle]="t('Visit')">
+				<ng-container slotAction>
+					<div class="grid grid-cols-2 -ml-[5px]">
+						<app-input-checkbox
+							[color]="'primary'"
+							[isChecked]="true"
+							[label]="t('OPD')"
+							[classLabel]="'-ml-[2px]'"></app-input-checkbox>
+						<app-input-checkbox
+							[color]="'primary'"
+							[isChecked]="false"
+							[label]="t('IPD')"
+							[classLabel]="'-ml-[2px]'"></app-input-checkbox>
+					</div>
+					<div class="space-y-base">
+						<div class="flex items-center justify-between flex-shrink-0">
+							<h2 class="text-body2">{{ t("All Visits") }}</h2>
+							<app-input-slide-toggle
+								[size]="'sm'"
+								[isTitle]="false"
+								(toggleChange)="visitToggleChange($event)"
+								[isChecked]="!isMyVisitToggled"></app-input-slide-toggle>
+						</div>
+						<div class="flex items-center justify-between flex-shrink-0">
+							<h2 class="text-body2">{{ t("My Visits") }}</h2>
+							<app-input-slide-toggle
+								[size]="'sm'"
+								[isTitle]="false"
+								(toggleChange)="visitToggleChange($event, false)"
+								[isChecked]="isMyVisitToggled"></app-input-slide-toggle>
+						</div>
+					</div>
+				</ng-container>
+			</app-patient-review>
+		</div>
+	</mat-menu>
+</ng-container>

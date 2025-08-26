@@ -1,0 +1,13 @@
+<ng-container *transloco="let t; read: 'setting'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Room Type") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('General Admin') }, { label: t('Room Type') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<router-outlet></router-outlet>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

@@ -1,0 +1,26 @@
+:host {
+	::ng-deep {
+		input::-webkit-outer-spin-button,
+		input::-webkit-inner-spin-button {
+			-webkit-appearance: none;
+			margin: 0;
+		}
+
+		.mdc-text-field--disabled {
+			@apply bg-accent-100;
+		}
+
+		/* Firefox */
+		input[type="number"] {
+			-moz-appearance: textfield;
+		}
+
+		input {
+			text-align: center;
+		}
+
+		.mat-mdc-text-field-wrapper {
+			padding: 0 !important;
+		}
+	}
+}

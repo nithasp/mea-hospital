@@ -1,0 +1,99 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>View Patient</span>
+			<div slotHeaderBreadcrumb>
+				<!-- <app-breadcrumb
+					[items]="[{ label: t('Patient List'), url: ['..'] }, { label: t('View Patient') }]"></app-breadcrumb> -->
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-sub-header slotPageHeader [classRoot]="'sub-header-profile'">
+				<ng-container *ngIf="!isLoading;else loaderTemplate">
+					<app-patient-banner
+						(patientDetailResponse)="setCurrentPatient($event)"
+						(patientVisitResponse)="setCurrentVisit($event)"
+						(patientAdmissionResponse)="setCurrentAdmissionDetails($event)"
+						[visitId]="visitId"
+						[patientId]="patientId"
+						[admissionId]="admissionId" />
+				</ng-container>
+			</app-sub-header>
+
+			<ng-container *ngIf="!isLoading">
+				<div class="flex gap-sm h-full overflow-auto">
+					<!-- Sidebar -->
+					<div class="flex h-full bg-card overflow-auto min-w-fit">
+						<app-patient-review [patientId]="patientId" [visitId]="visitId"></app-patient-review>
+						<div class="h-full border-l border-hr">
+							<div class="tabs-nav-menu flex flex-col">
+								<div
+									class="tab"
+									[routerLink]="['/lab/patient-investigation/detail', idExam, 'visit-summary']"
+									routerLinkActive="active"
+									[routerLinkActiveOptions]="{ exact: false }">
+									{{ t("Visit Summary") }}
+								</div>
+								<div
+									class="tab"
+									[routerLink]="['/lab/patient-investigation/detail', idExam]"
+									routerLinkActive="active"
+									[routerLinkActiveOptions]="{ exact: true }">
+									Lab Request
+								</div>
+								<div
+									class="tab"
+									[routerLink]="['/lab/report-entry/detail', idExam]"
+									routerLinkActive="active"
+									[routerLinkActiveOptions]="{ exact: true }">
+									Lab Report
+								</div>
+								<div
+									class="tab"
+									[routerLink]="['patient-order']"
+									routerLinkActive="active"
+									[routerLinkActiveOptions]="{ exact: false }">
+									Patient Order
+								</div>
+								<div
+									*ngIf="patientId"
+									class="tab"
+									[routerLink]="['report', patientId]"
+									routerLinkActive="active"
+									[routerLinkActiveOptions]="{ exact: true }">
+									{{ t("report") }}
+								</div>
+								<div class="tab"
+									[routerLink]="['patient-appointment']"
+									routerLinkActive="active"
+									[routerLinkActiveOptions]="{ exact: true }">
+									{{ t("Appointment") }}
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Main Content -->
+					<div class="flex flex-col h-full overflow-auto w-full">
+						<div class="flex items-center justify-between mb-3">
+							<app-button [size]="'md'" [color]="'accent'" (click)="goBack()">
+								<app-icon [icon]="'arrow-left'" [size]="'sm'"></app-icon>
+								<span>Back</span>
+							</app-button>
+							<app-button [size]="'md'" [status]="'white'" (clicked)="medicalRecordDialog()">
+								<app-icon [icon]="'i-card'" class="text-primary-default" [size]="'sm'"></app-icon>
+								<span>{{ t("Medical records") }}</span>
+							</app-button>
+						</div>
+						<router-outlet></router-outlet>
+					</div>
+				</div>
+			</ng-container>
+
+			<ng-template #loaderTemplate>
+				<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+			</ng-template>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

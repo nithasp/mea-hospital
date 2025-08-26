@@ -1,0 +1,145 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-block-info>
+		<div slotBlockTitle>ข้อมูลผู้ป่วย</div>
+		<div slotBlockCta class="flex gap-sm">
+			<app-button *ngIf="!isReadOnly && !isViewMode" (clicked)="onClearPatientData()" [size]="'sm'" [color]="'accent'">
+				<app-icon [icon]="'cross'" [size]="'xs'"></app-icon>
+				<span>ล้างข้อมูล</span>
+			</app-button>
+		</div>
+		<form [formGroup]="formGroupPatient" *ngIf="!isReadOnly && !isViewMode; else formGroupPatientViewMode">
+			<div class="grid-form grid-cols-3 gap-form">
+				<app-input-text
+					[control]="formGroupPatient.controls.name"
+					[isReadOnly]="isReadOnly"
+					[label]="'ชื่อ - นามสกุล'"
+					[placeholder]="'ชื่อ - นามสกุล'">
+				</app-input-text>
+				<!-- <app-input-text
+					[control]="formGroupPatient.controls.sex"
+					[isReadOnly]="isReadOnly"
+					[label]="'เพศ'"
+					[placeholder]="'เพศ'"></app-input-text> -->
+				<app-select
+					[control]="formGroupPatient.controls.sex"
+					[isReadOnly]="isReadOnly"
+					[isAsyncData]="false"
+					[label]="'เพศ'"
+					[options]="[
+						{ id: 'ชาย', value: 'ชาย', data: null },
+						{ id: 'หญิง', value: 'หญิง', data: null }
+					]"
+					[placeholder]="'เพศ'">
+				</app-select>
+				<app-input-text
+					[control]="formGroupPatient.controls.age"
+					[isReadOnly]="isReadOnly"
+					[label]="'อายุ'"
+					[placeholder]="'อายุ'"></app-input-text>
+				<app-input-text
+					[control]="formGroupPatient.controls.citizen_id"
+					(focusEvent)="onFocusCitizenID($event)"
+					(blurEvent)="onBlurCitizenID($event)"
+					[isReadOnly]="isReadOnly"
+					[errorMaxLength]="t('Please enter 13 digit Citizen ID Number')"
+					[errorMinLength]="t('Please enter 13 digit Citizen ID Number')"
+					[errorPattern]="t('Please enter 13 digit Citizen ID Number')"
+					[label]="'บัตรประชาชน'"
+					[placeholder]="'บัตรประชาชน'"></app-input-text>
+
+				<app-input-text
+					*ngIf="!isPersonnelInside"
+					[control]="formGroupPatient.controls.passport_number"
+					[isReadOnly]="isReadOnly"
+					[label]="'เลขที่พาสปอร์ต'"
+					[placeholder]="'เลขที่พาสปอร์ต'"></app-input-text>
+
+				<!-- <app-input-text
+					*ngIf="isEmployee"
+					[control]="formGroupPatient.controls.position"
+					[isReadOnly]="isReadOnly"
+					[label]="'ตำแหน่ง'"
+					[placeholder]="'ตำแหน่ง'"></app-input-text>
+				<app-input-text
+					*ngIf="isEmployee"
+					[control]="formGroupPatient.controls.working_status"
+					[isReadOnly]="isReadOnly"
+					[label]="'สถานะทำงาน'"
+					[placeholder]="'สถานะทำงาน'"></app-input-text> -->
+
+				<!-- TODO: SCW22 update key division_id and add factor to API get options after BE update API -->
+				<app-select
+					*ngIf="!isPersonnelInside"
+					[control]="formGroupPatient.controls.division_id"
+					[isAsyncData]="false"
+					[isSearchable]="true"
+					[label]="'หน่วยงานที่เกี่ยวข้อง'"
+					[options]="divisionOptions"
+					[placeholder]="'หน่วยงานที่เกี่ยวข้อง'">
+				</app-select>
+
+				<app-input-text
+					[control]="formGroupPatient.controls.address"
+					[isReadOnly]="isReadOnly"
+					[label]="'ที่อยู่'"
+					[placeholder]="'ที่อยู่'"
+					class="col-span-2"></app-input-text>
+				<app-input-text
+					[control]="formGroupPatient.controls.mobile"
+					[isReadOnly]="isReadOnly"
+					(focusEvent)="onFocusPhone($event)"
+					(blurEvent)="onBlurPhone($event)"
+					[label]="'เบอร์โทร'"
+					[placeholder]="'เบอร์โทร'"></app-input-text>
+				<!-- TODO: SCW7 wait for BE update, and use relationships_text instead -->
+				<app-input-text
+					*ngIf="isReadOnly && !isEmployee"
+					[control]="formGroupPatient.controls.relationships_text"
+					[isReadOnly]="isReadOnly"
+					[label]="'เกี่ยวข้องกับพนักงานเป็น'"
+					[placeholder]="'เกี่ยวข้องกับพนักงานเป็น'"></app-input-text>
+				<!-- <ng-container [ngTemplateOutlet]="basicInfoForm"></ng-container> -->
+			</div>
+		</form>
+
+		<ng-template #formGroupPatientViewMode>
+			<div class="grid grid-cols-3 gap-y-md gap-x-md">
+				<app-text-info [title]="t('ชื่อ - นามสกุล')">{{
+					formGroupPatient.get("name")?.getRawValue() | isEmpty
+				}}</app-text-info>
+				<app-text-info [title]="t('เพศ')">{{ formGroupPatient.get("sex")?.getRawValue() | isEmpty }}</app-text-info>
+				<app-text-info [title]="t('อายุ')">{{ formGroupPatient.get("age")?.getRawValue() | isEmpty }}</app-text-info>
+				<app-text-info [title]="t('บัตรประชาชน')">{{
+					formGroupPatient.get("citizen_id")?.getRawValue()
+						? formatThaiCitizenID(formGroupPatient.get("citizen_id")?.getRawValue())
+						: (null | isEmpty)
+				}}</app-text-info>
+				<!-- <app-text-info [title]="t('ตำแหน่ง')">{{
+					formGroupPatient.get("position")?.getRawValue() | isEmpty
+				}}</app-text-info>
+				<app-text-info [title]="t('สถานะทำงาน')">{{
+					formGroupPatient.get("working_status")?.getRawValue() | isEmpty
+				}}</app-text-info> -->
+				<app-text-info *ngIf="!isPersonnelInside" [title]="t('เลขที่พาสปอร์ต')">{{
+					formGroupPatient.get("passport_number")?.getRawValue() | isEmpty
+				}}</app-text-info>
+
+				<app-text-info *ngIf="!isPersonnelInside" [title]="t('หน่วยงานที่เกี่ยวข้อง')">{{
+					formGroupPatient.get("division")?.getRawValue() | isEmpty
+				}}</app-text-info>
+
+				<app-text-info [title]="t('ที่อยู่')" class="col-span-2">{{
+					formGroupPatient.get("address")?.getRawValue() | isEmpty
+				}}</app-text-info>
+				<app-text-info [title]="t('เบอร์โทร')">{{
+					formGroupPatient.get("mobile")?.getRawValue()
+						? formatPhoneNumber(formGroupPatient.get("mobile")?.getRawValue())
+						: (null | isEmpty)
+				}}</app-text-info>
+				<app-text-info *ngIf="isPersonnelInside && !isEmployee" [title]="t('เกี่ยวข้องกับพนักงานเป็น')">{{
+					formGroupPatient.get("relationships_text")?.getRawValue() | isEmpty
+				}}</app-text-info>
+			</div>
+		</ng-template>
+	</app-block-info>
+</ng-container>

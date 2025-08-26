@@ -1,0 +1,210 @@
+{
+	"$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+	"version": 1,
+	"newProjectRoot": "projects",
+	"projects": {
+		"his-v2-frontend": {
+			"projectType": "application",
+			"schematics": {
+				"@schematics/angular:component": {
+					"style": "scss"
+				},
+				"@schematics/angular": {
+					"component": {
+						"skipTests": true
+					},
+					"service": {
+						"skipTests": true
+					}
+				}
+			},
+			"root": "",
+			"sourceRoot": "src",
+			"prefix": "app",
+			"architect": {
+				"build": {
+          "builder": "@angular-devkit/build-angular:browser-esbuild",
+          "options": {
+            "allowedCommonJsDependencies": [
+              "flat",
+              "lottie-web",
+              "copy-to-clipboard",
+              "filepond-plugin-file-encode",
+              "filepond-plugin-file-validate-size",
+              "filepond-plugin-file-validate-type",
+              "filepond-plugin-image-preview",
+              "filepond-plugin-file-poster",
+              "file-saver",
+              "pusher-js",
+              "socket.io-client",
+              "ngx-laravel-echo",
+              "jsbarcode",
+              "quill",
+              "jsqr",
+              "moment",
+              "qrcode",
+              "lodash"
+            ],
+            "outputPath": "dist/his-v2-frontend",
+            "index": "src/index.html",
+            "main": "src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "tsConfig": "tsconfig.app.json",
+            "serviceWorker": true,
+            "ngswConfigPath": "ngsw-config.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              "src/favicon.ico",
+              "src/assets",
+							{
+								"glob": "**/*",
+								"input": "node_modules/ngx-scanner-qrcode/wasm/",
+								"output": "./assets/wasm/"
+							}
+            ],
+            "styles": [
+              "src/styles.scss",
+              "./node_modules/swiper/swiper-bundle.css"
+            ],
+            "scripts": [
+              "./node_modules/swiper/swiper-bundle.js"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "5mb",
+                  "maximumError": "10mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "10kb",
+                  "maximumError": "25kb"
+                }
+              ],
+              "serviceWorker": true,
+              "outputHashing": "all"
+            },
+            "development": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "serviceWorker": false
+            },
+            "uat-mea": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.uat-mea.ts"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "5mb",
+                  "maximumError": "10mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "10kb",
+                  "maximumError": "25kb"
+                }
+              ],
+              "serviceWorker": true,
+              "outputHashing": "all"
+            },
+            "uat-pmc": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.uat-pmc.ts"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "5mb",
+                  "maximumError": "10mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "10kb",
+                  "maximumError": "25kb"
+                }
+              ],
+              "serviceWorker": true,
+              "outputHashing": "all"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+				"serve": {
+					"builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json",
+            "buildTarget": "his-v2-frontend:build"
+					},
+					"configurations": {
+            "production": {
+              "buildTarget": "his-v2-frontend:build:production"
+						},
+            "development": {
+              "buildTarget": "his-v2-frontend:build:development"
+						}
+					},
+					"defaultConfiguration": "development"
+				},
+				"extract-i18n": {
+					"builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "buildTarget": "his-v2-frontend:build"
+					}
+				},
+				"test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ],
+            "tsConfig": "tsconfig.spec.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              "src/favicon.ico",
+              "src/assets"
+            ],
+            "styles": [
+              "src/styles.scss",
+              "./node_modules/swiper/swiper-bundle.css"
+            ],
+            "scripts": [
+              "./node_modules/swiper/swiper-bundle.js"
+            ]
+          }
+        },
+				"lint": {
+					"builder": "@angular-eslint/builder:lint",
+					"options": {
+						"lintFilePatterns": [
+							"src/**/*.ts",
+							"src/**/*.html"
+						]
+					}
+				}
+			}
+		}
+	},
+	"cli": {
+		"schematicCollections": [
+			"@angular-eslint/schematics"
+		],
+		"analytics": false
+	}
+}

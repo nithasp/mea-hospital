@@ -1,0 +1,85 @@
+<!--// Create Form-->
+<ng-container *transloco="let t; read: 'ipd'">
+	<app-block-info *ngIf="!isViewOnly" classRoot="w-full" [isShowFooter]="true">
+		<div slotBlockTitle>
+			<span>{{ t("create_a_case_transfer") }}</span>
+		</div>
+
+		<div>
+			<div class="grid grid-cols-5 mb-4">
+				<app-text-info [title]="t('transfer_datetime')"
+					>{{ caseTransferForm.value.transferDate | commonDateTime }}
+				</app-text-info>
+				<app-text-info [title]="t('department')"
+					>{{ ipdRequestStateService.currentIPDAdmission?.department_name | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('ward')"
+					>{{ ipdRequestStateService.currentIPDAdmission?.bookedBed?.bed_info?.room_info?.ward?.ward_name | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('room')"
+					>{{ ipdRequestStateService.currentIPDAdmission?.bookedBed?.bed_info?.room_info?.room_number | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('bed')"
+					>{{ ipdRequestStateService.currentIPDAdmission?.bookedBed?.bed_info?.bed_no | isEmpty }}
+				</app-text-info>
+			</div>
+
+			<div class="grid grid-cols-3 gap-y-2">
+				<app-select
+					#doctor
+					[excludeItems]="[ipdRequestStateService.currentIPDAdmission?.doctor_uuid]"
+					[excludeSelectedItems]="true"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[isSetDefaultValue]="true"
+					[isRequired]="true"
+					[apiCall]="doctorListApi"
+					[control]="caseTransferForm.controls.doctor"
+					[label]="t('doctor')"
+					[placeholder]="t('doctor')">
+				</app-select>
+				<app-input-textarea
+					class="col-span-3"
+					[control]="caseTransferForm.controls.transferReason"
+					[label]="t('transfer_doctor_note')"></app-input-textarea>
+			</div>
+		</div>
+		<div slotBlockFooter>
+			<div class="flex justify-end gap-2 p-2 px-4">
+				<app-button size="md" status="neutral" (clicked)="cancel()">
+					{{ t("cancel") }}
+				</app-button>
+				<app-button size="md" [isLoading]="isSaving" (clicked)="save()" [isDisabled]="caseTransferForm.invalid">
+					<app-icon [icon]="'save'"></app-icon>
+					{{ t("save") }}
+				</app-button>
+			</div>
+		</div>
+	</app-block-info>
+
+	<!--// Case Transfer list-->
+	<app-block-info classRoot="w-full">
+		<div slotBlockTitle>
+			<span>{{ t("case_transfer_list") }}</span>
+		</div>
+		<app-generic-table
+			[cellTemplate]="{
+				view_note: viewNote
+			}"
+			[columns]="columns"
+			[data]="data"
+			[isResultItemCountVisible]="true"
+			[isLoading]="isLoading"
+			[isRowHover]="true"
+			[length]="totalItems"
+			[pageIndex]="pageNumber - 1">
+		</app-generic-table>
+
+		<ng-template #viewNote let-col="colDef" let-index="index" let-row>
+			<app-button [isDisabled]="!row?.view_note" variant="basic" size="sm" (clicked)="viewNoteDetails(row)">
+				<app-icon icon="note"></app-icon>
+				<span>Note</span>
+			</app-button>
+		</ng-template>
+	</app-block-info>
+</ng-container>

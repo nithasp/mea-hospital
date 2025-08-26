@@ -1,0 +1,60 @@
+<hospital-info-layout [isLoading]="isLoading" [lastUpdatedDate]="lastUpdatedDate" (onSave)="saveAll()">
+	<ng-container *transloco="let t; read: 'cms'">
+		<div class="card-detail">
+			<div class="card-detail-title flex">
+				<div>{{ t("Department List") }}</div>
+				<app-btns-primary-defualt
+					[label]="t('Add Service')"
+					btnClass="btns btns-default text-md"
+					iconClass="custom-icon ic-blue ic-md"
+					(clicked)="addCard()"></app-btns-primary-defualt>
+			</div>
+
+			<div class="card-detail-box">
+				<!-- Department list -->
+				<div class="card-list">
+					<div class="card" *ngFor="let card of cardList">
+						<div class="card-icon flex items-center">
+							<!-- <img *ngIf="card.icons; else defaultIcon" [src]="card.icons" width="32" height="32" alt="icon" /> -->
+							<ng-container *ngIf="card.icon_url; else defaultIcon">
+								<app-image-preview-v2
+									#imgPreview
+									[isAsync]="true"
+									[filePath]="card.icon_url"
+									[params]="card.icon_url"
+									[apiCall]="fetchFile"
+									[width]="'32px'"
+									[height]="'32px'"
+									[imageClass]="'object-contain'"></app-image-preview-v2>
+							</ng-container>
+
+							<ng-template #defaultIcon>
+								<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+									<circle cx="16" cy="16" r="16" fill="#E6F5FF" />
+									<path
+										d="M16.0001 9C16.2762 9 16.5001 9.22386 16.5001 9.5V14.7427L17.0001 15.0998V12.7196C17.0001 11.7699 17.77 11 18.7197 11C19.2444 11 19.7431 11.2693 20.1628 11.5922C20.5942 11.924 21.0099 12.3653 21.3793 12.821C22.1154 13.7287 22.7263 14.767 22.9585 15.3004C23.1352 15.7064 23.3524 16.4601 23.5155 17.312C23.6797 18.1691 23.7977 19.1694 23.756 20.0709C23.7159 20.938 23.5227 21.8618 22.9185 22.4012C22.2476 23.0001 21.2962 22.9571 20.1768 22.3974L18.382 21.5C17.5351 21.0765 17.0001 20.2109 17.0001 19.2639V16.3287L16.0001 15.6145L15.0001 16.3287V15.2142C14.8994 15.2141 14.7977 15.2444 14.7095 15.3074L12.2095 17.0931C11.9848 17.2536 11.9328 17.5659 12.0933 17.7906C12.2538 18.0153 12.566 18.0674 12.7908 17.9069L15.0001 16.3287L15.0001 19.2639C15.0001 20.2109 14.4651 21.0765 13.6181 21.5L11.8233 22.3974C10.704 22.9571 9.75256 23.0001 9.08165 22.4012C8.4775 21.8618 8.28422 20.938 8.24412 20.0709C8.20243 19.1694 8.32048 18.1691 8.48461 17.312C8.64776 16.4601 8.86491 15.7064 9.04162 15.3004C9.27383 14.767 9.88479 13.7287 10.6208 12.821C10.9903 12.3653 11.406 11.924 11.8373 11.5922C12.257 11.2693 12.7558 11 13.2805 11C14.2302 11 15.0001 11.7699 15.0001 12.7196V15.0998L15.5001 14.7427V9.5C15.5001 9.22386 15.7239 9 16.0001 9ZM19.2095 17.9069C19.4342 18.0674 19.7465 18.0153 19.907 17.7906C20.0675 17.5659 20.0155 17.2536 19.7908 17.0931L17.2908 15.3074C17.2025 15.2444 17.1008 15.2141 17.0001 15.2142L17.0001 16.3287L19.2095 17.9069Z"
+										fill="#00A8FF" />
+								</svg>
+							</ng-template>
+						</div>
+						<div class="card-content">
+							<p class="card-titles">{{ card.name }}</p>
+							<p class="card-captons">{{ card.work_time }}</p>
+							<p class="card-captons">{{ card.phone1 }}</p>
+							<p class="card-captons">{{ card.phone2 }}</p>
+
+							<div class="card-actions">
+								<app-button [variant]="'icon'" (click)="editCard(card)">
+									<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+								</app-button>
+								<app-button [variant]="'icon'" (click)="deleteCard(card)">
+									<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+								</app-button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</ng-container>
+</hospital-info-layout>

@@ -1,0 +1,45 @@
+import { IConcurrencyRequestV2 } from "../base/IConcurrencyV2";
+import { ICorpNutritionItem } from "./ICorpNutritionItem";
+import { IEnumData } from "./IEnumData";
+
+export interface IPatientOrderNutrition extends IConcurrencyRequestV2 {
+	order_item_id: number;
+  order_id: number;
+  nutrition_item: ICorpNutritionItem;
+  meal_group: IEnumData;
+	meal_sub_group: IEnumData;
+	instruction: string;
+  order_item_status: string;
+	quantity: number;
+  price: number;
+  station_uuid?: string;
+  station_name?: string;
+  department_name?: string;
+  ipd_order_type: string|any;
+  ipd_start_date: string;
+  ipd_start_time: string;
+  ipd_end_date: string;
+  ipd_note: string;
+  ipd_doctor_uuid: string;
+  ipd_is_on_behalf: boolean;
+  order_type: IEnumData;
+  type: string;
+  start_date_time: string;
+  end_date_time: string;
+  start_date:string;
+  isOpd? : boolean;
+  note: string;
+  on_behalf?:{id_ulid:string};
+  is_off: number;
+  off_by: string;
+  off_by_name: string | null;
+  self_pay: boolean;
+  item_opd_price: number;
+  item_ipd_price : number;
+  ipd_reimbursement_price: number;
+  opd_reimbursement_price: number;
+  billing_status?: IEnumData;
+  cancel_reason?:string;
+  off_date_time: string;
+  nutrition_unit_price?:number;
+}

@@ -1,0 +1,207 @@
+:root {
+	.mat-mdc-radio-button {
+		.mdc-radio {
+			width: 16px;
+			height: 16px;
+			padding: 0;
+
+			.mdc-radio__native-control:enabled + .mdc-radio__background .mdc-radio__inner-circle {
+				height: 16px;
+				width: 16px;
+			}
+
+			.mdc-radio__background {
+				&::before {
+					top: calc(-1 * (23px - 20px) / 2);
+					left: calc(0 * (40px - 20px) / 2);
+					width: 16px;
+					height: 16px;
+				}
+
+				.mdc-radio__outer-circle {
+					border-width: 1px;
+				}
+
+				.mdc-radio__inner-circle {
+					top: -2px;
+					left: -2px;
+				}
+			}
+
+			.mat-mdc-radio-touch-target {
+				width: 16px;
+				height: 16px;
+			}
+
+			.mdc-radio__native-control {
+				top: calc((46px - 40px) / 2);
+				right: calc((40px - 40px) / 2);
+				left: calc((48px - 40px) / 2);
+				width: 16px;
+				height: 16px;
+			}
+
+			.mdc-radio__native-control:enabled:not(:checked) + .mdc-radio__background .mdc-radio__outer-circle {
+				border-color: var(--accent-400);
+			}
+		}
+
+		.mdc-form-field {
+			@apply w-full;
+			& > label {
+				@apply ml-[6px] w-full truncate;
+			}
+		}
+
+		&.radio-chip {
+			@apply bg-accent-100 px-md py-xs rounded-xxs;
+
+			&.radio-light {
+				@apply bg-white;
+        --mdc-filled-radio-border-color: var( --tw-bg-opacity);
+        --mdc-filled-radio-color: var(--primary-500);
+				@apply shadow-sm;
+        background-color: var(--mdc-filled-radio-bg-color);
+        @each $status in $alert-status {
+          &.status-#{$status} {
+            .mdc-form-field {
+              color: var(--mdc-filled-radio-color);
+            }
+            --mdc-filled-radio-bg-color: var(--status-#{$status}-bg-default);
+            --mdc-filled-radio-color: var(--status-#{$status}-fg-default);
+          }
+        }
+
+				&.mat-mdc-radio-checked {
+					.mdc-form-field {
+						color: var(--mdc-filled-radio-color);
+					}
+				}
+			}
+
+			&.mat-mdc-radio-checked {
+        --mdc-filled-radio-border-color: var(--primary-500);
+        @apply shadow-sm border-l-2;
+        border-color: var(--mdc-filled-radio-border-color);
+        @each $status in $alert-status {
+          &.status-#{$status} {
+            .mdc-radio .mdc-radio__native-control:enabled:checked+.mdc-radio__background {
+              .mdc-radio__outer-circle, .mdc-radio__inner-circle {
+                border-color: var(--mdc-filled-radio-border-color);
+              }
+             
+            }
+            --mdc-filled-radio-border-color: var(--status-#{$status}-fg-default);
+            
+          }
+        }
+			}
+		}
+
+		//[radio style checkbox]
+		&.radio-checkbox {
+			.mdc-radio__outer-circle {
+				@apply rounded-[26%];
+			}
+
+			.mdc-radio__inner-circle {
+				@apply inline-block h-[9px] w-[5px] border-0 border-b-2 border-r-2 border-transparent rounded-none;
+			}
+
+			.mdc-radio__native-control:enabled + .mdc-radio__background .mdc-radio__inner-circle {
+				@apply h-[9px] w-[5px];
+			}
+
+			.mdc-radio .mdc-radio__background .mdc-radio__inner-circle {
+				@apply top-[2px] left-[5px];
+			}
+
+			.mdc-radio__native-control:checked + .mdc-radio__background .mdc-radio__inner-circle {
+				transform: rotateZ(45deg);
+			}
+		}
+
+		&.radio-checkbox-align-start {
+			.mdc-form-field {
+				@apply items-start;
+			}
+		}
+
+		&.radio-form-field {
+			.mdc-form-field {
+				@apply w-full;
+				.mdc-radio {
+					+ label {
+						@apply w-full;
+					}
+				}
+			}
+		}
+	}
+
+	.mdc-radio__background {
+		width: 16px;
+		height: 16px;
+	}
+
+	.mdc-radio__native-control:checked + .mdc-radio__background .mdc-radio__inner-circle {
+		transform: scale(0.3);
+	}
+
+	//[Radio input combine box] //
+	.radio-input-box {
+		.mdc-form-field {
+			@apply items-start mt-2 w-full;
+			.mdc-radio {
+				@apply mt-[1px];
+			}
+
+			& > label {
+				@apply flex-1;
+			}
+		}
+		&.radio-date-group-combo {
+			.date-control-wrapper {
+				.app-control {
+					.mat-mdc-form-field {
+						.mat-mdc-text-field-wrapper {
+							.mat-mdc-form-field-icon-suffix {
+								.mat-datepicker-toggle {
+									.mdc-icon-button {
+										.mat-ripple {
+											.mat-ripple-element {
+												background-color: transparent;
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		.radio-button-inner {
+			@apply flex flex-col;
+		}
+
+		.radio-item-inline {
+			.label-text {
+				@apply leading-none;
+			}
+			.radio-button-inner {
+				@apply flex flex-row items-center gap-sm;
+			}
+			.mdc-form-field {
+				@apply items-center;
+			}
+			.date-control-wrapper {
+				@apply m-0;
+			}
+			.radio-content-slot {
+				@apply flex-1;
+			}
+		}
+	}
+}

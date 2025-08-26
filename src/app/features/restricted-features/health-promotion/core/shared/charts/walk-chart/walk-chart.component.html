@@ -1,0 +1,23 @@
+
+<div class="walk-chart w-full bg-white p-3 rounded-[16px]">
+  <div class="walk-chart-header flex items-center justify-between">
+    <div class="button-tab">
+      <ng-container *ngFor="let item of buttonTab">
+        <app-button [ngClass]="item?.value == buttonTabValue ? 'active' : ''" (click)="handleButtonTab(item?.value)"
+        class="mr-2 walk-chart-button"
+          [variant]="'basic'" [isDisabled]="isLoading">
+          <span>{{item?.name}}</span>
+        </app-button>
+      </ng-container>
+    </div>
+  
+    <div class="datepicker">
+      <app-datepicker-month-year (getDatePayload)="getDatePayload($event)"></app-datepicker-month-year>
+    </div>
+  </div>
+  
+  <app-text-info class="text-[#23272E] text-h5">ภารกิจก้าวเดิน</app-text-info>
+
+  <div id="chartElem" class="w-full h-[400px] m-[-2rem_0_0_-1.8rem]
+  "></div>
+</div>

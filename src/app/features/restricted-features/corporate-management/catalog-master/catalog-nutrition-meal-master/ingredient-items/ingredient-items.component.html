@@ -1,0 +1,136 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+  <section class="flex flex-row items-center mt-4">
+		<span class="font-medium text-primary-900 mr-2">{{ t("ingredient_item") }} : </span>
+		<app-page-filters
+			[filterConfig]="filterConfig"
+			(filtersChanged)="handleFilters($event)"
+			(filtersEmpty)="isFilterEmpty = $event"
+			(filtersReset)="pageFilterReset($event)">
+		</app-page-filters>
+		<app-input-slide-toggle
+			[control]="showActiveItems"
+			[title]="t('active_items_only')"
+			(toggleChange)="showActiveItemToggle()"></app-input-slide-toggle>
+	</section>
+
+	<app-generic-form-table
+		class="mt-4 catalog-form-table"
+		[isLoading]="isLoading"
+		[isFullBorder]="true"
+		[columns]="columns"
+		[rawData]="formValues"
+		[formData]="rowsData"
+		[length]="totalItems"
+		[isResultItemCountVisible]="true"
+		(pageChanged)="pageChanged($event)"
+		(sortChanged)="sortChanged($event)"
+		[cellTemplate]="{
+			ingredient_item_name: ingredientItemNameTemplate,
+			nutrition_value_name: nutritionValueNameTemplate,
+			nutrition_value_is_active: valueStatusTemplate,
+			is_active: statusTemplate
+		}">
+	</app-generic-form-table>
+
+	<div class="flex justify-end mt-6">
+		<div class="multiple-entry-btn">
+			<span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+				<span>{{ t("add_more_intake") }}</span>
+			</span>
+			<app-button (clicked)="addRow()" [elementId]="'intake-add-more'" [color]="'accent'">
+				<app-icon [icon]="'plus'"></app-icon>
+				<span>{{ t("add_more") }}</span>
+			</app-button>
+		</div>
+	</div>
+
+	<ng-template #ingredientItemNameTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			[control]="row.controls.ingredient_item_name"
+			[placeholder]="t('Ingredient Item Name')"
+			[classField]="'borderless'"
+			[elementId]="'ingredient-item-name-' + index"
+			(keyupEnterEvent)="addRow()">
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #nutritionValueNameTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-col gap-2">
+			<ng-container *ngFor="let option of row.controls.nutrition_value_list.controls; let optionIndex = index">
+				<app-select
+					[control]="option.controls.nutrition_value_name"
+					[isAsyncData]="false"
+					[isInline]="false"
+					[showSubscriptChip]="false"
+					[isSearchable]="false"
+					[isMultiple]="false"
+					[isClearable]="false"
+					[isRequired]="true"
+					[showSideChecked]="false"
+					[options]="nutritionValuesList"
+					[labelTemplateRef]="labelTemplateRef"
+					[optionTemplateRef]="optionTemplateRef"
+					(selectionChanged)="selectionChangedEvent($event, index, optionIndex)"
+					class="w-full">
+					<ng-template #labelTemplateRef ng-optgroup-tmp let-index="index" let-item="data" let-search="search">
+						{{ item.id }}
+					</ng-template>
+					<ng-template #optionTemplateRef ng-option-tmp let-index="index" let-item="data" let-search="search">
+						{{ item.nutrition_value_name }}
+					</ng-template>
+				</app-select>
+			</ng-container>
+		</div>
+		<app-button [variant]="'basic'" [size]="'sm'" [classRoot]="'mb-3'" (clicked)="addNutritionValue(index)">
+			<app-icon [icon]="'add-new'"></app-icon>
+			{{ t("add_option") }}
+		</app-button>
+	</ng-template>
+
+	<ng-template #valueStatusTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-col">
+			<ng-container *ngFor="let option of row.controls.nutrition_value_list.controls; let optionIndex = index">
+				<div class="flex mt-1 justify-around h-14">
+					<app-input-slide-toggle
+						[control]="option.controls.is_active"
+						[isChecked]="option.controls.is_active.value"
+						[isToggleGray]="true"
+						[size]="'md'"
+						[title]="option.controls.is_active.value ? t('active') : t('inactive')"
+						[labelPosition]="'before'"
+						[elementId]="'is-active-' + index">
+					</app-input-slide-toggle>
+					<app-button
+						[variant]="'icon'"
+						[size]="'sm'"
+						*ngIf="row.controls.nutrition_value_list.controls.length !== 1"
+						(clicked)="removeNutritionvalueRow(index, optionIndex, option.controls.id.value)">
+						<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+					</app-button>
+				</div>
+			</ng-container>
+		</div>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex mt-1 justify-around h-14">
+			<app-input-slide-toggle
+				[control]="row.controls.is_active"
+				[isChecked]="row.controls.is_active.value"
+				[isToggleGray]="true"
+				[size]="'md'"
+				[title]="row.controls.is_active.value ? t('active') : t('inactive')"
+				[labelPosition]="'before'"
+				[elementId]="'is-active-' + index">
+			</app-input-slide-toggle>
+			<app-button
+				[variant]="'icon'"
+				[size]="'sm'"
+				*ngIf="formValues.length !== 1"
+				(clicked)="removeRow(index, row.controls.id.value)">
+				<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

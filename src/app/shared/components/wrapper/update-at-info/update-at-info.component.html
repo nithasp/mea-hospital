@@ -1,0 +1,12 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div
+		class="px-md {{ border }} {{ borderColor }} flex items-center gap-xxs text-muted {{
+			isVerticalSmall ? 'py-0' : 'py-xs'
+		}} ite">
+		<span> <app-icon [size]="'md'" [icon]="'history'"></app-icon> </span>
+		<span> {{ t("Updated on") }} :</span>
+		<span> {{ updatedAt | date : "dd-MM-yyyy, h:mm a" }} </span>
+		<span> {{ t("By") }}</span>
+		<span> {{ updatedBy ?? "N/A" | titlecase }} </span>
+	</div>
+</ng-container>

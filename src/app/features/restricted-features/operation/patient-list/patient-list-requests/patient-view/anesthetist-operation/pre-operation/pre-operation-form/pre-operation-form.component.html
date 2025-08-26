@@ -1,0 +1,553 @@
+<form [formGroup]="preOperationForm" (ngSubmit)="save()" *ngIf="preOperationForm.controls as control">
+  <app-block-info>
+    <div slotBlockTitle>{{ "Pre-Operation" }}</div>
+    <div slotBlockCta>
+      <!-- <app-button [color]="'accent'" [size]="'sm'" class="px-2" type="submit">
+				<app-icon [icon]="'save'"></app-icon>
+				<span>{{ "Save" }}</span>
+			</app-button>
+			<app-button [color]="'accent'" [size]="'sm'">
+				<app-icon [icon]="'print'"></app-icon>
+				<span>{{ "Print" }}</span>
+			</app-button> -->
+    </div>
+    <div class="w-full flex flex-col gap-2.5 p-2 pt-3">
+      <section class="flex flex-col px-4">
+        <div class="flex flex-row gap-4 p-2 items-center">
+          <label class="text-primary-900" for="oxygenInput">Oxygen :</label>
+          <app-input-radio [control]="control.oxygen" [data]="genderData" id="oxygenInput" [isTextNormal]="true"
+            [isSubscript]="false"></app-input-radio>
+        </div>
+        <div class="p-2 pr-0">
+          <app-input-textarea [control]="control.oxygenDescription" [label]="'Item :'"
+            [placeholder]="'Input text'"></app-input-textarea>
+        </div>
+      </section>
+
+      <section class="flex p-2">
+        <label class="text-primary-900" for="">Preanesthetic assessment at:</label>
+      </section>
+
+      <section class="flex flex-col px-2 py-4 gap-4">
+        <div class="flex flex-row gap-2">
+          <app-input-radio class="flex items-center vertical-radio-group" [control]="control.preanestheticAssessment"
+            [data]="appRoleStatus" [isTextNormal]="true" [isSubscript]="false"></app-input-radio>
+
+          <div class="flex flex-col gap-4 w-full">
+            <app-input-text [control]="control.preanestheticAssessmentWardDescription" [type]="'text'" [label]="'Ward'"
+              [placeholder]="'Input Text'" [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+              class="w-full">
+            </app-input-text>
+            <app-input-text [control]="control.preanestheticAssessmentOrDescription" [type]="'text'" [label]="'OR'"
+              [placeholder]="'Input Text'" [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+              class="w-full">
+            </app-input-text>
+            <app-input-text [control]="control.preanestheticAssessmentOpdDescription" [type]="'text'" [label]="'OPD'"
+              [placeholder]="'Input Text'" [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+              class="w-full">
+            </app-input-text>
+            <app-input-text [control]="control.preanestheticAssessmentRpxDescription" [type]="'text'" [label]="'RPX'"
+              [placeholder]="'Input Text'" [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+              class="w-full">
+            </app-input-text>
+            <app-input-text [control]="control.preanestheticAssessmentOtherDescription" [type]="'text'"
+              [label]="'Other'" [placeholder]="'Input Text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+              [isSubscript]="false" class="w-full">
+            </app-input-text>
+          </div>
+        </div>
+      </section>
+
+      <section class="px-4">
+        <app-accordion>
+          <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+            <div slotTitle class="text-blue-900 font-semibold">Vital Sign</div>
+            <div class="p-4 pr-0">
+              <app-vital-sign-input-table
+                [data]="control.vitalSignData.value | mapVitalSignDataToInputTable"></app-vital-sign-input-table>
+            </div>
+          </app-expansion-panel>
+        </app-accordion>
+      </section>
+
+      <section class="px-4">
+        <app-accordion>
+          <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+            <div slotTitle class="text-blue-900 font-semibold">Check-list</div>
+            <div class="flex flex-col gap-1 p-4 pr-0 pb-0">
+              <div class="flex flex-col gap-2">
+                <label class="text-primary-900" for="">Preanesthetic assessment at:</label>
+                <div class="flex flex-row gap-4">
+                  <app-input-radio class="flex items-center" [control]="control.psychologicalStatus" [isGrid]="true"
+                    [isGridCols]="5" [gridGap]="'sm'" [data]="psychologicalStatus" [isTextNormal]="true"
+                    [isSubscript]="false"></app-input-radio>
+                  <app-input-text [control]="control.psychologicalStatusOtherDescription" [type]="'text'"
+                    [label]="'Other'" [placeholder]="'Input Text'"
+                    [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false" class="flex-grow">
+                  </app-input-text>
+                </div>
+              </div>
+
+              <div class="flex flex-row gap-4 py-2">
+                <app-cascade-select *ngIf="control.preOperativesDiagnosisChild.value"
+                  [parentControl]="control.preOperativesDiagnosisParent"
+                  [placeholder]="'--Search pre-operative diagnosis--'" [parentTitle]="'Pre-operative Diagnosis'"
+                  [parentApi]="medicalCodeParent"
+                  [parentDefaultSelectedValue]="control.preOperativesDiagnosisParent.value"
+                  [childDefaultSelectedValue]="control.preOperativesDiagnosisChild.value"
+                  [childControl]="control.preOperativesDiagnosisChild" [parentFilters]="medicalCodeParentFilter"
+                  [childApi]="medicalCodeChlid" [isChildSearchable]="true" [childFilters]="medicalCodeChlidFilter"
+                  [isChildSelectionMultiple]="true" [childOptionTemplateRef]="preOperativeOptionTemplate"
+                  class="w-full">
+
+                </app-cascade-select>
+                <app-input-text [control]="control.proposedOperation" [type]="'text'" [label]="'Proposed operation'"
+                  [placeholder]="'Input Text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                  [isSubscript]="false" class="w-full">
+                </app-input-text>
+              </div>
+
+              <div class="flex flex-row gap-4">
+                <div class="flex flex-col gap-2 w-full">
+                  <label class="text-primary-900" for="">Previous anesthesia :</label>
+                  <div class="flex flex-row gap-4">
+                    <app-input-radio class="flex items-center vertical-radio-group"
+                      [control]="control.previousAnesthesia" [data]="yesNo" [isTextNormal]="true"
+                      [isSubscript]="false"></app-input-radio>
+                    <app-input-text [control]="control.previousAnesthesiaDescription" [type]="'text'" [label]="'Yes'"
+                      [placeholder]="'Input Text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                      [isSubscript]="false" class="w-full">
+                    </app-input-text>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2 w-full">
+                  <label class="text-primary-900" for="">Complication :</label>
+                  <div class="flex flex-row gap-4">
+                    <app-input-radio class="flex items-center vertical-radio-group" [control]="control.complication"
+                      [data]="yesNo" [isTextNormal]="true" [isSubscript]="false"></app-input-radio>
+                    <app-cascade-select *ngIf="control.complicationDescriptionChild.value"
+                      [parentControl]="control.complicationDescriptionParent" [placeholder]="'--Search complications--'"
+                      [parentTitle]="'Pre-operative Diagnosis'" [parentApi]="medicalCodeParent"
+                      [parentDefaultSelectedValue]="control.complicationDescriptionParent.value"
+                      [childDefaultSelectedValue]="control.complicationDescriptionChild.value"
+                      [childControl]="control.complicationDescriptionChild" [parentFilters]="medicalCodeParentFilter"
+                      [childApi]="medicalCodeChlid" [isChildSearchable]="true" [childFilters]="medicalCodeChlidFilter"
+                      [isChildSelectionMultiple]="true" [childOptionTemplateRef]="preOperativeOptionTemplate"
+                      class="w-full">
+                    </app-cascade-select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1 p-2">
+                <div class="flex flex-col gap-4 p-2">
+                  <div class="flex flex-row gap-2 p-1 items-center">
+                    <label class="text-primary-900" for="">Disease :</label>
+                    <app-input-radio class="flex items-center" [control]="control.disease" [data]="no"
+                      [isTextNormal]="true" [isSubscript]="false"></app-input-radio>
+                    <app-input-checkbox [control]="control.diseaseDm" [color]="'primary'" [isChecked]="false"
+                      [label]="'DM'"></app-input-checkbox>
+                    <app-input-checkbox [control]="control.diseaseHt" [color]="'primary'" [isChecked]="false"
+                      [label]="'HT'"></app-input-checkbox>
+                    <app-input-checkbox [control]="control.diseaseIhd" [color]="'primary'" [isChecked]="false"
+                      [label]="'IHD'"></app-input-checkbox>
+                    <app-input-checkbox [control]="control.diseaseCopd" [color]="'primary'" [isChecked]="false"
+                      [label]="'COPD'"></app-input-checkbox>
+                  </div>
+                  <div class="flex flex-row gap-2 items-center justify-end pe-2 ps-[70px]">
+                    <app-input-checkbox [control]="control.diseaseOther" [color]="'primary'" [isChecked]="false"
+                      [label]="'Other'"></app-input-checkbox>
+                    <app-input-text [control]="control.diseaseOtherDescription" [type]="'text'" [label]="'Other'"
+                      [placeholder]="'Input Text'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                      [isSubscript]="false" class="w-full">
+                    </app-input-text>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-4 p-2">
+                  <div class="flex flex-row gap-2 p-1 items-center">
+                    <label class="text-primary-900" for="">Family history :</label>
+                    <app-input-radio class="flex items-center" [control]="control.familyHistory" [data]="no"
+                      [isTextNormal]="true" [isSubscript]="false"></app-input-radio>
+                  </div>
+                  <app-family-history-input-table [data]="
+											control.familyHistoryPastDiseases.value | mapFamilyHistoryDataToInputTable
+										"></app-family-history-input-table>
+                </div>
+
+                <div class="flex flex-col gap-2 p-2">
+                  <div class="flex flex-row gap-2 p-1 items-center">
+                    <label class="text-primary-900" for="">Current medications :</label>
+                    <app-input-radio class="flex items-center" [control]="control.currentMedications" [data]="no"
+                      [isTextNormal]="true" [isSubscript]="false"></app-input-radio>
+                  </div>
+                  <app-input-textarea [control]="control.currentMedicationsDescription"
+                    [label]="'Current medications :'" [placeholder]="'Input text'"></app-input-textarea>
+                </div>
+
+                <app-accordion class="border-b border-hr">
+                  <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+                    <div slotTitle class="flex flex-row gap-4 items-center">
+                      <span class="text-blue-900 font-semibold"> Allergy :</span>
+                      <app-input-radio [control]="control.allergy" [data]="yesNo" [isTextNormal]="true"
+                        [isSubscript]="false"></app-input-radio>
+                    </div>
+                    <div class="p-4 pr-0">
+                      <app-input-textarea [control]="control.allergyDescription" [label]="'Allergy :'"
+                        [placeholder]="'Input text'"></app-input-textarea>
+
+                      <div class="flex flex-col gap-2 px-1 py-2">
+                        <div class="flex flex-row gap-2 items-center">
+                          <label class="text-primary-900" for="">Habit :</label>
+                          <app-input-radio class="flex items-center" [control]="control.habit" [data]="none"
+                            [isTextNormal]="true" [isSubscript]="false"></app-input-radio>
+                        </div>
+                        <div class="flex flex-row px-1 whitespace-nowrap items-center">
+                          <app-input-checkbox class="flex-grow" [control]="control.habitAlcohol" [color]="'primary'"
+                            [isChecked]="false" [label]="'Alcohol'"></app-input-checkbox>
+                          <app-input-checkbox class="flex-grow" [control]="control.habitSmoking" [color]="'primary'"
+                            [isChecked]="false" [label]="'Smoking'"></app-input-checkbox>
+                          <app-input-checkbox class="flex-grow" [control]="control.habitDrugsAbuse" [color]="'primary'"
+                            [isChecked]="false" [label]="'Drugs abuse'"></app-input-checkbox>
+                          <div class="flex flex-row gap-4 flex-grow items-center">
+                            <app-input-checkbox [control]="control.habitHerbSupplement" [color]="'primary'"
+                              [isChecked]="false" [label]="'Herd / Supplement '"></app-input-checkbox>
+                            <app-input-text [control]="control.habitHerbSupplementDescription" [type]="'text'"
+                              [label]="'Herb / Supplement'" [placeholder]="'Input herb / Supplement'"
+                              [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+                              class="w-full">
+                            </app-input-text>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="flex flex-col gap-2 px-1 py-2">
+                        <label class="text-primary-900" for="">Functional class :</label>
+                        <app-input-radio class="flex items-center" [control]="control.functionalClass" [isGrid]="true"
+                          [isGridCols]="4" [gridGap]="'xl'" [data]="numberChoices" [isTextNormal]="true"
+                          [isSubscript]="false"></app-input-radio>
+                      </div>
+
+                      <div class="flex flex-row">
+                        <div class="p-3 flex-grow">
+                          <app-input-date [control]="control.lmp" [label]="'LMP'" [placeholder]="'DD-MM-YY'"
+                            [isSubscript]="false"></app-input-date>
+                        </div>
+                        <div class="flex flex-row gap-2 p-3 flex-grow items-center">
+                          <label class="text-primary-900" for="">Contact lens :</label>
+                          <app-input-radio [control]="control.contactLens" [data]="yesNo" [isTextNormal]="true"
+                            [isSubscript]="false"></app-input-radio>
+                        </div>
+                      </div>
+                    </div>
+                  </app-expansion-panel>
+                </app-accordion>
+
+                <app-accordion>
+                  <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+                    <div slotTitle class="text-blue-900 font-semibold">Airway evaluation</div>
+                    <div class="flex flex-col px-2 gap-2">
+                      <div class="flex flex-row gap-4 items-center">
+                        <label class="text-primary-900 w-[230px]" for="">Mallampati grade :</label>
+                        <app-input-radio class="flex items-center" [control]="control.mallampatiGrade" [isGrid]="true"
+                          [isGridCols]="4" [gridGap]="'xl'" [data]="numberChoices" [isTextNormal]="true"
+                          [isSubscript]="false"></app-input-radio>
+                      </div>
+
+                      <div class="flex flex-row gap-4 items-center">
+                        <label class="text-primary-900 w-[230px]" for="">Thyromental distance :</label>
+                        <app-input-radio class="flex items-center" [control]="control.thyromentalDistance"
+                          [isGrid]="true" [isGridCols]="2" [gridGap]="'xl'" [data]="thyromentalDistance"
+                          [isTextNormal]="true" [isSubscript]="false"></app-input-radio>
+                      </div>
+
+                      <div class="flex flex-row gap-4 items-center">
+                        <label class="text-primary-900 w-[230px]" for="">Mouth opening :</label>
+                        <app-input-radio class="flex items-center" [control]="control.mouthOpening" [isGrid]="true"
+                          [isGridCols]="2" [gridGap]="'xl'" [data]="mouthOpening" [isTextNormal]="true"
+                          [isSubscript]="false"></app-input-radio>
+                      </div>
+
+                      <div class="flex flex-row gap-4 items-center">
+                        <label class="text-primary-900 w-[230px]" for="">Patency of nears :</label>
+                        <app-input-radio class="flex items-center" [control]="control.patencyOfNears" [isGrid]="true"
+                          [isGridCols]="2" [gridGap]="'xl'" [data]="yesNo" [isTextNormal]="true"
+                          [isSubscript]="false"></app-input-radio>
+                      </div>
+
+                      <div class="flex flex-row gap-4 items-center">
+                        <label class="text-primary-900 w-[230px]" for="">Prominent incisior :</label>
+                        <app-input-radio class="flex items-center" [control]="control.prominentIncisior" [isGrid]="true"
+                          [isGridCols]="2" [gridGap]="'xl'" [data]="yesNo" [isTextNormal]="true"
+                          [isSubscript]="false"></app-input-radio>
+                      </div>
+
+                      <div class="flex flex-row gap-4 items-center">
+                        <label class="text-primary-900 w-[230px]" for="">Limitation of head/neck motility :</label>
+                        <app-input-radio class="flex items-center" [control]="control.limitationOfHeadAndNeckMotility"
+                          [isGrid]="true" [isGridCols]="2" [gridGap]="'xl'" [data]="yesNo" [isTextNormal]="true"
+                          [isSubscript]="false"></app-input-radio>
+                      </div>
+
+                      <div class="flex flex-row gap-4 items-center">
+                        <label class="text-primary-900 w-[230px]" for="">Artificial airway :</label>
+                        <app-input-radio class="flex items-center flex-grow" [control]="control.artificialAirway"
+                          [cssClass]="'radio-form-field last:flex-grow'" [classRoot]="'w-full'"
+                          [data]="artificialAirway" [isTextNormal]="true" [isSubscript]="false"
+                          [labelTemplateRef]="artificialAirwayTemplate">
+                          <ng-template #artificialAirwayTemplate let-item="item">
+                            <ng-container [ngSwitch]="true">
+                              <ng-container *ngSwitchCase="item.label === 'Other'">
+                                <div class="flex flex-row gap-2 items-center">
+                                  {{ item.label }}
+                                  <app-input-text [control]="control.artificialAirwayOtherDescription" [type]="'text'"
+                                    [label]="'Other'" [placeholder]="'Input Text'"
+                                    [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+                                    class="w-3/6">
+                                  </app-input-text>
+                                </div>
+                              </ng-container>
+                              <ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+                            </ng-container>
+                          </ng-template>
+                        </app-input-radio>
+                      </div>
+
+                      <div class="flex flex-row gap-4 items-center">
+                        <label class="text-primary-900 w-[230px]" for="">Difficult intubation expected :</label>
+                        <app-input-radio class="flex items-center" [control]="control.difficultIntubationExpected"
+                          [isGrid]="true" [isGridCols]="2" [gridGap]="'xl'" [data]="yesNo" [isTextNormal]="true"
+                          [isSubscript]="false"></app-input-radio>
+                      </div>
+
+                      <div class="flex flex-row gap-4 items-center">
+                        <label class="text-primary-900 w-[230px]" for="">Dental :</label>
+                        <app-input-radio class="flex items-center" [control]="control.dental" [isGrid]="true"
+                          [isGridCols]="5" [gridGap]="'xl'" [data]="dental" [isTextNormal]="true"
+                          [isSubscript]="false"></app-input-radio>
+                      </div>
+
+                      <section class="py-2">
+                        <app-systemic-evaluation-input-table [data]="
+														control.systemicEvaluation.value | mapSystemicEvaluationInputTable
+													"></app-systemic-evaluation-input-table>
+                      </section>
+
+                      <div class="flex flex-row gap-4 items-center">
+                        <label class="text-primary-900 w-[230px]" for="">Informed consent :</label>
+                        <app-input-radio class="flex items-center flex-grow" [control]="control.informedConsent"
+                          [cssClass]="'radio-form-field last:flex-grow'" [classRoot]="'w-full'" [data]="informedConsent"
+                          [isTextNormal]="true" [isSubscript]="false" [labelTemplateRef]="informedConsentTemplate">
+                          <ng-template #informedConsentTemplate let-item="item">
+                            <ng-container [ngSwitch]="true">
+                              <ng-container *ngSwitchCase="item.label === 'Other'">
+                                <div class="flex flex-row gap-2 items-center">
+                                  {{ item.label }}
+                                  <app-input-text [control]="control.informedConsentDescription" [type]="'text'"
+                                    [label]="'Other'" [placeholder]="'Input Text'"
+                                    [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+                                    class="w-3/6">
+                                  </app-input-text>
+                                </div>
+                              </ng-container>
+                              <ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+                            </ng-container>
+                          </ng-template>
+                        </app-input-radio>
+                      </div>
+
+                      <div class="flex flex-col gap-2">
+                        <label class="text-primary-900" for="">NPO :</label>
+                        <div class="flex flex-row gap-4">
+                          <app-input-date [control]="control.npoDate" [label]="'Date'" [placeholder]="'DD-MM-YY'"
+                            [isSubscript]="false"></app-input-date>
+                          <app-input-time [control]="control.npoTime" [label]="'NPO Time :'"
+                            [format]="24"></app-input-time>
+                        </div>
+                      </div>
+
+                      <div class="flex flex-col gap-4">
+                        <label class="text-primary-900 w-[230px]" for="">ASA physical status :</label>
+                        <app-input-radio class="flex items-center" [control]="control.asaPhysicalStatus" [isGrid]="true"
+                          [isGridCols]="12" [gridGap]="'xl'" [data]="asaPhysicalStatus" [isTextNormal]="true"
+                          [isSubscript]="false"></app-input-radio>
+                      </div>
+
+                      <div class="flex flex-col gap-4">
+                        <label class="text-primary-900" for="">Anesthetsia plan :</label>
+                        <app-input-text [control]="control.anesthesiaPlan" [type]="'text'" [label]="'Anesthesia plan'"
+                          [placeholder]="'Input anesthesia plan'" [classField]="'borderless input-w-sm inc-dec-remover'"
+                          [isSubscript]="false" class="w-full">
+                        </app-input-text>
+                        <app-input-text [control]="control.alternativeOfAnesthesiaDiscussed" [type]="'text'"
+                          [label]="'Input Alternative of Anesthesia discussed'" [placeholder]="'Input Text'"
+                          [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false" class="w-full">
+                        </app-input-text>
+
+                        <app-accordion>
+                          <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+                            <div slotTitle class="text-blue-900 font-semibold">Pre-Medication</div>
+                            <div class="pt-2">
+                              <app-input-textarea [control]="control.preMedication" [label]="'Pre-Medication'"
+                                [placeholder]="'Input text'"></app-input-textarea>
+                            </div>
+                          </app-expansion-panel>
+                        </app-accordion>
+                      </div>
+
+                      <div class="flex flex-row gap-4">
+                        <label class="text-primary-900 w-[300px]" for="">Blood prepared :</label>
+                        <app-input-radio class="flex items-center" [control]="control.bloodPrepared" [isGrid]="true"
+                          [isGridCols]="2" [gridGap]="'xl'" [data]="yesNo" [isTextNormal]="true" [isSubscript]="false">
+                          <ng-template #bloodPreparedTemplate let-item="item">
+                            <ng-container [ngSwitch]="true">
+                              <ng-container *ngSwitchCase="item.label === 'Yes'">
+                                <div class="flex flex-row gap-2 items-center">
+                                  {{ item.label }}
+                                  <app-input-text [control]="control.bloodPreparedAmount" [type]="'text'"
+                                    [label]="'Yes'" [placeholder]="'0'"
+                                    [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false">
+                                  </app-input-text>
+                                </div>
+                              </ng-container>
+                              <ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+                            </ng-container>
+                          </ng-template></app-input-radio>
+                      </div>
+
+                      <div class="flex flex-row gap-4">
+                        <label class="text-primary-900 w-[300px]" for="">Blood transfusion accepted :</label>
+                        <app-input-radio class="flex items-center" [control]="control.bloodTransfusionAccepted"
+                          [isGrid]="true" [isGridCols]="2" [gridGap]="'xl'" [data]="yesNo" [isTextNormal]="true"
+                          [isSubscript]="false"></app-input-radio>
+                      </div>
+
+                      <div class="flex flex-row gap-4">
+                        <label class="text-primary-900 w-[300px]" for="">Plan of postoperative care :</label>
+                        <app-input-radio class="flex items-center flex-grow" [control]="control.planOfPostoperativeCare"
+                          [cssClass]="'radio-form-field last:flex-grow'" [radioGroupClass]="'!gap-xl'"
+                          [classRoot]="'w-full'" [data]="planOfPostoperativeCare" [isTextNormal]="true"
+                          [isSubscript]="false" [labelTemplateRef]="planOfPostoperativeCareTemplate">
+                          <ng-template #planOfPostoperativeCareTemplate let-item="item">
+                            <ng-container [ngSwitch]="true">
+                              <ng-container *ngSwitchCase="item.label === 'Other'">
+                                <div class="flex flex-row gap-2 items-center">
+                                  {{ item.label }}
+                                  <app-input-text [control]="control.planOfPostoperativeCareOtherDescription"
+                                    [type]="'text'" [label]="'Other'" [placeholder]="'Input Text'"
+                                    [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+                                    class="w-3/6">
+                                  </app-input-text>
+                                </div>
+                              </ng-container>
+                              <ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+                            </ng-container>
+                          </ng-template>
+                        </app-input-radio>
+                      </div>
+
+                      <div class="flex flex-row gap-4 whitespace-nowrap items-center">
+                        <label class="text-primary-900 w-[300px]" for="">Plan of postoperative pain management :</label>
+                        <app-input-checkbox [control]="control.planOfPostoperativePainManagementPca" [color]="'primary'"
+                          [isChecked]="false" [label]="'PCA'"></app-input-checkbox>
+                        <app-input-checkbox [control]="control.planOfPostoperativePainManagementIvAnalgesia"
+                          [color]="'primary'" [isChecked]="false" [label]="'IV analgesia'"></app-input-checkbox>
+                        <app-input-checkbox [control]="control.planOfPostoperativePainManagementOralAnalgesia"
+                          [color]="'primary'" [isChecked]="false" [label]="'Oral analgesia'"></app-input-checkbox>
+                        <app-input-checkbox [control]="control.planOfPostoperativePainManagementNeuraxialOpioids"
+                          [color]="'primary'" [isChecked]="false" [label]="'Neuraxial opioids'"></app-input-checkbox>
+                        <div class="flex flex-row items-center gap-2 flex-grow">
+                          <app-input-checkbox [control]="control.planOfPostoperativePainManagementOther"
+                            [color]="'primary'" [isChecked]="false" [label]="'Other'"></app-input-checkbox>
+                          <app-input-text [control]="control.planOfPostoperativePainManagementOtherDescription"
+                            [type]="'text'" [label]="'Other'" [placeholder]="'Input Text'"
+                            [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false" class="w-3/6">
+                          </app-input-text>
+                        </div>
+                      </div>
+
+                      <section class="py-2">
+                        <app-accordion>
+                          <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+                            <div slotTitle class="text-blue-900 font-semibold">
+                              Risk of anesthesia included and informed to the patient / family
+                            </div>
+                            <div class="pt-2">
+                              <div class="flex flex-row gap-4 whitespace-nowrap items-center py-2">
+                                <app-input-checkbox [control]="control.riskOfAnesthesiaSoreThroat" [color]="'primary'"
+                                  [isChecked]="false" [label]="'Sore throat'"></app-input-checkbox>
+                                <app-input-checkbox [control]="control.riskOfAnesthesiaPruritus" [color]="'primary'"
+                                  [isChecked]="false" [label]="'Pruritus'"></app-input-checkbox>
+                                <div class="flex flex-row items-center gap-2 flex-grow">
+                                  <app-input-checkbox [control]="control.riskOfAnesthesiaOther" [color]="'primary'"
+                                    [isChecked]="false" [label]="'Other'"></app-input-checkbox>
+                                  <app-input-text [control]="control.riskOfAnesthesiaOtherDescription" [type]="'text'"
+                                    [label]="'Other'" [placeholder]="'Input Text'"
+                                    [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+                                    class="w-3/6">
+                                  </app-input-text>
+                                </div>
+                              </div>
+                            </div>
+                          </app-expansion-panel>
+                        </app-accordion>
+                      </section>
+
+                      <section>
+                        <app-accordion>
+                          <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+                            <div slotTitle class="text-blue-900 font-semibold">Ambulatory</div>
+                            <div class="pt-2">
+                              <app-input-textarea [control]="control.ambulatory"
+                                [label]="'Ambulatory patient with companion'"
+                                [placeholder]="'Input Ambulatory '"></app-input-textarea>
+                            </div>
+                          </app-expansion-panel>
+                        </app-accordion>
+                      </section>
+
+                      <section>
+                        <app-accordion>
+                          <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+                            <div slotTitle class="text-blue-900 font-semibold">Comments</div>
+                            <div class="pt-2 flex flex-col gap-2">
+                              <app-input-textarea [control]="control.comments" [label]="'Comments'"
+                                [placeholder]="'Input Comments '"></app-input-textarea>
+                              <div class="flex flex-row gap-2.5 flex-grow">
+                                <app-input-text [control]="control.attendingStaff" [type]="'text'"
+                                  [label]="'Attending staff'" [placeholder]="'Input Attending staff'"
+                                  [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+                                  class="flex-grow">
+                                </app-input-text>
+                                <app-input-text [control]="control.assessor" [type]="'text'" [label]="'Assessor'"
+                                  [placeholder]="'Input Assessor'"
+                                  [classField]="'borderless input-w-sm inc-dec-remover'" [isSubscript]="false"
+                                  class="flex-grow">
+                                </app-input-text>
+                              </div>
+                            </div>
+                          </app-expansion-panel>
+                        </app-accordion>
+                      </section>
+                    </div>
+                  </app-expansion-panel>
+                </app-accordion>
+              </div>
+            </div>
+          </app-expansion-panel>
+        </app-accordion>
+      </section>
+
+      <hr />
+
+      <app-update-at-info-v2 *ngIf="preUpdateAt" [updatedAt]="preUpdateAt" [updatedBy]="preUpdatedByName"> </app-update-at-info-v2>
+    </div>
+  </app-block-info>
+</form>
+
+<ng-template let-item="data" #preOperativeOptionTemplate>
+  <div class="flex flex-col gap-xxs">
+    <span>{{ item.id }}</span>
+    <app-text-badge [status]="'primary'">{{ item.value }}</app-text-badge>
+  </div>
+</ng-template>

@@ -1,0 +1,7 @@
+::ng-deep {
+	app-filters-combo-tab {
+		.mat-mdc-tab-body-content {
+			@apply px-1 py-4 #{!important};
+		}
+	}
+}

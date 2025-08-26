@@ -1,0 +1,15 @@
+mat-form-field.datepicker-month-year::ng-deep {
+	@apply relative top-2 cursor-pointer;
+	.mat-mdc-form-field-icon-suffix {
+		@apply absolute w-full h-full;
+		mat-datepicker-toggle {
+			@apply w-full h-full opacity-0;
+		}
+	}
+	.mat-mdc-text-field-wrapper {
+	  @apply rounded-[8px] bg-[#f8f8ff];
+	}
+	.mdc-text-field--filled {
+		--mdc-filled-text-field-active-indicator-height: 0;
+	}
+}

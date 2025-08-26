@@ -1,0 +1,127 @@
+<ng-container>
+	<app-error-handler (reloadPage)="loadList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="custom-card-top-bar">
+				<app-page-filters-compact
+					[filterConfig]="filterConfigSearch"
+					(filtersChanged)="handleFiltersSearch($event)"
+					[filterFormData]="sessionFilterData"></app-page-filters-compact>
+
+				<app-button
+					class="ml-1"
+					[classRoot]="'btn-icon'"
+					[color]="'accent'"
+					[size]="'md'"
+					(clicked)="openScanPatientDialog()">
+					<app-icon [icon]="'barcode-scanner'"></app-icon>
+				</app-button>
+			</div>
+			<div *ngIf="rowItemSelection.hasValue()" class="check-in-box">
+				<app-button [type]="'button'" (click)="handleCheckIn()">
+					<span>Check-in and Collect Specimen</span>
+				</app-button>
+				<app-flag
+					[icon]="'info'"
+					[status]="'info'"
+					title='"Select the checkboxes below in order to Check-in.'
+					[isBold]="false"
+					size="lg"></app-flag>
+			</div>
+
+			<app-generic-table
+				[isRowSelectable]="true"
+				[cellTemplate]="{
+					action: action,
+					severity: severityTemplate,
+					modality: modalityTemplate,
+					investigation_name: examinationTemplate,
+					queue: queueTemplate,
+					requester_name: doctorTemplate,
+					created_at: datetimeTempate
+				}"
+				[columns]="columns"
+				[data]="data"
+				[elementId]="'lab-list'"
+				[isFilterEmpty]="isFilterEmpty"
+				[isResultItemCountVisible]="true"
+				[length]="(totalItems$ | async) || totalItems"
+				[pageIndex]="pageNumber - 1"
+				[showToolbar]="true"
+				(rowSelectionChanged)="rowSelectionChanged($event)"
+				[rowSelected]="rowSelection.selected"
+				rowSelectionKey="id"
+				[isRowClickDisabled]="true"
+				[rowHalfSelection]="rowHalfSelection"
+				[columnHideable]="true"
+				[columnSortable]="true"
+				[columnPinnable]="false"
+				[showColumnMenuHeader]="true"
+				[columnMenuHeaderText]="'Customize Table'"
+				[headerTemplateCloseIcon]="'cross'"
+				[headerTemplateCloseIconColor]="'accent'"
+				[columnChangeType]="'submit'"
+				[showColumnMenuFooter]="true"
+				[checkboxPosition]="'start'"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)">
+			</app-generic-table>
+			<!-- <pre>{{ data | json }}</pre> -->
+		</app-card>
+	</app-error-handler>
+
+	<ng-template #datetimeTempate let-col="colDef" let-index="index" let-row>
+		<div class="modality-item">
+			<p>{{ row.created_at | commonDateTime }}</p>
+		</div>
+	</ng-template>
+
+	<ng-template #doctorTemplate let-col="colDef" let-index="index" let-row>
+		<div class="modality-item" *ngIf="row.examination_details && row.examination_details.length > 0">
+			<p>{{ renderDoctorName(row.examination_details) }}</p>
+		</div>
+	</ng-template>
+
+	<ng-template #modalityTemplate let-col="colDef" let-index="index" let-row>
+		<div class="modality">
+			<ng-container *ngFor="let key of Object.keys(row.groupLab)">
+				<div class="modality-item">
+					<p class="ml-2 text-wrap">{{ key }}</p>
+				</div>
+			</ng-container>
+		</div>
+	</ng-template>
+
+	<ng-template #examinationTemplate let-col="colDef" let-index="index" let-row>
+		<div class="modality">
+			<ng-container class="flex items-center" *ngFor="let key of Object.keys(row?.groupLab)">
+				<div class="modality-item pl-1">
+					<ng-container *ngFor="let item of row?.groupLab[key]">
+						<!-- {{ item | json }} -->
+						<p class="text-wrap item-value">{{ item.title }}</p>
+					</ng-container>
+				</div>
+			</ng-container>
+		</div>
+	</ng-template>
+
+	<ng-template #queueTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center">
+			<app-button class="btn-disable mx-1" [variant]="'disabled'" [isDisabled]="true" [isRounded]="false" [size]="'sm'">
+				<app-icon [icon]="'play'"></app-icon>
+			</app-button>
+			<app-button class="btn-disable mx-1" [variant]="'disabled'" [isDisabled]="true" [isRounded]="false" [size]="'sm'">
+				<app-icon [icon]="'megaphone'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #action let-col="colDef" let-index="index" let-row>
+		<div class="flex">
+			<app-button [color]="'primary'" [size]="'sm'" (click)="ViewPatientDetail(row.id)">
+				<span class="text-white">View</span>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

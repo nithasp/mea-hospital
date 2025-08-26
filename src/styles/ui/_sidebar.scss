@@ -1,0 +1,241 @@
+.patient-review-sidebar {
+	@apply grid grid-rows-[auto_1fr] gap-md  pt-4 h-full overflow-auto w-[45px];
+	// @apply transition-all duration-300 ease-linear;
+	.sidebar-header-wrapper {
+		@apply space-y-2;
+		.sidebar-header {
+			@apply flex items-center gap-base flex-col;
+			.sidebar-title {
+				@apply hidden;
+			}
+
+			.review-sidebar-toggle {
+				@apply inline-flex h-6 w-6 rounded-full bg-primary-default items-center justify-center cursor-pointer;
+				.toggle-icon {
+					@apply text-white rotate-[270deg];
+				}
+			}
+		}
+
+		.sidebar-header-cta {
+			@apply space-y-2 hidden;
+		}
+	}
+
+	.patient-review-timeline-summary {
+		@apply block space-y-5 mt-4;
+		.summary-opd,
+		.summary-ipd {
+			@apply flex flex-col justify-center items-center gap-xs;
+			.summary-icon {
+				@apply h-7 w-7 rounded-full inline-flex text-body4 font-semibold items-center justify-center;
+				&.summary-opd-icon {
+					@apply bg-primary-100 text-primary-default;
+				}
+
+				&.summary-ipd-icon {
+					@apply bg-warn-100 text-warn-default;
+				}
+			}
+		}
+	}
+
+	&.expand {
+		@apply w-[200px];
+		.sidebar-header-wrapper {
+			.sidebar-header {
+				@apply flex-row items-start;
+				.sidebar-title {
+					@apply inline-block;
+				}
+
+				.review-sidebar-toggle {
+					.toggle-icon {
+						@apply rotate-90;
+					}
+				}
+			}
+
+			.sidebar-header-cta {
+				@apply block;
+			}
+		}
+
+		.patient-review-timeline {
+			@apply block;
+		}
+
+		.patient-review-timeline-summary {
+			@apply hidden;
+		}
+	}
+}
+
+.menu-sidebar {
+	@apply h-full;
+	.menu-icon {
+		@apply absolute top-1/2 right-1 -mt-xs;
+		@apply -rotate-0 transition-transform duration-500 ease-in-out;
+	}
+
+	.side-menu {
+		@apply overflow-auto px-2 my-sm;
+		font-size: var(--sidenav-font-size);
+		line-height: var(--sidenav-line-height);
+
+		.menu-list {
+			@apply list-none;
+			@apply flex flex-col gap-base;
+		}
+
+		.menu-link {
+			@apply flex items-start gap-xs relative py-sm px-xxs;
+			@apply rounded no-underline capitalize cursor-pointer;
+		}
+
+		.menu-text {
+			@apply block h-auto leading-[1.16];
+			transition: opacity 250ms linear, transform 250ms linear;
+		}
+
+		.menu-item {
+			& > .menu-link {
+				@apply pr-md;
+				// @apply bg-accent-100;
+				transition: opacity 250ms linear, transform 250ms linear;
+			}
+
+			&.active {
+				& > .menu-link {
+					@apply font-bold;
+					@apply bg-primary-default text-primary-contrast;
+				}
+			}
+
+			@at-root &.active .menu-icon {
+				@apply rotate-180;
+			}
+		}
+
+		&.certificate-side-menu {
+			@apply my-0 p-xs;
+			.menu-link {
+				@apply py-xs px-base;
+				.menu-text {
+					@apply text-body2 text-accent-default;
+				}
+			}
+
+			.menu-item {
+				&.active {
+					.menu-link {
+						.menu-text {
+							@apply text-primary-contrast;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	.sub-menu-list {
+		@apply flex flex-col gap-base;
+		@apply overflow-hidden invisible opacity-0 max-h-0;
+		@apply transition-all duration-300 ease-out;
+		@apply text-accent-default;
+		// transition: visibility 275ms, opacity 275ms, max-height 280ms;
+		// transition-timing-function: ease-out;
+
+		a {
+			&.menu-link-sub {
+				@apply flex items-start gap-xs relative py-xxs px-xxs;
+				@apply rounded no-underline capitalize cursor-pointer;
+			}
+
+			i {
+				@apply font-normal;
+				font-size: var(--sidenav-font-size);
+			}
+
+			& > span {
+				@apply whitespace-pre-wrap;
+			}
+
+			&:hover {
+				@apply bg-primary-50;
+			}
+
+			&.active {
+				@apply shadow bg-primary-50 text-primary-default;
+				// @apply font-bold;
+			}
+		}
+
+		li {
+			@apply relative;
+
+			// &::before {
+			// 	@apply content-blank block absolute w-px;
+			// 	@apply bg-accent-400 opacity-75;
+			// 	height: calc(100% - 20px);
+			// 	top: 25px;
+			// 	left: 0.78rem;
+			// }
+		}
+	}
+
+	.menu-item {
+		&.active {
+			.sub-menu-list {
+				@apply visible opacity-100 ease-in-out;
+				@apply pt-xxs pb-[2px] max-h-[1000px];
+				@apply duration-500;
+			}
+		}
+	}
+
+	&.menu-sidebar-draggable {
+		@apply bg-accent-100;
+		.menu-list {
+			@apply gap-y-xs;
+			.menu-item {
+				&.menu-item-draggable {
+					@apply bg-white rounded;
+					.menu-link {
+						@apply cursor-auto py-2.5 bg-white text-accent-default;
+						.menu-icon {
+							@apply hidden;
+						}
+
+						.menu-text {
+							@apply leading-4;
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// for sidebar drag-preview
+.menu-item {
+	&.menu-item-draggable {
+		&.cdk-drag-preview {
+			@apply list-none bg-white rounded py-2 px-1.5;
+			.menu-link {
+				@apply text-body3;
+				.menu-icon {
+					@apply hidden;
+				}
+			}
+
+			.sub-menu-list {
+				@apply hidden;
+			}
+		}
+
+		&.cdk-drag-placeholder {
+			opacity: 0;
+		}
+	}
+}

@@ -1,0 +1,129 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		(submitted)="addUpdateDepartment()"
+		[isLoading]="isSubmitting"
+		[title]="data.isEditMode ? t('Edit Department') : t('Add Department')">
+		<app-text-title>{{ t("Department Details") }}</app-text-title>
+		<form [formGroup]="departmentFormGroup">
+			<ng-container *ngIf="!isLoading; else loader">
+				<div class="grid-form grid-cols-3 gap-form">
+					<app-input-radio
+						(selectionChanged)="parentMsoTypeChanged($event)"
+						[control]="departmentFormGroup.controls.parentMsoTypeId"
+						[data]="radioMSOType"
+						[elementId]="'dep-entity-type'"
+						class="mt-sm">
+					</app-input-radio>
+
+					<app-select
+            [isDisabled]="isCompanySelected"
+						(selectionChanged)="hospitalClinicSelectionChanged($event)"
+						[elementId]="'dep-entity-name'"
+						[apiCall]="
+								departmentFormGroup.controls.parentMsoTypeValue.value === msoTypeEnum.HOSPITAL
+									? hospitalsDropdown
+									: clinicDropdown
+							"
+						[appearance]="'outline'"
+						[control]="departmentFormGroup.controls.entityId"
+						[isRequired]="true"
+						[label]="departmentFormGroup.controls.parentMsoTypeValue.value"
+						[placeholder]="
+								departmentFormGroup.controls.parentMsoTypeValue.value === msoTypeEnum.HOSPITAL
+									? t('Select Hospital')
+									: t('Select Clinic')
+							"
+						[isPaginatedData]="true"
+						[isAsyncData]="true">
+					</app-select>
+
+<!--					<app-text-info-->
+<!--						[elementId]="'dep-entity-name'"-->
+<!--						[isSubscript]="true"-->
+<!--						[title]="t(departmentFormGroup.controls.parentMsoTypeValue.value || '')"-->
+<!--						class="col-span-2">-->
+<!--						{{ departmentFormGroup.controls.entityName.value || data.selectedDepartment?.entityName | isEmpty }}-->
+<!--					</app-text-info>-->
+
+					<app-input-text
+						[control]="departmentFormGroup.controls.departmentId"
+						[elementId]="'dep-id'"
+						[label]="t('Department ID')"></app-input-text>
+
+					<app-master-select
+            [isDisabled]="isCompanySelected"
+						[isSearchable]="false"
+						[options]="departmentTypeOptions"
+						[control]="departmentFormGroup.controls.departmentTypeId"
+						[elementId]="'dep-type'"
+						[isRequired]="true"
+						[placeholder]="t('Department Type')"
+						[isPaginatedData]="false"
+						[type]="masterDataEnum.DEPARTMENT_TYPES"></app-master-select>
+
+					<app-input-text
+						[control]="departmentFormGroup.controls.departmentName"
+						[elementId]="'dep-name'"
+						[label]="t('Department Name')"></app-input-text>
+
+					<app-master-select
+            [isDisabled]="isCompanySelected"
+						[elementId]="'dep-ser-ar'"
+						[isRequired]="true"
+            [options]="serviceAreaOptions"
+						[chipData]="data.selectedDepartment?.serviceAreaSelectedOptions || selectedServiceAreaList"
+						[control]="departmentFormGroup.controls.serviceArea"
+						[isMultiple]="true"
+						[isPaginatedData]="false"
+						[placeholder]="t('Service Area')"
+						[type]="masterDataEnum.DEPARTMENT_SERVICE_AREA">
+          </app-master-select>
+
+          <app-input-text
+          [control]="departmentFormGroup.controls.costCenter"
+          [elementId]="'dep-name'"         
+          [classField]="'inc-dec-remover'"
+          [label]="t('cost_center')"></app-input-text>
+
+					<app-input-textarea
+						[control]="departmentFormGroup.controls.note"
+						[elementId]="'dep-note'"
+						[label]="t('Note')"
+						class="col-span-full"></app-input-textarea>
+				</div>
+				<hr class="col-span-full gap-primary"/>
+				<div class="grid grid-cols-3">
+					<app-text-title class="col-span-full">{{ t("Speciality/Subspeciality") }}</app-text-title>
+
+					<app-select
+						(selectionChanged)="setSpecialityData($event)"
+						[elementId]="'dep-spe'"
+						[control]="departmentFormGroup.controls.speciality"
+						[options]="specialityListOptions"
+						[isAsyncData]="false"
+						[isDisabled]="!this.departmentFormGroup.controls.entityId.value"
+						[isPaginatedData]="false"
+						[isRequired]="!isCompanySelected"
+						[isChipVisible]="false"
+						[placeholder]="t('Speciality / Subspeciality')"
+						[isMultiple]="true"
+						[isReset]="resetFlag"
+						[appendTo]="false"
+						[isSearchable]="true"></app-select>
+				</div>
+				<div *ngIf="selectedSpecialities.length > 0" class="mt-md">
+					<app-department-speciality-table
+						[elementId]="'dep-spe-list'"
+						(deleteClicked)="removeSpeciality($event)"
+						[formData]="selectedSpecialities"
+						[showEdit]="false"
+						[isStatusVisible]="true"
+						mode="edit"></app-department-speciality-table>
+				</div>
+			</ng-container>
+		</form>
+	</app-modal>
+	<ng-template #loader>
+		<app-loader-content class="min-h-[200px]" [isLoading]="true"></app-loader-content>
+	</ng-template>
+</ng-container>

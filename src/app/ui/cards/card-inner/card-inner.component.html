@@ -1,0 +1,16 @@
+<mat-card [class]="classRoot" [ngClass]="{ 'card-elevated': isElevated }">
+	<div class="card-header">
+		<ng-content select="[slotCardTitle]"></ng-content>
+		<ng-content select="[slotCardCta]"></ng-content>
+	</div>
+	<mat-card-content [class]="cardContentClass">
+		<ng-content select="[slotCardContent]"></ng-content>
+	</mat-card-content>
+	<ng-content></ng-content>
+	<mat-card-actions>
+		<ng-content select="[slotCardAction]"></ng-content>
+	</mat-card-actions>
+	<mat-card-footer>
+		<ng-content select="[slotCardFooter]"></ng-content>
+	</mat-card-footer>
+</mat-card>

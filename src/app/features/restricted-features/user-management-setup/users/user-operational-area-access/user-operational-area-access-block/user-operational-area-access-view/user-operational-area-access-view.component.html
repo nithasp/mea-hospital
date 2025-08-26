@@ -1,0 +1,39 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-accordion [isMulti]="false">
+		<app-expansion-panel [headerClass]="'!bg-highlight'">
+			<div slotTitle class="text-blue-900 font-semibold">
+				{{ attachedOaToUserData?.msoTitle }}
+			</div>
+
+			<app-generic-table [columns]="mapAccessColumns" [data]="initialOaList" [headerTemplate]="headerCellTemplate"
+				[elementId]="'oa-acs-oa-list-'" [expansionTemplate]="subTileExpandableTemplate" [isExpandable]="true"
+				[isLoading]="isOaListLoading" [showPaginator]="false" [isRowSelectable]="false"
+				[isRowSelectionCheckboxHidden]="true">
+			</app-generic-table>
+
+			<ng-template #checkBoxTemplate let-col="colDef" let-index="index" let-row>
+				<app-input-checkbox (click)="$event.stopPropagation()" (selectionChanged)="updateOaAccess($event, row, col)"
+					[isChecked]="row.config[col['fieldId']]" [isDisabled]="disableCheckbox"
+					[isIndeterminate]="row.config[col['fieldId'] + 'Indeterminate']"></app-input-checkbox>
+			</ng-template>
+
+			<ng-template #mapAccessHeaderTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex space-x-xs items-center">
+					<span>{{ t("Access for User") }}</span>
+					<app-text-badge *ngIf="userIdUlid && isViewMode" [status]="'primary'">
+						{{ totalItems || 0 | number }}
+					</app-text-badge>
+					<span>{{ t("in") + " " + attachedOaToUserData?.teams.join(", ") }}
+					</span>
+				</div>
+			</ng-template>
+
+			<ng-template #subTileExpandableTemplate let-col="colDef" let-index="index" let-row>
+				<app-generic-table [columns]="subOaColumns" [data]="row.tiles" [elementId]="'oa-acs-oa-list'"
+					[isExpandable]="false" [isPaginatorVisible]="false" [rowClassFormatter]="subOaRowClassFormatter"
+					[isRowSelectable]="false" [isHeaderHidden]="true" [isRowSelectionCheckboxHidden]="true">
+				</app-generic-table>
+			</ng-template>
+		</app-expansion-panel>
+	</app-accordion>
+</ng-container>

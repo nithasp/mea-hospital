@@ -1,0 +1,78 @@
+:root {
+	.mat-icon {
+		@apply align-middle;
+
+		// [Sizes]
+		@each $size in $icon-size {
+			&.size-#{$size} {
+				width: var(--icon-size-#{$size});
+				height: var(--icon-size-#{$size});
+				font-size: var(--icon-size-#{$size});
+				--mdc-icon-button-icon-size: var(--icon-size-#{$size});
+			}
+		}
+
+		// [Other styles]
+		svg {
+			@apply block fill-current;
+
+			path {
+				@apply fill-current;
+			}
+		}
+
+		&.icon-disabled {
+			@apply opacity-disabled pointer-events-none;
+		}
+
+		&.custom-color {
+			color: inherit;
+		}
+	}
+
+	.icon-holder {
+		@apply inline-flex justify-center items-center rounded-full;
+
+		&.icon-holder-primary {
+			@apply bg-primary-50 text-primary-default;
+		}
+	}
+}
+
+// [Status colors]
+@each $status in $alert-status {
+	.status-#{$status} {
+		--status-bg-lighter: var(--status-#{$status}-bg-lighter);
+		--status-bg-default: var(--status-#{$status}-bg-default);
+		--status-bg-darker: var(--status-#{$status}-bg-darker);
+		--status-fg-default: var(--status-#{$status}-fg-default);
+	}
+}
+
+.status-circle {
+	@apply rounded-full flex justify-center items-center;
+	@apply w-14 h-14;
+	background-color: var(--status-bg-lighter);
+	color: var(--status-fg-default);
+
+	&.inner-circle {
+		@apply w-10 h-10;
+		background-color: var(--status-bg-darker);
+	}
+}
+
+.icon-status-yellow {
+	color: var(--yellow-default);
+}
+
+.icon-status-warning {
+	color: var(--yellow-default);
+}
+
+.icon-status-reprocess {
+  color: var(--purple-default);
+}
+
+.icon-status-success {
+  color: var(--cyan-default);
+}

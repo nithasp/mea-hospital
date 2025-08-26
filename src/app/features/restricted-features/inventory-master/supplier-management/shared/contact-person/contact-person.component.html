@@ -1,0 +1,194 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+	<app-dialog
+		[icon]="'hospital-team'"
+		[templateContent]="content"
+		[isDialogFooter]="true"
+		[templateFooter]="footer"
+		[title]="isEdit ? t('edit_contact_person') : t('add_contact_person')">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<hr class="gap-3" />
+		<div class="flex gap-form">
+			<div class="pr-3 h-28 w-40 flex gap-3" *ngIf="!isEditImage">
+				<app-file-upload-v2
+					(fileRemoved)="fileRemoved($event)"
+					[type]="'profile-pic'"
+					[uploadDocuments]="'JPG, PNG, (Max file size - 2 MB)'"
+					[control]="contactForm.controls.profile_image"
+					[isRequired]="false"
+					[uploadEndPoint]="uploadDocumentEnum.CONTACT_PERSON_IMAGE_UPLOAD"
+					type="default"></app-file-upload-v2>
+			</div>
+			<div class="border-r-[1px] border-r-hr pr-3 h-28 w-40 flex gap-3" *ngIf="isEditImage">
+				<app-avatar
+					[classRoot]="'border border-accent-200'"
+					[size]="'lg'"
+					[noLargeImg]="true"
+					[src_V2]="this.data?.rowData?.profile_image"
+					[isImageV2]="true"
+					[isRounded]="true">
+				</app-avatar>
+				<br />
+				<app-icon
+					class="items-center cursor-pointer"
+					[isDisabled]="isViewOnly"
+					[icon]="'delete'"
+					[size]="'sm'"
+					(clicked)="editImage(this.data?.rowData?.profile_image)">
+				</app-icon>
+			</div>
+			<div>
+				<div class="grid-form grid-cols-4 gap-form-sm">
+					<app-select
+						(selectionChanged)="setInitials($event)"
+						[apiCall]="initialsThai"
+						[elementId]="'patient-ini-th'"
+						[control]="contactForm.controls.title"
+						[isRequired]="true"
+						[isDisabled]="isViewOnly"
+						[isAsyncData]="true"
+						[isPaginatedData]="false"
+						[placeholder]="t('title_th')"
+						[isSearchable]="true"
+						class="col-start-1"></app-select>
+
+					<app-input-text
+						[elementId]="'patient-fname-en'"
+						[isRequired]="true"
+						[label]="t('cp_id')"
+						[isDisabled]="isViewOnly"
+						[control]="contactForm.controls.person_id"
+						[maxLength]="50"></app-input-text>
+
+					<app-input-text
+						[elementId]="'patient-mname-en'"
+						[label]="t('person_name')"
+						[isDisabled]="isViewOnly"
+						[control]="contactForm.controls.person_name"></app-input-text>
+
+					<app-input-text
+						[elementId]="'patient-mname-en'"
+						[label]="t('nick_name')"
+						[isDisabled]="isViewOnly"
+						[control]="contactForm.controls.nick_name"></app-input-text>
+				</div>
+				<div class="grid-form grid-cols-3 gap-form-sm">
+					<app-select
+						[elementId]="'sex'"
+						[options]="genderTypes"
+						[control]="contactForm.controls.gender"
+						[isDisabled]="isViewOnly"
+						[isAsyncData]="false"
+						[placeholder]="t('sex')"
+						class="col-start-1"></app-select>
+					<app-input-text
+						[elementId]="'patient-mname-en'"
+						[label]="t('email')"
+						[isDisabled]="isViewOnly"
+						[control]="contactForm.controls.email"></app-input-text>
+					<app-input-text
+						[elementId]="'patient-mname-en'"
+						[label]="t('line_id')"
+						[isDisabled]="isViewOnly"
+						[control]="contactForm.controls.line_id"></app-input-text>
+				</div>
+			</div>
+		</div>
+
+		<!-- <hr class="gap-primary" /> -->
+		<div class="grid-form grid-cols-2 gap-form-sm">
+			<app-input-text
+				[elementId]="'patient-mname-en'"
+				[label]="t('designation')"
+				[isDisabled]="isViewOnly"
+				[control]="contactForm.controls.designation"></app-input-text>
+			<app-input-text
+				[elementId]="'patient-mname-en'"
+				[label]="t('maint_field')"
+				[isDisabled]="isViewOnly"
+				[control]="contactForm.controls.main_field"></app-input-text>
+		</div>
+		<div class="grid-form grid-cols-2 gap-form-sm">
+			<app-input-textarea
+				[elementId]="'patient-note'"
+				[label]="t('Note')"
+				[isDisabled]="isViewOnly"
+				[control]="contactForm.controls.note"></app-input-textarea>
+			<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+				<div slotCardTitle class="flex justify-between w-full">
+					<span>{{ t("active_status") }}</span>
+					<div>
+						<app-input-slide-toggle
+							[isChecked]="contactForm.controls.is_active.value !== 0"
+							[isToggleGray]="true"
+							[size]="'sm'"
+							[isChecked]="contactForm.controls.is_active.value === 0 ? false : true"
+							[control]="contactForm.controls.is_active"
+							[isDisabled]="isViewOnly"
+							(toggleChange)="showItemToggle($event)"
+							[elementId]="'active_status_toggle'" />
+					</div>
+				</div>
+				<div slotCardContent>
+					<section class="grid-cols-2 gap-form grid-form">
+						<app-input-date
+							[classRoot]="'w-full '"
+							class="!bg-white"
+							[isSubscript]="false"
+							[elementId]="'start-dt'"
+							[minDate]="startDate ?? todayDate"
+							[isDisabled]="isViewOnly || !contactForm.controls.is_active.value"
+							[control]="contactForm.controls.start_date"
+							[label]="t('start_date')" />
+
+						<app-input-date
+							[classRoot]="'w-full '"
+							class="!bg-white"
+							[isSubscript]="false"
+							[elementId]="'start-dt'"
+							[minDate]="startDate"
+							[isDisabled]="isViewOnly || !contactForm.controls.is_active.value"
+							[control]="contactForm.controls.end_date"
+							[label]="t('end_date')" />
+					</section>
+				</div>
+			</app-card-inner>
+		</div>
+
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Contact Info") }}</div>
+			<app-contact-mobile-numbers-form
+				#contactMobileNumbersFormComponentRef
+				[isV2]="true"
+				(deleteClickedv2)="deleteContactInfo($event)"
+				[phoneTypesV2]="phoneTypes"
+				(addedDatas)="getContactInfo($event)"
+				[addedPatientMobileNumbers]="patientContactDetails"
+				[isEditMode]="isViewOnly ? false : true"
+				[showAddMoreOption]="isViewOnly ? false : true"></app-contact-mobile-numbers-form>
+		</app-block-info>
+	</ng-template>
+	<ng-template #footer>
+		<div class="flex justify-between w-full">
+			<app-button [type]="'button'" [variant]="'stroked'" [color]="'accent'" (click)="onClose()">
+				<app-icon [icon]="'arrow-left'"></app-icon>
+				<span>{{ t("back") }}</span>
+			</app-button>
+
+			<div class="flex gap-1" *ngIf="!isViewOnly">
+				<app-button [type]="'button'" [variant]="'stroked'" (click)="onClose()">
+					<span>{{ t("cancel") }}</span>
+				</app-button>
+				<app-button [color]="'primary'" [isLoading]="isLoading" (click)="onSave()">
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</div>
+			<div *ngIf="isViewOnly">
+				<app-button [type]="'button'" [variant]="'stroked'" (click)="isEdit = true; isViewOnly = false">
+					<span>{{ t("edit") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

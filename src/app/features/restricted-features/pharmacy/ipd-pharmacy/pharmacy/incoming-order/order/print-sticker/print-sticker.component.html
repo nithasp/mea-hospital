@@ -1,0 +1,96 @@
+<ng-container *transloco="let t; read: 'ui'">
+  <app-modal [isDefaultHeaderVisible]="false" [isContentPaddingNone]="true" [templateHeader]="header"
+    [templateFooter]="footer">
+    <ng-template #header>
+      <div [class]="'p-sm flex items-center justify-between border-b border-hr'">
+        <div [class]="'text-h5 font-semibold'">{{ t("print_sticker") }}</div>
+        <app-icon [icon]="'cross'" [size]="'sm'" (clicked)="onClose()" class="cursor-pointer"></app-icon>
+      </div>
+    </ng-template>
+
+    <ng-template #footer>
+      <div [class]="'flex w-full py-2 mr-4 justify-end gap-xs items-center'">
+        <app-button (click)="printAllPdf()">
+          <app-icon [icon]="'print'"></app-icon>
+          <span>{{ t("print") }}</span>
+        </app-button>
+      </div>
+    </ng-template>
+    <ng-container *ngIf="sticker.length > 0 else loader">
+      <div [class]="'grid grid-cols-3 gap-2'">
+        <div [class]="'col-span-2 p-2 bg-accent-200'">
+          <div class="flex justify-between">
+            <h2 [class]="'text-body1 p-2 font-semibold'">{{ t("preview") }}</h2>
+            <div>
+              <app-button [classRoot]="'btn-text'" [matMenuTriggerFor]="menuLanguage" [size]="'sm'" [variant]="'basic'"
+                color="accent">
+                {{ currentSelectedLang | isEmpty }}
+                <app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+              </app-button>
+              <mat-menu #menuLanguage="matMenu">
+                <app-button [variant]="'menuItem'" (click)="changeLanguage(languageEnum.ENGLISH)">
+                  {{ languageEnum.ENGLISH }}
+                </app-button>
+                <app-button [variant]="'menuItem'" (click)="changeLanguage(languageEnum.THAI)">
+                  {{ languageEnum.THAI }}
+                </app-button>
+              </mat-menu>
+            </div>
+          </div>
+
+          <div [class]="'h-[410px]'">
+            <!-- <iframe title="pdf" *ngIf="sanitizedPdfUrl" id="ifram-area" [src]="sanitizedPdfUrl" [height]="'100%'"
+              [width]="'100%'">
+            </iframe> -->
+
+            <pdf-viewer
+            #pdfViewerComp
+            class="w-full"
+            [src]="pdfUrl"
+            [fit-to-page]="true"
+            [show-all]="false"
+            [ngStyle]="{ height: 'inherit' }"
+            [(page)]="currentPage"
+            (after-load-complete)="getTotalPages()"
+          >
+        </pdf-viewer>
+        <section class="flex items-center absolute bottom-[70px] left-0 w-full justify-center z-[31]">
+          <div class="flex gap-xs items-center justify-end bg-white w-[34%] p-sm">
+            <div>
+              {{ t("page_info", { currentPage, totalPages }) }}
+            </div>
+            <app-button [variant]="'icon'" (clicked)="lastPage()" [isDisabled]="currentPage == 1">
+              <app-icon [classRoot]="'rotate-180'" [icon]="'page-last'"></app-icon>
+            </app-button>
+            <app-button [variant]="'icon'" (clicked)="prevPage()" [isDisabled]="currentPage == 1">
+              <app-icon [classRoot]="'rotate-180'" [icon]="'next'"></app-icon>
+            </app-button>
+            <app-button [variant]="'icon'" (clicked)="nextPage()" [isDisabled]="currentPage == totalPages">
+              <app-icon [icon]="'next'"></app-icon>
+            </app-button>
+            <app-button [variant]="'icon'" (clicked)="firstPage()" [isDisabled]="currentPage == totalPages">
+              <app-icon [icon]="'page-last'"></app-icon>
+            </app-button>
+          </div>
+        </section>
+          </div>
+        </div>
+        <ng-container *ngIf="sticker.length > 0">
+          <div>
+            <ul>
+              <li *ngFor="let eachMenu of sticker let i = index" [class]="'p-2 m-4 rounded cursor-pointer'"
+                [class.active-item]="i === selectedPdfIndex"
+                (click)="selectedPdfIndex = i; previewSelectedPDF(eachMenu['Data: '])">
+                {{ eachMenu.pharmacy_data.itemName | isEmpty}}
+              </li>
+            </ul>
+          </div>
+        </ng-container>
+      </div>
+    </ng-container>
+    <ng-template #loader>
+      <app-loader-content  [color]="'primary'" [isLoading]="true" class="min-h-[450px]"></app-loader-content>
+    </ng-template>
+  </app-modal>
+
+</ng-container>

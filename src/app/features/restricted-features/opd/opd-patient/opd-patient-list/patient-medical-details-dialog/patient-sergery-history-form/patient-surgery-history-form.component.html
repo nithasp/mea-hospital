@@ -1,0 +1,59 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-surgery-history-card
+		(deleteClicked)="deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[editIndex]="editIndex"
+		[formData]="locallyAddedSurgeryHistory"
+		[mode]="isEditMode ? 'edit' : 'view'">
+	</app-patient-surgery-history-card>
+
+	<ng-container *ngIf="isEditMode">
+		<ng-container *ngIf="!isLoading; else loader">
+			<app-form-action-wrapper
+				(formAdded)="addNewForm($event)"
+				(formReset)="resetForm()"
+				[validatorFnConfig]="validatorConfig"
+				[group]="patientSurgeryHistoryForm"
+				[editIndex]="editIndex"
+				[showAddMoreOption]="showAddMoreOption">
+				>
+				<div form class="grid grid-cols-3 gap-form">
+					<div>
+						<app-input-text
+							[control]="patientSurgeryHistoryForm.controls.title"
+							[label]="t('Procedure')"
+							[placeholder]="t('Procedure')">
+						</app-input-text>
+						<!--<app-select
+						[control]="patientSurgeryHistoryForm.controls.procedure"
+						[isAsyncData]="false"
+						[label]="t('Procedure')"
+						[options]="options"
+						[placeholder]="t('Procedure')"
+						[isSearchable]="true"
+						class="w-full">
+					</app-select>-->
+					</div>
+					<div>
+						<app-input-month
+							[control]="patientSurgeryHistoryForm.controls.month"
+							[maxDate]="monthValidatorDate"
+							[label]="t('Month')"
+							[placeholder]="t('Month')"></app-input-month>
+					</div>
+					<div>
+						<app-input-year
+							(yearSelected)="onYearSelection($event)"
+							[control]="patientSurgeryHistoryForm.controls.year"
+							[maxYear]="todayDate"
+							[label]="t('Year')"
+							[placeholder]="t('Year')"></app-input-year>
+					</div>
+				</div>
+			</app-form-action-wrapper>
+		</ng-container>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</ng-container>
+</ng-container>

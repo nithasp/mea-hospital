@@ -1,0 +1,361 @@
+<ng-container>
+	<!DOCTYPE html>
+	<html lang="en" *transloco="let t; read: 'registration'">
+		<head>
+			<meta charset="UTF-8" />
+			<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+			<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+			<title>Document</title>
+		</head>
+		<style>
+			body {
+				margin: 0;
+			}
+
+			html,
+			body {
+				height: 100%;
+			}
+
+			.page-header,
+			.page-header-space {
+				height: 50px;
+				background: #fff;
+			}
+
+			.page-footer,
+			.page-footer-space {
+				height: 34px;
+				background: #fff;
+			}
+
+			.page-header {
+				position: fixed;
+				top: 0mm;
+				width: 100%;
+			}
+
+			@page {
+				margin: 20mm 20mm 10mm 20mm;
+			}
+
+			@media print {
+				thead {
+					display: table-header-group;
+				}
+
+				tfoot {
+					display: table-footer-group;
+				}
+
+				body {
+					margin: 0;
+				}
+				.page-footer {
+					/* position: fixed; */
+					bottom: 0;
+					width: 100%;
+				}
+				.page-break {
+					page-break-after: always;
+				}
+			}
+		</style>
+
+		<body style="background-color: #ffff; color: #262626; font-family: 'IBM Plex Sans Thai', sans-serif">
+			<div style="height: 100%">
+				<!-- Header Block -->
+				<div class="page-header">
+					<table style="width: 100%; padding-bottom: 5px" cellpadding="0">
+						<thead>
+							<tr>
+								<td style="padding: 0 12px 12px 12px">
+									<div style="display: flex; justify-content: space-between">
+										<div style="font-size: 10px; max-width: 60%" *ngIf="!isLoading">
+											<div style="color: #000; font-weight: bold">{{ currentInstitution?.data?.title | isEmpty }}</div>
+											<div style="display: flex; align-items: center; gap: 6px">
+												<span>{{ currentInstitution?.data?.phoneNumber | isEmpty }}</span>
+												<span>&#x2022;</span>
+												<span> {{ currentInstitution?.data?.email | isEmpty }}</span>
+											</div>
+											<div>
+												456 หมู่ที่ 14 Mittraphap Rd, Nai Mueang, Mueang Khon Kaen District, Khon Kaen 40000, Thailand
+											</div>
+										</div>
+										<div style="display: flex; align-items: center">
+											<!-- [TODO: Add QR code] -->
+											<img
+												*ngIf="currentInstitution?.data?.logoPath"
+												[src]="currentInstitution?.data?.logoPath"
+												alt=""
+												width="82" />
+											<img
+												*ngIf="!currentInstitution?.data?.logoPath"
+												alt="124"
+												height="42"
+												src="/assets/images/hospital-logo-placeholder.png"
+												width="82" />
+										</div>
+									</div>
+								</td>
+							</tr>
+						</thead>
+					</table>
+				</div>
+				<!-- Header Block -->
+
+				<table style="width: 100%; border-collapse: collapse" cellpadding="0">
+					<thead>
+						<tr>
+							<td>
+								<!--place holder for the fixed-position header-->
+								<div class="page-header-space"></div>
+							</td>
+						</tr>
+					</thead>
+					<tbody>
+						<tr style="border-top: 1px solid #7c7c7c; border-bottom: 2px solid #7c7c7c">
+							<td style="padding: 12px">
+								<div style="display: flex; justify-content: space-between; align-items: center">
+									<span style="font-size: 15px; color: #000; font-weight: 600">{{ t("Request info") }} </span>
+									<div style="font-size: 12px; font-weight: 500; color: #7c7c7c">
+										Date: {{ data?.startDate | commonDate : "dd-MM-YYYY" | isEmpty }} to
+										{{ (data?.endDate ? data?.endDate : currentDateTime) | commonDate : "dd-MM-YYYY" | isEmpty }}
+									</div>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<table style="width: 100%; border-collapse: collapse">
+									<tbody>
+										<tr>
+											<td style="padding: 8px 0px; background-color: #f4f4f4">
+												<div style="align-items: center; justify-content: space-between; display: flex">
+													<div class="" style="flex-basis: 50%">
+														<div class="" style="align-items: start; display: flex">
+															<!-- <div style="padding-left: 12px">
+																<div
+																	class="profile-pic-wrapper"
+																	style="height: 54px; width: 54px; overflow: hidden; border: 1px solid #7c7c7c">
+																	!-- <app-person
+																		[displayType]="'image'"
+																		[avatarSize]="'xxl'"
+																		[data]="data.patientDetail"
+																		slotProfileImage></app-person> --
+																	<app-person
+																		*ngIf="data && data?.patientDetail && !data?.patientDetail?.avatarSrc"
+																		[displayType]="'image'"
+																		[avatarSize]="'xxl'"
+																		[styleClass]="'avatar-rounded-none'"
+																		[data]="data.patientDetail"
+																		[isRounded]="false"></app-person>
+																	<img
+																		*ngIf="data && data?.patientDetail && data?.patientDetail?.avatarSrc"
+																		[src]="data.patientDetail?.avatarSrc"
+																		alt="user-profile"
+																		style="height: 100%; width: 100%" />
+																</div>
+															</div> -->
+															<div class="" style="flex-grow: 1">
+																<div class="" style="padding: 0 10px">
+																	<div class="" style="justify-content: space-between; font-size: 12px; display: flex">
+																		<span class="" style="font-weight: 700; flex-basis: 100%">
+																			<app-person
+																				*ngIf="data && data?.patientDetail"
+																				[data]="data.patientDetail"></app-person>
+																		</span>
+																	</div>
+																</div>
+																<div class="" style="padding: 0 10px; font-size: 7px">
+																	<div class="" style="padding: 0px 0; justify-content: space-between; display: flex">
+																		<span class="" style="flex-basis: 50%">{{ t("Patient ID") }}</span>
+																		<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%">
+																			{{ data?.hnNo | isEmpty }}</span
+																		>
+																	</div>
+																</div>
+																<div class="" style="padding: 0 10px; font-size: 7px">
+																	<div class="" style="padding: 0px 0; justify-content: space-between; display: flex">
+																		<span class="" style="flex-basis: 50%">{{ t("Age / Date of Birth") }}</span>
+																		<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%">
+																			<span style="display: flex; justify-content: end; gap: 5px">
+																				<app-age-info
+																					*ngIf="data && data?.patientDetail?.dateOfBirth"
+																					[isTitleVisible]="false"
+																					[dob]="data.patientDetail.dateOfBirth"
+																					[displayFormat]="ageDisplayFormatEnum.YEAR_WITH_SUFFIX"></app-age-info>
+																				<span *ngIf="data?.patientDetail?.dateOfBirth"
+																					>({{ data && (data.patientDetail.dateOfBirth | commonDate | isEmpty) }})</span
+																				>
+																			</span>
+																		</span>
+																	</div>
+																</div>
+																<div class="" style="padding: 0 10px; font-size: 7px">
+																	<div class="" style="padding: 0px 0; justify-content: space-between; display: flex">
+																		<span class="" style="flex-basis: 50%">{{ t("Sex") }}</span>
+																		<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%">{{
+																			data?.gender | isEmpty
+																		}}</span>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+													<div
+														class=""
+														style="border-left: 1px solid #bdbdbd; padding: 0 12px; flex-basis: 50%; font-size: 7px">
+														<div class="" style="padding: 0px 0; justify-content: space-between; display: flex">
+															<span class="" style="flex-basis: 50%">&nbsp;</span>
+															<span class="" style="text-align: right; font-weight: 700; flex-basis: 50%">&nbsp;</span>
+														</div>
+														<div class="" style="padding: 0px 0; justify-content: space-between; display: flex">
+															<span class="" style="flex-basis: 50%">{{ t("Phone Number") }}</span>
+															<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%">{{
+																data?.phoneNumber | isEmpty
+															}}</span>
+														</div>
+														<div class="" style="padding: 0px 0; justify-content: space-between; display: flex">
+															<span class="" style="flex-basis: 50%">{{ t("Citizen ID") }}</span>
+															<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%">{{
+																data?.patientDetail?.citizenId | isEmpty
+															}}</span>
+														</div>
+														<div class="" style="padding: 0px 0; justify-content: space-between; display: flex">
+															<span class="" style="flex-basis: 50%">{{ t("Blood Group") }}</span>
+															<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%"
+																>{{ data?.bloodGroup | isEmpty }} {{ data?.rhFactor | isEmpty }}</span
+															>
+														</div>
+													</div>
+												</div>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</td>
+						</tr>
+
+						<tr>
+							<td style="background-color: #ebebeb; padding: 4px 12px">
+								<span style="font-size: 9px; color: #000; font-weight: 700">{{ t("More Info") }}</span>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<div
+									style="
+										display: flex;
+										flex-direction: column;
+										font-size: 7px;
+										color: #000;
+										font-weight: 400;
+										gap: 8px;
+										padding: 6px 12px;
+									">
+									<div style="display: flex; justify-content: space-between">
+										<div>{{ t("Type") }}</div>
+										<div style="font-weight: 500">{{ data?.docReqFrom | isEmpty }}</div>
+									</div>
+									<div style="display: flex; justify-content: space-between">
+										<div>{{ t("Request Date") }}</div>
+										<div style="font-weight: 500">
+											{{ data?.startDate | commonDate : "dd-MM-YYYY hh:mm a" | isEmpty }}
+										</div>
+									</div>
+									<div style="display: flex; justify-content: space-between">
+										<div>{{ t("Returning Date") }}</div>
+										<div style="font-weight: 500">
+											{{
+												(data?.endDate ? data?.endDate : currentDateTime) | commonDate : "dd-MM-YYYY hh:mm a" | isEmpty
+											}}
+										</div>
+									</div>
+									<div style="display: flex; justify-content: space-between">
+										<div>{{ t("Duration") }}</div>
+										<div style="font-weight: 500">{{ data?.durationOfBorrow | isEmpty }}</div>
+									</div>
+									<div style="display: flex; justify-content: space-between">
+										<div>{{ t("Hospital Name") }}</div>
+										<div style="font-weight: 500">{{ data?.institution | isEmpty }}</div>
+									</div>
+									<div style="display: flex; justify-content: space-between">
+										<div>{{ t("Department") }}</div>
+										<div style="font-weight: 500">{{ data?.department | isEmpty }}</div>
+									</div>
+									<div style="display: flex; justify-content: space-between">
+										<div>{{ t("Station") }}</div>
+										<div style="font-weight: 500">{{ data?.nurseStation | isEmpty }}</div>
+									</div>
+									<div style="display: flex; justify-content: space-between">
+										<div>{{ t("Requester") }}</div>
+										<div style="font-weight: 500">
+											<app-person *ngIf="data && data?.requestedBy" [data]="data.requestedBy"></app-person>
+										</div>
+									</div>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<td style="border-top: 1px solid #ebebeb; padding: 6px 12px">
+								<div style="font-size: 7px; color: #000; font-weight: 500">
+									<div style="font-weight: 400">{{ t("Note") }}</div>
+									<div>
+										{{ data?.note | isEmpty }}
+									</div>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+
+					<tfoot>
+						<tr>
+							<td>
+								<!--place holder for the fixed-position footer-->
+								<div class="page-footer-space"></div>
+							</td>
+						</tr>
+					</tfoot>
+				</table>
+
+				<!-- Footer Block -->
+				<!-- <div class="page-footer" style="position: fixed; bottom: 0">
+					<table cellpadding="3" style="border-collapse: collapse; width: 100%; padding: 0; table-layout: fixed">
+						<tbody>
+							<tr>
+								<td>
+									<div style="background-color: #f4f4f4">
+										<div style="display: flex">
+											<div style="display: flex; justify-content: start; flex-grow: 1; padding: 4px 12px; gap: 8px">
+												<div style="display: flex; align-items: center; gap: 5px">
+													<div style="color: #000; font-size: 6px">{{ t("Printed By") }}</div>
+													<div style="color: #000; font-size: 6px; font-weight: 600">
+														{{ currentUser?.firstName | isEmpty }}
+													</div>
+												</div>
+												<span style="font-size: 8px">|</span>
+
+												<div style="display: flex; align-items: center; gap: 5px">
+													<div style="color: #000; font-size: 6px">{{ t("Printed Date") }}</div>
+													<div style="color: #000; font-size: 6px; font-weight: 600">
+														{{ currentDateTime | commonDate : "dd-MM-YYYY hh:mm a" }}
+													</div>
+												</div>
+											</div>
+											<div style="color: #000; font-size: 6px; border-left: 1px solid #fff; padding: 4px 12px">
+												{{ t("Page#") }}
+												<span style="color: #000; font-weight: 600; font-size: 9px"> {{ i + 1 }} </span>
+											</div>
+										</div>
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div> -->
+				<!-- Footer Block -->
+			</div>
+		</body>
+	</html>
+</ng-container>

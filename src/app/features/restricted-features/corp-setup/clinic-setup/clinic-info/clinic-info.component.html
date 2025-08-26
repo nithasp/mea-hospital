@@ -1,0 +1,124 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<app-card [classRoot]="'flex flex-col'">
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Basic Info") }}</div>
+			<div slotBlockCta>
+				<app-button
+					(clicked)="openBasicInfoModal()"
+					*ngIf="clinicDetails && !isLoading"
+					[elementId]="'cli-pencil'"
+					variant="icon">
+					<app-icon icon="edit"></app-icon>
+				</app-button>
+			</div>
+			<ng-container *ngIf="clinicDetails && !isLoading; else loader">
+				<div class="grid grid-cols-4 gap-y-md gap-x-md">
+					<div class="col-span-full">
+						<img [id]="'cli-logo'" [src]="clinicDetails.logoPath" class="max-h-11 object-cover" />
+					</div>
+					<app-text-info
+						*ngIf="activeLang === translationLanguageEnum.ENGLISH"
+						[elementId]="'cli-comp-name-eng'"
+						[title]="t('Company Name')">
+						{{ companyDetails?.title | isEmpty }}
+					</app-text-info>
+					<app-text-info
+						*ngIf="activeLang === translationLanguageEnum.THAI"
+						[elementId]="'cli-comp-name-th'"
+						[title]="t('Company Name')">
+						{{ companyDetails?.thaiTitle | isEmpty }}
+					</app-text-info>
+					<app-text-info [elementId]="'cli-id'" [title]="t('Clinic ID')">{{
+						clinicDetails.clinicId | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'cli-name-eng'" [title]="t('Clinic Name (English)')">{{
+						clinicDetails.title | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'cli-name-th'" [title]="t('Clinic Name (Thai)')">{{
+						clinicDetails.thaiTitle | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'cli-type'" [title]="t('Clinic Type')">{{
+						clinicDetails.clinicTypeValue | isEmpty
+					}}</app-text-info>
+					<!-- <app-text-info [elementId]="'cli-start-dt'" [title]="t('Clinic Start Date')">{{
+						clinicDetails.startDate | commonDate | isEmpty
+					}}</app-text-info> -->
+					<app-text-info [elementId]="'cli-reg-no'" [title]="t('Clinic Registration #')">{{
+						clinicDetails.regNo | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'cli-doc-lic-name'" [title]="t('Doctor License Holder Name')">{{
+						clinicDetails.doctorLicenseHolderName | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'cli-doc-lic-no'" [title]="t('Doctor License #')">{{
+						clinicDetails.doctorLicenseHolderId | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'cli-ph-no'" [title]="t('Phone Number')">{{
+						clinicDetails.phoneNumberWithCountryCode | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'cli-website'" [title]="t('Website')">{{
+						clinicDetails.website | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'cli-email'" [title]="t('Email')">{{
+						clinicDetails.email | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'cli-social-med'" [title]="t('Social Media ID (Line ID)')">{{
+						clinicDetails.socialMediaId | isEmpty
+					}}</app-text-info>
+          <app-text-info [elementId]="'cli-is-active'" [title]="t('Status')">
+						<app-chip-status [activeStatusText]="clinicDetails?.isActive ? 'Active' : 'Inactive'"
+            [activeStatus]="clinicDetails?.isActive ? statusEnum.active : statusEnum.inactive" [isClickable]="false"></app-chip-status>
+					</app-text-info>
+          <app-text-info [elementId]="'cli-start-dt'" [title]="t('Clinic Start Date')">{{
+						clinicDetails.startDate | commonDate | isEmpty
+					}}</app-text-info>
+          <app-text-info [elementId]="'cli-end-dt'" [title]="t('Clinic End Date')">{{
+						clinicDetails.endDate | formatDateTime : undefined : false | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'cli-note'" [title]="t('Note')">{{
+						clinicDetails.note | isEmpty
+					}}</app-text-info>
+				</div>
+			</ng-container>
+		</app-block-info>
+
+		<app-contact-person-block
+			[contactPersonEntity]="contactPersonEntityEnum.CLINIC"
+			[id]="clinicId"
+			[isLoading]="isLoading"
+			[isDeleteLoading]="isDeleting"
+			[savedContactPersons]="clinicDetails?.contactPersons || []"
+			[saveContactPersonFn]="saveContactPersonFn"
+			(deleteContactPerson)="deleteContactPersonFn($event)"
+			(dataUpdated)="dataUpdated($event)"
+			[isEditMode]="true"></app-contact-person-block>
+
+		<app-address-block
+			[addressEntity]="addressEntityEnum.CLINIC"
+			[entityId]="clinicId"
+			[isLoading]="isLoading"
+			[isDeleting]="isDeleting"
+			[savedAddresses]="clinicDetails?.addresses || []"
+			[entityName]="clinicDetails?.title"
+			[isEditMode]="true"
+			[saveAddressFn]="saveAddressFn"
+			(deleteAddress)="deleteAddressFn($event)"
+			(dataUpdated)="dataUpdated($event)"></app-address-block>
+
+		<app-department-speciality-block
+			[departmentSpecialityEntity]="departmentSpecialityEntityEnum.CLINIC"
+			[id]="clinicId"
+			[isLoading]="isLoading"
+			[savedSpecialities]="clinicDetails?.specialities || []"
+			[isEditMode]="true"
+			[saveSpecialityFn]="saveSpecialityFn"
+			(deleteSpeciality)="deleteSpecialityFn($event)"
+			(dataUpdated)="dataUpdated($event)"></app-department-speciality-block>
+
+		<app-entity-updated-at-info
+			[updatedAt]="latestUpdatedAt"
+			[updatedBy]="latestUpdatedBy"></app-entity-updated-at-info>
+	</app-card>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,13 @@
+::ng-deep {
+	.income-type-panel {
+		.mdc-dialog .mat-mdc-dialog-content {
+			max-height: none;
+			overflow-y: auto;
+		}
+
+		.mdc-dialog__actions {
+			padding-left: var(--dialog-padding-x);
+			padding-right: var(--dialog-padding-x);
+		}
+	}
+}

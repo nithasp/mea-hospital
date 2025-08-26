@@ -1,0 +1,145 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <section>
+    
+    <section class="flex flex-row items-center gap-sm">
+      <span class="font-medium text-primary-900">{{t(titleKey)}} : </span>
+      <span class="flex-1 border-t border-accent-200 ml-2"></span>
+    </section>
+    
+    <app-generic-form-table 
+        [class]="'mt-4'" 
+        [isFullBorder]="true" 
+        [columns]="columns"
+        [rawData]="formValues" 
+        [formData]="rowsData" 
+        [showPaginator]="![titleKeyEnum.COLOR_BLINDNESS, titleKeyEnum.LIGHT_PERCEPTION].includes(titleKey)" 
+        [paginationTemplate]="summaryTemplate"
+        [cellTemplate]="{
+            eye: eyeTemplate,
+            va: vaTemplate,
+            va_note: vaNoteTemplate,
+            ph: phTemplate,
+            ph_note: phNoteTemplate,
+            pressure: pressureTemplate,
+            note: noteTemplate,
+            normal: normalTemplate,
+            abnormal: abnormalTemplate
+      }">
+    </app-generic-form-table>
+  </section>
+
+  <ng-template #eyeTemplate let-col="colDef" let-index="index" let-row>
+    <span class="flex flex-row items-center text-body3">{{t(row.controls.eye.value)}}</span>
+  </ng-template>
+
+  <ng-template #vaTemplate let-col="colDef" let-index="index" let-row>
+    <app-select 
+      [elementId]="'va_'+index" 
+      [classField]="'borderless'"
+      [options]="scoreOptions" 
+      [control]="row.controls.va" 
+      [size]="'sm'"
+      [isAsyncData]="false"
+      [isSubscript]="false">
+    </app-select>
+  </ng-template>
+
+  <ng-template #vaNoteTemplate let-col="colDef" let-index="index" let-row>
+    <div>
+      <app-note-popover [control]="row.controls.va_note" [isFormBased]="true">
+      </app-note-popover>
+    </div>
+  </ng-template>
+
+  <ng-template #phTemplate let-col="colDef" let-index="index" let-row>
+    <app-select 
+      [elementId]="'ph_'+index" 
+      [classField]="'borderless'"
+      [options]="scoreOptions" 
+      [control]="row.controls.ph" 
+      [size]="'sm'"
+      [isAsyncData]="false"
+      [isSubscript]="false">
+    </app-select>
+  </ng-template>
+
+  <ng-template #phNoteTemplate let-col="colDef" let-index="index" let-row>
+    <div>
+      <app-note-popover  [control]="row.controls.ph_note" [isFormBased]="true">
+      </app-note-popover>
+    </div>
+  </ng-template>
+
+  <ng-template #pressureTemplate let-col="colDef" let-index="index" let-row>
+    <app-input-text 
+      [elementId]="'pressure_'+index" 
+      [control]="row.controls.pressure" 
+      [type]="'number'"
+      [classField]="'inc-dec-remover'"
+      [size]="'sm'"
+      [placeholder]="t('enter_pressure')"
+      [isSubscript]="false">
+    </app-input-text>
+  </ng-template>
+  
+  <ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+    <div>
+      <app-note-popover [control]="row.controls.note" [isFormBased]="true">
+      </app-note-popover>
+    </div>
+  </ng-template>
+
+  <ng-template #summaryTemplate let-col="colDef" let-index="index" let-row>
+    <div class="flex flex-row h-[42px] bg-primary-highlight items-center rounded">
+      <span class="text-primary-600 text-label3 w-[25%] pl-4">{{t('summary')}}</span>
+      <div>
+        <app-input-radio
+          [elementId]="'summary_'+index" 
+          [isGrid]="true"
+          [isGridCols]="2"
+          [isTextNormal]="true"
+          [gridGap]="'sm'"
+          [data]="summaryRadioData"
+          [isSubscript]="false"
+          [control]="summaryControl">
+        </app-input-radio>
+      </div>
+      <div *ngIf="summaryControl.value && titleKey === titleKeyEnum.EYE_PRESSURE" class="absolute right-4">
+        <app-input-text 
+          [elementId]="'summary_note_'+index" 
+          [control]="eyeFormGroup.controls.eye_pressure_summary_note" 
+          [size]="'sm'"
+          [placeholder]="t('enter_summary')"
+          [isSubscript]="false">
+        </app-input-text>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #normalTemplate let-col="colDef" let-index="index" let-row>
+    <div class="radio-form-root">
+      <mat-radio-group color="primary">
+        <mat-radio-button
+          [id]="'normal_'+index" 
+          [checked]="currentNormalTemplateId === getEyeBasicFormValueByIndex(index)" 
+          [value]="currentNormalTemplateId"
+          (change)="onEyeBasicFormValueChange($event.value, index)">
+        </mat-radio-button>
+      </mat-radio-group>
+    </div>
+  </ng-template>
+
+  <ng-template #abnormalTemplate let-col="colDef" let-index="index" let-row>
+    <div class="radio-form-root">
+      <mat-radio-group color="primary">
+        <mat-radio-button
+          [id]="'abnormal_'+index" 
+          [checked]="currentAbNormalTemplateId === getEyeBasicFormValueByIndex(index)" 
+          [value]="currentAbNormalTemplateId"
+          (change)="onEyeBasicFormValueChange($event.value, index)">
+        </mat-radio-button>
+      </mat-radio-group>
+    </div>
+  </ng-template>
+
+</ng-container>

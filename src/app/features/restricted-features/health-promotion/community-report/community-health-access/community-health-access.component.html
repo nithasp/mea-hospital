@@ -1,0 +1,87 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-error-handler (reloadPage)="fetchDataList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar">
+				<div class="flex">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						(filtersEmpty)="isFilterEmpty = $event"
+            (filtersReset)="pageFilterReset($event)"
+						[listingTileEnum]="listingTileEnum.SOCIAL_WORK_COMMUNITY_REPORT_COMMUNITY_HEALTH"></app-page-filters>
+
+					<div class="filter-section">
+						<app-btn-filters-health
+							class="ml-2 flex"
+							[count]="selectedCategory.length + selectedStatus.length"
+							[isOpen]="false"
+							(click)="toggleFilter()"></app-btn-filters-health>
+
+						<div class="dropdown-filter" *ngIf="isFilterOpen">
+							<div class="filter-box">
+								<div class="status-option">
+									<p style="font-weight: 500">จัดเรียงข้อมูล</p>
+									<div class="checkbox-group">
+										<span *ngFor="let items of filterRange">
+											<input
+												class="statuschecks"
+												type="radio"
+												name="status"
+												[value]="items.id"
+												(change)="onStatusChangeRadio(items.id)"
+												[checked]="pageConfig.sort === items.id" />
+											<label class="checkbox-caption">{{ items?.value }}</label>
+										</span>
+									</div>
+								</div>
+
+								<hr />
+								<div class="filter-footer p-[8px_12px_8px_18px] flex items-center justify-between">
+									<a class="text-small fw-500" (click)="clearFilters()">{{ t("Clear section") }}</a>
+									<div>
+										<app-button (click)="toggleFilter()" [color]="'accent'" class="mr-2">
+											<span>{{ t("Cancel") }}</span>
+										</app-button>
+
+										<app-button (click)="ApplyFilter()">
+											<span>{{ t("Apply") }}</span>
+										</app-button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<app-generic-table
+				[cellTemplate]="{
+					action: actionTemplate
+				}"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[columns]="columns"
+				[elementId]="'cli-list'"
+				[data]="dataList"
+				[pageIndex]="pageNumber - 1"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[isFilterEmpty]="isFilterEmpty"
+				[length]="(totalItems$ | async) || totalItems"></app-generic-table>
+		</app-card>
+	</app-error-handler>
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta">
+			<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button (clicked)="handleClickViewDetail(row)" [variant]="'menuItem'">
+					<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500 font-semibold">ดู</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+</ng-container>

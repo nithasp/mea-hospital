@@ -1,0 +1,66 @@
+<ng-container>
+	<ng-container *ngIf="!isLoading; else loader">
+		<app-card>
+			<app-block-info class="report-items-list" [isBlockContent]="false">
+				<div slotBlockTitle>Report: CBC (0001)</div>
+				<div slotBlockCta>
+					<app-button class="mr-2" variant="flat" [color]="'primary'" [size]="'sm'">
+						<app-icon icon="download" [size]="'xs'"></app-icon>
+						Download Report
+					</app-button>
+					<app-button variant="flat" [color]="'accent'" [size]="'sm'">
+						<app-icon icon="print" [size]="'xs'"></app-icon>
+						Print
+					</app-button>
+					<app-button class="ml-2" variant="flat" [color]="'primary'" [size]="'sm'">
+						<app-icon icon="edit" [size]="'xs'"></app-icon>
+						Edit
+					</app-button>
+				</div>
+			</app-block-info>
+			<div class="header-items" *ngFor="let header of dataHeader">
+				<div class="flex space-x-4 p-3">
+					<!-- {{ dataHeader | json }} -->
+					<div>
+						<div class="flex flex-col space-y-2">
+							<div>Investigation Class : {{ header.investigation_class }} <span>Request no : 123456</span></div>
+							<div>Priority : {{ header.priority }}</div>
+							<div>Order Date : {{ header.orderDate | commonDateTime }}</div>
+						</div>
+					</div>
+					<div>
+						<div class="flex flex-col space-y-2">
+							<div>Order no : {{ header.orderNo }}</div>
+							<div>Department :{{ header.department }}</div>
+							<div>Ordering Doctor : {{ header.orderDoctor }}</div>
+						</div>
+					</div>
+					<div>
+						<div class="flex flex-col space-y-2">
+							<div>Result Date : {{ header.resultsDate | commonDateTime }}</div>
+							<div>Report by : {{ header.reportBy }}</div>
+							<div>Approve by : {{ header.approvedBy }}</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="data-block-items">
+				<mat-table [dataSource]="dataSource">
+					<!-- Dynamic Columns -->
+					<ng-container *ngFor="let column of displayedColumns; let i = index">
+						<ng-container [matColumnDef]="column">
+							<mat-header-cell *matHeaderCellDef> {{ displayedHeaders[i] }} </mat-header-cell>
+							<mat-cell *matCellDef="let element"> {{ element[column] }} </mat-cell>
+						</ng-container>
+					</ng-container>
+
+					<mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
+					<mat-row *matRowDef="let row; columns: displayedColumns"></mat-row>
+				</mat-table>
+			</div>
+		</app-card>
+	</ng-container>
+	<ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="isLoading"></app-loader-content>
+	</ng-template>
+</ng-container>

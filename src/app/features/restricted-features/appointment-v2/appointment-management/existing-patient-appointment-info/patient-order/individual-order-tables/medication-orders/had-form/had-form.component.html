@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-dialog
+		[icon]="'document'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('had_instruction_form', { drug_item_name: data.drugItemName })">
+	</app-dialog>
+
+	<ng-template #content>
+		<div class="flex justify-end gap-x-xs -mt-12">
+			<!-- <app-button [size]="'md'" type="button" color="accent" [variant]="'stroked'">
+				<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+				{{ "Edit" }}
+			</app-button> -->
+			<app-button [size]="'md'" (clicked)="openPrintModal()">
+				<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+				{{ "Print" }}
+			</app-button>
+		</div>
+		<app-common-patient-info
+			[isCompactPatientInfo]="false"
+			[currentVisitPatientInfo]="data?.patientInfo"></app-common-patient-info>
+		<app-medication-info-block
+			[title]="'medication_details'"
+			[medicationData]="$any(data.rowData)"></app-medication-info-block>
+		<ng-container>
+			<app-block-info>
+				<div slotBlockTitle class="py-sm">{{ t("what_to_follow") }}</div>
+				<app-generic-table
+					[data]="data.rowData"
+					[showPaginator]="false"
+					[columns]="followTableColumn"
+					[isPaginatorVisible]="false"
+					[isFullBorder]="true">
+				</app-generic-table>
+				<section class="mt-4">
+					<app-generic-table
+						[data]="data.rowData"
+						[showPaginator]="false"
+						[columns]="HADTableColumn"
+						[isPaginatorVisible]="false"
+						[isFullBorder]="true">
+					</app-generic-table>
+				</section>
+			</app-block-info>
+		</ng-container>
+	</ng-template>
+
+	<ng-template #footer>
+		<!-- sdsddsdsfsdfsfd -->
+	</ng-template>
+</ng-container>

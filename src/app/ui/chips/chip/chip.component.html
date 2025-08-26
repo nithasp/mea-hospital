@@ -1,0 +1,26 @@
+<mat-chip
+	(removed)="remove()"
+	[disableRipple]="!isClickable"
+	class="chip-{{ variant }} size-{{ size }} status-{{ status }}"
+	[class.with-inverse]="isInverse">
+	<div class="flex items-center gap-base">
+		<app-icon
+			*ngIf="iconPrefix"
+			[icon]="iconPrefix"
+			[message]="iconPrefixMessage"
+			[size]="'xs'"
+			class="{{ iconColor }}"></app-icon>
+		<span class="chip-label">
+			<ng-content></ng-content>
+		</span>
+		<app-icon
+			*ngIf="iconSuffix"
+			[icon]="iconSuffix"
+			[message]="iconSuffixMessage"
+			[size]="'xs'"
+			class="{{ iconColor }}"></app-icon>
+		<div *ngIf="isRemovable" matChipRemove>
+			<app-icon [icon]="'cancel'" [size]="'xs'"></app-icon>
+		</div>
+	</div>
+</mat-chip>

@@ -1,0 +1,16 @@
+.transparent-bg {
+	background-color: transparent;
+}
+
+.required-asterisk::ng-deep .ng-placeholder::after {
+	content: " *";
+	@apply text-warn-default;
+}
+
+.hide-arrow {
+	::ng-deep {
+		.ng-arrow-wrapper {
+			display: none;
+		}
+	}
+}

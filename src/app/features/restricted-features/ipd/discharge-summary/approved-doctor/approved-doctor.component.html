@@ -1,0 +1,41 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-block-info parentClass="h-full" contentClass="h-full" [isBlockContent]="false">
+    <div slotBlockTitle>{{ t('approved_doctor') }}</div>
+    <form *ngIf="form.controls as controls" [formGroup]="form" class="flex flex-col gap-4 p-4 bg-white h-full">
+      <ng-container [ngSwitch]="controls.dischargeNote.disabled">
+        <ng-container *ngSwitchCase="false">
+          <app-input-textarea class="w-full" [maxLength]="DISCHARGE_NOTE_MAXLENGTH_VALIDATOR"
+            [control]="controls.dischargeNote" [label]="t('discharge_note')" [placeholder]="t('input_discharge_note')"
+            [isLength]="false" [isSubscript]="false"
+            [isDisabled]="controls.dischargeNote.disabled || isViewOnly"></app-input-textarea>
+
+          <app-select class="w-full" [apiCall]="doctorListApi" [elementId]="'doctor-select'"
+            [control]="controls.doctorUuid" [isAsyncData]="true" [isSearchable]="true" [placeholder]="t('approved_by')"
+            [isSubscript]="false">
+          </app-select>
+        </ng-container>
+        <ng-container *ngSwitchDefault>
+          <div class="grid grid-cols-2">
+            <div class="flex flex-col">
+              <p class="text-body3 text-accent-400">
+                {{ t('discharge_note') }}
+              </p>
+              <p class="text-body2 text-accent-500">
+                {{ controls.dischargeNote.value | isEmpty }}
+              </p>
+            </div>
+            <app-select class="w-full" [apiCall]="doctorListApi" [elementId]="'doctor-select'"
+              [control]="controls.doctorUuid" [isAsyncData]="true" [isSearchable]="true"
+              [placeholder]="t('approved_by')" [isSubscript]="false"
+              [classRoot]="controls.dischargeNote.disabled ? 'borderless pointer-events-none' : ''"
+              [hideArrow]="controls.dischargeNote.disabled" [isClearable]="controls.dischargeNote.enabled"
+              [setInitialValueAsDefault]="true" (selectionChanged)="onApproveByChanges($event)"
+              (getInitialValueSet)="onApproveByChanges($event)">
+            </app-select>
+          </div>
+        </ng-container>
+      </ng-container>
+
+    </form>
+  </app-block-info>
+</ng-container>

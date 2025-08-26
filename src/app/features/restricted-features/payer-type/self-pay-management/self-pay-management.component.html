@@ -1,0 +1,32 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Self Pay Management") | isEmpty }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: 'Payer Type / Self Pay Management' }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<div class="flex flex-col gap-md">
+				<app-card [classRoot]="'flex flex-col'">
+					<app-block-info>
+						<div slotBlockTitle>{{ t("Price Parameter") }}</div>
+						<div slotBlockCta>
+							<app-button (clicked)="goUpdate()" [variant]="'stroked'" [size]="'sm'">
+								<app-icon [icon]="'edit'"></app-icon>
+								<span class="text-accent-500 font-semibold">Edit</span>
+							</app-button>
+						</div>
+						<div class="demo-block">
+							<app-input-radio [data]="data" [isDisabled]="true"></app-input-radio>
+						</div>
+						<div class="demo-block">
+							<span class="text-accent-400">Total Billable Price To Be Calculated Based On Price Parameter</span>
+						</div>
+					</app-block-info>
+				</app-card>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

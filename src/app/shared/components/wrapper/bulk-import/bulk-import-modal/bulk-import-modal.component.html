@@ -1,0 +1,107 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal [templateFooter]="footerActions" [title]="t('Bulk Upload')">
+		<div class="flex flex-col space-y-[16px]">
+			<div class="text-center">
+				<app-button
+					(clicked)="downloadTemplate()"
+					[isDisabled]="isDownloadingTemplate"
+					[isLoading]="isDownloadingTemplate"
+					[variant]="'flat'"
+					[color]="'accent'">
+					<app-icon [icon]="'download'"></app-icon>
+					<span>{{ t("Download Template") }}</span>
+				</app-button>
+			</div>
+
+			<ng-container *ngIf="isUploading">
+				<ng-container *ngIf="importViewState === bulkImportProgressViewStateEnum.ERROR_VIEW; else showProgress">
+					<div>
+						<app-flag [color]="'warn'" [icon]="'warning'" [status]="'danger'" [title]="t('Upload Failed')"></app-flag>
+						<span class="text-accent-500 text-label4 inline-block mt-base">
+							{{ t("To continue, update and resubmit the file") }}.
+							<ng-container *ngIf="importError?.filePath">
+								<br />
+								{{ t("Please download the validation error file below") }}.
+							</ng-container>
+						</span>
+					</div>
+					<div
+						*ngIf="importError?.fileName"
+						class="flex p-base justify-between bg-accent-100 border border-accent-200 rounded items-center">
+						<div class="flex items-center">
+							<div class="bg-warn-100 rounded-full flex h-[40px] w-[40px] mr-xs justify-center items-center">
+								<app-icon [icon]="'plan-details'" [classRoot]="'text-warn-default'"></app-icon>
+							</div>
+							<div class="flex flex-col">
+								<span class="text-label3 font-bold text-warn-default">{{ t("Error file") }}.</span>
+								<span class="text-muted text-label4">{{ importError?.fileName | isEmpty }}</span>
+							</div>
+						</div>
+						<a #downloadLink class="hidden" [href]="importError?.filePath" [download]="importError?.fileName">
+							{{ t("Download") }}
+						</a>
+						<app-button (clicked)="downloadLink.click()" [variant]="'flat'" [color]="'accent'">
+							<app-icon [icon]="'download'"></app-icon>
+							<span>{{ t("Download") }}</span>
+						</app-button>
+					</div>
+				</ng-container>
+				<ng-template #showProgress>
+					<div class="flex p-base bg-accent-100 border border-accent-200 rounded space-x-xs relative">
+						<div>
+							<span class="upload-icon"></span>
+						</div>
+						<div class="grow">
+							<span class="text-primary-default font-bold text-body3">{{ t("Uploading File") }}</span>
+							<app-loader-content
+								[classRoot]="'bulk-upload-loader'"
+								[isLoading]="true"
+								[type]="'bar'"
+								[mode]="'determinate'"
+								[value]="0"></app-loader-content>
+						</div>
+						<div class="flex items-center mt-[3px]">
+							<span class="text-label4 text-muted">
+								{{ 0 | percent : ".0-0" }}
+							</span>
+						</div>
+					</div>
+				</ng-template>
+			</ng-container>
+
+			<ng-container *ngIf="!isUploading">
+				<app-file-upload
+					(fileAdded)="fileAdded($event)"
+					(fileRemoved)="fileRemoved()"
+					[allowMultiple]="false"
+					[isReset]="isReset"
+					[uploadDocuments]="t('CSV or XLSX')"
+					[type]="'bulk-import'"></app-file-upload>
+			</ng-container>
+		</div>
+	</app-modal>
+
+	<ng-template #footerActions>
+		<app-button [elementId]="'mod-can'" [mat-dialog-close]="false" [variant]="'basic'">
+			<app-icon [icon]="'cancel'"></app-icon>
+			<span>{{ t("Cancel") }}</span>
+		</app-button>
+		<ng-container *ngIf="!importError">
+			<app-button
+				(clicked)="import()"
+				[elementId]="'mod-save'"
+				[isDisabled]="isUploading"
+				[isLoading]="isUploading"
+				[type]="'submit'">
+				<app-icon [icon]="'upload'"></app-icon>
+				<span>{{ t(progressStatus) }}</span>
+			</app-button>
+		</ng-container>
+		<ng-container *ngIf="importError">
+			<app-button (clicked)="resetBulkUpload(true)" [elementId]="'mod-save'" [type]="'submit'">
+				<app-icon [icon]="'upload'"></app-icon>
+				<span>{{ t("Discard and upload new CSV") }}</span>
+			</app-button>
+		</ng-container>
+	</ng-template>
+</ng-container>

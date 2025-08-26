@@ -1,0 +1,62 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+
+  <div>
+    <span class="text-body2 text-accent-default font-medium">{{ t("Principal Diagnosis:") }}</span>
+    <div>
+      <ng-container *ngIf="principalDiagnosisList && principalDiagnosisList.childItems.length">
+        <app-chip [size]="'md'" [isClickable]="false">
+          <span class="inline-flex gap-1">
+            {{ principalDiagnosisList?.parentItem }}
+          </span>
+        </app-chip> :
+        <ng-container *ngFor="let diagnosis of principalDiagnosisList.childItems.slice(0, 3)">
+          <app-chip [size]="'md'" class="ml-2" [isClickable]="false">
+            <span class="inline-flex gap-1">
+              {{ diagnosis?.medical_code_name_id }}: {{diagnosis?.medical_code_name}}
+            </span>
+          </app-chip>
+        </ng-container>
+      </ng-container>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <span class="text-body2 text-accent-default font-medium">{{ t("Pre Admission Comorbidity(s):") }}</span>
+    <div>
+      <ng-container *ngIf="preAdmissionComorbidityList && preAdmissionComorbidityList.childItems.length">
+        <app-chip [size]="'md'" [isClickable]="false">
+          <span class="inline-flex gap-1">
+            {{ preAdmissionComorbidityList?.parentItem }}
+          </span>
+        </app-chip> :
+        <ng-container *ngFor="let diagnosis of preAdmissionComorbidityList.childItems.slice(0, 3)">
+          <app-chip [size]="'md'" class="ml-2" [isClickable]="false">
+            <span class="inline-flex gap-1">
+              {{ diagnosis?.medical_code_name_id }}: {{diagnosis?.medical_code_name}}
+            </span>
+          </app-chip>
+        </ng-container>
+      </ng-container>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <span class="text-body2 text-accent-default font-medium">{{ t("Other Diagnosis:") }}</span>
+    <div>
+      <ng-container *ngIf="otherDiagnosisList && otherDiagnosisList.childItems.length">
+        <app-chip [size]="'md'" [isClickable]="false">
+          <span class="inline-flex gap-1">
+            {{ otherDiagnosisList?.parentItem }}:  {{otherDiagnosisList?.medical_code_name}}
+          </span>
+        </app-chip> :
+        <ng-container *ngFor="let diagnosis of otherDiagnosisList.childItems.slice(0, 3)">
+          <app-chip [size]="'md'" [isClickable]="false">
+            <span class="inline-flex gap-1">
+              {{ diagnosis?.medical_code_name_id }}:  {{diagnosis?.medical_code_name}}
+            </span>
+          </app-chip>
+        </ng-container>
+      </ng-container>
+    </div>
+  </div>
+</ng-container>

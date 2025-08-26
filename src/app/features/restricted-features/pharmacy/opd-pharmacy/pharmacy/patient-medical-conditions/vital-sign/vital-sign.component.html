@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+  <app-generic-table
+    [cellTemplate]="{
+      bp_data: bpTemplate,
+      note: noteTemplate
+    }"
+    [isPaginatorVisible]="false"
+    [showPaginator]="false"
+    [columns]="columns"
+    [data]="vitalSignList"
+    [columnHideable]="true"
+    [columnPinnable]="false"
+    [showColumnMenuFooter]="true"
+    [columnChangeType]="'submit'"
+    [showToolbar]="true"
+    [isRowHover]="true"
+    [length]="totalItems"
+    [pageIndex]="pageNumber - 1"
+    [class]="'h-[150px]'">
+  </app-generic-table>
+
+  <ng-template #bpTemplate let-col="colDef" let-index="index" let-row>
+    <span>{{row.bp_diastolic}} / {{row.bp_systolic}}</span>
+  </ng-template>
+
+  <ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+    <app-button [color]="'primary'" [variant]="'basic'" [size]="'sm'" [popoverTriggerFor]="popover3"
+      popoverTriggerOn="click" (clicked)="openNote(row.note)">
+      <app-icon [icon]="'note'" [color]="'primary'"></app-icon>
+      <span>{{ t("view") }}</span>
+    </app-button>
+  
+    <app-popover #popover3="popover" [fixedWidth]="350" [isCustomHTML]="true" [isPopoverVisible]="isPopoverOpen"
+      [closeOnBackdropClick]="false" [position]="['below', 'center']" [classList]="'popover-radius-md'">
+      <div class="m-0 py-xs px-md border-b border-hr">
+        <div class="flex justify-between items-center">
+          <div class="flex justify-start items-center gap-3">
+            <span>{{t("Note")}} :</span>
+          </div>
+          <div class="flex justify-start items-center">
+            <app-icon [icon]="'cross'" [size]="'sm'" (clicked)="isPopoverOpen = false"></app-icon>
+          </div>
+        </div>
+      </div>
+      <div class="py-xs px-md">
+        <span>
+          {{row.note | isEmpty}}
+        </span>
+      </div>
+    </app-popover>
+  </ng-template>
+</ng-container>

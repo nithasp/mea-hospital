@@ -1,0 +1,31 @@
+<ng-container *transloco="let t; read: 'corpSupplyCatalog'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("uploaded_picture") }}:</span>
+
+		<div class="flex gap-sm mx-2">
+			<ng-container *ngFor="let img of getImagesByType('image')">
+				<app-image-preview [imageId]="img.id" [altText]="img.file_name"></app-image-preview>
+			</ng-container>
+
+			<ng-container *ngIf="getImagesByType('image').length === 0">
+				<span class="mx-2">-</span>
+			</ng-container>
+		</div>
+
+		<hr class="col-span-full gap-primary" />
+
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("uploaded_qr_code") }}:</span>
+
+		<div class="flex gap-sm mx-2">
+			<ng-container *ngFor="let img of getImagesByType('qr')">
+				<app-image-preview [imageId]="img.id" [altText]="img.file_name"></app-image-preview>
+			</ng-container>
+
+			<ng-container *ngIf="getImagesByType('qr').length === 0">
+				<span class="mx-2">-</span>
+			</ng-container>
+		</div>
+
+		<hr class="col-span-full gap-primary" />
+	</div>
+</ng-container>

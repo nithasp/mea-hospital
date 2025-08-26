@@ -1,0 +1,112 @@
+<span
+	*ngIf="colDef.formatter; else defaultCellFormattingTpl"
+	[innerHTML]="((colDef.formatter(rowData, colDef) | isObservable) ? (colDef.formatter(rowData, colDef) | async) : colDef.formatter(rowData, colDef)) | isEmpty"
+	[title]="((colDef.formatter(rowData, colDef) | isObservable) ? (colDef.formatter(rowData, colDef) | async) : colDef.formatter(rowData, colDef)) | isEmpty">
+</span>
+
+<ng-template #defaultCellFormattingTpl>
+	<ng-container [ngSwitch]="colDef.type">
+		<!-- Sequence-->
+		<ng-container *ngSwitchCase="'sequence'">
+			<span>{{ sequence | number | concealPatientInfo : rowData | isEmpty }}</span>
+		</ng-container>
+		<!-- Link -->
+		<ng-container *ngSwitchCase="'link'">
+			<a [href]="_value" target="_blank">{{ _value }}</a>
+		</ng-container>
+		<!-- Image -->
+		<ng-container *ngSwitchCase="'image'">
+			<img (click)="onImagePreview(_value)" [src]="_value" class="generic-table-img" />
+		</ng-container>
+		<!-- Boolean -->
+		<ng-container *ngSwitchCase="'boolean'">
+			<span [title]="_value | concealPatientInfo : rowData | isEmpty : ''">{{
+				_value | concealPatientInfo : rowData | isEmpty
+			}}</span>
+		</ng-container>
+		<!-- Number -->
+		<ng-container *ngSwitchCase="'number'">
+			<span
+				[title]="
+					_value
+						| number : colDef.typeParameter?.digitsInfo : colDef.typeParameter?.locale
+						| concealPatientInfo : rowData
+				">
+				{{
+					_value
+						| number : colDef.typeParameter?.digitsInfo : colDef.typeParameter?.locale
+						| concealPatientInfo : rowData
+						| isEmpty
+				}}
+			</span>
+		</ng-container>
+		<!-- Currency -->
+		<ng-container *ngSwitchCase="'currency'">
+			<span
+				[title]="
+					_value
+						| currency
+							: colDef.typeParameter?.currencyCode
+							: colDef.typeParameter?.display
+							: colDef.typeParameter?.digitsInfo
+							: colDef.typeParameter?.locale
+						| concealPatientInfo : rowData
+				">
+				{{
+					_value
+						| currency
+							: colDef.typeParameter?.currencyCode
+							: colDef.typeParameter?.display
+							: colDef.typeParameter?.digitsInfo
+							: colDef.typeParameter?.locale
+						| concealPatientInfo : rowData
+						| isEmpty
+				}}
+			</span>
+		</ng-container>
+		<!-- Percent -->
+		<ng-container *ngSwitchCase="'percent'">
+			<span
+				[title]="
+					_value
+						| percent : colDef.typeParameter?.digitsInfo : colDef.typeParameter?.locale
+						| concealPatientInfo : rowData
+				">
+				{{
+					_value
+						| percent : colDef.typeParameter?.digitsInfo : colDef.typeParameter?.locale
+						| concealPatientInfo : rowData
+						| isEmpty
+				}}
+			</span>
+		</ng-container>
+		<!-- Date -->
+		<ng-container *ngSwitchCase="'date'">
+			<span
+				[title]="
+					_value
+						| date
+							: colDef.typeParameter?.format || dateFormat
+							: colDef.typeParameter?.timezone
+							: colDef.typeParameter?.locale
+						| concealPatientInfo : rowData
+				">
+				{{
+					_value
+						| date
+							: colDef.typeParameter?.format || dateFormat
+							: colDef.typeParameter?.timezone
+							: colDef.typeParameter?.locale
+						| concealPatientInfo : rowData
+						| isEmpty
+				}}
+			</span>
+		</ng-container>
+		<!-- Default -->
+		<ng-container *ngSwitchDefault>
+			<span [title]="_value | concealPatientInfo : rowData | isEmpty">{{
+				_value | concealPatientInfo : rowData | isEmpty
+			}}</span>
+		</ng-container>
+	</ng-container>
+</ng-template>

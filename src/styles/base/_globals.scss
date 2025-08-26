@@ -1,0 +1,27 @@
+:root {
+	b,
+	strong {
+		@apply font-semibold;
+	}
+}
+
+html {
+	font-size: var(--base-size);
+}
+
+body {
+	@apply bg-background text-foreground;
+	@apply antialiased text-body2;
+}
+
+hr {
+	@apply border-hr;
+}
+
+img {
+	max-width: 100%;
+}
+
+svg {
+	@apply inline-flex;
+}

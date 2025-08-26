@@ -1,0 +1,92 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<app-dialog
+		[icon]="'document'"
+		[status]="'info'"
+		[title]="t('document_record')"
+		[isTitleWithIcon]="true"
+		[templateContent]="content">
+	</app-dialog>
+	<ng-template #content>
+		<div class="border-y border-hr pt-3 pb-3">
+			<div class="form-view-drawer">
+				<div class="row-span-4">
+					<app-upload-image class="h-full"></app-upload-image>
+				</div>
+
+				<div class="ml-2">
+					<app-input-text [elementId]="'record-name'" [label]="t('record_name')" [placeholder]="t('record_name')">
+					</app-input-text>
+				</div>
+				<div class="ml-2 flex items-center justify-between">
+					<app-input-date [elementId]="'date'" [label]="t('date_time')"> </app-input-date>
+					<app-select
+						[isAsyncData]="false"
+						[label]="'label'"
+						[options]="[]"
+						[placeholder]="t('uploaded_by')"
+						class="ml-2 w-full">
+					</app-select>
+				</div>
+				<div class="ml-2">
+					<app-input-textarea [label]="t('note')" [placeholder]="t('note')"></app-input-textarea>
+				</div>
+				<div class="flex justify-end">
+					<app-button class="ml-auto">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("save") }}</span>
+					</app-button>
+				</div>
+			</div>
+
+			<hr class="col-span-full gap-primary" />
+			<div class="form-view-drawer mt-4"></div>
+
+			<div class="form-view-drawer">
+				<section class="col-span-2">
+					<app-page-filters
+						(filtersChanged)="handleFiltersSearch($event)"
+						[filterConfig]="filterConfigSearch"
+						[filterFormData]="sessionFilterData">
+					</app-page-filters>
+				</section>
+
+				<section class="col-span-2">
+					<app-generic-table
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[cellTemplate]="{
+							pin: pin,
+							action: action
+						}"
+						[columns]="columns"
+						[elementId]="'company-list'"
+						[data]="documentListData"
+						[pageIndex]="pageNumber - 1"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[length]="totalItems"></app-generic-table>
+				</section>
+			</div>
+		</div>
+	</ng-template>
+
+	<ng-template #pin let-col="colDef" let-index="index" let-row>
+		<app-icon [icon]="'pin'" [classRoot]="'text-yellow-default'"></app-icon>
+	</ng-template>
+
+	<ng-template #action let-col="colDef" let-index="index" let-row>
+		<app-button [size]="'sm'" [color]="'primary'" (click)="viewDocumentRecord()">
+			<app-icon [icon]="'eye-open'"></app-icon>
+			<span>{{ t("view") }}</span>
+		</app-button>
+		&nbsp;
+		<app-button [size]="'sm'" [color]="'primary'" (click)="editDocumentRecord()">
+			<app-icon [icon]="'edit'"></app-icon>
+			<span>{{ t("edit") }}</span>
+		</app-button>
+		&nbsp;
+		<app-button [size]="'sm'" [color]="'accent'" (click)="deleteDocumentRecord()">
+			<app-icon [icon]="'delete'" [color]="'primary'"></app-icon>
+		</app-button>
+	</ng-template>
+</ng-container>

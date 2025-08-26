@@ -1,0 +1,168 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+
+  <app-dialog [icon]="'document'" [status]="'primary'" [templateContent]="content" [templateFooter]="footer"
+    [templateAction]="action" [isTitleAction]="true" [isLoading]="isLoading" [title]="t('pickup_slip')">
+  </app-dialog>
+
+  <ng-template #action>
+    <div class="flex flex-row justify-between gap-4 items-center">
+      <app-select [elementId]="'outlet'" [control]="outletControl" [isSearchable]="true" [isAsyncData]="false"
+        [options]="data.outletsList" [isRequired]="false" [isClearable]="false" [showSideChecked]="true"
+        [isChipVisible]="false" [isSubscript]="false" [label]="t('outlet')" (selectionChanged)="getSlipDetails($event)">
+      </app-select>
+      <ng-container *ngIf="isView">
+        <app-button (clicked)="onEdit()" [size]="'md'" color="accent">
+          <app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+          {{ t("edit") }}
+        </app-button>
+        <app-button [size]="'md'">
+          <app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+          {{ t("print") }}
+        </app-button>
+      </ng-container>
+      <li class="dropdown-menu">
+        <app-button [isLoading]="isUpdatingLanguage" [isDisabled]="isUpdatingLanguage" [classRoot]="'btn-text'"
+          [matMenuTriggerFor]="menuLanguage" [size]="'sm'" [variant]="'basic'" color="accent">
+          {{ activeLanguage }}
+          <app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+        </app-button>
+        <mat-menu #menuLanguage="matMenu">
+          <app-button (clicked)="onLangChange($event, translationLanguageEnum.ENGLISH)" [variant]="'menuItem'">English
+            (UK)
+          </app-button>
+          <app-button (clicked)="onLangChange($event, translationLanguageEnum.THAI)" [variant]="'menuItem'">Thai
+          </app-button>
+        </mat-menu>
+      </li>
+    </div>
+
+  </ng-template>
+
+  <ng-template #content>
+    <ng-container *ngIf="!isLoading else loader">
+      <ng-container *ngIf="!!pharmacyOrderSlip else emptyContentTemplate">
+        <section>
+          <div class="w-full bg-primary-highlight p-4 h-[55px]">
+            <span class="text-primary-900 text-h6">{{t('patient_info')}}</span>
+          </div>
+          <div class="grid-form grid-cols-3 gap-y-6 mt-4">
+
+            <div>
+              <app-text-info [title]="t('patient_id')"></app-text-info>
+              <span class="text-black">{{pharmacyOrderSlip.patient_id}}</span>
+            </div>
+            <div>
+              <app-text-info [title]="t('patient_name')"></app-text-info>
+              <span class="text-black">{{pharmacyOrderSlip.patient_name}}</span>
+            </div>
+
+            <div>
+              <app-text-info [title]="t('date_of_birth')"></app-text-info>
+              <span class="text-black">{{pharmacyOrderSlip.dob}}</span>
+            </div>
+            <div>
+              <app-text-info [title]="t('hospital')"></app-text-info>
+              <span class="text-black"> {{pharmacyOrderSlip.hospital_name}}</span>
+            </div>
+            <div>
+              <app-text-info [title]="t('station_contact')"></app-text-info>
+              <span class="text-black">{{pharmacyOrderSlip.station_contact}}</span>
+            </div>
+
+            <div>
+              <app-text-info [title]="t('payer_type')"></app-text-info>
+              <span class="text-black">{{pharmacyOrderSlip.payer_type}}</span>
+            </div>
+            <div>
+              <ng-container *ngIf="isView else pickupDateTemplate">
+                <app-text-info [title]="t('pickup_date')"></app-text-info>
+                <span class="text-black">{{pharmacyOrderSlip.pickup_date}}</span>
+              </ng-container>
+              <ng-template #pickupDateTemplate>
+                <div class="w-[90%]">
+                  <app-input-date [minDate]="todayDate" [control]="pickup_date" [label]="t('pickup_date')"
+                    [placeholder]="t('pickup_date')"></app-input-date>
+                </div>
+              </ng-template>
+            </div>
+            <div>
+              <ng-container *ngIf="isView else pickupTimeTemplate">
+                <app-text-info [title]="t('pickup_time')"></app-text-info>
+                <span class="text-black">{{pharmacyOrderSlip.pickup_time}}</span>
+              </ng-container>
+              <ng-template #pickupTimeTemplate>
+                <div class="w-[90%]">
+                  <app-input-time [minTime]="minTime" [format]="24" [control]="pickup_time" [label]="t('pickup_time')"
+                    [placeholder]="t('pickup_time')"></app-input-time>\
+                </div>
+              </ng-template>
+            </div>
+          </div>
+        </section>
+        <section>
+          <div class="w-full bg-primary-highlight p-4 h-[55px]">
+            <span class="text-primary-900 text-h6">{{t('incoming_order')}}</span>
+          </div>
+          <section class="mt-4">
+            <ng-container *ngIf="pharmacyOrderSlip.patient_order_items_medication_list.length > 0">
+              <app-generic-table 
+                [columns]="medicationOrderColumns" 
+                [showPaginator]="false" 
+                [cellTemplate]="{
+                prescription_templated: prescriptionTemplated
+               }" 
+               [data]="pharmacyOrderSlip.patient_order_items_medication_list">
+              </app-generic-table>
+              <ng-template #prescriptionTemplated let-col="colDef" let-index="index" let-row>
+                {{ getPrescriptionText(row) }}
+              </ng-template>
+            </ng-container>
+
+
+            <div class="mt-4">
+              <ng-container *ngIf="pharmacyOrderSlip.patient_order_items_supply_list.length > 0">
+                <app-generic-table [columns]="supplyOrderColumns" [showPaginator]="false"
+                  [data]="pharmacyOrderSlip.patient_order_items_supply_list">
+                </app-generic-table>
+              </ng-container>
+            </div>
+          </section>
+
+
+        </section>
+      </ng-container>
+      <ng-template #emptyContentTemplate>
+        <app-block-empty icon="warning"></app-block-empty>
+      </ng-template>
+    </ng-container>
+    <ng-template #loader>
+      <app-loader-content [isLoading]="true"></app-loader-content>
+    </ng-template>
+  </ng-template>
+
+  <ng-template #footer>
+    <div class="flex mb-5 w-full justify-between">
+      <div>
+        <app-update-at-info-v2 [type]="'created'"
+          [updatedAt]="(pharmacyOrderSlip.pickup_date || pharmacyOrderSlip.pickup_time )? createAt : '' "
+          [updatedBy]="(pharmacyOrderSlip.pickup_date || pharmacyOrderSlip.pickup_time ) ? pharmacyOrderSlip.created_by_name : ''"></app-update-at-info-v2>
+      </div>
+      <div class="mr-4">
+        <ng-container *ngIf="isAdd">
+          <div class="flex mb-5 w-full justify-between">
+            <section class="flex gap-cta">
+              <app-button type="button" color="accent" (clicked)="onClose()">
+                <app-icon [icon]="'cancel'"></app-icon>
+                <span>{{ t("cancel") }}</span>
+              </app-button>
+              <app-button (clicked)="onSaveMedicationPickUpSlip()">
+                <app-icon [icon]="'save'"></app-icon>
+                <span>{{ t("save") }}</span>
+              </app-button>
+            </section>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </ng-template>
+</ng-container>

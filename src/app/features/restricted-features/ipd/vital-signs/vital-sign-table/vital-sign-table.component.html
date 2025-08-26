@@ -1,0 +1,143 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <div class="border-[1px] border-accent-200 mr-6 rounded">
+    <section class=" h-[168px] flex w-full ">
+      <div class="border-r-[1px] border-r-accent-200 flex flex-col w-[168px] h-full bg-primary-highlight">
+        <div
+          class="text-primary-900 text-label3 w-full flex !h-[45px] border-b-[1px] border-b-accent-200  justify-center items-center">
+          <span class="text-primary-900 text-label3">
+            {{t('respiratory_rate')}}
+          </span>
+        </div>
+        <div
+          class="text-primary-900 text-label3 w-full !h-[46px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <span class="text-primary-900 text-label3">
+            {{t('sp_o2')}}
+          </span>
+        </div>
+        <div class="flex justify-center items-center h-[93px] border-b-[1px] border-b-accent-200">
+          <div
+            class="w-2/5  text-primary-900 text-label3 flex justify-center items-center h-[90px] text-center mt-[7px]">
+            {{t('bp')}}
+          </div>
+          <div class="w-3/5 border-l-2 border-l-accent-200">
+            <span
+              class=" border-b-2 border-b-accent-200 text-primary-900 text-label3 w-full flex justify-center items-center h-[45px]">
+              {{t('systolic')}}
+            </span>
+            <span class="text-primary-900 text-label3 w-full flex justify-center items-center !h-[45px]">
+              {{t('diastolic')}}
+            </span>
+          </div>
+        </div>
+        <div class="text-primary-900 text-label3 w-full !h-[45px] flex justify-center items-center">
+          <span class="text-primary-900 text-label3">
+            {{t('pain_scale')}}
+          </span>
+        </div>
+      </div>
+      <ng-container *ngIf="vitalSignIpdFormArray?.controls">
+        <div class="grid grid-cols-7 w-full">
+          <ng-container *ngFor="let vitalSignIpdForm of vitalSignIpdFormArray.controls.item.controls; let i = index ">
+            <div class="grid grid-cols-6 w-full border-r-[1px] border-r-primary-400">
+          <ng-container *ngFor="let vitalSignIpdForm of vitalSignIpdForm.controls.vital_sign_ipd_requests.controls; let ci = index ">
+              <div class="grid grid-rows-5 w-full">
+                <span
+                  class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative"
+                  [ngClass]="{ 'bg-accent-100': vitalSignIpdForm.controls.isDisabledData.value,
+                               'bg-warn-100 text-warn-500': vitalSignIpdForm.controls.rr.invalid,
+                               'text-warn-500': $any(vitalSignIpdForm.controls.rr.value) < 8 || $any(vitalSignIpdForm.controls.rr.value) > 30
+                             }"
+                  (click)="onEditClicked('rr'+ i + ci, vitalSignIpdForm.controls.isDisabledData.value)">
+                  <ng-container *ngIf="isEdit('rr'+ i + ci)"
+                    [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.rr ,  maskPatten: 'B{3}'}"
+                    [ngTemplateOutlet]="editTemplate">
+                  </ng-container>
+                  <ng-container *ngIf="!isEdit('rr'+ i + ci)">
+                    <span>{{vitalSignIpdForm.controls.rr.value}}</span>
+                  </ng-container>
+                </span>
+
+                <span
+                  class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative"
+                  [ngClass]="{ 'bg-accent-100': vitalSignIpdForm.controls.isDisabledData.value,
+                                'bg-warn-100 text-warn-500': vitalSignIpdForm.controls.sp_o2.invalid,
+                                'text-warn-500': $any(vitalSignIpdForm.controls.sp_o2.value) < 80
+                              }"
+                  (click)="onEditClicked('spo2'+ i + ci, vitalSignIpdForm.controls.isDisabledData.value)">
+                  <ng-container *ngIf="isEdit('spo2'+ i + ci)"
+                    [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.sp_o2 ,  maskPatten: 'B{3}'}"
+                    [ngTemplateOutlet]="editTemplate">
+                  </ng-container>
+                  <ng-container *ngIf="!isEdit('spo2'+ i + ci)">
+                    <span>{{vitalSignIpdForm.controls.sp_o2.value}}</span>
+                  </ng-container>
+                </span>
+                <div
+                  class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative"
+                  [ngClass]="{ 'bg-accent-100': vitalSignIpdForm.controls.isDisabledData.value,
+                               'bg-warn-100 text-warn-500': vitalSignIpdForm.controls.systolic.invalid,
+                               'text-warn-500': $any(vitalSignIpdForm.controls.systolic.value) < 60 || $any(vitalSignIpdForm.controls.systolic.value) > 180
+                              }"
+                  (click)="onEditClicked('systolic'+ i + ci, vitalSignIpdForm.controls.isDisabledData.value)">
+                  <ng-container *ngIf="isEdit('systolic'+ i + ci)"
+                    [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.systolic ,  maskPatten: 'B{4}'}"
+                    [ngTemplateOutlet]="editTemplate">
+                  </ng-container>
+                  <ng-container *ngIf="!isEdit('systolic'+ i + ci)">
+                    <span>{{vitalSignIpdForm.controls.systolic.value}}</span>
+                  </ng-container>
+                </div>
+                <span
+                  class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative"
+                  [ngClass]="{ 'bg-accent-100': vitalSignIpdForm.controls.isDisabledData.value,
+                               'bg-warn-100 text-warn-500': vitalSignIpdForm.controls.diastolic.invalid,
+                               'text-warn-500': $any(vitalSignIpdForm.controls.diastolic.value) < 40 || $any(vitalSignIpdForm.controls.diastolic.value) > 120
+                              }"
+                  (click)="onEditClicked('diastolic'+ i + ci, vitalSignIpdForm.controls.isDisabledData.value)">
+                  <ng-container *ngIf="isEdit('diastolic'+ i + ci)"
+                    [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.diastolic ,  maskPatten: 'B{4}'}"
+                    [ngTemplateOutlet]="editTemplate">
+                  </ng-container>
+                  <ng-container *ngIf="!isEdit('diastolic'+ i)">
+                    <span>{{vitalSignIpdForm.controls.diastolic.value}}</span>
+                  </ng-container>
+                </span>
+                <span
+                  class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative"
+                  [ngClass]="{ 'bg-accent-100': vitalSignIpdForm.controls.isDisabledData.value,
+                               'bg-warn-100 text-warn-500': vitalSignIpdForm.controls.pain_scale.invalid
+                             }"
+                  (click)="onEditClicked('pain_scale'+ i+ ci, vitalSignIpdForm.controls.isDisabledData.value)">
+                  <ng-container *ngIf="isEdit('pain_scale'+ i+ ci)"
+                    [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.pain_scale, maskPatten: 'B{2}' }"
+                    [ngTemplateOutlet]="editTemplate">
+                  </ng-container>
+                  <ng-container *ngIf="!isEdit('pain_scale'+ i+ ci)">
+                    <span>{{vitalSignIpdForm.controls.pain_scale.value}}</span>
+                  </ng-container>
+                </span>
+              </div>
+          </ng-container>
+
+            </div>
+          </ng-container>
+        </div>
+      </ng-container>
+    </section>
+  </div>
+
+  <ng-template #editTemplate let-control="control" let-controlMaskPatten="maskPatten">
+    <div class="absolute bg-white">
+      <app-input-text
+      [control]="control"
+      [maskPattern]="controlMaskPatten"
+      [maskCustomPatterns]="maskPattern"
+      [isInitiallyFocused]="true"
+      (blurEvent)="onBlurEdit(control.invalid)"
+      [isSubscript]="false"
+      [size]="'sm'"
+      [classField]="'inc-dec-remover input-w-sm'">
+      </app-input-text>
+    </div>
+  </ng-template>
+</ng-container>

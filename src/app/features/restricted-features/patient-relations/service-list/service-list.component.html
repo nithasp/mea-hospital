@@ -1,0 +1,43 @@
+<app-page-layout-base>
+	<app-header slotMainHeader>
+		<span slotHeaderTitle>Service</span>
+		<div slotHeaderBreadcrumb>
+			<app-breadcrumb [items]="[{ label: 'Service' }]"></app-breadcrumb>
+		</div>
+	</app-header>
+	<app-page>
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar">
+				<div class="flex items-center">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						(filtersEmpty)="isFilterEmpty = $event"
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						[listingTileEnum]="listingTileEnum.CATALOG_PRICE_LIST_PHAMACY">
+					</app-page-filters>
+				</div>
+			</div>
+			<app-generic-table
+				[cellTemplate]="{ action: contentsActionTemplate, status: statusTemplate }"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[columns]="columns"
+				[data]="ContentsData"
+				[elementId]="'hos-room-list'"
+				[isFilterEmpty]="isFilterEmpty"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[isResultItemCountVisible]="true"
+				[length]="(totalItems$ | async) || totalItems"
+				[pageIndex]="pageNumber - 1"></app-generic-table>
+		</app-card>
+	</app-page>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="!!row.status ? 'Avaliable' : 'Not Avaliable'"
+			[activeStatus]="!!row.status ? statusEnum.active : statusEnum.none"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+</app-page-layout-base>

@@ -1,0 +1,282 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-block-info>
+		<div slotBlockTitle>รายละเอียดเบิกค่ารักษา ผู้ป่วยนอก</div>
+		<ng-container>
+			<form [formGroup]="opdInWorkFormControl">
+				<div *ngIf="!isViewMode; else viewMode" class="grid-form grid-cols-3 gap-form">
+					<app-input-date
+						[control]="opdInWorkFormControl.controls.doc_receive_date"
+						[minDate]="isInvoice ? null : currentDateLastYear"
+						[label]="'วันที่รับเอกสาร'"
+						[errorRequired]="'Date is required'"
+						[placeholder]="'วันที่รับเอกสาร'"></app-input-date>
+					<app-input-date
+						[control]="opdInWorkFormControl.controls.admitted_date"
+						[maxDate]="
+							opdInWorkFormControl.controls.doc_receive_date.value
+								? formatLocalDate(opdInWorkFormControl.controls.doc_receive_date.value)
+								: null
+						"
+						[label]="'วันที่เข้า รพ.'"
+						[errorRequired]="'Date is required'"
+						[placeholder]="'วันที่เข้า รพ.'"></app-input-date>
+					<app-select
+						[control]="opdInWorkFormControl.controls.cause_treatment"
+						[isAsyncData]="false"
+						[label]="'สาเหตุการไปรักษา'"
+						[options]="treatmentOption"
+						[placeholder]="'สาเหตุการไปรักษา'">
+					</app-select>
+					<app-select
+						[control]="opdInWorkFormControl.controls.office_hours"
+						[isAsyncData]="false"
+						[label]="'เวลาทำการ'"
+						[options]="[
+							{ id: 1, value: 'นอกเวลา', data: 1 },
+							{ id: 2, value: 'ในเวลา', data: 2 }
+						]"
+						[placeholder]="'เวลาทำการ'">
+					</app-select>
+					<app-select
+						[control]="opdInWorkFormControl.controls.hospital_id"
+						class="col-span-2"
+						[isAsyncData]="false"
+						[isSearchable]="true"
+						[label]="'รพ.ที่รักษา'"
+						[options]="searchHospitalOption"
+						[placeholder]="'รพ.ที่รักษา'">
+					</app-select>
+					<app-text-info [title]="t('ประเภท รพ.')">{{
+						opdInWorkFormControl.get("hospital_type")?.getRawValue() | isEmpty
+					}}</app-text-info>
+					<app-text-info [title]="t('จำนวนใบเสร็จ')">{{
+						opdInWorkFormControl.get("amount_receipt")?.getRawValue() | isEmpty
+					}}</app-text-info>
+
+					<app-input-radio
+						[isDisabled]="isViewMode"
+						[control]="opdInWorkFormControl.controls.type_medical"
+						[data]="listRadio"></app-input-radio>
+
+					<!-- accident type -->
+					<app-input-radio
+						*ngIf="isAccidentType"
+						[control]="opdInWorkFormControl.controls.accident_type"
+						[data]="listRadio2"></app-input-radio>
+					<app-input-radio
+						*ngIf="isAccidentType"
+						[control]="opdInWorkFormControl.controls.infringe"
+						[data]="listRadio3"></app-input-radio>
+					<app-input-radio
+						*ngIf="isAccidentType"
+						[control]="opdInWorkFormControl.controls.special_accident"
+						[data]="listRadio4"></app-input-radio>
+
+					<app-text-info [title]="t('รวมจำนวนเงินทั้งหมด')"
+						>{{
+							opdInWorkFormControl.get("sum_amount")?.getRawValue()
+								? numberToCurrency(opdInWorkFormControl.get("sum_amount")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท</app-text-info
+					>
+					<app-text-info [title]="t('ค่าแพทย์ D/F')"
+						>{{
+							opdInWorkFormControl.get("doctor_fees")?.getRawValue()
+								? numberToCurrency(opdInWorkFormControl.get("doctor_fees")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท</app-text-info
+					>
+					<app-text-info [title]="t('จำนวนเงินที่เบิกได้')">
+						{{
+							opdInWorkFormControl.get("expense_account")?.getRawValue()
+								? numberToCurrency(opdInWorkFormControl.get("expense_account")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท
+					</app-text-info>
+					<!-- kidney type -->
+					<app-text-info *ngIf="isKidneyType" [title]="t('ค่าล้างไตทั้งหมด')"
+						>{{
+							opdInWorkFormControl.get("sum_dialysis")?.getRawValue()
+								? numberToCurrency(opdInWorkFormControl.get("sum_dialysis")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท</app-text-info
+					>
+					<app-text-info *ngIf="isKidneyType" [title]="t('จำนวนครั้งที่ล้างไต')">{{
+						opdInWorkFormControl.get("count_dialysis")?.getRawValue() | isEmpty
+					}}</app-text-info>
+					<!-- dentistry type -->
+					<app-text-info *ngIf="isDentistryType" [title]="t('ค่าทันตกรรม')"
+						>{{
+							opdInWorkFormControl.get("dentistry_amount")?.getRawValue()
+								? numberToCurrency(opdInWorkFormControl.get("dentistry_amount")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท</app-text-info
+					>
+				</div>
+				<ng-template #viewMode>
+					<div class="grid-form grid-cols-3 gap-form">
+						<app-text-info [title]="t('วันที่รับเอกสาร')">{{
+							opdInWorkFormControl.get("doc_receive_date")?.getRawValue()
+								? formatToThaiDate(opdInWorkFormControl.get("doc_receive_date")?.getRawValue())
+								: (null | isEmpty)
+						}}</app-text-info>
+						<app-text-info [title]="t('วันที่เข้า รพ.')">{{
+							opdInWorkFormControl.get("admitted_date")?.getRawValue()
+								? formatToThaiDate(opdInWorkFormControl.get("admitted_date")?.getRawValue())
+								: (null | isEmpty)
+						}}</app-text-info>
+						<app-text-info [title]="t('สาเหตุการไปรักษา')">{{
+							renderTreatmentName(opdInWorkFormControl.get("cause_treatment")?.getRawValue()) | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('เวลาทำการ')">{{
+							renderOfficeHoursName(opdInWorkFormControl.get("office_hours")?.getRawValue()) | isEmpty
+						}}</app-text-info>
+						<app-text-info class="col-span-2" [title]="t('รพ.ที่รักษา')">{{
+							renderHospitalName(opdInWorkFormControl.get("hospital_id")?.getRawValue()) | isEmpty
+						}}</app-text-info>
+
+						<app-text-info [title]="t('ประเภท รพ.')">{{
+							opdInWorkFormControl.get("hospital_type")?.getRawValue() | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('จำนวนใบเสร็จ')">{{
+							opdInWorkFormControl.get("amount_receipt")?.getRawValue() | isEmpty
+						}}</app-text-info>
+						<app-input-radio
+							[isDisabled]="isViewMode"
+							[control]="opdInWorkFormControl.controls.type_medical"
+							[data]="listRadio"></app-input-radio>
+						<!-- accident type -->
+						<app-input-radio
+							[isDisabled]="isViewMode"
+							*ngIf="isAccidentType"
+							[control]="opdInWorkFormControl.controls.accident_type"
+							[data]="listRadio2"></app-input-radio>
+						<app-input-radio
+							[isDisabled]="isViewMode"
+							*ngIf="isAccidentType"
+							[control]="opdInWorkFormControl.controls.infringe"
+							[data]="listRadio3"></app-input-radio>
+						<app-input-radio
+							[isDisabled]="isViewMode"
+							*ngIf="isAccidentType"
+							[control]="opdInWorkFormControl.controls.special_accident"
+							[data]="listRadio4"></app-input-radio>
+						<app-text-info [title]="t('รวมจำนวนเงินทั้งหมด')"
+							>{{
+								opdInWorkFormControl.get("sum_amount")?.getRawValue()
+									? numberToCurrency(opdInWorkFormControl.get("sum_amount")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<app-text-info [title]="t('ค่าแพทย์ D/F')"
+							>{{
+								opdInWorkFormControl.get("doctor_fees")?.getRawValue()
+									? numberToCurrency(opdInWorkFormControl.get("doctor_fees")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<app-text-info [title]="t('จำนวนเงินที่เบิกได้')"
+							>{{
+								opdInWorkFormControl.get("expense_account")?.getRawValue()
+									? numberToCurrency(opdInWorkFormControl.get("expense_account")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<!-- kidney type -->
+						<app-text-info *ngIf="isKidneyType" [title]="t('ค่าล้างไตทั้งหมด')"
+							>{{
+								opdInWorkFormControl.get("sum_dialysis")?.getRawValue()
+									? numberToCurrency(opdInWorkFormControl.get("sum_dialysis")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<app-text-info *ngIf="isKidneyType" [title]="t('จำนวนครั้งที่ล้างไต')">{{
+							opdInWorkFormControl.get("count_dialysis")?.getRawValue() | isEmpty
+						}}</app-text-info>
+						<!-- dentistry type -->
+						<app-text-info *ngIf="isDentistryType" [title]="t('ค่าทันตกรรม')"
+							>{{
+								opdInWorkFormControl.get("dentistry_amount")?.getRawValue()
+									? numberToCurrency(opdInWorkFormControl.get("dentistry_amount")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+					</div>
+				</ng-template>
+			</form>
+			<!-- view mode -->
+		</ng-container>
+	</app-block-info>
+	<app-block-info>
+		<div slotBlockTitle>รายการใบเสร็จ</div>
+		<div *ngIf="!isViewMode" slotBlockCta class="demo-block">
+			<app-button (clicked)="openAddRequisition('create')" [color]="'primary'" [size]="'sm'">
+				<app-icon [icon]="'plus'"></app-icon>
+			</app-button>
+		</div>
+		<app-table-base
+			[columns]="[
+				'ลำดับ',
+				'เลขที่ใบเสร็จ',
+				'วันที่ออกใบเสร็จ',
+				'จำนวนเงินทั้งหมด',
+				'ค่าแพทย์ D/F',
+				'จำนวนเงินที่เบิกได้',
+				'ค่าทันตกรรม',
+				'ค่าล้างไต',
+				'จำนวนครั้งที่ล้างไต',
+				''
+			]"
+			[elementId]="'table-id'"
+			[classRoot]="'basic-table'">
+			<ng-container *ngIf="receiptInfoList.length > 0; else noData">
+				<tr *ngFor="let rowData of receiptInfoList; let i = index">
+					<td>{{ i + 1 | number }}</td>
+					<td>{{ rowData.receipt_no | isEmpty }}</td>
+					<td>{{ rowData.receipt_date ? formatToThaiDate(rowData.receipt_date) : (null | isEmpty) }}</td>
+					<td>{{ rowData.receipt_amount ? numberToCurrency(rowData.receipt_amount) : (null | isEmpty) }}</td>
+					<td>{{ rowData.doctor_fees ? numberToCurrency(rowData.doctor_fees) : (null | isEmpty) }}</td>
+					<td>{{ rowData.expense_account ? numberToCurrency(rowData.expense_account) : (null | isEmpty) }}</td>
+					<td>{{ rowData.dentistry_fee ? numberToCurrency(rowData.dentistry_fee) : (null | isEmpty) }}</td>
+					<td>{{ rowData.dialysis_fee ? numberToCurrency(rowData.dialysis_fee) : (null | isEmpty) }}</td>
+					<td>{{ rowData.count_dialysis | isEmpty }}</td>
+					<td class="w-24">
+						<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+							<app-icon [icon]="'more'"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu">
+							<app-button (clicked)="openAddRequisition('view', rowData)" [variant]="'menuItem'">
+								<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500 font-semibold">ดูรายละเอียด</span>
+							</app-button>
+							<app-button
+								(clicked)="openAddRequisition('edit', rowData, i)"
+								*ngIf="isCreateMode || isEditMode"
+								[variant]="'menuItem'">
+								<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500 font-semibold">แก้ไข</span>
+							</app-button>
+						</mat-menu>
+					</td>
+				</tr>
+			</ng-container>
+			<ng-template #noData>
+				<tr>
+					<td colspan="7" class="text-center">
+						{{ t("No records found") }}
+					</td>
+				</tr>
+			</ng-template>
+		</app-table-base>
+	</app-block-info>
+</ng-container>

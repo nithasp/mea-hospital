@@ -1,0 +1,106 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="grid grid-cols-12 gap-sm">
+		<!--		DIAGNOSIS SECTION-->
+		<div class="col-span-6 bg-white">
+			<div class="grid grid-rows-[1fr_auto] h-full">
+				<app-block-info [isCustomContent]="true">
+					<div slotBlockTitle>{{ t("Diagnosis :") }}</div>
+					<div slotBlockCta>
+						<div class="flex items-center space-x-xs">
+							<app-button
+								[variant]="'flat'"
+								[color]="!showFavoriteDiagnosis ? 'accent' : 'primary'"
+								[size]="'sm'"
+								(clicked)="onFavoritesClick()">
+								<app-icon
+									[icon]="'star-outline'"
+									[size]="'sm'"
+									[classRoot]="!showFavoriteDiagnosis ? 'text-primary-default' : 'text-primary-contrast'"></app-icon>
+								<span>{{ t("Favorite") }}</span>
+							</app-button>
+							<app-button [variant]="'flat'" [color]="'accent'" [size]="'sm'" (clicked)="openReDiagnosisDialog()">
+								<app-icon [icon]="'history'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+								<span>{{ t("Re - Diagnosis") }}</span>
+							</app-button>
+							<div class="flex space-x-xxs items-center">
+								<span class="text-accent-800 font-medium text-body3">{{ t("Provided by") }}</span>
+								<app-input-slide-toggle [size]="'sm'" [isTitle]="false"></app-input-slide-toggle>
+							</div>
+						</div>
+					</div>
+					<div class="flex flex-col space-y-sm">
+						<div class="px-md pt-md">
+							<app-group-select-search
+								class="group-control-root-flexible"
+								(optionChange)="onIcdTypeSelect($event)"
+								(selectionChanged)="onIcdDiagnosisSelect($event)"
+								[apiCall]="icdCodes"
+								[isReset]="isReset"
+								[optionTemplateRef]="optionDiagnosis"
+								[items]="codeTypes"
+								[isAsyncData]="true"
+								[isSearchable]="true"
+								[isDropdownPanel]="true"
+								[isClearable]="true"
+								[isDisabled]="isIcdSearchDisabled"
+								[placeholder]="'Search'"
+								[type]="'select'">
+							</app-group-select-search>
+						</div>
+						<!--					 NO DIAGNOSIS BLOCK-->
+						<ng-template #noDiagnosisTemplate>
+							<div class="px-md">
+								<app-block-empty [isDefault]="false"></app-block-empty>
+							</div>
+						</ng-template>
+
+						<ng-container>
+							<div class="max-h-[320px] overflow-auto px-md">
+								<app-diagnosis-card
+									#diagnosisCardRef
+									(deletedItems)="deletedDiagnosis($event)"
+									[diagnosisData]="locallyAddedDiagnosisData"
+									[diagnosisFormArray]="diagnosisFormArray"></app-diagnosis-card>
+							</div>
+						</ng-container>
+
+						<div class="px-md pb-md">
+							<app-button
+								(clicked)="onAddDiagnosis()"
+								[variant]="'dashed'"
+								class="w-full"
+								classRoot="w-full background-white">
+								<app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+								<span class="text-accent-default">{{ t("Add Diagnosis") }}</span>
+							</app-button>
+						</div>
+					</div>
+				</app-block-info>
+				<app-entity-updated-at-info
+					[updatedAt]="latestUpdatedAt"
+					[updatedBy]="latestUpdatedBy"></app-entity-updated-at-info>
+			</div>
+		</div>
+
+		<!--DOCTOR NOTE SECTION-->
+		<div class="col-span-6 bg-white">
+			<app-doctor-note #doctorNoteComponentRef></app-doctor-note>
+		</div>
+		<ng-template #optionDiagnosis let-data="data" let-i="index">
+			<!-- TODO:on select of favorite items outline-star converted into fill -->
+			<div class="flex items-center gap-x-sm">
+				<div class="inline-flex">
+					<app-button
+						variant="icon"
+						[elementId]="'favorite-diagnosis'"
+						(clicked)="handleFavoriteDiagnosis(data, $event)">
+						<app-icon
+							[icon]="showFavoriteDiagnosis ? 'star-fill' : 'star-outline'"
+							[classRoot]="'text-yellow-default'"></app-icon>
+					</app-button>
+				</div>
+				<h3 class="text-body3 truncate" [matTooltip]="data.value">{{ data.value }}</h3>
+			</div>
+		</ng-template>
+	</div>
+</ng-container>

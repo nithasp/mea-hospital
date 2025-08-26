@@ -1,0 +1,72 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-addiction-card
+		(deleteClicked)="deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[editIndex]="editIndex"
+		[formData]="locallyAddedAddiction"
+		[mode]="isEditMode ? 'edit' : 'view'">
+	</app-patient-addiction-card>
+
+	<ng-container *ngIf="isEditMode">
+		<ng-container *ngIf="!isLoading; else loader">
+			<app-form-action-wrapper
+				(formAdded)="addNewForm($event)"
+				(formReset)="resetForm()"
+				[validatorFnConfig]="validatorConfig"
+				[group]="patientAddictionForm"
+				[editIndex]="editIndex"
+				[showAddMoreOption]="showAddMoreOption">
+				>
+				<div form class="grid grid-cols-3 gap-form">
+					<div class="col-span-full">
+						<app-input-radio
+							(selectionChanged)="onChangeAddictionType($event)"
+							[control]="patientAddictionForm.controls.addictionTypeId"
+							[data]="additionType"
+							[isSubscript]="false"
+							[isTextNormal]="true"
+							[label]="t('Addiction Type')"></app-input-radio>
+					</div>
+					<div>
+						<app-input-text
+							[label]="t('Addiction Name')"
+							[control]="patientAddictionForm.controls.title"
+							[placeholder]="t('Addiction Name')"></app-input-text>
+					</div>
+					<div>
+						<app-select
+							(selectionChanged)="frequencySelection($event)"
+							[control]="patientAddictionForm.controls.addictionFrequencyId"
+							[isAsyncData]="true"
+							[label]="t('Frequency')"
+							[apiCall]="frequencies"
+							[isDependent]="true"
+							[isEdit]="editFrequenciesFlag"
+							[placeholder]="t('Frequency')"
+							[isSearchable]="true"
+							class="w-full">
+						</app-select>
+					</div>
+					<div>
+						<app-input-text
+							[type]="'number'"
+							[control]="patientAddictionForm.controls.durationInYears"
+							[label]="t('Duration')"
+							[placeholder]="t('Duration')">
+							<span slotSuffix class="text-accent-900 pr-xs"> {{ t("Month(s)") }} </span>
+						</app-input-text>
+					</div>
+					<div class="col-span-full">
+						<app-input-textarea
+							[control]="patientAddictionForm.controls.note"
+							[label]="t('Note')"
+							[placeholder]="t('Note')"></app-input-textarea>
+					</div>
+				</div>
+			</app-form-action-wrapper>
+		</ng-container>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</ng-container>
+</ng-container>

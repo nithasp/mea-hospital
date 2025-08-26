@@ -1,0 +1,78 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="loadingError$ | async as httpError; else displayContentView">
+		<ng-container [ngSwitch]="httpError.errorCode">
+			<ng-template [ngSwitchCase]="404">
+				<app-card [classRoot]="'h-full flex items-center justify-center'">
+					<div class="flex flex-col gap-xl error-content">
+						<div *ngIf="httpError?.showImage" class="error-image flex justify-center p-lg">
+							<img alt="" class="w-96 max-h-[35vh]" src="/assets/images/empty_list.svg" />
+						</div>
+						<div class="error-description flex flex-col items-center justify-center">
+							<h2>{{ t("404 Resource Not Found") }}</h2>
+							<p>{{ t("The server could not find what was requested") }}</p>
+							<div>
+								<app-button (clicked)="onReload()" variant="stroked">
+									<app-icon [icon]="'refresh'"></app-icon>
+									{{ t("Reload") }}
+								</app-button>
+							</div>
+						</div>
+					</div>
+				</app-card>
+			</ng-template>
+			<ng-template [ngSwitchCase]="504">
+				<app-card [classRoot]="'h-full flex items-center justify-center'">
+					<div class="flex flex-col gap-xl error-content">
+						<div *ngIf="httpError?.showImage" class="error-image flex justify-center p-lg">
+							<img alt="" class="w-96 max-h-[35vh]" src="/assets/images/server_down.svg" />
+						</div>
+						<div class="error-description flex flex-col items-center justify-center">
+							<h2>{{ t("504 Gateway Timeout") }}</h2>
+							<p>
+								{{
+									httpError.errorMessage ||
+										t(
+											"The server, while acting as a gateway or proxy, did not get a response in time from the upstream server that it needed in order to complete the request."
+										)
+								}}
+							</p>
+							<div>
+								<app-button (clicked)="onReload()" variant="stroked">
+									<app-icon [icon]="'refresh'"></app-icon>
+									{{ t("Reload") }}
+								</app-button>
+							</div>
+						</div>
+					</div>
+				</app-card>
+			</ng-template>
+			<ng-template ngSwitchDefault>
+				<app-card [classRoot]="'h-full flex items-center justify-center pb-4'">
+					<div class="flex flex-col gap-xl error-content">
+						<div *ngIf="httpError?.showImage" class="error-image flex justify-center p-lg">
+							<img alt="" class="w-96 max-h-[35vh]" src="/assets/images/server_down.svg" />
+						</div>
+						<div class="error-description flex flex-col items-center justify-center">
+							<h2>{{ t("500 Internal Server Error") }}</h2>
+							<p>
+								{{
+									httpError.errorMessage ||
+										t("The server encountered an unexpected condition that prevented it from fulfilling the request.")
+								}}
+							</p>
+							<div>
+								<app-button (clicked)="onReload()" variant="stroked">
+									<app-icon [icon]="'refresh'"></app-icon>
+									{{ t("Reload") }}
+								</app-button>
+							</div>
+						</div>
+					</div>
+				</app-card>
+			</ng-template>
+		</ng-container>
+	</ng-container>
+	<ng-template #displayContentView>
+		<ng-content></ng-content>
+	</ng-template>
+</ng-container>

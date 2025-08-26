@@ -1,0 +1,56 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <section class="mt-4">
+    <section class="bg-white">
+      <ng-container *ngIf="!isLoading; else loader">
+        <app-block-info [classRoot]="'w-full'">
+          <div slotBlockTitle>
+            <span>{{ t("vital_sign") }}:</span>
+          </div>
+          <app-vital-sign-chart 
+          [tooltipGenerator]="tooltipGenerator"
+            [chartOptions]="chartOptions" [operationDates]="operationDates"
+            [availableDates]="availableDates" [startDate]="startDate" [endDate]="endDate"
+            [vitalSignForm]="vitalSignFormGroup" [appointmentData]="currentAppointmentData?.admission_date"
+            [vitalSignIpdFormArray]="vitalSignFormattedFormArray" (getNextWeekEventClicked)="getNextWeek()"
+            (emitSaveAll)="onSaveAll($event)" (getPerviousWeekEventClicked)="getPerviousWeek()"></app-vital-sign-chart>
+					<br />
+          <app-vital-sign-table [vitalSignIpdFormArray]="vitalSignFormattedFormArray"></app-vital-sign-table>
+          <br />
+          <app-vital-sign-urine-table [startDate]="startDate"
+            [vitalSignIpdFormArray]="vitalSignUrineFormattedFormArray"></app-vital-sign-urine-table>
+          <br />
+          <app-accordion class="py-2">
+            <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+              <div slotTitle class="flex">
+                <app-icon [icon]="'fluid-intake'" [classRoot]="'text-blue-500'"></app-icon>
+                <div class="px-2 text-blue-900 font-semibold text-base">Fluid Intake</div>
+              </div>
+
+              <div>
+                <app-vital-sign-intake-table [startDate]="startDate"
+                  [vitalSignIpdFormArray]="vitalSignIntakeFormattedFormArray"></app-vital-sign-intake-table>
+              </div>
+            </app-expansion-panel>
+          </app-accordion>
+          <br />
+          <app-accordion class="py-2">
+            <app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+              <div slotTitle class="flex">
+                <app-icon [icon]="'fluid-output'" [classRoot]="'text-blue-500'"></app-icon>
+                <div class="px-2 text-blue-900 font-semibold text-base">Fluid Output</div>
+              </div>
+
+              <div>
+                <app-vital-sign-output-table [startDate]="startDate"
+                  [vitalSignIpdFormArray]="vitalSignOutputFormattedFormArray"></app-vital-sign-output-table>
+              </div>
+            </app-expansion-panel>
+          </app-accordion>
+        </app-block-info>
+      </ng-container>
+      <ng-template #loader>
+        <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+      </ng-template>
+    </section>
+  </section>
+</ng-container>

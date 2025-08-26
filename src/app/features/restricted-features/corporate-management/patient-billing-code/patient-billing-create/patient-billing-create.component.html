@@ -1,0 +1,106 @@
+<ng-container *transloco="let t; read: 'corpPatientBillingCode'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+		</app-header>
+		<app-page>
+			<form [formGroup]="corpPatientBillingInfoFormGroup">
+				<section class="flex justify-between">
+					<section class="w-fit bg-white mb-4">
+						<app-button (clicked)="routeToBack()" [variant]="'stroked'">
+							<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+							<span class="text-black">{{ t("back") }}</span>
+						</app-button>
+					</section>
+					<section>
+						<app-button (clicked)="onSubmitBillingCodeInfo()">
+							<app-icon [icon]="'save'"></app-icon>
+							<span>{{ t("save") }}</span>
+						</app-button>
+					</section>
+				</section>
+				<section class="bg-white">
+					<ng-container *ngIf="!isLoading; else loader">
+						<app-block-info>
+							<div slotBlockTitle>
+								<span *ngIf="!isEdit">{{ t("add_patient_billing_code") }}</span>
+								<span *ngIf="isEdit">{{ t("edit_patient_billing_code") }}</span>
+							</div>
+
+							<div class="grid-form grid-cols-3 gap-form mt-2">
+								<app-input-text
+									[elementId]="'code-id'"
+									[control]="corpPatientBillingInfoFormGroup.controls.code_id"
+									[label]="t('code_id')"
+									[placeholder]="t('code_id')">
+								</app-input-text>
+								<app-input-text
+									[elementId]="'code-name-en'"
+									[control]="corpPatientBillingInfoFormGroup.controls.code_name_en"
+									[label]="t('code_name_en')"
+									[placeholder]="t('code_name_en')">
+								</app-input-text>
+								<app-input-text
+									[elementId]="'code-name-th'"
+									[control]="corpPatientBillingInfoFormGroup.controls.code_name_th"
+									[label]="t('code_name_th')"
+									[placeholder]="t('code_name_th')">
+								</app-input-text>
+							</div>
+							<div class="mt-2">
+								<div class="grid grid-cols-3 gap-4">
+									<div class="col-span-2">
+										<div class="flex space-x-4">
+											<div class="w-1/2">
+												<app-select
+													[isAsyncData]="false"
+													[elementId]="'condition_price'"
+													[label]="'label'"
+                          [isRequired]="true"
+													[options]="ConditionPriceoptions"
+													[control]="corpPatientBillingInfoFormGroup.controls.condition_price"
+													[placeholder]="'Condition Price'"
+													(selectionChanged)="onConditionPriceChange($event)">
+												</app-select>
+											</div>
+											<div class="w-1/2" *ngIf="showChildOptions || checkCondition">
+												<app-select
+													[isAsyncData]="false"
+													[elementId]="'catalog_price'"
+													[label]="'label'"
+                          [isRequired]="true"
+													[options]="childOptions"
+													[placeholder]="'Catalog Price'"
+													[control]="corpPatientBillingInfoFormGroup.controls.catalog_price"
+													(selectionChanged)="onCatalogPriceChange($event)">
+												</app-select>
+											</div>
+										</div>
+										<app-input-textarea
+											[control]="corpPatientBillingInfoFormGroup.controls.description"
+											[errorRequired]="'This field is required'"
+											[label]="t('description')"></app-input-textarea>
+									</div>
+									<div class="row-span-1">
+										<app-active-status-toggle-control
+											[dateControl]="corpPatientBillingInfoFormGroup.controls.start_date"
+											[isActiveControl]="corpPatientBillingInfoFormGroup.controls.is_active"
+											(triggerValidity)="updateValidity()"></app-active-status-toggle-control>
+									</div>
+								</div>
+							</div>
+						</app-block-info>
+					</ng-container>
+					<ng-template #loader>
+						<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+					</ng-template>
+					<app-update-at-info-v2
+					*ngIf="isEdit"
+						[updatedAt]="updatedAt"
+						[updatedBy]="updatedBy"
+						[border]="'border-t'"></app-update-at-info-v2>
+				</section>
+			</form>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

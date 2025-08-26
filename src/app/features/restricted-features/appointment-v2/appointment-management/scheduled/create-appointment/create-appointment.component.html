@@ -1,0 +1,314 @@
+<ng-container *transloco="let t; read: 'appointmentManagement'">
+	<app-card [classRoot]="'min-h-full'">
+		<app-block-info>
+			<div slotBlockTitle>{{ t("create_new_appointment") }}</div>
+			<div class="grid grid-cols-4 gap-2">
+				<section>
+					<div class="slot-select py-2">
+						<!-- ?overflow-x-auto overflow-y-none max-h-[70vh] -->
+						<app-select
+							#hospital
+							[elementId]="'hospital'"
+							[class]="'w-1/4'"
+							[isRequired]="true"
+							[apiCall]="hospitalListApi"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[setInitialValueAsDefault]="true"
+							[control]="appointmentForm.controls.hospital_uuid"
+							(getInitialValueSet)="onHospitalInitialValueSet($event)"
+							(selectionChanged)="hospitalSelectionChanges($event)"
+							[label]="t('hospital_clinic')"
+							[placeholder]="t('hospital_clinic')">
+						</app-select>
+						<app-select
+							#department
+							[class]="'w-1/4'"
+							[elementId]="'user-department'"
+							[isRequired]="false"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[isReset]="isDeptReset"
+							[control]="appointmentForm.controls.department_uuid"
+							[apiCall]="departmentListApi"
+							(selectionChanged)="departmentSelectionChanges($event)"
+							[label]="t('department')"
+							[placeholder]="t('department')">
+						</app-select>
+						<app-select
+							#nurseStation
+							[class]="'w-1/4'"
+							[elementId]="'nurse-station'"
+							[isRequired]="false"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[isReset]="isStationReset"
+							[apiCall]="nurseStationListApi"
+							(getInitialValueSet)="setNurseStationInitialValue($event)"
+							[control]="appointmentForm.controls.station_uuid"
+							(selectionChanged)="nurseStationSelectionChanges($event)"
+							[label]="t('station')"
+							[placeholder]="t('station')">
+						</app-select>
+						<app-select
+							#doctor
+							[elementId]="'surgeon-list'"
+							[class]="'w-1/4'"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[isMultiple]="true"
+							[showCheckbox]="true"
+							[showSuffix]="false"
+							[isChipVisible]="false"
+							[maxSelection]="5"
+							[apiCall]="doctorListApi"
+							[showMultiLabelName]="true"
+							[isSelectedHidden]="false"
+							[isClosedOnSelect]="true"
+							[isAsyncData]="true"
+							[isInline]="false"
+							[isSubscript]="true"
+							[isReset]="isDoctorReset"
+							[errorMaxLength]="'acv'"
+							[control]="appointmentForm.controls.doctor_uuid"
+							(selectionChanged)="doctorSelectionChanges($event)"
+							[label]="t('doctor')"
+							[placeholder]="t('doctor')"
+							[maxSelectionMessage]="t('max_selection_limit')">
+						</app-select>
+
+						<div class="doctor-panel my-2" *ngIf="coutDoctor > 1">
+							<div class="flex flex-row gap-2 items-center" *ngFor="let doc of doctors">
+								<app-input-checkbox
+									[labelTemplateRef]="avatarTemplate"
+									[color]="'primary'"
+									[isChecked]="true"
+									[label]="null"
+									(selectionChanged)="doctorCheckboxSelectionChanged(doc, $events)">
+								</app-input-checkbox>
+								<ng-template #avatarTemplate>
+									<div class="flex flex-row gap-2 items-center">
+										<app-avatar
+											[classRoot]="'border border-accent-200 !bg-green-200'"
+											[initials]="getInitials(doc.value)"
+											[src]="doc.data.profilePicPath"
+											[size]="'sm'"
+											[isRounded]="true">
+										</app-avatar>
+										<span>{{ doc.value }}</span>
+									</div>
+								</ng-template>
+							</div>
+						</div>
+
+						<div class="apt-date-time bg-accent-100 p-2">
+							<div class="flex">
+								<app-icon [icon]="'date-range'" [classRoot]="'text-primary-default'"></app-icon>
+								<span class="ml-1"> {{ t("apt_date_time") }} </span>
+							</div>
+
+							<div class="flex items-center space-x-0.5 mt-2">
+								<app-input-date
+									class="w-full bg-white"
+									[elementId]="'apt-date-time'"
+									[size]="'sm'"
+									[control]="appointmentForm.controls.appointment_date"
+									[minDate]="currentDate"
+									[isRequired]="true"
+									[label]="t('Select Date')"
+									(dateChanged)="onDateChange($event)">
+								</app-input-date>
+								<!-- TODO:: RoadMap <app-select
+									[isAsyncData]="false"
+									[isDisabled]="!appointmentForm.controls.appointment_date.value"
+									[isSubscript]="false"
+									[label]="'Start time'"
+									[isSearchable]="false"
+									[showSideChecked]="true"
+									[showHeaderTemplate]="true"
+									[headerTemplateRef]="headerTemplate"
+									[isClearable]="false"
+									[size]="'sm'"
+									[options]="slotOptions"
+									[control]="appointmentForm.controls.appointment_start_time"
+									[classRoot]="'clock-selector'"
+									class="w-full bg-white">
+								</app-select>
+
+								<app-select
+									[isAsyncData]="false"
+									[isDisabled]="!appointmentForm.controls.appointment_date.value"
+									[isSubscript]="false"
+									[label]="'End time'"
+									[isSearchable]="false"
+									[showSideChecked]="true"
+									[showHeaderTemplate]="true"
+									[headerTemplateRef]="headerTemplate"
+									[isClearable]="false"
+									[size]="'sm'"
+									[options]="slotOptions"
+									[control]="appointmentForm.controls.appointment_end_time"
+									[classRoot]="'clock-selector'"
+									class="w-full bg-white">
+								</app-select>
+
+								<ng-template #headerTemplate>
+									<section class="flex items-center gap-xxs h-8">
+										<span class="text-accent-400 text-body3">Time's Slot</span>
+									</section>
+								</ng-template> -->
+							</div>
+						</div>
+					</div>
+					<div class="slot-footer flex items-center justify-between">
+						<a
+							class="flex items-center align-items-center"
+							routerLink="/appointment/appointment-management/scheduled/schedule-list">
+							<app-icon [icon]="'arrow-left'" [classRoot]="'text-primary-default'"></app-icon>
+							<span class="ml-1"> {{ t("back_to_apt_list") }}</span>
+						</a>
+						<div class="flex items-center align-items-center">
+							<app-button class="mr-1" [color]="'accent'" (clicked)="clearFilters()">
+								<app-icon [icon]="'refresh'" [size]="'sm'"></app-icon>
+								{{ t("clear") }}
+							</app-button>
+							<app-button [color]="'primary'" [isDisabled]="!appointmentForm.controls.doctor_uuid.value && !appointmentForm.controls.station_uuid.value" (clicked)="applyCalender({ view: CalendarView.Day })">
+								{{ t("apply") }}
+							</app-button>
+						</div>
+					</div>
+				</section>
+				<section class="col-span-3">
+					<app-schedule-doctor-calender
+						#calendarDoctor
+						[events]="events"
+						[isEventLoad]="isNewEventLoad"
+						[eventsViewTemplateRef]="customEventTemplate"
+						[monthCellTemplateRef]="monthCellTemplateRef"
+						[selectedDoctors]="selectedDoctors ?? []"
+						(tabChanged)="applyCalender($event)">
+					</app-schedule-doctor-calender>
+
+					<ng-template #customEventTemplate let-data="data">
+						<div [className]="getEventColor(data?.event) + ' custom-event flex justify-between'">
+							<div class="flex justify-between">
+								<app-icon [icon]="'all-patient'" [className]="getEventColor(data?.event)" [size]="'sm'"></app-icon>
+								<span class="{{ getEventColor(data?.event) }}"> {{ getPatientCount(data?.event) }}</span>
+							</div>
+							<div class="flex justify-between items-center align-items-center">
+								<app-button
+									[color]="'accent'"
+									[size]="'sm'"
+									(clicked)="openPatientList(data)"
+									class="pointer-events-auto">
+									<app-icon [icon]="'format-list-bullet'"></app-icon>
+								</app-button>
+								<app-button
+									class="ml-1"
+									[size]="'sm'"
+									(clicked)="addedPatientAppointment(data)"
+									*ngIf="!getIsDisabled(data?.event)">
+									<span>{{ t("Book") }}</span>
+								</app-button>
+							</div>
+						</div>
+					</ng-template>
+
+					<ng-template #monthCellTemplateRef let-data="data" let-locale="locale">
+						<div class="event-box" [ngClass]="{ bgHighlight: data?.event?.length }">
+							<div class="cal-cell-top">
+								<!--        <span class="cal-day-badge" *ngIf="data.badgeTotal > 0">-->
+								<!--          {{ data.badgeTotal }}</span>-->
+								<span class="cal-day-number"> {{ data.date | calendarDate : "monthViewDayNumber" : locale }}</span>
+
+								<div *ngIf="data?.events?.length">
+									<div class="mb-1">
+										<app-button [color]="'accent'" [size]="'xs'" (clicked)="openPatientList(data, true)">
+											<app-icon [icon]="'format-list-bullet'"></app-icon>
+										</app-button>
+										<app-button class="ml-1" [size]="'xs'" (clicked)="openDays($event)" *ngIf="!data.isPast">
+											<span class="month-captions">{{ t("Book") }}</span>
+										</app-button>
+									</div>
+									<div class="flex items-center align-items-center">
+										<div>
+											<app-icon [icon]="'all-patient'" [size]="'xxs'"></app-icon>
+											<span class="dc-count text-primary-default month-captions">
+												{{ getTotalPatientCount(data.events) }}</span
+											>
+										</div>
+									</div>
+									<div class="flex items-center align-items-center">
+										<div *ngFor="let hospital of getUniqueValues(data.events, 'hospitalName')">
+											<app-icon [icon]="'hospital'" [size]="'xxs'"></app-icon>
+											<span class="month-captions text-accent-600">{{ hospital }}</span>
+										</div>
+									</div>
+
+									<div class="flex items-center align-items-center">
+										<div *ngFor="let department of getUniqueValues(data.events, 'departmentName')">
+											<app-icon [icon]="'department'" [size]="'xxs'"></app-icon>
+											<span class="dept-count text-accent-600 month-captions">{{ department }} </span>
+										</div>
+									</div>
+
+                  <section class="flex flex-wrap items-center">
+                    <ng-container *ngFor="let station of data.events | groupBy: 'meta.stationUuid'">
+                      <div class="text-accent-600 rounded-xxs" [popoverTriggerFor]="planPopover" popoverTriggerOn="click">
+                        <app-chip [classList]="'ml-1'" [status]="'info'">{{ station.meta.station }}</app-chip>
+                      </div>
+
+                      <app-popover
+                        #planPopover="popover"
+                        [fixedWidth]="175"
+                        [isCustomHTML]="true"
+                        [focusTrapAutoCaptureEnabled]="false"
+                        [position]="['below', 'center']"
+                        [isPopoverVisible]="true"
+                        [classList]="'popover-radius-xs'">
+                        <ng-container *ngFor="let schedule of data.events | filterBy: ['meta.stationUuid', station.meta.stationUuid] | groupBy: 'meta.scheduleId'">
+                          <section class="p-xs text-accent-400">
+                            <div class="flex items-center justify-between">
+                              <div class="flex gap-x-xs items-center py-2">
+                                <app-icon [icon]="'time'"></app-icon>
+                                <span>
+                                  {{ 
+                                    (schedule.meta.chipList.time_slots[0].start_time | commonTime : "HH:mm") + 
+                                    " - " + 
+                                    (schedule.meta.chipList.time_slots.at(-1).end_time | commonTime : "HH:mm")
+                                  }}
+                                </span>
+                              </div>
+                              <span>
+                                ({{ schedule.meta?.chipList?.total ?? 0 }})
+                              </span>
+                            </div>
+                            <ng-container *ngFor="let time of schedule.meta.chipList.time_slots; let i = index">
+                              <div
+                                class="border border-accent-300 p-1 flex items-center gap-xxs rounded-xxs"
+                                [ngClass]="{ 'mt-2': i !== 0 }">
+                                <app-icon [icon]="'status'" [classRoot]="'text-cyan-default'"></app-icon>
+                                <span>{{
+                                  (time?.start_time | commonTime : "HH:mm") +
+                                    " - " +
+                                    (time?.end_time | commonTime : "HH:mm")
+                                }}</span>
+                              </div>
+                            </ng-container>
+                          </section>
+                        </ng-container>
+                      </app-popover>
+                    </ng-container>
+                  </section>
+								</div>
+							</div>
+						</div>
+					</ng-template>
+				</section>
+			</div>
+		</app-block-info>
+	</app-card>
+</ng-container>

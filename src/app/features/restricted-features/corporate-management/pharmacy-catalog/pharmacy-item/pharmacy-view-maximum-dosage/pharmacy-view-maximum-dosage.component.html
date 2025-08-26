@@ -1,0 +1,54 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2"
+			>{{ t("maximum_dispensing_quantity_and_duration") }}:</span
+		>
+
+		<section>
+			<span class="font-medium mx-2">{{ t("maximum_dispensing_quantity") }}&nbsp;:</span>
+			<span>
+				{{ viewModalData.maximum_dispensing_quantity | isEmpty }}
+				{{
+					viewModalData.max_dispensing_unit_obj.unit_english
+						? viewModalData.max_dispensing_unit_obj.unit_english + " " + t("dispensing_per_visit")
+						: "-"
+				}}</span
+			>
+		</section>
+
+		<section>
+			<div class="flex">
+				<span class="font-medium mx-2">{{ t("check_history") }}:</span>
+				<app-chip-status
+					[size]="'md'"
+					[classRoot]="'ml-4'"
+					[activeStatusIcon]="'status'"
+					[activeStatusIconShow]="true"
+					[activeStatusText]="viewModalData.check_history_status === 'Y' ? t('on') : t('off')"
+					[activeStatus]="viewModalData.check_history_status === 'Y' ? statusEnum.active : statusEnum.inactive"
+					[isClickable]="false">
+				</app-chip-status>
+				<span class="ml-4">
+					{{
+						viewModalData.check_history
+							? viewModalData.check_history + " " + viewModalData.check_history_time_unit_obj.name
+							: "-"
+					}}
+					|
+					{{
+						viewModalData.check_history_alert === -1
+							? t("notify_ordering_person")
+							: viewModalData.check_history_alert === 0
+							? t("reason_required")
+							: t("order_blocked")
+					}}</span
+				>
+			</div>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2">{{ t("maximum_duration") }}&nbsp;:</span>
+			<span>{{ viewModalData.maximum_duration | isEmpty }}</span>
+		</section>
+	</div>
+</ng-container>

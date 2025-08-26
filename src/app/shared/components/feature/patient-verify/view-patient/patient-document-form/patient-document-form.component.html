@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-patient-document-card
+		(deleteClicked)="deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[editIndex]="editIndex"
+		[currentDate]="currentDate"
+		[currentUser]="currentUser"
+		[formData]="locallyAddedDocuments"
+		[mode]="isEditMode ? 'edit' : 'view'"></app-patient-document-card>
+
+	<ng-container *ngIf="isEditMode">
+		<hr *ngIf="locallyAddedDocuments.length > 0" class="gap-primary" />
+		<app-form-action-wrapper
+			(formAdded)="addNewForm($event)"
+			(formReset)="resetForm()"
+			[group]="formGroup"
+			[validatorFnConfig]="documentFormValue"
+			[editIndex]="editIndex"
+			[showAddMoreOption]="showAddMoreOption">
+			<div class="flex flex-col space-y-3 mb-5" form>
+				<div class="grid-form grid-cols-2 gap-form">
+					<app-input-text
+						[control]="formGroup.controls.documentName"
+						[elementId]="'document-num'"
+						[label]="t('Document Name')"></app-input-text>
+					<app-select
+						(selectionChanged)="evidenceTypeSelectionChanged($event)"
+						[apiCall]="documentType"
+						[control]="formGroup.controls.evidenceId"
+						[elementId]="'document-id'"
+						[isAsyncData]="true"
+						[isPaginatedData]="false"
+						[placeholder]="t('Document Type')"></app-select>
+				</div>
+				<div>
+					<app-file-upload
+						(fileAdded)="fileAdded($event)"
+						(fileRemoved)="fileRemoved($event)"
+						[uploadDocuments]="'JPG, PNG, PDF (Max file size - 2 MB)'"
+						[control]="formGroup.controls.documents"
+						[isEdit]="imageEdit"
+						[isRequired]="true"
+						[getDocumentAsArray]="true"
+						[isReset]="imageReset"
+						[label]="t('Upload Document')"
+						[uploadEndPoint]="uploadDocumentEnum.PATIENT"
+						type="default"></app-file-upload>
+				</div>
+			</div>
+		</app-form-action-wrapper>
+	</ng-container>
+</ng-container>

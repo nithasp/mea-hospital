@@ -1,0 +1,239 @@
+.cal-day-view,
+.cal-week-view,
+.cal-month-view {
+	@apply bg-accent-100 relative;
+	.cal-header {
+		@apply bg-card shadow-md text-accent-400 font-normal text-body4 sticky top-0 z-10;
+		&.cal-today {
+			@apply bg-card;
+		}
+	}
+
+	.cal-day-number {
+		@apply text-accent-400 font-normal text-body4 mb-0 mt-2 mr-2;
+	}
+
+	.cal-day-cell {
+		&.cal-today {
+			@apply bg-accent-100;
+			.cal-day-number {
+				@apply text-body4;
+			}
+		}
+
+		&.cal-weekend {
+			.cal-day-number {
+				@apply text-accent-400;
+			}
+		}
+	}
+
+	.cal-cell-row {
+		.cal-cell {
+			@apply hover:bg-card;
+		}
+	}
+
+	.cal-days {
+		@apply border-[#EBEBEB];
+		.cal-cell-row {
+			@apply border-b-[#EBEBEB];
+		}
+	}
+
+	.cal-day-cell:not(:last-child) {
+		@apply border-r-[#EBEBEB];
+	}
+}
+
+.cal-month-view {
+	.cal-cell-top {
+		@apply flex flex-col;
+		.event-pill-wrapper {
+			@apply flex flex-col gap-y-0.5;
+			.event-pill {
+				@apply block h-4 w-full rounded-xxs text-body4 text-white text-center;
+				&.pill-disable {
+					@apply bg-accent-200 text-accent-300;
+				}
+			}
+		}
+	}
+
+	.cal-day-number {
+		@apply self-end;
+	}
+}
+
+.cal-week-view {
+	@apply border-t-0;
+	.cal-day-headers {
+		@apply sticky top-0 z-10;
+		@apply bg-card pl-[47px] shadow-md;
+		.cal-header {
+			@apply hover:bg-card font-[300];
+		}
+	}
+
+	.cal-time-label-column {
+		@apply bg-card text-body4 font-normal text-accent-400 w-[47px] shadow-md;
+	}
+
+	.cal-hour-odd {
+		@apply bg-card;
+	}
+
+	.cal-time {
+		@apply text-body4 font-normal text-accent-400 w-[47px];
+	}
+
+	// week-view current-marker full-width
+	.cal-time-events {
+		.cal-day-column {
+			@apply static;
+		}
+
+		.cal-day-columns {
+			.cal-day-column {
+				.cal-hour {
+					&.cal-hour-odd {
+						@apply bg-accent-100;
+					}
+				}
+			}
+		}
+	}
+
+	.cal-day-column {
+		@apply border-l-[#EBEBEB];
+	}
+
+	.event-card-wrapper {
+		@apply p-[3px];
+		.event-card {
+			@apply flex flex-col justify-start h-full rounded-xxs text-body4 bg-card p-1 border-b-2 shadow-md;
+			.event-basic-info-wrapper {
+				@apply flex flex-col;
+			}
+
+			.event-time-wrapper {
+				@apply flex items-start justify-start gap-xxs;
+				.event-time-block {
+					@apply flex flex-col justify-start text-accent-300;
+				}
+			}
+
+			&.event-disable {
+				@apply bg-accent-200 text-accent-300 border-accent-200;
+			}
+
+			&.day-event {
+				.event-basic-info-wrapper {
+					@apply flex-row gap-x-xxs;
+				}
+
+				.event-time-wrapper {
+					@apply items-center;
+					.event-time-block {
+						@apply flex-row gap-x-xxs;
+					}
+				}
+			}
+
+			// for priority-emergency
+			&.priority-emergency {
+				border-color: var(--status-error-fg-default);
+
+				*.event-time-icon {
+					color: var(--status-error-fg-default);
+				}
+			}
+
+			// for priority-urgent
+			&.priority-urgent {
+				border-color: var(--status-danger-fg-default);
+
+				*.event-time-icon {
+					color: var(--status-danger-fg-default);
+				}
+			}
+
+			// for priority-normal
+			&.priority-normal {
+				border-color: var(--status-primary-fg-default);
+
+				*.event-time-icon {
+					color: var(--status-primary-fg-default);
+				}
+			}
+
+			// for priority-info
+			&.priority-info {
+				border-color: var(--status-info-bg-default);
+
+				*.event-time-icon {
+					color: var(--status-info-bg-default);
+				}
+			}
+
+			// for priority-warning
+			&.priority-alert {
+				border-color: var(--status-alert-bg-default);
+
+				*.event-time-icon {
+					color: var(--status-alert-bg-default);
+				}
+			}
+		}
+	}
+}
+
+.cal-week-view {
+	.cal-current-time-marker {
+		@apply ml-0 w-full h-[1px] bg-warn-500 left-0;
+		backface-visibility: hidden;
+	}
+}
+
+.cal-day-view {
+	.cal-week-view {
+		.cal-time-events {
+			.cal-day-columns {
+				.cal-day-column {
+					.cal-hour {
+						mwl-calendar-week-view-hour-segment {
+							.cal-hour-segment {
+								.cal-time {
+									@apply w-[66px] h-full bg-card text-body4 font-normal text-accent-400 shadow-md;
+									@apply border-r border-r-[#EBEBEB];
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+.cal-week-view {
+	.cal-hour:not(:last-child) {
+		.cal-hour-segment {
+			border-bottom: thin solid;
+			@apply border-b-[#EBEBEB];
+		}
+	}
+}
+
+// custom view button style
+.calendar-view-button-group {
+	@apply py-xxs px-1 rounded-xxs w-max;
+	background-color: var(--highlight);
+
+	.calendar-button {
+		@apply px-xxs py-[2.5px] border border-transparent rounded-xxs cursor-pointer;
+		&.active {
+			@apply border-primary-lighter font-medium bg-card text-primary-default;
+		}
+	}
+}

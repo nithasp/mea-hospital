@@ -1,0 +1,17 @@
+<app-patient-info-layout
+	[showMedicalRecords]="false"
+	[showDischarge]="showDischarge"
+	[showSaveAll]="false"
+	[addMultipleCard]="false"
+	[showCheckIn]="showCheckIn"
+	(saveAll)="saveAll()"
+	[isCheckInLoading]="isCheckInLoading"
+	(checkIn)="onCheckIn()">
+	<ng-container *ngIf="isLoading; else routerTemp">
+		<app-loader-content [isLoading]="true"></app-loader-content>
+	</ng-container>
+
+	<ng-template #routerTemp>
+		<router-outlet></router-outlet>
+	</ng-template>
+</app-patient-info-layout>

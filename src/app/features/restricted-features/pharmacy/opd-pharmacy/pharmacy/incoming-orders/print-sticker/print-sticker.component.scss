@@ -1,0 +1,8 @@
+::ng-deep {
+	app-print-sticker {
+		.active-item {
+			background-color: var(--primary-500);
+			color: #fff !important;
+		}
+	}
+}

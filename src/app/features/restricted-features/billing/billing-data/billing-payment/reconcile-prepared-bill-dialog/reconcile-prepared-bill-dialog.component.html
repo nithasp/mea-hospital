@@ -1,0 +1,22 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-dialog [templateContent]="content" [templateFooter]="footer" [icon]="'help'"
+    [title]="t('reconcile_prepare_bill_confirmation')" [status]="'danger'"
+    [dialogContentClass]="'border border-accent-200'">
+  </app-dialog>
+
+  <ng-template #content>
+    <p>{{
+      t('once_you_reconcile_prepare_bill_those_items_that_has_been_added_to_prepare_bill_will_be_unlock_do_you_want_to_confirm')
+      }}</p>
+  </ng-template>
+
+  <ng-template #footer>
+    <app-button [color]="'accent'" (clicked)="onClose()">
+      <app-icon [icon]="'cancel'" [size]="'sm'"></app-icon>
+      <span>{{ t("cancel") }}</span>
+    </app-button>
+    <app-button [status]="'yellow'" [type]="'submit'" (clicked)="onClose(true)">
+      <span>{{ t("confirm") }}</span>
+    </app-button>
+  </ng-template>
+</ng-container>

@@ -1,0 +1,39 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-dialog [templateContent]="content" [templateFooter]="footer" [icon]="'history'" [title]="t('pending_orders')"
+    [isTitleWithIcon]="true" [status]="'danger'" [dialogContentClass]="'border border-accent-200'">
+  </app-dialog>
+
+  <ng-template #content>
+    <div class="w-full p-2 bg-accent-100">
+      <app-generic-table [data]="data.pendingOrders" [columns]="columns" [elementId]="'pending-orders'"
+        [showPaginator]="false">
+      </app-generic-table>
+    </div>
+  </ng-template>
+
+  <ng-template #footer>
+    <div class="inline-flex items-center gap-4 w-full mx-4">
+      <div class="flex-grow flex items-center">
+        <app-flag [status]="'danger'" [titleCtaTemplate]="titleCtaTemplate">
+          <ng-template #titleCtaTemplate>
+            <app-input-checkbox [classRoot]="'disabled-label'" [control]="confirmControl"
+              [labelTemplateRef]="labelTemplateRef" [color]="'danger'">
+              <ng-template #labelTemplateRef let-label="label">
+                <div class="inline-flex items-center gap-2 mt-1 whitespace-nowrap">
+                  <app-icon [icon]="'info'" [size]="'md'" [classRoot]="'text-yellow-500'"></app-icon>
+                  {{ t('confirm_and_proceed_to_prepare_bill') }}
+                </div>
+              </ng-template>
+            </app-input-checkbox>
+          </ng-template>
+        </app-flag>
+      </div>
+      <app-button type="button" variant="stroked" (clicked)="onClose()">
+        <span class="text-accent-500">{{ t("back") }}</span>
+      </app-button>
+      <app-button [status]="'yellow'" [type]="'submit'" [isDisabled]="!confirmControl.value" (clicked)="onClose(true)">
+        <span>{{ t("prepare_bill") }}</span>
+      </app-button>
+    </div>
+  </ng-template>
+</ng-container>

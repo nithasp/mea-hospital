@@ -1,0 +1,19 @@
+export interface Diagnosis {
+	id: number | null;
+	admission_request_id: number | null;
+	mas_medical_code_parent_id: number | null;
+	mas_medical_code_child_id: number | null;
+	mas_medical_code_parent_code_name: string | null;
+	mas_medical_code_parent_code_id: string | null;
+	mas_medical_code_child_regional_name: string | null;
+	mas_medical_code_child_english_name: string | null;
+	created_at: string | null;
+	updated_at: string | null;
+	deleted_at: string | null;
+	created_by: string | null;
+	updated_by: string | null;
+	deleted_by: string | null;
+	created_by_name: string | null;
+	updated_by_name: string | null;
+	deleted_by_name: string | null;
+}

@@ -1,0 +1,49 @@
+<hospital-info-layout [isLoading]="isLoading" [lastUpdatedDate]="lastUpdatedDate" (onSave)="updateEmergencyService()">
+	<ng-container *transloco="let t; read: 'cms'">
+		<form [formGroup]="emergencyForm">
+			<div class="card-detail">
+				<div class="card-detail-title">{{ t("Emergency Number Setting") }}</div>
+				<div class="card-detail-box w-50">
+					<app-alert-flag-cms alertType="warning"></app-alert-flag-cms>
+					<app-input-text
+						[control]="$any(emergencyForm).get('title')"
+						[label]="t('Title')"
+						[isRequired]="true"
+						[maxLength]="50"></app-input-text>
+					<div class="flex items-center justify-between mb-2">
+						<app-input-text
+							class="col-6"
+							[elementId]="'primaryphone-id'"
+							[control]="$any(emergencyForm).get('phone_no')"
+							[label]="'Phone Number'"
+							required
+							onlyNumbers
+							[maxLength]="10"></app-input-text>
+						<div class="mb-4">-</div>
+						<app-input-text
+							class="col-6 ml-2"
+							[elementId]="'ExtPhoneNo-id'"
+							[control]="$any(emergencyForm).get('ext')"
+							[label]="'Ext. Number'"
+							required></app-input-text>
+					</div>
+					<mat-error class="custom-mat-error" *ngIf="$any(emergencyForm.get('phone_no')).hasError('phoneNumber')">
+						{{ t("errPhoneFormat") }}
+					</mat-error>
+					<div class="input-field-area mt-2">
+						<mat-form-field appearance="outline">
+							<mat-label>{{ t("Additional Description") }}</mat-label>
+							<textarea
+								formControlName="desc"
+								matInput
+								placeholder="Add your description to tell users more about the emergency number."></textarea>
+							<mat-error *ngIf="emergencyForm.get('desc')?.hasError('required')">
+								{{ t("Description is required.") }}
+							</mat-error>
+						</mat-form-field>
+					</div>
+				</div>
+			</div>
+		</form>
+	</ng-container>
+</hospital-info-layout>

@@ -1,0 +1,154 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<app-card [classRoot]="'flex flex-col'">
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Basic Info") }}</div>
+			<div slotBlockCta>
+				<app-button
+					*ngIf="hospitalDetails && !isLoading"
+					variant="icon"
+					[elementId]="'hos-pencil'"
+					(clicked)="openBasicInfoModal()">
+					<app-icon icon="edit"></app-icon>
+				</app-button>
+			</div>
+			<ng-container *ngIf="hospitalDetails && !isLoading; else loader">
+				<div class="grid grid-cols-4 gap-y-md gap-x-md">
+					<div class="col-span-full">
+						<img class="max-h-11 object-cover" [id]="'hos-logo'" [src]="hospitalDetails.logoUrl" />
+					</div>
+					<app-text-info
+						*ngIf="activeLang === translationLanguageEnum.ENGLISH"
+						[elementId]="'hos-comp-name-eng'"
+						[title]="t('Company Name')">
+						{{ companyDetails?.title | isEmpty }}
+					</app-text-info>
+					<app-text-info
+						*ngIf="activeLang === translationLanguageEnum.THAI"
+						[elementId]="'hos-comp-name-th'"
+						[title]="t('Company Name')">
+						{{ companyDetails?.thaiTitle | isEmpty }}
+					</app-text-info>
+					<app-text-info [elementId]="'hos-id'" [title]="t('Hospital ID')">{{
+						hospitalDetails.hospitalId | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'hos-name-eng'" [title]="t('Hospital Name (English)')">{{
+						hospitalDetails.title | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'hos-name-th'" [title]="t('Hospital Name (Thai)')">{{
+						hospitalDetails.thaiTitle | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'hos-reg-no'" [title]="t('Hospital Registration #')">{{
+						hospitalDetails.regNo | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'hos-type'" [title]="t('Hospital Type')">{{
+						hospitalDetails.typeValue | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'hos-size'" [title]="t('Hospital Size')">{{
+						hospitalDetails.sizeValue | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'hos-bed-cap'" [title]="t('Hospital Bed Capacity')">{{
+						hospitalDetails.bedCapacity | number | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'hos-doc-lic-name'" [title]="t('Doctor License Holder Name')">{{
+						hospitalDetails.doctorLicenseHolderName | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'hos-doc-lic-no'" [title]="t('Doctor License #')">{{
+						hospitalDetails.doctorLicenseHolderId | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'hos-ph-no'" [title]="t('Phone Number')">{{
+						hospitalDetails.phoneNumberWithCountryCode | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'hos-website'" [title]="t('Website')">{{
+						hospitalDetails.website | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'hos-email'" [title]="t('Email')">{{
+						hospitalDetails.email | isEmpty
+					}}</app-text-info>
+					<app-text-info [elementId]="'hos-social-med'" [title]="t('Social Media ID (Line ID)')">{{
+						hospitalDetails.socialMediaId | isEmpty
+					}}</app-text-info>
+          <app-text-info [elementId]="'hos-is-active'" [title]="t('Status')">
+						<app-chip-status [activeStatusText]="hospitalDetails?.isActive ? 'Active' : 'Inactive'"
+            [activeStatus]="hospitalDetails?.isActive ? statusEnum.active : statusEnum.inactive" [isClickable]="false"></app-chip-status>
+					</app-text-info>
+          <app-text-info [elementId]="'hos-start-dt'" [title]="t('Hospital Start Date')">{{
+						hospitalDetails.startDate | commonDate | isEmpty
+					}}</app-text-info>
+          <app-text-info [elementId]="'hos-end-dt'" [title]="t('Hospital End Date')">{{
+						hospitalDetails.endDate | formatDateTime : undefined : false | isEmpty
+					}}</app-text-info>
+					<app-text-info class="col-span-3" [elementId]="'hos-note'" [title]="t('Note')">{{
+						hospitalDetails.note | isEmpty
+					}}</app-text-info>
+				</div>
+			</ng-container>
+		</app-block-info>
+
+		<app-contact-person-block
+			[contactPersonEntity]="contactPersonEntityEnum.HOSPITAL"
+			[id]="hospitalId"
+			[isLoading]="isLoading"
+			[isDeleteLoading]="isDeleting"
+			[savedContactPersons]="hospitalDetails?.contactPersons || []"
+			[isEditMode]="true"
+			[saveContactPersonFn]="saveContactPersonFn"
+			(deleteContactPerson)="deleteContactPerson($event)"
+			(dataUpdated)="dataUpdated($event)"></app-contact-person-block>
+
+		<app-address-block
+			[addressEntity]="addressEntityEnum.HOSPITAL"
+			[entityId]="hospitalId"
+			[entityName]="hospitalDetails?.title"
+			[isLoading]="isLoading"
+			[isDeleting]="isDeleting"
+			[savedAddresses]="hospitalDetails?.addresses || []"
+			[isEditMode]="true"
+			[saveAddressFn]="saveAddressFn"
+			(deleteAddress)="deleteAddress($event)"
+			(dataUpdated)="dataUpdated($event)"></app-address-block>
+
+		<app-department-speciality-block
+			[departmentSpecialityEntity]="departmentSpecialityEntityEnum.HOSPITAL"
+			[id]="hospitalId"
+			[isEditMode]="true"
+			[isLoading]="isLoading"
+			[savedSpecialities]="hospitalDetails?.specialities || []"
+			[saveSpecialityFn]="saveSpecialityFn"
+			(deleteSpeciality)="deleteSpecialityFn($event)"
+			(dataUpdated)="dataUpdated($event)"></app-department-speciality-block>
+
+      <app-block-info>
+        <div slotBlockTitle>{{ t("auto_charge") }}</div>
+        <div slotBlockCta>
+          <app-button
+            *ngIf="hospitalDetails && !isLoading"
+            variant="icon"
+            [elementId]="'hos-pencil'"
+            (clicked)="openAutoChargeModal()">
+            <app-icon icon="edit"></app-icon>
+          </app-button>
+        </div>
+        <ng-container *ngIf="hospitalDetails && !isLoading; else loader">
+          <div class="grid grid-cols-4 gap-y-md gap-x-md">
+            <app-text-info [elementId]="'hos-id'" [title]="t('auto_charge')">{{
+              hospitalDetails.autoCharge ? t('enabled') : t('disabled')
+            }}</app-text-info>
+            <app-text-info [elementId]="'hos-id'" [title]="t('select_charge_type')"> {{autoChargeType}}</app-text-info>
+            <!-- Hide Auto Charge Price Only
+              <app-text-info [elementId]="'hos-id'" [title]="t('enter_price', { currency: currencySymbol })">{{
+              hospitalDetails.autoChargeFee | formatPrice
+            }}</app-text-info>
+          -->
+          </div>
+        </ng-container>
+      </app-block-info>
+  
+		<app-entity-updated-at-info
+			[updatedAt]="latestUpdatedAt"
+			[updatedBy]="latestUpdatedBy"></app-entity-updated-at-info>
+	</app-card>
+
+	<ng-template #loader>
+		<app-loader-content class="min-h-[200px]" [isLoading]="true"></app-loader-content>
+	</ng-template>
+</ng-container>

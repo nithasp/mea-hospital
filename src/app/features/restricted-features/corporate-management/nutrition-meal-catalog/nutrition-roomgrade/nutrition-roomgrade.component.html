@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<form [formGroup]="roomGradeFormControl">
+		<mat-card class="my-4 p-3">
+			<section>
+				<span class="font-medium text-primary-900 text-label2">{{ t("room_grade") }}:</span>
+				<div class="flex justify-between mt-4">
+					<app-input-radio
+            [isRequired]="true"
+						[control]="roomGradeFormControl.controls.room_grade_type"
+						[label]="t('room_grade_type')"
+						[isSubscript]="false"
+            (selectionChanged)="onRoomGradeChange($event)"
+						[data]="room_grade">
+					</app-input-radio>
+				</div>
+
+        <div *ngIf="isCustomSelected">
+          <app-block-info class="">
+            <div slotBlockTitle> {{t('room_type')}} </div>
+            <div>
+              <app-select
+                [isSubscript]="false"
+                [classRoot]="'w-[20%]'"
+                [isClearable]="false"
+                [isAsyncData]="false"
+                [control]="roomGradeFormControl.controls.room_type"
+                [options]="roomTypeList"
+                [placeholder]="t('room_type')"
+                [isSearchable]="true">
+              </app-select>
+            </div>
+          </app-block-info>
+        </div>
+			</section>
+		</mat-card>
+	</form>
+</ng-container>
+
+<!-- <ng-container *transloco="let t; read: 'corporateManagement'">
+	<app-card [classRoot]="'mt-4'">
+		<app-block-info class="resultBlock">
+			<div slotBlockTitle>{{ t("room_grade") }}:</div>
+			<div class="flex justify-between">
+				<app-input-radio
+					[label]="t('room_grade_type')"
+					[isRequired]="true"
+					[data]="room_grade">
+				</app-input-radio>
+      </div>
+    </app-block-info>
+  </app-card>
+</ng-container> -->

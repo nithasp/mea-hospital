@@ -1,0 +1,32 @@
+<!-- <div class="upload-file" (dragover)="handleDragOver($event)" (drop)="handleDrop($event)">
+	<input type="file" (change)="handleFileChange($event)" accept="image/*" />
+	<div class="drop-zone" *ngIf="!imagePath">
+		<span>Drop file here or click to upload</span>
+	</div>
+	<div class="preview" *ngIf="imagePath">
+		<img [src]="imagePath" alt="Preview" />
+		<button class="delete-btn" (click)="handleDeleteImage()">Delete</button>
+	</div>
+</div> -->
+
+<div class="drop-zone" (dragover)="handleDragOver($event)" (drop)="handleDrop($event)">
+	<div class="text-caption" *ngIf="!imagePath">
+		<button class="btns-info-badged" (click)="handleFileChange($event)"></button>
+		<p class="text-small"><span> Click to upload </span> or drag and drop your cover photo</p>
+		<p class="text-small">JPG or PNG (Ratio: 16:9 / Max Size-2 mb)</p>
+	</div>
+	<div class="input-wrapper">
+		<input type="file" id="fileInput" (change)="handleFileChange($event)" accept="image/*" />
+	</div>
+	<div class="preview" *ngIf="imagePath">
+		<div class="preview-wrapper">
+			<img [src]="imagePath" alt="File Preview" />
+			<!-- <button class="remove-button" (click)="handleDeleteImage()">
+				<img src="./assets/icon/cancel.svg" alt="" />
+			</button> -->
+			<app-button class="remove-button" [color]="'warn'" [variant]="'icon'" (click)="handleDeleteImage()">
+				<app-icon [icon]="'delete'"></app-icon>
+			</app-button>
+		</div>
+	</div>
+</div>

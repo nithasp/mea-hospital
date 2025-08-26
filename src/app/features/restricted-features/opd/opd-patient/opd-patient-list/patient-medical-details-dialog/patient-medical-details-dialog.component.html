@@ -1,0 +1,231 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-modal
+		[isDefaultHeaderVisible]="false"
+		[isContentPaddingNone]="true"
+		[isContentScrollable]="true"
+		[templateFooter]="footer"
+		[isDefaultActionVisible]="true">
+		<app-tab
+			class="w-full"
+			(currentActiveTab)="setCurrentActiveTab($event)"
+			[classRoot]="'tab-card medical-detail-tab-card'"
+			[tabIndex]="tabIndex"
+			[getActiveTab]="true"
+			[tabs]="patientDetailsTabs"
+			[showCloseButton]="true"></app-tab>
+	</app-modal>
+
+	<ng-template #footer>
+		<div class="border-t border-hr flex justify-end p-sm w-full gap-x-sm">
+			<app-button [elementId]="'mod-can'" [mat-dialog-close]="false" [variant]="'basic'">
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>{{ t("Cancel") }}</span>
+			</app-button>
+			<app-button (clicked)="onSubmit()" [isLoading]="isLoading" [elementId]="'mod-save'" [type]="'submit'">
+				<span>{{ t("Save All") }}</span>
+				<app-icon [icon]="'check'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #allergy>
+		<app-patient-allergy-form
+			[patientId]="data.patientId"
+			[isEditMode]="true"
+			[showAddMoreOption]="true"></app-patient-allergy-form>
+	</ng-template>
+	<ng-template #pregnancy>
+    <app-patient-pregnancy-form
+     [isEditMode]="true" 
+      [showAddMoreOption]="true"
+      [editIndex] = "data.index ||  data.index == 0 ? data.index : -1"
+      [formData] = data.data!
+      [patientId]="data.patientId"></app-patient-pregnancy-form>
+	</ng-template>
+	<ng-template #pastHistory>
+		<app-patient-past-history-form
+			[patientId]="data.patientId"
+			[isEditMode]="true"
+			[showAddMoreOption]="true"></app-patient-past-history-form>
+	</ng-template>
+	<ng-template #familyHistory>
+		<app-patient-family-history-form [patientId]="data.patientId"></app-patient-family-history-form>
+	</ng-template>
+	<ng-template #surgeryHistory>
+		<app-patient-surgery-history-form
+			[patientId]="data.patientId"
+			[isEditMode]="true"
+			[showAddMoreOption]="true"></app-patient-surgery-history-form>
+	</ng-template>
+	<ng-template #vaccination>
+		<app-patient-vaccination-form
+			[patientId]="data.patientId"
+			[isEditMode]="true"
+			[showAddMoreOption]="true"></app-patient-vaccination-form>
+	</ng-template>
+	<ng-template #addiction>
+		<app-patient-addiction-form
+			[patientId]="data.patientId"
+			[isEditMode]="true"
+			[showAddMoreOption]="true"></app-patient-addiction-form>
+	</ng-template>
+	<ng-template #allergyLabelTemplate>
+		<div class="flex items-center space-x-xs">
+			<app-icon [icon]="'allergy'" [size]="'xs'"></app-icon>
+			<span>{{ t("Allergy") }}</span>
+		</div>
+	</ng-template>
+	<ng-template #pregnancyLabelTemplate>
+		<div class="flex items-center space-x-xs">
+			<app-icon [icon]="'human-pregnant'" [size]="'xs'"></app-icon>
+			<span>{{ t("Pregnancy") }} </span>
+		</div>
+	</ng-template>
+	<ng-template #pastHistoryLabelTemplate>
+		<div class="flex items-center space-x-xs">
+			<app-icon [icon]="'patient-history'" [size]="'xs'"></app-icon>
+			<span>{{ t("Past History") }}</span>
+		</div>
+	</ng-template>
+	<ng-template #familyHistoryLabelTemplate>
+		<div class="flex items-center space-x-xs">
+			<app-icon [icon]="'employee-list'" [size]="'xs'"></app-icon>
+			<span>{{ t("Family History") }} </span>
+		</div>
+	</ng-template>
+	<ng-template #surgeryHistoryLabelTemplate>
+		<div class="flex items-center space-x-xs">
+			<app-icon [icon]="'surgery'" [size]="'xs'"></app-icon>
+			<span>{{ t("Surgery History") }} </span>
+		</div>
+	</ng-template>
+	<ng-template #vaccinationLabelTemplate>
+		<div class="flex items-center space-x-xs">
+			<app-icon [icon]="'vaccination'" [size]="'xs'"></app-icon>
+			<span>{{ t("Vaccination") }} </span>
+		</div>
+	</ng-template>
+	<ng-template #addictionLabelTemplate>
+		<div class="flex items-center space-x-xs">
+			<app-icon [icon]="'addiction'" [size]="'xs'"></app-icon>
+			<span>{{ t("Addiction") }} </span>
+		</div>
+	</ng-template>
+
+	<!--	<app-modal
+		(canceled)="cancelHandler()"
+		[templateHeader]="header"
+		(submitted)="submitHandler()"
+		[isDefaultHeaderVisible]="false">
+		&lt;!&ndash;<ng-template #header>
+			<div class="flex justify-between border-b border-hr items-center pt-xs">
+				<div class="flex gap-sm px-lg">
+					<div
+						class="text-body2 flex items-center gap-xs pb-xxs border-b border-primary-default cursor-pointer hover:text-primary-500"
+						(click)="viewMode = patientDetailDrawerEnum.ALLERGY"
+						rel="tab1"
+						[ngClass]="{
+							'text-primary-default border-b border-primary-default': viewMode === patientDetailDrawerEnum.ALLERGY
+						}">
+						<app-icon [icon]="'allergy'" [size]="'xs'"></app-icon> {{ t("Allergy") }}
+					</div>
+
+					<div
+						class="text-body2 flex items-center gap-xs pb-xxs border-b border-primary-default cursor-pointer hover:text-primary-500"
+						(click)="viewMode = patientDetailDrawerEnum.PREGNANCY"
+						rel="tab2"
+						[ngClass]="{
+							'text-primary-default border-b border-primary-default': viewMode === patientDetailDrawerEnum.PREGNANCY
+						}">
+						<app-icon [icon]="'human-pregnant'" [size]="'xs'"></app-icon> {{ t("Pregnancy") }}
+					</div>
+
+					<div
+						class="text-body2 flex items-center gap-xs pb-xxs border-b border-primary-default cursor-pointer hover:text-primary-500"
+						(click)="viewMode = patientDetailDrawerEnum.PAST_HISTORY"
+						rel="tab3"
+						[ngClass]="{
+							'text-primary-default border-b border-primary-default': viewMode === patientDetailDrawerEnum.PAST_HISTORY
+						}">
+						<app-icon [icon]="'patient-history'" [size]="'xs'"></app-icon> {{ t("Past History") }}
+					</div>
+					<div
+						class="text-body2 flex items-center gap-xs pb-xxs border-b border-primary-default cursor-pointer hover:text-primary-500"
+						(click)="viewMode = patientDetailDrawerEnum.FAMILY_HISTORY"
+						rel="tab4"
+						[ngClass]="{
+							'text-primary-default border-b border-primary-default':
+								viewMode === patientDetailDrawerEnum.FAMILY_HISTORY
+						}">
+						<app-icon [icon]="'employee-list'" [size]="'xs'"></app-icon> {{ t("Family History") }}
+					</div>
+					<div
+						class="text-body2 flex items-center gap-xs pb-xxs border-b border-primary-default cursor-pointer hover:text-primary-500"
+						(click)="viewMode = patientDetailDrawerEnum.SURGERY_HISTORY"
+						rel="tab5"
+						[ngClass]="{
+							'text-primary-default border-b border-primary-default':
+								viewMode === patientDetailDrawerEnum.SURGERY_HISTORY
+						}">
+						<app-icon [icon]="'surgery'" [size]="'xs'"></app-icon> {{ t("Surgery History") }}
+					</div>
+					<div
+						class="text-body2 flex items-center gap-xs pb-xxs border-b border-primary-default cursor-pointer hover:text-primary-500"
+						(click)="viewMode = patientDetailDrawerEnum.VACCINATION"
+						rel="tab6"
+						[ngClass]="{
+							'text-primary-default border-b border-primary-default': viewMode === patientDetailDrawerEnum.VACCINATION
+						}">
+						<app-icon [icon]="'vaccination'" [size]="'xs'"></app-icon> {{ t("Vaccination") }}
+					</div>
+
+					<div
+						class="text-body2 flex items-center gap-xs pb-xxs border-b border-primary-default cursor-pointer hover:text-primary-500"
+						(click)="viewMode = patientDetailDrawerEnum.ADDICTION"
+						rel="tab6"
+						[ngClass]="{
+							'text-primary-default border-b border-primary-default': viewMode === patientDetailDrawerEnum.ADDICTION
+						}">
+						<app-icon [icon]="'addiction'" [size]="'xs'"></app-icon> {{ t("Addiction") }}
+					</div>
+				</div>
+				<app-button (clicked)="closeDialog()" [variant]="'icon'" class="pr-sm" [color]="'accent'" [size]="'sm'">
+					<app-icon [icon]="'cross'"></app-icon>
+				</app-button>
+			</div>
+		</ng-template>&ndash;&gt;
+
+		&lt;!&ndash;<div [ngSwitch]="viewMode">
+			&lt;!&ndash;Allergy Tab		&ndash;&gt;
+			<div id="tab1" *ngSwitchCase="patientDetailDrawerEnum.ALLERGY">
+				<app-patient-allergy-form [isEditMode]="true" [showAddMoreOption]="true"></app-patient-allergy-form>
+			</div>
+			&lt;!&ndash;Pregnancy Tab&ndash;&gt;
+			<div id="tab2" *ngSwitchCase="patientDetailDrawerEnum.PREGNANCY">
+				<app-patient-pregnancy-form></app-patient-pregnancy-form>
+			</div>
+			&lt;!&ndash;Past History Tab&ndash;&gt;
+			<div id="tab3" *ngSwitchCase="patientDetailDrawerEnum.PAST_HISTORY">
+				<app-patient-past-history-form [isEditMode]="true" [showAddMoreOption]="true"></app-patient-past-history-form>
+			</div>
+			&lt;!&ndash;Family History Tab&ndash;&gt;
+			<div id="tab4" *ngSwitchCase="patientDetailDrawerEnum.FAMILY_HISTORY">
+				<app-patient-family-history-form></app-patient-family-history-form>
+			</div>
+			&lt;!&ndash; Surgery History Tab&ndash;&gt;
+			<div id="tab5" *ngSwitchCase="patientDetailDrawerEnum.SURGERY_HISTORY">
+				<app-patient-surgery-history-form
+					[isEditMode]="true"
+					[showAddMoreOption]="true"></app-patient-surgery-history-form>
+			</div>
+			&lt;!&ndash;Vaccination Tab&ndash;&gt;
+			<div id="tab6" *ngSwitchCase="patientDetailDrawerEnum.VACCINATION">
+				<app-patient-vaccination-form [isEditMode]="true" [showAddMoreOption]="true"></app-patient-vaccination-form>
+			</div>
+			&lt;!&ndash;Addiction Tab&ndash;&gt;
+			<div id="tab7" *ngSwitchCase="patientDetailDrawerEnum.ADDICTION">
+				<app-patient-addiction-form [isEditMode]="true" [showAddMoreOption]="true"></app-patient-addiction-form>
+			</div>
+		</div>&ndash;&gt;
+	</app-modal>-->
+</ng-container>

@@ -1,0 +1,27 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Staff Position") }}</div>
+		<div *ngIf="isEditMode" slotBlockCta>
+			<app-button (clicked)="addStaffPositionDetails(false, true)" variant="icon">
+				<app-icon [icon]="'add-new'"></app-icon>
+			</app-button>
+		</div>
+		<div class="flex flex-col gap-sm">
+			<ng-container *ngIf="isEditMode; else showIdentificationForm">
+				<app-staff-assign-table
+					(editClicked)="editStaffPosition($event)"
+					[elementId]="'staff-assign-tbl'"
+					[viewData]="savedStaffAssign"
+					mode="view"></app-staff-assign-table>
+			</ng-container>
+			<ng-template #showIdentificationForm>
+				<app-staff-assign-info-form
+					[companyID]="organizationId"
+					[isMedicalParty]="isMedicalParty"
+					[medicalPartyTypeId]="medicalPartyTypeId"
+					[showAddMoreOption]="true"
+					[staffTypeId]="staffTypeId"></app-staff-assign-info-form>
+			</ng-template>
+		</div>
+	</app-block-info>
+</ng-container>

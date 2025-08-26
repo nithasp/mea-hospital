@@ -1,0 +1,11 @@
+<ng-container *transloco="let t; read: 'appointment'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>Schedule Master</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: 'Schedule Master' }]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<router-outlet></router-outlet>
+	</app-page-layout-base>
+</ng-container>

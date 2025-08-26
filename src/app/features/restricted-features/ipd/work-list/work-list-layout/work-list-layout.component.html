@@ -1,0 +1,24 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <section class="mt-4">
+    <section class="bg-white">
+  <app-tab-links [appearance]="'block'">
+    <app-tab-link [queryParamsHandling]="'merge'"  [link]="'order-list'" [icon]="'form-management'">
+      <div class="tab-content-multiline">
+        <span>{{t('order-list')}}</span>
+      </div>
+    </app-tab-link>
+    <app-tab-link [queryParamsHandling]="'merge'" [link]="'emar'" [icon]="'medication'">
+      <div class="tab-content-multiline">
+        <span>{{t('emar')}}</span>
+      </div>
+    </app-tab-link>
+    <app-tab-link  [queryParamsHandling]="'merge'" [link]="'return-medication'" [icon]="'pharmacy-return'">
+      <div class="tab-content-multiline">
+        <span>{{t('return-medication')}}</span>
+      </div>
+    </app-tab-link>
+  </app-tab-links>
+  <router-outlet></router-outlet>
+  </section>
+  </section>
+</ng-container>

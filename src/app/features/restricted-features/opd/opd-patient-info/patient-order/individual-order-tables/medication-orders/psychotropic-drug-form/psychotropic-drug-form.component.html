@@ -1,0 +1,27 @@
+<section>
+	<ng-container>
+		<app-doctor-info-block
+			[organizationId]="psychotropicPatientInfo.organizationIdUlid"
+			[doctorDetails]="psychotropicPatientInfo.doctor"
+			[hospitalName]="psychotropicPatientInfo.institutionName"></app-doctor-info-block>
+	</ng-container>
+	<ng-container>
+		<app-hospital-info-block [hospitalId]="psychotropicPatientInfo.institutionId"></app-hospital-info-block>
+	</ng-container>
+	<ng-container>
+		<app-medication-info-block [title]="Title" [medicationData]="$any(rowData)"></app-medication-info-block>
+	</ng-container>
+	<ng-container>
+		<app-common-patient-info [currentVisitPatientInfo]="psychotropicPatientInfo"></app-common-patient-info>
+	</ng-container>
+	<ng-container>
+		<app-doctor-sign-block
+			[isDisabled]="isDisabled"
+			[signCheckBoxControl]="doctorSignatureControl"
+			[signedDate]="currentData"></app-doctor-sign-block>
+	</ng-container>
+	<hr />
+	<ng-container>
+		<app-remarks></app-remarks>
+	</ng-container>
+</section>

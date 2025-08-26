@@ -1,0 +1,22 @@
+<div class="flag-root status-{{ status }} {{ classRoot }} size-{{ size }}">
+	<div class="flex items-center space-x-xs">
+		<app-icon class="icon-status-{{ status }}" *ngIf="icon" [icon]="icon" [size]="'sm'"></app-icon>
+		<span class="text-label3 text-left {{ classTitle }} {{ isBold ? 'font-bold' : 'font-normal' }}">
+			<ng-container *ngIf="title$ | async as text; else staticTitle">{{ text }}</ng-container>
+			<ng-template #staticTitle>{{ title }}</ng-template>
+		</span>
+		<ng-container *ngIf="titleCtaTemplate">
+			<ng-container [ngTemplateOutlet]="titleCtaTemplate"></ng-container>
+		</ng-container>
+	</div>
+
+	<ng-container *ngIf="isClosable">
+		<app-icon class="icon-status-{{ status }} cursor-pointer" [icon]="'cross'" (clicked)="closeFlag()"></app-icon>
+	</ng-container>
+
+	<ng-container *ngIf="flagBodyContet">
+		<div class="basis-full rounded bg-white p-2 m-2">
+			<ng-container [ngTemplateOutlet]="flagBodyContet"></ng-container>
+		</div>
+	</ng-container>
+</div>

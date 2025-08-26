@@ -1,0 +1,112 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-modal [isDefaultHeaderVisible]="false" [isContentPaddingNone]="true" [templateHeader]="header"
+    [isDefaultActionVisible]="false">
+
+    <ng-template #header>
+      <div class="px-4 py-2 flex items-center justify-between border-b border-hr">
+        <div class="text-h5 font-semibold">{{ t('deposit') }}</div>
+        <app-icon [icon]="'cross'" [size]="'sm'" (clicked)="onClose()" class="cursor-pointer"></app-icon>
+      </div>
+    </ng-template>
+
+    <div class="p-2 bg-accent-200 flex flex-col gap-y-2">
+      <app-card [isBorder]="false" [classRoot]="'p-2'">
+        <section class="flex flex-col space-y-4">
+          <div class="flex items-center justify-between pb-2 mb-2">
+            <div class="flex items-center">
+              <app-icon [size]="'xl'" [icon]="'deposit'" class="mr-2 text-blue-500"></app-icon>
+              <div class="text-h6 text-black font-semibold">{{t('total_credit')}}</div>
+            </div>
+            <div class="text-black font-semibold">
+              {{ totalDepositAmount | formatPrice }}
+            </div>
+          </div>
+
+          <div class="flex flex-col space-y-2">
+            <div class="flex space-x-2 items-center">
+              <label for="deposit" class="text-black font-normal">{{ t("deposit_amount") }} :</label>
+              <app-input-text [isInteger]="true" [type]="'number'" [control]="deposit"
+                [label]="t('deposit_amount_baht')" class="flex-grow" [classField]="'inc-dec-remover'"
+                [isSubscript]="false" />
+            </div>
+          </div>
+
+          <div class="flex flex-col space-y-2 w-full bg-gray-100">
+            <div class="flex gap-x-2 justify-between">
+              <app-button [color]="'accent'" [isDisabled]="totalItems === 0">
+                <app-icon [icon]="'print'" />
+                <span>{{ t("refund") }}</span>
+              </app-button>
+              <div class="flex gap-x-2">
+                <app-button (clicked)="onClose()" [color]="'accent'">
+                  <span>{{ t("cancel") }}</span>
+                </app-button>
+                <app-button status="cyan" [isDisabled]="deposit.invalid" (clicked)="addDeposit()">
+                  <span>{{ t('deposit') }}</span>
+                </app-button>
+              </div>
+            </div>
+
+            <hr class="w-full mt-2" />
+
+            <div class="flex justify-between">
+              <div class="text-label3 text-accent-400"> {{ t("cashier_name", { name: currentUser | nameTranslation :
+                'firstLastWithInitials' : false, currentDate: todayDate
+                })
+                }}</div>
+              <div class="text-label3 text-accent-400">{{ t("payment_area") }} : {{ data.institution_name }}
+              </div>
+            </div>
+          </div>
+        </section>
+      </app-card>
+
+      <app-card [isBorder]="false" [classRoot]="'p-2'">
+        <section class="flex flex-col space-y-4">
+          <div class="flex">
+            <app-generic-table [columns]="columns" [length]="totalItems" [pageIndex]="pageNumber - 1"
+              (pageChanged)="pageChanged($event)" [data]="tableData" [noResultTemplate]="noResultTemplate"
+              [isLoading]="loading" [cellTemplate]="{
+                action: actionTemplate,
+                status: statusTemplate
+              }" />
+          </div>
+        </section>
+      </app-card>
+    </div>
+
+    <ng-template #noResultTemplate>
+      <app-block-empty [isDefault]="false" [title]="t('no_deposit')" [description]="' '">
+      </app-block-empty>
+    </ng-template>
+
+    <ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+      <div class="flex gap-x-2 items-center">
+        <span>{{ row?.deposit_status?.name }}</span>
+        <ng-container *ngIf="row?.deposit_status?.name === depositStatusModelEnum.REFUND">
+          <app-chip-set [status]="'error'" [list]="t('cancelled')" [size]="'md'" [popoverTriggerFor]="offPopover"
+            popoverTriggerOn="hover" [iconSuffix]="'info'" [iconColor]="'!text-warn-400'" />
+
+          <app-popover #offPopover="popover" [isCustomHTML]="true" [classList]="'popover-dark-bg'"
+            [focusTrapAutoCaptureEnabled]="false" [position]="['below', 'before']">
+            <div class="p-1">{{ t("reason") }} : {{ row?.reason_message }}</div>
+          </app-popover>
+        </ng-container>
+      </div>
+    </ng-template>
+
+    <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+      <ng-container *ngIf="row?.deposit_status?.name === depositStatusModelEnum.TOP_UP">
+        <div class="flex gap-x-2">
+          <app-button [size]="'sm'">
+            <app-icon (clicked)="openDepositReceipt(row)" [size]="'sm'" [icon]="'print'"></app-icon>
+          </app-button>
+          <app-button [size]="'sm'" [color]="'accent'" (clicked)="openCancelDeposit(row)">
+            <app-icon [classRoot]="'!text-warn-400'" [isCustomColor]="true" [size]="'sm'"
+              [icon]="'decline-status'"></app-icon>
+          </app-button>
+        </div>
+      </ng-container>
+    </ng-template>
+  </app-modal>
+</ng-container>

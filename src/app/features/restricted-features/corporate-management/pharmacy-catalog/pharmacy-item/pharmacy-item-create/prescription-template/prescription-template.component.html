@@ -1,0 +1,12 @@
+<app-opd-prescription-template
+	[prescriptionFormControl]="prescriptionFormControl"
+	[opdValue]="opdValue"
+	[previewConditionList]="opdPreviewConditionList"
+	(previewConditionChanged)="opdPreviewConditionChanged($event)"></app-opd-prescription-template>
+
+<app-ipd-prescription-template
+	[prescriptionFormControl]="prescriptionFormControl"
+	[ipdValue]="ipdValue"
+	[previewConditionList]="ipdPreviewConditionList"
+	(previewConditionChanged)="ipdPreviewConditionChanged($event)"
+	(templateCopied)="templateCopied()"></app-ipd-prescription-template>

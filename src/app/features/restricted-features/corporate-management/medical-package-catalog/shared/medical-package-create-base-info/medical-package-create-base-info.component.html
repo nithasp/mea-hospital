@@ -1,0 +1,175 @@
+<ng-container *transloco="let t; read: 'corpMedicalPackageCatalog'">
+  <form class="mt-2" [formGroup]="baseInfoFormControl">
+    <div>
+      <span class="font-medium text-primary-900 text-label2">{{ t("basic_info") }}:</span>
+      <div class="grid-form grid-cols-2 gap-form mt-4">
+        <section>
+          <app-input-text 
+            [elementId]="'medical-package-catalog-item-id'" 
+            [control]="baseInfoFormControl.controls.item_id"
+            [placeholder]="t('item_id')"
+            [label]="t('item_id')+' :'" 
+            [isRequired]="true" />
+          <app-input-text 
+            [elementId]="'medical-package-catalog-package-name'" 
+            [control]="baseInfoFormControl.controls.package_name"
+            [placeholder]="t('package_name')"
+            [label]="t('package_name')+' :'" 
+            [isRequired]="true" />
+          <app-input-textarea 
+            [rows]="4" 
+            [control]="baseInfoFormControl.controls.description_en"
+            [maxLength]="descMaxChar" 
+            [elementId]="'description_en'" 
+            [isLength]="false"
+            [label]="t('description_en')+' :'" 
+            [placeholder]="t('description_en')">
+          </app-input-textarea>
+        </section>
+        <section>
+          <app-input-chips 
+            [chipsListLength]="3"
+            [elementId]="'medical-package-catalog-search_keyword'"
+            [control]="baseInfoFormControl.controls.search_keyword"
+            [label]="t('search_keyword_max_3')" 
+            [placeholder]="t('search_keyword')" 
+            [chipsList]="keyWords"></app-input-chips>
+          <app-input-text 
+            [elementId]="'medical-package-catalog-package-name-th'" 
+            [control]="baseInfoFormControl.controls.package_name_th"
+            [placeholder]="t('package_name_th')"
+            [label]="t('package_name_th')+' :'" 
+            [isRequired]="true" />
+          <app-input-textarea 
+            [rows]="4" 
+            [control]="baseInfoFormControl.controls.description_th"
+            [maxLength]="descMaxChar" 
+            [elementId]="'description_th'" 
+            [isLength]="false"
+            [label]="t('description_th')+' :'" 
+            [placeholder]="t('description_th')">
+          </app-input-textarea>
+        </section>
+        <section>
+          <div>
+            <div class="grid grid-cols-1 gap-2 mt-4 mb-2">
+              <span class="font-medium text-primary-900 text-label2">{{ t("pricing") }}:</span>
+            </div>
+            <div class="grid grid-cols-1 gap-2 mt-4 mb-2">
+              <app-input-radio 
+                [isSubscript]="false" 
+                [control]="baseInfoFormControl.controls.is_custom"
+                [elementId]="'medical-package-catalog-pricing'"
+                [data]="pricingTypeOptions" 
+                (selectionChanged)="pricingTypeChanged($event)" />
+            </div>
+          </div>
+          <app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+            <div slotCardTitle class="flex justify-between w-full">
+              <span>{{ t("order_notification_message") }}</span>
+              <div>
+                <app-input-slide-toggle 
+                  [control]="baseInfoFormControl.controls.order_notification_status"
+                  [isChecked]="false" 
+                  [isToggleGray]="true" 
+                  [size]="'sm'"
+                  [elementId]="'notification_toggle'" 
+                  (toggleChange)="showNotificationOrder($event)">
+                </app-input-slide-toggle>
+              </div>
+            </div>
+            <div slotCardContent>
+              <app-input-textarea 
+                [isRequired]="true" 
+                [control]="baseInfoFormControl.controls.order_notification_message"
+                [isDisabled]="disableNotificationOrder" 
+                [rows]="4"
+                [maxLength]="descMaxChar" [isSubscript]="false" [classField]="'!bg-white'" [isLength]="false"
+                [label]="t('order_notification_message')" [placeholder]="t('enter_notification_message')">
+              </app-input-textarea>
+              <p class="text-label4 text-[#7C7C7C]">{{ t('tip') + ':' + t("order_notification_tip") }}</p>
+            </div>
+          </app-card-inner>
+        </section>
+        <section>
+          <app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+            <div slotCardTitle class="flex justify-between w-full">
+              <span>{{ t("active_date")+' :' }}</span>
+              <div>
+                <app-input-slide-toggle 
+                  [control]="baseInfoFormControl.controls.is_active"
+                  [isChecked]="false" 
+                  [isToggleGray]="true"
+                  [elementId]="'medical-package-catalog-active-status'"
+                  (toggleChange)="onActiveDateToggleChange($event)" />
+              </div>
+            </div>
+            <div slotCardContent>
+              <section class="grid-cols-1 gap-form grid-form">
+                <app-input-date 
+                [control]="baseInfoFormControl.controls.active_date"
+                [classRoot]="'w-full '" 
+                class="!bg-white" 
+                [elementId]="'active-dt'"                  
+                [label]="t('active_date')"  
+                [isSubscript]="false"              
+                [isDisabled]="!baseInfoFormControl.controls.is_active.value"/>
+              </section>
+            </div>
+          </app-card-inner>
+          <app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-2'">
+            <div slotCardTitle class="flex justify-between w-full">
+              <span>{{ t("check_history") }}</span>
+              <div>
+                <ng-container>
+                  <app-input-slide-toggle 
+                    [control]="baseInfoFormControl.controls.check_history_status"
+                    [isChecked]="false" 
+                    (toggleChange)="toggleCheckHistory($event)"
+                    [isToggleGray]="true" [size]="'sm'" 
+                    [elementId]="'notification_toggle'">
+                  </app-input-slide-toggle>
+                </ng-container>
+              </div>
+            </div>
+
+            <div slotCardContent>
+              <div class="relative">
+                <app-input-text 
+                  [isDisabled]="(!baseInfoFormControl.controls.check_history_status.value)"
+                  [classField]="'!bg-[#FFFFFF] inc-dec-remover'"                 
+                  [elementId]="'check_history_day_number'"
+                  [control]="baseInfoFormControl.controls.check_history_day"
+                  [type]="'number'" 
+                  [isSubscript]="
+                  baseInfoFormControl.controls.check_history_day.errors &&
+                  baseInfoFormControl.controls.check_history_day.touched
+                    ? true
+                    : false
+                " [suffixTemplate]="turnaroundTimeUnitTemplate" 
+                  [label]="t('check_history_day')"
+                  [placeholder]="t('check_history_day')">
+                  <ng-template #turnaroundTimeUnitTemplate>
+                    <app-select 
+                      [isDisabled]="(!baseInfoFormControl.controls.check_history_status.value)"
+                      class="flex justify-end min-w-[120px] mr-[9px] border-l-0"                       
+                      [control]="baseInfoFormControl.controls.check_history_unit"
+                      [isSubscript]="false"
+                      [classRoot]="'w-[96%]'" 
+                      [isAsyncData]="false" 
+                      [options]="waitingTimeUnit" 
+                      [isSearchable]="false">
+                    </app-select>
+                  </ng-template>
+                </app-input-text>
+              </div>
+              <p class="text-label4 text-[#7C7C7C]">
+                {{ t('tip') + ':' + t("check_history_tip") }}
+              </p>
+            </div>
+          </app-card-inner>
+        </section>
+      </div>
+    </div>
+  </form>
+</ng-container>

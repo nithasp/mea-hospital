@@ -1,0 +1,33 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<div *ngIf="headerText" class="px-sm">
+		<ng-container>
+			<app-text-title
+				spacingBottom="8px"
+				classRoot="text-accent-500 gap-x-base"
+				[showSelectionCount]="showSelectionCount"
+				[selectedCount]="selectedIds.length"
+				[totalCount]="displayedData.length"
+				>{{ headerText }}
+			</app-text-title>
+		</ng-container>
+	</div>
+	<div class="overflow-auto px-xs" *ngIf="isPaginatedData" appOnScrollLoad [scrollEnum]="scrollTypeEnum">
+		<ng-container [ngTemplateOutlet]="dataTemplate"></ng-container>
+	</div>
+	<div class="overflow-auto px-xs" *ngIf="!isPaginatedData">
+		<ng-container [ngTemplateOutlet]="dataTemplate"></ng-container>
+	</div>
+
+	<ng-template #dataTemplate>
+		<ng-container *ngFor="let item of displayedData; let i = index">
+			<app-input-checkbox
+				(selectionChanged)="onSelectionChanged($event, item)"
+				[isReset]="isReset"
+				[displayValue$]="item.displayValue$"
+				[label]="activeLanguage === translationLanguageEnum.THAI && item.thaiValue ? item.thaiValue : item.value"
+				[classLabel]="'text-body3 whitespace-nowrap'"
+				[contentTemplateRef]="contentTemplateRef"
+				[labelTemplateRef]="labelTemplateRef"></app-input-checkbox>
+		</ng-container>
+	</ng-template>
+</ng-container>

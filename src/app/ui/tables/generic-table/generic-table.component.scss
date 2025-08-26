@@ -1,0 +1,21 @@
+// app-generic-table tbody tr::before {
+// 	content: " ";
+// 	display: inline-block;
+// 	border: 1px solid #ccc;
+// 	width: 16px;
+// 	height: 16px;
+// 	margin-right: 10px;
+// 	vertical-align: middle;
+// 	z-index: 200000000;
+// }
+// app-generic-table input[type="checkbox"] {
+// 	pointer-events: none;
+// }
+
+.hide-cell {
+	display: none;
+}
+
+.white-bg {
+	background-color: white !important;
+}

@@ -1,0 +1,14 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		(submitted)="updateBasicDetails()"
+		[isDisabled]="isSubmitting"
+		[isLoading]="isSubmitting"
+		[title]="t('Edit Basic Info')">
+		<app-staff-basic-info-form
+			[isMedicalParty]="data.staffData.isMedicalParty"
+			[isPopupView]="true"
+			[staffData]="data.staffData"
+			[staffType]="data.staffType">
+		</app-staff-basic-info-form>
+	</app-modal>
+</ng-container>

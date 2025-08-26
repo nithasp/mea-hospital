@@ -1,0 +1,42 @@
+<ng-container *ngIf="mode === 'tooltip'; else popOver">
+	<mat-icon
+		(click)="iconClicked()"
+		[class.icon-disabled]="isDisabled"
+		[class.custom-color]="isCustomColor"
+		[matTooltipDisabled]="!message"
+		[matTooltipPosition]="tooltipPosition"
+		[matTooltip]="message ?? ''"
+		[svgIcon]="icon"
+    [matTooltipClass]="matTooltipClass"
+		class="size-{{ size }} {{ classRoot }}">
+	</mat-icon>
+</ng-container>
+<ng-template #popOver>
+	<mat-icon
+		(click)="iconClicked()"
+		[class.icon-disabled]="isDisabled"
+		[class.custom-color]="isCustomColor"
+		[popoverTriggerFor]="popover"
+		[popoverTriggerOn]="popoverTriggerOn"
+		[svgIcon]="icon"
+		class="size-{{ size }} {{ classRoot }}">
+	</mat-icon>
+	<app-popover #popover="popover" [isPopoverVisible]="!!(message || popoverTemplateRef)" [classList]="popoverClass">
+    <ng-container *ngIf="popoverTemplateRef; else defaultPopoverMessage">
+      <ng-container [ngTemplateOutlet]="popoverTemplateRef"></ng-container>
+    </ng-container>
+
+    <ng-template #defaultPopoverMessage>
+      <div class="flex items-center gap-2 p-1">
+        <mat-icon
+          class="size-{{ size }} {{ popoverPrefixIconClass }}"
+          *ngIf="popoverPrefixIcon"
+          [svgIcon]="popoverPrefixIcon">
+        </mat-icon>
+        <span>
+          {{ message }}
+        </span>
+      </div>
+    </ng-template>
+	</app-popover>
+</ng-template>

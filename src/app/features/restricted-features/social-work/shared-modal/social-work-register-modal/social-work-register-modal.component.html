@@ -1,0 +1,760 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-modal
+		[isLoading]="isSubmitting"
+		[templateFooter]="footer"
+		[title]="
+			isRegister
+				? isEditMode
+					? t('Edit Social Work')
+					: t('Add Social Work')
+				: isAccidentReferral
+				? 'บันทึกงานใบส่งตัวอุบัติเหตุ'
+				: 'บันทึกค่าบริการให้คำปรึกษางานสังคมสงเคราะห์'
+		">
+		<!-- <app-text-title>{{ t("Department Details") }}</app-text-title> -->
+
+		<div class="flex">
+			<div class="block-left align-icon">
+				<mat-icon svgIcon="account" color="primary" inline class="user-icon"></mat-icon>
+			</div>
+			<div class="block-right">
+				<app-patient-info-block
+					*ngIf="!isPersonnelInside || (isPersonnelInside && !isEmployee)"
+					[formGroupPatient]="formGroupPatient"
+					[isReadOnly]="isPersonnelInside === true"
+					[isViewMode]="isViewMode"
+					[isEmployee]="isEmployee"
+					[isPersonnelInside]="!!isPersonnelInside"
+					(clearPatientDataEvent)="clearPatientData()"></app-patient-info-block>
+
+				<app-employee-info-block
+					*ngIf="isPersonnelInside || dataPatientAndEmployee.patient.code"
+					[formGroupEmp]="formGroupEmp"
+					[isViewMode]="isViewMode"></app-employee-info-block>
+			</div>
+		</div>
+		<div class="flex">
+			<div class="block-left">
+				<div class="tabs-navigation">
+					<div class="card-detail mt-0">
+						<hr />
+						<div class="card-detail-box">
+							<div class="tabs-nav-menu">
+								<div
+									*ngIf="isRegister"
+									class="tab"
+									[ngClass]="{ active: tabActive === tabEnum.TAB1 }"
+									(click)="onTabChange(tabEnum.TAB1)">
+									ข้อมูลงานสังคมสงเคราะห์
+								</div>
+								<div
+									*ngIf="isRegister"
+									class="tab"
+									[ngClass]="{ active: tabActive === tabEnum.TAB2 }"
+									(click)="onTabChange(tabEnum.TAB2)">
+									ค่ารักษาพยาบาล
+								</div>
+								<div
+									*ngIf="isRegister"
+									class="tab h-auto"
+									[ngClass]="{ active: tabActive === tabEnum.TAB3 }"
+									(click)="onTabChange(tabEnum.TAB3)">
+									ประเมินการสูญเสียสมรรถภาพ
+								</div>
+								<div
+									*ngIf="isRegister"
+									class="tab"
+									[ngClass]="{ active: tabActive === tabEnum.TAB4 }"
+									(click)="onTabChange(tabEnum.TAB4)">
+									ข้อมูลให้คำปรึกษา
+								</div>
+								<div
+									*ngIf="isAccidentReferral"
+									class="tab"
+									[ngClass]="{ active: tabActive === tabEnum.TAB5 }"
+									(click)="onTabChange(tabEnum.TAB5)">
+									ใบส่งตัว
+								</div>
+								<div
+									*ngIf="isConsulting"
+									class="tab"
+									[ngClass]="{ active: tabActive === tabEnum.TAB6 }"
+									(click)="onTabChange(tabEnum.TAB6)">
+									ข้อมูลให้คำปรึกษา
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="block-right">
+				<app-block-info *ngIf="tabActive === tabEnum.TAB1">
+					<div slotBlockTitle>ข้อมูลงานสังคมสงเคราะห์</div>
+					<form [formGroup]="formGroupRegister" *ngIf="!isViewMode; else socialInfoViewMode">
+						<div class="grid-form grid-cols-3 gap-form">
+							<app-input-text
+								[control]="formGroupRegister.controls.social_number"
+								[label]="'เลขที่'"
+								[placeholder]="'เลขที่'"></app-input-text>
+							<app-input-date
+								[control]="formGroupRegister.controls.accident_date"
+								[label]="'วันที่เกิดเหตุ'"
+								[errorRequired]="'Date is required'"
+								[placeholder]="'วันที่เกิดเหตุ'"></app-input-date>
+							<!-- <app-input-text
+								[type]="'time'"
+								[control]="formGroupRegister.controls.accident_time"
+								[label]="'เวลาที่เกิดเหตุ'"
+								[placeholder]="'เวลาที่เกิดเหตุ'"></app-input-text> -->
+							<app-input-time
+								[control]="formGroupRegister.controls.accident_time"
+								[label]="'เวลาที่เกิดเหตุ'"
+								[format]="24"
+								[placeholder]="'เวลาที่เกิดเหตุ'"></app-input-time>
+							<app-input-text
+								[control]="formGroupRegister.controls.location"
+								[label]="'สถานที่เกิดเหตุ'"
+								[placeholder]="'สถานที่เกิดเหตุ'"></app-input-text>
+							<app-input-text
+								[control]="formGroupRegister.controls.station"
+								[label]="'สน.ท้องที่เกิดเหตุ'"
+								[placeholder]="'สน.ท้องที่เกิดเหตุ'"></app-input-text>
+
+							<app-select
+								[control]="formGroupRegister.controls.accident_type"
+								[isAsyncData]="false"
+								[label]="'ประเภทอุบัติเหตุ'"
+								[options]="[
+									{ id: 1, value: 'อุบัติเหตุในงาน', data: 1 },
+									{ id: 2, value: 'อุบัติเหตุนอกงาน', data: 2 }
+								]"
+								[placeholder]="'ประเภทอุบัติเหตุ'"></app-select>
+							<div>
+								<app-input-text
+									*ngIf="
+										formGroupRegister.controls.infringe.value === true &&
+										formGroupRegister.controls.accident_type.value === 1
+									"
+									[control]="formGroupRegister.controls.social_infringe_number"
+									[label]="'เลขที่เอกสารอุบัติเหตุในงานที่ละเมิด'"
+									[placeholder]="'เลขที่เอกสารอุบัติเหตุในงานที่ละเมิด'"></app-input-text>
+							</div>
+							<div></div>
+							<div>
+								<app-input-radio
+									[control]="formGroupRegister.controls.infringe"
+									[data]="mockInfringeDataForTab1"
+									[classRoot]="'!min-h-fit inline-flex'"></app-input-radio>
+							</div>
+							<app-input-date
+								[maxDate]="formGroupRegister.controls.discharged_date.value"
+								[control]="formGroupRegister.controls.admitted_date"
+								(dateChanged)="calculateRegisterDateDiff()"
+								(dateReset)="resetDateDiff()"
+								[label]="'รักษาตัวตั้งแต่วันที่'"
+								[errorRequired]="'Date is required'"
+								[placeholder]="'รักษาตัวตั้งแต่วันที่'"></app-input-date>
+							<app-input-date
+								[minDate]="formGroupRegister.controls.admitted_date.value"
+								[control]="formGroupRegister.controls.discharged_date"
+								(dateChanged)="calculateRegisterDateDiff()"
+								(dateReset)="resetDateDiff()"
+								[label]="'รักษาตัวถึงวันที่'"
+								[placeholder]="'รักษาตัวถึงวันที่'"></app-input-date>
+
+							<app-text-info [title]="t('ระยะเวลาที่รักษา (วัน)')">{{
+								formGroupRegister.get("amount_date")?.getRawValue() | isEmpty
+							}}</app-text-info>
+
+							<app-select
+								class="col-span-3"
+								(selectionChanged)="onHospitalChange($event)"
+								[control]="formGroupRegister.controls.hospital_id"
+								[isAsyncData]="false"
+								[isSearchable]="true"
+								[label]="'รพ.ที่รักษา'"
+								[options]="searchHospitalOption"
+								[placeholder]="'รพ.ที่รักษา'"></app-select>
+
+							<app-input-text
+								[control]="formGroupRegister.controls.detail"
+								class="col-span-full"
+								[label]="'รายละเอียด'"
+								[placeholder]="'รายละเอียด'"></app-input-text>
+							<app-input-text
+								[control]="formGroupRegister.controls.reason"
+								class="col-span-full"
+								[label]="'อาการ'"
+								[placeholder]="'อาการ'"></app-input-text>
+						</div>
+					</form>
+					<ng-template #socialInfoViewMode>
+						<div class="grid grid-cols-3 gap-y-md gap-x-md">
+							<app-text-info [title]="t('เลขที่')">{{
+								formGroupRegister.get("social_number")?.getRawValue() | isEmpty
+							}}</app-text-info>
+							<app-text-info [title]="t('วันที่เกิดเหตุ')">{{
+								formGroupRegister.get("accident_date")?.getRawValue()
+									? formatToThaiDate(formGroupRegister.get("accident_date")?.getRawValue())
+									: (null | isEmpty)
+							}}</app-text-info>
+							<app-text-info [title]="t('เวลาที่เกิดเหตุ')">{{
+								formGroupRegister.get("accident_time")?.getRawValue() | isEmpty
+							}}</app-text-info>
+							<app-text-info [title]="t('สถานที่เกิดเหตุ')">{{
+								formGroupRegister.get("location")?.getRawValue() | isEmpty
+							}}</app-text-info>
+							<app-text-info [title]="t('สน.ท้องที่เกิดเหตุ')">{{
+								formGroupRegister.get("station")?.getRawValue() | isEmpty
+							}}</app-text-info>
+							<div></div>
+							<app-text-info [title]="t('ประเภทอุบัติเหตุ')">{{
+								formGroupRegister.get("accident_type_name")?.getRawValue()
+									? formGroupRegister.get("accident_type_name")?.getRawValue() +
+									  " - " +
+									  (formGroupRegister.get("infringe")?.getRawValue() ? "ละเมิด" : "ไม่ละเมิด")
+									: (null | isEmpty)
+							}}</app-text-info>
+
+							<div>
+								<app-text-info
+									[title]="t('เลขที่เอกสารอุบัติเหตุในงานที่ละเมิด')"
+									*ngIf="
+										formGroupRegister.controls.infringe.value === true &&
+										formGroupRegister.controls.accident_type.value === 1
+									"
+									>{{ formGroupRegister.get("social_infringe_number")?.getRawValue() | isEmpty }}</app-text-info
+								>
+							</div>
+							<div></div>
+
+							<app-text-info [title]="t('รักษาตัวตั้งแต่วันที่')">{{
+								formGroupRegister.get("admitted_date")?.getRawValue()
+									? formatToThaiDate(formGroupRegister.get("admitted_date")?.getRawValue())
+									: (null | isEmpty)
+							}}</app-text-info>
+							<app-text-info [title]="t('รักษาตัวถึงวันที่')">{{
+								formGroupRegister.get("discharged_date")?.getRawValue()
+									? formatToThaiDate(formGroupRegister.get("discharged_date")?.getRawValue())
+									: (null | isEmpty)
+							}}</app-text-info>
+
+							<app-text-info [title]="t('ระยะเวลาที่รักษา')">{{
+								formGroupRegister.get("amount_date")?.getRawValue() | isEmpty
+							}}</app-text-info>
+							<app-text-info [title]="t('รพ.ที่รักษา')" class="col-span-3">{{
+								formGroupRegister.get("hospital_name")?.getRawValue() | isEmpty
+							}}</app-text-info>
+							<app-text-info [title]="t('รายละเอียด')" class="col-span-3">{{
+								formGroupRegister.get("detail")?.getRawValue() | isEmpty
+							}}</app-text-info>
+							<app-text-info [title]="t('อาการ')" class="col-span-3">{{
+								formGroupRegister.get("reason")?.getRawValue() | isEmpty
+							}}</app-text-info>
+						</div>
+					</ng-template>
+				</app-block-info>
+				<app-block-info *ngIf="tabActive === tabEnum.TAB2">
+					<div slotBlockTitle>บันทึกรายการค่าใช้จ่าย</div>
+					<div slotBlockCta class="demo-block">
+						<app-button
+							*ngIf="!isViewMode"
+							[color]="'primary'"
+							[size]="'sm'"
+							(clicked)="openRecordOfExpenseModal(undefined, false)">
+							<app-icon [icon]="'plus'"></app-icon>
+						</app-button>
+					</div>
+					<app-table-base
+						[columns]="[
+							'ลำดับ',
+							'วันที่เข้ารักษา',
+							'วันที่ออกจาก รพ.',
+							'จำนวนวัน',
+							'รพ. ที่เข้ารักษา',
+							'รายละเอียด',
+							'จำนวนเงิน',
+							'ค่ารักษาพยาบาลในอนาคต',
+							''
+						]"
+						[elementId]="'table-id'"
+						[classRoot]="'basic-table'">
+						<ng-container *ngIf="dataMedicalService.length > 0; else noDataExpense">
+							<tr *ngFor="let rowData of dataMedicalService; let i = index">
+								<td>{{ pageIndexMedicalService * pageSizeMedicalService + (i + 1) | number }}</td>
+								<td>{{ rowData.admitted_date ? formatToThaiDate(rowData.admitted_date) : (null | isEmpty) }}</td>
+								<td>{{ rowData.discharged_date ? formatToThaiDate(rowData.discharged_date) : (null | isEmpty) }}</td>
+								<td>{{ rowData.total_date | isEmpty }}</td>
+								<td>{{ renderHospitalName(rowData.hospital_id) | isEmpty }}</td>
+								<td>{{ rowData.detail | isEmpty }}</td>
+								<td>
+									{{
+										rowData.amount !== null || rowData.amount !== undefined
+											? rowData.amount
+												? numberToCurrency(rowData.amount)
+												: (null | isEmpty)
+											: (null | isEmpty)
+									}}
+								</td>
+								<td>
+									{{
+										rowData.future_amount !== null || rowData.future_amount !== undefined
+											? rowData.future_amount
+												? numberToCurrency(rowData.future_amount)
+												: (null | isEmpty)
+											: (null | isEmpty)
+									}}
+								</td>
+								<td class="w-24">
+									<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+										<app-icon [icon]="'more'"></app-icon>
+									</app-button>
+									<mat-menu #menuOptions="matMenu">
+										<app-button (clicked)="openRecordOfExpenseModal(true, true, rowData, i)" [variant]="'menuItem'">
+											<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">ดูรายละเอียด</span>
+										</app-button>
+										<app-button (clicked)="openRecordOfExpenseModal(true, false, rowData, i)" [variant]="'menuItem'">
+											<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">แก้ไข</span>
+										</app-button>
+                    <app-button (clicked)="openConfirmDeleteRecordOfExpenseDialog(rowData, i)" [variant]="'menuItem'">
+											<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">ลบ</span>
+										</app-button>
+									</mat-menu>
+								</td>
+							</tr>
+						</ng-container>
+						<ng-template #noDataExpense>
+							<tr>
+								<td colspan="7" class="text-center">
+									{{ t("No records found") }}
+								</td>
+							</tr>
+						</ng-template>
+					</app-table-base>
+
+					<div *ngIf="dataMedicalService?.length">
+						<mat-paginator
+							#paginator
+							[length]="lengthMedicalService"
+							[pageIndex]="pageIndexMedicalService ? pageIndexMedicalService : 0"
+							[pageSize]="pageSizeMedicalService"
+							[pageSizeOptions]="[5, 10, 25, 100]"
+							(page)="pageChangeMedicalService($event)">
+						</mat-paginator>
+					</div>
+				</app-block-info>
+				<app-block-info *ngIf="tabActive === tabEnum.TAB3">
+					<div slotBlockTitle>บันทึกรายการประเมินการสูญเสียสมรรถภาพ</div>
+					<div slotBlockCta>
+						<!-- <app-button *ngIf="isEditMode" [size]="'sm'" (click)="openPdfPreview()">
+							<app-icon [icon]="'print'" [size]="'xs'"></app-icon>
+						</app-button> -->
+
+						<app-button
+							*ngIf="!isViewMode"
+							[color]="'primary'"
+							[size]="'sm'"
+							(clicked)="openCapabilityModal(undefined, false)">
+							<app-icon [icon]="'plus'"></app-icon>
+						</app-button>
+					</div>
+
+					<app-table-base
+						[columns]="[
+							'ลำดับ',
+							'เลขที่เอกสาร',
+							'วันที่สร้างเอกสาร',
+							'วันที่ประเมิน',
+							'หยุดพักตั้งแต่วันที่',
+							'หยุดพักถึงวันที่',
+							''
+						]"
+						[elementId]="'table-id'"
+						[classRoot]="'basic-table'">
+						<ng-container *ngIf="dataCapability.length > 0; else noDataCapability">
+							<tr *ngFor="let rowData of dataCapability; let i = index">
+								<td>{{ pageIndexCapability * pageSizeCapability + (i + 1) | number }}</td>
+								<td>{{ rowData.assessment_number | isEmpty }}</td>
+								<td>
+									{{ rowData.user_created_date ? formatToThaiDate(rowData.user_created_date) : (null | isEmpty) }}
+								</td>
+								<td>{{ rowData.evaluation_date ? formatToThaiDate(rowData.evaluation_date) : (null | isEmpty) }}</td>
+								<td>
+									{{ rowData.begin_date_treatment ? formatToThaiDate(rowData.begin_date_treatment) : (null | isEmpty) }}
+								</td>
+								<td>
+									{{ rowData.end_date_treatment ? formatToThaiDate(rowData.end_date_treatment) : (null | isEmpty) }}
+								</td>
+								<td class="w-24">
+									<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+										<app-icon [icon]="'more'"></app-icon>
+									</app-button>
+									<mat-menu #menuOptions="matMenu">
+										<app-button (clicked)="openCapabilityModal(true, true, rowData, i)" [variant]="'menuItem'">
+											<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">ดูรายละเอียด</span>
+										</app-button>
+										<app-button (clicked)="openCapabilityModal(true, false, rowData, i)" [variant]="'menuItem'">
+											<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">แก้ไข</span>
+										</app-button>
+
+										<app-button (clicked)="openConfirmDeleteCapabilityDialog(rowData, i)" [variant]="'menuItem'">
+											<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">ลบ</span>
+										</app-button>
+
+										<app-button (clicked)="openPdfPreview(rowData, i)" [variant]="'menuItem'">
+											<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">พิมพ์เอกสาร</span>
+										</app-button>
+									</mat-menu>
+								</td>
+							</tr>
+						</ng-container>
+						<ng-template #noDataCapability>
+							<tr>
+								<td colspan="7" class="text-center">
+									{{ t("No records found") }}
+								</td>
+							</tr>
+						</ng-template>
+					</app-table-base>
+
+					<div *ngIf="dataCapability?.length">
+						<mat-paginator
+							#paginator
+							[length]="lengthCapability"
+							[pageIndex]="pageIndexCapability ? pageIndexCapability : 0"
+							[pageSize]="pageSizeCapability"
+							[pageSizeOptions]="[5, 10, 25, 100]"
+							(page)="pageChangeCapability($event)">
+						</mat-paginator>
+					</div>
+				</app-block-info>
+				<app-block-info *ngIf="tabActive === tabEnum.TAB4">
+					<div slotBlockTitle>บันทึกรายการให้คำปรึกษา</div>
+					<div slotBlockCta class="demo-block">
+						<app-button
+							*ngIf="!isViewMode"
+							[color]="'primary'"
+							[size]="'sm'"
+							(clicked)="openConsultingFormModal(false, false)">
+							<app-icon [icon]="'plus'"></app-icon>
+						</app-button>
+					</div>
+					<app-table-base
+						[columns]="['ลำดับ', 'วันที่ให้คำปรึกษา', 'ประเภทค่าบริการ', 'ค่าบริการ', 'เรื่อง', '']"
+						[elementId]="'table-id'"
+						[classRoot]="'basic-table'">
+						<ng-container *ngIf="dataSuggestion?.length; else noData">
+							<tr *ngFor="let row of dataSuggestion; let i = index">
+								<td>{{ pageIndexSocialSuggestion * pageSizeSocialSuggestion + (i + 1) | number }}</td>
+								<td>{{ row.suggestion_date ? formatToThaiDate(row.suggestion_date) : (null | isEmpty) }}</td>
+								<td>{{ row.suggestion_type_name | isEmpty }}</td>
+								<td>
+									{{ row.amount !== null || row.amount !== undefined ? row.amount : (null | isEmpty) }}
+								</td>
+								<td>{{ row.detail | isEmpty }}</td>
+								<td class="w-24">
+									<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+										<app-icon [icon]="'more'"></app-icon>
+									</app-button>
+									<mat-menu #menuOptions="matMenu">
+										<app-button (clicked)="openConsultingFormModal(true, true, row, i)" [variant]="'menuItem'">
+											<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">ดูรายละเอียด</span>
+										</app-button>
+										<app-button (clicked)="openConsultingFormModal(true, false, row, i)" [variant]="'menuItem'">
+											<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">แก้ไข</span>
+										</app-button>
+										<app-button (clicked)="openConfirmDeleteConsultingDialog(row, i)" [variant]="'menuItem'">
+											<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">ลบ</span>
+										</app-button>
+									</mat-menu>
+								</td>
+							</tr>
+						</ng-container>
+						<ng-template #noData>
+							<tr>
+								<td colspan="7" class="text-center">
+									{{ t("No records found") }}
+								</td>
+							</tr>
+						</ng-template>
+					</app-table-base>
+
+					<div *ngIf="dataSuggestion?.length">
+						<mat-paginator
+							#paginator
+							[length]="lengthSocialSuggestion"
+							[pageIndex]="pageIndexSocialSuggestion ? pageIndexSocialSuggestion : 0"
+							[pageSize]="pageSizeSocialSuggestion"
+							[pageSizeOptions]="[5, 10, 25, 100]"
+							(page)="pageChangeSocialSuggestion($event)">
+						</mat-paginator>
+					</div>
+				</app-block-info>
+
+				<app-block-info *ngIf="tabActive === tabEnum.TAB5">
+					<div slotBlockTitle>รายการใบส่งตัว</div>
+					<div slotBlockCta class="demo-block">
+						<app-button *ngIf="!isEditMode" (clicked)="openAccidentReferralFormModal(undefined, false)" [size]="'sm'">
+							<app-icon [icon]="'add-new'" [size]="'xs'"></app-icon>
+							<span>งานส่งตัวอุบัติเหตุ</span>
+						</app-button>
+					</div>
+					<app-table-base
+						[columns]="[
+							'ลำดับ',
+							'บุคคลที่ส่งต่อ',
+							'ความสัมพันธ์',
+							'เลขที่ส่งต่อ',
+							'สถานะใบส่งตัว',
+							'วันที่ลงทะเบียน',
+							'วันที่ออกหนังสือ',
+							'รหัสพนักงาน',
+							'ชื่อ-นามสกุล',
+							'สถานะใบแจ้งหนี้',
+							'',
+							''
+						]"
+						[elementId]="'table-id'"
+						[classRoot]="'basic-table'">
+						<ng-container *ngIf="dataReferralListByPatient?.length; else noDataReferral">
+							<tr *ngFor="let rowData of dataReferralListByPatient; let i = index">
+								<td>{{ pageIndexReferral * pageSizeReferral + (i + 1) | number }}</td>
+								<td>{{ rowData.forwarding_person.name || "-" }}</td>
+								<td>{{ rowData.relationships || "-" }}</td>
+								<td>{{ rowData.forwarding_number || "-" }}</td>
+								<td>
+									<app-chip-status
+										[activeStatusText]="rowData.status_referral === 1 ? t('Active') : t('Inactive')"
+										[activeStatus]="rowData.status_referral === 1 ? statusEnum.active : statusEnum.inactive"
+										[isClickable]="false"></app-chip-status>
+								</td>
+								<td>{{ rowData.create_date ? formatToThaiDate(rowData.create_date) : (null | isEmpty) }}</td>
+								<td>{{ rowData.issue_date ? formatToThaiDate(rowData.issue_date) : (null | isEmpty) }}</td>
+								<td>{{ rowData.employee_id || "-" }}</td>
+								<td>{{ rowData.name | isEmpty }}</td>
+
+								<td>
+									<app-chip-status
+										[activeStatusText]="
+											rowData.is_requisition
+												? rowData.status_requisition === 1
+													? t('Active')
+													: t('Inactive')
+												: t('InProgress')
+										"
+										[activeStatus]="
+											rowData.is_requisition
+												? rowData.status_requisition === 1
+													? statusEnum.active
+													: statusEnum.inactive
+												: statusEnum.yellow
+										"
+										[isClickable]="false"></app-chip-status>
+								</td>
+								<td>
+									<div *ngIf="rowData.status_referral === 1">
+										<app-button [color]="'accent'" [variant]="'icon'" [matMenuTriggerFor]="menuRequisition">
+											<app-icon [icon]="'plan-details'" [size]="'sm'"></app-icon>
+										</app-button>
+										<mat-menu #menuRequisition="matMenu">
+											<app-button
+												*ngIf="!rowData.is_requisition"
+												(clicked)="openRequisitionModule(requisitionTypeEnum.OPD_IN_WORK, rowData)"
+												[variant]="'menuItem'">
+												<span class="text-accent-500 font-semibold">ส่งเบิกค่ารักษา OPD</span>
+											</app-button>
+											<app-button
+												*ngIf="!rowData.is_requisition"
+												(clicked)="openRequisitionModule(requisitionTypeEnum.OPD_OUT_WORK, rowData)"
+												[variant]="'menuItem'">
+												<span class="text-accent-500 font-semibold">ส่งเบิกค่ารักษา OPD เอกชนนอกเวลา</span>
+											</app-button>
+											<app-button
+												*ngIf="!rowData.is_requisition"
+												(clicked)="openRequisitionModule(requisitionTypeEnum.IPD, rowData)"
+												[variant]="'menuItem'">
+												<span class="text-accent-500 font-semibold">ส่งเบิกค่ารักษา IPD</span>
+											</app-button>
+
+											<app-button
+												*ngIf="rowData.is_requisition === true"
+												(clicked)="openViewRequisitionModule(rowData)"
+												[variant]="'menuItem'">
+												<app-icon [icon]="'eye-open'"></app-icon>
+												<span class="text-accent-500 font-semibold">ดูรายละเอียด</span>
+											</app-button>
+											<app-button
+												*ngIf="rowData.is_requisition === true"
+												(clicked)="
+													openEditRequisitionModule(
+														rowData.requisition_type === 1
+															? requisitionTypeEnum.OPD_IN_WORK
+															: rowData.requisition_type === 2
+															? requisitionTypeEnum.OPD_OUT_WORK
+															: rowData.requisition_type === 3
+															? requisitionTypeEnum.IPD
+															: '',
+														rowData
+													)
+												"
+												[variant]="'menuItem'">
+												<app-icon [icon]="'edit'"></app-icon>
+												<span class="text-accent-500 font-semibold">แก้ไข</span>
+											</app-button>
+										</mat-menu>
+									</div>
+								</td>
+
+								<td>
+									<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+										<app-icon [icon]="'more'"></app-icon>
+									</app-button>
+									<mat-menu #menuOptions="matMenu">
+										<app-button (clicked)="checkTypeOpenReferralFormModal(true, true, rowData)" [variant]="'menuItem'">
+											<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">ดูรายละเอียด</span>
+										</app-button>
+										<app-button
+											*ngIf="rowData.status_referral === 1"
+											(clicked)="checkTypeOpenReferralFormModal(true, false, rowData)"
+											[variant]="'menuItem'">
+											<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">แก้ไข</span>
+										</app-button>
+										<app-button (clicked)="openReferralPdfPreview(rowData, i)" [variant]="'menuItem'">
+											<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">พิมพ์เอกสาร</span>
+										</app-button>
+										<app-button
+											*ngIf="rowData.status_referral === 1"
+											(clicked)="openConfirmCancelStatusReferralDialog(rowData)"
+											[variant]="'menuItem'"
+											[color]="'warn'">
+											<app-icon [icon]="'cancel'" [size]="'sm'" style="color: #f40707"></app-icon>
+											<span class="text-accent-500">{{ t("ยกเลิกการใช้งาน") }}</span>
+										</app-button>
+									</mat-menu>
+								</td>
+							</tr>
+						</ng-container>
+						<ng-template #noDataReferral>
+							<tr>
+								<td colspan="7" class="text-center">
+									{{ t("No records found") }}
+								</td>
+							</tr>
+						</ng-template>
+					</app-table-base>
+
+					<div *ngIf="dataReferralListByPatient?.length">
+						<mat-paginator
+							#paginator
+							[length]="lengthReferral"
+							[pageIndex]="pageIndexReferral ? pageIndexReferral : 0"
+							[pageSize]="pageSizeReferral"
+							[pageSizeOptions]="[5, 10, 25, 100]"
+							(page)="pageChangeReferral($event)">
+						</mat-paginator>
+					</div>
+				</app-block-info>
+
+				<app-block-info *ngIf="tabActive === tabEnum.TAB6">
+					<div slotBlockTitle>บันทึกรายการให้คำปรึกษา</div>
+					<div slotBlockCta class="demo-block">
+						<app-button
+							*ngIf="!isViewMode"
+							[color]="'primary'"
+							[size]="'sm'"
+							(clicked)="openConsultingFormModal(false, false)">
+							<app-icon [icon]="'plus'"></app-icon>
+						</app-button>
+					</div>
+					<app-table-base
+						[columns]="['ลำดับ', 'วันที่ให้คำปรึกษา', 'ประเภทค่าบริการ', 'ค่าบริการ', 'เรื่อง', '']"
+						[elementId]="'table-id'"
+						[classRoot]="'basic-table'">
+						<ng-container *ngIf="consultingListByPatient?.length; else noDataConsult">
+							<tr *ngFor="let row of consultingListByPatient; let i = index">
+								<td>{{ pageIndexConsultingList * pageSizeConsultingList + (i + 1) | number }}</td>
+								<td>{{ row.suggestion_date ? formatToThaiDate(row.suggestion_date) : (null | isEmpty) }}</td>
+								<td>{{ row.suggestion_type_name | isEmpty }}</td>
+								<td>
+									{{ row.amount !== null || row.amount !== undefined ? row.amount : (null | isEmpty) }}
+								</td>
+								<td>{{ row.detail | isEmpty }}</td>
+								<td class="w-24">
+									<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+										<app-icon [icon]="'more'"></app-icon>
+									</app-button>
+									<mat-menu #menuOptions="matMenu">
+										<app-button (clicked)="openConsultingFormModal(true, true, row)" [variant]="'menuItem'">
+											<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">ดูรายละเอียด</span>
+										</app-button>
+										<app-button (clicked)="openConsultingFormModal(true, false, row)" [variant]="'menuItem'">
+											<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">แก้ไข</span>
+										</app-button>
+
+										<app-button (clicked)="openConfirmDeleteConsultingFromListDialog(row, i)" [variant]="'menuItem'">
+											<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500 font-semibold">ลบ</span>
+										</app-button>
+									</mat-menu>
+								</td>
+							</tr>
+						</ng-container>
+						<ng-template #noDataConsult>
+							<tr>
+								<td colspan="7" class="text-center">
+									{{ t("No records found") }}
+								</td>
+							</tr>
+						</ng-template>
+					</app-table-base>
+
+					<div *ngIf="consultingListByPatient?.length">
+						<mat-paginator
+							#paginator
+							[length]="lengthConsultingList"
+							[pageIndex]="pageIndexConsultingList ? pageIndexConsultingList : 0"
+							[pageSize]="pageSizeConsultingList"
+							[pageSizeOptions]="[5, 10, 25, 100]"
+							(page)="pageChangeConsultingList($event)">
+						</mat-paginator>
+					</div>
+				</app-block-info>
+			</div>
+		</div>
+	</app-modal>
+	<ng-template #footer>
+		<div *ngIf="isRegister && !isViewMode" class="width-100 flex justify-between">
+			<div>
+				<app-button type="button" [color]="'warn'" (clicked)="openConfirmCancelStatusSocialWorkDialog()">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Void") }}</span>
+				</app-button>
+			</div>
+			<div slotBlockCta class="demo-block">
+				<!-- <app-button [mat-dialog-close]="false" [variant]="'basic'">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button> -->
+				<app-button (clicked)="onSubmit()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

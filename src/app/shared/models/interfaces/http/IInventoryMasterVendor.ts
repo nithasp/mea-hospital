@@ -1,0 +1,61 @@
+import { IConcurrencyRequestV2 } from "../base/IConcurrencyV2";
+import { IInventoryMasterCompanyType } from "./IInventoryMasterCompanyType";
+import { IInventoryMasterBusinessCategory } from "./IInventoryMasterBusinessCategory";
+import { IInventoryMasterCompanyRemark } from "./IInventoryMasterCompanyRemark";
+
+export interface IInventoryMasterVendor extends IConcurrencyRequestV2 {
+	account_number: string;
+  alert_message: string;
+  alert_setting: boolean;
+  bank_name: string;
+  business_category: IInventoryMasterBusinessCategory;
+  company_registration_number: string;
+  company_status: boolean;
+  company_type: IInventoryMasterCompanyType;
+  country_uuid: string;
+  customer_id: string;
+  default_days: number;
+  discount_rate_per_bill: number;
+  discount_rate_per_bill_status: boolean;
+  district_uuid: string;
+  erp_supplier_code: string;
+  fax_number: string;
+  location: any;
+  main_field: string;
+  minimum_amount: number;
+  minimum_amount_status: boolean;
+  mobile_phone: string;
+  payment_method: any;
+  postal_code_uuid: string;
+  primary_contact_info: any;
+  province_uuid: string;
+  reference_code: string;
+  sub_district_uuid: string;
+  supplier_note: string;
+  tax_payer_number: string;  
+  term_of_payment: string;
+  vat_type: any;
+  vendor_name_local: string;
+  vendor_principle:any;
+  website: string;
+  vendor_id: string;
+	vendor_name: string;
+	contact_info: string;
+	create_date: string;
+	company_remark: any;
+  email: string; 
+  telephone_number: string; 
+  company_address_line1:string;
+  company_address_line2: string;
+  province_name: string;
+  district_name: string; 
+  sub_district_name:string;
+  country_name: string;
+  postal_code_name: string;
+}
+
+export interface IInventoryMasterVendorContactInfo {
+  telephone_number: string;
+  email: string;
+  address: string;
+};

@@ -1,0 +1,202 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-card *ngIf="viewData.length || formData.length" [classRoot]="'card-table'">
+		<app-table-base
+			[columns]="
+				mode === 'user-view'
+					? [
+							t('Institution'),
+							t('Affiliation'),
+							t('Department'),
+							t('Position'),
+							t('Specialization'),
+							t('Level'),
+							t('Preferred Location')
+					  ]
+					: [
+							t('Institution'),
+							t('Affiliation'),
+							t('Department'),
+							t('Position'),
+							t('Specialization'),
+							t('Level'),
+							t('Note'),
+							''
+					  ]
+			"
+			classRoot="basic-table">
+			<ng-container *ngIf="mode === 'view' || mode === 'user-view'; else showLocalData">
+				<tr *ngFor="let assign of viewData; let i = index">
+					<td>
+						<div class="flex space-x-xs items-center">
+							{{ assign.institutionName | isEmpty }}
+						</div>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							<app-chip-set
+								[list]="assign.affiliationChips"
+								[size]="'md'"
+								[variant]="'basic'"
+								[isClickable]="false"></app-chip-set>
+						</div>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							<app-chip-set
+								[list]="mode === 'user-view' ? assign.departmentsChipsFiltered : assign.departmentsChips"
+								[size]="'md'"
+								[variant]="'basic'"
+								[isClickable]="false"></app-chip-set>
+						</div>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							<app-chip-set
+								[list]="assign.positionChips"
+								[size]="'md'"
+								[variant]="'basic'"
+								[isClickable]="false"></app-chip-set>
+						</div>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							<app-chip-set
+								[list]="assign.specializationChips"
+								[size]="'md'"
+								[variant]="'basic'"
+								[isClickable]="false"></app-chip-set>
+						</div>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							<app-chip-set
+								[list]="assign.levelChips"
+								[size]="'md'"
+								[variant]="'basic'"
+								[isClickable]="false"></app-chip-set>
+						</div>
+					</td>
+					<td *ngIf="mode === 'user-view'">
+						<div class="flex space-x-xs items-center">
+							<app-input-checkbox
+								[elementId]="'preferredLoc_' + i"
+								(selectionChanged)="preferredLocationChange($event, assign)"
+								[color]="'primary'"
+								[isChecked]="assign.preferredLocStatus"
+								[isDisabled]="getPreferredLocCheckboxStatus(assign)"
+								[label]="''">
+							</app-input-checkbox>
+							<div
+								*ngIf="showStationSelection && selectedPreferredLocation.departmentId === assign.departmentId"
+								[class]="'flex gap-x-sm items-center justify-center w-full'">
+								<app-select
+									#nurseStation
+									class="w-[48%]"
+									[elementId]="'nurse-station'"
+									[isRequired]="true"
+									[isAsyncData]="true"
+									[isSearchable]="true"
+									[apiCall]="nurseStationListApi"
+									[control]="staionValueControl"
+									[isSubscript]="false"
+									[setInitialValueFromControl]="true"
+									(getInitialValueSet)="setNurseStationInitialValue($event)"
+									(selectionChanged)="nurseStationSelectionChanges($event)"
+									[label]="''">
+								</app-select>
+
+								<ng-container *ngIf="isStationCounterAvailable || counterValueControl.value">
+									<app-select
+										class="w-[48%]"
+										[isAsyncData]="false"
+										[control]="counterStationUulidControl"
+										[placeholder]="t('select_counter')"
+										[options]="queueCounterOptions"
+										[isSubscript]="false"
+										(selectionChanged)="counterValueChanges($event)"></app-select>
+								</ng-container>
+							</div>
+						</div>
+					</td>
+					<ng-container *ngIf="mode === 'view'">
+						<!-- <td>{{ assign.staffWorkTypeValue | isEmpty }}</td>
+						<td>{{ assign.workStartDate | commonDate | isEmpty }}</td> -->
+						<td>
+							<app-icon
+								[classRoot]="'text-primary-default'"
+								[icon]="'note'"
+								[message]="assign.note"
+								[mode]="'popover'"
+								popoverTriggerOn="hover"
+								size="md"></app-icon>
+						</td>
+						<td class="text-right">
+							<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+								<app-icon [icon]="'more'"></app-icon>
+							</app-button>
+							<mat-menu #menuOptions="matMenu">
+								<app-button (clicked)="onEditClicked(i, assign)" [variant]="'menuItem'">
+									<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+									<span class="text-accent-500">{{ t("Edit") }}</span>
+								</app-button>
+							</mat-menu>
+						</td>
+					</ng-container>
+				</tr>
+			</ng-container>
+			<ng-template #showLocalData>
+				<tr *ngFor="let assign of formData; let i = index" [ngClass]="{ highlighted: i === editIndex }">
+					<td>
+						<div class="flex space-x-xs items-center">
+							<span>{{ assign.institutionValue | isEmpty }}</span>
+						</div>
+					</td>
+					<td>
+						<app-chip-set [list]="assign.affiliationChip"></app-chip-set>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							<app-chip-set [list]="assign.departmentsChip"></app-chip-set>
+						</div>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							<app-chip-set [list]="assign.positionChip"></app-chip-set>
+						</div>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							<app-chip-set [list]="assign.specializationsChip"></app-chip-set>
+						</div>
+					</td>
+					<td>
+						<div class="flex space-x-xs items-center">
+							<app-chip-set [list]="assign.levelChip"></app-chip-set>
+						</div>
+					</td>
+					<td>{{ assign.employmentMsoTypeValue | isEmpty }}</td>
+					<td>{{ assign.workStartDate | commonDate | isEmpty }}</td>
+					<td>
+						<app-icon
+							[classRoot]="'text-primary-default'"
+							[icon]="'note'"
+							[message]="assign.note"
+							[mode]="'popover'"
+							popoverTriggerOn="hover"
+							size="md"></app-icon>
+					</td>
+					<td class="text-right">
+						<app-progress-status-wrapper
+							[errorMessage]="assign.errorMessage"
+							[isSaved]="assign.isSaved"
+							[isSaving]="assign.isSaving">
+							<app-button (clicked)="onEditClicked(i, assign)" [isDisabled]="i === editIndex" [variant]="'icon'">
+								<app-icon [icon]="'edit'"></app-icon>
+							</app-button>
+						</app-progress-status-wrapper>
+					</td>
+				</tr>
+			</ng-template>
+		</app-table-base>
+	</app-card>
+</ng-container>

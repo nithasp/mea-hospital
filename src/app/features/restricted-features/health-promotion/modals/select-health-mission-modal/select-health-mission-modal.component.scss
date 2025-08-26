@@ -1,0 +1,9 @@
+.width-100 {
+	width: 100%;
+}
+
+.profile-layout {
+  width: calc(100% / 3);
+  display: flex;
+  justify-content: center;
+}

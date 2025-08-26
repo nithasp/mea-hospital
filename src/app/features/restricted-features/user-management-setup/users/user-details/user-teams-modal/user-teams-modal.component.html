@@ -1,0 +1,12 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-modal
+		(submitted)="updateEmploymentDetails()"
+		[isLoading]="isSubmitting"
+		[labelCancel]="t('Cancel')"
+		[labelSubmit]="t('Save')"
+		[title]="t('Assign Team(s)')">
+		<app-user-teams-form
+			[staffIdUlid]="data.userDetails.staffIdUlid"
+			[locallyAssignedTeams]="data.locallyAssignedTeams"></app-user-teams-form>
+	</app-modal>
+</ng-container>

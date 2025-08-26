@@ -1,0 +1,41 @@
+<app-block-info>
+	<div slotBlockTitle>Profile</div>
+	<div class="demo-block">
+		<app-file-upload [type]="'profile-pic'"></app-file-upload>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Single</div>
+	<div class="grid grid-cols-3">
+		<div class="demo-block">
+			<app-file-upload [uploadDocuments]="'JPG, PNG (Max file size - 2 MB)'"></app-file-upload>
+		</div>
+	</div>
+</app-block-info>
+<app-block-info [classRoot]="'w-full'">
+	<div slotBlockTitle>Multiple</div>
+	<div class="grid grid-cols-3">
+		<div class="demo-block">
+			<app-file-upload
+				[allowMultiple]="true"
+				[uploadDocuments]="'JPG, PNG or PDF (Max file size - 20 MB)'"></app-file-upload>
+		</div>
+	</div>
+</app-block-info>
+<app-block-info [classRoot]="'w-full'">
+	<div slotBlockTitle>Multiple with Poster image</div>
+	<div class="grid grid-cols-3">
+		<div class="demo-block">
+			<app-file-upload [allowMultiple]="true" [control]="control" [isEdit]="true" type="default"></app-file-upload>
+		</div>
+	</div>
+</app-block-info>
+
+<app-block-info [classRoot]="'w-full'">
+	<div slotBlockTitle>Multiple with image gallery</div>
+	<div class="grid grid-cols-3">
+		<div class="demo-block">
+			<app-file-upload-gallery [maxUploads]="4"></app-file-upload-gallery>
+		</div>
+	</div>
+</app-block-info>

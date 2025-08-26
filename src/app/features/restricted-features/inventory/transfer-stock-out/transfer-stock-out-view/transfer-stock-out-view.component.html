@@ -1,0 +1,163 @@
+<ng-container *transloco="let t; read: 'inventoryTransferStockOut'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+    <section class="flex justify-between mb-4">
+      <app-button (clicked)="routeToBack()" [status]="'white'">
+        <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+        <span class="text-black">{{ t("back") }}</span>
+      </app-button>
+
+      <app-button [size]="'md'">
+        <app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+        <span>{{ t("print_tr") }}</span>
+      </app-button>
+    </section>
+
+    <section>
+      <ng-container *ngIf="!isLoading; else loader">
+        <app-block-info [contentClass]="'bg-white'">
+          <div slotBlockTitle>{{t("transfer_request")}}</div>
+          <div class="grid grid-cols-3 gap-4">
+            <app-text-info [elementId]="'transfer-request-no'" [title]="t('transfer_request_no') + ' : '">
+              {{trStockOutDetails.tr_number | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'requested-from'" [title]="t('requested_from') + ' : '">
+              {{trStockOutDetails.requested_stock.stock_name | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'department'" [title]="t('department') + ' : '">
+              {{trStockOutDetails.requested_stock.department_name | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'stock-type'" [title]="t('stock_type') + ' : '">
+              {{trStockOutDetails.stock_type.name | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'request-to'" [title]="t('request_to') + ' : '">
+              {{trStockOutDetails.request_to.stock_name | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'priority'" [title]="t('priority') + ' :'">
+              <app-chip-status [size]="'md'" [activeStatusIcon]="'status'" [activeStatusIconShow]="true"
+                [activeStatusText]="trStockOutDetails.priority.name === inventoryPriorityEnum.NORMAL ? t('normal') : t('urgent')"
+                [activeStatus]="trStockOutDetails.priority.name === inventoryPriorityEnum.NORMAL ? statusEnum.success : statusEnum.danger" [isClickable]="false">
+              </app-chip-status>
+            </app-text-info>
+            <app-text-info [elementId]="'tr-note'" [title]="t('tr_note') + ' :'" [class]="'col-span-full'">
+              <span class="text-accent-900"> {{ trStockOutDetails.tr_note | isEmpty }}</span>
+            </app-text-info>
+          </div>
+        </app-block-info>
+
+        <section class="block-info bg-white mt-1">
+          <section class="block-content flex flex-col gap-4 w-full">
+            <div class="flex items-center justify-between">
+              <p class="text-h7 text-blue-900"> {{ t("transfer_request_items") + " : " }}</p>
+            </div>
+
+            <app-card [classRoot]="'mt-4 card-table generic-table'">
+              <app-generic-table 
+                  [cellTemplate]="{
+                     id: idTemplate
+                    }" 
+                 [elementId]="'transfer-request-table'"
+                 [class]="'max-h-[18rem]'" 
+                 [length]="transferRequestItemList.length"
+                 [data]="transferRequestItemList"
+                 [columns]="transferRequestItemColumns"
+                 [showPaginator]="false" 
+                 [isResultItemCountVisible]="true">
+              </app-generic-table>
+            </app-card>
+
+            <app-text-info [elementId]="'dispatch-note'" [title]="t('dispatch_note') + ' : '" [classRoot]="'mt-4 text-accent-400'">
+              {{trStockOutDetails.dispatch_note | isEmpty}}
+            </app-text-info>
+
+          </section>
+        </section>
+
+        <section class="block-info bg-white mt-2">
+          <section class="block-content flex flex-col gap-4 w-full">
+            <div class="flex items-center justify-between">
+              <p class="text-h7 text-blue-900"> {{ t("dispatch_item_list") + " : " }}</p>
+              <app-button [size]="'md'" (clicked)="openCancelDispatchLogDialog()">
+                <app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+                <span>{{ t("cancel_dispatch_log") }}</span>
+              </app-button>
+            </div>
+            
+            <app-card [classRoot]="'mt-4 card-table generic-table'">
+              <app-generic-table 
+                  [cellTemplate]="{
+                     id: idTemplate,
+                     status: statusTemplate
+                    }" 
+                  [elementId]="'receiving-table'"
+                  [class]="'max-h-[18rem]'" 
+                  [length]="dispatchItemList.length"
+                  [data]="dispatchItemList"
+                  [columns]="dispatchItemColumns"
+                  [showPaginator]="false" 
+                  [isResultItemCountVisible]="true">
+              </app-generic-table>
+            </app-card>
+
+            <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+              {{ index + 1 }}
+            </ng-template>
+          
+            <ng-template #batchNoTemplate let-col="colDef" let-index="index" let-row>
+              <div class="inline-flex items-center justify-between w-full">
+                <span>{{ row.controls.batch_no.value | isEmpty }}</span>
+                <app-button [variant]="'basic'" [size]="'sm'" [popoverTriggerFor]="popoverReconceileReason">
+                  <app-icon [icon]="'info'" [size]="'xs'"></app-icon>
+                </app-button>
+                <app-popover #popoverReconceileReason="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'"
+                  [customClass]="'w-max'">
+                  <div class="bg-accent-600 opacity-[85%] px-2 py-1.5 rounded-xxs flex flex-col text-white text-label3">
+                    <span class="whitespace-nowrap">
+                      {{ "6012223 : Qty 5 / Mfd: 20-09-2022 / Exp: 21-09-2023 " }}
+                    </span>
+                  </div>
+                </app-popover>
+              </div>
+            </ng-template>
+          
+            <ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+              <div class="inline-flex gap-1 items-center justify-between w-full">
+                <app-chip 
+                [popoverTriggerFor]="itemPopover" 
+                [popoverTriggerOn]="'hover'"
+                [iconSuffix]="[dispatchStatus.CANCELED].includes(row?.dispatch_status?.name) ? 'note' :''"
+                  [status]="statusColor.get(row?.dispatch_status?.name) ?? statusEnum.accent" [isClickable]="false" [size]="'md'">
+                  <span class="inline-flex gap-1">
+                    {{ row?.dispatch_status?.name ?? '-' }}
+                  </span>
+                </app-chip>
+
+                <app-popover #itemPopover="popover"
+                  [isPopoverVisible]="[dispatchStatus.CANCELED].includes(row?.dispatch_status?.name)"
+                  [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+                  <div class="bg-accent-600 px-2 p-1.5 rounded-xxs">
+                    <div class="flex items-center">
+                      <app-icon [icon]="'status'" [size]="'sm'" [classRoot]="'text-warn-default'"></app-icon>
+                      <span class="marker:text-green marker:text-warn-default text-white ">
+                        {{ t("reason") }}:
+                      </span>
+                      <span class="text-white">{{ row?.cancel_reason | isEmpty }}</span>
+                    </div>
+                  </div>
+                </app-popover>
+							</div>
+            </ng-template>
+          </section>
+        </section>
+
+      </ng-container>
+    </section>
+  </div>
+
+  <ng-template #loader>
+    <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+  </ng-template>
+
+
+<div>
+  <app-transfer-stock-out-reject-history #rejectHistoryLog></app-transfer-stock-out-reject-history>
+</div>

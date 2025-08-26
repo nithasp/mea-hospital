@@ -1,0 +1,108 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Competitions Management System") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Health Community'), url: ['..'] },
+						{ label: t('Competitions Management') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<app-card [classRoot]="'flex flex-col card-overflow-header'">
+				<form [formGroup]="formGroupAddHealthMission">
+					<app-block-info>
+						<div slotBlockTitle>{{ t("Add Health Mission") }}</div>
+						<div class="flex gap-form mb-5">
+							<div class="border-r border-r-hr pr-sm space-y-md">
+								<app-file-upload-health-promotion
+                  *ngIf="isEditMode ? isFileUploadDisplay : true"
+									(fileAdded)="fileAddedHandler($event)"		
+                  (fileRemoved)="fileRemoveHandler($event)" 
+									[isEdit]="isEditMode"
+									[isReset]="true"
+									[isRequired]="true"
+									[pondOptions]="pondOptions"
+                  [imageUrl]="imageUrl"
+                  >
+								</app-file-upload-health-promotion>
+							</div>
+							<div class="grid-form grid-cols-4 gap-form flex-1">
+								<app-input-text
+									[control]="formGroupAddHealthMission.controls.title"
+									class="col-span-3"
+									[label]="t('Mission Name')"></app-input-text>
+								<app-select
+									[control]="formGroupAddHealthMission.controls.status_id"
+									[isAsyncData]="false"
+									[label]="t('Status')"
+									[options]="statusOptions"
+									[placeholder]="t('Status')">
+								</app-select>
+								<app-input-text
+									[control]="formGroupAddHealthMission.controls.detail"
+									class="col-span-full"
+									[label]="t('Description')"
+									[placeholder]="t('Description')"></app-input-text>
+								<app-select
+									[control]="formGroupAddHealthMission.controls.type_reward_id"
+									[isAsyncData]="false"
+									[label]="t('Reward Format')"
+									[options]="missionRewardTypeOptions"
+									[placeholder]="t('Reward Format')">
+								</app-select>
+								<app-input-text
+									[control]="formGroupAddHealthMission.controls.amount_coin"
+									class="col-span-3"
+									[type]="'number'"
+									[label]="t('Reward Amount')"
+									[placeholder]="t('Reward Amount')"></app-input-text>
+							</div>
+						</div>
+						<div class="flex gap-form">
+							<div class="grid-form grid-cols-3 gap-form flex-1">
+								<app-select
+									[control]="formGroupAddHealthMission.controls.mission_condition_id"
+									[isAsyncData]="false"
+									[label]="t('Mission Conditions')"
+									[options]="missionConditionOptions"
+									[placeholder]="t('Mission Conditions')">
+								</app-select>
+								<app-input-text
+									[control]="formGroupAddHealthMission.controls.amount"
+									[type]="'number'"
+									[label]="t('Amount')"
+									[placeholder]="t('Amount')">
+									<div *ngIf="unitSuffix" slotSuffix>{{ unitSuffix }}</div>
+								</app-input-text>
+								<app-select
+									[control]="formGroupAddHealthMission.controls.business_type_id"
+									[isAsyncData]="false"
+									[label]="t('Mission Type')"
+									[options]="businessTypeOptions"
+									[placeholder]="t('Mission Type')">
+								</app-select>
+							</div>
+						</div>
+					</app-block-info>
+				</form>
+			</app-card>
+			<div class="flex justify-between space-x-sm mt-3">
+				<div>
+					<app-button (clicked)="handleClickBack()" [mat-dialog-close]="false" type="button" variant="stroked">
+						<app-icon icon="arrow-left"></app-icon>
+						<span>{{ t("Back") }}</span>
+					</app-button>
+				</div>
+				<div slotBlockCta class="demo-block">
+					<app-button [isLoading]="isProcessing" (clicked)="handleClickSaveHealthMission()">
+						<app-icon [icon]="'check'"></app-icon>
+						<span>{{ t("Save") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

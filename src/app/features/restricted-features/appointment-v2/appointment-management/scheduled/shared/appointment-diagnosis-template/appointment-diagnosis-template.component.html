@@ -1,0 +1,35 @@
+<section class="flex flex-row gap-x-xxs">
+	<section class="flex flex-row gap-xxs">
+		<div class="w-max">{{ diagnosis_list?.[0]?.medical_parent_code_name | isEmpty }}</div>
+
+		<ng-container *ngIf="diagnosis_list?.[0]?.medical_parent_code_name">
+			<div>:</div>
+			<div class="w-20 truncate" [matTooltip]="diagnosis_list[0].medical_code_name_id + ':' + diagnosis_list[0].medical_code_name">
+				{{ diagnosis_list[0].medical_code_name_id + ":" + diagnosis_list[0].medical_code_name }}
+			</div>
+		</ng-container>
+	</section>
+
+	<ng-container *ngIf="diagnosis_list.length > 1">
+		<app-button [color]="'accent'" [size]="'xs'" [matMenuTriggerFor]="diagnosisOptions">
+			<div class="text-primary-default text-body3">
+				<span>+</span>
+				{{ diagnosis_list.length - 1 }}
+			</div>
+		</app-button>
+	</ng-container>
+</section>
+<mat-menu #diagnosisOptions="matMenu">
+	<ng-container *ngFor="let diagnosis of $any(diagnosis_list | slice : 1 : 10)">
+		<section class="flex flex-row gap-xxs p-sm w-72">
+			<div class="w-max">{{ diagnosis?.medical_parent_code_name | isEmpty }}</div>
+
+			<ng-container *ngIf="diagnosis?.medical_code_name_id">
+				<div>:</div>
+				<div class="w-52" [matTooltip]="diagnosis.medical_code_name_id + ':' + diagnosis.medical_code_name">
+					{{ diagnosis.medical_code_name_id + ":" + diagnosis.medical_code_name }}
+				</div>
+			</ng-container>
+		</section>
+	</ng-container>
+</mat-menu>

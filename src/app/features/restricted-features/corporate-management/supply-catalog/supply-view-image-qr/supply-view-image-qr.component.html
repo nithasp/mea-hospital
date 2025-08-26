@@ -1,0 +1,31 @@
+<ng-container *transloco="let t; read: 'corpSupplyCatalog'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("image") }}:</span>
+
+		<section class="flex col-span-2">
+			<span class="mx-2" *ngFor="let item of imageModel.picture">
+				<img [alt]="item.alt" [id]="'comp-logo'" [src]="item.path" class="h-[150px]" />
+			</span>
+		</section>
+	</div>
+
+	<hr class="col-span-full gap-primary" />
+
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("qrcode") }}:</span>
+
+		<section class="flex col-span-2">
+			<span class="mx-2">
+				<img [alt]="qrCodeModel.qrcode_alt" [id]="'comp-logo'" [src]="qrCodeModel.qrcode_path" class="h-[100px]"
+			/></span>
+			<section class="col-span-2 flex flex-col">
+				<span class="font-medium mx-2">{{ t("qrcode_message") }}&nbsp;:</span>
+				<a class="mx-2 text-primary-500 flex items-center"
+					>{{ qrCodeModel.qrcode_path }} <app-icon [icon]="'arrow-outward'" [size]="'sm'"></app-icon
+				></a>
+			</section>
+		</section>
+	</div>
+
+	<hr class="col-span-full gap-primary" />
+</ng-container>

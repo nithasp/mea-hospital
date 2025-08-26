@@ -1,0 +1,296 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <ng-container *ngIf="opdBillingPrepareBillForm.controls as controls">
+    <app-flag *ngIf="isPayorBillingInitiated" [icon]="'info'" [status]="'danger'"
+      [title]="t('payor_billing_in_process')" [isBold]="false" [size]="'lg'" [classTitle]="'text-black'"
+      [classRoot]="'mb-3'" />
+
+    <app-block-info class="w-full" [isBlockContent]="false">
+      <div slotBlockTitle>{{ t('prepare_bill') }}</div>
+      <div slotBlockCta>
+        <app-input-slide-toggle [control]="allItemToggleControl" [title]="t('all_items')"></app-input-slide-toggle>
+      </div>
+
+      <section class="w-full bg-white mt-2 {{ isLoading ? 'pointer-events-none' : '' }}">
+        <app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+          <app-accordion>
+            <app-expansion-panel togglePosition="beforeName" panelTitleClass="w-full">
+              <div *ngIf="currentOPDVisit$ | async as currentOPDVisit" slotTitle
+                class="inline-flex items-center gap-2 flex-grow">
+                <ng-container *ngIf="activeLanguage$ | async as activeLanguage">
+                  <app-icon [icon]="module === BillingModuleEnum.OPD_BILLING ? 'ic-opd' : 'ic-ipd'" [size]="'lg'"
+                    [classRoot]="module === BillingModuleEnum.OPD_BILLING ? 'text-primary-default' : 'text-warn-default'"></app-icon>
+
+                  <ng-container *ngIf="module === BillingModuleEnum.OPD_BILLING; else dateRangeFilterTemplate">
+                    <div class="text-label2 text-accent-600"> {{ currentOPDVisit.date | formatDateTime }}
+                    </div>
+                    <div class="text-label3 text-accent-600"> {{ currentOPDVisit.date | formatDateTime: '(' +
+                      TIME_PAYLOAD_FORMAT + ')' }}
+                    </div>
+                  </ng-container>
+                  <ng-template #dateRangeFilterTemplate>
+                    <app-input-date-range [elementId]="'date-range-filter'" [isLabel]="false"
+                      [control]="dateRangeFilterControl" [isSubscript]="false" [minDate]="admissionStartDate"
+                      [maxDate]="todayDate" [endDatePlaceholder]="t('end_date')"
+                      [startDatePlaceholder]="t('start_date')"></app-input-date-range>
+                  </ng-template>
+
+                  <app-chip-set
+                    [list]="(module === BillingModuleEnum.OPD_BILLING ? 'VN' : 'AN') + ' #' + (admissionRef ?? currentOPDVisit.visitId)"
+                    [size]="'md'" [status]="'primary'"></app-chip-set>
+                  <app-chip-set *ngIf="visitStatus()" [list]="visitStatus()" [size]="'md'"
+                    [status]="statusColor.get(visitStatus()!) ?? 'primary'" [iconPrefix]="'status'"></app-chip-set>
+                  <div class="text-label4 text-accent-600"> {{ module === BillingModuleEnum.OPD_BILLING ? ("station") :
+                    ("Ward")
+                    }} : {{
+                    (module === BillingModuleEnum.OPD_BILLING ? (currentOPDVisit.nurseStationValue) :
+                    (admissionData?.bookedBed?.bed_info?.room_info?.ward?.ward_name)) |
+                    isEmpty }}
+                  </div>
+                  <div class="text-label4 text-accent-600"> {{ t("doctor") }} : {{ (module ===
+                    BillingModuleEnum.OPD_BILLING ?
+                    (activeLanguage === TranslationLanguageEnum.ENGLISH ? currentOPDVisit.doctorNameEng :
+                    currentOPDVisit.doctorName) :
+                    (admissionData?.doctor_name)) |
+                    isEmpty
+                    }}
+                  </div>
+                  <div class="inline-flex items-center gap-2 flex-grow">
+                    <div class="h-6 w-[1px] bg-hr-darker"></div>
+                    <app-button [color]="'accent'" [size]="'sm'" (clicked)="printVisitOrderSummary()">
+                      <app-icon [icon]="'print'"></app-icon>
+                      {{ module === BillingModuleEnum.OPD_BILLING ? t('visit_order_summary') : t('admit_order_summary')
+                      }}
+                    </app-button>
+                    <app-button [isDisabled]="visitStatus() === BillingOpdListTypeEnum.COMPLETED" [color]="'accent'"
+                      [size]="'sm'" (clicked)="openDepositModal()">
+                      <app-icon [icon]="'payment-info'"></app-icon>
+                      {{ t('deposit') }}
+                    </app-button>
+                    <app-button [color]="'accent'" [size]="'sm'" (clicked)="navigateToPatientOrder()">
+                      {{ module === BillingModuleEnum.OPD_BILLING ? t("patient_order") : t("order_sheet") }}
+                      <app-icon [icon]="'arrow-outward'"></app-icon>
+                    </app-button>
+                    <app-button [color]="'accent'" [size]="'sm'" [isDisabled]="!isTransactionHistoryExist()"
+                      (clicked)="openTransactionHistoryDialog()">
+                      <app-icon [icon]="'reschedule'"></app-icon>
+                      {{ t('transaction_history') }}
+                    </app-button>
+                  </div>
+                  <div class="ms-6 flex justify-between items-center gap-x-2">
+                    <ng-container [ngSwitch]="true">
+                      <ng-container
+                        *ngSwitchCase="outstandingStatusDetails?.current_visit_uuid !== currentOPDVisit.visitIdUlid">
+                        <span class="text-h6 text-accent-600">
+                          {{ (controls.totalPrice.value ?? 0) | formatPrice }}
+                        </span>
+                      </ng-container>
+                      <ng-container *ngSwitchDefault>
+                        <app-icon *ngIf="outstandingStatusDetails?.status === OutstandingStatusEnum.OUTSTANDING"
+                          [class]="'text-warn-default'" [icon]="'payment-info'"></app-icon>
+                        <span
+                          class="text-h6 {{ outstandingStatusDetails?.status === OutstandingStatusEnum.OUTSTANDING ? 'text-warn-default' : 'text-accent-600' }}">
+                          {{ outstandingStatusDetails.amount | formatPrice }}
+                        </span>
+                        <span
+                          class="text-label2 {{ outstandingStatusDetails?.status === OutstandingStatusEnum.OUTSTANDING ? 'text-accent-300' : 'text-accent-600' }}">/</span>
+                        <span
+                          class="text-label2 {{ outstandingStatusDetails?.status === OutstandingStatusEnum.OUTSTANDING ? 'text-accent-300' : 'text-accent-600' }}">
+                          {{ outstandingStatusDetails.total_billable_amount | formatPrice }}
+                        </span>
+                      </ng-container>
+                    </ng-container>
+                  </div>
+                </ng-container>
+              </div>
+
+              <app-generic-form-table [isLoading]="isLoading" [isRowSelectable]="true" [isRowClickDisabled]="true"
+                [columns]="columns" [formData]="rowsData" [showPaginator]="false" [isFullBorder]="true"
+                [rowSelectionFormatter]="rowSelectionFormatter" [rowClassFormatter]="rowClassFormatter"
+                [rowSelected]="defaultRowResourceSelection.selected" [hasSelectedRows]="true"
+                [checkedIconTemplate]="checkedIconTemplate" [cellTemplate]="{
+                  name: itemNameTemplate,
+                  incomeType: textTemplate,
+                  orderDateTime: textTemplate,
+                  qty: qtyTemplate,
+                  price: numberTemplate,
+                  coverTypeId: coverTypeTemplate,
+                  total: numberTemplate,
+                  discount: numberTemplate,
+                  round: numberTemplate,
+                  amount: numberTemplate,
+                  planId: payerPlanTemplate }">
+              </app-generic-form-table>
+
+              <ng-template #checkedIconTemplate let-formGroup>
+                <ng-container [ngSwitch]="formGroup.value.orderItemStatus">
+                  <ng-container *ngSwitchCase="PrepareBillOrderItemStatusEnum.CANCELLED">
+                    <app-icon class="ms-1" [icon]="'note'" [classRoot]="'text-warn-default'" [size]="'lg'"
+                      [popoverTriggerFor]="popoverCancelledReason"></app-icon>
+                    <app-popover #popoverCancelledReason="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'"
+                      [customClass]="'w-max'">
+                      <div
+                        class="bg-accent-600 opacity-[85%] px-2 py-1.5 rounded-xxs flex flex-col text-white text-label3">
+                        {{ t("canceling_reason") }} :
+                        <ul class="list-disc list-inside marker:text-warn-default text-white">
+                          <li class="whitespace-nowrap"> {{ formGroup.value.cancelReason | isEmpty }} </li>
+                        </ul>
+                      </div>
+                    </app-popover>
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    <app-icon class="ms-1" [icon]="'check-circle'" [classRoot]="'text-cyan-default'"
+                      [size]="'lg'"></app-icon>
+                  </ng-container>
+                </ng-container>
+              </ng-template>
+
+              <ng-template #itemNameTemplate let-col="colDef" let-index="index" let-row>
+                <div class="inline-flex items-center w-full justify-between">
+                  {{ row.value[col.fieldId] }}
+									<div class="flex items-center gap-xxs">
+										<ng-container *ngIf="row.value.itemType === ItemTypeEnum.MEDICAL_PACKAGE">
+											<div class="bg-cyan-100 text-cyan-default rounded-full text-label4 px-1 py-1" [matTooltip]="(row.value.medicalPackageName | translateData: row.value.medicalPackageNameLocal) | isEmpty">
+												MP
+											</div>
+										</ng-container>
+										<app-icon
+											*ngIf="row.value.orderItemStatus === PrepareBillOrderItemStatusEnum.PENDING && row.value.billingStatus?.name === BillingStatusEnum.PENDING"
+											[icon]="'pending'" [classRoot]="'text-warn-default'" [tooltipPosition]="'above'"
+											[popoverTriggerOn]="'hover'" [message]="t('pending_order')"></app-icon>
+										<app-icon *ngIf="row.value.billingStatus?.name === BillingStatusEnum.BILL_PREPARED" [icon]="'lock'"
+											[classRoot]="'text-warn-default'"></app-icon>
+									</div>
+                </div>
+              </ng-template>
+
+              <ng-template #textTemplate let-col="colDef" let-index="index" let-row>
+                {{ row.value[col.fieldId] }}
+              </ng-template>
+
+              <ng-template #qtyTemplate let-col="colDef" let-index="index" let-row>
+                <div class="text-end">
+                  {{ row.value[col.fieldId] | isEmpty }}
+                </div>
+              </ng-template>
+
+              <ng-template #numberTemplate let-col="colDef" let-index="index" let-row>
+                <div class="text-end">
+                  {{ row.value[col.fieldId] | formatPrice }}
+                </div>
+              </ng-template>
+
+              <ng-template #coverTypeTemplate let-col="colDef" let-index="index" let-row>
+                <app-select [elementId]="'cover-type-select'" [isSearchable]="false" [isAsyncData]="false"
+                  [options]="(row.value.planId && row.value.coverTypeId !== defaultCoverTypeId) ? (row.value.paymentBy !== PaymentByEnum.PATIENT_RECEIPT ? coverTypeCompanyInvoiceAndRegistorDebtorOptions : coverTypePatientReceiptOptions) : coverTypeSelfPayOptions"
+                  [control]="row.controls.coverTypeId" [isSubscript]="false" [labelTemplateRef]="labelTemplateRef"
+                  [isClearable]="false" [classRoot]="'borderless'"
+                  [isDisabled]="row.value.orderItemStatus === PrepareBillOrderItemStatusEnum.CANCELLED"
+                  (selectionChanged)="onCoverTypeChanges(index, $event)">
+                  <ng-template let-index="index" let-item="data" let-search="search" ng-label-tmp #labelTemplateRef>
+                    <ng-container [ngSwitch]="item.value">
+                      <ng-container *ngSwitchCase="CoverTypeEnum.NON_REIMBURSABLE">
+                        <app-chip-set class="absolute top-1" [list]="t(item.value)" [size]="'md'"
+                          [status]="'error'"></app-chip-set>
+                      </ng-container>
+                      <ng-container *ngSwitchDefault>
+                        <span class="text-body3">
+                          {{ item.value ? t(item.value) : '' }}
+                        </span>
+                      </ng-container>
+                    </ng-container>
+                  </ng-template>
+                </app-select>
+              </ng-template>
+
+              <ng-template #payerPlanTemplate let-col="colDef" let-index="index" let-row>
+                <app-select [elementId]="'payer-plan-select'" [isSearchable]="false" [isAsyncData]="false"
+                  [options]="planNameList" [control]="row.controls.planId" [isSubscript]="false" [isClearable]="false"
+                  [classRoot]="'borderless select-container-overflow'" [isSetDefaultValue]="true"
+                  [isDisabled]="row.value.orderItemStatus === PrepareBillOrderItemStatusEnum.CANCELLED"
+                  (selectionChanged)="onPayerPlanChanges(index, $event)"></app-select>
+              </ng-template>
+            </app-expansion-panel>
+          </app-accordion>
+        </app-error-handler>
+      </section>
+
+      <ng-container *ngIf="currentOPDVisit$ | async as currentOPDVisit">
+        <section
+          *ngIf="outstandingVisitDetails && outstandingStatusDetails?.current_visit_uuid !== currentOPDVisit.visitIdUlid"
+          class="w-full bg-white mt-2">
+          <section class="inline-flex items-center justify-end text-accent-400 gap-3 p-4 w-full">
+            <div slotTitle class="inline-flex items-center gap-2 flex-grow">
+              <ng-container *ngIf="activeLanguage$ | async as activeLanguage">
+                <app-icon [icon]="'ic-opd'" [size]="'lg'" [classRoot]="'text-primary-default'"></app-icon>
+                <div class="text-label2 text-accent-600"> {{ outstandingVisitDetails.date | formatDateTime }}
+                </div>
+                <div class="text-label3 text-accent-600"> {{ outstandingVisitDetails.date | formatDateTime: '(' +
+                  TIME_PAYLOAD_FORMAT + ')' }}
+                </div>
+                <app-chip-set [list]="'VN #' + outstandingVisitDetails.visitId" [size]="'md'"
+                  [status]="'primary'"></app-chip-set>
+                <app-chip-set [list]="outstandingVisitStatus()" [size]="'md'"
+                  [status]="statusColor.get(outstandingVisitStatus()) ?? 'primary'"
+                  [iconPrefix]="'status'"></app-chip-set>
+                <div class="text-label4 text-accent-600"> {{ t("station") }} : {{
+                  outstandingVisitDetails.nurseStationValue |
+                  isEmpty }}
+                </div>
+                <div class="text-label4 text-accent-600"> {{ t("doctor") }} : {{ (activeLanguage ===
+                  TranslationLanguageEnum.ENGLISH ? outstandingVisitDetails.doctorNameEng :
+                  outstandingVisitDetails.doctorName) |
+                  isEmpty
+                  }}
+                </div>
+                <div class="inline-flex items-center gap-2 flex-grow">
+                  <div class="h-6 w-[1px] bg-hr-darker"></div>
+                  <app-button [color]="'accent'" [size]="'sm'">
+                    <app-icon [icon]="'print'"></app-icon>
+                    {{ t('visit_order_summary') }}
+                  </app-button>
+                  <app-button [color]="'accent'" [size]="'sm'" (clicked)="openDepositModal()">
+                    <app-icon [icon]="'payment-info'"></app-icon>
+                    {{ t('deposit') }}
+                  </app-button>
+                  <app-button [color]="'accent'" [size]="'sm'" (clicked)="navigateToPatientOrder()">
+                    {{ t('patient_order') }}
+                    <app-icon [icon]="'arrow-outward'"></app-icon>
+                  </app-button>
+                  <app-button [color]="'accent'" [size]="'sm'" [isDisabled]="true">
+                    <app-icon [icon]="'reschedule'"></app-icon>
+                    {{ t('transaction_history') }}
+                  </app-button>
+                </div>
+                <div class="flex justify-between items-center gap-x-2">
+                  <app-icon [class]="'text-warn-default'" [icon]="'payment-info'"></app-icon>
+                  <span class="text-h6 text-warn-default">
+                    {{ outstandingStatusDetails.amount | formatPrice }}
+                  </span>
+                  <span class="text-label2 text-accent-300">/</span>
+                  <span class="text-label2 text-accent-300">{{ outstandingStatusDetails.total_billable_amount |
+                    formatPrice }}</span>
+                </div>
+              </ng-container>
+            </div>
+          </section>
+        </section>
+      </ng-container>
+
+      <section class="w-full bg-white mt-2">
+        <section class="inline-flex items-center justify-end text-accent-400 gap-3 p-4 w-full">
+          <span class="inline-flex items-center gap-1">
+            <app-icon [icon]="'info'" [classRoot]="'text-primary-default'"></app-icon>
+            {{ t("when_the_prepare_bill_button_is_pressed_the_selected_order_cannot_be_modified_or_canceled")
+            }}
+          </span>
+          <div class="h-4 w-[1px] bg-hr-darker"></div>
+          <app-button [elementId]="'prepare-bill-btn'" [size]="'md'" [customClass]="'w-full'"
+            [isDisabled]="isSaving || isLoading || isAllItemPaid || !rowsData.length"
+            [isLoading]="isSaving || isLoading" (clicked)="prepareBill()">
+            {{ t("prepare_Bill") }}
+          </app-button>
+        </section>
+      </section>
+    </app-block-info>
+  </ng-container>
+</ng-container>

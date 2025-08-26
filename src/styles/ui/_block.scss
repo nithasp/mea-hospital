@@ -1,0 +1,109 @@
+:root {
+	// [Block info]
+	.block-info {
+		@apply flex flex-col;
+
+		.block-header {
+			@apply flex justify-between items-center;
+			@apply font-semibold text-primary-900;
+			padding: var(--block-header-padding);
+			background-color: var(--block-header-background);
+			min-height: var(--block-header-height);
+		}
+
+		.block-content {
+			padding: var(--block-content-padding);
+		}
+
+		.block-content-no-padding {
+			@apply p-0;
+		}
+
+		&.with-custom-content {
+			.block-content {
+				padding: 0;
+			}
+		}
+	}
+
+	// [Block timeline]
+	.timeline-root {
+		@apply relative min-h-fit text-body3 text-accent-500;
+		padding: var(--timeline-padding-y) var(--timeline-padding-x);
+
+		.timeline-line {
+			@apply w-px bg-hr-darker absolute top-0 bottom-0;
+			left: var(--timeline-padding-x);
+		}
+
+		.timeline-list {
+			@apply flex flex-col gap-md;
+		}
+
+		.timeline-item {
+			@apply flex flex-col gap-sm;
+			padding-left: var(--timeline-item-space);
+		}
+
+		.timeline-dot {
+			@apply absolute top-1/2 -ml-[3px] -mt-1 w-2 h-2 rounded-full bg-primary-default;
+			left: calc(var(--timeline-item-space) * -1);
+		}
+	}
+
+	// [Block for empty state]
+	.empty-state-icon {
+		@apply mb-md rounded-full relative z-[1];
+		@apply w-16 h-16 flex justify-center items-center;
+		color: var(--status-fg);
+
+		.empty-state-bg-1,
+		.empty-state-bg-2 {
+			@apply absolute rounded-full -z-[1];
+			background-color: var(--status-bg);
+		}
+
+		.empty-state-bg-1 {
+			@apply inset-0;
+			@apply opacity-40;
+		}
+
+		.empty-state-bg-2 {
+			@apply w-10 h-10;
+		}
+
+		&.icon-style-flat {
+			.empty-state-bg-1 {
+				@apply opacity-100;
+			}
+
+			.empty-state-bg-2 {
+				@apply hidden;
+			}
+		}
+
+		@each $status in $alert-status {
+			&.status-#{$status} {
+				--status-bg: var(--status-#{$status}-bg-lighter);
+				--status-fg: var(--status-#{$status}-fg-default);
+			}
+		}
+	}
+
+	.log-history-timeline-root {
+		@apply relative min-h-fit text-body3 text-accent-500;
+		@apply px-md py-sm;
+		.log-history-timeline-line {
+			@apply w-px bg-hr-darker absolute top-0 bottom-0 left-4;
+		}
+		.log-history-timeline-item {
+			@apply flex flex-col gap-sm;
+			padding-left: var(--timeline-item-space);
+		}
+
+		.log-history-timeline-dot {
+			@apply absolute top-11 -ml-[3px] -mt-1 w-2 h-2 rounded-full bg-primary-default;
+			@apply left-4;
+		}
+	}
+}

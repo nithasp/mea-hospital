@@ -1,0 +1,194 @@
+<app-block-info>
+	<div slotBlockTitle>Variants</div>
+	<div class="demo-block">
+		<app-button>
+			<span>Flat/Default</span>
+		</app-button>
+		<app-button [variant]="'basic'">
+			<span>Basic</span>
+		</app-button>
+		<app-button [variant]="'stroked'">
+			<span>Basic</span>
+		</app-button>
+		<app-button [variant]="'dashed'" [color]="'primary'">
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Colors</div>
+	<div class="demo-block">
+		<app-button>
+			<span>Primary/Default</span>
+		</app-button>
+		<app-button [color]="'warn'">
+			<span>Warn</span>
+		</app-button>
+		<app-button [color]="'accent'">
+			<span>Accent</span>
+		</app-button>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Colors with icon</div>
+	<div class="demo-block">
+		<app-button>
+			<app-icon [icon]="'add-new'"></app-icon>
+			<span>Primary/Default</span>
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+		<app-button>
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+		<app-button [color]="'warn'">
+			<app-icon [icon]="'add-new'"></app-icon>
+			<span>Warn</span>
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+		<app-button [color]="'warn'">
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+		<app-button [color]="'accent'">
+			<app-icon [icon]="'add-new'"></app-icon>
+			<span>Accent</span>
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+		<app-button [color]="'accent'">
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Size: lg</div>
+	<div class="demo-block">
+		<app-button>
+			<app-icon [icon]="'add-new'"></app-icon>
+			<span>Button</span>
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+		<app-button>
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+		<app-button [variant]="'basic'">
+			<app-icon [icon]="'add-new'"></app-icon>
+			<span>Button Basic</span>
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+		<app-button [variant]="'basic'">
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Size: md</div>
+	<div class="demo-block">
+		<app-button [size]="'md'">
+			<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+			<span>Button Flat</span>
+			<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+		</app-button>
+		<app-button [size]="'md'">
+			<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+		</app-button>
+		<app-button [variant]="'basic'" [size]="'md'">
+			<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+			<span>Button Basic</span>
+			<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+		</app-button>
+		<app-button [variant]="'basic'" [size]="'md'">
+			<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+		</app-button>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Size: sm</div>
+	<div class="demo-block">
+		<app-button [size]="'sm'">
+			<app-icon [icon]="'add-new'" [size]="'xs'"></app-icon>
+			<span>Button Flat</span>
+			<app-icon [icon]="'add-new'" [size]="'xs'"></app-icon>
+		</app-button>
+		<app-button [size]="'sm'">
+			<app-icon [icon]="'add-new'" [size]="'xs'"></app-icon>
+		</app-button>
+		<app-button [variant]="'basic'" [size]="'sm'">
+			<app-icon [icon]="'add-new'" [size]="'xs'"></app-icon>
+			<span>Button Basic</span>
+			<app-icon [icon]="'add-new'" [size]="'xs'"></app-icon>
+		</app-button>
+		<app-button [variant]="'basic'" [size]="'sm'">
+			<app-icon [icon]="'add-new'" [size]="'xs'"></app-icon>
+		</app-button>
+		<app-button [variant]="'basic'" [size]="'sm'" [status]="'error'">
+			<app-icon [icon]="'add-new'" [size]="'xs'"></app-icon>
+		</app-button>
+		<app-button [variant]="'basic'" [size]="'sm'" [status]="'primary'">
+			<app-icon [icon]="'add-new'" [size]="'xs'"></app-icon>
+		</app-button>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Icon button Size: lg</div>
+	<div class="demo-block"></div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Icon button Size: md</div>
+	<div class="demo-block"></div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Icon button Size: sm</div>
+	<div class="demo-block"></div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Button disabled</div>
+	<div class="demo-block">
+		<app-button [isDisabled]="true">
+			<app-icon [icon]="'add-new'"></app-icon>
+			<span>Button Flat</span>
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+		<app-button [isDisabled]="true" [color]="'warn'">
+			<app-icon [icon]="'add-new'"></app-icon>
+			<span>Button Flat</span>
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+		<app-button [isDisabled]="true" [color]="'accent'">
+			<app-icon [icon]="'add-new'"></app-icon>
+			<span>Button Flat</span>
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+		<app-button [isDisabled]="true" [variant]="'basic'">
+			<app-icon [icon]="'add-new'"></app-icon>
+			<span>Button Basic</span>
+			<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+		</app-button>
+		<app-button [variant]="'basic'" [size]="'md'">
+			<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+		</app-button>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Icon button disabled</div>
+	<div class="demo-block">
+		<app-button [isDisabled]="true">
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+		<app-button [variant]="'basic'" [isDisabled]="true">
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+
+		<app-button [variant]="'disabled'" [isDisabled]="true">
+			<app-icon [icon]="'add-new'"></app-icon>
+		</app-button>
+	</div>
+</app-block-info>

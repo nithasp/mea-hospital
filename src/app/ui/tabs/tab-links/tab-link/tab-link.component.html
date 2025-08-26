@@ -1,0 +1,54 @@
+<ng-container *ngIf="!link">
+  <a
+  (click)="tabClicked()"
+  class="nav-tab {{ isActive ? 'active' : '' }} {{customerClass}}"
+  matRipple
+  matRippleColor="var(--primary-50)"
+>
+  <span class="nav-tab-content">
+    <span class="nav-tab-text-label">
+      <app-icon *ngIf="icon" [icon]="icon" [size]="size"></app-icon>
+      <ng-template [ngTemplateOutlet]="tabInner"></ng-template>
+    </span>
+    <app-chip-set *ngIf="badge" [isClickable]="false" [list]="badge" [size]="'md'" class="chip-badge"></app-chip-set>
+  </span>
+  <span class="nav-tab-indicator">
+    <span class="nav-tab-indicator-content"></span>
+  </span>
+  <span  *ngIf="descriptionContent" class="{{descriptionClass}}">
+    {{descriptionContent}}
+  </span>
+</a>
+</ng-container>
+
+
+<ng-container *ngIf="link">
+    <a
+    [routerLink]="link || '.'"
+    [queryParams]="queryParams"
+    (click)="tabClicked()"
+    class="nav-tab {{ isActive ? 'active' : '' }} {{customerClass}}"
+    matRipple
+    matRippleColor="var(--primary-50)"
+    routerLinkActive="active"
+    [queryParamsHandling]="queryParamsHandling">
+    <span class="nav-tab-content">
+      <span class="nav-tab-text-label">
+        <app-icon *ngIf="icon" [icon]="icon" [size]="size"></app-icon>
+        <ng-template [ngTemplateOutlet]="tabInner"></ng-template>
+      </span>
+      <app-chip-set *ngIf="badge" [isClickable]="false" [list]="badge" [size]="'md'" class="chip-badge"></app-chip-set>
+    </span>
+    <span class="nav-tab-indicator">
+      <span class="nav-tab-indicator-content"></span>
+    </span>
+    <span  *ngIf="descriptionContent" class="{{descriptionClass}}">
+      {{descriptionContent}}
+    </span>
+  </a>
+</ng-container>
+
+<ng-template #tabInner>
+  <ng-content ></ng-content>
+</ng-template>
+

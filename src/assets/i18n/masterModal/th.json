@@ -1,0 +1,14 @@
+{
+	"manage_chronic_disease": "จัดการโรคเรื้อรังประเภท",
+	"manage_all_chronic_disease": "จัดการโรคเรื้อรังทุกประเภทได้ที่นี่",
+	"no_chronic_disease_add": "ปัจจุบันไม่มีโรคเรื้อรัง โปรดสร้างโรคใหม่",
+	"chronic_disease_ip_label": "ชื่อประเภทโรคเรื้อรัง",
+	"create_chronic_disease": "สร้างโรคเรื้อรังประเภท",
+	"back_to_chronic": "กลับไปที่ประเภทโรคเรื้อรัง",
+	"chronic_disease_count": "ประเภทโรคเรื้อรัง ({{count}}) :",
+	"chronic_disease_updated_successfully": "โรคเรื้อรังอัพเดทเรียบร้อยแล้ว",
+	"chronic_disease_added_successfully": "เพิ่มโรคเรื้อรังสำเร็จแล้ว",
+	"active": "คล่องแคล่ว",
+	"inactive": "ไม่ได้ใช้งาน",
+	"maxlength_error": "ความยาวสูงสุดของฟิลด์คือ {{count}}"
+}

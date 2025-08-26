@@ -1,0 +1,15 @@
+<p class="text-h7 px-4 py-1">
+	Language type:
+	<app-button classRoot="btn-text" [matMenuTriggerFor]="menuLanguage" size="sm" variant="basic" color="accent">
+		{{ currentSelectedLang | isEmpty }}
+		<app-icon classRoot="text-primary-default" icon="drop-down" size="xs"></app-icon>
+	</app-button>
+	<mat-menu #menuLanguage="matMenu">
+		<app-button [variant]="'menuItem'" (click)="changeLanguage(languageEnum.ENGLISH)">
+			{{ languageEnum.ENGLISH }}
+		</app-button>
+		<app-button [variant]="'menuItem'" (click)="changeLanguage(languageEnum.THAI)">
+			{{ languageEnum.THAI }}
+		</app-button>
+	</mat-menu>
+</p>

@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; read: 'ui'">
+  <div class="flex" [popoverTriggerFor]="datePopover" popoverTriggerOn="click" (click)="openPopover()">
+    <span>
+      {{ !selectedDateFormatted ? t("select_date") : selectedDateFormatted }}
+    </span>
+      <app-icon [icon]="customIcon"></app-icon>
+  </div>
+
+  <app-popover #datePopover="popover" [isCustomHTML]="true" [classList]="'popover-radius-xs'" [fixedWidth]="320"
+    [isPopoverVisible]="isPopoverVisible">
+    <section *ngIf="isPopoverVisible">
+      <app-block-info>
+        <div slotBlockTitle class="flex items-center gap-x-xs">
+          <app-icon [icon]="'appointment'"></app-icon>
+          <span>{{ t("dates") }}</span>
+        </div>
+
+        <div class="w-full">
+          <app-tab *ngIf="!isSingleTab; else singleCalendarTemplate" class="w-full" [tabs]="dateTypes"
+            [tabIndex]="selectedTabIndex" [classRoot]="'tab-boxed'" [getActiveTab]="true"
+            (currentActiveTab)="tabChange($event)"></app-tab>
+
+          <ng-template #singleCalendarTemplate>
+            <ng-container [ngSwitch]="viewMode">
+              <ng-container *ngSwitchCase="'month'">
+                <ng-container *ngTemplateOutlet="calendarMonthTemplate"></ng-container>
+              </ng-container>
+              <ng-container *ngSwitchCase="'year'">
+                <ng-container *ngTemplateOutlet="calendarYearTemplate"></ng-container>
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                <ng-container *ngTemplateOutlet="calendarDayTemplate"></ng-container>
+              </ng-container>
+            </ng-container>
+          </ng-template>
+        </div>
+      </app-block-info>
+    </section>
+  </app-popover>
+
+  <ng-template #calendarDayTemplate>
+    <mat-calendar [(selected)]="selectedDate" [minDate]="minDate" [maxDate]="maxDate" (selectedChange)="dateChange($event)"></mat-calendar>
+  </ng-template>
+  <ng-template #calendarMonthTemplate>
+    <mat-calendar [(selected)]="selectedDate" [startView]="monthView" (monthSelected)="monthSelected($event)"
+      focusActiveCell></mat-calendar>
+  </ng-template>
+  <ng-template #calendarYearTemplate>
+    <mat-calendar [(selected)]="selectedDate" [startView]="yearView"
+      (yearSelected)="yearSelected($event)"></mat-calendar>
+  </ng-template>
+</ng-container>

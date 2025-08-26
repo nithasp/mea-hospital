@@ -1,0 +1,82 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+  <app-modal [templateFooter]="footer" [isLoading]="isSubmitting" [title]="t('Personnel Information Search')"
+    [labelSubmit]="t('Select')">
+    <!-- <app-text-title>{{ t("Department Details") }}</app-text-title> -->
+    <div class="">
+      <app-input-text [control]="searchValue" [label]="'ชื่อ/นามสกุล/เลขที่บัตรประชาชน/รหัสพนักงาน/เบอร์โทรศัพท์'"
+        [placeholder]="'ชื่อ/นามสกุล/เลขที่บัตรประชาชน/รหัสพนักงาน/เบอร์โทรศัพท์'"></app-input-text>
+    </div>
+    <form>
+      <ng-container>
+        <!-- <div *ngIf="selectedSpecialities.length" class="mt-md"> -->
+        <div class="mt-md">
+          <app-table-base [columns]="isEmployee ? columnForEmployee : columnForFamily" [elementId]="'table-id'"
+            [classRoot]="'basic-table'">
+            <ng-container>
+              <tr class="active" *ngFor="let rowData of patientData; let i = index" [style.background-color]="
+									rowData.patient.code === itemPatientSelected.patient.code &&
+									rowData.employee.code === itemPatientSelected.employee.code
+										? '#4DA6FC'
+										: ''
+								" (click)="onClickSelectedItem(rowData)">
+                <td width="4%">
+                  {{ (pageConfig.page * pageConfig.per_page) - pageConfig.per_page + (i + 1) | number }}
+                </td>
+                <td>{{ rowData.patient.name | isEmpty }}</td>
+                <td *ngIf="!isEmployee" width="10%">{{ rowData.patient.relationships_text | isEmpty }}</td>
+                <td width="10%">{{ rowData.patient.sex | isEmpty }}</td>
+                <td>
+                  <div>
+                    <app-button *ngIf="!!rowData.patient.forwarding_person; else forwardingPersonUndefined"
+                      [elementId]="'forwarding-person-icon-' + i" [size]="'md'" [variant]="'icon'">
+                      <app-icon *ngIf="rowData.patient.forwarding_person === 1; else forwardingPersonFamily"
+                        [icon]="'employee'"></app-icon>
+                      <ng-template #forwardingPersonFamily><app-icon
+                          *ngIf="rowData.patient.forwarding_person === 2; else forwardingPersonOutside"
+                          [icon]="'family'"></app-icon></ng-template>
+                      <ng-template #forwardingPersonOutside><app-icon [isCustomColor]="true" class="text-warn-default"
+                          [icon]="'employee'"></app-icon></ng-template>
+                    </app-button>
+                    <ng-template #forwardingPersonUndefined>{{ rowData.patient.forwarding_person }}</ng-template>
+                  </div>
+                </td>
+                <td>{{ rowData.patient.code | isEmpty }}</td>
+                <td>{{ rowData.employee.code | isEmpty }}</td>
+                <td>{{ rowData.patient.citizen_id | isEmpty }}</td>
+                <td>{{ rowData.patient.mobile | isEmpty }}</td>
+              </tr>
+            </ng-container>
+          </app-table-base>
+        </div>
+      </ng-container>
+    </form>
+
+  </app-modal>
+
+  <ng-template #footer>
+    <div *ngIf="patientData?.length" class="w-full">
+      <mat-paginator #paginator [length]="length" [pageIndex]="pageIndex ? pageIndex : 0" [pageSize]="pageSize"
+        [pageSizeOptions]="[15, 50, 100]" (page)="pageChange($event)">
+        >
+      </mat-paginator>
+    </div>
+    <div class="flex justify-between w-full">
+      <div>
+        <app-button [mat-dialog-close]="false" type="button" variant="stroked">
+          <app-icon [icon]="'cancel'"></app-icon>
+          <span>{{ t("Cancel") }}</span>
+        </app-button>
+      </div>
+      <div slotBlockCta class="demo-block">
+        <app-button type="submit" (click)="addEmployeeOrPatient()">
+          <app-icon [icon]="'check'"></app-icon>
+          <span>{{ t("Save") }}</span>
+        </app-button>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #loader>
+    <app-loader-content class="min-h-[200px]" [isLoading]="true"></app-loader-content>
+  </ng-template>
+</ng-container>

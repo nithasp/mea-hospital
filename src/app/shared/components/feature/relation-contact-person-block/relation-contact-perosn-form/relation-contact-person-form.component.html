@@ -1,0 +1,43 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-relation-contact-person-card
+		(deleteClicked)="deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[formData]="locallyAddedRelationContactPerson"
+		[editIndex]="editIndex"
+		[relationEntity]="relationEntityEnum.CONTACT"
+		mode="edit"></app-relation-contact-person-card>
+
+	<hr *ngIf="locallyAddedRelationContactPerson.length" class="gap-primary" />
+
+	<app-form-action-wrapper
+		(formAdded)="addNewForm($event)"
+		(formReset)="resetForm()"
+		[group]="relativeContactPersonForm"
+		[validatorFnConfig]="relativeContactFormValue"
+		[editIndex]="editIndex"
+		[showAddMoreOption]="showAddMoreOption">
+		<ng-container ngProjectAs="[form]">
+			<form [formGroup]="relativeContactPersonForm">
+				<div class="grid grid-cols-4 gap-y-md gap-x-md">
+					<app-input-text
+						[control]="relativeContactPersonForm.controls.name"
+						[elementId]="'staff-relt-name'"
+						[label]="t('Name')"></app-input-text>
+
+					<app-input-text
+						[control]="relativeContactPersonForm.controls.relation"
+						[elementId]="'staff-relt-relation'"
+						[label]="t('Relation')"></app-input-text>
+
+					<app-input-tel
+						(countryChanged)="setCountryCodeForPhoneNumber($event)"
+						[control]="relativeContactPersonForm.controls.phoneNumberWithCountryCode"
+						[elementId]="'staff-relt-num'"
+						[isReset]="resetContactFlag"
+						[isRequired]="true"
+						[label]="t('Phone Number')"></app-input-tel>
+				</div>
+			</form>
+		</ng-container>
+	</app-form-action-wrapper>
+</ng-container>

@@ -1,0 +1,57 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<form [formGroup]="nutritionReferenceFormControl">
+		<mat-card class="my-4 p-3">
+			<span class="font-medium text-primary-900 text-label2">{{ t("reference_item") }}:</span>
+			<!-- <div class="grid-form grid-cols-3 gap-form mt-2"> -->
+			<div class="grid-form grid-cols-2 gap-form">
+				<app-input-text
+					[control]="nutritionReferenceFormControl.controls.reference_code"
+					[elementId]="'reference_code'"
+					[label]="t('reference_code')"
+					[placeholder]="t('reference_code')">
+				</app-input-text>
+				<app-input-text
+					[control]="nutritionReferenceFormControl.controls.government_name"
+					[elementId]="'government_name'"
+					[label]="t('government_name')"
+					[placeholder]="t('government_name')">
+				</app-input-text>
+			</div>
+			<app-select
+				[isV2Apis]="true"
+				[pageConfigV2]="tmtFilter"
+				[apiCallV2]="tmtFilterApi"
+				[control]="nutritionReferenceFormControl.controls.tmt"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[showMultiLabelName]="false"
+				[showSubscriptChip]="false"
+				[showInlineChip]="true"
+				[isChipVisible]="true"
+				[isChipDataToggle]="true"
+				[label]="t('tmt')"
+				class="col-span-3"
+				[isMultiple]="true"
+				[placeholder]="t('tmt')"></app-select>
+			<div class="grid-form grid-cols-2 gap-form">
+				<app-input-text
+					[control]="nutritionReferenceFormControl.controls.ahfs"
+					[elementId]="'medco-code-id'"
+					[label]="t('ahfs')"
+					[placeholder]="t('ahfs')">
+				</app-input-text>
+				<app-input-text
+					[control]="nutritionReferenceFormControl.controls.ucef_code"
+					[elementId]="'medco-code-id'"
+					[label]="t('ucef_code')"
+					[placeholder]="t('ucef_code')">
+				</app-input-text>
+			</div>
+      <hr class="col-span-full gap-primary" />
+      <div *ngIf="updatedAt">
+        <app-update-at-info-v2 [updatedAt]="updatedAt" [updatedBy]="updatedByName" >
+        </app-update-at-info-v2>
+      </div>
+		</mat-card>
+	</form>
+</ng-container>

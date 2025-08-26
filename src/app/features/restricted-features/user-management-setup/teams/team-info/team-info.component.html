@@ -1,0 +1,62 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ teamId ? (isEditMode ? t("Edit Teams") : t("View Teams")) : t("Add Teams") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Teams'), url: teamId ? ['../..'] : ['..'] },
+						{ label: teamId ? (isEditMode ? t('Edit') : t('View')) : t('Add') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<ng-container *ngIf="!isLoading; else loader">
+				<div class="grid grid-rows-[1fr_auto] gap-sm h-full">
+					<div class="grid grid-cols-12 gap-md h-full overflow-auto">
+						<div class="col-span-6 h-full overflow-auto">
+							<app-team-details
+								#teamDetailsComponent
+								[isEditMode]="isEditMode"
+								[teamDetails]="teamDetails"></app-team-details>
+						</div>
+						<div class="col-span-6 h-full overflow-auto">
+							<app-team-users-list
+								[teamDetails]="teamDetails"
+								#teamTableComponent
+								[isEditMode]="isEditMode"></app-team-users-list>
+						</div>
+					</div>
+					<div class="actions flex justify-end gap-cta">
+						<ng-container *ngIf="(teamId && isEditMode) || !teamId; else viewAction">
+							<app-button (clicked)="back()" [elementId]="'role-can-btn'" type="button" variant="basic">
+								<app-icon [icon]="'cancel'"></app-icon>
+								<span>{{ t("Cancel") }}</span>
+							</app-button>
+							<app-button
+								(clicked)="onSaveTeam()"
+								[elementId]="'role-save-btn'"
+								[isDisabled]="isTeamSubmitting"
+								[isLoading]="isTeamSubmitting"
+								type="button">
+								<span>{{ t("Save") }}</span>
+								<app-icon [icon]="'check'"></app-icon>
+							</app-button>
+						</ng-container>
+						<ng-template #viewAction>
+							<app-button (clicked)="back()" [elementId]="'hos-room-back-btn'" type="button">
+								<app-icon [icon]="'arrow-left'"></app-icon>
+								<span>{{ t("Back") }}</span>
+							</app-button>
+						</ng-template>
+					</div>
+				</div>
+			</ng-container>
+		</app-page>
+	</app-page-layout-base>
+	<ng-template #loader>
+		<app-card [classRoot]="'flex flex-col card-overflow-header'">
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</app-card>
+	</ng-template>
+</ng-container>

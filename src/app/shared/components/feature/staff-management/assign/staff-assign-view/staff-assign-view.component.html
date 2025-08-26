@@ -1,0 +1,20 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-staff-wrapper>
+		<app-card [classRoot]="'flex flex-col'">
+			<ng-container *ngIf="!isLoading && staffAssignInfo; else loader">
+				<app-staff-assign-block
+					(dataUpdated)="setUpdatedData($event)"
+					[isEditMode]="true"
+					[organizationId]="companyDetails.idUlid"
+					[savedStaffAssign]="staffAssignInfo"
+					[staffId]="staffId"></app-staff-assign-block>
+				<app-entity-updated-at-info
+					[updatedAt]="latestUpdatedAt"
+					[updatedBy]="latestUpdatedBy"></app-entity-updated-at-info>
+			</ng-container>
+		</app-card>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+		</ng-template>
+	</app-staff-wrapper>
+</ng-container>

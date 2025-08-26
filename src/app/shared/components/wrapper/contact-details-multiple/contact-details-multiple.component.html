@@ -1,0 +1,26 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngFor="let contactFormGroup of contactDetailsFormArray.controls as FormGroup; let index = index">
+		<app-individual-contact-details
+			[contactDetailsFormGroup]="contactFormGroup"
+			[index]="index"
+			(deleteClicked)="deleteHandler($event)"></app-individual-contact-details>
+	</ng-container>
+
+	<div class="flex mt-4 items-center gap-x-sm">
+		<hr class="flex-1" />
+		<div class="flex items-center gap-x-sm">
+			<span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px] text-primary-default'" [icon]="'info'"></app-icon>
+				<span>{{ t("add_more_contact_details") }}</span>
+			</span>
+			<app-button
+				(clicked)="addRow()"
+				[elementId]="'contact-add-more'"
+				[color]="'accent'"
+				[classRoot]="'!border-primary-default'">
+				<app-icon [icon]="'plus'" [classRoot]="'text-primary-default'"></app-icon>
+				<span>{{ t("add_contact_person") }}</span>
+			</app-button>
+		</div>
+	</div>
+</ng-container>

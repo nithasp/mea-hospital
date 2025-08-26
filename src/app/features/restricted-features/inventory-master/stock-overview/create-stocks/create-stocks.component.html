@@ -1,0 +1,690 @@
+<ng-container *transloco="let t; read: 'inventoryMasterStockOverview'">
+	<div>
+		<section class="flex justify-between">
+			<section class="w-fit bg-white mb-4">
+				<app-button [variant]="'stroked'" (clicked)="onBack()">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</section>
+
+			<section class="flex justify-between">
+				<app-button (clicked)="onSave()">
+					<app-icon [icon]="isViewMode ? 'edit' : 'save'"></app-icon>
+					<span>{{ isViewMode ? t("edit") : t("save") }}</span>
+				</app-button>
+			</section>
+		</section>
+	</div>
+	<app-card *ngIf="!isLoading; else loader">
+		<app-block-info [isBlockContent]="false">
+			<span slotBlockTitle>{{ t("add_new_stock") }}</span>
+		</app-block-info>
+		<form>
+			<div class="flex flex-nowrap">
+				<div class="py-2 px-4 w-3/6 border-r border-accent-100">
+					<div class="w-full">
+						<span class="font-medium text-primary-900 text-label2">{{ t("stock_info") }}:</span>
+					</div>
+          <div class="grid grid-cols-1 mt-2 gap-2 mb-2">
+            <div>
+              <ng-container *ngIf="!isViewMode; else stockInfoView">
+                <app-text-info [title]="t('stock_info')">
+                  <app-input-radio
+                    [isDisabled]="isEditMode || isViewMode"
+                    [isSubscript]="false"
+                    [elementId]="'stock-overview-stock-info'"
+                    [control]="stockOverViewForm.controls.stock_info"
+                    [data]="stockInfoOptionsData"
+                    (selectionChanged)="stockInfoChanged($event)"
+                  />
+                </app-text-info>
+              </ng-container>
+              <!-- ? View -->
+              <ng-template #stockInfoView>
+                <app-text-info
+                  *ngIf="isViewMode || isEditMode; else institutionFormField"
+                  [elementId]="'stock-overview-institution'"
+                  [isSubscript]="true"
+                  [title]="t('institution') + ':'"
+                  class="col-auto">
+                  <span class="text-accent-900"> {{ stockViewDetails.stock_info?.name }}</span>
+              </app-text-info>
+              </ng-template>
+              <!-- ? End View -->
+            </div>
+          </div>
+					<div class="grid grid-cols-1 mt-2 gap-2">
+						<div>
+							<app-text-info
+								*ngIf="isViewMode || isEditMode; else institutionFormField"
+								[elementId]="'stock-overview-institution'"
+								[isSubscript]="true"
+								[title]="t('institution') + ':'"
+								class="col-auto">
+								<span class="text-accent-900"> {{ stockViewDetails.institution_name | isEmpty }}</span>
+							</app-text-info>
+							<ng-template #institutionFormField>
+                <!--
+                  [apiCall]="institutionDropdownApi" 
+                  [isSetDefaultValue]="true"
+									[setInitialValueAsDefault]="true"
+                  (getInitialValueSet)="onInstituionInitialValueSet($event)"
+                -->
+								<app-select
+									#institution
+									[elementId]="'stock-overview-institution'"
+                  [apiCall]="
+                    selected_stock_info_label === msoTypeEnum.HOSPITAL
+                      ? institutionDropdownApi
+                      : selected_stock_info_label === msoTypeEnum.CLINIC
+                      ? clinicDropdownAPI
+                      : companyDropdownAPI
+                  "								  
+									[isAsyncData]="true"
+									[isSearchable]="true"
+									[isRequired]="true"		
+                  [isReset]="institutionReset"							
+									[control]="stockOverViewForm.controls.institution_uuid"
+									(selectionChanged)="institutionSelectedChanges($event)"									
+									[placeholder]="t(selected_stock_info_label)"
+									[label]="t(selected_stock_info_label)">
+								</app-select>
+							</ng-template>
+						</div>
+					</div>
+					<div class="grid grid-cols-2 mt-2 gap-2">
+						<div>
+							<app-text-info
+								*ngIf="isViewMode || isEditMode; else departmentFormField"
+								[elementId]="'stock-overview-department'"
+								[isSubscript]="true"
+								[title]="t('department') + ':*'"
+								class="col-auto">
+								<span class="text-accent-900"> {{ stockViewDetails.department_name | isEmpty }}</span>
+							</app-text-info>
+							<ng-template #departmentFormField>
+								<app-select
+									#department
+									[isRequired]="true"
+									[elementId]="'stock-overview-department'"
+									[isAsyncData]="true"
+									[isSearchable]="true"
+									[control]="stockOverViewForm.controls.department_uuid"
+									[apiCall]="departmentDropdownApi"
+									[isReset]="isDepartmentReset"
+									(selectionChanged)="departmentSelectedChanges($event)"
+									[label]="t('department')"
+									[placeholder]="t('department')">
+								</app-select>
+							</ng-template>
+						</div>
+						<div>
+							<app-text-info
+								*ngIf="isViewMode || isEditMode; else stationFormField"
+								[elementId]="'stock-overview-station'"
+								[isSubscript]="true"
+								[title]="t('station') + ':*'"
+								class="col-auto">
+								<span class="text-accent-900"> {{ stockViewDetails.station_name | isEmpty }}</span>
+							</app-text-info>
+							<ng-template #stationFormField>
+								<app-select
+									#nurseStation
+									[isRequired]="isDepartmentHasStation"
+									[elementId]="'stock-overview-station'"
+									[isAsyncData]="true"
+									[isSearchable]="true"
+									[apiCall]="stationDropdownApi"
+									[isReset]="isStationReset"
+									[control]="stockOverViewForm.controls.station_uuid"
+									(selectionChanged)="stationSelectedChanges($event)"
+									[placeholder]="t('station')"
+									[label]="t('station')">
+								</app-select>
+							</ng-template>
+						</div>
+					</div>
+					<div class="grid grid-cols-2 mt-2 gap-2">
+						<div>
+							<app-text-info
+								*ngIf="isViewMode; else stockIdFormField"
+								[elementId]="'stock-overview-stock-id'"
+								[isSubscript]="true"
+								[title]="t('stock_id') + ':*'"
+								class="col-auto">
+								<span class="text-accent-900"> {{ stockViewDetails.stock_id | isEmpty }}</span>
+							</app-text-info>
+							<ng-template #stockIdFormField>
+								<app-input-text
+									[elementId]="'stock-overview-stock-id'"
+									[placeholder]="t('stock_id')"
+									[label]="t('stock_id')"
+									[control]="stockOverViewForm.controls.stock_id"
+									[isRequired]="true" />
+							</ng-template>
+						</div>
+						<div>
+							<app-text-info
+								*ngIf="isViewMode; else stockNameFormField"
+								[elementId]="'stock-overview-stock-name'"
+								[isSubscript]="true"
+								[title]="t('stock_name') + ':*'"
+								class="col-auto">
+								<span class="text-accent-900"> {{ stockViewDetails.stock_name | isEmpty }}</span>
+							</app-text-info>
+							<ng-template #stockNameFormField>
+								<app-input-text
+									[elementId]="'stock-overview-stock-name'"
+									[placeholder]="t('stock_name')"
+									[label]="t('stock_name')"
+									[control]="stockOverViewForm.controls.stock_name"
+									[isRequired]="true" />
+							</ng-template>
+						</div>
+					</div>
+					<div class="grid grid-cols-2 mt-2 gap-2">
+						<div>
+							<app-text-info
+								*ngIf="isViewMode; else stockCategoryFormField"
+								[elementId]="'stock-overview-stock-category'"
+								[isSubscript]="true"
+								[title]="t('stock_category') + ':'"
+								class="col-auto">
+								<span class="text-accent-900">
+									{{ stockViewDetails.stock_category?.stock_category_name | isEmpty }}</span
+								>
+							</app-text-info>
+							<ng-template #stockCategoryFormField>
+								<app-select
+									[elementId]="'stock-overview-stock-category'"
+									[placeholder]="t('stock_category')"
+									[label]="t('stock_category')"
+									[control]="stockOverViewForm.controls.stock_category"
+									[isSearchable]="false"
+									[isAsyncData]="true"
+									[isMultiple]="false"
+									[isV2Apis]="true"
+									[apiCallV2]="stockCategoryListAPIs" />
+							</ng-template>
+						</div>
+						<div>
+							<app-text-info [title]="t('stock_type')">
+								<ng-container *ngIf="!isViewMode; else stockTyView">
+									<app-input-radio
+										[isDisabled]="isEditMode || isViewMode"
+										[isSubscript]="false"
+										[elementId]="'stock-overview-stock-type'"
+										[control]="stockOverViewForm.controls.stock_type"
+										[data]="stockTypeOptions"
+										(selectionChanged)="stockTypeChanged($event)" />
+								</ng-container>
+								<!-- ? View -->
+								<ng-template #stockTyView>
+									<span class="text-accent-900"> {{ stockViewDetails.stock_type?.name }}</span>
+								</ng-template>
+								<!-- ? End View -->
+							</app-text-info>
+						</div>
+					</div>
+					<div class="grid-cols-1 gap-form grid-form">
+						<app-text-info
+							*ngIf="isViewMode; else noteFormField"
+							[elementId]="'stock-overview-note'"
+							[isSubscript]="true"
+							[title]="t('note') + ':'"
+							class="col-auto">
+							<span class="text-accent-900"> {{ stockViewDetails.note | isEmpty }}</span>
+						</app-text-info>
+						<ng-template #noteFormField>
+							<app-input-textarea
+								[elementId]="'stock-overview-note'"
+								[control]="stockOverViewForm.controls.note"
+								[rows]="4"
+								[placeholder]="t('add_description_note_here')"
+								[label]="t('note')"
+								[isLength]="false" />
+						</ng-template>
+					</div>
+					<div class="grid grid-cols-2 mt-2 gap-2">
+						<div>
+							<app-text-info
+								*ngIf="isViewMode; else refCodeFormField"
+								[elementId]="'stock-overview-reference-code'"
+								[isSubscript]="true"
+								[title]="t('reference_code') + ':'"
+								class="col-auto">
+								<span class="text-accent-900"> {{ stockViewDetails.reference_code | isEmpty }}</span>
+							</app-text-info>
+							<ng-template #refCodeFormField>
+								<app-input-text
+									[elementId]="'stock-overview-reference-code'"
+									[control]="stockOverViewForm.controls.reference_code"
+									[placeholder]="t('reference_code')"
+									[label]="t('reference_code')" />
+							</ng-template>
+						</div>
+						<div>
+							<app-text-info
+								*ngIf="isViewMode; else costCenterFormField"
+								[elementId]="'stock-overview-cost-center'"
+								[isSubscript]="true"
+								[title]="t('cost_center') + ':'"
+								class="col-auto">
+								<span class="text-accent-900"> {{ stockViewDetails.cost_center | isEmpty }}</span>
+							</app-text-info>
+							<ng-template #costCenterFormField>
+								<app-input-text
+									[elementId]="'stock-overview-cost-center'"
+									[control]="stockOverViewForm.controls.cost_center"
+									[placeholder]="t('cost_center')"
+									[label]="t('cost_center')" />
+							</ng-template>
+						</div>
+					</div>
+					<div class="grid grid-cols-2 mt-2 gap-2">
+						<div>
+							<app-text-info
+								*ngIf="isViewMode; else resCostCenterFormField"
+								[elementId]="'stock-overview-respond-cost-center'"
+								[isSubscript]="true"
+								[title]="t('respond_cost_center') + ':'"
+								class="col-auto">
+								<span class="text-accent-900"> {{ stockViewDetails.respond_cost_center | isEmpty }}</span>
+							</app-text-info>
+							<ng-template #resCostCenterFormField>
+								<app-input-text
+									[elementId]="'stock-overview-respond-cost-center'"
+									[control]="stockOverViewForm.controls.respond_cost_center"
+									[placeholder]="t('respond_cost_center')"
+									[label]="t('respond_cost_center')" />
+							</ng-template>
+						</div>
+						<div>
+							<app-text-info
+								*ngIf="isViewMode; else erpStockIdFormField"
+								[elementId]="'stock-overview-erp-stock-id'"
+								[isSubscript]="true"
+								[title]="t('epr_stock_id') + ':'"
+								class="col-auto">
+								<span class="text-accent-900"> {{ stockViewDetails.erp_stock_id | isEmpty }}</span>
+							</app-text-info>
+							<ng-template #erpStockIdFormField>
+								<app-input-text
+									[elementId]="'stock-overview-erp-stock-id'"
+									[control]="stockOverViewForm.controls.erp_stock_id"
+									[placeholder]="t('epr_stock_id')"
+									[label]="t('epr_stock_id')" />
+							</ng-template>
+						</div>
+					</div>
+          <div class="grid grid-cols-2 mt-2 gap-2">
+						<div>
+							<app-text-info
+								*ngIf="isViewMode; else prPrefixRunningNoFormField"
+								[elementId]="'stock-overview-pr-prefix-running-no'"
+								[isSubscript]="true"
+								[title]="t('pr_prefix_running_no') + ':'"
+								class="col-auto">
+								<span class="text-accent-900"> {{ stockViewDetails.purchase_request_prefix | isEmpty }}</span>
+							</app-text-info>
+							<ng-template #prPrefixRunningNoFormField>
+								<app-input-text
+                  [elementId]="'stock-overview-pr-prefix-running-no'"
+                  [maxLength]="3"
+                  [isReadOnly]="!stockOverViewForm.controls.purchase_request.value"
+                  [isDisabled]="!stockOverViewForm.controls.purchase_request.value"
+									[control]="stockOverViewForm.controls.purchase_request_prefix"
+									[placeholder]="t('pr_prefix_running_no')"
+									[label]="t('pr_prefix_running_no')" />
+							</ng-template>
+						</div>
+					</div>
+					<div class="grid-form grid-cols-1 gap-form-sm">
+						<ng-container *ngIf="!isViewMode; else activeStsView">
+							<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+								<div slotCardTitle class="flex justify-between w-full">
+									<span>{{ t("active_status") }}</span>
+									<div>
+										<app-input-slide-toggle
+											[isChecked]="false"
+											[isToggleGray]="true"
+											[control]="stockOverViewForm.controls.is_active"
+											[elementId]="'stock_overview_active_status_toggle'"
+											[isDisabled]="isViewMode" />
+									</div>
+								</div>
+								<div slotCardContent>
+									<section class="grid-cols-1 gap-form grid-form">
+										<app-input-date
+											[classRoot]="'w-full '"
+											class="!bg-white"
+											[elementId]="'start-dt'"
+											[label]="t('start_date')"
+											[control]="stockOverViewForm.controls.start_date"
+											[isDisabled]="isViewMode"
+                      (dateChanged)="onStartDateChanged()"
+                       />
+									</section>
+								</div>
+							</app-card-inner>
+						</ng-container>
+						<!-- ? Start View Mode -->
+						<ng-template #activeStsView>
+							<app-text-info [title]="t('active_status')">
+								<div class="flex items-center">
+									<app-chip-status
+										[classRoot]="''"
+										[size]="'md'"
+										[activeStatusIcon]="'status'"
+										[activeStatusIconShow]="true"
+										[activeStatusText]="stockViewDetails.is_active ? t('active') : t('inactive')"
+										[activeStatus]="stockViewDetails.is_active ? statusEnum.active : statusEnum.inactive"
+										[isClickable]="false"></app-chip-status>
+									<span class="text-accent-900 ml-3"> {{ stockViewDetails.start_date | isEmpty }} </span>
+								</div>
+							</app-text-info>
+						</ng-template>
+						<!-- ? End View Mode -->
+					</div>
+				</div>
+				<div class="py-2 px-4 w-3/6 border-l border-accent-100">
+					<!-- // Start col-2-->
+					<!--start stock in-->
+					<div class="w-full">
+						<span class="font-medium text-primary-900 text-label2">{{ t("conditions") }}:</span>
+					</div>
+					<!-- ? -->
+					<ng-container *ngIf="!isViewMode; else stockInView">
+						<div class="py-2" *ngIf="isMainStock || isSubStock || isConsumeStock">
+							<div class="grid grid-cols-1 gap-2">
+								<span class="font-medium text-primary-900 text-label2">{{ t("stock_in") }}:</span>
+							</div>
+							<div class="grid grid-cols-2 gap-x-3 gap-y-px">
+								<div *ngIf="isMainStock || isSubStock">
+									<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+										<div slotCardTitle class="flex justify-between w-full">
+											<span>{{ t("receive_by_po") }}</span>
+											<div>
+												<app-input-slide-toggle
+													[isChecked]="false"
+													[isToggleGray]="true"
+													[control]="stockOverViewForm.controls.receive_by_po"
+													[elementId]="'stock_overview_receive_by_po_toggle'"
+													[isDisabled]="(isDisbledStocktypeConditions && isMainStock) || isMainStock" />
+											</div>
+										</div>
+										<div slotCardContent>
+											<small class="text-accent-400"
+												>{{ t("tip") }} : {{ t("refer_to_the_stock_that_can_receive_po") }}
+											</small>
+										</div>
+									</app-card-inner>
+								</div>
+								<div *ngIf="isSubStock || isConsumeStock">
+									<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+										<div slotCardTitle class="flex justify-between w-full">
+											<span>{{ t("tr_stock_in") }}</span>
+											<div>
+												<app-input-slide-toggle
+													[isChecked]="false"
+													[isToggleGray]="true"
+													[control]="stockOverViewForm.controls.tr_stock_in"
+													[elementId]="'stock_overview_tr_stock_in_toggle'"
+													[isDisabled]="isDisbledStocktypeConditions || isSubStock || isConsumeStock" />
+											</div>
+										</div>
+										<div slotCardContent>
+											<small class="text-accent-400"
+												>{{ t("tip") }} : {{ t("refer_to_the_stock_that_can_create_receive_tr") }}
+											</small>
+										</div>
+									</app-card-inner>
+								</div>
+
+								<div *ngIf="isSubStock">
+									<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+										<div slotCardTitle class="flex justify-between w-full">
+											<span>{{ t("waiting_receive") }}</span>
+											<div>
+												<app-input-slide-toggle
+													[isChecked]="false"
+													[isToggleGray]="true"
+													[control]="stockOverViewForm.controls.waiting_receive"
+													[elementId]="'stock_overview_waiting_receive_toggle'"
+											    />
+											</div>
+										</div>
+										<div slotCardContent>
+											<small class="text-accent-400"
+												>{{ t("tip") }} : {{ t("refer_to_the_stock_that_can_receive_item_from_manaual_dispatch") }}
+											</small>
+										</div>
+									</app-card-inner>
+								</div>
+							</div>
+						</div>
+					</ng-container>
+					<!-- ? Start View Mode -->
+					<ng-template #stockInView>
+						<div class="grid grid-cols-1 gap-2 mb-2">
+							<span class="font-medium text-primary-900 text-label2">{{ t("stock_in") }}:</span>
+						</div>
+						<div class="grid grid-cols-2 gap-x-3 gap-y-px">
+							<div *ngIf="isMainStock || isSubStock">
+								<app-text-info [title]="t('receive_by_po')">
+									<div class="flex items-center">
+										<app-chip-status
+											[classRoot]="''"
+											[size]="'md'"
+											[activeStatusIcon]="'status'"
+											[activeStatusIconShow]="true"
+											[activeStatusText]="stockViewDetails.receive_by_po ? t('active') : t('inactive')"
+											[activeStatus]="stockViewDetails.receive_by_po ? statusEnum.active : statusEnum.inactive"
+											[isClickable]="false"></app-chip-status>
+									</div>
+								</app-text-info>
+								<div *ngIf="isSubStock || isConsumeStock">
+									<app-text-info [title]="t('tr_stock_in')">
+										<div class="flex items-center">
+											<app-chip-status
+												[classRoot]="''"
+												[size]="'md'"
+												[activeStatusIcon]="'status'"
+												[activeStatusIconShow]="true"
+												[activeStatusText]="stockViewDetails.tr_stock_in ? t('active') : t('inactive')"
+												[activeStatus]="stockViewDetails.tr_stock_in ? statusEnum.active : statusEnum.inactive"
+												[isClickable]="false"></app-chip-status>
+										</div>
+									</app-text-info>
+								</div>
+
+								<div *ngIf="isSubStock">
+									<app-text-info [title]="t('waiting_receive')">
+										<div class="flex items-center">
+											<app-chip-status
+												[classRoot]="''"
+												[size]="'md'"
+												[activeStatusIcon]="'status'"
+												[activeStatusIconShow]="true"
+												[activeStatusText]="stockViewDetails.waiting_receive ? t('active') : t('inactive')"
+												[activeStatus]="stockViewDetails.waiting_receive ? statusEnum.active : statusEnum.inactive"
+												[isClickable]="false"></app-chip-status>
+										</div>
+									</app-text-info>
+								</div>
+							</div>
+						</div>
+					</ng-template>
+					<!-- ? End View Mode -->
+					<!-- End stock in-->
+
+					<!--Start stock out-->
+					<ng-container *ngIf="!isViewMode; else stockOutView">
+						<div class="py-2" *ngIf="isMainStock || isSubStock">
+							<div class="grid grid-cols-1 gap-2">
+								<span class="font-medium text-primary-900 text-label2">{{ t("stock_out") }}:</span>
+							</div>
+							<div class="grid grid-cols-2 gap-x-4 gap-y-px">
+								<div *ngIf="isMainStock || isSubStock">
+									<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+										<div slotCardTitle class="flex justify-between w-full">
+											<span>{{ t("tr_stock_out") }}</span>
+											<div>
+												<app-input-slide-toggle
+													[isChecked]="false"
+													[isToggleGray]="true"
+													[control]="stockOverViewForm.controls.tr_stock_out"
+													[elementId]="'stock_overview_tr_stock_out_toggle'"
+													[isDisabled]="isDisbledStocktypeConditions || isMainStock || isSubStock" />
+											</div>
+										</div>
+										<div slotCardContent>
+											<small class="text-accent-400"
+												>{{ t("tip") }} : {{ t("refer_to_the_stock_that_can_dispatch_tr") }}
+											</small>
+										</div>
+									</app-card-inner>
+								</div>
+							</div>
+						</div>
+					</ng-container>
+					<!-- ? Start View Mode -->
+					<ng-template #stockOutView>
+						<div class="py-2" *ngIf="isMainStock || isSubStock">
+							<div class="grid grid-cols-1 gap-2 mb-2">
+								<span class="font-medium text-primary-900 text-label2">{{ t("stock_out") }}:</span>
+							</div>
+							<div class="grid grid-cols-2 gap-x-4 gap-y-px">
+								<div *ngIf="isMainStock || isSubStock">
+									<app-text-info [title]="t('tr_stock_out')">
+										<div class="flex items-center">
+											<app-chip-status
+												[classRoot]="''"
+												[size]="'md'"
+												[activeStatusIcon]="'status'"
+												[activeStatusIconShow]="true"
+												[activeStatusText]="stockViewDetails.tr_stock_out ? t('active') : t('inactive')"
+												[activeStatus]="stockViewDetails.tr_stock_out ? statusEnum.active : statusEnum.inactive"
+												[isClickable]="false"></app-chip-status>
+										</div>
+									</app-text-info>
+								</div>
+							</div>
+						</div>
+					</ng-template>
+					<!-- ? End View Mode -->
+					<!-- End stock out-->
+
+					<!-- Start Purchanse Request -->
+					<div class="py-2" *ngIf="isMainStock || isSubStock">
+						<div class="grid grid-cols-1 gap-2">
+							<span class="font-medium text-primary-900 text-label2">{{ t("purchase_request") }}:</span>
+						</div>
+						<div class="grid grid-cols-2 gap-x-4 gap-y-px">
+							<div *ngIf="isMainStock || isSubStock">
+								<ng-container *ngIf="!isViewMode; else purchaseReqView">
+									<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+										<div slotCardTitle class="flex justify-between w-full">
+											<span>{{ t("purchase_request") }}</span>
+											<div>
+												<app-input-slide-toggle
+													[isChecked]="false"
+													[isToggleGray]="true"
+													[control]="stockOverViewForm.controls.purchase_request"
+													[elementId]="'stock_overview_purchase_request_toggle'"
+                          (toggleChange)="onPRToggleChange($event)"
+													[isDisabled]="(isDisbledStocktypeConditions && isMainStock) || isMainStock" />
+											</div>
+										</div>
+										<div slotCardContent>
+											<small class="text-accent-400"
+												>{{ t("tip") }} : {{ t("refer_to_the_stock_that_can_create_pr") }}</small
+											>
+										</div>
+									</app-card-inner>
+								</ng-container>
+								<!-- ? Start View Mode -->
+								<ng-template #purchaseReqView>
+									<app-text-info class="mt-2" [title]="t('purchase_request')">
+										<div class="flex items-center">
+											<app-chip-status
+												[classRoot]="''"
+												[size]="'md'"
+												[activeStatusIcon]="'status'"
+												[activeStatusIconShow]="true"
+												[activeStatusText]="stockViewDetails.purchase_request ? t('active') : t('inactive')"
+												[activeStatus]="stockViewDetails.purchase_request ? statusEnum.active : statusEnum.inactive"
+												[isClickable]="false"></app-chip-status>
+										</div>
+									</app-text-info>
+								</ng-template>
+								<!-- ? End View Mode -->
+							</div>
+						</div>
+					</div>
+					<!-- End Purchanse Request-->
+
+					<!-- Start other Feature -->
+					<div class="py-2" *ngIf="isMainStock || isSubStock">
+						<div class="grid grid-cols-1 gap-2">
+							<span class="font-medium text-primary-900 text-label2">{{ t("other_feature") }}:</span>
+						</div>
+						<div class="grid grid-cols-2 gap-x-4 gap-y-px">
+							<div *ngIf="isMainStock || isSubStock">
+								<ng-container *ngIf="!isViewMode; else adjStockView">
+									<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+										<div slotCardTitle class="flex justify-between w-full">
+											<span>{{ t("adjust_stock") }}</span>
+											<div>
+												<app-input-slide-toggle
+													[isChecked]="false"
+													[isToggleGray]="true"
+													[control]="stockOverViewForm.controls.adjust_stock"
+													[elementId]="'stock_overview_adjust_stock_toggle'"
+													[isDisabled]="isDisbledStocktypeConditions || isMainStock || isSubStock" />
+											</div>
+										</div>
+										<div slotCardContent>
+											<small class="text-accent-400"
+												>{{ t("tip") }} : {{ t("refer_to_the_stock_that_can_adjust_quntity") }}
+											</small>
+										</div>
+									</app-card-inner>
+								</ng-container>
+								<!-- ? Start View Mode -->
+								<ng-template #adjStockView>
+									<app-text-info class="mt-2" [title]="t('adjust_stock')">
+										<div class="flex items-center">
+											<app-chip-status
+												[classRoot]="''"
+												[size]="'md'"
+												[activeStatusIcon]="'status'"
+												[activeStatusIconShow]="true"
+												[activeStatusText]="stockViewDetails.adjust_stock ? t('active') : t('inactive')"
+												[activeStatus]="stockViewDetails.adjust_stock ? statusEnum.active : statusEnum.inactive"
+												[isClickable]="false"></app-chip-status>
+										</div>
+									</app-text-info>
+								</ng-template>
+								<!-- ? End View Mode -->
+							</div>
+						</div>
+					</div>
+					<!-- End other Feature-->
+				</div>
+				<!-- // End col-2-->
+			</div>
+		</form>
+		<app-card [classRoot]="'mt-2'">
+			<app-update-at-info-v2
+				[classRoot]="'mt-2'"
+				[border]="'bg-white rounded-[8px]'"
+				[updatedAt]="stockViewDetails.updated_at"
+				[updatedBy]="stockViewDetails.updated_by_name"></app-update-at-info-v2>
+		</app-card>
+	</app-card>
+  <ng-template #loader>
+    <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+  </ng-template>
+</ng-container>

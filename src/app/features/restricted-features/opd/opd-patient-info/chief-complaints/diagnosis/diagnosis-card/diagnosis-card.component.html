@@ -1,0 +1,133 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="flex flex-col gap-y-sm">
+		<!-- Principal Diagnosis -->
+		<ng-container *ngIf="diagnosisFormArray?.controls?.length">
+			<div class="flex items-center gap-x-base">
+				<div class="flex items-center gap-x-base">
+					<app-button [size]="'sm'" [variant]="'flat'" [status]="'neutral'" classRoot="square-action-button">
+						<app-icon [icon]="'drop-down'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+					</app-button>
+					<h2 class="text-body2 text-accent-500 whitespace-nowrap">{{ t("Principal Diagnosis") }}</h2>
+				</div>
+				<div class="grow-1 border-t border-accent-100 w-full border-b-0 mt-0.5"></div>
+			</div>
+			<ng-container *ngFor="let item of diagnosisFormArray.controls; let i = index">
+				<ng-container
+					*ngIf="item.controls.diagnosisTypeValue.value === diagnosisEnum.PRINCIPLE_DIAGNOSIS"
+					[ngTemplateOutlet]="diagnosisCardTemplate"
+					[ngTemplateOutletContext]="{ data: item, index: i, isPrincipal: true }"></ng-container>
+			</ng-container>
+		</ng-container>
+
+		<!-- Other diagnosis -->
+		<ng-container *ngIf="diagnosisFormArray?.controls?.length">
+			<div class="flex items-center gap-x-base">
+				<div class="flex items-center gap-x-base">
+					<app-button [size]="'sm'" [variant]="'flat'" [status]="'neutral'" classRoot="square-action-button">
+						<app-icon [icon]="'drop-down'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+					</app-button>
+					<h2 class="text-body2 text-accent-500">{{ t("Other") }}</h2>
+				</div>
+				<div class="grow-1 border-t border-accent-100 w-full border-b-0 mt-0.5"></div>
+			</div>
+			<ng-container *ngFor="let item of diagnosisFormArray.controls; let i = index">
+				<ng-container
+					*ngIf="item.controls.diagnosisTypeValue.value !== diagnosisEnum.PRINCIPLE_DIAGNOSIS"
+					[ngTemplateOutlet]="diagnosisCardTemplate"
+					[ngTemplateOutletContext]="{ data: item, index: i, isPrincipal: false }"></ng-container>
+			</ng-container>
+		</ng-container>
+	</div>
+
+	<ng-template #diagnosisCardTemplate let-item="data" let-i="index" let-isPrincipal="isPrincipal">
+		<app-block-action-detail
+			[bgColor]="'primary-highlight'"
+			[isBorder]="true"
+			[borderColor]="item.controls.borderColor.value">
+			<div slotCardDetail class="grow">
+				<div class="flex items-center gap-x-xxs">
+					<span class="bg-accent-100 px-xxs py-base rounded-xxs w-fit text-label4 inline-block text-accent-400"
+						>{{ t("ICD") }}{{ item.controls.icdType.value }}</span
+					>
+					<app-select
+						*ngIf="isPrincipal"
+						(selectionChanged)="onDiagnosisTypeSelect($event, item, i)"
+						[isSubscript]="false"
+						[isAsyncData]="true"
+						[isPaginatedData]="true"
+						[control]="item.controls.diagnosisType"
+						[isEdit]="isEdit"
+						[label]="'label'"
+						[apiCall]="principanDiagnosisTypeEnum"
+						class="basis-16 grow max-w-[176px]"
+						[size]="'xs'"
+						[classRoot]="'bg-white'">
+					</app-select>
+					<app-select
+						*ngIf="!isPrincipal"
+						(selectionChanged)="onDiagnosisTypeSelect($event, item, i)"
+						[isSubscript]="false"
+						[isAsyncData]="true"
+						[isPaginatedData]="true"
+						[control]="item.controls.diagnosisType"
+						[isEdit]="isEdit"
+						[label]="'label'"
+						[apiCall]="diagnosisTypeEnum"
+						class="basis-16 grow max-w-[176px]"
+						[size]="'xs'"
+						[classRoot]="'bg-white'">
+					</app-select>
+				</div>
+			</div>
+			<div slotCardAction>
+				<div class="flex items-center space-x-xs">
+					<div class="flex space-x-xxs items-center">
+						<span class="text-accent-800 font-medium text-body3">{{ t("Note :") }}</span>
+						<app-input-slide-toggle
+							[isChecked]="item.controls.showNote.value"
+							(toggleChange)="onNoteToggleChange($event, item.controls.showNote)"
+							[size]="'sm'"
+							[isTitle]="false"></app-input-slide-toggle>
+					</div>
+					<app-button
+						(clicked)="onLockUnlock(item.controls.isLock)"
+						[size]="'sm'"
+						[variant]="'flat'"
+						[status]="item.controls?.isLock?.value ? 'error' : 'white'"
+						classRoot="square-action-button">
+						<app-icon
+							[icon]="item.controls?.isLock?.value ? 'lock' : 'unlock'"
+							[size]="'sm'"
+							[classRoot]="item.controls?.isLock?.value ? 'text-warn-500' : 'text-accent-300'"></app-icon>
+					</app-button>
+					<app-button
+						(clicked)="onRemoveDiagnosis(i, item)"
+						[size]="'sm'"
+						[variant]="'flat'"
+						[status]="'white'"
+						classRoot="square-action-button">
+						<app-icon [icon]="'cross'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+			<div>
+				<h2 class="text-body2 text-accent-default font-medium">{{ item.controls.title.value | isEmpty }}</h2>
+				<div>
+					<app-input-text
+						*ngIf="item.controls.showNote.value"
+						[placeholder]="'Diagnosis Note...'"
+						[isSubscript]="false"
+						[control]="item.controls.note"
+						[classField]="'bg-white'"></app-input-text>
+				</div>
+			</div>
+			<div slotFooterAction>
+				<app-entity-updated-at-info
+					[updatedAt]="item.controls.updatedAt.value"
+					[updatedBy]="item.controls.updatedBy.value"
+					[borderColor]="'border-primary-highlight'"
+					[isVerticalSmall]="true"></app-entity-updated-at-info>
+			</div>
+		</app-block-action-detail>
+	</ng-template>
+</ng-container>

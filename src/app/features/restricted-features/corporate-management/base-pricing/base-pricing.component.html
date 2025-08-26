@@ -1,0 +1,50 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+  <ng-container *ngIf="(itemId ? isPricingGetLoaded : true); else loader">
+    <section class="flex justify-between">
+      <section class="w-fit bg-white mb-4">
+        <app-button [routerLink]="['../../']" [variant]="'stroked'">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+
+      <section class="flex justify-between">
+        <div *ngIf="this.itemId" class="w-fit bg-white mb-4 mr-2">
+          <app-button [variant]="'stroked'" (clicked)="ontoggleHistoryList()">
+            <app-icon [icon]="'history'" [classRoot]="'text-primary-default'"></app-icon>
+            <span class="text-black">{{ t("history_log") }}</span>
+          </app-button>
+        </div>
+
+        <app-button [isLoading]="isLoading" [isDisabled]="isLoading" (clicked)="onSubmitPricingItem()">
+          <app-icon [icon]="'save'"></app-icon>
+          <span>{{ t("save") }}</span>
+        </app-button>
+      </section>
+    </section>
+
+    <app-standard-selling-price [basePricingForm]="basePricingForm" [isModuleFrom]="isModuleFrom"></app-standard-selling-price>
+  </ng-container>
+
+  <div class="mt-3">
+    <app-plan-parameter [basePricingForm]="basePricingForm" [showingItemMap]="showingItemMap" [length]="totalItems"
+      [pageIndex]="pageNumber - 1" (filterChanged)="handleFilters($event)"
+      (pageChanged)="pageChanges($event)"></app-plan-parameter>
+  </div>
+
+  <div class="mt-3">
+    <ng-container *ngIf="(itemId ? isPricingGetLoaded : true); else loader">
+      <app-reference-item [basePricingForm]="basePricingForm"></app-reference-item>
+    </ng-container>
+  </div>
+
+  <ng-template #loader>
+    <div class="min-h-[220px] bg-white w-full flex items-center">
+      <app-loader-content [isLoading]="true"></app-loader-content>
+    </div>
+  </ng-template>
+</ng-container>
+
+<div>
+  <app-pricing-history-log #pricingHistoryLog></app-pricing-history-log>
+</div>

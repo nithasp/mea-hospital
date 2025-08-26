@@ -1,0 +1,143 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+  <p class="font-bold text-primary-900 text-label2 mb-4">{{ t("company_info") }} :</p>
+  
+  <div class="grid-form grid-cols-2 gap-form-sm mt-2">
+    
+    <app-input-text 
+      [elementId]="'supplier-id'"
+      [isRequired]="true" 
+      [control]="supplierForm.controls.supplier_id" 
+      [label]="t('supplier_id') + ' :'">
+    </app-input-text>
+
+    <div *ngIf="(!isEditMode && !isDuplicateMode); else viewMode">
+      <app-select 
+        [isDisabled]="isEditMode"
+        [elementId]="'supplier-type'" 
+        [options]="supplierTypeOptions"
+        [control]="supplierForm.controls.supplier_type" 
+        [isRequired]="true" 
+        [size]="'md'" 
+        [label]="t('supplier_type') + ' :'"
+        [isAsyncData]="false" 
+        [isMultiple]="false" 
+        [isSearchable]="false"
+        [placeholder]="t('supplier_type') + ' :'">
+      </app-select>
+    </div>
+
+    <ng-template #viewMode>
+      <section class="flex flex-col px-1">
+        <span class="text-body3 text-accent-400">{{ t("supplier_type") }}&nbsp;:</span>
+        <span class="text-body2 text-accent-500">{{supplierTypeValue}}</span>
+      </section>
+    </ng-template>
+
+    <app-input-text 
+      [elementId]="'supplier-name'"
+      [isRequired]="true" 
+      [control]="supplierForm.controls.supplier_name" 
+      [label]="t('supplier_name') + ' :'">
+    </app-input-text>
+    
+    <app-input-text 
+      [elementId]="'supplier-name-local'"
+      [isRequired]="true" 
+      [control]="supplierForm.controls.supplier_name_local" 
+      [label]="t('supplier_name_local') + ' :'">
+    </app-input-text>
+
+    <app-input-text 
+      [elementId]="'company-reg-no'" 
+      [type]="'number'" 
+      [classField]="'inc-dec-remover'"
+      [control]="supplierForm.controls.company_registration_no"
+      [label]="t('company_registeration_no') + ' :'">
+    </app-input-text>
+
+    <app-select
+      [elementId]="'company-type'" 
+      [apiCallV2]="companyTypeListApi"
+      [control]="supplierForm.controls.company_type"
+      [isV2Apis]="true"
+      [pageConfigV2]="companyTypeFilter"
+      [isAsyncData]="true"
+      [label]="t('company_type') + ' :'"
+      [placeholder]="t('company_type') + ' :'"
+      [isSearchable]="true"
+      [isMultiple]="false" 
+      [size]="'md'" >
+    </app-select>
+
+    <app-select
+      [elementId]="'business-category'" 
+      [apiCallV2]="businessCategoryListApi"
+      [control]="supplierForm.controls.business_category"
+      [isV2Apis]="true"
+      [pageConfigV2]="businessCategoryFilter"
+      [isAsyncData]="true"
+      [label]="t('business_catagory')"
+      [placeholder]="t('business_catagory')"
+      [isSearchable]="true"
+      [isMultiple]="false" 
+      [size]="'md'" >
+    </app-select>
+
+    <app-input-text 
+      [elementId]="'tax-payor-no'"
+      [type]="'number'" 
+      [classField]="'inc-dec-remover'"
+      [control]="supplierForm.controls.tax_payer_number" 
+      [label]="t('tax_payor_no') + ' :'" >
+    </app-input-text>
+
+    <app-input-text 
+      [elementId]="'email'" 
+      [control]="supplierForm.controls.email"
+      [label]="t('email') + ' :'">
+    </app-input-text>
+    
+    <app-input-text 
+      [elementId]="'website'"
+      [control]="supplierForm.controls.website" 
+      [label]="t('website') + ' :'">
+    </app-input-text>
+
+    <app-input-text 
+      [elementId]="'tel-ex'"
+      [control]="supplierForm.controls.telephone_number" 
+      [label]="t('telephone_ex') + ' :'" >
+    </app-input-text>
+    
+    <app-input-text 
+      [elementId]="'mobile-no'"
+      [control]="supplierForm.controls.mobile_phone_number" 
+      [label]="t('mobile_no') + ' :'" >
+    </app-input-text>
+
+    <app-input-text 
+      [elementId]="'fax-no'"
+      [control]="supplierForm.controls.fax_number" 
+      [label]="t('fax_no_ex') + ' :'">
+    </app-input-text>
+
+    <div class="mb-2">
+      <app-input-radio 
+        [label]="t('location')+ ' :'" 
+        [data]="locationOptions" 
+        [control]="supplierForm.controls.location"
+        [isBlock]="false" 
+        [isSubscript]="false">
+      </app-input-radio>
+    </div>
+
+    <app-input-textarea class="col-span-full" 
+      [elementId]="'supplier-no'" 
+      [control]="supplierForm.controls.supplier_note"
+      [label]="t('supplier_note') + ' :'" 
+      [placeholder]="t('supplier_note') + ' :'" 
+      [maxLength]="300">
+    </app-input-textarea>
+
+  </div>
+</ng-container>

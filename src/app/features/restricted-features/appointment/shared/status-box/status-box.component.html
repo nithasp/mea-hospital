@@ -1,0 +1,9 @@
+<div class="status-block">
+	<app-status-card
+		*ngFor="let box of boxData"
+		[title]="box.title"
+		[count]="box.count"
+		[icon]="box.icon"
+		[bgColor]="box.bgColor">
+	</app-status-card>
+</div>

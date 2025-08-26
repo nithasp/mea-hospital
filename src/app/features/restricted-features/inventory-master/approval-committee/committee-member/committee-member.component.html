@@ -1,0 +1,60 @@
+<ng-container *transloco="let t; read: 'inventoryMasterApprovalCommittee'">
+	<app-card>
+		<app-block-info>
+			<div slotBlockTitle>{{ t("committee_list") }}</div>
+
+			<app-error-handler (reloadPage)="loadCommittee()" [errorHandlerConfig]="errorHandlerConfig">
+				<div class="flex mb-2 justify-between">
+					<div class="flex items-center gap-xs">
+						<app-page-filters
+							(filtersChanged)="handleFilters($event)"
+							[filterConfig]="filterConfig"
+							[filterFormData]="sessionFilterData"
+							(filtersEmpty)="isFilterEmpty = $event"
+							(filtersReset)="handleFiltersReset($event)">
+						</app-page-filters>
+					</div>
+					<div class="card-cta">
+						<app-button [elementId]="'add-new-btn'" [size]="'md'" [color]="'accent'" (clicked)="onAddNew()">
+							<app-icon [icon]="'add-new'"></app-icon>
+							{{ t("add_new_member") }}
+						</app-button>
+					</div>
+				</div>
+
+				<app-generic-table
+					[cellTemplate]="{
+						action: this.actionTemplate
+					}"
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					[columns]="columns"
+					[data]="staffList"
+					[isFilterEmpty]="isFilterEmpty"
+					[isResultItemCountVisible]="true"
+					[isLoading]="isLoading"
+					[isRowHover]="true"
+					[length]="totalItems"
+					[pageIndex]="pageNumber - 1">
+				</app-generic-table>
+			</app-error-handler>
+			<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+				<ng-container *ngIf="row.team_id && row.team_id.length > 0; else defaultDel">
+					<app-button
+						[tooltip]="t('delete_warning_tooltip')"
+						[size]="'md'"
+						[variant]="'icon'"
+						[color]="'gray'"
+						[classRoot]="'text-gray-300'">
+						<app-icon [icon]="'remove-user'" [size]="'sm'"></app-icon>
+					</app-button>
+				</ng-container>
+				<ng-template #defaultDel>
+					<app-button [size]="'md'" [variant]="'icon'" [color]="'warn'" (clicked)="openDeleteModal(row)">
+						<app-icon [icon]="'remove-user'" [size]="'sm'"></app-icon>
+					</app-button>
+				</ng-template>
+			</ng-template>
+		</app-block-info>
+	</app-card>
+</ng-container>

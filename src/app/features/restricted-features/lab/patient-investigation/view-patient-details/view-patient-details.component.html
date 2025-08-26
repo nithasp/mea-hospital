@@ -1,0 +1,287 @@
+<ng-container>
+	<app-card class="h-full overflow-auto" [classRoot]="'card-table'">
+		<app-block-info>
+			<div slotBlockTitle>Lab Request</div>
+			<div slotBlockCta>
+				<app-button [size]="'sm'" [color]="'accent'" variant="flat" (click)="openPdfPreview()">
+					<app-icon icon="print"></app-icon>
+					Prints
+				</app-button>
+			</div>
+			<div class="custom-card-top-bar">
+				<div class="flex">
+					<app-filter-checkbox
+						filterName="lab_class_id"
+						[filterItems]="filterInvestigationClassItems"
+						title="Investigation Class"
+						supTitle="Investigation Class"
+						[isFilterOpen]="currentOpenFilter === 'lab_class_id'"
+						(filterToggled)="onFilterToggled($event)"
+						(filterApply)="onFilterApply($event)"
+						class="mx-1">
+					</app-filter-checkbox>
+
+					<app-filter-checkbox
+						filterName="severity"
+						[filterItems]="filterSeverityTypeItems"
+						[title]="'Severity'"
+						[supTitle]="'Severity'"
+						[isFilterOpen]="currentOpenFilter === 'severity'"
+						(filterToggled)="onFilterToggled($event)"
+						(filterApply)="onFilterApply($event)"
+						class="mx-1">
+					</app-filter-checkbox>
+				</div>
+				<div>
+					<app-button class="ml-1" [variant]="'teritary'" [size]="'sm'">
+						<app-icon class="text-primary-default" [icon]="'department'" [size]="'xs'"></app-icon>
+						<span>{{ department }}</span>
+					</app-button>
+
+					<app-button class="ml-1" [variant]="'teritary'" [size]="'sm'">
+						<app-icon class="text-primary-default" [icon]="'doctor'" [size]="'xs'"></app-icon>
+						<span>{{ doctorName }}</span>
+					</app-button>
+				</div>
+			</div>
+		</app-block-info>
+
+		<div *ngIf="rowItemSelection.hasValue()" class="check-in-box items-center">
+			<p>{{ ItemSelectedLength }} Investigation Class are selected</p>
+			<app-button [type]="'button'" [size]="'md'" (click)="handleCheckIn()">
+				<app-icon icon="pending" size="sm"></app-icon>
+				<span>Send to LIS</span>
+			</app-button>
+		</div>
+
+		<app-generic-table
+			[isRowSelectable]="false"
+			[cellTemplate]="{
+				priority: priorityCol,
+				action: action,
+				instruction: instruction,
+				created_at: orderDate,
+				additionalaction: additionalaction,
+				title: item_id,
+				investigationTitle: investigationTitle,
+				investigation_class_title: investigation_class_title,
+				turnaround: turnaroundTempate
+			}"
+			(pageChanged)="pageChanged($event)"
+			(sortChanged)="sortChanged($event)"
+			[columns]="columns"
+			[data]="data"
+			rowGroupBy="lab_class_id"
+			[elementId]="'lab-items-list'"
+			[isFilterEmpty]="isFilterEmpty"
+			[isLoading]="isLoading"
+			[isResultItemCountVisible]="true"
+			[length]="totalItems"
+			[pageIndex]="pageNumber - 1"
+			[showToolbar]="false"
+			[rowSelected]="rowSelection.selected"
+			rowSelectionKey="id"
+			[isRowClickDisabled]="true"
+			[isPageSizeHidden]="true"
+			[columnHideable]="false"
+			[columnSortable]="false"
+			[showColumnMenuFooter]="true"
+			[checkboxPosition]="'start'"
+			[isRowHover]="true"></app-generic-table>
+
+		<ng-template #turnaroundTempate let-col="colDef" let-index="index" let-row>
+			<span [class.cancel-line-throught]="row.status === LabStatusEnum.CANCELED">
+				{{ row.turnaround && row.lab_item.time_unit.name ? row.turnaround + " " + row.lab_item.time_unit.name : "-" }}
+			</span>
+		</ng-template>
+
+		<ng-template #datetimeTemplate let-col="colDef" let-index="index" let-row>
+			<p>{{ row.created_at | commonDateTime }}</p>
+		</ng-template>
+
+		<ng-template #investigationTitle let-index="index" let-row>
+			<div class="inline-flex items-center">
+				<!-- Show checkbox only if this is the first item in the group and it meets the conditions -->
+				<!-- <ng-container
+          *ngIf="index === 0 || data[index].investigationTitle !== data[index - 1].investigationTitle">
+          <ng-container *ngIf="DisplayCheckbox(row.lab_class.title)">
+            <mat-checkbox
+              [color]="'primary'"
+              [checked]="rowItemSelection.isSelected(row.id)"
+              (change)="onItemSelect(row.id, $event.checked)"
+              (click)="$event.stopPropagation()">
+            </mat-checkbox>
+          </ng-container>
+        </ng-container>
+        <div class="text-wrap">{{ row.lab_class.title }}</div> -->
+				<div class="text-wrap" [class.cancel-line-throught]="row.status === LabStatusEnum.CANCELED">
+					{{ row.lab_class.title }}
+				</div>
+			</div>
+		</ng-template>
+
+		<ng-template #item_id let-col="colDef" let-index="index" let-row>
+			<span [class.cancel-line-throught]="row.status === LabStatusEnum.CANCELED">
+				{{ row.lab_item.item_id }}
+			</span>
+		</ng-template>
+
+		<ng-template #investigation_class_title let-col="colDef" let-index="index" let-row>
+			<span class="flex items-center" [class.cancel-line-throught]="row.status === LabStatusEnum.CANCELED">
+				{{ row.lab_item.title }}
+				<span *ngIf="row.status === LabStatusEnum.CANCELED" class="ml-2">
+					<app-chip-set
+						[list]="'Cancel'"
+						[size]="'sm'"
+						[iconSuffix]="'info'"
+						[status]="'error'"
+						(click)="OnCancelReason(row.canceled_reason)"></app-chip-set>
+				</span>
+			</span>
+		</ng-template>
+
+		<ng-template #instruction let-col="colDef" let-index="index" let-row>
+			<div class="flex align-middle text-primary-default gap-0.5">
+				<span>Show</span>
+				<app-icon [icon]="'info'" [size]="'md'" [message]="row.instruction"></app-icon>
+			</div>
+		</ng-template>
+		<ng-template #priorityCol let-col="colDef" let-index="index" let-row>
+			<div [class.cancel-line-throught]="row.status === LabStatusEnum.CANCELED">
+				<app-chip-status
+					[isDisable]="!!(row.status === LabStatusEnum.CANCELED)"
+					[activeStatusText]="getSeverityStatusText(row.severity)"
+					[activeStatus]="getSeverityStatusValue(row.severity)"
+					[isClickable]="false">
+				</app-chip-status>
+			</div>
+		</ng-template>
+
+		<ng-template #orderDate let-col="colDef" let-index="index" let-row>
+			<span [class.cancel-line-throught]="row.status === LabStatusEnum.CANCELED">
+				{{ row.created_at | commonDateTime }}
+			</span>
+		</ng-template>
+
+		<ng-template #action let-col="colDef" let-index="index" let-row>
+			<ng-container *ngIf="row.status === LabStatusEnum.PENDING; else moreActions">
+				<div
+					class="flex align-middle text-yellow-default gap-0.5"
+					[class.cancel-line-throught]="row.status === LabStatusEnum.CANCELED">
+					<app-icon [icon]="'info'" [size]="'md'"></app-icon>
+					<span class="text-wrap">Checked In pending</span>
+				</div>
+			</ng-container>
+			<ng-template #moreActions>
+				<div class="flex align-middle gap-1">
+					<ng-container [ngSwitch]="row.status">
+						<ng-container *ngSwitchCase="LabStatusEnum.IN_PROGRESS">
+							<app-button
+								[size]="'sm'"
+								variant="flat"
+								status="none"
+								(click)="onLISButtonClick(row.id, row.examination_id)">
+								<app-icon icon="pending" size="xs"></app-icon>
+								LIS
+							</app-button>
+							<app-button
+								[size]="'sm'"
+								variant="dashed"
+								status="none"
+								(click)="OnManualUpload(row.examination_id, row.id)">
+								<app-icon icon="bulk-upload" size="xs"></app-icon>
+								MANUAL
+							</app-button>
+						</ng-container>
+
+						<ng-container *ngSwitchCase="LabStatusEnum.LIS_IN_PROGRESS">
+							<app-button [size]="'sm'" variant="flat" status="yellow">
+								<app-icon icon="pending" size="xs"></app-icon>
+								LIS
+							</app-button>
+							<app-button [isDisabled]="true" [size]="'sm'" variant="flat" status="disabled">
+								<app-icon icon="bulk-upload" size="xs"></app-icon>
+								MANUAL
+							</app-button>
+						</ng-container>
+						<ng-container *ngSwitchCase="LabStatusEnum.MANUAL_IN_PROGRESS">
+							<app-button [isDisabled]="true" [size]="'sm'" variant="flat" status="disabled">
+								<app-icon icon="pending" size="xs"></app-icon>
+								LIS
+							</app-button>
+							<app-button [size]="'sm'" variant="flat" status="yellow">
+								<app-icon icon="bulk-upload" size="xs"></app-icon>
+								MANUAL
+							</app-button>
+						</ng-container>
+
+						<ng-container *ngSwitchCase="LabStatusEnum.LIS_REPORTED">
+							<app-button [isDisabled]="true" [size]="'sm'" variant="dashed" status="cyan">
+								<app-icon icon="pending" size="xs"></app-icon>
+								LIS
+							</app-button>
+							<app-button [size]="'sm'" variant="flat" status="disabled">
+								<app-icon icon="check" size="xs"></app-icon>
+								MANUAL
+							</app-button>
+						</ng-container>
+
+						<ng-container *ngSwitchCase="LabStatusEnum.MANUAL_REPORTED">
+							<app-button [isDisabled]="true" [size]="'sm'" variant="flat" status="disabled">
+								<app-icon icon="pending" size="xs"></app-icon>
+								LIS
+							</app-button>
+							<app-button [size]="'sm'" variant="dashed" status="cyan">
+								<app-icon icon="check" size="xs"></app-icon>
+								MANUAL
+							</app-button>
+						</ng-container>
+
+						<ng-container *ngSwitchCase="LabStatusEnum.CANCELED">
+							<app-button [isDisabled]="true" [size]="'sm'" variant="flat" status="disabled">
+								<app-icon icon="pending" size="xs"></app-icon>
+								LIS
+							</app-button>
+							<app-button [isDisabled]="true" [size]="'sm'" variant="flat" status="disabled">
+								<app-icon icon="bulk-upload" size="xs"></app-icon>
+								MANUAL
+							</app-button>
+						</ng-container>
+					</ng-container>
+				</div>
+			</ng-template>
+		</ng-template>
+
+		<ng-template #additionalaction let-col="colDef" let-index="index" let-row>
+			<app-button
+				[color]="'accent'"
+				[matMenuTriggerFor]="menuOptions"
+				[variant]="'icon'"
+				*ngIf="row.status !== LabStatusEnum.CANCELED">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button
+					*ngIf="row.staus !== LabStatusEnum.LIS_REPORTED || row.staus !== LabStatusEnum.MANUAL_REPORTED"
+					[elementId]="'cancel-' + index"
+					[size]="'md'"
+					[variant]="'menuItem'"
+					(click)="CancelRequest(row.examination_id, row.id, row.lab_item.title)">
+					<app-icon class="ic-decline" [icon]="'decline-status'" [color]="'warn'"></app-icon>
+					<span class="text-accent-500">Cancel</span>
+				</app-button>
+				<app-button
+					[variant]="'menuItem'"
+					(click)="onReprocessClick(row.examination_id, row.id)"
+					*ngIf="row.status !== LabStatusEnum.PENDING && row.status !== LabStatusEnum.IN_PROGRESS">
+					<app-icon class="ic-reprocess" [icon]="'ic-repeat'" [color]="'primary'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500"> Reprocess </span>
+				</app-button>
+				<app-button [variant]="'menuItem'" (click)="openStickerTube(row.examination_id, row)">
+					<app-icon [icon]="'print'" [color]="'primary'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500"> Print Sticker </span>
+				</app-button>
+			</mat-menu>
+		</ng-template>
+	</app-card>
+</ng-container>

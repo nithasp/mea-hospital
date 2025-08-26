@@ -1,0 +1,6 @@
+<!-- chip-tag.component.html -->
+<mat-chip-set>
+	<mat-chip [matTooltip]="chipText" *ngIf="isTextOverflowing(chipText)" #chip>
+		{{ chipText }}
+	</mat-chip>
+</mat-chip-set>

@@ -1,0 +1,157 @@
+// TODO : Combine
+.tabs-nav-menu {
+	.tab {
+		height: 32px;
+		margin: 4px 0;
+		padding: 8px 4px;
+		line-height: 1.5rem;
+
+		cursor: pointer;
+
+		&.active {
+			background-color: #00a8ff;
+			border-radius: 8px;
+			color: #fff;
+			height: 38px;
+			padding: 8px;
+		}
+	}
+}
+
+.header-title {
+	font-size: 14px;
+	font-weight: bold;
+}
+
+.side-tabs-menu {
+	min-height: 90vh;
+}
+
+.card-detail-box {
+	padding: 8px;
+}
+
+h4,
+p {
+	margin: 0;
+}
+
+.info-wrapper {
+	display: flex;
+	padding: 16px;
+	gap: 16px;
+}
+
+.block-content {
+	flex: 1;
+}
+
+.block-container {
+	font-size: 12px;
+
+	hr {
+		color: #bbbbbb;
+		margin: 0;
+	}
+
+	.tabs-navigation {
+		width: 215px;
+
+		.tabs-nav-menu {
+			.tab {
+				height: 32px;
+				margin: 4px 0;
+				padding: 8px 4px;
+				line-height: 1.5rem;
+
+				cursor: pointer;
+
+				&.active {
+					background-color: #00a8ff;
+					border-radius: 4px;
+					color: #fff;
+					height: 38px;
+				}
+			}
+		}
+	}
+}
+
+.custom-icon {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	margin-right: 8px;
+	background-size: 100%;
+	background-repeat: no-repeat;
+	background-position: center center;
+
+	&.ic-md {
+		width: 14px;
+		height: 14px;
+	}
+
+	&.ic-lg {
+		width: 16px;
+		height: 16px;
+	}
+}
+
+.card-detail {
+	flex-grow: 1;
+	transition: margin-left 0.4s ease-in-out;
+	border-left: 1px solid #f3f4f6;
+	width: auto;
+	background-color: #ffffff;
+	box-shadow: inset 0px -1px 0px rgba(0, 0, 0, 0.05);
+	border-radius: 8px;
+	min-height: 86.25vh;
+	height: auto;
+	border-radius: 8px;
+
+	.card-detail-title {
+		background-color: #f5fcff;
+		color: #0061b7;
+		font-weight: bold;
+		padding: 8px 16px;
+	}
+
+	.card-detail-box {
+		padding: 8px;
+
+		.warning-info {
+			background-color: #ffffff;
+			padding: 4px;
+			border-radius: 4px;
+			margin-top: 16px;
+			border-left: 2px solid #02a8ff;
+
+			p {
+				display: flex;
+				justify-content: flex-start;
+				margin: 0;
+
+				i {
+					background-size: contain;
+				}
+			}
+		}
+	}
+}
+
+.column-lg {
+	width: 60%;
+}
+
+.column-md {
+	width: 39%;
+}
+
+.column-auto {
+	width: 85%;
+	max-width: 100%;
+}
+
+.tab-content {
+	flex: 1;
+}

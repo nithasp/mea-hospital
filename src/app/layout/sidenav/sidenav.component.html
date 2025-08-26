@@ -1,0 +1,72 @@
+<ng-container *transloco="let t; read: 'layout'">
+	<aside class="sidenav">
+		<div class="flex items-center">
+			<div class="sidenav-logo">
+				<img [attr.loading]="'lazy'" [src]="hospitalLogo" alt="" width="125" />
+			</div>
+			<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'" [size]="'sm'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<mat-list role="list" class="profile-dropdown">
+					<a mat-list-item matRipple routerLink="/select-institution">
+						<span class="profile-dropdown-content">
+							<app-icon [icon]="'employee-list'" [size]="'md'" matListItemIcon class="text-primary-default"></app-icon>
+							<span class="text-accent-500">{{ t("Switch Location") }}</span>
+						</span>
+					</a>
+					<a mat-list-item matRipple routerLink="/profile">
+						<span class="profile-dropdown-content">
+							<app-icon [icon]="'account'" [size]="'sm'" matListItemIcon class="text-primary-default"></app-icon>
+							<span class="text-accent-500">{{ t("Profile") }}</span>
+						</span>
+					</a>
+					<a mat-list-item matRipple routerLink="/Help">
+						<span class="profile-dropdown-content">
+							<app-icon [icon]="'help'" [size]="'sm'" matListItemIcon class="text-primary-default"></app-icon>
+							<span class="text-accent-500">{{ t("Help") }}</span>
+						</span>
+					</a>
+					<a (click)="logout()" mat-list-item matRipple>
+						<span class="profile-dropdown-content">
+							<app-icon [icon]="'logout'" [size]="'sm'" matListItemIcon class="text-primary-default"></app-icon>
+							<span class="text-accent-500">{{ t("Sign out") }}</span>
+							<app-loader *ngIf="isLoggingOut" class="ml-auto"></app-loader>
+						</span>
+					</a>
+				</mat-list>
+			</mat-menu>
+		</div>
+
+		<div class="sidenav-menu">
+			<ul class="menu-list">
+				<li *ngFor="let menu of mainMenus" appExpandMenu class="menu-item" routerLinkActive="active">
+					<a class="menu-link" target="_self">
+						<span [innerHTML]="t(menu.label)" class="menu-text"></span>
+						<app-icon [icon]="'drop-down'" [size]="'sm'" class="menu-icon"></app-icon>
+					</a>
+					<ul class="sub-menu-list">
+						<li *ngFor="let subMenu of menu.subMenus">
+							<a [routerLink]="subMenu.link" appStopPropagation class="menu-link" matRipple routerLinkActive="active">
+								<app-icon [icon]="subMenu.icon || 'placeholder'" [size]="'xs'"></app-icon>
+								<span [innerHTML]="t(subMenu.label)" class="py-px"></span>
+							</a>
+						</li>
+					</ul>
+				</li>
+			</ul>
+		</div>
+
+		<div class="profile">
+			<div appExpandMenu class="profile-detail flex items-center gap-xs">
+				<app-person [avatarSize]="'sm'" [displayType]="'image'" [data]="userData"></app-person>
+				<div class="user-info">
+					<strong class="user-name">
+						<app-person [data]="userData"></app-person>
+					</strong>
+					<span *ngIf="userData.userTeam" class="user-role">{{ userData.userTeam }}</span>
+				</div>
+			</div>
+		</div>
+	</aside>
+</ng-container>

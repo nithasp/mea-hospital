@@ -1,0 +1,151 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-dialog
+		[icon]="'appointment'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('edit_appointment')">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<div class="grid-form grid-cols-2 gap-form mt-2">
+			<section class="col-span-2">
+				<app-input-radio
+					[label]="t('appointment_type')"
+					[isSubscript]="false"
+					[control]="appointmentFrom.controls.appointment_type"
+					[data]="itemSource">
+				</app-input-radio>
+			</section>
+			<app-select
+				[elementId]="'user-department'"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[control]="appointmentFrom.controls.department_uuid"
+				[apiCall]="useDepartmentApi"
+				(selectionChanged)="departmentSelectedChanges($event)"
+				[label]="t('department')"
+				[placeholder]="t('department')">
+			</app-select>
+			<app-select
+				#nurseStation
+				[elementId]="'nurse-station'"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[apiCall]="nurseStationApi"
+				[control]="appointmentFrom.controls.nurse_station_uuid"
+				(selectionChanged)="nurseStationSelectedChanges($event)"
+				[label]="t('nurse_station')"
+				[placeholder]="t('nurse_station')">
+			</app-select>
+			<app-select
+				#doctorSelect
+				[elementId]="'doctor-list'"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[apiCall]="doctorList"
+				[excludeSelectedItems]="true"
+				[control]="appointmentFrom.controls.doctor_uuid"
+				(selectionChanged)="doctorSelectedChanges($event)"
+				[label]="t('doctor')"
+				[placeholder]="t('doctor')">
+			</app-select>
+
+			<app-select
+				#surgeonSelect
+				[control]="appointmentFrom.controls.specialty_uuid"
+				[showCheckbox]="true"
+				[showSubscriptChip]="false"
+				[elementId]="'specialty'"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[isMultiple]="true"
+				[apiCall]="doctorList"
+				[label]="t('specialty')"
+				[placeholder]="t('specialty')">
+			</app-select>
+			<section class="flex">
+				<app-input-date
+					class="w-[48%]"
+					[control]="appointmentFrom.controls.date"
+					[elementId]="'consult-date'"
+					[label]="t('date')">
+				</app-input-date>
+				<app-select
+					class="w-[48%] ml-4"
+					[isAsyncData]="false"
+					[isSubscript]="false"
+					[control]="appointmentFrom.controls.time"
+					[label]="'label'"
+					[isSearchable]="true"
+					[showSideChecked]="true"
+					[showHeaderTemplate]="true"
+					[headerTemplateRef]="headerTemplate"
+					[optionTemplateRef]="timeSlotTemplate"
+					[isClearable]="false"
+					[size]="'md'"
+					[options]="slotOptions"
+					[classRoot]="'clock-selector'">
+				</app-select>
+				<ng-template #headerTemplate>
+					<section class="flex items-center gap-xxs h-10">
+						<app-icon [classRoot]="'text-accent-400'" [icon]="'time'"></app-icon>
+						<span class="text-accent-400 text-body3">Doctor's Slot</span>
+					</section>
+				</ng-template>
+
+				<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #timeSlotTemplate>
+					<app-time-slot
+						[slotLabel]="item.value"
+						[isBreak]="item.data.is_break"
+						[availableSlot]="item.data.filled_count"
+						[statusClass]="
+							index % 2 ? 'text-primary-default' : index % 3 ? 'text-warn-default' : 'text-yellow-default'
+						"></app-time-slot>
+				</ng-template>
+			</section>
+
+			<app-input-tel
+				[control]="appointmentFrom.controls.station_contact_number"
+				[errorPhoneNumberFormat]="t('invalid_contact_number')"
+				[id]="'station-contact-no'"
+				[label]="t('station_contact_number')">
+			</app-input-tel>
+			<app-select
+				[elementId]="'appointment-source'"
+				[control]="appointmentFrom.controls.appointment_source"
+				[isAsyncData]="false"
+				[label]="t('appointment_source')"
+				[options]="appointmentSourceList"
+				[placeholder]="t('appointment_source')">
+			</app-select>
+
+			<app-select
+				[elementId]="'lead_source'"
+				[control]="appointmentFrom.controls.lead_source"
+				[isAsyncData]="false"
+				[label]="t('lead_source')"
+				[options]="leadSourceList"
+				[placeholder]="t('lead_source')">
+			</app-select>
+			<app-input-textarea
+				[label]="t('appointment_note')"
+				[control]="appointmentFrom.controls.appointment_note"
+				class="col-span-2">
+			</app-input-textarea>
+		</div>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex mb-5 w-full justify-between">
+			<app-update-at-info-v2 [updatedAt]="'15.02.2024'" [updatedBy]="'super_admin'"></app-update-at-info-v2>
+			<section class="flex gap-cta">
+				<app-button [mat-dialog-close]="false" type="button" color="accent">
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+				<app-button>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</section>
+		</div>
+	</ng-template>
+</ng-container>

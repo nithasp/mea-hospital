@@ -1,0 +1,120 @@
+$text-badge-size: (lg, md, sm, xs, xl);
+$text-badge-icon-size: (sm);
+
+:root {
+	// ===========================================================
+	// [text-badge component]
+	// ===========================================================
+	.app-text-badge {
+		@apply inline-flex;
+	}
+
+	.text-badge-root {
+		@apply inline-flex justify-center items-center gap-base rounded font-semibold leading-none;
+		background-color: var(--badge-bg);
+		color: var(--badge-fg);
+
+		&.with-rounded {
+			@apply p-0 rounded-full;
+		}
+
+		&.with-clickable {
+			@apply cursor-pointer;
+		}
+
+		&.with-border {
+			@apply border border-dashed border-[var(--badge-fg)];
+		}
+
+		@each $size in $text-badge-size {
+			&.size-#{$size} {
+				font-size: var(--text-badge-#{$size}-font-size);
+				height: var(--text-badge-#{$size}-height);
+				padding: 0 var(--text-badge-#{$size}-padding-x);
+
+				&.with-rounded {
+					width: var(--text-badge-#{$size}-height);
+				}
+			}
+		}
+
+		@each $size in $text-badge-icon-size {
+			&.icon-size-#{$size} {
+				height: var(--text-badge-icon-#{$size}-height);
+				width: var(--text-badge-icon-#{$size}-width);
+			}
+		}
+
+		@each $status in $alert-status {
+			&.status-#{$status} {
+				--badge-bg: var(--status-#{$status}-bg-lighter);
+				--badge-fg: var(--status-#{$status}-fg-default);
+
+				&.with-inverse {
+					--badge-bg: var(--status-#{$status}-fg-default);
+					--badge-fg: var(--status-#{$status}-bg-lighter);
+				}
+			}
+		}
+
+		&.status-purple {
+			--badge-bg: var(--status-purple-bg);
+			--badge-fg: var(--status-purple-fg);
+
+			&.with-inverse {
+				--badge-bg: var(--status-purple-fg);
+				--badge-fg: var(--status-purple-bg);
+			}
+		}
+
+		&.status-cyan {
+			--badge-bg: var(--status-cyan-bg-light);
+			--badge-fg: var(--status-cyan-bg);
+
+			&.with-inverse {
+				--badge-bg: var(--status-cyan-bg);
+				--badge-fg: var(--status-cyan-bg-light);
+			}
+		}
+
+		&.status-cyan {
+			--badge-bg: var(--cyan-100);
+			--badge-fg: var(--cyan-500);
+
+			&.with-inverse {
+				--badge-bg: var(--cyan-500);
+				--badge-fg: var(--cyan-contrast);
+			}
+		}
+
+		&.status-purple {
+			--badge-bg: var(--purple-100);
+			--badge-fg: var(--purple-500);
+
+			&.with-inverse {
+				--badge-bg: var(--purple-500);
+				--badge-fg: var(--purple-contrast);
+			}
+		}
+
+		&.status-blue {
+			--badge-bg: var(--blue-100);
+			--badge-fg: var(--blue-800);
+
+			&.with-inverse {
+				--badge-bg: var(--blue-800);
+				--badge-fg: var(--blue-contrast);
+			}
+		}
+
+		&.status-yellow {
+			--badge-bg: var(--yellow-100);
+			--badge-fg: var(--yellow-500);
+
+			&.with-inverse {
+				--badge-bg: var(--yellow-500);
+				--badge-fg: var(--yellow-contrast);
+			}
+		}
+	}
+}

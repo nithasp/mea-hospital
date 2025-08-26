@@ -1,0 +1,105 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-individual-order-tables
+    [isReorder]="true"
+		[title]="'nutrition'"
+		[itemsCount]="rowsData.length"
+		[titleIcon]="'hot_meal'"
+		[catalogId]="'nutrition'"
+		[mode]="mode">
+		<ng-container slotTable>
+			<app-generic-form-table
+				class="mt-2 catalog-form-table"
+				[isLoading]="isLoading"
+				[columns]="columns"
+				[rawData]="formValues"
+				[formData]="rowsData"
+				[showPaginator]="false"
+				[isFullBorder]="true"
+        [isFullBorder]="true"
+        [isRowSelectable]="!isPreOrder"
+        [checkboxPosition]="'start'"
+        [isRowClickDisabled]="true"
+        (rowSelectionChanged)="tableRowClicked($event)"
+				[cellTemplate]="{
+					item_name: itemListTemplate,
+          meal_group: mealGroupTemplate,
+          meal_sub_group: mealSubGroupTemplate,
+          instruction: instructionTemplate,
+          quantity: quantityTemplate,
+          ordered_by: orderedByTemplate,
+          price: priceTemplate,
+				}">
+			</app-generic-form-table>
+
+			<ng-template #itemListTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex flex-row gap-sm mx-3">
+          <div class="flex flex-col">
+            <span class="text-body3">{{ row.controls.nutrition_item_name.value }}</span>
+            <span class="text-primary-500 text-bold text-body4">{{ row.controls.nutrition_item_id.value }}</span>
+          </div>
+          <ng-container *ngIf="row.controls.halal_status.value === 1">
+            <app-icon [icon]="'halal'"></app-icon>
+          </ng-container>
+  
+          <app-icon 
+            class="z-[1]"
+            [classRoot]="'!text-primary-default'"
+            [icon]="'info'" 
+            [mode]="'popover'" 
+            [popoverTriggerOn]="'hover'" 
+            [popoverClass]="'popover-radius-sm popover-dark-bg'"
+            [popoverTemplateRef]="ingredientInfoTemplate"></app-icon>
+        </div>
+  
+        <ng-template #ingredientInfoTemplate>
+          <section class="flex flex-col gap-xs">
+            <div class="flex gap-xxs">
+              <app-icon [icon]="'status'" [classRoot]="'!text-primary-default'"></app-icon>
+              <span>{{ t("total_calorie", { calories: row.controls.total_calorie.value }) }}</span>
+            </div>
+        
+            <span>{{ t("ingredient_detail") }}</span>
+  
+            <ng-container *ngFor="let ingredient of row.controls.ingridient_list.value">
+              <div class="flex gap-xxs">
+                <app-icon [icon]="'status'" [classRoot]="'!text-primary-default'"></app-icon>
+                <span>
+                  {{ ingredient | isEmpty }}
+                </span>
+              </div>
+            </ng-container>
+          </section>
+        </ng-template>
+			</ng-template>
+
+			<ng-template #mealGroupTemplate let-col="colDef" let-index="index" let-row>
+				{{ row.controls.meal_group_name.value }}
+			</ng-template>
+
+			<ng-template #mealSubGroupTemplate let-col="colDef" let-index="index" let-row>
+				{{ row.controls.meal_sub_group_name.value }}
+			</ng-template>
+
+      <ng-template #orderedByTemplate let-col="colDef" let-index="index" let-row>
+        {{ row.controls.created_by.value | isEmpty }}
+      </ng-template>
+
+			<ng-template #instructionTemplate let-col="colDef" let-index="index" let-row>
+				{{ row.controls.instruction.value }}
+			</ng-template>
+
+			<ng-template #quantityTemplate let-col="colDef" let-index="index" let-row>
+				{{ row.controls.quantity.value }}
+        <ng-container *ngIf="row.controls.nutrition_unit_name.value">
+          {{ " " + row.controls.nutrition_unit_name.value }}
+        </ng-container>
+			</ng-template>
+
+			<ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+        {{ row.controls.price.value | formatPrice }}
+			</ng-template>
+
+		</ng-container>
+	</app-individual-order-tables>
+
+</ng-container>

@@ -1,0 +1,175 @@
+<ng-container *transloco="let t; read: 'corpRadiologyCatalog'">
+	<form [formGroup]="baseInfoFormControl">
+		<app-card>
+			<app-block-info>
+				<div slotBlockTitle>
+					<span *ngIf="!isEdit; else editHeader">{{ t("new_radiology_item") }}</span>
+					<ng-template #editHeader>
+						<span>{{ t("edit_radiology_item") }}</span></ng-template
+					>
+					:
+				</div>
+
+				<span class="font-medium text-primary-900 text-label2">{{ t("basic_info") }}:</span>
+				<div class="grid-form grid-cols-2 gap-form mt-2">
+					<app-input-text
+						[elementId]="'lab_item_id'"
+						[control]="baseInfoFormControl.controls.item_id"
+						[label]="t('item_id')"
+						[placeholder]="t('item_id')">
+					</app-input-text>
+					<app-input-chips
+						[chipsListLength]="5"
+						[chipSize]="'sm'"
+						[elementId]="'radiology_keyword'"
+						[control]="baseInfoFormControl.controls.search_keyword"
+						[label]="t('radiology_keyword')"
+            (blurEvent)="searchKeyWordBlur()"
+						[placeholder]="t('enter_keyword')"
+						[chipsList]="keyWords"></app-input-chips>
+					<section class="flex gap-form">
+						<app-input-text
+							[elementId]="'item_name'"
+							[control]="baseInfoFormControl.controls.item_name_english"
+							class="w-4/6"
+							[label]="t('item_name')"
+							[placeholder]="t('item_name')">
+						</app-input-text>
+						<app-select
+							#englishUnitDropDown
+							[isAsyncData]="true"
+							[apiCallV2]="orderEnglishUnitApi"
+							[isV2Apis]="true"
+							[pageConfigV2]="unitEnglishFilter"
+							[label]="t('item_name_unit')"
+							[isRequired]="true"
+							(selectionChanged)="unitEnglishChanges($event)"
+							[control]="baseInfoFormControl.controls.unit_english"
+							class="w-2/6"
+							[placeholder]="t('item_name_unit')"></app-select>
+					</section>
+					<section class="flex gap-form">
+						<app-input-text
+							[elementId]="'lab_name_th'"
+							[control]="baseInfoFormControl.controls.item_name_local"
+							class="w-4/6"
+							[label]="t('item_name_th')"
+							[placeholder]="t('item_name_th')">
+						</app-input-text>
+						<app-select
+							#localUnitDropDown
+							[isAsyncData]="true"
+							[apiCallV2]="orderLocalUnitApi"
+							[isV2Apis]="true"
+							[pageConfigV2]="unitLocalFilter"
+							(selectionChanged)="unitLocalChanges($event)"
+							[control]="baseInfoFormControl.controls.unit_local"
+							[label]="t('item_name_th_unit')"
+							class="w-2/6"
+							[placeholder]="t('item_name_th_unit')">
+						</app-select>
+					</section>
+					<section class="grid-cols-2 gap-form">
+						<app-select
+							[apiCallV2]="modalityTypeApi"
+							[control]="baseInfoFormControl.controls.modality_id"
+							[isV2Apis]="true"
+							[pageConfigV2]="modalityTypeFilter"
+							[isAsyncData]="true"
+							[isRequired]="true"
+							[label]="t('modality_type')"
+							[placeholder]="t('modality_type')"
+							[isSearchable]="true">
+						</app-select>
+						<app-select
+							[apiCallV2]="labCategoryApi"
+							[control]="baseInfoFormControl.controls.category"
+							[isV2Apis]="true"
+							[pageConfigV2]="categoryFilter"
+							[isAsyncData]="true"
+							[label]="t('category')"
+							[placeholder]="t('category')"
+							[isSearchable]="true">
+						</app-select>
+						<app-select
+							class="w-2/6"
+							[options]="subCategory"
+							[notFoundText]="subCategoryOptionsMessage"
+							[isAsyncData]="false"
+							[control]="baseInfoFormControl.controls.sub_category"
+							[label]="t('sub_category')"
+							[placeholder]="t('sub_category')">
+						</app-select>
+					</section>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("order_notification_message") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[control]="baseInfoFormControl.controls.order_confirm_text_status"
+									[isChecked]="false"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'"
+									(toggleChange)="showNotificationOrder($event)">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<app-input-textarea
+								[isRequired]="true"
+								[isDisabled]="disableNotificationOrder"
+								[rows]="4"
+								[maxLength]="descMaxChar"
+								[control]="baseInfoFormControl.controls.order_confirm_text"
+								[isSubscript]="false"
+								[classField]="'!bg-white'"
+								[isLength]="false"
+								[label]="t('type_notification_message_here')"
+								[placeholder]="t('type_notification_message_here')">
+							</app-input-textarea>
+							<p class="text-label4 text-accent-400">{{ t("notification_message_hint") }}</p>
+						</div>
+					</app-card-inner>
+
+					<app-input-textarea
+						[rows]="2"
+						[maxLength]="descMaxChar"
+						[elementId]="'instruction_en'"
+						[control]="baseInfoFormControl.controls.instruction_english"
+						[isLength]="false"
+						[label]="t('instruction_en')"
+						[placeholder]="t('instruction_en')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="2"
+						[maxLength]="descMaxChar"
+						[isLength]="false"
+						[elementId]="'instruction_th'"
+						[control]="baseInfoFormControl.controls.instruction_local"
+						[label]="t('instruction_th')"
+						[placeholder]="t('instruction_th')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="2"
+						[maxLength]="descMaxChar"
+						[isLength]="false"
+						[elementId]="'description_en'"
+						[control]="baseInfoFormControl.controls.description_english"
+						[label]="t('description_en')"
+						[placeholder]="t('description_en')">
+					</app-input-textarea>
+					<app-input-textarea
+						[rows]="2"
+						[maxLength]="descMaxChar"
+						[elementId]="'description_th'"
+						[control]="baseInfoFormControl.controls.description_local"
+						[isLength]="false"
+						[label]="t('description_th')"
+						[placeholder]="t('description_th')">
+					</app-input-textarea>
+				</div>
+			</app-block-info>
+		</app-card>
+	</form>
+</ng-container>

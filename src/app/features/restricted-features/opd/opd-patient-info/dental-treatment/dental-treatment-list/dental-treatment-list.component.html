@@ -1,0 +1,249 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div>
+		<ng-container *ngIf="hasDuplicate">
+			<app-flag
+				*ngIf="hasDuplicate"
+				[status]="'yellow'"
+				[icon]="'info'"
+				[title]="t('duplication_order', {duplicateItems})"
+				[classTitle]="'text-accent-default'"
+				[isBold]="false"
+				[isClosable]="true"
+				(closeClicked)="hasDuplicate = false"></app-flag>
+		</ng-container>
+	</div>
+	<app-generic-form-table
+		class="mt-2 catalog-form-table"
+		[isLoading]="isLoading"
+		[columns]="columns"
+		[rawData]="formValues"
+		[formData]="rowsData"
+		[showPaginator]="false"
+		[isFullBorder]="true"
+		[cellTemplate]="{
+			service_id: dentalTreatmentListTemplate,
+			quantity: quantityTemplate,
+			tooth_and_area: toothAreaTemplate,
+			status_id: orderStatusTemplate,
+			service_start_date: serviceTimerTemplate,
+			doctor: doctorTemplate,
+			nurse: nurseTemplate,
+			billing_status_id: billingStatusTemplate,
+			service_diagnosis: diagnosisTemplate,
+			note: noteTemplate,
+			delete: deleteTemplate
+		}">
+	</app-generic-form-table>
+
+	<ng-template #dentalTreatmentListTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container
+			*ngIf="
+				row.controls.id?.value
+					? isEditable(index) && !isViewOnly &&
+					  (!row.controls.status_name.value || row.controls.status_name.value === dentalTreatmentStatusEnum.PLAN)
+					: true;
+				else treatmentViewTemp
+			">
+			<div class="flex flex-row justify-between items-center">
+				<div class="h-6">
+					<ng-container *ngIf="showDuplicationInfo[index]">
+						<app-icon
+							[icon]="'info'"
+							class="rounded-full p-1 bg-yellow-100"
+							[popoverPrefixIcon]="'status'"
+							[popoverTriggerOn]="'hover'"
+							[popoverClass]="'popover-radius-sm popover-dark-bg'"
+							[popoverPrefixIconClass]="'text-yellow-default'"
+							[mode]="'popover'"
+							[message]="t('duplicate_order_tt')"
+							[classRoot]="'text-yellow-default'"></app-icon>
+					</ng-container>
+				</div>
+				<app-select
+					[isAsyncData]="true"
+					[isRequired]="true"
+					[control]="row.controls.service_id"
+					[excludeSelectedItems]="true"
+					[isV2Apis]="true"
+					[apiCallV2]="procedureItemApi"
+					[pageConfigV2]="procedureItemFilter"
+					[isSearchable]="true"
+					[isChipVisible]="false"
+					[isSetDefaultValue]="false"
+					[setInitialValueAsDefault]="false"
+					[label]="t('drug_control')"
+					[classRoot]="'no-floating-placeholder borderless'"
+					[showSideChecked]="true"
+					[placeholder]="t('search_dental_treatment')"
+					[isClearable]="!!row.controls.id.value"
+					(selectionChanged)="onDentalValueSelect($event, index)"
+					class="flex-1">
+				</app-select>
+			</div>
+		</ng-container>
+
+		<ng-template #treatmentViewTemp>
+			{{ row.controls.service_name.value }}
+		</ng-template>
+	</ng-template>
+
+	<ng-template #quantityTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="isEditable(index) && !isViewOnly; else qtyViewTemp">
+			<app-editable-table-cell
+				[inputType]="'number'"
+				[inputClassField]="'input-w-tiny borderless'"
+				[placeholder]="t('qty')"
+				[control]="row.controls.quantity"
+				(valueChanged)="pricingCalculation(index)"></app-editable-table-cell>
+		</ng-container>
+
+		<ng-template #qtyViewTemp>
+			{{ row.controls.quantity.value }}
+		</ng-template>
+	</ng-template>
+
+	<ng-template #toothAreaTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="isEditable(index) && !isViewOnly; else toothViewTemp">
+			<app-multilevel-checkbox
+				[isLoading]="isToothAreaLoading"
+				[headerText]="t('select_tooth_area')"
+				[inputFormGroup]="row.controls.tooth_and_areas"
+				[inputList]="toothAndArea"
+				[displayChipStatus]="$any(dentalStatus.get(row.controls.status_name.value ?? 'Plan')) ?? 'none'"
+				[displayChipIsRemovable]="true"
+				[childLabelTemplateRef]="childLabelTemplate"
+				(valueChanged)="toothAreaChanged($event, index)"></app-multilevel-checkbox>
+			<ng-template #childLabelTemplate let-item="item" let-data="data">
+				<div class="text-body3 whitespace-nowrap">
+					{{ item.data.surface_name + (item.data.surface_no ? " : (" + item.data.surface_no + ")" : +"") }}
+				</div>
+			</ng-template>
+		</ng-container>
+
+		<ng-template #toothViewTemp>
+			<app-chip-set
+				[list]="getFormattedChip(row.controls.tooth_area_label.value)"
+				[displayedChipCount]="1"
+				[status]="$any(dentalStatus.get(row.controls.status_name.value ?? 'Plan')) ?? 'none'">
+			</app-chip-set>
+		</ng-template>
+	</ng-template>
+
+	<ng-template #orderStatusTemplate let-col="colDef" let-index="index" let-row>
+		<app-dental-treatment-status
+			[isEditable]="isEditable(index) && !isViewOnly"
+			[rowIndex]="index"
+			[rowId]="row.controls.id.value"
+			[statusControl]="row.controls.status_id"
+			[statusNameControl]="row.controls.status_name"
+			[statusList]="dental_order_status"></app-dental-treatment-status>
+	</ng-template>
+
+	<ng-template #serviceTimerTemplate let-col="colDef" let-index="index" let-row>
+		<app-timer
+			[todayDate]="row.controls.service_start_date"
+			[startingTime]="row.controls.start_time"
+			[status]="row.controls.timer_status"
+      [isTimer]="false"
+			[endingTime]="row.controls.end_time"></app-timer>
+	</ng-template>
+
+	<ng-template #doctorTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="isEditable(index) && !isViewOnly; else doctorViewTemp">
+			<app-select
+				class="w-[25%]"
+				[isRequired]="true"
+				[control]="row.controls.doctor_uuid"
+				[elementId]="'surgeon-list'"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[apiCall]="surgeonListApi"
+				(selectionChanged)="surgeonSelectedChanges($event, index)"
+				[classRoot]="'no-floating-placeholder borderless'"
+				[label]="t('doctor')"
+				[placeholder]="t('doctor')">
+			</app-select>
+		</ng-container>
+
+		<ng-template #doctorViewTemp>
+			{{ row.controls.doctor_name.value }}
+		</ng-template>
+	</ng-template>
+
+	<ng-template #nurseTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="isEditable(index) && !isViewOnly; else nurseViewTemp">
+			<app-select
+				[control]="row.controls.assigned_to_id"
+				[elementId]="'nurse-station'"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[apiCall]="getNurses"
+				(selectionChanged)="nurseStationSelectedChanges($event, index)"
+				[classRoot]="'no-floating-placeholder borderless'"
+				[label]="t('nurse')"
+				[placeholder]="t('nurse')">
+			</app-select>
+		</ng-container>
+
+		<ng-template #nurseViewTemp>
+			{{ row.controls.assigned_to_name.value }}
+		</ng-template>
+	</ng-template>
+
+	<ng-template #billingStatusTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container
+			*ngIf="billingStatusEnum.length && (row.controls.status_name.value !== dentalTreatmentStatusEnum.PLAN); else emptyTemplate">
+			<app-chip-set [list]="billingStatusEnum" [size]="'md'" [status]="'error'" [customLabelClass]="'capitalize'">
+			</app-chip-set>
+		</ng-container>
+
+		<ng-template #emptyTemplate>-</ng-template>
+	</ng-template>
+
+	<ng-template #diagnosisTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set [list]="getFormattedChip(row.controls.service_diagnosis.value)" [displayedChipCount]="1">
+		</app-chip-set>
+	</ng-template>
+
+	<ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+		<app-note-popover
+			[control]="row.controls.note"
+			[isFormBased]="true"
+			[isShortcutRequired]="true"
+			[shortcutEnum]="shortcutEnum.DENTAL_TREATMENT">
+		</app-note-popover>
+	</ng-template>
+
+	<ng-template #deleteTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="fetchingLoader[index]; else deleteCrossTemplate">
+			<app-loader class="basis-4" [isLoading]="fetchingLoader[index]"></app-loader>
+		</ng-container>
+		<ng-template #deleteCrossTemplate>
+			<ng-container *ngIf="row.controls.status_name.value !== dentalTreatmentStatusEnum.COMPLETED">
+				<app-icon
+					(clicked)="deleteRow(index, row.controls.id.value)"
+					[icon]="'cross'"
+					[classRoot]="'text-primary-default cursor-pointer'"></app-icon>
+			</ng-container>
+		</ng-template>
+	</ng-template>
+
+	<div class="flex mt-4 items-center gap-x-sm" *ngIf="!isViewOnly">
+		<hr class="flex-1"/>
+		<div class="flex items-center gap-x-sm">
+			<span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px] text-primary-default'" [icon]="'info'"></app-icon>
+				<span>{{ t("add_more_dental_treatment") }}</span>
+			</span>
+			<app-button
+				[variant]="'dashed'"
+				(clicked)="addRow()"
+				[elementId]="'radiology-add-more'"
+				[color]="'accent'"
+				[classRoot]="'!border-primary-default'">
+				<app-icon [icon]="'plus'" [classRoot]="'text-primary-default'"></app-icon>
+				<span>{{ t("add_more") }}</span>
+			</app-button>
+		</div>
+	</div>
+</ng-container>

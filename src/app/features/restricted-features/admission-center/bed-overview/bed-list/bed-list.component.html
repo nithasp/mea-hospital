@@ -1,0 +1,66 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+
+  <app-page>
+    <app-error-handler (reloadPage)="loadBedList()" [errorHandlerConfig]="errorHandlerConfig">
+      <app-card [classRoot]="'card-table'">
+        <app-block-info [isBlockContent]="false">
+					<div slotBlockTitle> {{ wardName | isEmpty }} </div>
+          <div class="mt-4">
+
+            <app-generic-table
+              [cellTemplate]="{
+                bed_occupancy_status: this.bedOccupancyStatusTemplate,
+                patient_id: this.patientNameTemplate,
+                action: this.actionTemplate
+              }"
+              (pageChanged)="pageChanged($event)"
+              (sortChanged)="sortChanged($event)"
+              [isResultItemCountVisible]="true" 
+              [columns]="columns"
+              [elementId]="'cli-list'"
+              [data]="bedList"
+              [pageIndex]="pageNumber - 1"
+              [isLoading]="isLoading"
+              [isRowHover]="true"
+              [length]="totalItems">
+            </app-generic-table>
+
+            <ng-template #bedOccupancyStatusTemplate let-col="colDef" let-index="index" let-row>
+              <app-chip-set [list]="row.bed_status?.name" [size]="'md'" [status]="$any(bedStatus.get(row.bed_status?.name))"></app-chip-set>
+            </ng-template>
+            
+            <ng-template #patientNameTemplate let-col="colDef" let-index="index" let-row>
+              <span *ngIf="row.admission_info?.patient_id && row.admission_info?.patient_name; else noPatient">
+                {{ row.admission_info.patient_id }} / {{ row.admission_info.patient_name | translateData: row?.person?.persondetailid_ulid?.translation_detail?.person_full_name}}
+              </span>
+              <ng-template #noPatient>-</ng-template>
+            </ng-template>
+            
+            
+            <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+              <div class="items-center">
+                <app-button [variant]="'icon'" [color]="'primary'" [size]="'sm'" [classRoot]="'w-1/5'" (clicked)="onViewBedDetail(row)">
+                  <app-icon [icon]="'eye-open'"></app-icon>
+                </app-button>
+
+                <app-button
+                  [color]="'primary'"
+                  [variant]="'icon'">
+                  <app-icon [icon]="'more'"></app-icon>
+                </app-button>
+                <mat-menu #menuOptions="matMenu">
+                  <!-- <app-button [variant]="'menuItem'">
+                    <span class="text-accent-500">{{ t("condition") }}</span>
+                  </app-button>
+                  <app-button [variant]="'menuItem'">
+                    <span class="text-accent-500">{{ t("reserve") }}</span>
+                  </app-button> -->
+                </mat-menu>
+              </div>
+            </ng-template>
+          </div>
+        </app-block-info>
+      </app-card>
+    </app-error-handler>
+  </app-page>
+</ng-container>

@@ -1,0 +1,38 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-block-info class="flex-1">
+    <div slotBlockTitle>{{ t("health_report") }}</div>
+    <div class="report-content max-w-[800px] w-full mx-auto">
+      <form [formGroup]="formHealthReportGroup">
+        <div class="grid grid-cols-2 gap-sm">
+          <app-select [control]="formHealthReportGroup.controls.report_type" [isAsyncData]="false"
+            [label]="t('report_type') + ' *'" [options]="reportFormatOptions" [placeholder]="t('report_type') + ' *'"
+            class="col-span-2">
+          </app-select>
+          <app-input-date [maxDate]="formHealthReportGroup.controls.end_date.value"
+            [control]="formHealthReportGroup.controls.start_date" [label]="t('start_date')"
+            [placeholder]="t('start_date')"></app-input-date>
+          <app-input-date [minDate]="formHealthReportGroup.controls.start_date.value"
+            [control]="formHealthReportGroup.controls.end_date" [label]="t('end_date')"
+            [placeholder]="t('end_date')"></app-input-date>
+          <app-select [control]="formHealthReportGroup.controls.department_id" [isAsyncData]="false"
+            [label]="t('division') + ' *'" [options]="departmentList" 
+            [placeholder]="t('division') + ' *'"
+            class="col-span-2">
+          </app-select>
+          <app-select [control]="formHealthReportGroup.controls.division" [chipData]="formHealthReportGroup.controls.filter_by.value"
+            (selectionChanged)="setChipDivision($event)" 
+            (selectionChipRemoved)="removeChipDivision($event)"
+            [isAsyncData]="false" [isSearchable]="true"
+            [label]="t('health_information') + ' *'" [options]="divisionOptions" [isChipVisible]="true" [placeholder]="t('health_information') + ' *'"
+            [isMultiple]="true" class="col-span-2">
+          </app-select>
+        </div>
+        <div class="flex justify-end gap-cta">
+          <app-button (clicked)="submitHandler()">
+            <span>{{ t("Print Report") }}</span>
+          </app-button>
+        </div>
+      </form>
+    </div>
+  </app-block-info>
+</ng-container>

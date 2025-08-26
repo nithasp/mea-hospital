@@ -1,0 +1,45 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-info-layout
+		(completeVisit)="onVisitComplete()"
+		[addMultipleCard]="true"
+		(saveAll)="onSaveAll()"
+		[showCompleteVisit]="true"
+		[isLoading]="isSubmitting"
+		[completeButtonText]="
+			(visitDetail.visitStatusValue === opdVisitStatusEnum.DOCTOR_COMPLETE &&
+				currentStaffType === opdStaffTypeEnum.DOCTOR) ||
+			visitDetail.visitStatusValue === opdVisitStatusEnum.COMPLETED
+				? t('Completed')
+				: t('Complete')
+		"
+		[isCompleteVisitLoading]="isCompleteVisitLoading"
+		[lastUpdatedAt]="lastUpdatedAt">
+        <!-- TODO : this pice of code hide for this card AV-2302  -->
+		<!-- <div slotHeaderRight>
+			<div class="flex items-center gap-base">
+				<span
+					class="text-ellipsis whitespace-nowrap overflow-hidden leading-none"
+					matTooltip="Latest Auto Save (Draft) : {{ lastUpdatedAt | commonDateTime }} "
+					matTooltipClass="whitespace-nowrap tooltip-mw-none"
+					>{{ t("Auto Save") }}
+				</span>
+				<app-icon [icon]="'verify-check'" class="text-cyan-default"></app-icon>
+			</div>
+		</div> -->
+		<div class="grid grid-rows-[auto_1fr] gap-xs">
+			<app-appointment-note
+				*ngIf="organizationId"
+				[visitDetail]="visitDetail"
+				[currentStaffType]="currentStaffType"
+				[organizationId]="organizationId"></app-appointment-note>
+			<div class="flex flex-col space-y-md">
+				<app-vitals #vitalsComponentRef [visitDetail]="visitDetail" (showLoader)="isLoading = $event"></app-vitals>
+				<app-nurse-note
+					*ngIf="!isLoading"
+					#nurseNoteComponentRef
+					[currentStaffType]="currentStaffType"
+					[visitDetail]="visitDetail"></app-nurse-note>
+			</div>
+		</div>
+	</app-patient-info-layout>
+</ng-container>

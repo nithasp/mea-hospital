@@ -1,0 +1,13 @@
+:root {
+	.mat-mdc-form-field {
+		&.without-subscript {
+			.mat-mdc-form-field-subscript-wrapper {
+				display: unset;
+			}
+		}
+	}
+}
+
+.width-100 {
+	width: 100%;
+}

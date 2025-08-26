@@ -1,0 +1,63 @@
+.floating-label-container {
+	position: relative;
+
+  input {
+    @apply text-accent-500 #{!important}
+  }
+
+	&.required {
+		label {
+			&::after {
+				content: "*";
+			}
+		}
+
+		&.invalid-form {
+			@apply border-warn-400 text-warn-400 #{!important};
+			color: var(--mdc-outlined-text-field-error-caret-color);
+
+			label {
+				color: var(--mdc-outlined-text-field-error-caret-color) !important;
+			}
+		}
+	}
+
+	&:focus-within {
+		@apply border-2 #{!important};
+	}
+}
+
+// .floating-label-container input {
+// 	width: 100%;
+// 	padding: 8px 12px;
+// 	border: 1px solid #ccc;
+// 	border-radius: 4px;
+// }
+
+.floating-label-container label {
+	position: absolute;
+	top: 8px;
+	left: 12px;
+	transition: 0.2s ease all;
+	pointer-events: none;
+	color: var(--input-label-color);
+}
+
+.floating-label-container input:focus ~ label,
+.floating-label-container label.floating {
+	top: -10px;
+	left: 10px;
+	font-size: 12px;
+	background: white;
+	padding: 0 4px;
+	color: var(--mdc-outlined-text-field-focus-label-text-color);
+}
+
+.floating-label-container:not(:focus-within) label.floating {
+	color: var(--input-label-color);
+}
+
+
+.mdc-floating-label--required::after{
+  color: var(--mdc-outlined-text-field-error-caret-color) !important;
+}

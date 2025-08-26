@@ -1,0 +1,98 @@
+<ng-container *transloco="let t; read: 'inventoryTransferStockIn'">
+  <app-dialog
+		[isLoading]="isLoading"
+    [status]="'danger'"
+		[icon]="'star-fill'"
+    [dialogContentClass]="'!max-h-none'"
+		[templateHeader]="header"
+		[templateContent]="content"
+    [templateFooter]="footer" 
+		[title]="t('favorites')"
+		[isTitleWithIcon]="true">
+	</app-dialog>
+
+  <ng-template #header>
+    <div>
+      {{ t("favorites_description") }}
+    </div>
+  </ng-template>
+
+  <ng-template #content>
+    <section class="flex flex-col gap-sm">
+
+      <div class="w-[30%]">
+        <app-input-text 
+          [elementId]="'favorites-tittle'" 
+          [control]="searchFormControl" 
+          [classField]="'bg-accent-200'"
+          [placeholder]="t('search_here')" 
+          [isSubscript]="false">
+          <app-button [variant]="'icon'" slotPrefix>
+            <app-icon [icon]="'search'" [classRoot]="'text-accent-300'"></app-icon>
+          </app-button>
+        </app-input-text>
+      </div>
+      <hr />
+      <p class="text-h6 text-accent-600">{{ t("all_favorites") }} :</p>
+      
+      <app-generic-table 
+        [cellTemplate]="{
+				  transfer_request_items: transferReqItemsTemplate,
+		  	}" 
+        [class]="'mt-2 h-[calc(56vh)]'" 
+        [isLoading]="isLoading" 
+        [checkboxPosition]="'start'"
+        [isRowSelectable]="true" 
+        [data]="favoritesList" 
+        (pageChanged)="pageChanged($event)"
+        [pageIndex]="pageNumber - 1" 
+        [length]="totalItems" 
+        [isRowClickDisabled]="true"
+        (rowSelectionChanged)="tableRowClicked($event)" 
+        [columns]="columns">
+      </app-generic-table>
+
+      <ng-template #transferReqItemsTemplate let-col="colDef" let-index="index" let-row>
+        <div class="inline-flex items-center justify-between w-full">
+          <app-chip-set 
+              [size]="'md'"
+              [isClickable]="false" 
+              [list]="formatTrItemsChips(row)" 
+              [iconPrefix]="'capsule-pill'" 
+              [iconColor]="'text-primary-default'" 
+              [displayedChipCount]="3">
+          </app-chip-set>
+          <div class="inline-flex items-center gap-2">
+            <app-button [variant]="'stroked'" [size]="'sm'" (clicked)="createOrEditFavorite(row)">
+              <app-icon [icon]="'edit'" [size]="'xs'"></app-icon>
+            </app-button>
+            <app-button [variant]="'stroked'" [size]="'sm'" (clicked)="deleteFavorite(row, index)">
+              <app-icon [icon]="'delete'" [size]="'xs'" [classRoot]="'text-warn-default'"></app-icon>
+            </app-button>
+          </div>
+        </div>
+        
+      </ng-template>
+
+    </section>
+    <hr />
+  </ng-template>
+
+  <ng-template #footer>
+    <section class="flex gap-cta">
+      <app-button (clicked)="createOrEditFavorite()" type="button" color="accent">
+        <app-icon [icon]="'add-new'"></app-icon>
+        <span>{{ t("create_new") }}</span>
+      </app-button>
+      <app-button (clicked)="submitSelectedFavorite()" [isDisabled]="selectedTRItemsFavorites.length === 0">
+        <div class="flex">
+          <span>{{ t("select") }}</span>
+          <ng-container *ngIf="selectedTRItemsFavorites.length > 0">
+            <span> ({{ selectedTRItemsFavorites.length }}) </span>
+          </ng-container>
+        </div>
+      </app-button>
+    </section>
+  </ng-template>
+
+</ng-container>

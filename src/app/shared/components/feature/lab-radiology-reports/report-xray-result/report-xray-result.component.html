@@ -1,0 +1,149 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-card [Rounder]="'0'" [isBorder]="false" [classRoot]="'mat-elevation-z0'" class="h-full">
+		<app-block-info [isCustomContent]="true" [isBlockContent]="true">
+			<div slotBlockTitle>
+				<div class="flex items-center justify-center">
+					<span class="pr-2"> {{ (compareMode ? t("Compare") : t("report")) + ": " + form.value.report_name }} </span>
+				</div>
+			</div>
+			<div slotBlockCta>
+				<div class="flex items-center px-2 gap-1">
+					<app-button
+						[isDisabled]="!historyList[0]?.report_id"
+						[class]="'px-2'"
+						[size]="'sm'"
+						variant="flat"
+						[color]="'accent'"
+						(click)="openPrintReports()">
+						<app-icon icon="print"></app-icon>
+						<span class="text-accent-500">{{ t("Print") }}</span>
+					</app-button>
+
+					<app-input-slide-toggle
+						[isChecked]="true"
+						[size]="'sm'"
+						[title]="t('Compare')"
+						(toggleChange)="compareMode = !compareMode"></app-input-slide-toggle>
+
+					<ng-container *ngIf="compareMode && radiologyItemId">
+						<app-button
+							[color]="'accent'"
+							[size]="'sm'"
+							[isDisabled]="isExcelDownloading"
+							[isLoading]="isExcelDownloading"
+							(clicked)="getCompareResultsExcel(radiologyItemId)">
+							<ng-container *ngIf="!isExcelDownloading">
+								<app-icon [icon]="'excel'" [size]="'sm'"></app-icon>
+							</ng-container>
+						</app-button>
+					</ng-container>
+				</div>
+			</div>
+			<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="isLoading"></app-loader-content>
+		</app-block-info>
+		<ng-container *ngIf="!compareMode">
+			<div class="order-info-container">
+				<div class="row">
+					<div>{{ t("modality") + ": " + form.value.modality }}</div>
+					<div class="flex flex-row align-middle gap-1">
+						<div class="flex flex-row items-center">{{ t("severity") + ": " }}</div>
+						<app-chip-set
+							list="{{ form.value.severity }}"
+							[size]="'md'"
+							[status]="severityColor(form.value.severity || '')"></app-chip-set>
+					</div>
+					<div>{{ t("order_date") + ": " + (form.value.order_date | commonDateTime) }}</div>
+				</div>
+				<div class="row">
+					<div>{{ t("order_no") + ": " + form.value.order_no }}</div>
+					<div>{{ t("department") + ": " + form.value.department }}</div>
+					<div>{{ t("ordering_doctor") + ": " + form.value.ordering_doctor }}</div>
+				</div>
+				<div class="row">
+					<div>{{ t("result_date") + ": " + (form.value.result_date | commonDateTime) }}</div>
+					<div>{{ t("reported_by") + ": " + form.value.reported_by }}</div>
+				</div>
+			</div>
+		</ng-container>
+	</app-card>
+	<ng-container *ngIf="!compareMode">
+		<app-card [Rounder]="'0'" [isBorder]="false" [classRoot]="'mat-elevation-z0'" class="h-full">
+			<app-block-info [isCustomContent]="true" [isBlockContent]="false">
+				<div slotBlockTitle>
+					<div class="flex items-center justify-center">
+						<span class="pr-2">{{ t("Result") }}</span>
+					</div>
+				</div>
+			</app-block-info>
+			<div class="order-result-container">
+				<div class="row">
+					<div>{{ t("indication") }}</div>
+					<div>{{ form.value.indication }}</div>
+				</div>
+				<div class="row">
+					<div>{{ t("finding") }}</div>
+					<div>{{ form.value.findings }}</div>
+				</div>
+				<div class="row">
+					<div>{{ t("impression") }}</div>
+					<div>{{ form.value.impression }}</div>
+				</div>
+				<div class="row">
+					<div>{{ t("image_result") }}</div>
+					<div>
+						<a href="{{ form.value.pacsLink }}">{{ t("url_link") }}</a>
+					</div>
+				</div>
+			</div>
+		</app-card>
+	</ng-container>
+	<ng-container *ngIf="compareMode">
+		<app-card [Rounder]="'0'" [isBorder]="false" [classRoot]="'mat-elevation-z0'">
+			<div>
+				<div *ngIf="compareMode" class="overflow-x-auto" [style]="'min-height: 75vh;'">
+					<div class="flex">
+						<div class="header-cell">{{ t("order_no") + ":" }}</div>
+						<div class="header-cell" *ngFor="let orderNo of orderNos">{{ orderNo }}</div>
+					</div>
+					<div class="flex">
+						<div class="header-cell">{{ t("result_date") + ":" }}</div>
+						<div class="header-cell" *ngFor="let date of resultDates">{{ date | commonDateTime }}</div>
+					</div>
+					<table mat-table [dataSource]="tableData" class="w-full">
+						<ng-container matColumnDef="testName">
+							<th mat-header-cell *matHeaderCellDef class="col-width">{{ t("inv_element") }}</th>
+							<td mat-cell *matCellDef="let element">{{ t(element[0]?.testName) | isEmpty }}</td>
+						</ng-container>
+
+						<ng-container *ngFor="let date of resultDates; let i = index" [matColumnDef]="date">
+							<th
+								mat-header-cell
+								*matHeaderCellDef
+								[ngClass]="{ 'sticky-column': i === 0, 'col-width': i < resultDates.length - 1 }">
+								<div class="flex items-center">
+									<div class="cell-tile pr-2">{{ t("Result") }}</div>
+									<div *ngIf="i === 0">
+										<app-chip-set [status]="'blue'" [list]="'Latest'"></app-chip-set>
+									</div>
+								</div>
+							</th>
+							<td mat-cell *matCellDef="let element" [ngClass]="{ 'sticky-column': i === 0 }">
+								<ng-container *ngIf="element[i]?.testName !== 'image_result'; else imageTemplate">
+									{{ element[i]?.value | isEmpty }}
+								</ng-container>
+
+								<ng-template #imageTemplate>
+									<div class="text-primary-500">
+										<a href="{{ element[i]?.value | isEmpty }}" target="_blank">{{ t("url_link") }}</a>
+									</div>
+								</ng-template>
+							</td>
+						</ng-container>
+						<tr mat-header-row *matHeaderRowDef="columns"></tr>
+						<tr mat-row *matRowDef="let row; columns: columns"></tr>
+					</table>
+				</div>
+			</div>
+		</app-card>
+	</ng-container>
+</ng-container>

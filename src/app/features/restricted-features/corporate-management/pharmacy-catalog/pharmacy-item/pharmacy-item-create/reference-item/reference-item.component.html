@@ -1,0 +1,32 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<form>
+		<mat-card class="mt-4 p-3">
+			<span class="font-medium text-primary-900 text-label2">{{ t("reference_item") }}:</span>
+			<section class="mt-2">
+				<div class="grid-form grid-cols-2 gap-form mt-2">
+				<app-input-text
+					[elementId]="'tmt_tp'"
+					[label]="t('tmt_tp')"
+					[control]="referenceItemFormControl.controls.tmt_tp"
+					[placeholder]="t('tmt_tp')">
+				</app-input-text>
+				</div>
+
+				<div class="grid-form grid-cols-2 gap-form mt-2">
+					<app-input-text
+						[elementId]="'tmt_gp'"
+						[control]="referenceItemFormControl.controls.tmt_gp"
+						[label]="t('tmt_gp')"
+						[placeholder]="t('tmt_gp')">
+					</app-input-text>
+					<app-input-text
+						[elementId]="'ahfs'"
+						[control]="referenceItemFormControl.controls.ahfs"
+						[label]="t('ahfs')"
+						[placeholder]="t('ahfs')">
+					</app-input-text>
+				</div>
+			</section>
+		</mat-card>
+	</form>
+</ng-container>

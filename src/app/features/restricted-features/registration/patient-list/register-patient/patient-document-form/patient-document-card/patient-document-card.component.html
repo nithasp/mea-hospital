@@ -1,0 +1,112 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<ng-container *ngIf="viewData.length || formData.length">
+		<ng-container *ngIf="mode === 'view'; else showLocalData">
+			<div class="flex flex-col gap-sm">
+				<app-block-info-detail
+					*ngFor="let item of viewData; let i = index"
+					[cardImg]="true"
+					[classRoot]="i === editIndex ? 'card-highlighted' : ''"
+					[size]="'no-padding'">
+					<div slotCardImg>
+						<app-attachment-view [attachments]="item.swiperImages"></app-attachment-view>
+					</div>
+					<div class="flex flex-col">
+						<app-text-title [classRoot]="'text-accent-800 text-body2'" [spacingBottom]="'0px'" [isSemiBold]="false">
+							{{ item.evidenceValue | isEmpty }}
+						</app-text-title>
+						<app-text-info [classRoot]="'text-body3'">{{ item.documentName | isEmpty }}</app-text-info>
+					</div>
+					<div class="mr-sm border-l border-hr pl-xs" slotCardAction>
+						<app-progress-status-wrapper
+							[errorMessage]="item.errorMessage"
+							[isSaved]="item.isSaved"
+							[isSaving]="item.isSaving">
+							<app-button (clicked)="onEditClicked(i, item)" [isDisabled]="i === editIndex" [variant]="'icon'">
+								<app-icon [icon]="'edit'"></app-icon>
+							</app-button>
+							<app-button (clicked)="onDeleteClicked(i)" [color]="'warn'" [variant]="'icon'">
+								<app-icon [icon]="'delete'"></app-icon>
+							</app-button>
+						</app-progress-status-wrapper>
+					</div>
+				</app-block-info-detail>
+			</div>
+		</ng-container>
+
+		<ng-template #showLocalData>
+			<div class="flex flex-col gap-sm">
+				<app-block-info-detail
+					*ngFor="let item of formData; let i = index"
+					[cardImg]="true"
+					[classRoot]="i === editIndex ? 'card-highlighted' : ''"
+					[size]="'no-padding'"
+					[isGrow]="true"
+					[headerContentGrow]="true"
+					[isCardBorderNone]="true">
+					<div slotCardImg>
+						<app-attachment-view
+							[id]="item.documents[0]?.idUlid"
+							[showPrint]="true"
+							[attachments]="item.swiperImages"></app-attachment-view>
+					</div>
+					<div class="flex flex-col pr-4">
+						<app-text-title [classRoot]="'text-accent-800 text-body2'" [spacingBottom]="'0px'" [isSemiBold]="false">
+							{{ item.documentName | isEmpty }}
+						</app-text-title>
+						<ng-container>
+							<app-entity-updated-at-info
+								[templateRef]="updatedUserData"
+								[updatedAt]="item.updatedAt"
+								[updatedBy]="item.updatedBy">
+							</app-entity-updated-at-info>
+						</ng-container>
+						<ng-template #updatedUserData let-updatedByUser="updatedByUser">
+							<div class="flex">
+								<div class="text-body3 text-accent-400 flex-1 truncate w-20">
+									{{ t("Updated by") }}
+									<app-person [data]="updatedByUser || currentUser"></app-person>
+									{{ item.updatedAt || currentDate | commonDate : "dd-MM-yyyy HH:mm" | isEmpty }}
+								</div>
+							</div>
+						</ng-template>
+					</div>
+					<div class="mr-sm pl-xs" slotCardAction>
+						<app-progress-status-wrapper
+							[errorMessage]="item.errorMessage"
+							[isSaved]="item.isSaved"
+							[isSaving]="item.isSaving"
+							class="flex items-center justify-end gap-x-xs">
+							<app-button
+								(clicked)="downloadDocument(item)"
+								[variant]="'basic'"
+								[isDisabled]="!item.swiperImages.length">
+								<app-icon [icon]="'download'"></app-icon>
+							</app-button>
+							<app-button
+								(clicked)="openPrintDialog(item)"
+								[variant]="'basic'"
+								[isDisabled]="!item.swiperImages.length">
+								<app-icon [icon]="'print'"></app-icon>
+							</app-button>
+							<div class="flex items-center justify-end gap-x-xs border-l border-hr pl-4">
+								<app-button
+									(clicked)="onEditClicked(i, item)"
+									[isDisabled]="i === editIndex || item.isSaving"
+									[status]="'neutral'">
+									<app-icon [icon]="'edit'" class="text-primary-default"></app-icon>
+								</app-button>
+								<app-button
+									(clicked)="onDeleteClicked(i)"
+									[isDisabled]="item.isSaving"
+									[color]="'warn'"
+									[variant]="'flat'">
+									<app-icon [icon]="'delete'"></app-icon>
+								</app-button>
+							</div>
+						</app-progress-status-wrapper>
+					</div>
+				</app-block-info-detail>
+			</div>
+		</ng-template>
+	</ng-container>
+</ng-container>

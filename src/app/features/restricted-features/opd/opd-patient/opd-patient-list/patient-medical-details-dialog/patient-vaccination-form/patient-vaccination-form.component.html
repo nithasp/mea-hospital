@@ -1,0 +1,92 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-vaccination-card
+		(deleteClicked)="deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[editIndex]="editIndex"
+		[formData]="locallyAddedPatientVaccination"
+		[mode]="isEditMode ? 'edit' : 'view'">
+	</app-patient-vaccination-card>
+
+	<ng-container *ngIf="isEditMode">
+		<ng-container *ngIf="!isLoading; else loader">
+			<app-form-action-wrapper
+				(formAdded)="addNewForm($event)"
+				(formReset)="resetForm()"
+				[validatorFnConfig]="validatorConfig"
+				[group]="patientVaccinationForm"
+				[editIndex]="editIndex"
+				[showAddMoreOption]="showAddMoreOption">
+				>
+				<div form class="grid grid-cols-3 gap-form">
+					<div>
+						<app-input-text
+							[control]="patientVaccinationForm.controls.vaccineName"
+							[label]="t('Vaccine Name')"
+							[placeholder]="t('Vaccine Name')"></app-input-text>
+					</div>
+					<div>
+						<app-input-text
+							[control]="patientVaccinationForm.controls.batchNum"
+							[label]="t('Lot/Batch')"
+							[placeholder]="t('Lot/Batch')"></app-input-text>
+					</div>
+					<div>
+						<app-input-text
+							[control]="patientVaccinationForm.controls.dose"
+							[label]="t('Dose')"
+							[placeholder]="t('Dose')"></app-input-text>
+					</div>
+					<div>
+						<app-select
+							(selectionChanged)="routeSelection($event)"
+							[control]="patientVaccinationForm.controls.vaccinationRouteId"
+							[isAsyncData]="false"
+							[label]="t('Route')"
+							[options]="vaccinationRouteOption"
+							[placeholder]="t('Route')"
+							[isSearchable]="true"
+							class="w-full">
+						</app-select>
+					</div>
+					<div>
+						<app-input-text
+							[control]="patientVaccinationForm.controls.age"
+							[label]="t('Age')"
+							[placeholder]="t('Age')"></app-input-text>
+					</div>
+					<div>
+						<app-input-date
+							[control]="patientVaccinationForm.controls.vaccinatedAt"
+							[label]="t('Date of Vaccination')"
+							[errorRequired]="t('Date is required')"
+							[placeholder]="t('Date of Vaccination')"></app-input-date>
+					</div>
+					<div>
+						<app-input-radio
+							(selectionChanged)="onChangeSourceType($event)"
+							[control]="patientVaccinationForm.controls.vaccinationSourceId"
+							[data]="sourceData"
+							[isSubscript]="false"
+							[isTextNormal]="true"
+							[label]="t('Source')"></app-input-radio>
+					</div>
+					<div>
+						<app-input-text
+							[control]="patientVaccinationForm.controls.vaccinatedBy"
+							[label]="t('Vaccination By')"
+							[placeholder]="t('Vaccination By')"></app-input-text>
+					</div>
+					<div class="col-span-full">
+						<app-input-textarea
+							[control]="patientVaccinationForm.controls.note"
+							[label]="t('Note')"
+							[placeholder]="t('Note')"></app-input-textarea>
+					</div>
+				</div>
+			</app-form-action-wrapper>
+		</ng-container>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</ng-container>
+</ng-container>

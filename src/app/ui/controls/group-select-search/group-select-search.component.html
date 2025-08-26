@@ -1,0 +1,114 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<div [class.group-disabled]="isDisabled" class="group-control-root size-{{ size }} {{ classRoot }}">
+		<ng-container [formGroup]="group">
+			<ng-container *ngIf="dropdownSide === 'left'">
+				<app-select
+					*ngIf="items.length > 1"
+					[apiCall]="apiCall"
+					(selectionChanged)="handleSelectionChange($event)"
+					[control]="isMultiple ? group.controls.selectedItemIds : group.controls.selectedItemId"
+					[isAsyncData]="false"
+					[isClearable]="false"
+					[isDisabled]="isDisabled"
+					[isInline]="true"
+					[isPaginatedData]="false"
+					[isSearchable]="false"
+					[showMultiLabelName]="showMultiLabelName"
+					[options]="items"
+					[isSubscript]="false"
+					[size]="size"
+					[elementId]="'group-select-main'"
+					[isMultiple]="isMultiple"
+					[showCheckbox]="showCheckbox"
+					[placeholder]="isMultiple ? placeholder : ''"
+					class="mat-select-combo"
+					[optionTemplateRef]="optionParentTemplateRef"></app-select>
+				<span *ngIf="items.length === 1" class="flex items-center px-xs">{{
+						(items[0].displayValue$ | async) || items[0].value
+					}}</span>
+				<span class="group-separator flex-shrink-0"></span>
+			</ng-container>
+			<ng-container *ngIf="type !== 'select'; else showSelect">
+				<div class="flex items-center">
+					<app-icon
+						*ngIf="showSearchIcon"
+						[classRoot]="'text-accent-300'"
+						[icon]="'search'"
+						[isDisabled]="isDisabled || (isMultiple && !group.controls.selectedItemIds.value?.length)"
+						[size]="'sm'"
+						class="w-7 h-7 inline-flex justify-center items-center"
+						slotSuffix>
+					</app-icon>
+					<app-input-text
+						(valueChanged)="handleValueChange()"
+						[classField]="'mat-input-combo ' + inputTextClassField"
+						[control]="group.controls.searchText"
+						[isDisabled]="isInputTextDisabled"
+						[listenValueChange]="listenValueChange"
+						[isSubscript]="true"
+						[placeholder]="inputTextPlaceholder || placeholder || t('Search')"
+						[size]="size"
+						[type]="type"
+						[label]="label">
+					</app-input-text>
+				</div>
+			</ng-container>
+			<ng-container *ngIf="dropdownSide === 'right'">
+				<app-select
+					*ngIf="items && items.length > 1"
+					(selectionChanged)="handleSelectionChange($event)"
+					[control]="isMultiple ? group.controls.selectedItemIds : group.controls.selectedItemId"
+					[isAsyncData]="false"
+					[isClearable]="false"
+					[isDisabled]="isDisabled"
+					[isInline]="true"
+					[isPaginatedData]="false"
+					[isSearchable]="false"
+					[showMultiLabelName]="showMultiLabelName"
+					[options]="items"
+					[isSubscript]="false"
+					[size]="size"
+					[elementId]="'group-select-main'"
+					[isMultiple]="isMultiple"
+					[showCheckbox]="showCheckbox"
+					[placeholder]="isMultiple ? placeholder : ''"
+					[excludeSelectedItems]="excludeSelectedItems"
+					[excludeItems]="excludeItems"
+					class="mat-select-combo"></app-select>
+				<span *ngIf="items && items.length === 1" class="flex items-center px-xs">{{
+						(items[0].displayValue$ | async) || items[0].value
+					}}</span>
+			</ng-container>
+			<ng-template #showSelect>
+				<app-select
+					#secondSelect
+					class="w-full group-select"
+					(selectionChanged)="onSelectionChange($event)"
+					[apiCall]="apiCall"
+					[apiCallV2]="apiCallV2"
+					[isV2Apis]="isV2Apis"
+					[isAsyncData]="isAsyncData"
+					[optionTemplateRef]="optionTemplateRef"
+					[options]="options"
+					[isReset]="isResetAutocomplete"
+					[isDependent]="isDependent"
+					[isEdit]="isEdit"
+					[isPaginatedData]="isPaginatedData"
+					[isSearchable]="isSearchable"
+					[isClearable]="isClearable"
+					[isDropdownPanel]="isDropdownPanel"
+					[control]="control"
+          [excludeSelectedItems]="excludeSelectedItems"
+          [excludeItems]="excludeItems"
+					[elementId]="'grp-select-sub'"
+					[placeholder]="''"></app-select>
+			</ng-template>
+		</ng-container>
+	</div>
+
+	<!-- Note: Uncomment and use below div to add validation error / hint text -->
+	<div class="form-field-subscript-wrapper" *ngIf="group.controls.searchText.hasError('pattern')">
+		<mat-error *ngIf="group.controls.searchText.hasError('pattern')">{{ t("Please provide valid value") }}</mat-error>
+		<!-- <mat-error>Error message</mat-error> -->
+	</div>
+</ng-container>

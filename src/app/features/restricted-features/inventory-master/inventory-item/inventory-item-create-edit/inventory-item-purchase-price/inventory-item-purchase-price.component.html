@@ -1,0 +1,119 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+	<div class="mt-4">
+		<app-card class="">
+			<div class="p-2">
+				<div class="flex justify-between items-center">
+					<span class="font-medium text-primary-900 text-label2">{{ t("purchase_price") }}:</span>
+					<app-button [color]="'accent'" *ngIf="!isView" (clicked)="onCheckHistoryLog()">
+						<app-icon [icon]="'history'" [classRoot]="'text-primary-default'" [size]="'xs'" />
+						<span class="text-accent-500">{{ t("history_log") }}</span>
+					</app-button>
+				</div>
+
+				<div class="mt-4" *ngIf="!isView; else viewModeTemplate">
+					<div class="flex gap-3">
+						<app-input-text
+							class="w-1/2"
+							[type]="'number'"
+							[placeholder]="t('standard_price')"
+							[label]="t('standard_price')"
+							[isSubscript]="false"
+							[control]="purchasePriceForm.controls.standard_price" />
+
+						<app-input-text
+							class="w-1/2"
+							[type]="'number'"
+							[placeholder]="t('reference_price')"
+							[label]="t('reference_price')"
+							[isSubscript]="false"
+							[control]="purchasePriceForm.controls.reference_price" />
+					</div>
+					<span class="px-xs text-body3">
+						{{ t("last_purchase_price") }} :
+						{{ purchasePriceForm.controls.last_purchase_price.value | isEmpty }}
+					</span>
+					<div class="w-1/2 mt-sm">
+						<div class="flex gap-3 items-center">
+							<app-text-info [title]="t('cost_type')">
+								<app-input-radio
+									[isSubscript]="false"
+									[data]="costTypeOptions"
+									[control]="purchasePriceForm.controls.cost_type" />
+							</app-text-info>
+
+							<app-input-text
+								[isSubscript]="false"
+								(blurEvent)="onFixedCostInputBlurEvent()"
+								[control]="fixedUnitCost"
+								[type]="'number'"
+								class="w-full"
+								[placeholder]="t('fixed_unit_cost')"
+								[label]="t('fixed_unit_cost')" />
+						</div>
+					</div>
+
+					<div class="bg-primary-highlight h-[50px] flex mt-4">
+						<div class="p-2 flex gap-4">
+							<div class="flex flex-col">
+								<span>{{ t("item_cost") }}:</span>
+								<span class="font-semibold text-accent-900">
+									{{ itemCostPrice | isEmpty }}
+								</span>
+							</div>
+							<div class="flex flex-col">
+								<span>{{ t("inventory_price") }}:</span>
+								<span class="font-semibold text-accent-900">
+									{{ inventoryPrice | isEmpty }}
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<ng-template #viewModeTemplate>
+					<div class="mt-4">
+						<div class="flex gap-3">
+							<app-text-info class="w-1/2" [title]="t('standard_price')">
+								{{ itemDetails.standard_price | isEmpty }}
+							</app-text-info>
+							<app-text-info class="w-1/2" [title]="t('reference_price')">
+								{{ itemDetails.reference_price | isEmpty }}
+							</app-text-info>
+						</div>
+
+						<div class="w-1/2">
+							<div class="flex gap-3 items-center">
+								<app-text-info [title]="t('cost_type')">
+									<app-input-radio [isSubscript]="false" [data]="costTypeOptions" />
+								</app-text-info>
+
+								<app-text-info class="ml-4" [title]="t('fixed_unit_cost')">
+									{{ itemDetails.fixed_unit_cost | isEmpty }}
+								</app-text-info>
+							</div>
+						</div>
+
+						<div class="bg-primary-highlight h-[50px] flex mt-4">
+							<div class="p-2 flex gap-4">
+								<div class="flex flex-col">
+									<span>{{ t("item_cost") }}:</span>
+									<span class="font-semibold text-accent-900">
+										{{ itemDetails.item_cost | isEmpty }}
+									</span>
+								</div>
+								<div class="flex flex-col">
+									<span>{{ t("inventory_price") }}:</span>
+									<span class="font-semibold text-accent-900">
+										{{ itemDetails.inventory_price | isEmpty }}
+									</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</ng-template>
+			</div>
+		</app-card>
+	</div>
+
+	<app-purchase-history-log-prices #purchaseHistoryLogPrice></app-purchase-history-log-prices>
+</ng-container>

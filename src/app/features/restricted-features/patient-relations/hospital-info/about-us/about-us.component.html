@@ -1,0 +1,28 @@
+<hospital-info-layout [isLoading]="isLoading" [lastUpdatedDate]="lastUpdatedDate" (onSave)="updateAboutUsContent()">
+	<ng-container *transloco="let t; read: 'cms'">
+		<div class="card-detail" [formGroup]="aboutUsFormGroup">
+			<p class="fw-500 header-title p-2 mb-0">{{ t("Hospital Information") }}</p>
+			<div class="card-detail-title text-md fw-500">{{ t("Image Cover") }}</div>
+
+			<div class="card-detail-box vw-40">
+				<app-upload-image
+					[uploadUrl]="UploadApiUrl"
+					[ImagePath]="aboutUsFormGroup.get('cover_img_local')?.value"
+          (uploadFileSizeError)="handleUploadError()"
+					(imageUploaded)="handleImageUploaded($event)"></app-upload-image>
+          <ng-container *ngIf="hasUploadError">
+            <p class="text-warn-default text-label4">{{t('fileSizeError', {size: 2})}}</p>
+          </ng-container>
+			</div>
+
+			<div class="card-detail-title text-md fw-500">{{ t("Content Body") }}</div>
+			<div class="card-detail-box">
+				<app-text-editor-cms
+					#editor
+					formControlName="content"
+					[content]="richTextContent"
+					(contentChange)="onRichTextChange($event)"></app-text-editor-cms>
+			</div>
+		</div>
+	</ng-container>
+</hospital-info-layout>

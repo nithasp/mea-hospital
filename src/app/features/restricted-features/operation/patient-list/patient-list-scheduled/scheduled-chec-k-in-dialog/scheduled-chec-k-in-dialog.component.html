@@ -1,0 +1,90 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<app-dialog
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('details')"
+		[description]="t('check-in-description')">
+	</app-dialog>
+
+	<ng-template #content>
+		<hr />
+		<div class="w-full">
+			<section class="grid grid-cols-2 gap-form">
+				<div class="w-full">
+					<section class="flex flex-row justify-between">
+						<section class="flex flex-col truncate">
+							<span class="ml-2 text-body3">{{ t("patient_id") }}</span>
+							<span class="ml-2 text-body2 truncate cursor-pointer">{{ data.checkInData.patient_id }}</span>
+						</section>
+						<app-text-info [title]="t('VN/AN')" class="pl-2">
+							{{ data.checkInData.visit_no | isEmpty }}
+						</app-text-info>
+					</section>
+				</div>
+				<app-text-info [title]="t('patient_name')" class="pl-2">
+					{{ data.checkInData.patient_name | isEmpty }}
+				</app-text-info>
+
+				<app-text-info [title]="t('order_id')" class="pl-2">
+					{{ data.checkInData.id | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('or_request_type')" class="pl-2">
+					{{ data.checkInData.or_request_type.name | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('scheduled_date')" class="pl-2">
+					{{ data.checkInData.preferred_date + ", " + data.checkInData.preferred_time | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('payment')" class="pl-2">
+					{{ "SP CC +3" | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('or_room')" class="pl-2"> {{ room | isEmpty }} </app-text-info>
+				<app-text-info [title]="t('hospital_clinic')" class="pl-2">
+					{{ data.checkInData.hospital_name | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('department')" class="pl-2">
+					{{ data.checkInData.department_name | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('station_ward')" class="pl-2">
+					{{ data.checkInData.nurse_station_name | isEmpty }}
+				</app-text-info>
+
+				<section class="flex flex-col">
+					<span class="ml-2 text-body3">{{ t("or_status") }}</span>
+          <app-or-request-status [or_request_status]="data.checkInData.or_request_status" [cancel_request_note]="data.checkInData.cancel_request_note"></app-or-request-status>
+				</section>
+				<section class="flex flex-col">
+					<span class="ml-2 text-body3">{{ t("appointment_status") }}</span>
+          <app-or-appointment-status [or_apt_status]="data.checkInData.or_apt_status" [cancel_request_note]="data.checkInData.cancel_request_note"></app-or-appointment-status>
+				</section>
+
+				<app-text-info [title]="t('surgeon_name')" class="pl-2">
+					{{ data.checkInData.surgeon_name | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('operation_name')" class="pl-2">
+					{{ data.checkInData.operation | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('anesthetists')" class="pl-2">
+					{{ data.checkInData.anesthetists[0]?.anesthetist_name | isEmpty }}
+				</app-text-info>
+			</section>
+		</div>
+		<!-- <hr /> -->
+	</ng-template>
+	<ng-template #footer>
+		<div>
+			<app-button
+				[classRoot]="'!bg-accent-200 !border-none  '"
+				type="button"
+				variant="stroked"
+				class="mr-2"
+				(clicked)="viewClicked(data.checkInData.id)">
+				<app-icon [icon]="'note'" [color]="'primary'"></app-icon>
+				<span class="text-accent-700">{{ t("view") }}</span>
+			</app-button>
+			<app-button (clicked)="onCheckIn()" [isLoading]="isLoading">
+				<app-icon [icon]="'check-in'" [color]="'primary'"></app-icon>
+				<span>{{ t("Check-In") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

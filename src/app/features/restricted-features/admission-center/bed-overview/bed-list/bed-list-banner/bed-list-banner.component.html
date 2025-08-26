@@ -1,0 +1,53 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+	<ng-container>
+		<app-profile-header>
+      <div class="flex text-accent-900 font-bold">
+				<app-page-filters
+            [filterConfig]="filterConfig"
+            [filterFormData]="sessionFilterData"
+            (filtersChanged)="handleFilters($event)"
+            (filtersEmpty)="isFilterEmpty = $event"
+            (filtersReset)="pageFilterReset($event)"
+            [listingTileEnum]="listingTileEnum.BED_OVERVIEW">
+          </app-page-filters>
+			</div>
+			<div class="flex flex-row items-center">
+
+          <app-select
+            class="w-[230px]"
+            [control]="selectedHospitalControl"
+            [isSubscript]="false"
+            [elementId]="'bed-hospital'"
+            [apiCall]="hospitalsDropdownApi"
+            [isAsyncData]="true"
+            (selectionChanged)="hospitalSelectedChanges($event)"
+            [label]="t('hospital')"
+            [placeholder]="t('select_hospital')">
+          </app-select>
+
+          <app-btn-checbox-filter
+            class="ml-4"
+            [filterConfig]="roomTypeFilterConfig"
+            [resetFilter]="resetBtnFilter"
+            [showSearch]="false"
+            (filterChanges)="roomTypeFilterEmit($event)">
+          </app-btn-checbox-filter>
+      </div>
+      <div slotProfileCTA>
+				<div class="flex gap-cta items-center">
+          <div class="flex items-center">
+            <span class="text-body2"> {{t('bed_occupancy_status')}} </span>
+             <app-chip-set [classRoot]="'mr-2'" [list]="catalogChips" [displayedChipCount]="catalogChips.length"
+             [isClickable]="true" (chipItemClicked)="selectingStatus($event)"
+             [isScrollChip]="true" [size]="'lg'"
+             [size]="'xxl'"
+             [scrollableChipWidth]="'100%'"></app-chip-set>
+          </div>
+          <!-- <app-button [color]="'accent'">
+            <span>{{ t("List") }}</span>
+          </app-button> -->
+        </div>
+      </div>
+		</app-profile-header>
+	</ng-container>
+</ng-container>

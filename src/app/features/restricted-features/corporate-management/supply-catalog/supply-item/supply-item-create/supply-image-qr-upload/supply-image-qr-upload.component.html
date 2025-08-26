@@ -1,0 +1,34 @@
+<ng-container *transloco="let t; read: 'corpSupplyCatalog'">
+	<form class="mt-2" [formGroup]="baseInfoFormControl">
+		<app-card>
+			<div class="p-4 grid-form grid-cols-2 gap-form mt-2">
+				<section>
+					<span class="font-medium text-primary-900 text-label2 pb-4">{{ t("uploaded_image_label") }}:</span>
+
+					<div class="mt-2">
+						<app-file-upload-gallery
+							[uploadDocumentEnum]="uploadDocumentEnum.SUPPLY_IMAGE_UPLOAD"
+							[isDuplicateCreate]="isDuplicateCreate"
+							[control]="baseInfoFormControl.controls.image_files"
+							[maxUploads]="4"></app-file-upload-gallery>
+					</div>
+				</section>
+
+				<section>
+					<span class="font-medium text-primary-900 text-label2 pb-4">{{ t("upload_qr_code") }}:</span>
+
+					<div class="mt-2">
+						<app-file-upload-gallery
+							(imageSelected)="orFileUploading()"
+							[isShowFileUploader]="showQRFileUploads"
+							[uploadDocumentEnum]="uploadDocumentEnum.SUPPLY_QR_UPLOAD"
+							[isDuplicateCreate]="isDuplicateCreate"
+							[control]="baseInfoFormControl.controls.qr_file"
+							(imageDeleted)="fileDeleting()"
+							[maxUploads]="1"></app-file-upload-gallery>
+					</div>
+				</section>
+			</div>
+		</app-card>
+	</form>
+</ng-container>

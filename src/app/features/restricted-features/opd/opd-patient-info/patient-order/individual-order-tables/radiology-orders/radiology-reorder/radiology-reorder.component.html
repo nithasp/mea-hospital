@@ -1,0 +1,73 @@
+<ng-container *transloco="let t; read: 'opd'">
+<app-individual-order-tables
+[isReorder]="true"
+[catalogId]="'radiology'"
+[title]="'radiology'"
+[titleIcon]="'x-ray-symbol'"
+[itemsCount]="rowsData.length"
+[mode]="mode"
+>
+<ng-container slotTable>
+  <app-generic-form-table
+    class="mt-2 catalog-form-table"
+    [isLoading]="isLoading"
+    [columns]="columns"
+    [rawData]="formValues"
+    [formData]="rowsData"
+    [showPaginator]="false"
+    [isFullBorder]="true"
+		[isRowSelectable]="!isPreOrder"
+    [checkboxPosition]="'start'"
+    [isRowClickDisabled]="true"
+    (rowSelectionChanged)="tableRowClicked($event)"
+    [cellTemplate]="{
+      radiology_id: investigationName,
+      modality_name: valueTemplate,
+      instruction: instructionTemplate,
+      order_id: valueTemplate,
+      severity_id: severityTemplate,
+      ordered_by: orderedByTemplate,
+      price: priceTemplate,
+    }">
+  </app-generic-form-table>
+  <ng-template #investigationName let-col="colDef" let-index="index" let-row>
+    <div class="flex flex-col px-3">
+      <span class="text-body3">{{ row.controls.radiology_item_name.value }}</span>
+      <span class="text-primary-500 text-bold text-body4">{{ row.controls.radiology_item_id.value }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template #valueTemplate let-col="colDef" let-index="index" let-row>
+		{{ row.controls[col.fieldId].value | isEmpty }}
+	</ng-template>
+
+  <ng-template #instructionTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+			{{ row.controls.instruction.value }}
+  </ng-template>
+</ng-container>
+
+<ng-template #severityTemplate let-col="colDef" let-index="index" let-row>
+  <app-chip-status
+				[size]="'md'"
+				[isClickable]="false"
+				[activeStatusText]="getActiveSeverity(row.controls?.severity_id?.value)?.value ?? 0"
+				[activeStatus]="getActiveSeverity(row.controls?.severity_id?.value)?.status ?? 'success'"
+				[activeStatusIconShow]="true"
+				[activeStatusIcon]="getActiveSeverity(row.controls?.severity_id?.value)?.iconPrefix ?? 'priority-normal'"
+			>
+			</app-chip-status>
+</ng-template>
+
+<ng-template #orderedByTemplate let-col="colDef" let-index="index" let-row>
+  {{ row.controls.created_by.value | isEmpty }}
+</ng-template>
+
+<ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+  <div class="flex flex-row justify-between">
+    <span>
+      {{ row.controls.price.value | formatPrice }}
+    </span>
+    </div>
+    </ng-template>
+</app-individual-order-tables>
+</ng-container>

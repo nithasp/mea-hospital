@@ -1,0 +1,46 @@
+<ng-container *transloco="let t; read: 'setting'">
+  <app-dialog [isLoading]="isLoading" [icon]="!data.isEditMode && data.id ? 'document' : 'income-type'"
+    [templateContent]="content" [templateFooter]="footer"
+    [title]="!data.isEditMode && data.id ? t('view_room_type') : t('add/edit_room_type')">
+  </app-dialog>
+
+  <ng-template class="max-h-none" #content>
+    <form class="flex gap-2 border-y border-hr pt-3" [formGroup]="formGroup">
+      <app-input-text *ngIf="!!data.isEditMode && !!data.id" [isDisabled]="true" [control]="formGroup.controls.id" class="w-1/6"
+        [label]="t('id')">
+      </app-input-text>
+      <app-input-text [elementId]="'room_type'" [control]="formGroup.controls.room_type" class="w-3/6"
+        [placeholder]="t('enter_room_type')" [label]="t('room_type')">
+      </app-input-text>
+      <app-input-slide-toggle class="mt-2" [control]="formGroup.controls.is_active" [size]="'md'" [title]="t('active')"></app-input-slide-toggle>
+    </form>
+  </ng-template>
+
+  <ng-template #footer>
+    <div *ngIf="!!data.isEditMode && !!data.id; else isAdd" class="flex mb-5 w-full justify-between">
+      <app-update-at-info-v2 [updatedAt]="updated_at" [updatedBy]="updated_by"></app-update-at-info-v2>
+      <section class="flex gap-cta">
+        <app-button [mat-dialog-close]="false" type="button" color="accent">
+          <app-icon [icon]="'cancel'"></app-icon>
+          <span>{{ t('cancel') }}</span>
+        </app-button>
+        <app-button (clicked)="updateRoomType()">
+          <app-icon [icon]="'save'"></app-icon>
+          <span>{{ t("Save") }}</span>
+        </app-button>
+      </section>
+    </div>
+    <ng-template #isAdd>
+      <div class="flex gap-cta">
+        <app-button [mat-dialog-close]="false" type="button" color="accent">
+          <app-icon [icon]="'cancel'"></app-icon>
+          <span>{{ t('cancel') }}</span>
+        </app-button>
+        <app-button (clicked)="addRoomType()">
+          <app-icon [icon]="'add-new'"></app-icon>
+          <span>{{ t("add") }}</span>
+        </app-button>
+      </div>
+    </ng-template>
+  </ng-template>
+</ng-container>

@@ -1,0 +1,99 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100' + (isFullHeight ? ' h-full ' : ' h-[90%] ')">
+		<div slotCardTitle class="flex justify-between w-full">
+			<span>{{ t("active_status") }}</span>
+			<div>
+				<ng-container *ngIf="showInactiveNote; else justToggleTemplate">
+					<app-input-slide-toggle
+						[isChecked]="false"
+						[isToggleGray]="true"
+						[size]="'sm'"
+						[elementId]="'active_status_toggle'"
+						[popoverTriggerFor]="active_status_inactive"
+						popoverTriggerOn="click"
+						[control]="isActiveControl"
+						(toggleChange)="showActiveStatus($event)">
+					</app-input-slide-toggle>
+				</ng-container>
+
+				<ng-template #justToggleTemplate>
+					<app-input-slide-toggle
+						[isChecked]="false"
+						[isToggleGray]="true"
+						[size]="'sm'"
+						[elementId]="'active_status_toggle'"
+						[control]="isActiveControl"
+						(toggleChange)="showActiveStatus($event)">
+					</app-input-slide-toggle>
+				</ng-template>
+			</div>
+		</div>
+		<div slotCardContent>
+			<ng-container *ngIf="showInactiveNote; else justDateTemplate">
+				<ng-container
+					*ngIf="isActiveControl.value === 'Y' || isActiveControl.value === true; else activeStatusInactive">
+					<section class="grid-cols-1 gap-form grid-form">
+						<app-input-date
+							[classRoot]="'w-full '"
+							class="!bg-white"
+							[isSubscript]="dateControl.invalid"
+							[elementId]="'start-dt'"
+							[control]="dateControl"
+							[label]="t('start_date')">
+						</app-input-date>
+					</section>
+				</ng-container>
+				<ng-template #activeStatusInactive>
+					<p class="text-label4 text-accent-400 pb-2">{{ t("inactive_tip") }}</p>
+					<hr class="col-span-full border-hr-darker pb-2" />
+					<p class="text-label2 text-accent-400">{{ t("inactive_note") }}</p>
+					<p class="">{{ noteControl.value | isEmpty }}</p>
+				</ng-template>
+			</ng-container>
+
+			<ng-template #justDateTemplate>
+				<section class="grid-cols-1 gap-form grid-form">
+					<app-input-date
+						[classRoot]="'w-full '"
+						class="!bg-white"
+						[isSubscript]="dateControl.invalid"
+						[elementId]="'start-dt'"
+						[control]="dateControl"
+						[label]="t('start_date')">
+					</app-input-date>
+				</section>
+			</ng-template>
+		</div>
+	</app-card-inner>
+
+	<app-popover
+		#active_status_inactive="popover"
+		[fixedWidth]="350"
+		[isCustomHTML]="true"
+		[isPopoverVisible]="isActiveStatusPopover"
+		(closed)="popOverClosed()"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'center']"
+		[classList]="''">
+		<div class="p-md grid-form grid-cols-1 gap-form">
+			<p>{{ t("Please_fill_in_the_note_after_inactivation") }}</p>
+			<app-input-textarea
+				[rows]="7"
+				[maxLength]="descMaxChar"
+				[elementId]="'status_inactive_note'"
+				[isSubscript]="false"
+				[classField]="'!bg-white'"
+				[isLength]="false"
+				[control]="noteControl"
+				[label]="t('inactive_note')"
+				[placeholder]="t('inactive_note')">
+			</app-input-textarea>
+			<div class="w-full mt-2 flex justify-end">
+				<app-button [isDisabled]="!noteControl.valid" (clicked)="onSaveActiveStatus()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</app-popover>
+</ng-container>

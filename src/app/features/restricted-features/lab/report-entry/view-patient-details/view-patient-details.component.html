@@ -1,0 +1,143 @@
+<ng-container>
+	<app-card class="h-full overflow-auto col-span-10" [classRoot]="'card-table'">
+		<app-block-info>
+			<div slotBlockTitle>Lab Report</div>
+			<div slotBlockCta>
+				<app-button
+					[size]="'sm'"
+					[color]="'accent'"
+					variant="flat"
+					(clicked)="openPrintReports({ examination_id: idExam })">
+					<app-icon icon="print"></app-icon>
+					Prints
+				</app-button>
+			</div>
+			<div class="custom-card-top-bar">
+				<div class="flex">
+					<app-filter-checkbox
+						filterName="lab_class_id"
+						[filterItems]="filterInvestigationClassItems"
+						title="Investigation Class"
+						supTitle="Investigation Class"
+						[isFilterOpen]="currentOpenFilter === 'lab_class_id'"
+						(filterToggled)="onFilterToggled($event)"
+						(filterApply)="onFilterApply($event)"
+						class="mx-1">
+					</app-filter-checkbox>
+					<app-filter-checkbox
+						filterName="severity"
+						[filterItems]="filterSeverityTypeItems"
+						[title]="'Severity Type'"
+						[supTitle]="'Severity Type'"
+						[isFilterOpen]="currentOpenFilter === 'severity'"
+						(filterToggled)="onFilterToggled($event)"
+						(filterApply)="onFilterApply($event)"
+						class="mx-1">
+					</app-filter-checkbox>
+				</div>
+				<div>
+					<app-button class="ml-1" [variant]="'teritary'" [size]="'sm'">
+						<app-icon [classRoot]="'text-primary-default'" [icon]="'department'" [size]="'xs'"></app-icon>
+						<span>{{ department }}</span>
+					</app-button>
+
+					<app-button class="ml-1" [variant]="'teritary'" [size]="'sm'">
+						<app-icon [classRoot]="'text-primary-default'" [icon]="'doctor'" [size]="'xs'"></app-icon>
+						<span>{{ doctorName }}</span>
+					</app-button>
+				</div>
+			</div>
+		</app-block-info>
+
+		<app-generic-table
+			[cellTemplate]="{
+				report_created_at: reportedDate,
+				title: itemName,
+				severity: priorityCol,
+				action: action,
+				created_at: datetimeTemplate,
+				status: resultType
+			}"
+			(pageChanged)="pageChanged($event)"
+			(sortChanged)="sortChanged($event)"
+			[columns]="columns"
+			[data]="data"
+			[elementId]="'lab-report-list'"
+			[isPageSizeHidden]="true"
+			[isFilterEmpty]="isFilterEmpty"
+			[isLoading]="isLoading"
+			[isRowHover]="true"
+			[isResultItemCountVisible]="true"
+			[length]="totalItems"
+			[pageIndex]="pageNumber - 1"
+			(onColumnChange)="openTableSettings()"></app-generic-table>
+
+		<ng-template #datetimeTemplate let-col="colDef" let-index="index" let-row>
+			<div class="modality-item">
+				<p>{{ row.created_at | commonDateTime }}</p>
+			</div>
+		</ng-template>
+
+		<ng-template #itemName let-col="colDef" let-index="index" let-row>
+			<div class="flex items-center">
+				{{ row.title }}
+				<app-icon
+					*ngIf="row.is_reprocess"
+					class="ic-reprocess"
+					[icon]="'ic-repeat'"
+					[color]="'primary'"
+					[size]="'sm'"></app-icon>
+			</div>
+		</ng-template>
+
+		<ng-template #priorityCol let-col="colDef" let-index="index" let-row>
+			<app-chip-status
+				[activeStatusText]="getSeverityStatusText(row.severity)"
+				[activeStatus]="getSeverityStatusValue(row.severity)"
+				[isClickable]="false">
+			</app-chip-status>
+		</ng-template>
+
+		<ng-template #reportedDate let-col="colDef" let-index="index" let-row>
+			{{ row.report_created_at | commonDateTime }}
+		</ng-template>
+
+		<ng-template #resultType let-col="colDef" let-index="index" let-row>
+			{{ sliceStatus(row.status) }}
+		</ng-template>
+
+		<ng-template #action let-col="colDef" let-index="index" let-row>
+			<div class="flex">
+				<app-button
+					class="mr-2"
+					[size]="'sm'"
+					[status]="getButtonStatus(row)"
+					[isDisabled]="getDisableStatus(row)"
+					(click)="handleButtonClick(row, row.reports.id)">
+					<app-icon [icon]="'report-details'" [color]="'primary'" [size]="'sm'"></app-icon>
+					<span>Report</span>
+				</app-button>
+				<app-button
+					[variant]="'icon'"
+					[isDisabled]="getDisableStatus(row)"
+					[color]="'accent'"
+					class="ml-1"
+					[size]="'sm'"
+					(click)="
+						row.status === LabStatusEnum.MANUAL_REPORTED || row.status === LabStatusEnum.LIS_REPORTED
+							? openPrintReports(row)
+							: null
+					">
+					<app-icon
+						[icon]="'print'"
+						[classRoot]="
+							row.status === LabStatusEnum.MANUAL_REPORTED || row.status === LabStatusEnum.LIS_REPORTED
+								? 'text-primary-default'
+								: 'text-muted'
+						"
+						[size]="'sm'"></app-icon>
+				</app-button>
+			</div>
+		</ng-template>
+	</app-card>
+</ng-container>

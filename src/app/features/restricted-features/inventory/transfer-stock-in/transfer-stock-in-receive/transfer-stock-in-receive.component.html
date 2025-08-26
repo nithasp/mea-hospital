@@ -1,0 +1,181 @@
+<ng-container *transloco="let t; read: 'inventoryTransferStockIn'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+   
+    <section class="flex justify-between mb-4">
+      <section>
+        <app-button (clicked)="routeToBack()" [status]="'white'">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+    </section>
+
+    <section>
+      <ng-container *ngIf="!isLoading; else loader">
+        <app-block-info [contentClass]="'bg-white'">
+          <div slotBlockTitle>{{t("transfer_request")}}</div>
+          <div class="grid grid-cols-3 gap-4">
+            <app-text-info [elementId]="'transfer-request-no'" [title]="t('transfer_request_no') + ' : '">
+              {{trStockInDetails.tr_number | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'requested-from'" [title]="t('requested_from') + ' : '">
+              {{trStockInDetails.requested_stock.stock_name | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'department'" [title]="t('department') + ' : '">
+              {{trStockInDetails.requested_stock.department_name | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'stock-type'" [title]="t('stock_type') + ' : '">
+              {{trStockInDetails.stock_type.name | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'request-to'" [title]="t('request_to') + ' : '">
+              {{trStockInDetails.request_to.stock_name | isEmpty}}
+            </app-text-info>
+            <app-text-info [elementId]="'priority'" [title]="t('priority') + ' :'">
+              <app-chip-status [size]="'md'" [activeStatusIcon]="'status'" [activeStatusIconShow]="true"
+                [activeStatusText]="trStockInDetails.priority.name === inventoryPriorityEnum.NORMAL ? t('normal') : t('urgent')"
+                [activeStatus]="trStockInDetails.priority.name === inventoryPriorityEnum.NORMAL ? statusEnum.success : statusEnum.danger" [isClickable]="false">
+              </app-chip-status>
+            </app-text-info>
+            <app-text-info [elementId]="'tr-note'" [title]="t('tr_note') + ' :'" [class]="'col-span-full'">
+              <span class="text-accent-900"> {{ trStockInDetails.tr_note | isEmpty }}</span>
+            </app-text-info>
+          </div>
+        </app-block-info>
+
+        <section class="block-info bg-white mt-1" >
+          <section class="block-content">
+            <div class="flex items-center justify-between">
+              <p class="text-h7 text-blue-900"> {{ t('received_items') }}</p>
+              <app-button [color]="'accent'" [size]="'sm'" (clicked)="openRejectHistoryModal()" >
+                <app-icon [icon]="'history'" [classRoot]="'text-primary-default'" [size]="'sm'"></app-icon>
+                <span>{{ t("reject_history") }}</span>
+              </app-button>
+            </div>
+
+            <app-card [classRoot]="'mt-4 card-table generic-table'">
+              <app-generic-table 
+                  [cellTemplate]="{
+                     id: idTemplate,
+                     action: actionTemplate
+                    }" 
+                  [elementId]="'received-table'"
+                  [class]="'max-h-[18rem]'" 
+                  [length]="receivedItemList.length"
+                  [data]="receivedItemList"
+                  [columns]="receivedItemColumns"
+                  [isResultItemCountVisible]="true"
+                  [showPaginator]="false"
+                  [isRowSelectable]="true"
+                  [rowSelectionFormatter]="rowSelectionFormatter"
+                  [isRowClickDisabled]="true"
+                  [rowSelected]="rowSelected"
+                  [hasSelectedRows]="true"
+                  [isRowClickDisabled]="true"
+                  [checkboxPosition]="'end'"
+                  (rowSelectionChanged)="rowSelectionChanged($event)">
+              </app-generic-table>
+            </app-card>
+
+            <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+              <span>{{ index + 1 }}</span>
+            </ng-template>
+
+            <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+              <div class="inline-flex items-center">
+                <app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+                  <app-icon [icon]="'more'"></app-icon>
+                </app-button>
+                <mat-menu #menuOptions="matMenu">
+                  <app-button [color]="'accent'" [variant]="'menuItem'" 
+                    [isDisabled]="!!rowSelection.selected.length"  
+                    (clicked)="openReceiveRejectByItem(row)">
+                    <app-icon [icon]="'decline-status'" [size]="'sm'" [classRoot]="'!text-warn-default'"></app-icon>
+                    <span class="text-accent-500 text-label3">{{ t("reject") }}</span>
+                  </app-button>
+                </mat-menu>
+              </div>
+            </ng-template>
+
+            <app-text-info 
+              [elementId]="'dispatch-note'" 
+              [title]="t('dispatch_note') + ' : '" 
+              [classRoot]="'mt-4 text-accent-400'">
+              {{trStockInDetails.dispatch_note | isEmpty}}
+            </app-text-info>
+
+            <div class="mt-4">
+              <app-input-textarea 
+                [elementId]="'received-note'"
+                [control]="receivedNoteControl"
+                [class]="'col-span-3'"
+                [maxLength]="messageMaxChar"
+                [label]="t('received_note')+' :'" 
+                [rows]="3" 
+                [placeholder]="t('tr_note_placeholder')">
+              </app-input-textarea>
+            </div>
+
+            <div class="flex justify-between mt-4">
+              <app-button [elementId]="'receive-reject'" 
+                [color]="'warn'" 
+                [isDisabled]="isReceiveRejectHide"
+                (clicked)="openReceiveRejectAll()">
+                <span>{{ t("receive_reject") }}</span>
+              </app-button>
+
+              <div class="multiple-entry-btn">
+                <span class="text-accent-400 flex items-center text-body3 border-r border-accent-200 pr-sm">
+                  <app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+                  <span>{{ t("receive_hint") }}.</span>
+                </span>
+                <app-button [elementId]="'receive-submit'" [status]="'cyan'" 
+                  (clicked)="submitReceive()"
+                  [isLoading]="isReceiveLoading"
+                  [isDisabled]="!rowSelection.selected.length || isReceiveLoading">
+                  <app-icon [icon]="'check-light'"></app-icon>
+                  <span>{{ t("receive") + ' (' + rowSelection.selected.length +')' }}</span>
+                </app-button>
+              </div>
+            </div>
+
+          </section>
+        </section>
+
+        <section class="block-info bg-white mt-1">
+          <section class="block-content">
+            <div class="flex items-center justify-between">
+              <p class="text-h7 text-blue-900"> {{ t('receiving_items') }}</p>
+            </div>
+
+            <app-card [classRoot]="'mt-4 card-table generic-table'">
+              <app-generic-table 
+                  [cellTemplate]="{
+                     id: idTemplate,
+                    }" 
+                  [elementId]="'receiving-table'"
+                  [class]="'max-h-[18rem]'" 
+                  [length]="receivingItemList.length"
+                  [data]="receivingItemList"
+                  [columns]="receivingItemColumns"
+                  [showPaginator]="false"
+                  [isResultItemCountVisible]="true">
+              </app-generic-table>
+            </app-card>
+
+            <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+              <span>{{ index + 1 }}</span>
+            </ng-template>
+
+          </section>
+        </section>
+
+      </ng-container>
+
+      <ng-template #loader>
+        <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+      </ng-template>
+    </section>
+
+  </div>
+
+</ng-container>

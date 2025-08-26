@@ -1,0 +1,217 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-block-info [contentClass]="'bg-white'">
+		<div slotBlockTitle class="py-sm">{{ t("cpr") + " : " }}</div>
+
+		<section [formGroup]="emergencyAndAccidentForm">
+			<ng-container *ngIf="isViewOnly; else formTemplate">
+				<app-generic-table
+					class="mt-2 catalog-form-table"
+					[columns]="viewColumns"
+					[data]="emergencyAndAccidentViewModel.emergency_accident_cprs"
+					[showPaginator]="false"
+					[isFullBorder]="true"
+					[cellTemplate]="{
+						start_date_time: startDateTimeTemplate,
+						end_date_time: endDateTimeTemplate,
+						note: noteTemplate,
+            performed_by:performedByTemplate,
+            duration:durationTemp,
+					}"
+				></app-generic-table>
+			</ng-container>
+
+			<ng-template #formTemplate>
+				<app-generic-form-table
+					class="mt-2 catalog-form-table"
+					[columns]="columns"
+					[rawData]="formValues"
+					[formData]="rowsData"
+					[showPaginator]="false"
+					[isFullBorder]="true"
+					[cellTemplate]="{
+						start_date_time: startDateTimeTemplate,
+						end_date_time: endDateTimeTemplate,
+						duration: durationTemplate,
+						perform_by: performByTemplate,
+						chest_compression: textInputTemplate,
+						airway_management: textInputTemplate,
+						medication: textInputTemplate,
+						defibrillation: textInputTemplate,
+						cpr_outcome: cprOutcomeTemplate,
+						cpr_score: cprScoreTemplate,
+						note: noteTemplate,
+					}">
+				</app-generic-form-table>
+			</ng-template>
+
+			<ng-template #startDateTimeTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex flex-row gap-xxs">
+					<ng-container *ngIf="isViewOnly; else startDateFormTemplate">
+						<app-text-info class="w-20">
+							{{ row.start_date | isEmpty }}
+						</app-text-info>
+						<app-text-info>
+							{{ row.start_time | isEmpty }}
+						</app-text-info>
+					</ng-container>
+
+					<ng-template #startDateFormTemplate>
+						<app-input-date
+							[control]="row.controls.start_date"
+							[minDate]="visitStartDate"
+							[maxDate]="currentDate"
+							(dateChanged)="calculateDuration(index)"
+						></app-input-date>
+						<app-input-time
+							[control]="row.controls.start_time"
+							[maxTime]="maxTime(row.controls.start_date.value)"
+							(pickerClosed)="calculateDuration(index)"
+						></app-input-time>
+					</ng-template>
+				</div>
+			</ng-template>
+
+			<ng-template #endDateTimeTemplate let-col="colDef" let-index="index" let-row>
+        <div class="flex flex-row gap-xxs">
+					<ng-container *ngIf="isViewOnly; else endDateFormTemplate">
+						<app-text-info class="w-20">
+							{{ row.end_date | isEmpty }}
+						</app-text-info>
+						<app-text-info>
+							{{ row.end_time | isEmpty }}
+						</app-text-info>
+					</ng-container>
+
+					<ng-template #endDateFormTemplate>
+						<app-input-date
+							[control]="row.controls.end_date"
+							[minDate]="row.controls.start_date.value ?? visitStartDate"
+							[maxDate]="currentDate"
+							(dateChanged)="calculateDuration(index)"
+						></app-input-date>
+						<app-input-time
+							[minTime]="row.controls.start_time.value"
+							[control]="row.controls.end_time"
+							[maxTime]="maxTime(row.controls.end_date.value)"
+							[minTime]="minEndTime(index)"
+							(pickerClosed)="calculateDuration(index)"
+						></app-input-time>
+					</ng-template>
+				</div>
+			</ng-template>
+
+			<ng-template #durationTemplate let-col="colDef" let-index="index" let-row>
+				<div class="mm-form-field">
+					<div class="fi-item">
+						<input
+							id="bp-systolic"
+							type="number"
+							(change)="calculateEndDateTime(index)"
+							[formControl]="row.controls.duration_hours"
+							class="mm-form-field-details text-body2 inc-dec-remover" />
+						<span class="fi-unit px-2">h</span>
+					</div>
+					<div class="fi-separator"></div>
+					<div class="fi-item">
+						<input
+							id="bp-diastolic"
+							type="number"
+							(change)="calculateEndDateTime(index)"
+							[formControl]="row.controls.duration_minutes"
+							class="mm-form-field-details text-body2 inc-dec-remover" />
+						 <span class="fi-unit px-2">m</span>
+					</div>
+				</div>
+			</ng-template>
+
+			<ng-template #performByTemplate let-col="colDef" let-index="index" let-row>
+				<app-select
+					[isAsyncData]="true"
+          [isSearchable]="true"
+					[apiCall]="getAllMedicalStaffs"
+					[control]="row.controls.perform_by"
+				></app-select>
+			</ng-template>
+
+			<ng-template #textInputTemplate let-col="colDef" let-index="index" let-row>
+				<app-input-text
+					class="w-32 block"
+					[control]="row.controls[col.fieldId]"
+					[placeholder]="t(col.fieldId)"
+					[elementId]="col.fieldId + '-' + index"
+					[isInitiallyFocused]="false"
+					(keyupEnterEvent)="addRow()">
+				</app-input-text>
+			</ng-template>
+
+			<ng-template #cprOutcomeTemplate let-col="colDef" let-index="index" let-row>
+				<app-master-select-v2
+					[size]="'xs'"
+					[classRoot]="row.controls.cpr_outcome_value.value | cprSelectClassFormatter: col.fieldId"
+					[control]="row.controls[col.fieldId]"
+					[type]="enumTypesApiEnum.EMERGENCY_CPR_OUTCOME"
+					(selectionChanged)="setCPRScoreValue($event, col.fieldId, index)"
+				></app-master-select-v2>
+			</ng-template>
+
+			<ng-template #cprScoreTemplate let-col="colDef" let-index="index" let-row>
+				<app-master-select-v2
+					[size]="'xs'"
+					[classRoot]="row.controls.cpr_score_value.value | cprSelectClassFormatter: col.fieldId"
+					[control]="row.controls[col.fieldId]"
+					[labelTemplateRef]="labelTemplateRef"
+					[type]="enumTypesApiEnum.EMERGENCY_CPR_SCORE"
+					(selectionChanged)="setCPRScoreValue($event, col.fieldId, index)"
+				></app-master-select-v2>
+
+				<ng-template #labelTemplateRef let-index="index" let-item="data" let-search="search" ng-label-tmp>
+					<span [class]="row.controls.cpr_score_value.value | cprSelectClassFormatter: col.fieldId">{{ item.value }}</span>
+				</ng-template>
+			</ng-template>
+
+
+			<ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex flex-row gap-xxs items-center">
+					<ng-container *ngIf="isViewOnly; else nortesFormTemplate">
+						<app-note-popover [notes]="row.note" [isOnlyView]="true"></app-note-popover>
+					</ng-container>
+
+					<ng-template #nortesFormTemplate>
+						<app-note-popover [isFormBased]="true" [control]="row.controls.note"></app-note-popover>
+
+						<ng-container *ngIf="!row.controls.id.value">
+							<app-icon class="cursor-pointer" [icon]="'cancel'" [size]="'sm'" (clicked)="deleteRow(index)"></app-icon>
+						</ng-container>
+					</ng-template>
+				</div>
+			</ng-template>
+
+      <ng-template #performedByTemplate let-col="colDef" let-index="index" let-row>
+        {{ row.performed_by_name | translateData: row.performed_by_local_name | isEmpty }}
+      </ng-template>
+
+      <ng-template #durationTemp let-col="colDef" let-index="index" let-row>
+       <span> {{ row.duration_hours }} h {{row.duration_minutes}} m </span>
+      </ng-template>
+
+
+			<ng-container *ngIf="!isViewOnly">
+				<div class="flex mt-4 items-center gap-x-sm">
+					<hr class="flex-1" />
+					<div class="flex items-center gap-x-sm">
+						<app-button
+							[size]="'sm'"
+							(clicked)="addRow()"
+							[color]="'accent'">
+							<app-icon [icon]="'plus'" [classRoot]="'text-primary-default'"></app-icon>
+							<span>{{ t("add") }}</span>
+						</app-button>
+					</div>
+				</div>
+			</ng-container>
+
+
+		</section>
+
+	</app-block-info>
+</ng-container>

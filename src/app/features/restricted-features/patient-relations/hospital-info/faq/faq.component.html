@@ -1,0 +1,52 @@
+<hospital-info-layout [isLoading]="isLoading" [lastUpdatedDate]="lastUpdatedDate" (onSave)="saveAll()">
+	<ng-container *transloco="let t; read: 'cms'">
+		<div class="card-detail">
+			<div class="card-detail-title">
+				<span> {{ t("Faq Setting") }}</span>
+				<app-btns-primary-defualt
+					btnClass="btns btns-default text-md"
+					[label]="t('Add FAQ')"
+					iconClass="custom-icon ic-blue"
+					(click)="addFaqForm()"></app-btns-primary-defualt>
+			</div>
+			<div class="card-detail-box w-50">
+				<div class="Faq-form" *ngFor="let faqForm of faqForms; let i = index" [formGroup]="faqForm">
+					<div class="faq-wrapper pt-2">
+						<div class="faq-header">
+							<p class="text-md">{{ t("Faq") }} #{{ i + 1 }}</p>
+							<app-button [variant]="'icon'" (click)="removeFaqForm(i)">
+								<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+							</app-button>
+						</div>
+
+						<app-input-text
+							[control]="$any(faqForm).get('question')"
+							[label]="t('FAQ Title')"
+							[isRequired]="true"
+							[maxLength]="50"></app-input-text>
+
+						<div class="input-field-area mt-2">
+							<mat-form-field appearance="outline">
+								<mat-label>{{ t("Answer") }}</mat-label>
+								<textarea formControlName="answer" matInput [placeholder]="t('Answer:')"></textarea>
+								<mat-error *ngIf="faqForm.get('answer')?.hasError('required')"> Answer detail is required.</mat-error>
+							</mat-form-field>
+						</div>
+						<hr />
+					</div>
+				</div>
+				<div class="footer-line text-small text-muted my-2">
+					<span class="flex items-center">
+						<svg width="15" height="15" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<path
+								d="M8.99976 6.99902H10.9998V4.99902H8.99976M9.99976 17.999C5.58976 17.999 1.99976 14.409 1.99976 9.99902C1.99976 5.58902 5.58976 1.99902 9.99976 1.99902C14.4098 1.99902 17.9998 5.58902 17.9998 9.99902C17.9998 14.409 14.4098 17.999 9.99976 17.999ZM9.99976 -0.000976562C8.68654 -0.000976563 7.38618 0.257681 6.17292 0.760228C4.95967 1.26278 3.85727 1.99937 2.92869 2.92796C1.05332 4.80332 -0.000244141 7.34686 -0.000244141 9.99902C-0.000244141 12.6512 1.05332 15.1947 2.92869 17.0701C3.85727 17.9987 4.95967 18.7353 6.17292 19.2378C7.38618 19.7404 8.68654 19.999 9.99976 19.999C12.6519 19.999 15.1955 18.9455 17.0708 17.0701C18.9462 15.1947 19.9998 12.6512 19.9998 9.99902C19.9998 8.6858 19.7411 7.38544 19.2386 6.17219C18.736 4.95893 17.9994 3.85654 17.0708 2.92796C16.1422 1.99937 15.0398 1.26278 13.8266 0.760228C12.6133 0.257681 11.313 -0.000976562 9.99976 -0.000976562ZM8.99976 14.999H10.9998V8.99902H8.99976V14.999Z"
+								fill="#9ca3b0" />
+						</svg>
+						<span class="ml-1"> {{ t("addMore") }} </span>
+					</span>
+					<hr />
+				</div>
+			</div>
+		</div>
+	</ng-container>
+</hospital-info-layout>

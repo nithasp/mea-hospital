@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<form>
+		<mat-card class="my-4 p-3">
+			<span class="font-medium text-primary-900 text-label2 pb-2">{{ t("drug_group") }}:</span>
+			<div class="grid-form grid-cols-2 gap-form mt-2">
+        <app-text-info [elementId]="'drug-category'" [title]="t('drug_category')">
+          {{categoryData.category_name | isEmpty}}
+        </app-text-info>
+        <app-text-info [elementId]="'drug-sub-category'" [title]="t('drug_sub_category')">
+          {{subCategoryData.category_name | isEmpty}}
+        </app-text-info>
+				<app-select
+					[apiCallV2]="drugFamilyApi"
+					[isV2Apis]="true"
+					[isAsyncData]="true"
+					[pageConfigV2]="drugFamilyFilter"
+					[control]="drugGroupFromControl.controls.drug_family"
+					[elementId]="'drug_family'"
+					[label]="t('drug_family')"
+					[placeholder]="t('drug_family')"
+					[isSearchable]="true"></app-select>
+
+				<app-select
+					[apiCallV2]="drugTypeApi"
+					[pageConfigV2]="drugTypeFilter"
+					[isV2Apis]="true"
+					[isAsyncData]="true"
+					[elementId]="'drug_type'"
+					[control]="drugGroupFromControl.controls.drug_type"
+					[label]="t('drug_type')"
+					[placeholder]="t('drug_type')"
+					[isSearchable]="true"></app-select>
+				<app-select
+					[options]="drugFormulatorType"
+					[isAsyncData]="false"
+					[elementId]="'formulary_system'"
+					[control]="drugGroupFromControl.controls.formulary_system"
+					[label]="t('formulary_system')"
+					[placeholder]="t('formulary_system')"
+					[isSearchable]="true"></app-select>
+				<app-select
+					[options]="drugControlType"
+					[isAsyncData]="false"
+					[elementId]="'drug_control_type'"
+					[control]="drugGroupFromControl.controls.drug_control_type"
+					[label]="t('drug_control_type')"
+					[placeholder]="t('drug_control_type')"
+					[isSearchable]="true"></app-select>
+			</div>
+		</mat-card>
+	</form>
+</ng-container>

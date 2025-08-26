@@ -1,0 +1,21 @@
+<div class="mat-calendar-header">
+  <div class="mat-calendar-controls">
+    <button mat-button type="button" class="mat-calendar-period-button" (click)="currentPeriodClicked()"
+      [attr.aria-label]="periodButtonLabel" cdkAriaLive="polite">
+      {{periodButtonText}}
+      <div class="mat-calendar-arrow" [class.mat-calendar-invert]="calendar.currentView != 'month'"></div>
+    </button>
+
+    <div class="mat-calendar-spacer"></div>
+
+    <ng-content></ng-content>
+
+    <app-button [variant]="'icon'" (clicked)="customPrev()" [isDisabled]="!previousEnabled()">
+      <app-icon [icon]="'prev'"></app-icon>
+    </app-button>
+
+    <app-button [variant]="'icon'" (clicked)="customNext()" [isDisabled]="!nextEnabled()">
+      <app-icon [icon]="'next'"></app-icon>
+    </app-button>
+  </div>
+</div>

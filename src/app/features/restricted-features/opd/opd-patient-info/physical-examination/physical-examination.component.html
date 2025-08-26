@@ -1,0 +1,160 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="p-sm">
+		<div class="flex items-center justify-between">
+			<div class="flex items-center gap-x-xxs">
+				<span
+					class="text-label2 cursor-pointer border-b-[1.5px] pb-base flex items-center gap-x-base"
+					(click)="viewMode = 'tab1'"
+					rel="tab1"
+					[ngClass]="viewMode === 'tab1' ? 'text-primary-default border-primary-default' : ' border-transparent'">
+					<app-icon [icon]="'doctor'"></app-icon><span>{{ t("Physical Examination") }}</span></span
+				>
+				<span
+					class="text-label2 cursor-pointer border-b-[1.5px] pb-base flex items-center gap-x-base"
+					(click)="viewMode = 'tab2'"
+					rel="tab2"
+					[ngClass]="viewMode === 'tab2' ? 'text-primary-default border-primary-default' : ' border-transparent'">
+					<app-icon [icon]="'plan-details'"></app-icon><span>{{ t("Systematic Review") }}</span></span
+				>
+			</div>
+			<div class="flex space-x-xxs items-center">
+				<span class="text-accent-800 font-medium text-body3">{{ t("Provided by") }}</span>
+				<app-input-slide-toggle [size]="'sm'"></app-input-slide-toggle>
+			</div>
+		</div>
+		<div [ngSwitch]="viewMode">
+			<div id="tab1" *ngSwitchCase="'tab1'" class="py-sm">
+				<div class="space-y-md">
+					<div class="inline-flex items-center gap-x-xxs bg-accent-100 rounded p-base">
+						<span
+							class="text-label2 cursor-pointer py-1 px-2 rounded border"
+							(click)="subViewMode = 'subTab1'"
+							rel="subTab1"
+							[ngClass]="
+								subViewMode === 'subTab1'
+									? 'text-primary-default bg-white border-primary-lighter'
+									: 'border-transparent'
+							">
+							<span>{{ t("Shortcut") }}</span>
+						</span>
+						<span
+							class="text-label2 cursor-pointer py-1 px-2 rounded border"
+							(click)="subViewMode = 'subTab2'"
+							rel="subTab2"
+							[ngClass]="
+								subViewMode === 'subTab2'
+									? 'text-primary-default bg-white border-primary-lighter'
+									: 'border-transparent'
+							">
+							<span>{{ t("Template") }}</span>
+						</span>
+					</div>
+					<div [ngSwitch]="subViewMode">
+						<div id="subTab1" *ngSwitchCase="'subTab1'" class="flex flex-col space-y-md">
+							<app-search-shortcut
+								[isManageSize]="false"
+								[shortcutType]="shortcutEnum.PHYSICAL_EXAMINATION"></app-search-shortcut>
+							<!-- TODO: Quill Editor Add Here-->
+							<app-button [variant]="'dashed'" class="w-full" classRoot="w-full background-white">
+								<app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+								<span class="text-accent-default">{{ t("Add item") }}</span>
+							</app-button>
+						</div>
+						<div id="subTab2" *ngSwitchCase="'subTab2'">
+							<div class="grid grid-cols-12 gap-y-md">
+								<div class="col-span-6">
+									<app-select
+										[isAsyncData]="true"
+										[isPaginatedData]="true"
+										[isSearchable]="true"
+										[apiCall]="templateOptions"
+										[isReset]="isResetTemplate"
+										[placeholder]="t('-- Select Template --')"
+										class="w-full">
+									</app-select>
+								</div>
+
+								<div class="col-span-full">
+									<app-input-textarea
+										[control]="inputProgress"
+										[label]="'Note :'"
+										[placeholder]="t('Placeholder')"
+										[isLength]="false"></app-input-textarea>
+								</div>
+
+								<div class="col-span-full">
+									<app-button [variant]="'dashed'" class="w-full" classRoot="w-full background-white">
+										<app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+										<span class="text-accent-default">{{ t("Add item") }} </span>
+									</app-button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="tab2" *ngSwitchCase="'tab2'" class="py-sm">
+				<div class="grid grid-cols-12 space-y-md">
+					<div class="col-span-6">
+						<div class="flex flex-col gap-y-xxs">
+							<h2 class="text-body2 text-blue-900 font-semibold">{{ t("Select Sheet :") }}</h2>
+							<app-select
+								[isAsyncData]="false"
+								[label]="'label'"
+								[options]="options"
+								[placeholder]="'Physical health check'"
+								class="w-full"
+								[isSubscript]="false">
+							</app-select>
+						</div>
+					</div>
+					<div class="col-span-full">
+						<table class="w-full">
+							<tbody>
+								<ng-container>
+									<tr>
+										<td class="w-52">
+											<div class="py-base">
+												<h2 class="text-body2 text-accent-default font-normal">Lorem ipsum dolor sit amet :</h2>
+											</div>
+										</td>
+										<td colspan="3">
+											<div class="w-72 py-base">
+												<app-input-radio
+													[data]="healthCheck"
+													(selectionChanged)="onHealthCheckChange($event)"
+													[isSubscript]="false"
+													[isGrid]="true"
+													[isGridCols]="3"
+													[gridGap]="'md'"></app-input-radio>
+											</div>
+										</td>
+									</tr>
+									<tr>
+										<td>&nbsp;</td>
+										<td colspan="3">
+											<div class="py-base">
+												<app-input-text
+													*ngIf="healthCheckValue === 'abnormal'"
+													[placeholder]="t('AbNormal Detail (Title)')"
+													[isSubscript]="false"
+													[classField]="'bg-white'"></app-input-text>
+											</div>
+										</td>
+									</tr>
+								</ng-container>
+							</tbody>
+						</table>
+					</div>
+					<div class="col-span-full">
+						<app-input-textarea [label]="t('Other Note :')" [placeholder]="'Placeholder'"></app-input-textarea>
+					</div>
+					<div class="col-span-full">
+						<app-input-textarea [label]="t('Progress note:')" [placeholder]="'Placeholder'"></app-input-textarea>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<app-entity-updated-at-info [updatedAt]="latestUpdatedAt" [updatedBy]="latestUpdatedBy"></app-entity-updated-at-info>
+</ng-container>

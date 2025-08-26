@@ -1,0 +1,220 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="space-y-sm">
+		<div class="grid grid-cols-3 gap-md pt-md">
+			<div>
+				<app-text-info [title]="t('patient_id')">{{ currentPatientVisit.patientId | isEmpty }}</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="t('vn')">{{ currentPatientVisit.visitId | isEmpty }}</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="t('date_of_writing')">{{
+					formatDate(currentDate, "DD-MM-YYYY") | isEmpty
+				}}</app-text-info>
+			</div>
+		</div>
+		<div class="space-y-sm">
+			<div class="grid grid-cols-3 gap-md mt-4">
+				<div>
+					<app-input-text 
+					  [isDisabled]="isViewMode"
+            [isReadOnly]="true"
+            [control]="DoctorNameformcontrol" 
+            [isSubscript]="false" 
+            [label]="t('Doctor Name :')">
+					</app-input-text>
+				</div>
+				<div>
+					<app-input-text
+						[control]="medicalCertificateRequestForm.controls.professional_number"
+						[isSubscript]="false"
+            [isReadOnly]="true"
+						[isDisabled]="isViewMode"
+						[label]="t('license_medical_professional_number')">
+					</app-input-text>
+				</div>
+			</div>
+			<div class="grid grid-cols-3 gap-md">
+				<div>
+					<app-text-info [title]="t('have_conducted_a_physical_examination_of')">
+						<app-person [data]="currentPatientVisit.patientData"></app-person>
+					</app-text-info>
+				</div>
+				<div>
+					<app-text-info [title]="t('on :')">
+						{{ currentPatientVisit.startDateTime | isEmpty }}
+					</app-text-info>
+				</div>
+			</div>
+			<div class="space-y-sm">
+				<div>
+					<app-input-textarea
+						[control]="DiagnosisDiseaseFormControl"
+						[label]="t('diagnosing_a_disease')"
+						[isSubscript]="false"
+						[elementId]="'med-cert-mea-dignsis'"
+						[isDisabled]="isViewMode"
+						[isLength]="false"
+						[rows]="5"></app-input-textarea>
+				</div>
+				<div>
+					<app-input-textarea
+						[control]="surgeryDetailsFormControl"
+						[label]="t('and_or_surgery')"
+						[isSubscript]="false"
+						[isDisabled]="isViewMode"
+						[elementId]="'med-cert-mea-dctr-nt'"
+						[isLength]="false"
+						[rows]="5"></app-input-textarea>
+				</div>
+			</div>
+		</div>
+		<div class="space-y-sm">
+			<div class="space-y-sm">
+				<span class="text-body3 text-accent-400">{{ t("giving_an_opinion_that") }}</span>
+				<div>
+					<app-input-checkbox
+						(selectionChanged)="handleCheckbox($event, 'receive_medical_examination_services')"
+						[label]="t('receive_medical_examination_services')"
+						[contentTemplateRef]="checkboxTemplate2"
+						[isDisabled]="isViewMode"
+            [control]="medicalCertificateRequestForm.controls.examination_service"
+						[classRoot]="'checkbox-align-top'">
+						<ng-template #checkboxTemplate2>
+							<div class="grid grid-cols-3 gap-md">
+								<div class="ml-7">
+									<app-input-date
+										[control]="medicalCertificateRequestForm.controls.examination_service_date"
+										[label]="t('select_date')"
+										[placeholder]="t('select_date')"
+										[isDisabled]="isExaminationCheckBoxFieldDisabled || isViewMode"
+										[isSubscript]="false"
+										[size]="'sm'"
+                    [minDate]="examinationMinDate"
+										class="w-full"></app-input-date>
+								</div>
+								<div class="ml-2">
+									<app-input-time
+                    [isDisabled]="isExaminationCheckBoxFieldDisabled || isViewMode"
+										[label]="t('time')"
+										[placeholder]="t('time')"
+										class="w-[48%] ml-4"
+										[control]="medicalCertificateRequestForm.controls.time"></app-input-time>
+								</div>
+							</div>
+						</ng-template>
+					</app-input-checkbox>
+				</div>
+				<div>
+					<app-input-checkbox
+						(selectionChanged)="handleCheckbox($event, 'admitted_to_the_hospital')"
+						[label]="t('admitted_to_the_hospital')"
+						[contentTemplateRef]="checkboxTemplate3"
+						[classRoot]="'checkbox-align-top'"
+						[isDisabled]="isViewMode"
+						[control]="medicalCertificateRequestForm.controls.admitted">
+						<ng-template #checkboxTemplate3>
+							<div class="grid grid-cols-3 gap-md">
+								<div class="ml-7">
+									<app-input-text
+										[isDisabled]="isAdmitCheckBoxFieldDisabled || isViewMode"
+										[control]="medicalCertificateRequestForm.controls.admitted_days"
+										[isSubscript]="false"
+                    [type]="'number'"
+                    [classField]="'inc-dec-remover'"
+										[label]="t('counts_day')">
+										<div slotSuffix>
+											<span class="text-body2 text-accent-default mx-sm">{{ t("Days") }}</span>
+										</div>
+									</app-input-text>
+								</div>
+								<div class="col-span-2 flex">
+									<div class="basis-[57%]">
+										<app-input-date-range
+											(dateChanged)="onAdmittedDateRangeSelected($event, true)"
+											[isDisabled]="isAdmitCheckBoxFieldDisabled || isViewMode"
+											[elementId]="'med-cert-mea-trtmnt-rcvr-dt-rng'"
+											[isLabel]="false"
+											[control]="medicalCertificateRequestForm.controls.admit_date_range">
+											<div labelPrefix>
+												<span class="text-body2 font-medium text-accent-default mx-sm whitespace-nowrap">{{
+													t("date_range")
+												}}</span>
+											</div>
+										</app-input-date-range>
+									</div>
+								</div>
+							</div>
+						</ng-template>
+					</app-input-checkbox>
+				</div>
+				<div>
+					<app-input-checkbox
+						(selectionChanged)="handleCheckbox($event, 'should_take_a_break')"
+						[label]="t('should_take_a_break')"
+						[contentTemplateRef]="checkboxTemplate4"
+						[classRoot]="'checkbox-align-top'"
+						[isDisabled]="isViewMode"
+						[control]="medicalCertificateRequestForm.controls.break_details">
+						<ng-template #checkboxTemplate4>
+							<div class="grid grid-cols-3 gap-md">
+								<div class="ml-7">
+									<app-input-text
+										[isDisabled]="isTakeCheckBoxFieldDisabled || isViewMode"
+										[control]="medicalCertificateRequestForm.controls.break_days"
+										[isSubscript]="false"
+                    [type]="'number'"
+                    [classField]="'inc-dec-remover'"
+										[label]="t('counts_day')">
+										<div slotSuffix>
+											<span class="text-body2 text-accent-default mx-sm">{{ t("Days") }}</span>
+										</div>
+									</app-input-text>
+								</div>
+								<div class="col-span-2 flex">
+									<div class="basis-[57%]">
+										<app-input-date-range
+											(dateChanged)="onTakeDateRangeSelected($event, true)"
+											[elementId]="'med-cert-mea-trtmnt-rcvr-dt-rng'"
+											[isDisabled]="isTakeCheckBoxFieldDisabled || isViewMode"
+											[control]="medicalCertificateRequestForm.controls.break_date_range"
+											[isLabel]="false">
+											<div labelPrefix>
+												<span class="text-body2 font-medium text-accent-default mx-sm whitespace-nowrap">{{
+													t("date_range")
+												}}</span>
+											</div>
+										</app-input-date-range>
+									</div>
+								</div>
+							</div>
+						</ng-template>
+					</app-input-checkbox>
+				</div>
+				<div>
+					<app-input-checkbox
+						(selectionChanged)="handleCheckbox($event, 'others')"
+						[label]="t('others')"
+						[contentTemplateRef]="checkboxTemplate5"
+						[classRoot]="'checkbox-align-top'"
+						[isDisabled]="isViewMode"
+						[control]="medicalCertificateRequestForm.controls.other">
+						<ng-template #checkboxTemplate5>
+							<div class="ml-7">
+								<div>
+									<app-input-textarea
+										[isDisabled]="isViewMode || isOtherCheckBoxFieldDisabled"
+										[control]="otherFormControl"
+										[label]="t('note')"
+										[isSubscript]="false"
+										[isLength]="false"
+										class="w-full"></app-input-textarea>
+								</div>
+							</div>
+						</ng-template>
+					</app-input-checkbox>
+				</div>
+			</div>
+		</div>
+	</div>
+</ng-container>

@@ -1,0 +1,7 @@
+:root {
+	app-request-patient-dialog {
+		.mat-mdc-dialog-actions {
+			@apply p-4 border-t border-hr;
+		}
+	}
+}

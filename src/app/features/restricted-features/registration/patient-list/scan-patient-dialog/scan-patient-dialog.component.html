@@ -1,0 +1,39 @@
+<!---Scan Patient-->
+
+<app-dialog
+	[status]="'danger'"
+	[icon]="'pending'"
+	[templateContent]="content"
+	[templateFooter]="footer"
+	[title]="'Scan Patient'"
+	(closeDialogEmitter)="onDialogWrapperClose($event)"
+	[isTitleCenter]="true">
+</app-dialog>
+
+<ng-template #content>
+	<app-qr-scanner
+		[stopCameraScanning]="stopCameraScanning"
+		(cameraTrigger)="scannedData($event)"
+		(isCameraLoaded)="cameraStatus($event)"></app-qr-scanner>
+</ng-template>
+
+<ng-template #footer>
+	<div class="flex flex-col flex-auto">
+		<app-input-text
+			*ngIf="!isHideSearchInput"
+			[control]="inputWithRequired"
+			[elementId]="'scan-pId'"
+			[isInitiallyFocused]="true"
+			(keyupEnterEvent)="onSearchClick()"
+			[errorRequired]="'This field is required'"
+			[label]="'Patient ID Number'"></app-input-text>
+		<app-button
+      *ngIf="!isHideSearchInput"
+			[isDisabled]="!inputWithRequired.value"
+			(clicked)="onSearchClick()"
+			[isBlock]="true"
+			class="flex-auto w-full mt-xs">
+			<span>{{ "Search" }} </span>
+		</app-button>
+	</div>
+</ng-template>

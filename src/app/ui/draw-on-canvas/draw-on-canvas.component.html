@@ -1,0 +1,43 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<app-dialog
+		[status]="'success'"
+		[isTitleWithIcon]="false"
+		[templateFooter]="footer"
+		[templateContent]="content"
+		[title]="t('preview')">
+	</app-dialog>
+
+	<!-- [Footer template] -->
+	<ng-template #footer>
+		<app-button [color]="'accent'" (clicked)="closeDialog()">
+			<span>{{ t("back") }}</span>
+		</app-button>
+		<app-button [color]="'primary'" (clicked)="exportImage()">
+			<span>{{ t("save") }}</span>
+		</app-button>
+	</ng-template>
+
+	<ng-template #content>
+		<div class="h-full w-full p-2 flex flex-col gap-y-sm examination-note-canvas">
+			<app-canvas-toolbar
+				[isBrushActive]="isBrushActive"
+        [zoomLevel]="zoomLevel"
+				[isUndoDisabled]="allEvents.length === 0"
+				[isRedoDisabled]="removedEvents.length === 0"
+				(brushClicked)="handleBrushClick($event)"
+				(addTextClicked)="addTextBox()"
+				(undoClicked)="handleUndoClick()"
+				(redoClicked)="handleRedoClick()"
+        (zoomInClicked)="handleZoomIn()"
+        (zoomOutClicked)="handleZoomOut()"
+				(clearClicked)="handleClearClick()"
+			></app-canvas-toolbar>
+
+			<canvas #canvas width="500" height="300">
+				Your browser does not support the HTML5 canvas tag.
+			</canvas>
+		</div>
+	</ng-template>
+
+
+</ng-container>

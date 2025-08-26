@@ -1,0 +1,11 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		(submitted)="saveSpeciality()"
+		[isLoading]="isSaving"
+		[title]="data.isEditMode ? t('Edit Speciality/Subspeciality') : t('Add Speciality/Subspeciality')">
+		<app-department-speciality-form
+			[savedSpecialities]="data.savedSpecialities"
+			[showAddMoreOption]="false"
+			[specialityData]="data.selectedSpeciality"></app-department-speciality-form>
+	</app-modal>
+</ng-container>

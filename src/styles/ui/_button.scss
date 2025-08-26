@@ -1,0 +1,400 @@
+:root {
+	.mdc-button {
+		@apply transition-colors duration-250;
+		@apply antialiased font-medium leading-none tracking-normal;
+
+		// [All variants including icon buttons]
+		&.mat-mdc-button-base,
+		&.mat-mdc-unelevated-button,
+		&.mat-mdc-outlined-button {
+			&[disabled][disabled] {
+				// [Reused material variables to keep disable state color same]
+				--mdc-filled-button-disabled-container-color: var(--mdc-filled-button-container-color);
+				--mdc-filled-button-disabled-label-text-color: var(--mdc-filled-button-label-text-color);
+				@apply cursor-not-allowed opacity-50;
+				&.button-forward-doc {
+					--mdc-filled-button-disabled-container-color: var(--accent-200);
+					--mdc-filled-button-disabled-label-text-color: var(--accent-300);
+					@apply opacity-100;
+				}
+			}
+
+			// &:hover {
+			// 	box-shadow: var(--button-shadow-hover);
+			// }
+		}
+
+		// [Flat variant]
+		&.mat-mdc-unelevated-button {
+			&.mat-primary {
+				--mdc-filled-button-container-color: var(--primary-default);
+				--mdc-filled-button-label-text-color: var(--primary-contrast);
+
+				.mat-mdc-progress-spinner .mdc-circular-progress__indeterminate-circle-graphic {
+					--mdc-circular-progress-active-indicator-color: var(--primary-contrast);
+				}
+
+				&:hover {
+					--mdc-filled-button-container-color: var(--primary-400);
+				}
+			}
+
+			&.mat-warn {
+				--mdc-filled-button-container-color: var(--warn-default);
+				--mdc-filled-button-label-text-color: var(--warn-contrast);
+
+				.mat-mdc-progress-spinner .mdc-circular-progress__indeterminate-circle-graphic {
+					--mdc-circular-progress-active-indicator-color: var(--warn-contrast);
+				}
+
+				&:hover {
+					--mdc-filled-button-container-color: var(--warn-600);
+				}
+			}
+
+			&.mat-accent {
+				--mdc-filled-button-container-color: var(--accent-200);
+				--mdc-filled-button-label-text-color: var(--accent-500);
+
+				.mat-icon {
+					color: var(--primary-500);
+					&.text-accent-default {
+						color: var(--accent-default);
+					}
+				}
+
+				.mat-mdc-progress-spinner .mdc-circular-progress__indeterminate-circle-graphic {
+					--mdc-circular-progress-active-indicator-color: var(--accent-500);
+				}
+
+				&:hover {
+					--mdc-filled-button-container-color: var(--accent-100);
+				}
+			}
+
+			// [success button color]
+			&.btn-mat-success {
+				--mdc-filled-button-container-color: var(--green-default);
+				--mdc-filled-button-label-text-color: var(--green-contrast);
+			}
+		}
+
+		// [Flat & Outline box shadow]
+		&.mat-mdc-unelevated-button,
+		&.mat-mdc-outlined-button {
+			box-shadow: var(--button-shadow);
+		}
+
+		// [inverse button]
+		--mdc-outlined-button-container-color: var(--primary-contrast);
+
+		&.mat-mdc-outlined-button {
+			&.inverse {
+				background-color: var(--mdc-outlined-button-container-color);
+				--mdc-outlined-button-label-text-color: var(--primary-default);
+			}
+
+			// [inverse stroked button]
+			&.inverse-outline {
+				background-color: transparent;
+				color: var(--mdc-outlined-button-container-color);
+				border-color: var(--mdc-outlined-button-container-color);
+			}
+
+			&.button-dashed {
+				border-style: dashed;
+				border-color: var(--mdc-outlined-button-label-text-color);
+			}
+		}
+	}
+
+	// [Status colors]
+	.mat-mdc-button-base,
+	.mat-mdc-unelevated-button,
+	.mat-mdc-outlined-button {
+		&.status {
+			--button-icon-bg: var(--mdc-filled-button-container-color);
+			--mdc-icon-button-icon-color: var(--mdc-filled-button-label-text-color);
+
+			// [To apply colors on all button variants]
+			background-color: var(--mdc-filled-button-container-color);
+			color: var(--mdc-filled-button-label-text-color);
+
+			@each $status in $alert-status {
+				&.status-#{$status} {
+					--mdc-filled-button-container-color: var(--status-#{$status}-bg-default);
+					--mdc-filled-button-label-text-color: var(--status-#{$status}-fg-default);
+				}
+			}
+
+			// TODO: [Need to convert in loop for logical status]
+			&.status-accent {
+				--mdc-filled-button-container-color: var(--accent-400);
+				--mdc-filled-button-label-text-color: var(--accent-contrast);
+			}
+
+			&.status-active {
+				--mdc-filled-button-container-color: var(--status-active-bg);
+				--mdc-filled-button-label-text-color: var(--status-active-fg);
+			}
+
+			&.status-inactive {
+				--mdc-filled-button-container-color: var(--status-inactive-bg);
+				--mdc-filled-button-label-text-color: var(--status-inactive-fg);
+			}
+
+			&.status-moderate {
+				--mdc-filled-button-container-color: var(--status-moderate-bg);
+				--mdc-filled-button-label-text-color: var(--status-moderate-fg);
+			}
+
+			&.status-major {
+				--mdc-filled-button-container-color: var(--status-major-bg);
+				--mdc-filled-button-label-text-color: var(--status-major-fg);
+			}
+
+			&.status-cyan {
+				--mdc-filled-button-container-color: var(--status-cyan-bg);
+				--mdc-filled-button-label-text-color: var(--status-cyan-fg-light);
+				.mat-mdc-progress-spinner .mdc-circular-progress__indeterminate-circle-graphic {
+					--mdc-circular-progress-active-indicator-color: var(--status-cyan-fg-light);
+				}
+			}
+
+			&.status-purple {
+				--mdc-filled-button-container-color: var(--status-purple-bg-darker);
+				--mdc-filled-button-label-text-color: var(--status-purple-fg-darker);
+			}
+
+			&.status-blue {
+				--mdc-filled-button-container-color: var(--status-blue-bg);
+				--mdc-filled-button-label-text-color: var(--status-blue-fg);
+			}
+
+			&.status-white {
+				--mdc-filled-button-container-color: var(--status-white-bg);
+				--mdc-filled-button-label-text-color: var(--status-white-fg);
+			}
+
+			&.status-yellow {
+				--mdc-filled-button-container-color: var(--status-yellow-bg-darker);
+				--mdc-filled-button-label-text-color: var(--status-yellow-fg-darker);
+			}
+
+      &.status-primaryDark {
+				--mdc-filled-button-container-color: var(--primary-default);
+				--mdc-filled-button-label-text-color: var(--primary-contrast);
+			}
+
+			&.status-errorDark {
+				--mdc-filled-button-container-color: var(--warn-300);
+				--mdc-filled-button-label-text-color: var(--warn-800);
+			}
+		}
+	}
+
+	// solid-color-button disabled style
+	.mat-mdc-button-base,
+	.mat-mdc-unelevated-button,
+	.mat-mdc-outlined-button {
+		&.button-disabled {
+			&[disabled][disabled] {
+				// [Reused material variables to keep disable state color same]
+				--mdc-filled-button-container-color: var(--accent-200);
+				--mdc-filled-button-label-text-color: var(--accent-300);
+				--mdc-outlined-button-disabled-label-text-color: var(--accent-300);
+				@apply cursor-not-allowed opacity-100;
+				.mat-icon {
+					color: var(--accent-300);
+				}
+			}
+		}
+	}
+
+	.mat-mdc-outlined-button {
+		&.button-dashed {
+			&.mat-primary {
+				--mdc-filled-button-container-color: var(--table-row-hover-bg);
+				background-color: var(--mdc-filled-button-container-color);
+				border-color: var(--mdc-filled-button-label-text-color);
+
+				&.background-white {
+					@apply bg-white;
+				}
+			}
+
+			&.status {
+				border-color: var(--mdc-filled-button-label-text-color);
+
+				&.status-cyan {
+					--mdc-filled-button-container-color: var(--status-cyan-bg-light);
+					--mdc-filled-button-label-text-color: var(--status-cyan-bg);
+				}
+
+				&.status-purple {
+					--mdc-filled-button-container-color: var(--status-purple-bg);
+					--mdc-filled-button-label-text-color: var(--status-purple-bg-darker);
+				}
+
+				&.status-blue {
+					--mdc-filled-button-container-color: var(--status-blue-bg-light);
+					--mdc-filled-button-label-text-color: var(--status-blue-bg);
+				}
+
+				&.status-neutral {
+					--mdc-filled-button-container-color: var(--primary-contrast);
+					--mdc-filled-button-label-text-color: var(--accent-300);
+				}
+
+				&.status-transparent {
+					--mdc-filled-button-container-color: transparent;
+					--mdc-filled-button-label-text-color: var(--accent-300);
+				}
+			}
+
+			&.button-disabled {
+				&[disabled][disabled] {
+					@apply border-hidden;
+				}
+			}
+		}
+
+		// vital-chart filter-button
+		&.button-chart-filter {
+			@apply border-transparent shadow-none;
+			--mdc-outlined-button-label-text-color: var(--accent-default);
+
+			&.filter-active {
+				@apply border border-solid;
+				border-color: var(--primary-lighter);
+				--mdc-outlined-button-label-text-color: var(--primary-default);
+			}
+		}
+
+		// primary-highlight color border-button
+		&.status {
+			&.status-highlight {
+				@apply border border-solid;
+				border-color: var(--primary-lighter);
+				--mdc-filled-button-label-text-color: var(--primary-default);
+				--mdc-filled-button-container-color: var(--primary-contrast);
+			}
+		}
+		// compact-filter-activated style
+		&.compact-filter-activated {
+			background-color: var(--highlight);
+			--mdc-outlined-button-outline-color: var(--primary-lighter);
+		}
+	}
+
+	.mat-mdc-button-base {
+		@apply inline-flex justify-center items-center;
+
+		.mdc-button__label {
+			@apply flex items-center gap-xs;
+			@apply whitespace-nowrap;
+		}
+
+		// [All buttons including icon-button]
+		&.mat-mdc-button,
+		&.mat-mdc-unelevated-button,
+		&.mat-mdc-raised-button,
+		&.mat-mdc-outlined-button,
+		&.mat-mdc-icon-button {
+			.mat-mdc-button-touch-target {
+				@apply w-full h-full;
+			}
+		}
+
+		// [All buttons except icon-button]
+		&.mat-mdc-button,
+		&.mat-mdc-raised-button,
+		&.mat-mdc-unelevated-button,
+		&.mat-mdc-outlined-button {
+			font-size: var(--button-lg-font-size);
+			height: var(--button-lg-size);
+			min-width: var(--button-min-width);
+			padding: 0 var(--button-lg-padding);
+
+			&.size-md {
+				font-size: var(--button-md-font-size);
+				height: var(--button-md-size);
+				padding: 0 var(--button-md-padding);
+			}
+
+			&.size-sm {
+				font-size: var(--button-sm-font-size);
+				height: var(--button-sm-size);
+				padding: 0 var(--button-sm-padding);
+			}
+
+			&.size-xs {
+				--mdc-typography-button-font-size: var(--button-xs-font-size);
+				height: var(--button-xs-size);
+				padding: 0 var(--button-xs-padding);
+			}
+
+			&.btn-rounded {
+				@apply p-0 rounded-full;
+				width: var(--button-xs-size);
+			}
+
+			&.banner-action-button,
+			&.square-action-button {
+				width: var(--button-sm-size);
+			}
+		}
+
+		// [Only icon-button]
+		&.mat-mdc-icon-button {
+			@apply p-0 min-w-0;
+			background-color: var(--button-icon-bg, transparent);
+			width: var(--button-lg-size);
+			height: var(--button-lg-size);
+
+			&.cursor-draggable {
+				@apply cursor-move;
+			}
+
+			&.size-md {
+				width: var(--button-md-size);
+				height: var(--button-md-size);
+			}
+
+			&.size-sm {
+				width: var(--button-sm-size);
+				height: var(--button-sm-size);
+			}
+
+			&.size-xs {
+				width: var(--button-xs-size);
+				height: var(--button-xs-size);
+			}
+
+			&.button-icon-border {
+				@apply border border-hr border-solid;
+			}
+		}
+
+		// [Custom classes]
+		&.btn-text {
+			@apply px-base min-w-0;
+		}
+
+		// &.btn-icon {
+		// 	@apply min-w-0;
+		// }
+		&.button-card-reader-scanner {
+			@apply w-[118px] bg-primary-100 text-primary-default;
+		}
+	}
+
+	// [Only for close button]
+	.mat-mdc-icon-button.btn-close {
+		background-color: var(--button-close-bg);
+
+		.mat-icon {
+			color: var(--button-close-fg);
+		}
+	}
+}

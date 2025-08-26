@@ -1,0 +1,99 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-container *ngIf="mode === 'edit' && noteData; else addNoteTemplate">
+		<app-button
+			[variant]="'dashed'"
+			[color]="'accent'"
+			[size]="'sm'"
+			[classRoot]="'!bg-highlight !border-primary-default'"
+			[popoverTriggerFor]="keywordsPopover"
+			popoverTriggerOn="click"
+			(clicked)="viewNote()">
+			<app-icon [icon]="'form-checked'" [classRoot]="'text-primary-default'"></app-icon>
+			<span class="text-accent-default">{{ t("view_note") }}</span>
+		</app-button>
+	</ng-container>
+
+	<ng-template #addNoteTemplate>
+		<app-button
+			*ngIf="!isViewOnly"
+			[variant]="'dashed'"
+			[color]="'accent'"
+			[size]="'sm'"
+			[classRoot]="'!bg-accent-100 !border-accent-300'"
+			[popoverTriggerFor]="keywordsPopover"
+			popoverTriggerOn="click"
+			(clicked)="!isNoteCreated ? openAddNotePopover() : viewNote()"
+			[isLoading]="isNoteLoading"
+			[isDisabled]="isNoteLoading">
+			<app-icon [icon]="hasNoteData ? 'form-checked' : 'note'" [classRoot]="'text-primary-default'"></app-icon>
+			<span class="text-accent-default">{{ t(hasNoteData ? "view_note" : "add_note") }}</span>
+		</app-button>
+	</ng-template>
+	<app-popover
+		#keywordsPopover="popover"
+		[fixedWidth]="400"
+		[isPopoverVisible]="isPopoverOpen"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'center']"
+		[classList]="'popover-radius-xs'"
+		[closeOnBackdropClick]="false">
+		<div class="flex flex-col items-center px-6 py-5">
+			<div class="flex flex-row items-center justify-between pb-4 text-h4 w-full">
+				<div>
+					<span>{{t("Note:")}}</span>
+				</div>
+				<div [hidden]="!isNoteCreated">
+					<app-button [variant]="'icon'" slotPrefix (clicked)="editNote()" *ngIf="!isViewOnly">
+						<app-icon [icon]="'edit'" [classRoot]="'text-primary-default-300'"></app-icon>
+					</app-button>
+					<app-button [variant]="'icon'" slotPrefix (clicked)="cancelNote()">
+						<app-icon [icon]="'cross'" [classRoot]="'text-accent-300'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+
+			<app-search-shortcut
+				*ngIf="!isViewOnly"
+				class="w-full"
+				[shortcutType]="shortcutEnum.PATIENT_ORDER"
+				[isManageSize]="false"
+				[title]="t('Patient Order Shortcut')"
+				(shortcutNoteClick)="onShortcutNoteClick($event)"></app-search-shortcut>
+
+			<ng-container *ngIf="isNoteCreated || isViewOnly; else noteInputTemplate">
+				<div class="self-start">
+					<span class="text-accent-500 text-body1 w-full ps-2">
+						{{ note.value | isEmpty }}
+					</span>
+				</div>
+			</ng-container>
+			<ng-template #noteInputTemplate>
+				<div class="w-full">
+					<app-input-textarea
+						[maxLength]="300"
+						[control]="note"
+						[label]="t('Note')"
+						[rows]="5"
+						[placeholder]="t('Enter your note here')"></app-input-textarea>
+				</div>
+			</ng-template>
+		</div>
+		<ng-container *ngIf="!isNoteViewed; else emptyTemplate">
+			<div class="py-xs px-md flex flex-row justify-end">
+				<div class="flex flex-row gap-2">
+					<app-button [color]="'accent'" (clicked)="cancelNote()">
+						{{ t("cancel") }}
+					</app-button>
+					<app-button *ngIf="!isViewOnly" (clicked)="submitNote()" [isLoading]="isLoading">
+						{{ t("save") }}
+					</app-button>
+				</div>
+			</div>
+		</ng-container>
+
+		<ng-template #emptyTemplate>
+			<div></div>
+		</ng-template>
+	</app-popover>
+</ng-container>

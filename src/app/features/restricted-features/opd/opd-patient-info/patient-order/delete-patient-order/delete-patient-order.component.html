@@ -1,0 +1,7 @@
+<ng-container *ngIf="!isDeleting; else loaderTemplate">
+	<app-icon (clicked)="deleteRow()" [icon]="'cross'" [classRoot]="'text-primary-default cursor-pointer'"></app-icon>
+</ng-container>
+
+<ng-template #loaderTemplate>
+	<app-loader-content [type]="'spinner'" [isLoading]="true"></app-loader-content>
+</ng-template>

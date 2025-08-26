@@ -1,0 +1,85 @@
+<ng-container *transloco="let t; read: 'payerGovernmentManagement'">
+	<form [formGroup]="baseInfoFormControl">
+		<app-block-info>
+			<div slotBlockTitle>
+				<span>{{ t("information") }}</span>
+			</div>
+
+			<div class="flex items-center justify-between mb-4">
+				<span class="font-medium text-primary-900 text-label2">{{ t("basic_info") }}&nbsp;:</span>
+
+				<app-button color="accent" (clicked)="openDocumentCompany()">
+					<app-icon [icon]="'document'"></app-icon>
+					<span>{{ t("document_company") }}</span>
+				</app-button>
+			</div>
+
+			<div class="grid-form grid-cols-2 gap-form mt-2">
+				<app-input-text
+					[elementId]="'government-id'"
+					[control]="baseInfoFormControl.controls.government_id"
+					[label]="t('government_id')"
+					[placeholder]="t('government_id')">
+				</app-input-text>
+
+				<app-input-text
+					[elementId]="'tax_id'"
+					[control]="baseInfoFormControl.controls.tax_id"
+					[label]="t('tax_id')"
+					[type]="'number'"
+					[placeholder]="t('tax_id')"
+					[classField]="'inc-dec-remover'">
+				</app-input-text>
+
+				<app-input-text
+					[elementId]="'government-name'"
+					[control]="baseInfoFormControl.controls.government_name"
+					[label]="t('government_name')"
+					[placeholder]="t('government_name')">
+				</app-input-text>
+
+				<app-input-text
+					[elementId]="'government-name-local'"
+					[control]="baseInfoFormControl.controls.government_name_local"
+					[label]="t('government_name_local')"
+					[placeholder]="t('government_name_local')">
+				</app-input-text>
+
+				<div class="row-span-2">
+					<app-active-status-toggle-control
+						[dateControl]="baseInfoFormControl.controls.start_date"
+						[isActiveControl]="baseInfoFormControl.controls.is_active"
+						(triggerValidity)="updateValidity()"></app-active-status-toggle-control>
+				</div>
+
+				<app-input-text
+					[elementId]="'payment-detail'"
+					[control]="baseInfoFormControl.controls.payment_detail"
+					[label]="t('payment_detail')"
+					[placeholder]="t('payment_detail')">
+				</app-input-text>
+
+				<app-input-text
+					[elementId]="'credit-term'"
+					[control]="baseInfoFormControl.controls.credit_term"
+					[label]="t('credit_term')"
+					[placeholder]="t('credit_term')">
+				</app-input-text>
+
+        <app-input-text
+        [elementId]="'payment-detail'"
+        [control]="baseInfoFormControl.controls.payer_type_link"
+        [label]="t('payer_type_link')"
+        [placeholder]="t('payer_type_link')">
+        </app-input-text>
+
+				<div class="col-span-full">
+					<app-contact-details-multiple
+						[contactDetailsFormArray]="
+							baseInfoFormControl.controls.contact_details_list
+						"></app-contact-details-multiple>
+				</div>
+			</div>
+		</app-block-info>
+	</form>
+</ng-container>

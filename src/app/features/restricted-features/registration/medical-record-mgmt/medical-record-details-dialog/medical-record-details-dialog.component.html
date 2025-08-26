@@ -1,0 +1,214 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-dialog
+		[title]="'Medical Record Details'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[isDialogFooter]="!data.patient && !!data.medicalRecord"
+		[icon]="'medical-record'">
+	</app-dialog>
+
+	<ng-template #content>
+		<div class="flex flex-col gap-lg border-t border-hr mt-sm pt-md">
+			<div>
+				<div class="font-bold text-primary-darker mb-sm">{{ t("Basic Info :") }}</div>
+				<div class="grid grid-cols-2 gap-md">
+					<app-text-info [title]="t('Patient Name :')">
+						<app-person
+							*ngIf="data.patient"
+							[data]="data.patient"
+							[titleStyleClass]="'text-accent-default'"></app-person>
+						<app-person
+							*ngIf="data.medicalRecord"
+							[data]="data.medicalRecord.patientDetail"
+							[titleStyleClass]="'text-accent-default'"></app-person>
+					</app-text-info>
+					<app-text-info [title]="t('Patient ID :')">
+						<span class="text-accent-default">
+							{{ data?.patient?.id || data.medicalRecord.hnNo | isEmpty }}
+						</span>
+					</app-text-info>
+					<ng-container *ngIf="data?.medicalRecord">
+						<app-text-info [title]="t('Type :')">
+							<span class="text-accent-default">
+								{{ data?.medicalRecord?.docReqFrom | isEmpty }}
+							</span>
+						</app-text-info>
+						<app-text-info [title]="t('Status :')">
+							<app-chip-set
+								[iconPrefix]="'status'"
+								[list]="
+									!data.isCompleteTab
+										? data.medicalRecord.patientDetail.medRecordStatusLabel
+										: data.medicalRecord.status
+								"
+								[size]="'md'"
+								[status]="
+									!data.isCompleteTab
+										? data.medicalRecord.patientDetail.medRecordStatusColor
+										: data.medicalRecord.statusColor
+								"></app-chip-set>
+						</app-text-info>
+					</ng-container>
+				</div>
+			</div>
+			<ng-container *ngIf="data?.patient; else singleRecordTemplte">
+				<div>
+					<div class="font-bold text-primary-darker mb-sm">{{ t("Medical Record Type :") }}</div>
+					<mat-tab-group animationDuration="0ms" class="tab-boxed">
+						<mat-tab>
+							<ng-template mat-tab-label>
+								{{ t("OPD Medical Record") }}
+							</ng-template>
+							<app-text-info [title]="t('Status :')" class="block mb-md">
+								<app-chip-set
+									[iconPrefix]="'status'"
+									[list]="data.patient.opdStatusLabel"
+									[size]="'md'"
+									[status]="data.patient.opdStatusColor">
+								</app-chip-set>
+							</app-text-info>
+							<div class="font-bold text-primary-darker mb-sm">{{ t("Current Location :") }}</div>
+							<div class="grid grid-cols-2 gap-md">
+								<app-text-info [title]="t('Hospital :')">
+									<span class="text-accent-default">
+										{{ data?.patient?.opdMedicalRecordDoc?.institution | isEmpty }}
+									</span>
+								</app-text-info>
+            <app-text-info [title]="t('Department :')">
+           <span class="text-accent-default">
+            {{ data?.patient?.opdMedicalRecordDoc?.status === MedicalRecordDocStatusEnum.PENDING_APPROVAL 
+            ? 'Registration' 
+            : (data?.patient?.opdMedicalRecordDoc?.department) }}
+            </span>
+            </app-text-info>
+          <app-text-info [title]="t('Nurse Station :')">
+          <span class="text-accent-default">
+           {{ data?.patient?.opdMedicalRecordDoc?.status === MedicalRecordDocStatusEnum.PENDING_APPROVAL 
+           ? '-' 
+          : (data?.patient?.opdMedicalRecordDoc?.nurseStation ) }}
+          </span>
+          </app-text-info>
+
+
+								<app-text-info [title]="t('Requestor :')">
+									<app-person
+										[titleStyleClass]="'text-accent-default'"
+										*ngIf="data?.patient?.opdMedicalRecordDoc?.requestedBy"
+										[data]="data.patient.opdMedicalRecordDoc.requestedBy"></app-person>
+								</app-text-info>
+                <app-text-info [title]="t('Note:')">
+									<span class="text-accent-default">
+										{{ data?.patient?.opdMedicalRecordDoc?.note | isEmpty }}
+									</span>
+								</app-text-info>
+							</div>
+						</mat-tab>
+						<mat-tab label="">
+							<ng-template mat-tab-label>
+								{{ t("IPD Medical Record") }}
+							</ng-template>
+							<app-text-info [title]="t('Status :')" class="block mb-md">
+								<app-chip-set
+									[iconPrefix]="'status'"
+									[list]="data.patient.ipdStatusLabel"
+									[size]="'md'"
+									[status]="data.patient.ipdStatusColor">
+								</app-chip-set>
+							</app-text-info>
+							<div class="font-bold text-primary-darker mb-sm">{{ t("Current Location :") }}</div>
+							<div class="grid grid-cols-2 gap-md">
+								<app-text-info [title]="t('Hospital :')">
+									<span class="text-accent-default">
+										{{ data?.patient?.ipdMedicalRecordDoc?.institution | isEmpty }}
+									</span>
+								</app-text-info>
+                <app-text-info [title]="t('Department :')">
+                  <span class="text-accent-default">
+                    {{ data?.patient?.ipdMedicalRecordDoc?.status === MedicalRecordDocStatusEnum.PENDING_APPROVAL 
+                        ? 'Registration' 
+                        : (data?.patient?.ipdMedicalRecordDoc?.department ) }}
+                  </span>
+                </app-text-info>
+                
+                <app-text-info [title]="t('Ward :')">
+                  <span class="text-accent-default">
+                    {{ data?.patient?.ipdMedicalRecordDoc?.status === MedicalRecordDocStatusEnum.PENDING_APPROVAL 
+                        ? '-' 
+                        : (data?.patient?.ipdMedicalRecordDoc?.wardName) }}
+                  </span>
+                </app-text-info>
+                
+								<app-text-info [title]="t('Requestor :')">
+									<app-person
+										*ngIf="data?.patient?.ipdMedicalRecordDoc?.requestedBy"
+										[data]="data.patient.ipdMedicalRecordDoc.requestedBy"
+										[titleStyleClass]="'text-accent-default'"></app-person>
+								</app-text-info>
+                <app-text-info [title]="t('Note:')">
+									<span class="text-accent-default">
+										{{ data?.patient?.ipdMedicalRecordDoc?.note | isEmpty }}
+									</span>
+								</app-text-info>
+							</div>
+						</mat-tab>
+					</mat-tab-group>
+				</div>
+			</ng-container>
+		</div>
+	</ng-template>
+	<div [hidden]="true">
+		<app-medical-record-request-info-print
+			[id]="'requestInfoPrint'"
+			[data]="data.medicalRecord"></app-medical-record-request-info-print>
+	</div>
+
+	<ng-template #footer>
+		<app-button [variant]="'stroked'" (clicked)="onPrintMedicalInfo()" *ngIf="!data.patient && data.medicalRecord">
+			<app-icon [icon]="'print'"></app-icon>
+			<span>{{ t("Print") }}</span>
+		</app-button>
+	</ng-template>
+
+	<ng-template #singleRecordTemplte>
+		<div>
+			<div class="font-bold text-primary-darker mb-sm">{{ t("Current Location :") }}</div>
+			<div class="grid grid-cols-2 gap-md">
+				<app-text-info [title]="t('Hospital :')">
+					<span class="text-accent-default">
+						{{ data?.medicalRecord?.institution | isEmpty }}
+					</span>
+				</app-text-info>
+        <app-text-info [title]="t('Department :')">
+          <span class="text-accent-default">
+            {{ data?.medicalRecord?.status === MedicalRecordDocStatusEnum.PENDING_APPROVAL 
+                ? 'Registration' 
+                : (data?.medicalRecord?.department) }}
+          </span>
+        </app-text-info>
+        
+        <app-text-info [title]="t('Nurse Station / Wards:')">
+          <span class="text-accent-default">
+            {{
+              data?.medicalRecord?.status === MedicalRecordDocStatusEnum.PENDING_APPROVAL
+                ? '-'
+                : (data?.medicalRecord?.nurseStation ?? data?.medicalRecord?.wardName ?? '-')
+            }}
+          </span>
+        </app-text-info>
+        
+    
+				<app-text-info [title]="t('Requestor :')">
+					<app-person
+						*ngIf="data?.medicalRecord && data?.medicalRecord?.requestedBy"
+						[data]="data.medicalRecord.requestedBy"
+						[titleStyleClass]="'text-accent-default'"></app-person>
+				</app-text-info>
+        <app-text-info [title]="t('Note:')">
+					<span class="text-accent-default">
+						{{ data?.medicalRecord?.note| isEmpty }}
+					</span>
+				</app-text-info>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

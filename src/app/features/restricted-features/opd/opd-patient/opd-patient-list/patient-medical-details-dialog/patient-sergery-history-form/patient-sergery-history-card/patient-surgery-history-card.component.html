@@ -1,0 +1,62 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-container *ngIf="formData?.length">
+		<ng-container *ngIf="mode === 'view'; else showLocalData">
+			<div class="flex gap-sm flex-wrap">
+				<div *ngFor="let patientSurgeryHistoryData of formData">
+					<app-block-info-detail [isGrow]="true" [size]="'md'">
+						<div class="flex flex-col space-y-[6px] pr-sm">
+							<span class="text-label3 text-accent-500">{{ patientSurgeryHistoryData.title | isEmpty }}</span>
+							<span class="text-body3"
+								>{{ patientSurgeryHistoryData.month | isEmpty }} {{ patientSurgeryHistoryData.year | isEmpty }}</span
+							>
+						</div>
+					</app-block-info-detail>
+				</div>
+			</div>
+		</ng-container>
+
+		<ng-template #showLocalData>
+			<div class="flex gap-sm flex-wrap">
+				<div *ngFor="let patientSurgeryHistoryData of formData; let index = index">
+					<app-block-info-detail [isGrow]="true" [size]="'md'" [isCardBorderNone]="true" [isItemStart]="true">
+						<div class="flex flex-col space-y-[6px] pr-sm">
+							<span class="text-label3 text-accent-500">{{ patientSurgeryHistoryData.title | isEmpty }}</span>
+							<span class="text-body3"
+								>{{ patientSurgeryHistoryData.month | isEmpty | commonDate : "MMMM" }}
+								{{ patientSurgeryHistoryData.year | isEmpty }}</span
+							>
+						</div>
+						<app-entity-updated-at-info
+							class="block mt-xs"
+							[borderColor]="'border-transparent'"
+							[isHorizontalSmall]="true"
+							[isVerticalSmall]="true"
+							[updatedAt]="patientSurgeryHistoryData.updatedAt"
+							[updatedBy]="patientSurgeryHistoryData.updatedBy"></app-entity-updated-at-info>
+						<div slotCardAction>
+							<div class="pl-xs">
+								<app-button [color]="'accent'" [variant]="'icon'" [matMenuTriggerFor]="menuOptions" [size]="'sm'">
+									<app-icon [icon]="'more'"></app-icon>
+								</app-button>
+								<mat-menu #menuOptions="matMenu">
+									<app-button
+										[variant]="'menuItem'"
+										[size]="'sm'"
+										(clicked)="onEditClicked(index, patientSurgeryHistoryData)">
+										<app-icon [icon]="'edit'" [size]="'sm'" class="text-primary-default"></app-icon>
+										<span class="text-accent-500 font-medium">{{ t("Edit") }}</span>
+									</app-button>
+									<app-button [variant]="'menuItem'" [color]="'warn'" [size]="'md'" (clicked)="onDeleteClicked(index)">
+										<app-icon [icon]="'delete'" [size]="'sm'" class="text-primary-default"></app-icon>
+										<span class="text-accent-500 font-medium">{{ t("Delete") }}</span>
+									</app-button>
+								</mat-menu>
+							</div>
+						</div>
+					</app-block-info-detail>
+				</div>
+			</div>
+		</ng-template>
+		<hr class="gap-primary" />
+	</ng-container>
+</ng-container>

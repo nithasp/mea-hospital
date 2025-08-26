@@ -1,0 +1,375 @@
+<ng-container *transloco="let t; read: 'inventoryPurchaseOrderReceive'">
+	<div class="page-content-wrapper grid overflow-auto">
+		<section class="flex justify-between mb-4">
+			<section>
+				<app-button (clicked)="routeToBack()" [status]="'white'">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</section>
+
+			<section class="w-full flex justify-end gap-md">
+				<app-button [status]="'white'">
+					<app-icon icon="print" [classRoot]="'text-primary-default'"></app-icon>
+					<span>{{ t("print_po") }}</span>
+				</app-button>
+			</section>
+		</section>
+		<section>
+			<ng-container *ngIf="!isLoading; else loader">
+				<app-purchase-order-receive-item-info *ngIf="viewModelData" [viewModelData]="viewModelData" [listingType]="listingType"></app-purchase-order-receive-item-info>
+			</ng-container>
+		</section>
+		<section class="block-info bg-white mt-1 px-4 py-1">
+			<div class="mt-2 grid grid-cols-2 items-center gap-4">
+				<div class="grid grid-cols-2 gap-4">
+					<div>
+						<app-text-title [classRoot]="'text-blue-800 !py-0'">{{ t("received_items_info") + " : " }}</app-text-title>
+					</div>
+				</div>
+				<div class="grid grid-cols-3 gap-4">
+					<div>
+						<app-select
+							[elementId]="'receive-type'"
+							[placeholder]="t('receive_type')"
+							[label]="t('receive_type') + ' :'"
+							[isSearchable]="false"             
+					    [isSetDefaultValue]="true"
+              [setInitialValueAsDefault]="true"
+							[isAsyncData]="false"
+							[isMultiple]="false"
+							[options]="receiveTypeOptions" 
+              [control]="poReceiveForm.controls.receive_type" 
+              (selectionChanged)="receiveTypeSelectedChanges($event)"
+              (getInitialValueSet)="onReceiveTypeInitialValueSet($event)"
+              [isDisabled] = "partiallyItemSelected"
+              />
+					</div>
+					<div class="mt-1">
+						<app-input-slide-toggle
+							[size]="'md'"
+							[labelPosition]="'before'"
+							(toggleChange)="wrongInvToggleChanged()"
+              [control]="poReceiveForm.controls.wrong_inv"
+							[title]="t('wrong_invoice')">
+						</app-input-slide-toggle>
+					</div>
+					<div>
+						<app-input-text
+							[elementId]="'invoice-number'"
+							[placeholder]="t('number')"
+              [control]="poReceiveForm.controls.invoice_no"
+							[label]="t('invoice_number') + ' :'" />
+					</div>
+				</div>
+			</div>
+		</section>
+		<section class="block-info bg-white mt-1">
+			<ng-container *ngIf="!isLoading; else loader">
+				<section class="block-content">
+					<div class="flex items-center justify-between">
+						<section>
+							<app-text-title [classRoot]="'text-blue-900'"> {{ t("item_list") + " :" }}</app-text-title>
+						</section>
+						<section class="flex items-center justify-end gap-md mb-2">
+							<app-button [color]="'accent'" [status]="'cyan'" [isDisabled]="!partiallyItemSelected" (clicked) = "onForceComplete()">
+								<app-icon [icon]="'page-last'"></app-icon>
+								<span>{{ t("force_complete") }}</span>
+							</app-button>
+							<app-button [isDisabled]="receivedCount === 0" (clicked)="onReceiveItemClick()">
+								<app-icon [icon]="'page-last'"></app-icon>
+								<span>{{ t("receive_item") + " (" + receivedCount + ")" }}</span>
+							</app-button>
+						</section>
+					</div>
+					<div>
+						<app-card>
+							<app-generic-table
+								[cellTemplate]="{
+									id: idTemplate
+								}"
+								[class]="'max-h-[18rem]'"
+								[data]="itemList"
+								[columns]="columns"
+								[isLoading]="isLoading"
+								[showPaginator]="false"
+								[isRowSelectable]="true"
+								[rowSelectionFormatter]="rowSelectionFormatter"
+								[isRowClickDisabled]="true"
+								[rowSelected]="rowSelected"
+								[hasSelectedRows]="true"
+								[isRowClickDisabled]="true"
+								[checkboxPosition]="'end'"
+								(rowSelectionChanged)="rowSelectionChanged($event)">
+							</app-generic-table>							
+						</app-card>
+						<div class="flex flex-row-reverse bg-accent-200 py-2">
+							<div>
+								<div class="flex flex-col bg-accent-200">
+									<div class="mt-2 grid items-center content-center grid-cols-3 gap-4">
+										<div class="w-120">
+											<app-text-title [classRoot]="'!py-0'">{{ t("sub_total") }}</app-text-title>
+										</div>
+										<div class="w-120"></div>
+										<div class="w-120">{{ viewModelData?.sub_total ?? 0.00 | formatPrice }}</div>
+									</div>
+									<div class="mt-2 grid items-center content-center grid-cols-3 gap-4">
+										<div class="w-120">
+											<app-text-title [classRoot]="'!py-0'">{{ t("discount_per_bills") }} </app-text-title>
+										</div>
+										<div class="w-120"></div>
+										<div class="w-120">{{ viewModelData?.discount ?? 0.00 | formatPrice }}</div>
+									</div>
+									<div class="mt-2 grid items-center content-center grid-cols-3 gap-4">
+										<div class="w-120">
+											<app-text-title [classRoot]="'!py-0'">{{ t("net_total") }}</app-text-title>
+										</div>
+										<div class="w-120"></div>
+										<div class="w-120">{{ viewModelData?.net_total ?? 0.00 | formatPrice }}</div>
+									</div>
+									<div class="mt-2 grid items-center content-center grid-cols-3 gap-4">
+										<div class="w-120">
+											<app-text-title [classRoot]="'!py-0'">{{ t("vat") }} </app-text-title>
+										</div>
+										<div class="w-120 content-center">7%</div>
+										<div class="w-120">{{ viewModelData?.vat_price ?? 0.00 | formatPrice }}</div>
+									</div>
+									<div class="mt-2 grid items-center content-center grid-cols-3 gap-4">
+										<div class="w-120">
+											<app-text-title [classRoot]="'!py-0'">{{ t("grand_total") }}</app-text-title>
+										</div>
+										<div class="w-120"></div>
+										<div class="w-120">
+											<app-text-title [classRoot]="'!py-0'">{{ viewModelData?.grand_total ?? 0.00 | formatPrice }}</app-text-title>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+            <app-card>
+              <app-update-at-info-v2
+                [classRoot]="'mt-2'"
+                [border]="'bg-white rounded-[8px]'"
+                [updatedAt]="updatedAt"
+                [updatedBy]="updatedBy"
+                ></app-update-at-info-v2>
+            </app-card>
+					</div>
+					<ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+						<span>{{ index + 1 }}</span>
+					</ng-template>
+				</section>
+			</ng-container>
+		</section>
+    <section id ="po-receive-received-items-container" *ngIf="(receivedItemsDetailsDataList.length > 0)">
+      <app-purchase-order-received-items *ngFor="let receivedItemsDetailData of receivedItemsDetailsDataList; index as ind" [receivedItemsDetailsData] ="receivedItemsDetailData" [receivedIndex] = "(ind+1)"></app-purchase-order-received-items>
+    </section>
+		<section id="poreceiveselecteditemsection" class="block-info bg-white mt-1" *ngIf="itemsSelectedToReceive">
+			<ng-container *ngIf="!isLoading; else loader">
+				<section class="block-content">
+					<div class="flex items-center justify-between">
+						<section>
+							<app-text-title [classRoot]="'text-blue-900'"> {{ t("select_item_to_receive") + " :" }}</app-text-title>
+						</section>
+					</div>
+					<div>
+						<app-generic-form-table
+							[cellTemplate]="{
+								row_index: this.rowIndexTemplate,
+								item_name: this.itemTemplate,
+								inventory_type: this.inventoryTypeTemplate,
+								sku_qty: this.qtySkuTemplate,
+								du_qty: this.qtyDuTemplate,
+								unit_price: this.pricePerUnitTemplate,
+								location: this.locationTemplate,
+								batch_info: this.inputBatchTemplate,
+								mfd_date: this.inputMfgDateTemplate,
+								exp_date: this.inputExpDateTemplate,
+								receive_qty: this.inputReceivedQtyTemplate,
+								note: this.itemNoteTemplate,
+								action: this.statusTemplate
+							}"
+							[columns]="itemstoReceiveColumns"
+							[rawData]="formValues"
+							[formData]="rowsData"
+							[isResultItemCountVisible]="true"
+							[isLoading]="isLoading"
+							[isRowHover]="true"
+							[isPaginationDisabled]="true"
+							[isPaginationActionVisible]="false"
+							[showPaginator]="false">
+						</app-generic-form-table>
+						<ng-template #rowIndexTemplate let-col="colDef" let-index="index" let-row>
+							<app-text-info class="text-primary-700 font-bold">{{ index + 1 }}</app-text-info>
+						</ng-template>
+						<ng-template #itemTemplate let-col="colDef" let-index="index" let-row>
+							<app-text-info class="text-primary-700 font-bold">{{
+								rowSelected[index]?.inventory_item_info?.item_name | isEmpty
+							}}</app-text-info>
+						</ng-template>
+						<ng-template #inventoryTypeTemplate let-col="colDef" let-index="index" let-row>
+							<app-text-info class="text-primary-700 font-bold">{{
+								rowSelected[index]?.inventory_item_info?.inventory_type?.name | isEmpty
+							}}</app-text-info>
+						</ng-template>
+						<ng-template #qtySkuTemplate let-col="colDef" let-index="index" let-row>
+							<app-text-info class="text-primary-700 font-bold">{{
+								rowSelected[index]?.sku_qty | isEmpty
+							}}</app-text-info>
+						</ng-template>
+						<ng-template #qtyDuTemplate let-col="colDef" let-index="index" let-row>
+							<app-text-info class="text-primary-700 font-bold">{{
+								rowSelected[index]?.du_qty | isEmpty
+							}}</app-text-info>
+						</ng-template>
+						<ng-template #pricePerUnitTemplate let-col="colDef" let-index="index" let-row>
+							<app-text-info class="text-primary-700 font-bold">{{
+								(rowSelected[index]?.inventory_item_info?.standard_price / rowSelected[index]?.du_qty) | formatPrice | isEmpty
+							}}</app-text-info>
+						</ng-template>
+						<ng-template #locationTemplate let-col="colDef" let-index="index" let-row>
+							<app-text-info class="text-primary-700 font-bold">{{ rowSelected[index]?.inventory_item_info?.location?.name | isEmpty }}</app-text-info>
+						</ng-template>
+						<ng-template #inputBatchTemplate let-col="colDef" let-index="index" let-row>
+							<app-input-text
+								[label]="t('batch') + ':'"
+								[placeholder]="t('batch')"
+								[control]="row.controls[col.fieldId]"
+                [isSubscript]="true"
+                [isRequired]="true"
+                >
+                <div *ngIf="row.controls.exp_date?.hasError('duplicateExpDate')" class="error-message">
+                  {{ t("batch_info_exp_date_error") }}
+                </div>
+							</app-input-text>
+						</ng-template>
+						<ng-template #inputMfgDateTemplate let-col="colDef" let-index="index" let-row>
+							<app-input-date
+								[label]="t('mfd_date') + ':'"
+								[placeholder]="t('mfd_date')"
+								[control]="row.controls[col.fieldId]"
+                [isRequired]="true"
+                [isSubscript]="true"
+                >
+							</app-input-date>
+						</ng-template>
+						<ng-template #inputExpDateTemplate let-col="colDef" let-index="index" let-row>
+							<app-input-date
+								[label]="t('exp_date') + ':'"
+								[placeholder]="t('exp_date')"
+								[control]="row.controls[col.fieldId]"
+                [isSubscript]="true"
+                [isRequired]="true"                
+                (dateChanged)="onCheckExpDate(row, index)"
+                >
+                <div *ngIf="row.controls.exp_date?.hasError('duplicateExpDate')" class="error-message">
+                  {{ t("batch_info_exp_date_error") }}
+                </div>
+							</app-input-date>
+						</ng-template>
+						<ng-template #inputReceivedQtyTemplate let-col="colDef" let-index="index" let-row>
+							<app-input-text
+								[label]="t('received_qty') + ':'"
+								[placeholder]="t('received_qty')"
+								[control]="row.controls[col.fieldId]"
+                [isDisabled]="disabledReceivedQty"
+                [isSubscript]="true"
+                [isRequired]="true"
+                (blurEvent)="onRemainingQtyCheck(row, index)"
+                (valueChanged)="onRemainingQtyCheck(row, index)"
+                >
+							</app-input-text>
+						</ng-template>
+						<ng-template #itemNoteTemplate let-col="colDef" let-index="index" let-row>
+							<app-button
+								[color]="'primary'"
+								[variant]="'dashed'"
+								[size]="'sm'"
+								[popoverTriggerFor]="popover3"
+								[classRoot]="'!bg-white !border-accent-300'"
+								popoverTriggerOn="click"
+								(clicked)="openNote(row, index)">
+								<app-icon [icon]="'document'" [color]="'primary'"></app-icon>
+								<span>{{ row?.note ? t("view_note") : t("note") }}</span>
+							</app-button>
+              <app-popover
+								#popover3="popover"
+								[fixedWidth]="350"
+								[isCustomHTML]="true"
+								[isPopoverVisible]="isPopoverOpen"
+								[closeOnBackdropClick]="false"
+								[position]="['below', 'center']"
+								[classList]="''"
+								(clicked)="openNote(row, index)">
+								<div class="m-0 py-xs px-md border-b border-hr">
+									<div class="flex justify-between items-center">
+										<div class="flex justify-start items-center gap-3">
+											<span class="font-bold">{{ t("note") + ":" }}</span>
+										</div>
+										<div class="flex justify-start items-center">
+											<app-button [variant]="'icon'" slotPrefix (clicked)="isEdit = true">
+												<app-icon [icon]="'edit'" [classRoot]="'text-primary-default-300'"></app-icon>
+											</app-button>
+											<app-button [variant]="'icon'" slotPrefix (clicked)="closeNote()">
+												<app-icon [icon]="'cross'" [classRoot]="'text-accent-300'"></app-icon>
+											</app-button>
+										</div>
+									</div>
+								</div>
+
+								<div class="py-xs px-md" *ngIf="isEdit; else showRead">
+									<app-input-textarea
+										[elementId]="'note-' + index"
+										[control]="noteControl"
+										[label]="'Label'"
+										[placeholder]="'Input Text'"
+										(valueChanged)="noteChange($event)">
+									</app-input-textarea>
+								</div>
+
+								<ng-template #showRead>
+									<div class="py-xs px-md" *ngIf="!isEdit">
+										<span class="whitespace-pre-wrap">
+											{{ row.controls.note?.value | isEmpty }}
+										</span>
+									</div>
+								</ng-template>
+
+								<div class="flex justify-end items-center border-t border-hr" *ngIf="isEdit">
+									<div class="py-xxs px-md flex flex-row justify-end">
+										<div class="flex flex-row gap-2">
+											<app-button [size]="'sm'" [color]="'accent'" (clicked)="closeNote()">
+												{{ t("cancel") }}
+											</app-button>
+											<app-button [size]="'sm'" (clicked)="saveNote(index)" [isLoading]="isLoading">
+												{{ t("save") }}
+											</app-button>
+										</div>
+									</div>
+								</div>
+							</app-popover>
+						</ng-template>
+						<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+							<div class="flex mt-1 justify-around">
+								<app-button [variant]="'icon'" [size]="'sm'" (clicked)="removeRow(index)">
+									<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+								</app-button>
+							</div>
+						</ng-template>
+					</div>
+					<section class="mt-2 flex items-center justify-end gap-md mb-2">
+						<app-button [color]="'accent'" (clicked)="removeAllrows()">
+							<span>{{ t("cancel") }}</span>
+						</app-button>
+						<app-button (clicked)="onSelectItemToStockSave()">
+							<span>{{ t("save") }}</span>
+						</app-button>
+					</section>
+				</section>
+			</ng-container>
+		</section>
+	</div>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

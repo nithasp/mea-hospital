@@ -1,0 +1,226 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-modal
+		[isLoading]="isSubmitting"
+		[templateFooter]="footer"
+		[title]="
+			isOpdInWork
+				? t('บันทึกงานเบิกค่ารักษา OPD')
+				: isOpdOutWork
+				? t('บันทึกงานเบิกค่ารักษา OPD (นอกเวลา)')
+				: t('บันทึกงานเบิกค่ารักษา IPD')
+		">
+		<!-- <app-text-title>{{ t("Department Details") }}</app-text-title> -->
+
+		<div class="flex">
+			<div class="block-left align-icon">
+				<!-- <app-file-upload [type]="'profile-pic'"></app-file-upload> -->
+				<mat-icon svgIcon="account" color="primary" inline class="user-icon"></mat-icon>
+			</div>
+			<div class="block-right">
+				<app-patient-info-block
+					*ngIf="!isEmployee"
+					[isEmployee]="isEmployee"
+					[isPersonnelInside]="true"
+					[formGroupPatient]="formGroupPatient"
+					[isViewMode]="true"></app-patient-info-block>
+				<app-employee-info-block [formGroupEmp]="formGroupEmp" [isViewMode]="true"></app-employee-info-block>
+			</div>
+		</div>
+		<div class="flex">
+			<div class="block-left">
+				<div class="tabs-navigation">
+					<div class="card-detail mt-0">
+						<hr />
+						<div class="card-detail-box">
+							<div class="tabs-nav-menu">
+								<div
+									[ngClass]="{ active: tabActive === requisitionTabEnum.PATIENT_TYPE }"
+									(click)="onTabChange(requisitionTabEnum.PATIENT_TYPE)"
+									class="tab">
+									ประเภทผู้ป่วย
+								</div>
+								<div
+									[ngClass]="{ active: tabActive === requisitionTabEnum.MEDICAL_FEE_DISEASE }"
+									(click)="onTabChange(requisitionTabEnum.MEDICAL_FEE_DISEASE)"
+									class="tab">
+									จำแนกค่าใช้จ่ายตามโรค
+								</div>
+								<div
+									[ngClass]="{ active: tabActive === requisitionTabEnum.DEVICE }"
+									(click)="onTabChange(requisitionTabEnum.DEVICE)"
+									class="tab">
+									เบิกอุปกรณ์
+								</div>
+								<!-- TODO: More tab here -->
+								<div
+									[ngClass]="{ active: tabActive === requisitionTabEnum.HISTORY_MEDICAL }"
+									(click)="onTabChange(requisitionTabEnum.HISTORY_MEDICAL)"
+									class="tab">
+									ประวัติการเบิกค่ารักษา
+								</div>
+								<div
+									[ngClass]="{ active: tabActive === requisitionTabEnum.HISTORY_DEVICE }"
+									(click)="onTabChange(requisitionTabEnum.HISTORY_DEVICE)"
+									class="tab">
+									ประวัติการเบิกอุปกรณ์
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="block-right">
+				<app-opd-in-work-form
+					*ngIf="tabActive === requisitionTabEnum.PATIENT_TYPE && isOpdInWork"
+					[opdInWorkFormControl]="opdInWorkFormControl"
+					[receiptInfoList]="receiptInfoList"
+					[searchHospitalOption]="searchHospitalOption"
+					[isCreateMode]="isCreateMode"
+					[isViewMode]="isViewMode"
+					[isEditMode]="isEditMode"
+					[isInvoice]="isInvoice"
+					(removeFromListEvent)="onRemoveReceiptFromList($event)"></app-opd-in-work-form>
+				<app-opd-out-work-form
+					*ngIf="tabActive === requisitionTabEnum.PATIENT_TYPE && isOpdOutWork"
+					[opdOutWorkFormControl]="opdOutWorkFormControl"
+					[searchHospitalOption]="searchHospitalOption"
+					[isCreateMode]="isCreateMode"
+					[isViewMode]="isViewMode"
+					[isInvoice]="isInvoice"
+					[isEditMode]="isEditMode"></app-opd-out-work-form>
+				<app-ipd-form
+					*ngIf="tabActive === requisitionTabEnum.PATIENT_TYPE && isIpd"
+					[ipdFormControl]="ipdFormControl"
+					[searchHospitalOption]="searchHospitalOption"
+					[isCreateMode]="isCreateMode"
+					[isViewMode]="isViewMode"
+					[isInvoice]="isInvoice"
+					[isEditMode]="isEditMode"></app-ipd-form>
+
+				<app-medical-fee-disease-form
+					*ngIf="tabActive === requisitionTabEnum.MEDICAL_FEE_DISEASE"
+					[medicalFeesDiseaseList]="medicalFeesDiseaseList"
+					[diseaseOption]="diseaseOption"
+					[isCreateMode]="isCreateMode"
+					[isViewMode]="isViewMode"
+					[isEditMode]="isEditMode"
+					[defaultMedicalAmount]="defaultMedicalAmount"
+					(removeFromListEvent)="onRemoveMedicalFromList($event)"></app-medical-fee-disease-form>
+
+				<app-device-form
+					*ngIf="tabActive === requisitionTabEnum.DEVICE"
+					[devicesList]="devicesList"
+					[devicesOption]="devicesOption"
+					[isCreateMode]="isCreateMode"
+					[isViewMode]="isViewMode"
+					[isEditMode]="isEditMode"
+					[patientData]="dataPatientAndEmployee.patient"
+					(removeFromListEvent)="onRemoveDeviceFromList($event)"></app-device-form>
+
+				<app-block-info *ngIf="tabActive === requisitionTabEnum.HISTORY_MEDICAL">
+					<div slotBlockTitle>ประวัติการเบิกค่ารักษา</div>
+					<app-table-base
+						[columns]="['ลำดับ', 'รหัสโรค', 'ชื่อโรค', 'จำนวนเงิน']"
+						[elementId]="'table-id'"
+						[classRoot]="'basic-table'">
+						<ng-container *ngIf="historyMedicalList.length > 0; else noData">
+							<tr *ngFor="let rowData of historyMedicalList; let i = index">
+								<td>{{ pageIndexHistoryMedical * pageSizeHistoryMedical + (i + 1) | number }}</td>
+								<td>{{ rowData.disease_code | isEmpty }}</td>
+								<td>{{ rowData.disease_name | isEmpty }}</td>
+								<td>{{ rowData.amount ? numberToCurrency(rowData.amount) : (null | isEmpty) }}</td>
+							</tr>
+						</ng-container>
+						<ng-template #noData>
+							<tr>
+								<td colspan="7" class="text-center">
+									{{ t("No records found") }}
+								</td>
+							</tr>
+						</ng-template>
+					</app-table-base>
+
+					<div *ngIf="historyMedicalList?.length">
+						<mat-paginator
+							#paginator
+							[length]="lengthHistoryMedical"
+							[pageIndex]="pageIndexHistoryMedical ? pageIndexHistoryMedical : 0"
+							[pageSize]="pageSizeHistoryMedical"
+							[pageSizeOptions]="[5, 10, 25, 100]"
+							(page)="pageChangeHistoryMedicalList($event)">
+						</mat-paginator>
+					</div>
+				</app-block-info>
+
+				<app-block-info *ngIf="tabActive === requisitionTabEnum.HISTORY_DEVICE">
+					<div slotBlockTitle>ประวัติการเบิกอุปกรณ์</div>
+					<app-table-base
+						[columns]="['ลำดับ', 'วันที่เบิก', 'วันที่ตามใบเสร็จ', 'รายการ', 'ราคา/บาท', 'เบิกได้/บาท']"
+						[elementId]="'table-id'"
+						[classRoot]="'basic-table'">
+						<ng-container *ngIf="historyDevicesList.length > 0; else noData">
+							<tr *ngFor="let rowData of historyDevicesList; let i = index">
+								<td>{{ pageIndexHistoryDevices * pageSizeHistoryDevices + (i + 1) | number }}</td>
+								<td>{{ rowData.created_date ? formatToThaiDate(rowData.created_date) : (null | isEmpty) }}</td>
+								<td>{{ rowData.receipt_date ? formatToThaiDate(rowData.receipt_date) : (null | isEmpty) }}</td>
+								<td>
+									{{
+										rowData.device ? rowData.device.device_code + " - " + rowData.device.device_name : (null | isEmpty)
+									}}
+								</td>
+								<td>
+									{{
+										rowData.device
+											? rowData.device.device_amount
+												? numberToCurrency(rowData.device.device_amount)
+												: (null | isEmpty)
+											: (null | isEmpty)
+									}}
+								</td>
+								<td>{{ rowData.expense_account ? numberToCurrency(rowData.expense_account) : (null | isEmpty) }}</td>
+							</tr>
+						</ng-container>
+						<ng-template #noData>
+							<tr>
+								<td colspan="7" class="text-center">
+									{{ t("No records found") }}
+								</td>
+							</tr>
+						</ng-template>
+					</app-table-base>
+
+					<div *ngIf="historyDevicesList?.length">
+						<mat-paginator
+							#paginator
+							[length]="lengthHistoryDevices"
+							[pageIndex]="pageIndexHistoryDevices ? pageIndexHistoryDevices : 0"
+							[pageSize]="pageSizeHistoryDevices"
+							[pageSizeOptions]="[5, 10, 25, 100]"
+							(page)="pageChangeHistoryDeviceList($event)">
+						</mat-paginator>
+					</div>
+				</app-block-info>
+			</div>
+		</div>
+	</app-modal>
+	<ng-template #footer>
+		<div *ngIf="isCreateMode || isEditMode" class="width-100 flex justify-between">
+			<div>
+				<app-button *ngIf="isEditMode" (clicked)="onDelete()" type="button" [color]="'warn'">
+					<app-icon [icon]="'delete'"></app-icon>
+					<span>{{ t("Delete") }}</span>
+				</app-button>
+			</div>
+			<div slotBlockCta class="demo-block">
+				<app-button [mat-dialog-close]="false" [variant]="'basic'">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+				<app-button (clicked)="onSubmit()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

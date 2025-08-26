@@ -1,0 +1,13 @@
+.search-list:hover {
+	color: var(--accent-500);
+	background-color: var(--highlight);
+}
+
+.search-list:hover::before {
+	width: 0;
+	transform: none;
+	height: 40px;
+	border-right: 3px solid var(--primary-default);
+	content: "";
+	@apply inline-block;
+}

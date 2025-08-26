@@ -1,0 +1,118 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+  <ng-container *ngIf="!data.isAll else cancelAll">
+    <app-dialog
+      [icon]="'decline-status'"
+      [status]="'error'"
+      [templateContent]="content"
+      [templateFooter]="footer"
+      [title]="t('cancel_orders')"
+      [description]="data.category === 'Supply' ? t('cancel_orders_desc', {itemId:data.rowData.supply_item_id}): t('cancel_orders_desc', {itemId:data.rowData.medication_item_id })"
+      >
+    </app-dialog>
+  
+    <ng-template #content>
+      <span class="text-accent-400">{{t('Cancel Order(s)')}}1</span>
+      <div class="h-[40px] w-full bg-yellow-100 rounded border-l-[3px] border-solid border-yellow-300 p-2">
+        <div class="flex justify-between w-full items-center">
+          <ng-container *ngIf="data.category === 'Medication'">
+            <div class="flex gap-2 items-center">
+              <app-icon [icon]="'info'" [size]="'sm'" [classRoot]="'!text-yellow-default'"></app-icon>
+              <span class="font-semibold text-accent-900"> {{data.rowData.medication_item_name}}</span>
+            </div>
+            <div>
+              <span class="text-yellow-600 font-bold"> {{data.rowData.medication_item_id}}</span>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="data.category === 'Supply'">
+            <div class="flex gap-2 items-center">
+              <app-icon [icon]="'info'" [size]="'sm'" [classRoot]="'!text-yellow-default'"></app-icon>
+              <span class="font-semibold text-accent-900"> {{data.rowData.supply_item_id}}</span>
+            </div>
+            <div>
+              <span class="text-yellow-600 font-bold"> {{data.rowData.supply_item_name}}</span>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+      <hr class="w-full">
+      <app-input-textarea
+      [elementId]="'reason'"
+      [control]="cancelMessage"
+      [label]="t('reason')"
+      [placeholder]="t('reason')"
+      [maxLength]="300"
+      ></app-input-textarea>
+    </ng-template>
+  
+    <ng-template #footer>
+    
+      <app-button (clicked)="onClose()" [color]="'accent'" type="button">
+        <span>{{ t("dismiss") }}</span>
+      </app-button>
+      <app-button (clicked)="onCancel()"  [color]="'warn'" >
+        <app-icon [icon]="'cancel'" ></app-icon>
+        <span>{{ t("cancel") }}</span>
+      </app-button>
+    </ng-template>
+  </ng-container>
+
+  <ng-template #cancelAll>
+    <app-dialog
+    [icon]="'decline-status'"
+    [status]="'error'"
+    [templateContent]="content"
+    [templateFooter]="footer"
+    [title]="t('cancel_all_orders')"
+    [description]="t('cancel_all_orders_desc')"
+    >
+  </app-dialog>
+
+  <ng-template #content>
+    <span class="text-accent-400">{{t('Cancel Order(s)')}}{{data.rowData.length}}</span>
+    <ng-container *ngFor="let item of data.rowData">
+    <div class="h-[40px] w-full bg-yellow-100 rounded border-l-[3px] border-solid border-yellow-300 p-2">
+      <div class="flex justify-between w-full items-center">
+        <ng-container *ngIf="item.type === 'medication'">
+          <div class="flex gap-2 items-center">
+            <app-icon [icon]="'info'" [size]="'sm'" [classRoot]="'!text-yellow-default'"></app-icon>
+            <span class="font-semibold text-accent-900"> {{item.drug_item_id.item_name}}</span>
+          </div>
+          <div>
+            <span class="text-yellow-600 font-bold"> {{item.drug_item_id.item_id}}</span>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="item.type === 'supply'">
+          <div class="flex gap-2 items-center">
+            <app-icon [icon]="'info'" [size]="'sm'" [classRoot]="'!text-yellow-default'"></app-icon>
+            <span class="font-semibold text-accent-900"> {{item.supply_master.item_name_english}}</span>
+          </div>
+          <div>
+            <span class="text-yellow-600 font-bold"> {{item.supply_master.item_id}}</span>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </ng-container>
+    <hr class="w-full">
+    <app-input-textarea
+    [elementId]="'reason'"
+    [control]="cancelMessage"
+    [label]="t('reason')"
+    [placeholder]="t('reason')"
+    [maxLength]="300"
+    ></app-input-textarea>
+    
+  </ng-template>
+
+  <ng-template #footer>
+    <app-button (clicked)="onClose()" [color]="'accent'" type="button">
+      <span>{{ t("dismiss") }}</span>
+    </app-button>
+    <app-button (clicked)="onCancel()"  [color]="'warn'" >
+      <app-icon [icon]="'cancel'" ></app-icon>
+      <span>{{ t("cancel") }}</span>
+    </app-button>
+
+  </ng-template>
+  </ng-template>
+</ng-container>

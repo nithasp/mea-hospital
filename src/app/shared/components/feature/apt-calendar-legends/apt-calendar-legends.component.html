@@ -1,0 +1,47 @@
+<ng-container *transloco="let t; read: 'shared'">
+  <section class="flex flex-col gap-xs custom-calendar-footer">
+    <ng-container *ngIf="!isHolidayView; else HolidayView">
+      <div class="flex flex-row flex-wrap justify-center gap-md">
+        <div class="col-span-2">
+          <app-text-badge [size]="'sm'" [classRoot]="'!bg-primary-500 !text-white'">01</app-text-badge>
+          <span class="text-body5">{{ t("being_selected") }}</span>
+        </div>
+        <div class="col-span-2">
+          <app-text-badge [size]="'sm'" [status]="'none'">01</app-text-badge>
+          <span class="text-body5">{{ t("doctor_available") }}</span>
+        </div>
+        <div class="col-span-2">
+          <app-text-badge [size]="'sm'" [status]="'neutral'">01</app-text-badge>
+          <span class="text-body5">{{ t("off_duty") }}</span>
+        </div>
+      </div>
+      <div class="flex flex-row flex-wrap justify-center gap-md">
+        <app-text-badge [size]="'xs'" [status]="'none'">
+          <app-icon [size]="'sm'" [icon]="'status'" [classRoot]="'text-cyan-default'"></app-icon>
+          <span class="text-body5">{{ t("holiday" )}}</span>
+        </app-text-badge>
+        <app-text-badge [size]="'xs'" [status]="'none'">
+          <app-icon [size]="'sm'" [icon]="'status'" [classRoot]="'text-yellow-default'"></app-icon>
+          <span class="text-body5">{{ t("overbooked") }}</span>
+        </app-text-badge>
+        <app-text-badge [size]="'xs'" [status]="'none'">
+          <app-icon [size]="'sm'" [icon]="'status'" [classRoot]="'text-warn-default'"></app-icon>
+          <span class="text-body5">{{ t("full_limit") }}</span>
+        </app-text-badge>
+      </div>
+    </ng-container>
+  </section>
+
+  <ng-template #HolidayView>
+    <div class="flex flex-row flex-wrap justify-center items-center gap-md">
+      <div class="col-span-2">
+        <app-text-badge [size]="'sm'" [classRoot]="'!bg-primary-500 !text-white'">01</app-text-badge>
+        <span class="text-body5 ml-1">{{ t("being_selected") }}</span>
+      </div>
+      <app-text-badge [size]="'sm'" [status]="'none'">
+        <app-icon [size]="'sm'" [icon]="'status'" [classRoot]="'text-cyan-default'"></app-icon>
+        <span class="text-body5">{{ t("holiday" )}}</span>
+      </app-text-badge>
+    </div>
+  </ng-template>
+</ng-container>

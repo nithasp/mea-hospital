@@ -1,0 +1,113 @@
+.highlight {
+	background-color: #dbf3fd;
+	color: #07a7ff;
+	border-radius: 4px;
+	border-left: 2px solid #65c8ff;
+	width: fit-content;
+	padding: 0.25rem 0.75rem;
+}
+
+table {
+	color: #7c7c7c;
+	font-size: 12px;
+
+	thead,
+	th,
+	tr,
+	td {
+		border: 1px solid #ebebeb;
+	}
+
+	thead {
+		text-align: center;
+		height: 80px;
+	}
+
+	th {
+		font-weight: 300;
+	}
+
+	td {
+		width: 130px;
+		height: 100px;
+		text-align: center;
+		cursor: pointer;
+
+		&:hover {
+			background-color: #f2fbff;
+		}
+	}
+}
+
+.tb-week {
+	td:first-child {
+		width: 60px;
+		color: #7c7c7c;
+		font-size: 12px;
+	}
+}
+
+.calender-controls {
+	min-height: 38px;
+}
+
+.control-wrapper {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: auto;
+}
+
+.select-week-range {
+	width: 195px;
+	height: fit-content;
+	font-size: 12px;
+	font-weight: 500;
+	align-items: center;
+	text-align: center;
+}
+
+.active_today {
+	font-weight: bold !important;
+}
+
+.custom-button {
+	margin: 0 0.35rem !important;
+}
+
+:host ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+	display: none;
+}
+
+.tb-day {
+	th:first-child,
+	td:first-child {
+		width: 38px;
+		color: #7c7c7c;
+		font-size: 12px;
+	}
+}
+
+.tb-month {
+	.date-box {
+		position: relative;
+	}
+
+	.date {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		width: auto;
+	}
+}
+
+.circle {
+	display: inline-block;
+	width: 24px !important;
+	height: 24px;
+	border-radius: 50%;
+	color: #fff;
+	background-color: #07a7ff;
+	text-align: center;
+	line-height: 24px;
+}

@@ -1,0 +1,75 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<section>
+		<div class="bg-white">
+			<app-block-info>
+				<div slotBlockTitle class="py-sm">{{ (selectedTabIndex === 0) ? t("or_request") : t("or_review") }}&nbsp;:</div>
+
+				<div slotBlockCta class="h-[34px] flex" *ngIf="showORReview">
+					<app-tab
+						[classRoot]="'tab-boxed'"
+						[tabs]="tabs"
+						[tabIndex]="selectedTabIndex"
+						[getActiveTab]="true"
+						[tabHeaderClass]="'px-4'"
+						(currentActiveTab)="tabChanged($event)">
+					</app-tab>
+          <app-button [color]="'accent'" [size]="'sm'" class="px-2 pt-1" [isDisabled]="orReviewsViewModel.or_request_status == ORRequestStatusEnum.completed || orReviewsViewModel.or_request_status == ORRequestStatusEnum.cancelled" (clicked)="observableOfSaveAll()">
+            <app-icon [icon]="'save'"></app-icon>
+            <span>{{ t("Save") }}</span>
+          </app-button>
+				</div>
+				<app-loader-content
+					*ngIf="isLoading"
+					class="min-h-screen !absolute top-0 left-0"
+					[isLoading]="isLoading"
+					[isBackdrop]="true"></app-loader-content>
+				<ng-container *ngIf="orReviewsViewModel && selectedTabIndex === 0">
+					<div class="flex flex-col space-y-md">
+						<section class="flex justify-between">
+							<p class="text-label2">{{ t("request_information") }} :</p>
+							<!-- <app-button [color]="'accent'" *ngIf="showORReview">
+								<app-icon [icon]="'print'"></app-icon>
+								<span>{{ t("print") }}</span>
+							</app-button> -->
+						</section>
+						<app-request-information-view
+							[orReviewsViewModel]="orReviewsViewModel"
+              [orRequestSingleForm]="orRequestSingleForm"
+							(rescheduleClicked)="rescheduleOrRequest(orReviewsViewModel)">
+						</app-request-information-view>
+					</div>
+				</ng-container>
+
+        <div *ngIf="selectedTabIndex === 1">
+          <app-or-reviews-list
+            [patientUUID]="orReviewsViewModel.patient_uuid"
+            [orReviewListAPIListener$]="orReviewListAPIListener$"
+            (updateORRequestFromReview)="updateORRequestFromReview($event)"></app-or-reviews-list>
+        </div>
+			</app-block-info>
+		</div>
+		<ng-container *ngIf="showCalendarView && orReviewsViewModel && !this.roomSlotIsLoading && selectedTabIndex === 0">
+			<app-request-schedule-view
+				class="ml-4"
+				[isConfirmBtnVisible]="isConfirmBtnVisible"
+				[isCancelBtnVisible]="isCancelBtnVisible"
+				[orReviewsViewModel]="orReviewsViewModel"
+				(eventUpdated)="eventUpdate($event)"
+				(eventAdded)="eventAdding($event)"
+				[existingEvent]="existingEvent"
+				(cancelClicked)="cancelOrRequest()"
+				(confirmClicked)="confirmOrRequest()">
+			</app-request-schedule-view>
+		</ng-container >
+    <div class="flex justify-end mt-4" *ngIf="!showCalendarView">
+      <section class="flex gap-4">
+        <app-button [color]="'warn'" (clicked)="cancelOrRequest()" *ngIf="isCancelBtnVisible">
+          <span>{{ t("Reject") }}</span>
+        </app-button>
+        <app-button [color]="'primary'" (clicked)="confirmOrRequest()" *ngIf="isConfirmBtnVisible" >
+          <span>{{ t("confirm") }}</span>
+        </app-button>
+      </section>
+    </div>
+	</section>
+</ng-container>

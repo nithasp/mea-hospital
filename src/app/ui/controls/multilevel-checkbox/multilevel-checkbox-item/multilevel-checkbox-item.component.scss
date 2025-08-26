@@ -1,0 +1,11 @@
+::ng-deep {
+  .expansion-panel-body-custom-style {
+    app-expansion-panel {
+      mat-expansion-panel {
+        .mat-expansion-panel-body {
+          padding: 0 2rem;
+        }
+      }
+    }
+  }
+}

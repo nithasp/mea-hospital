@@ -1,0 +1,248 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-modal
+		[title]="t('Medical Records')"
+		[isClose]="false"
+		[isContentPaddingNone]="true"
+		[templateFooter]="footer"
+		[isDefaultActionVisible]="true">
+		<div slotAction>
+			<app-button [color]="'accent'" [mat-dialog-close]="false" [size]="'md'" [variant]="'icon'">
+				<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+
+		<!-- [view record] -->
+		<ng-container *ngIf="medicalRecordFormGroup; else appLoader">
+			<div *ngIf="!data.isEdit && medicalRecord" class="grid grid-cols-6 bg-accent-200">
+				<div class="p-sm col-span-4 overflow-auto h-full">
+					<h4 class="text-h6 text-black">{{ t("Preview") }}</h4>
+
+					<ng-container *ngIf="medicalRecord; else loader">
+						<div *ngIf="medicalRecord && medicalRecord.images.length">
+							<ng-container *ngIf="isPdf; else imageViewTemplate">
+								<div [class]="'h-[calc(100vh-18.5rem)] w-full relative'" id="printable-area" *ngIf="!isLoading">
+									<pdf-viewer
+										#pdfViewerComp
+										class="w-full"
+										[src]="filePath"
+										[fit-to-page]="true"
+										[show-all]="false"
+										[ngStyle]="{ height: 'inherit' }"
+										[(page)]="currentPage"
+										(after-load-complete)="getTotalPages()"></pdf-viewer>
+									<section class="flex items-center absolute bottom-[90px] left-0 w-full justify-center">
+										<div class="flex gap-xs items-center justify-end bg-white w-[96%] p-sm -mb-[100px]">
+											<div>
+												{{ "Page " + currentPage + " of " + totalPages }}
+											</div>
+											<app-button [variant]="'icon'" (clicked)="firstPage()" [isDisabled]="currentPage == 1">
+												<app-icon [classRoot]="'rotate-180'" [icon]="'page-last'"></app-icon>
+											</app-button>
+											<app-button [variant]="'icon'" (clicked)="prevPage()" [isDisabled]="currentPage == 1">
+												<app-icon [classRoot]="'rotate-180'" [icon]="'next'"></app-icon>
+											</app-button>
+											<app-button [variant]="'icon'" (clicked)="nextPage()" [isDisabled]="currentPage == totalPages">
+												<app-icon [icon]="'next'"></app-icon>
+											</app-button>
+											<app-button [variant]="'icon'" (clicked)="lastPage()" [isDisabled]="currentPage == totalPages">
+												<app-icon [icon]="'page-last'"></app-icon>
+											</app-button>
+										</div>
+									</section>
+								</div>
+							</ng-container>
+
+							<ng-template #imageViewTemplate>
+								<app-image-preview
+									[imageId]="medicalRecord.images[0].id"
+									[width]="'100%'"
+									[height]="'100%'"
+									[altText]="medicalRecord.images[0].file_name"
+									[apiUrl]="'patient_order/patient_bucket'"
+									(imageLoadingHandler)="isLoading = $event">
+								</app-image-preview>
+							</ng-template>
+						</div>
+					</ng-container>
+
+					<!-- <app-card [classRoot]="'h-full'">
+          <div class="flex flex-col h-full justify-center items-center gap-sm">
+            <span>Document Preview</span>
+            <span>Test.pdf</span>
+            <div>Pagination</div>
+          </div>
+        </app-card> -->
+				</div>
+				<div class="flex flex-col bg-primary-contrast p-md col-span-2">
+					<div class="flex flex-col space-y-sm">
+						<h5 class="text-accent-500 text-h6">Record Detail :</h5>
+					</div>
+					<div class="flex flex-col space-y-sm mt-sm">
+						<app-text-info [title]="t('record_id')">
+							<span class="text-body2">{{ medicalRecord.id }}</span>
+						</app-text-info>
+						<app-text-info [title]="t('create_at')">
+							<span class="text-body2">{{ medicalRecord.uploaded_date_time }}</span>
+						</app-text-info>
+						<app-text-info [title]="t('uploaded_by')">
+							<span class="text-body2">{{ medicalRecord.uploaded_by_name }}</span>
+						</app-text-info>
+						<app-text-info [title]="t('record_type')">
+							<app-chip-status
+								[size]="'md'"
+								[activeStatusIcon]="'status'"
+								[activeStatusIconShow]="true"
+								[activeStatusText]="medicalRecord.record_type.name"
+								[activeStatus]="medicalRecord.record_type?.name === 'Internal' ? statusEnum.yellow : statusEnum.info"
+								[isClickable]="false"></app-chip-status>
+						</app-text-info>
+
+						<app-text-info [title]="'Note :'">
+							<span class="text-body3">
+								{{ medicalRecord.note }}
+							</span>
+						</app-text-info>
+					</div>
+				</div>
+			</div>
+
+			<!-- [edit record] -->
+
+			<div *ngIf="data.isEdit" class="grid grid-cols-2 gap-xs p-lg">
+				<h5 class="text-h6 col-span-2">Edit Record Detail :</h5>
+				<app-input-text
+					[isRequired]="true"
+					[label]="t('record_name')"
+					[control]="medicalRecordFormGroup.controls.record_name"
+					[placeholder]="t('record_name')">
+				</app-input-text>
+				<app-input-radio
+					[isRequired]="true"
+					[data]="data.recordTypes ?? []"
+					[control]="medicalRecordFormGroup.controls.record_type"
+					[label]="t('record_type')">
+				</app-input-radio>
+				<app-input-date
+					[control]="medicalRecordFormGroup.controls.uploaded_date"
+					[label]="t('upload_date')"
+					[placeholder]="t('upload_date')"
+					(dateChanged)="onUploadDateChange($event)">
+				</app-input-date>
+
+				<app-input-time
+					[label]="t('upload_time')"
+					[placeholder]="t('upload_time')"
+					[control]="medicalRecordFormGroup.controls.uploaded_time">
+				</app-input-time>
+				<app-select
+					[elementId]="'uploaded-by'"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[isSetDefaultValue]="true"
+					[setInitialValueAsDefault]="true"
+					[apiCall]="getAllMedicalStaff"
+					[includeItem]="includeItem"
+					[control]="medicalRecordFormGroup.controls.uploaded_by_id"
+					[label]="t('uploaded-by')"
+					[placeholder]="t('uploaded-by')"
+					class="w-full"
+					(selectionChanged)="onSelectUploader($event)">
+				</app-select>
+				<app-input-textarea
+					[rows]="4"
+					[maxLength]="descMaxChar"
+					[isLength]="true"
+					[control]="medicalRecordFormGroup.controls.note"
+					[label]="t('Note')"
+					[placeholder]="t('Note')"
+					class="col-span-full">
+				</app-input-textarea>
+
+				<div class="w-full" *ngIf="medicalRecord && medicalRecord.images && medicalRecord.images.length">
+					<div class="w-full mt-2">
+						<ng-container *ngIf="isPdf; else imageEditTemplate">
+							<div class="flex h-full ml-4">
+								{{ medicalRecord.images[0].original_file_name }}
+								<div class="flex justify-end ml-4 mt-1">
+									<app-icon
+										[icon]="'cancel'"
+										[size]="'sm'"
+										class="text-warn-default"
+										(click)="onDeletePDF(medicalRecord.images)"></app-icon>
+								</div>
+							</div>
+						</ng-container>
+					</div>
+				</div>
+
+				<ng-template #imageEditTemplate>
+					<app-file-upload-gallery
+						[isShowFileUploader]="false"
+						[uploadDocumentEnum]="uploadDocumentEnum.MEDICAL_RECORDS"
+						[sourceList]="medicalRecord.images"
+						[apiUrl]="'patient_order/patient_bucket'"
+						[maxUploads]="1"
+						(imageDeleted)="fileDeleting()">
+					</app-file-upload-gallery>
+				</ng-template>
+
+				<ng-container *ngIf="medicalRecord && (!medicalRecord.images || !medicalRecord.images.length)">
+					<app-file-upload-v2
+						[isRequired]="true"
+						(fileProcessed)="fileProcessed($event)"
+						(fileRemoved)="removedDocs($event)"
+						[uploadDocuments]="'(Max file size - 2 MB)'"
+						[isReset]="imageReset"
+						[uploadEndPoint]="uploadDocumentEnum.MEDICAL_RECORDS"
+						type="default">
+					</app-file-upload-v2>
+				</ng-container>
+				<div class="mt-4 text-warn-default text-body2" *ngIf="showDocumentMandatory">
+					{{ t("medical_doc_mandatory_message") }}
+				</div>
+			</div>
+		</ng-container>
+	</app-modal>
+
+	<ng-template #footer>
+		<!-- [view record] -->
+		<div *ngIf="!data.isEdit">
+			<app-button
+				class="mr-2"
+				type="button"
+				[variant]="'stroked'"
+				[color]="'accent'"
+				[isDisabled]="!fileExists || isLoading"
+				(clicked)="onDownloadFile()">
+				<span>Download File</span>
+			</app-button>
+			<app-button class="mr-2" [mat-dialog-close]="false" type="button" [variant]="'stroked'" [color]="'accent'">
+				<span>Back</span>
+			</app-button>
+			<app-button type="button" [isDisabled]="!fileExists || isLoading" (clicked)="onPrintPdf()">
+				<app-icon [icon]="'print'"></app-icon>
+				<span>Print</span>
+			</app-button>
+		</div>
+
+		<!-- [edit  record] -->
+		<div *ngIf="data.isEdit">
+			<app-button class="mr-2" [mat-dialog-close]="false" type="button" [color]="'accent'">
+				<span>Cancel</span>
+			</app-button>
+			<app-button [isDisabled]="isLoading" (clicked)="updateMedicalRecord()">
+				<span>Save</span>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #loader>
+		<div class="h-[20px] mt-4">
+			<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="true"></app-loader-content>
+		</div>
+	</ng-template>
+
+	<ng-template #appLoader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

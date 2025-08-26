@@ -1,0 +1,34 @@
+<ng-container *ngIf="!column.fieldOptions; else dropdown">
+	<div
+		[ngClass]="{ 'hover:border-warn-400': row.status === 'error', 'hover:border-accent-400': row.status === 'error' }"
+		class="hover:border hover:p-2 hover:rounded-[.2rem]"
+		(click)="toggleEditable()"
+		*ngIf="!isEditable">
+		<span>{{ value }}</span>
+	</div>
+	<div *ngIf="isEditable">
+		<app-input-text
+			[ngClass]="{ 'error-input': row.status === 'error' }"
+			[isInitiallyFocused]="true"
+			[elementId]="elementId"
+			[control]="fieldFormControl"
+			(blurEvent)="toggleEditable()"
+			(keyupEnterEvent)="toggleEditable()">
+			<app-button [variant]="'icon'" *ngIf="row.status === 'error'" slotSuffix>
+				<app-icon class="text-warn-500" [size]="'xs'" [icon]="'info'"></app-icon>
+			</app-button>
+		</app-input-text>
+	</div>
+</ng-container>
+
+<ng-template #dropdown>
+	<app-select
+		[elementId]="'income-type'"
+		[isAsyncData]="false"
+		[optionTemplateRef]="column.fieldOptionsTemplate || null"
+		[options]="column.fieldOptions || []"
+		[control]="fieldFormControl"
+		class="w-48"
+		(selectionChanged)="toggleEditable()">
+	</app-select>
+</ng-template>

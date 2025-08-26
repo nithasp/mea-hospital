@@ -1,0 +1,136 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="forward-doc-queue-select-wrapper">
+		<div class="queue-select-header" (click)="$event.stopPropagation()">
+			<div class="items-center">
+				<h1 class="text-h5 font-semibold w-full text-left">{{ t("Select") }}</h1>
+				<div class="w-full gap-y-sm">
+					<app-flag
+						[classRoot]="'!bg-accent-100 font-normal'"
+						[icon]="'info'"
+						[status]="'info'"
+						[title]="getPatientProcessInfo()"></app-flag>
+				</div>
+				<!-- <div class="flex items-center gap-x-xxs flex-shrink-0">
+					<h2 class="text-accent-400">{{ t("Sort") }} :</h2>
+					<div class="flex text-accent-500 cursor-pointer bg-primary-highlight p-1 rounded-xxs">
+						<span
+							class="text-label2 inline-block py-0.5 px-2 rounded-xxs border"
+							[ngClass]="{
+								'font-medium text-primary-default bg-card border-primary-50': doctorQueueSelectionIndex === 0,
+								'border-transparent font-normal': doctorQueueSelectionIndex === 1
+							}"
+							(click)="handleDoctorQueueSortChange(0)"
+							rel="tab1"
+							>{{ t("Shortest Queue") }}</span
+						>
+						<span
+							class="text-label2 inline-block py-0.5 px-2 rounded-xxs border"
+							[ngClass]="{
+								'font-medium text-primary-default bg-card border-primary-50': doctorQueueSelectionIndex === 1,
+								'border-transparent font-normal': doctorQueueSelectionIndex === 0
+							}"
+							(click)="handleDoctorQueueSortChange(1, true)"
+							rel="tab2"
+							>{{ t("A-Z") }}</span
+						>
+					</div>
+				</div> -->
+			</div>
+			<div class="flex flex-col gap-y-sm">
+				<div class="flex">
+					<!-- <div class="flex text-accent-500 cursor-pointer bg-primary-highlight p-1 rounded-xxs">
+						<span
+							class="text-label2 inline-block py-0.5 px-2 rounded-xxs border"
+							[ngClass]="{
+								'font-medium text-primary-default bg-card border-primary-50': doctorSelectSelectionIndex === 0,
+								'border-transparent font-normal': doctorSelectSelectionIndex === 1
+							}"
+							(click)="handleDoctorSelectChange(0, true)"
+							rel="tab1"
+							>{{ t("In Station") }}</span
+						>
+						<span
+							class="text-label2 inline-block py-0.5 px-2 rounded-xxs border"
+							[ngClass]="{
+								'font-medium text-primary-default bg-card border-primary-50': doctorSelectSelectionIndex === 1,
+								'border-transparent font-normal': doctorSelectSelectionIndex === 0
+							}"
+							(click)="handleDoctorSelectChange(1)"
+							rel="tab2"
+							>{{ t("Search Doctor") }}</span
+						>
+					</div> -->
+				</div>
+			</div>
+			<ng-container *ngIf="!searchDoctorInStation">
+				<div class="forward-doc-control-wrapper relative flex flex-col gap-md">
+					<app-select
+						(selectionChanged)="onDoctorSelection($event)"
+						[apiCall]="doctorList"
+						[control]="doctorControlId"
+						[elementId]="'patient-doctor-opd-list'"
+						[isAsyncData]="true"
+						[isDependent]="true"
+						[isSearchable]="true"
+						[isDropdownPanel]="true"
+						[isPaginatedData]="true"
+						[optionTemplateRef]="doctorOptionTemplate"
+						[placeholder]="t('Doctors')"
+						[isSubscript]="false"
+						[appendTo]="'.forward-doc-control-wrapper'"></app-select>
+
+					<app-select
+						[isAsyncData]="false"
+						[control]="queueSlotControl"
+						[placeholder]="t('service_point')"
+						[options]="queueCounterOptions"
+						[appendTo]="'.forward-doc-control-wrapper'"
+						(selectionChanged)="onServicePointSelection($event)"></app-select>
+				</div>
+			</ng-container>
+		</div>
+
+		<ng-container *ngIf="searchDoctorInStation">
+			<div class="queue-select-option-wrapper" (click)="$event.stopPropagation()">
+				<div
+					class="queue-items"
+					[class.active]="queue.isSelected"
+					*ngFor="let queue of doctorsListWithQueues; let i = index">
+					<div class="flex items-center gap-x-xxs">
+						<mat-radio-button
+							class="inline-flex"
+							color="primary"
+							[checked]="queue.idUlid === inStationDoctorId"
+							(change)="inStationDoctorSelection($event)"
+							[value]="queue.idUlid"></mat-radio-button>
+						<app-person [avatarSize]="'xs'" [displayType]="'image'" [data]="queue"></app-person>
+						<app-person [data]="queue"></app-person>
+					</div>
+					<div class="text-foreground font-medium">{{ queue.queueCount }} {{ t("Queue") }}</div>
+				</div>
+			</div>
+		</ng-container>
+		<div class="queue-select-action">
+			<div class="flex items-center gap-x-sm">
+				<app-button (clicked)="clearDoctorSelection()" color="accent">{{ t("Cancel") }}</app-button>
+				<app-button
+					[isDisabled]="isDocChange"
+					[isLoading]="isDocChange"
+					(clicked)="updateAppointmentQueue()"
+					color="primary"
+					>{{ t("Select") }}</app-button
+				>
+			</div>
+		</div>
+	</div>
+
+	<ng-template #doctorOptionTemplate let-data="data" let-i="index">
+		<div class="flex items-center gap-x-xs">
+			<app-person [displayType]="'image'" [data]="data.data" [avatarSize]="'sm'"></app-person>
+			<app-person
+				class="whitespace-nowrap text-ellipsis overflow-hidden block basis-11/12"
+				[data]="data.data"
+				[showTooltip]="true"></app-person>
+		</div>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,11 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		(submitted)="saveData()"
+		[isDisabled]="isSaving"
+		[isLoading]="isSaving"
+		[title]="data.selectedIdentification?.idUlid ? t('Edit Identification') : t('Add Identification')">
+		<app-identification-form
+			[identificationData]="data.selectedIdentification"
+			[isEditMode]="data.isEditMode"></app-identification-form>
+	</app-modal>
+</ng-container>

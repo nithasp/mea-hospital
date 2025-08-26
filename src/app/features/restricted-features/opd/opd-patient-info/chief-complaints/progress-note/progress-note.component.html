@@ -1,0 +1,73 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Progress Note") }} :</div>
+		<div slotBlockCta>
+			<app-button [size]="'sm'" [variant]="'flat'" [status]="'white'" classRoot="square-action-button">
+				<app-icon [icon]="'cross'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+			</app-button>
+		</div>
+		<div class="flex flex-col space-y-md">
+			<app-block-action-detail [bgColor]="'accent-100'">
+				<div slotCardDetail class="bg-accent-200 px-xxs py-base rounded-xxs w-fit text-label4">
+					{{ t("Progress Note :") }}
+				</div>
+				<div
+					class="text-ellipsis line-clamp-3 text-label2"
+					[popoverTriggerFor]="notePopover"
+					popoverTriggerOn="hover"
+					[innerHTML]="progressNoteForm.controls.progressNote.value">
+					<app-popover
+						#notePopover="popover"
+						[focusTrapAutoCaptureEnabled]="false"
+						[fixedWidth]="350"
+						[position]="['below', 'after']">
+						<div [innerHTML]="progressNoteForm.controls.progressNote.value"></div>
+					</app-popover>
+				</div>
+
+				<div slotFooterAction>
+					<app-entity-updated-at-info
+						[updatedAt]="progressNoteView?.updatedAt"
+						[updatedBy]="progressNoteView?.updatedBy"
+						[isVerticalSmall]="true"></app-entity-updated-at-info>
+				</div>
+			</app-block-action-detail>
+
+			<div>
+				<app-input-textarea
+					*ngIf="currentStaffType === opdStaffEnum.DOCTOR"
+					[isLength]="false"
+					[control]="progressNoteForm.controls.progressNote"
+					[label]="t('Progress Note :')"
+					[placeholder]="t('Progress Note :')"></app-input-textarea>
+			</div>
+			<!-- <div>
+				<app-input-textarea
+					[isLength]="false"
+					[isDisabled]="true"
+					[control]="progressNoteForm.controls.objective"
+					[label]="t('Objective :')"
+					[placeholder]="'Placeholder'"></app-input-textarea>
+			</div>
+			<div>
+				<app-input-textarea
+					[isLength]="false"
+					[isDisabled]="true"
+					[control]="progressNoteForm.controls.assessment"
+					[label]="t('Assessment :')"
+					[placeholder]="'Placeholder'"></app-input-textarea>
+			</div>
+			<div>
+				<app-input-textarea
+					[isLength]="false"
+					[isDisabled]="true"
+					[control]="progressNoteForm.controls.plan"
+					[label]="t('Plan :')"
+					[placeholder]="'Placeholder'"></app-input-textarea>
+			</div> -->
+		</div>
+	</app-block-info>
+	<app-entity-updated-at-info
+		[updatedAt]="progressNoteView?.updatedAt"
+		[updatedBy]="progressNoteView?.updatedBy"></app-entity-updated-at-info>
+</ng-container>

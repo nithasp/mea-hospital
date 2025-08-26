@@ -1,0 +1,18 @@
+<mat-button-toggle-group
+	[multiple]="isMultiple"
+	class="{{ classRoot }}"
+	(change)="valueChange($event)"
+	[class.queue-button-toggle-group]="isQueue"
+	[class.button-toggle-group-hide-checked-icon]="!showCheckedIcon"
+>
+	<ng-container *ngFor="let item of toggleList">
+		<mat-button-toggle value="{{ item.value }}" [checked]="item.checked ?? false">
+			<ng-container>
+				{{ item.value }}
+			</ng-container>
+			<ng-container *ngIf="isIcon">
+				<app-icon icon="{{ item.icon }}" [size]="iconSize"></app-icon>
+			</ng-container>
+		</mat-button-toggle>
+	</ng-container>
+</mat-button-toggle-group>

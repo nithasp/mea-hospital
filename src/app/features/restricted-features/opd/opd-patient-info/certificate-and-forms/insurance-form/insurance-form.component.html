@@ -1,0 +1,629 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="space-y-sm">
+		<!-- TODO:Form block -->
+		<div class="pt-md space-y-sm">
+			<div>
+				<p class="text-body2 text-accent-default py-xs">{{ t("สำหรับผู้เอาประกันภัย") }}</p>
+			</div>
+			<div class="space-y-sm">
+				<div class="flex items-start gap-x-md">
+					<div>
+						<div class="form-point-count">1</div>
+					</div>
+					<div class="grow">
+						<div class="grid grid-cols-3 gap-md">
+							<div>
+								<app-input-text [label]="t('Name :')" [control]="insuranceForm.controls.patientName"></app-input-text>
+							</div>
+							<div>
+								<app-input-text [label]="t('Citizen ID')" [control]="insuranceForm.controls.citizenId"></app-input-text>
+							</div>
+							<div class="-mt-base">
+								<app-text-title
+									[spacingBottom]="'0px'"
+									[classRoot]="'text-accent-400 text-body3'"
+									[isBold]="false"
+									[isSemiBold]="false"
+									>{{ t("Sex") }}
+								</app-text-title>
+								<div class="flex gap-x-md items-center -mt-base">
+									<app-input-radio
+										[control]="insuranceForm.controls.sex"
+										[data]="radioSexTypes"
+										[elementId]="'insurance-sex'"
+										[isSubscript]="true"
+										[isRadioCheckbox]="true"
+										[isGrid]="true"
+										[isGridCols]="3"></app-input-radio>
+								</div>
+							</div>
+							<div>
+								<app-text-title
+									[spacingBottom]="'0px'"
+									[classRoot]="'text-accent-default'"
+									[isBold]="false"
+									[isSemiBold]="false"
+									>{{ t("Date of Birth :") }}
+								</app-text-title>
+								<div>
+									<app-input-date
+										[placeholder]="t('Select Date')"
+										[size]="'sm'"
+										[control]="insuranceForm.controls.dob"
+										[isLabel]="false"></app-input-date>
+								</div>
+							</div>
+							<div class="flex items-center">
+								<div class="group-control-root grow">
+									<app-input-text
+										[classField]="'input-w-auto'"
+										[control]="insuranceForm.controls.ageYear"
+										class="basis-[5.8rem] flex-shrink flex-grow">
+										<div slotSuffix>
+											<span class="text-body2 text-accent-default mx-xs">ปี</span>
+										</div>
+									</app-input-text>
+									<span class="group-separator"></span>
+									<app-input-text
+										[classField]="'input-w-auto'"
+										class="basis-[5.8rem] flex-shrink flex-grow"
+										[control]="insuranceForm.controls.ageDay">
+										<div slotSuffix>
+											<span class="text-body2 text-accent-default mx-xs">เดือน</span>
+										</div>
+									</app-input-text>
+								</div>
+							</div>
+							<div class="flex items-end">
+								<app-input-text
+									[label]="t('Occupation :')"
+									class="flex-grow"
+									[control]="insuranceForm.controls.occupation"></app-input-text>
+							</div>
+							<div>
+								<app-input-text
+									[label]="t('Mobile number :')"
+									[control]="insuranceForm.controls.mobileNo"></app-input-text>
+							</div>
+							<div>
+								<app-input-text
+									[label]="t('Telephone number :')"
+									[control]="insuranceForm.controls.teleNo"></app-input-text>
+							</div>
+							<div>
+								<app-input-text [label]="t('E-mail :')" [control]="insuranceForm.controls.email"></app-input-text>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="flex items-start gap-x-md">
+					<div>
+						<div class="form-point-count">2</div>
+					</div>
+					<div class="grow">
+						<div class="grid grid-cols-3 gap-md">
+							<div>
+								<app-input-text
+									[label]="t('Policy Number :')"
+									[control]="insuranceForm.controls.policyNo"></app-input-text>
+							</div>
+							<div>
+								<app-input-text
+									[label]="t('Certificate Number (if any) :')"
+									[control]="insuranceForm.controls.certificateNo"></app-input-text>
+							</div>
+							<div class="col-start-1">
+								<app-text-title
+									[spacingBottom]="'0px'"
+									[classRoot]="'text-accent-400 text-body3'"
+									[isBold]="false"
+									[isSemiBold]="false"
+									>{{ t("Do you have other insurance :") }}
+								</app-text-title>
+								<div class="flex gap-x-md items-center">
+									<app-input-radio
+										[control]="insuranceForm.controls.isOtherDoctor"
+										[data]="yesNoRadioOptions"
+										[elementId]="'insurance-is-other-doc'"
+										[isSubscript]="true"
+										[isGrid]="true"
+										[isRadioCheckbox]="true"
+										[gridGap]="'3'"
+										[isGridCols]="2"></app-input-radio>
+								</div>
+							</div>
+							<div>
+								<app-input-text
+									[label]="t('Company name :')"
+									[control]="insuranceForm.controls.otherCompanyName"></app-input-text>
+							</div>
+							<div>
+								<app-input-text
+									[label]="t('Policy Number :')"
+									[control]="insuranceForm.controls.otherPolicyNo"></app-input-text>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="flex items-start gap-x-md">
+					<div>
+						<div class="form-point-count">3</div>
+					</div>
+					<div class="grow">
+						<span class="text-body3 text-accent-400">{{ t("Reason for claim :") }}</span>
+						<app-input-radio
+							[control]="insuranceForm.controls.reasonForClaim"
+							(selectionChanged)="reasonForClaim($event)"
+							[data]="claimReasonTypes"
+							[elementId]="'insurance-claim-reason'"
+							[isRadioCheckbox]="true"
+							[isRAdioAlign]="true"
+							[cssClass]="'radio-form-field'"
+							[contentTemplateRef]="claimReasonTemplate"
+							[isBlock]="true">
+							<ng-template #claimReasonTemplate let-item="item">
+								<ng-container *ngIf="item.label === claimReasonEnum.ILLNESS">
+									<div class="grid grid-cols-4 gap-x-md">
+										<div class="col-span-2">
+											<app-input-text
+												[label]="t('1Pertinent clinical finding :')"
+												[control]="insuranceForm.controls.clinicalFinding"></app-input-text>
+										</div>
+										<div class="col-span-2">
+											<app-input-text
+												[label]="t('How long had the patient experienced the symptoms :')"
+												[control]="insuranceForm.controls.symptonsDays">
+												<div slotSuffix>
+													<span class="text-body2 text-accent-default mx-sm">Days</span>
+												</div>
+											</app-input-text>
+										</div>
+									</div>
+									<div class="grid grid-cols-4 gap-x-md items-center">
+										<div class="col-span-2">
+											<app-text-title
+												[spacingBottom]="'0px'"
+												[classRoot]="'text-accent-400 text-body3'"
+												[isBold]="false"
+												[isSemiBold]="false"
+												>{{ t("Visit date :") }}
+											</app-text-title>
+											<div>
+												<app-input-date
+													[isLabel]="false"
+													[maxDate]="currentDate"
+													[placeholder]="t('Select Date')"
+													[control]="insuranceForm.controls.illnessVisitDate"
+													[size]="'sm'"></app-input-date>
+											</div>
+										</div>
+										<div class="col-span-2">
+											<app-input-text
+												[isSubscript]="false"
+												[label]="t('Previous hospital :')"
+												[control]="insuranceForm.controls.previousHospital"
+												class="w-full"></app-input-text>
+										</div>
+									</div>
+								</ng-container>
+								<ng-container *ngIf="item.label === claimReasonEnum.ACCIDENT">
+									<div class="grid grid-cols-3 gap-md pb-sm">
+										<div class="">
+											<app-text-title
+												[spacingBottom]="'0px'"
+												[classRoot]="'text-accent-400 text-body3'"
+												[isBold]="false"
+												[isSemiBold]="false">
+												{{ t("Accident date & time :") }}
+											</app-text-title>
+											<div>
+												<app-input-date
+													[placeholder]="t('Select Date')"
+													[control]="insuranceForm.controls.accidentDateTime"
+													[maxDate]="currentDate"
+													[size]="'sm'"></app-input-date>
+											</div>
+										</div>
+										<div class="flex items-end">
+											<app-input-text
+												[label]="t('Accident location :')"
+												[control]="insuranceForm.controls.accidentLocation"
+												class="w-full"></app-input-text>
+										</div>
+										<div class="flex items-end">
+											<app-input-text
+												[label]="t('Cause of accident :')"
+												[control]="insuranceForm.controls.causeOfAccident"
+												class="w-full"></app-input-text>
+										</div>
+										<div class="col-span-3">
+											<app-input-textarea
+												[label]="t('Nature of wound and injured organs :')"
+												[control]="insuranceForm.controls.affectedOrgan"
+												[isLength]="false"></app-input-textarea>
+										</div>
+									</div>
+								</ng-container>
+							</ng-template>
+						</app-input-radio>
+					</div>
+				</div>
+				<div class="flex items-start gap-x-md">
+					<div>
+						<div class="form-point-count">4</div>
+					</div>
+					<div class="grow">
+						<div class="grid grid-cols-3 gap-md">
+							<div class="-mt-base">
+								<app-text-title
+									[spacingBottom]="'0px'"
+									[classRoot]="'text-accent-400 text-body3'"
+									[isBold]="false"
+									[isSemiBold]="false"
+									>{{ t("Has patient ever been treated by other doctor before :") }}
+								</app-text-title>
+								<div class="flex gap-x-md items-center -mt-base">
+									<app-input-radio
+										[control]="insuranceForm.controls.isOtherDoctor"
+										[data]="yesNoRadioOptions"
+										[elementId]="'insurance-is-other-doc'"
+										[isSubscript]="true"
+										[isRadioCheckbox]="true"
+										[gridGap]="'3'"
+										[isGridCols]="2"></app-input-radio>
+								</div>
+							</div>
+							<div>
+								<app-input-text
+									[label]="t('Location :')"
+									[control]="insuranceForm.controls.otherDocLocation"></app-input-text>
+							</div>
+							<div>
+								<app-input-date
+									[label]="t('Past treatment date :')"
+									[placeholder]="t('Past treatment date :')"
+									[control]="insuranceForm.controls.pastTreatDate"></app-input-date>
+							</div>
+							<div class="col-span-full">
+								<app-input-text
+									[label]="'เมื่อวันที่'"
+									class="w-full"
+									[classRoot]="'w-full'"
+									[control]="insuranceForm.controls.payment">
+									<div slotSuffix>
+										<span class="text-body2 text-accent-default mx-sm">บาท</span>
+									</div>
+								</app-input-text>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="space-y-sm">
+					<div class="space-y-base">
+						<p class="text-body2">หนังสือให้ความยินยอม</p>
+						<div>
+							<app-input-checkbox
+								[classRoot]="'checkbox-align-top'"
+								[classLabel]="'leading-[22px]'"
+								[label]="
+									'ข้าพเจ้า ขอให้และยินยอมให้ แพทย์ สถานพยาบาล บริษัทปรัภัยอื่น หรือ บุคคลที่เกี่ยวข้อง ซึ่งมีข้อมูลส่วนบุคคล ข้อมูลสุขภาพ ความพิการ พฤติกรรมทางเพศ ข้อมูลชีวภาพ ข้อมูลพันธุกรรม เชื้อชาติ และประวัติการรักษาพยาบาลของข้าพเจ้าในครั้งนี้หรือครั้งนที่ผ่านหรือจะมีขึ้นในอนาคต สามารถเปิดเผยข้อมูลดังกล่าวให้แก่บริษัท ตัวแทนประกันชีวิตของบริษัท หรือผู้แทนของบริษัท หรือบริษัทนายหน้าประกันภัย หรือผู้ถือกรมธรรม์ เพื่อการขอเอาประกันภัย หรือการจ่ายเงินกรมธรรม์ประกันภัย หรือ ดำเนินนการใดๆ ที่เกี่ยวข้องกับกรมธรรม์ประกันภัย'
+								"></app-input-checkbox>
+						</div>
+					</div>
+					<div>
+						<div class="grid grid-cols-3 gap-md">
+							<div>
+								<app-input-text
+									[label]="t('Insured name (Signature) :')"
+									[control]="insuranceForm.controls.consentForm.controls.insuredPerson"></app-input-text>
+							</div>
+							<div>
+								<app-input-date
+									[label]="t('Sign date :')"
+									[control]="insuranceForm.controls.consentForm.controls.signDate"></app-input-date>
+							</div>
+							<div>
+								<app-input-text
+									[label]="t('Relationship :')"
+									[control]="insuranceForm.controls.consentForm.controls.relationship"></app-input-text>
+							</div>
+							<div>
+								<app-input-text
+									[label]="t('Witness name (Signature) :')"
+									[control]="insuranceForm.controls.consentForm.controls.witnessName1"></app-input-text>
+							</div>
+							<div>
+								<app-input-text
+									[label]="t('Witness name (Signature) :')"
+									[control]="insuranceForm.controls.consentForm.controls.witnessName2"></app-input-text>
+							</div>
+							<div class="col-start-1">
+								<app-input-text
+									[label]="t('Giver :')"
+									[control]="insuranceForm.controls.consentForm.controls.giver"></app-input-text>
+							</div>
+							<div class="col-span-2">
+								<div class="-mt-base">
+									<app-input-radio
+										[control]="insuranceForm.controls.consentForm.controls.giverConsent"
+										[data]="givingConsentType"
+										[elementId]="'insurance-consnt-giving-as'"
+										[isSubscript]="true"
+										[label]="t('Giving consent as :')"
+										[isRadioCheckbox]="true"
+										[gridGap]="'3'"
+										[isGridCols]="2"></app-input-radio>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- TODO:For Hospital block -->
+		<div class="space-y-md">
+			<p class="text-body2 text-accent-default">{{ t("For Hospital") }}</p>
+			<div>
+				<div class="grid grid-cols-3 gap-md items-center">
+					<div class="flex gap-x-md items-start">
+						<div>
+							<div class="form-point-count">1</div>
+						</div>
+						<div>
+							<app-text-info [title]="t('Visit date & time :')">{{
+								currentPatientVisit.startDateTime | isEmpty
+							}}</app-text-info>
+						</div>
+					</div>
+					<div class="col-span-2">
+						<span class="text-body2 text-accent-default">{{ t("Vital Signs") }}</span>
+						<div class="flex items-center gap-md">
+							<div class="basis-[100px]">
+								<app-text-info [title]="t('Temp(°c) :')">{{ patientVitalTemp | isEmpty }}</app-text-info>
+							</div>
+							<div class="basis-[100px]">
+								<app-text-info [title]="t('PR(bpm) :')">{{ patientVitalPR | isEmpty }}</app-text-info>
+							</div>
+							<div class="basis-[100px]">
+								<app-text-info [title]="t('RR/min :')">{{ patientVitalRR | isEmpty }}</app-text-info>
+							</div>
+							<div class="basis-[100px]">
+								<app-text-info [title]="t('BP (mm Hg) :')">{{ patientVitalBP | isEmpty }}</app-text-info>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="flex gap-x-md items-start">
+					<div>
+						<div class="form-point-count">2</div>
+					</div>
+					<div class="grow">
+						<app-input-textarea
+							[label]="t('Chief complaints :')"
+							[control]="insuranceForm.controls.forHospitalForm.controls.chiefComplaints"
+							[isLength]="false"></app-input-textarea>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="flex gap-x-md items-start">
+					<div>
+						<div class="form-point-count">3</div>
+					</div>
+					<div class="grow">
+						<app-input-textarea
+							[label]="t('Present illness or Cause of injury :')"
+							[control]="insuranceForm.controls.forHospitalForm.controls.presentIllness"
+							[isLength]="false"></app-input-textarea>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="flex gap-x-md items-start">
+					<div>
+						<div class="form-point-count">4</div>
+					</div>
+					<div class="grow">
+						<app-input-textarea
+							[label]="t('Physical examination :')"
+							[control]="insuranceForm.controls.forHospitalForm.controls.physicalExamination"
+							[isLength]="false"></app-input-textarea>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="flex gap-x-md items-start">
+					<div>
+						<div class="form-point-count">5</div>
+					</div>
+					<div class="grow">
+						<app-input-textarea
+							[label]="t('Previous treatment for this illness or injury (Date & Place) :')"
+							[control]="insuranceForm.controls.forHospitalForm.controls.previousTreatment"
+							[isLength]="false"></app-input-textarea>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="flex gap-x-md items-start">
+					<div>
+						<div class="form-point-count">6</div>
+					</div>
+					<div class="grow">
+						<span class="text-body3 text-accent-400">{{
+							t("Is the illness related to : (please tick true if yes)")
+						}}</span>
+						<div>
+							<ng-container *ngFor="let relatedIllness of illnessTypes; let i = index">
+								<app-input-checkbox
+									[classLabel]="'text-body2 whitespace-nowrap'"
+									[label]="relatedIllness.label"
+									(selectionChanged)="onRelatedIllnessTypeSelected(relatedIllness.idInt, $event)"
+									[contentTemplateRef]="relatedAccidentIllnessTemplate">
+									<ng-template #relatedAccidentIllnessTemplate>
+										<div class="grow" *ngIf="relatedIllness.label === relatedIllnessEnum.ACCIDENT">
+											<div class="flex items-start gap-md">
+												<div class="basis-[265px]">
+													<app-input-date
+														[label]="t('An accident; Date of accident :')"
+														[control]="
+															insuranceForm.controls.forHospitalForm.controls.relatedIllnessDate
+														"></app-input-date>
+												</div>
+												<div class="basis-[265px]">
+													<app-input-text
+														[label]="t('Time of accident :')"
+														[type]="'time'"
+														[control]="
+															insuranceForm.controls.forHospitalForm.controls.relatedIllnessTime
+														"></app-input-text>
+												</div>
+											</div>
+										</div>
+									</ng-template>
+								</app-input-checkbox>
+							</ng-container>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="flex gap-x-md items-start">
+					<div>
+						<div class="form-point-count">7</div>
+					</div>
+					<div class="grow">
+						<div>
+							<app-input-text
+								[label]="t('Underlying condition :')"
+								[control]="insuranceForm.controls.forHospitalForm.controls.underlyingCondition"></app-input-text>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="flex gap-x-md items-start">
+					<div>
+						<div class="form-point-count">8</div>
+					</div>
+					<div class="grow">
+						<div class="flex items-start gap-md">
+							<div class="basis-[280px]">
+								<app-input-text
+									[label]="t('Provisional diagnosis :')"
+									[control]="insuranceForm.controls.forHospitalForm.controls.previousDiagnosis"></app-input-text>
+							</div>
+							<div class="basis-[280px]">
+								<app-input-text
+									[label]="t('AdiRW= :')"
+									[control]="insuranceForm.controls.forHospitalForm.controls.adirw"></app-input-text>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="flex gap-x-md items-start">
+					<div>
+						<div class="form-point-count">9</div>
+					</div>
+					<div class="grow">
+						<span class="text-body3 text-accent-400">{{
+							t("Can the condition be managed under Out patient basis :")
+						}}</span>
+						<div class="flex items-center gap-x-xxl">
+							<app-input-radio
+								[control]="insuranceForm.controls.forHospitalForm.controls.conditionManageOutPatient"
+								[data]="yesNoRadioOptions"
+								[elementId]="'insurance-forhos-can-opd managed'"
+								[isSubscript]="true"
+								[isRadioCheckbox]="true"
+								[gridGap]="'3'"
+								[isGridCols]="2"></app-input-radio>
+						</div>
+						<div class="flex">
+							<div class="basis-[575px]">
+								<app-input-text
+									[label]="t('(If No, please provide more information) :')"
+									[control]="
+										insuranceForm.controls.forHospitalForm.controls.noConditionManageOutPatient
+									"></app-input-text>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="flex gap-x-md items-start">
+					<div>
+						<div class="form-point-count">10</div>
+					</div>
+					<div class="grow">
+						<div>
+							<app-input-text
+								[label]="t('Reason of admission :')"
+								[control]="insuranceForm.controls.forHospitalForm.controls.reasonOfAdmission"></app-input-text>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="flex gap-x-md items-start">
+					<div>
+						<div class="form-point-count">11</div>
+					</div>
+					<div class="grow">
+						<div>
+							<app-input-text [label]="t('Plan of treatment :')"></app-input-text>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="grid grid-cols-4 gap-x-md">
+					<div>
+						<app-text-info [title]="t('Physician’s Name :')">
+							<app-person [data]="currentPatientVisit?.doctor"></app-person>
+						</app-text-info>
+					</div>
+					<div>
+						<app-text-info [title]="t('Medical License No. :')">{{
+							currentPatientVisit?.doctor?.licenseNo | isEmpty
+						}}</app-text-info>
+					</div>
+					<div>
+						<app-text-info [title]="t('Specialty :')">{{
+							currentPatientVisit?.doctor?.specialty | isEmpty
+						}}</app-text-info>
+					</div>
+					<div>
+						<app-input-date
+							[label]="t('Signature Date :')"
+							[control]="insuranceForm.controls.signDate"></app-input-date>
+					</div>
+					<div class="col-span-full">
+						<app-signature-pad
+							[isAutoSwitch]="true"
+							[formGroup]="insuranceForm.controls.doctorSign"></app-signature-pad>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- TODO:For Action block -->
+		<div>
+			<div class="py-sm">
+				<app-button
+					[variant]="'dashed'"
+					class="w-full"
+					classRoot="w-full background-white"
+					[status]="'neutral'"
+					(clicked)="onAddNewSection()">
+					<app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-accent-default">{{ t("Add item") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</div>
+</ng-container>

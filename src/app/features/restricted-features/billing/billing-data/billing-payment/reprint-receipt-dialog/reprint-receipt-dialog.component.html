@@ -1,0 +1,119 @@
+<ng-container *transloco="let t; read: 'ui'">
+  <section>
+    <app-modal [isLoading]="isLoading()" [isDefaultHeaderVisible]="false" [isContentPaddingNone]="true"
+      [templateHeader]="header" [templateFooter]="footer">
+      <ng-template #header>
+        <div [class]="'p-sm flex items-center justify-between border-b border-hr'">
+          <div [class]="'text-h5 font-semibold'">{{ data.title || t("print") }}</div>
+          <app-icon [icon]="'cross'" [size]="'sm'" (clicked)="onClose()" [class]="'cursor-pointer'"></app-icon>
+        </div>
+      </ng-template>
+
+      <ng-template #footer>
+        <div class="flex flex-col w-full" *ngIf="!isLoading()">
+          <ng-container *transloco="let tb; read: 'billing'">
+            <app-input-textarea class="w-full" [control]="reasonControl" [label]="tb('reason') + ' : '"
+              [placeholder]="tb('add_your_note_here')" [rows]="1"></app-input-textarea>
+          </ng-container>
+
+          <div [class]="'flex w-full py-2 mr-4 justify-end gap-md'">
+            <app-button class="mx-2" [color]="'accent'" (click)="onClose()">
+              <app-icon [icon]="'cancel'"></app-icon>
+              <span class="text-accent-500">{{ t("Cancel") }}</span>
+            </app-button>
+            <app-button (click)="!pdfUrl.length ? disableBtn($event) :  printPdf()"
+              [isDisabled]="!pdfUrl.length || reasonControl.invalid || isAddingReprintReason()"
+              [isLoading]="isAddingReprintReason()">
+              <app-icon [icon]="'print'"></app-icon>
+              <span>{{ data.printButtonText$ ? (data.printButtonText$ | async) : t("print") }}</span>
+            </app-button>
+          </div>
+        </div>
+      </ng-template>
+
+      <div class="p-4 border-b border-hr inline-flex items-center justify-between w-full">
+        <div>
+          <span class="text-label3 font-semibold text-accent-default">{{ t('language_type')}}&nbsp;:</span>
+          <app-button [isLoading]="false" [isDisabled]="false" [classRoot]="'btn-text'"
+            [matMenuTriggerFor]="languageMenu" [size]="'sm'" [variant]="'basic'" color="accent">
+            {{ selectedLanguage.value }}
+            <app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+          </app-button>
+          <mat-menu #languageMenu="matMenu">
+            <app-button [variant]="'menuItem'" *ngFor="let eachLan of langEnumOption"
+              (clicked)="languageSelectionChanged(eachLan)">
+              {{eachLan.value}}
+            </app-button>
+          </mat-menu>
+        </div>
+
+        <section *ngIf="pdfUrl.length && data.showTemplatePaginator" class="flex items-center">
+          <div *ngIf="{ isPdfRendered: isPdfRendered$ | async } as vm"
+            class="flex flex-grow gap-xs items-center justify-end h-6">
+            <div>
+              {{ t("template_info", { currentPage: selectedPdf + 1, totalPages: pdfUrl.length }) }}
+            </div>
+            <app-button [variant]="'icon'" (clicked)="firstTemplatePage()"
+              [isDisabled]="!vm.isPdfRendered || selectedPdf == 0">
+              <app-icon [classRoot]="'rotate-180'" [icon]="'page-last'"></app-icon>
+            </app-button>
+            <app-button [variant]="'icon'" (clicked)="prevTemplatePage()"
+              [isDisabled]="!vm.isPdfRendered || selectedPdf == 0">
+              <app-icon [classRoot]="'rotate-180'" [icon]="'next'"></app-icon>
+            </app-button>
+            <app-button [variant]="'icon'" (clicked)="nextTemplatePage()"
+              [isDisabled]="!vm.isPdfRendered || selectedPdf == pdfUrl.length - 1">
+              <app-icon [icon]="'next'"></app-icon>
+            </app-button>
+            <app-button [variant]="'icon'" (clicked)="lastTemplatePage()"
+              [isDisabled]="!vm.isPdfRendered || selectedPdf == pdfUrl.length - 1">
+              <app-icon [icon]="'page-last'"></app-icon>
+            </app-button>
+          </div>
+        </section>
+      </div>
+      <div class="p-2 w-full inline-flex">
+        <div class="p-2 bg-accent-200 flex-grow">
+          <h2 [class]="'text-body1 p-2 font-semibold'">{{ t("preview") }}</h2>
+
+          <div [class]="(data.heightClass ?? 'h-[calc(100vh-25rem)]') + ' relative'">
+            <ng-container *ngIf="!isLoading(); else loader">
+              <pdf-viewer #pdfViewerComp class="w-full" [src]="pdfUrl?.at(selectedPdf)" [fit-to-page]="true"
+                [show-all]="true" [ngStyle]="{ height: 'inherit' }" (after-load-complete)="getTotalPages()"
+                (page-rendered)="isPdfRendered$.next(true)"></pdf-viewer>
+
+              <section class="flex items-center absolute bottom-[10px] left-0 w-full justify-center z-[31]">
+                <div class="flex gap-xs items-center justify-end bg-white w-[96%] p-sm">
+                  <div>
+                    {{ t("page_info", { currentPage, totalPages }) }}
+                  </div>
+                  <app-button [variant]="'icon'" (clicked)="lastPage()" [isDisabled]="currentPage == 1">
+                    <app-icon [classRoot]="'rotate-180'" [icon]="'page-last'"></app-icon>
+                  </app-button>
+                  <app-button [variant]="'icon'" (clicked)="prevPage()" [isDisabled]="currentPage == 1">
+                    <app-icon [classRoot]="'rotate-180'" [icon]="'next'"></app-icon>
+                  </app-button>
+                  <app-button [variant]="'icon'" (clicked)="nextPage()" [isDisabled]="currentPage == totalPages">
+                    <app-icon [icon]="'next'"></app-icon>
+                  </app-button>
+                  <app-button [variant]="'icon'" (clicked)="firstPage()" [isDisabled]="currentPage == totalPages">
+                    <app-icon [icon]="'page-last'"></app-icon>
+                  </app-button>
+                </div>
+              </section>
+            </ng-container>
+          </div>
+        </div>
+        <div *ngIf="data.panelTemplate" class="w-[200px] bg-white h-full">
+          <ng-container [ngTemplateOutlet]="data.panelTemplate"></ng-container>
+        </div>
+      </div>
+    </app-modal>
+  </section>
+
+  <ng-template #loader>
+    <section class="flex items-center justify-center h-full">
+      <app-loader [diameter]="32" [color]="'primary'" [isLoading]="true"></app-loader>
+    </section>
+  </ng-template>
+</ng-container>

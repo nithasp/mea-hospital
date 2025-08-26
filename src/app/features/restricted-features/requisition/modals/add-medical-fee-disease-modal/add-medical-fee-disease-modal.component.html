@@ -1,0 +1,62 @@
+<ng-container *transloco="let t; read: 'patientReferral'">
+	<app-modal [isLoading]="isProcessing" [templateFooter]="footer" [title]="t('บันทึกรายการค่ารักษาจำแนกตามโรค')">
+		<form [formGroup]="addMedicalFeeDiseaseModalFormControl">
+			<div *ngIf="isCreateMode || isEditMode; else viewMode" class="grid-form grid-cols-3 gap-form">
+				<app-select
+					[control]="addMedicalFeeDiseaseModalFormControl.controls.disease_id"
+					[isAsyncData]="false"
+					[isSearchable]="true"
+					[label]="'ชื่อโรค'"
+					[options]="diseaseOption"
+					class="col-span-3"
+					[placeholder]="'ชื่อโรค'">
+				</app-select>
+				<app-input-text
+					[control]="addMedicalFeeDiseaseModalFormControl.controls.amount"
+					[type]="'number'"
+					[label]="'จำนวนเงิน'"
+					[placeholder]="'จำนวนเงิน'">
+					<div slotSuffix>บาท</div></app-input-text
+				>
+			</div>
+
+			<ng-template #viewMode>
+				<div class="grid-form grid-cols-3 gap-form">
+					<app-text-info [title]="t('ชื่อโรค')">{{
+						addMedicalFeeDiseaseModalFormControl.get("disease_code")?.getRawValue() | isEmpty
+					}}</app-text-info>
+					<app-text-info>{{
+						addMedicalFeeDiseaseModalFormControl.get("disease_name")?.getRawValue() | isEmpty
+					}}</app-text-info>
+					<app-text-info [title]="t('จำนวนเงิน')"
+						>{{
+							addMedicalFeeDiseaseModalFormControl.get("amount")?.getRawValue()
+								? numberToCurrency(addMedicalFeeDiseaseModalFormControl.get("amount")?.getRawValue())
+								: (null | isEmpty)
+						}}
+						บาท</app-text-info
+					>
+				</div>
+			</ng-template>
+		</form>
+	</app-modal>
+	<ng-template #footer>
+		<div *ngIf="!isViewMode" class="width-100 flex justify-between">
+			<div>
+				<app-button *ngIf="!isCreateMode" (clicked)="onRemoveFromList()" type="button" [color]="'warn'">
+					<span>{{ t("Delete") }}</span>
+				</app-button>
+			</div>
+			<div slotBlockCta class="demo-block">
+				<app-button [mat-dialog-close]="false" type="button" variant="stroked">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+				<app-button (clicked)="onClickAddMedicalFeeData()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

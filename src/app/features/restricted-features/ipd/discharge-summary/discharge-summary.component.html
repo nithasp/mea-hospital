@@ -1,0 +1,68 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <section class="mt-4">
+    <app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+      <div class="grid grid-cols-2 gap-2 {{ isLoading ? 'bg-white min-h-[220px] !flex items-center' : '' }}">
+        <ng-container *ngIf="!isLoading && ipdDischargeSummaryForm; else loaderTemplate">
+          <app-patient-info class="col-span-2"
+            [dischargeDate]="ipdDischargeSummaryForm.controls.dischargeDate.value"></app-patient-info>
+
+          <app-examination-diagnosis class="w-full" classRoot="h-[544px]" classContent="h-[428px] overflow-y-auto"
+            [diagnosisForms]="ipdDischargeSummaryForm.controls.diagnosis"
+            [editable]="ipdDischargeSummaryForm.controls.diagnosis.enabled && !isViewOnly"
+            [showActionButtons]="ipdDischargeSummaryForm.controls.diagnosis.enabled "></app-examination-diagnosis>
+
+          <div class="flex flex-col gap-2">
+            <app-upload-document [form]="ipdDischargeSummaryForm"></app-upload-document>
+            <app-operation></app-operation>
+          </div>
+
+          <app-home-medication-order class="col-span-2"></app-home-medication-order>
+
+          <app-patient-status [form]="ipdDischargeSummaryForm"></app-patient-status>
+
+          <app-approved-doctor [form]="ipdDischargeSummaryForm"></app-approved-doctor>
+
+          <app-discharge-order class="col-span-2" [form]="ipdDischargeSummaryForm"></app-discharge-order>
+        </ng-container>
+      </div>
+
+      <section *ngIf="ipdDischargeSummaryForm" class="inline-flex w-full items-center justify-end p-2">
+        <ng-container [ngSwitch]="currentStatus">
+          <div *ngSwitchCase="DischargeSummaryStatusEnum.INITIATED" class="inline-flex gap-2">
+            <app-button [color]="'accent'" [isLoading]="isLoading" [isDisabled]="isLoading"
+              (clicked)="reverseDischargeStatus()">
+              <app-icon [icon]="'undo'" [size]="'sm'" [classRoot]="'!text-primary-default'"></app-icon>
+              {{ t('reverse') }}
+            </app-button>
+            <app-button [isLoading]="isLoading" [isDisabled]="isLoading" (clicked)="updateFinalDischarge()">
+              {{ t('final_discharge_and_release_bed') }}
+            </app-button>
+          </div>
+          <div *ngSwitchCase="DischargeSummaryStatusEnum.COMPLETED" class="inline-flex gap-4 items-center">
+            <hr class="flex-grow">
+            <span class="text-body3 text-accent-400">{{ t('final_discharge_and_release_bed_completed_on', {dateTime:
+              finalDischargeDateTime, byUser: finalDischargeByUser})}}</span>
+          </div>
+          <div *ngSwitchDefault class="inline-flex align-items-center flex-grow justify-between">
+            <span *ngIf="ipdDischargeSummaryForm.value.reverseReason"
+              class="inline-flex items-center gap-2 text-label2 text-accent-400"
+              [matTooltip]="t('reason') + ' : ' + ipdDischargeSummaryForm.value.reverseReason!">
+              <app-icon [icon]="'history'" [size]="'sm'" [classRoot]="'!text-accent-400'"></app-icon>
+              {{ t('reverse_history') }}
+            </span>
+
+            <app-button class="flex-grow text-end" [variant]="'basic'" [status]="'cyan'" [isLoading]="isLoading"
+              [isDisabled]="isLoading || isViewOnly" (clicked)="initiateDischargeSummary()">
+              {{ t('initial_discharge') }}
+            </app-button>
+          </div>
+        </ng-container>
+
+      </section>
+    </app-error-handler>
+  </section>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" [color]="'primary'"></app-loader-content>
+  </ng-template>
+</ng-container>

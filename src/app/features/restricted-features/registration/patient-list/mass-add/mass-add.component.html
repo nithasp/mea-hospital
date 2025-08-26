@@ -1,0 +1,65 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Mass Add") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[{ label: t('Patient List'), url: ['..'] }, { label: t('Mass Add') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<div slotPageHeader>
+				<div class="py-2 px-4 bg-card border-b border-hr">
+					<app-text-title [classRoot]="'text-muted'" [isBold]="true" [spacingBottom]="'0px'">
+						{{ t("Selected Patients") }}
+					</app-text-title>
+					<app-chip-set
+						(removedChip)="onChipRemove($event)"
+						*ngIf="selectedPatient.length"
+						[isRemovable]="true"
+						[list]="selectedPatient"
+						[size]="'sm'"
+						[displayedChipCount]="5"></app-chip-set>
+				</div>
+			</div>
+			<div class="grid grid-rows-[1fr_auto] gap-md h-full">
+				<div class="grid grid-cols-12 gap-lg h-full overflow-auto">
+					<app-card class="h-full overflow-auto col-span-6" [classRoot]="'h-full'">
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Payer Type") }}</div>
+							<app-patient-medical-benefit-form
+								[isMassAdd]="true"
+								[isCreateVisitTab]="true"
+								[medicalBenefitDetails]="paymentDetails"
+								#medicalBenefitFormComponent></app-patient-medical-benefit-form>
+						</app-block-info>
+					</app-card>
+					<app-card class="h-full overflow-auto col-span-6" [classRoot]="'h-full'">
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Create visit") }}</div>
+							<app-create-visit-form
+								[isMassAddVisit]="true"
+								[showAddMoreOption]="false"
+								[defaultSeverity]="firstSeverity"
+								#createVisitFormComponent></app-create-visit-form>
+						</app-block-info>
+					</app-card>
+				</div>
+				<div class="flex space-x-sm justify-end">
+					<app-button [isDisabled]="isSubmitting" [routerLink]="'../../'" [type]="'button'" [color]="'accent'">
+						<app-icon [icon]="'cancel'"></app-icon>
+						<span>{{ t("Cancel") }}</span>
+					</app-button>
+					<app-button
+						[isLoading]="isSubmitting"
+						(clicked)="onSave()"
+						[isDisabled]="isSubmitting || !selectedPatient.length"
+						[type]="'button'">
+						<span>{{ t("Save & Check-in") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

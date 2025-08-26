@@ -1,0 +1,44 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+  <ng-container *ngIf="!isLoading else loaderTemplate">
+    <app-accordion>
+      <app-expansion-panel
+        [isAction]="true"
+        [classRoot]="'!rounded-[6px]'"
+        [tittleLabelClass]="'text-body3'"
+        [toggleButtonClass]="'!mr-0 !pr-0'">
+        
+				<div slotTitle class="text-primary-900">{{ t('patients_medical_conditions') }}</div>
+          <div slotPageSubHeader class="flex flex-row mb-sm justify-between">
+            <app-tab-links>
+              <ng-container *ngFor="let item of listingTabs">
+                <app-tab-link
+                  [isActive]="activeTab === item.key"
+                  [link]="item.path" [icon]="item.icon"
+                  (click)="changeTab(item.key)">
+                  <span>{{ t(item.tabName) }}</span>
+                </app-tab-link>
+              </ng-container>
+            </app-tab-links>
+
+            <div class="flex" *ngIf="activeTab === 'allergy'">
+              <app-button [color]="'accent'" [size]="'md'" (clicked) = "printAllergyInfo()">
+                <app-icon [icon]="'print'"></app-icon>
+                <span>{{ t("print_allergy_info") }}</span>
+              </app-button>
+              <app-button (clicked)="triggerAllergyView()" class="ml-2" [color]="'accent'" [size]="'md'">
+                <app-icon [icon]="'eye-open'"></app-icon>
+                <span>{{ t("view_allergy_info") }}</span>
+              </app-button>
+            </div>
+          </div>
+          <router-outlet></router-outlet>
+      </app-expansion-panel>
+    </app-accordion>
+    <div class="mt-2">
+      <app-incoming-order></app-incoming-order>
+    </div>
+  </ng-container>
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" class="min-h-[250px]"></app-loader-content>
+  </ng-template>
+</ng-container>

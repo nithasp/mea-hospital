@@ -1,0 +1,71 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<app-drawer
+		#discountFactorHistoryLogComponent
+		[classRoot]="'!w-[30%]'"
+		[isDrawerHeader]="false"
+		[isAutoFocus]="false">
+		<div class="flex justify-between items-center h-10 gap-xs py-2 px-4 bg-primary-highlight">
+			<div>
+				<div class="flex items-center gap-xs">
+					<app-button [variant]="'icon'" [color]="'primary'" [size]="'md'">
+						<app-icon [icon]="'history'"></app-icon>
+					</app-button>
+					<p class="text-h7 text-primary-default">{{ t("history_log") }}</p>
+				</div>
+			</div>
+			<div>
+				<app-button [variant]="'icon'" [color]="'primary'" [size]="'md'" (clicked)="toggleDrawer()">
+					<app-icon [icon]="'cross'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+
+		<div class="px-2 !h-[95vh] overflow-scroll">
+			<div class="timeline-root" *ngIf="historyLogList?.length; else defaultNoResultTpl">
+				<div class="timeline-line"></div>
+				<div class="timeline-list">
+					<div class="timeline-item" *ngFor="let eachList of historyLogList">
+						<div class="flex items-start gap-xs relative">
+							<span class="timeline-dot"></span>
+							<app-accordion class="w-full">
+								<app-expansion-panel
+									[toggleButtonVariant]="'stroked'"
+									[toggleButtonColor]="'primary'"
+									[toggleButtonSize]="'sm'"
+									[expanded]="false"
+									(opened)="eachList.panelExpanded = $event">
+									<div slotTitle>
+										<p class="text-label3" [ngClass]="eachList.panelExpanded ? 'text-primary-900' : 'text-accent-500'">
+											{{ eachList.title }}
+										</p>
+									</div>
+									<div class="rounded-xs border-dashed border border-accent-300 py-3 px-2">
+										<ng-container *ngFor="let eachCols of eachList.columns">
+											<div class="grid place-content-start grid-cols-2">
+												<span class="text-primary-900">{{ t("sequence") }}</span>
+												<span>{{ eachCols.value.sequence_code | isEmpty }}</span>
+												<span class="text-primary-900 mt-4">{{ t("code_id") }}</span>
+												<span class="mt-4">{{ eachCols.value.code_id | isEmpty }}</span>
+												<span class="text-primary-900 mt-4">{{ t("income_type_name") }}</span>
+												<span class="mt-4">{{ eachCols.value.english_name | isEmpty }}</span>
+												<span class="text-primary-900 mt-4">{{ t("opd_discount_percentage") }}</span>
+												<span class="mt-4">{{ eachCols.value.opd_discount | isEmpty }}</span>
+												<span class="text-primary-900 mt-4">{{ t("ipd_discount_percentage") }}</span>
+												<span class="mt-4">{{ eachCols.value.ipd_discount | isEmpty }}</span>
+											</div>
+										</ng-container>
+									</div>
+								</app-expansion-panel>
+							</app-accordion>
+						</div>
+					</div>
+				</div>
+			</div>
+			<ng-template #defaultNoResultTpl>
+				<ng-container>
+					<app-block-empty icon="warning"></app-block-empty>
+				</ng-container>
+			</ng-template>
+		</div>
+	</app-drawer>
+</ng-container>

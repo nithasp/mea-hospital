@@ -1,0 +1,31 @@
+<section *transloco="let t; read: 'labBloodBank'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[status]="'success'"
+		[icon]="'verify-check'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="''"
+		[title]="t('blood_reserved_successfully')"
+		[description]="
+			t('blood_reserved_desc', {
+				bagTypeName: reservedBloodStock.blood_stock.bag_type.name,
+				bagNo: reservedBloodStock.blood_stock.bag_no
+			})
+		">
+	</app-dialog>
+
+	<ng-template #content></ng-template>
+
+	<ng-template #footer>
+		<div class="flex mb-5 mr-4 w-full justify-between">
+			<app-update-at-info-v2 [updatedAt]="updated_at" [updatedBy]="updated_by"></app-update-at-info-v2>
+			<section class="flex gap-cta">
+				<app-button [color]="'accent'" (clicked)="onClose(reservedBloodStock)">
+					<app-icon [icon]="'print'"></app-icon>
+					<span>{{ t("print") }}</span>
+				</app-button>
+			</section>
+		</div>
+	</ng-template>
+</section>

@@ -1,0 +1,59 @@
+<ng-container *transloco="let t; read: 'inventoryManual'">
+	<app-card [classRoot]="'card-table'">
+		<app-block-info [isBlockContent]="false">
+			<span slotBlockTitle>{{ t("manual_receive_list") }}</span>
+		</app-block-info>
+
+		<div class="!pm-4 py-2 w-full">
+			<div class="inline-flex items-center justify-between w-full px-2 mb-2">
+				<div class="inline-flex gap-2 items-center">
+					<app-page-filters
+						[filterConfig]="filterConfigSearch"
+						(filtersChanged)="handleFiltersSearch($event)"
+						(filtersReset)="pageFilterReset($event)"></app-page-filters>
+
+					<app-filters-combo
+						*ngIf="filtersComboList$ | async as filtersComboList"
+						[filtersConfig]="filtersComboList"
+						[filtersReset]="resetBtnFilter.value"
+						(filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+				</div>
+				<div class="items-end">
+					<app-button elementId="add-new" [color]="'accent'" [size]="'md'" (clicked)="receiveAdded()">
+						<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500">{{ t("add_new") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</div>
+
+		<app-generic-table
+			[data]="manualReceiveList"
+			[columns]="columns"
+			[isResultItemCountVisible]="true"
+			[length]="totalItems"
+			[pageIndex]="pageNumber - 1"
+			[showColumnMenuFooter]="true"
+			[isLoading]="isLoading"
+			(pageChanged)="pageChanged($event)"
+			[cellTemplate]="{
+				received_no: idTemplate,
+				action: actionTemplate
+			}">
+		</app-generic-table>
+
+		<ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+			<app-chip-set
+				[list]="row.received_no"
+				[size]="'md'"
+				[showToolTip]="true"
+				[tooltipText]="'PHTLNLO5 / TYLENOL 500 MG TABLET / Qty : 30'"></app-chip-set>
+		</ng-template>
+
+		<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+			<app-button [color]="'primary'" [size]="'sm'" (clicked)="onView(row)">
+				{{ t("view") }}
+			</app-button>
+		</ng-template>
+	</app-card>
+</ng-container>

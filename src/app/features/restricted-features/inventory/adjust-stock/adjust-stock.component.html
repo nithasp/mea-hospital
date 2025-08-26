@@ -1,0 +1,42 @@
+<ng-container *transloco="let t; read: 'inventoryAdjustStock'">
+    <app-page-layout-base>
+      <app-header slotMainHeader>
+        <breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+        <div slotHeaderRight>
+          <div class="flex w-[250px]">
+            <app-select 
+              #stockList
+              [class]="'w-full'" 
+              [size]="'md'"
+              [elementId]="'company-type'" 
+              [isClearable]="false"
+              [apiCallV2]="stockOverviewListApi" 
+              [isV2Apis]="true" 
+              [pageConfigV2]="stockOverviewFilter" 
+              [isAsyncData]="true"
+              [label]="t(' ')" 
+              [placeholder]="t(' ')" 
+              [control]="stockNameControl"
+              [isSearchable]="true"
+              [isMultiple]="false" 
+              [isSetDefaultValue]="true"
+              [setInitialValueAsDefault]="true"
+              [isSubscript]="false"
+              (getInitialValueSet)="onStockSelectedChanges()"
+              (selectionChanged)="onStockSelectedChanges()">
+            </app-select>
+          </div>
+        </div>
+      </app-header>
+  
+      <app-page>
+        <div class="grid grid-cols-12 gap-md h-full overflow-auto">
+          <div class="col-span-12">
+            <router-outlet></router-outlet>
+          </div>
+        </div>
+      </app-page>
+    </app-page-layout-base>
+  </ng-container>
+  
+  

@@ -1,0 +1,120 @@
+<ng-container *transloco="let t; read: 'report'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+		</app-header>
+
+		<app-page>
+			<app-card [classRoot]="'p-4 mb-4 !rounded-none'">
+				<app-select
+					[elementId]="'report-type'"
+					[class]="'w-1/4'"
+					[options]="selectedReportOptions"
+					[isAsyncData]="false"
+					[isSubscript]="false"
+					[control]="reportTypeFormControl"
+					[label]="t('report_name')"
+					[placeholder]="t('report_name')">
+				</app-select>
+			</app-card>
+
+			<section>
+				<app-card [classRoot]="'card-table !rounded-none !max-h-[80vh] !overflow-hidden'">
+					<app-block-info [isBlockContent]="false">
+						<div slotBlockTitle>{{ t("filter") }}</div>
+						<div slotBlockCta>
+							<div class="flex items-center gaps-form">
+								<div class="mr-2">
+									<mat-form-field
+										class="language-mat-field"
+										appearance="outline"
+										[ngStyle]="{ 'background-color': '#ebebeb', 'border-radius': '8px', width: '320px' }">
+										<mat-select [(value)]="selectedLangs" (selectionChange)="onLanguageSelect($event.value)">
+											<mat-select-trigger class="flex items-center">
+												<span class="select-prefix">{{ t("language_type") }}:&nbsp; </span>
+												<app-icon *ngIf="selectedLangs" [icon]="selectedLangs.flagIcon"></app-icon>
+												<span class="ml-1"> {{ t(selectedLangs?.name) }} </span>
+											</mat-select-trigger>
+											<mat-option *ngFor="let langs of languageValue" [value]="langs">
+												<div class="flex items-start">
+													<app-icon [icon]="langs.flagIcon"></app-icon>
+													{{ t(langs.name) }}
+												</div>
+											</mat-option>
+										</mat-select>
+									</mat-form-field>
+								</div>
+								<app-button [color]="'accent'" size="md" (clicked)="routeToDownloadedReports()">
+									<span>{{ t("downloaded_reports") }}</span>
+									<app-icon [icon]="'arrow-outward'"></app-icon>
+								</app-button>
+							</div>
+						</div>
+					</app-block-info>
+					<ng-container *ngIf="!isSelectCriteriaLoading; else loaderTemplate">
+						<div class="card-top-bar !flex flex-col max-h-[75vh]">
+							<div class="flex items-center w-full max-h-[75vh] overflow-auto py-2">
+								<ng-container [ngSwitch]="selectedReportName">
+									<ng-container *ngSwitchCase="'registration'">
+										<app-registration-report-filters
+											class="w-full"
+											[reportType]="reportTypeFormControl.value"></app-registration-report-filters>
+									</ng-container>
+									<ng-container *ngSwitchCase="'appointment'">
+										<app-appointment-report-filters
+											class="w-full"
+											[reportType]="reportTypeFormControl.value"
+											[facilityResourceType]="facilityResourceType"
+											[stationType]="stationType"
+											[organizationId]="organizationId"></app-appointment-report-filters>
+									</ng-container>
+									<ng-container *ngSwitchCase="'opd_ipd'">
+										<app-opd-and-ipd-report-filters
+											class="w-full"
+											[reportType]="reportTypeFormControl.value"
+											[facilityResourceType]="facilityResourceType"
+											[stationType]="stationType"
+											[organizationId]="organizationId"
+											[medicalPartyType]="medicalPartyType"></app-opd-and-ipd-report-filters>
+									</ng-container>
+									<ng-container *ngSwitchCase="'adt'">
+										<app-adt-report-filters
+											class="w-full"
+											[reportType]="reportTypeFormControl.value"
+											[facilityResourceType]="facilityResourceType"
+											[stationType]="stationType"
+											[organizationId]="organizationId"></app-adt-report-filters>
+									</ng-container>
+								</ng-container>
+							</div>
+
+							<hr />
+
+							<div
+								*ngIf="{ isGeneratingReport: isGeneratingReport$ | async } as obs"
+								class="inline-flex py-2 gap-4 justify-end">
+								<app-flag
+									icon="info"
+									status="info"
+									[title]="t('report_will_be_generated_on_click_generate')"
+									[classRoot]="'!py-2 !px-3'"
+									[isBold]="false"></app-flag>
+								<app-button
+									[color]="'primary'"
+									[isLoading]="obs.isGeneratingReport ?? false"
+									[isDisabled]="obs.isGeneratingReport || (disableGenerateByReport ?? false)"
+									(clicked)="generateReport(reportTypeFormControl.value)">
+									<span>{{ t("generate") }}</span>
+								</app-button>
+							</div>
+						</div>
+					</ng-container>
+				</app-card>
+			</section>
+		</app-page>
+	</app-page-layout-base>
+
+	<ng-template #loaderTemplate>
+		<app-loader-content [isLoading]="isSelectCriteriaLoading" [class]="'min-h-[200px]'"></app-loader-content>
+	</ng-template>
+</ng-container>

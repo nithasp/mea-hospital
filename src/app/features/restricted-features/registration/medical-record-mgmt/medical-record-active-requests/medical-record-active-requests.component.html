@@ -1,0 +1,215 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<div class="grid grid-rows-[1fr_auto] h-full overflow-auto">
+		<div class="overflow-auto">
+			<app-error-handler (reloadPage)="loadData()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters-compact-tabs
+							[showSearchBox]="false"
+							[filterConfig]="filterConfig"
+							(filtersChanged)="handleFilters($event)"
+							(submitFilterChange)="submitFilterChange($event)"
+							[filterFormData]="sessionFilterData"
+							(filtersEmpty)="isFilterEmpty = $event"
+              (resetted)="handleClearSelection()"
+							[clearText]="t('Clear all selection')"></app-page-filters-compact-tabs>
+						<ng-container *ngIf="cardActionTemplate">
+							<ng-container [ngTemplateOutlet]="cardActionTemplate"></ng-container>
+						</ng-container>
+						<!-- <ng-container *ngIf="allowMultiple">
+							<div class="border-t border-hr-darker pt-xs px-md col-start-1 col-span-full -mx-md">
+								<div class="flex gap-x-md">
+									<app-flag
+										[size]="'lg'"
+										[icon]="'info'"
+										[status]="'info'"
+										[isBold]="false"
+										[title]="
+											t('Approval Requests are now being selected to Approve or Reject', {
+												count: selectedRequests.length
+											})
+										"></app-flag>
+									<app-button
+										[color]="'primary'"
+										(clicked)="manageMultipleSelection()"
+										[variant]="'stroked'"
+										[size]="'md'">
+										<app-icon [icon]="'cancel'"></app-icon>
+										<span class="text-accent-default">{{ t("Cancel") }}</span>
+									</app-button>
+									<app-button
+										[size]="'md'"
+										[isDisabled]="!selectedRequests.length"
+										(clicked)="updateStatusDialog(medicalRecordDocStatusEnum.REJECTED)"
+										[color]="'warn'">
+										<app-icon [icon]="'decline-status'"></app-icon>
+										<span>{{ t("Reject") }}</span>
+									</app-button>
+									<app-button
+										[size]="'md'"
+										[isDisabled]="!selectedRequests.length"
+										(clicked)="updateStatusDialog(medicalRecordDocStatusEnum.APPROVED)"
+										[variant]="'flat'"
+										[status]="'cyan'">
+										<app-icon [icon]="'check'" [size]="'lg'"></app-icon>
+										<span>{{ t("Approve") }}</span>
+									</app-button>
+								</div>
+							</div>
+						</ng-container> -->
+					</div>
+					<app-generic-table
+						[cellTemplate]="{
+							name: nameTemplate,
+							status: patientStatusTemplate,
+              requester: requestedByNameTemplate,
+              type: requestTypeTemplate,
+              reqDate: requestDateTemplate,
+              durationOfBorrow: durationTemplate,
+			        approvedDate: approvedDateTemplate,
+							action: patientActionTemplate,
+              nurseStation : nurseStationOrWardTemplate,
+						}"
+						(rowSelectionChanged)="rowSelectionChanged($event)"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="medicalRecordRequests"
+						[isLoading]="isLoading"
+						[isFilterEmpty]="isFilterEmpty"
+						[isRowHover]="true"
+						[rowSelected]="rowSelected"
+						[hasSelectedRows]="true"
+						[checkboxPosition]="'end'"
+						[isRowSelectable]="allowMultiple"
+						[rowSelectionFormatter]="rowSelectionFormatter"
+						[rowSelectionComparatorFn]="rowSelectorComparatorFn"
+						[isMultiSelectable]="allowMultiple"
+						[length]="(totalItems$ | async) || totalItems"
+						[pageIndex]="pageNumber - 1"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</div>
+	</div>
+
+	<ng-template #patientAvatarTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [displayType]="'image'" [data]="row"></app-person>
+	</ng-template>
+
+	<ng-template #requestDateTemplate let-col="colDef" let-index="index" let-row>
+		<span>{{ row.startDate | formatDateTime:'DD-MM-yyyy, HH:mm':false| isEmpty }}</span>
+	</ng-template>
+
+	<ng-template #approvedDateTemplate let-col="colDef" let-index="index" let-row>
+		<span>{{ row.approvedDate |  formatDateTime:'DD-MM-yyyy, HH:mm':false| isEmpty }}</span>
+	</ng-template>
+
+	<ng-template #durationTemplate let-col="colDef" let-index="index" let-row>
+		<span>{{ row.activeDuration == null ? '-' :
+			row.activeDuration == 0 ? row.activeDuration + ' day' : 
+			row.activeDuration == '1' ? row.activeDuration + ' day' : row.activeDuration + ' days'
+	}}</span>
+	</ng-template>
+
+	<ng-template #requestTypeTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center justify-start gap-2">
+			<span>{{ row.docReqFrom }}</span>
+			<app-icon
+				*ngIf="row?.patientDetail.medRecordStatusLabel === medicalRecordStatusEnum.LOST"
+				[icon]="'warning-circle'"
+				[message]="t('Medical record lost')"
+				[classRoot]="'text-warn-500'"></app-icon>
+		</div>
+	</ng-template>
+	<ng-template #nameTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [data]="row.patientDetail"></app-person>
+	</ng-template>
+	<ng-template #requestedByNameTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [data]="row.requestedBy"></app-person>
+	</ng-template>
+	<ng-template #patientStatusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set [iconPrefix]="'status'" [list]="row.status" [size]="'md'" [status]="row.statusColor"></app-chip-set>
+	</ng-template>
+	<ng-template #medicalRecordRecordTypeFilterTemplate let-col="colDef" let-index="index" let-label="label">
+		<app-chip-set [iconPrefix]="'status'" [list]="label" [size]="'md'" [status]="'primary'"></app-chip-set>
+	</ng-template>
+	<ng-template #medicalRecordFilterStatusTemplate let-col="colDef" let-index="index" let-label="label">
+		<app-chip-set
+			[iconPrefix]="'status'"
+			[list]="label"
+			[size]="'md'"
+			[status]="getMedicalRecordStatusColor(label)"></app-chip-set>
+	</ng-template>
+	<ng-template #patientActionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex items-center justify-between gap-xs" *ngIf="!allowMultiple">
+			<div class="flex items-center space-x-3">
+				<div
+					class="flex items-center space-x-2"
+					*ngIf="row.status === medicalRecordDocStatusEnum.PENDING_APPROVAL; else approvedAction">
+					<app-button (clicked)="updateStatusDialog(medicalRecordDocStatusEnum.APPROVED, index, row)" [size]="'sm'">
+						<span>{{ t("Approve") }}</span>
+					</app-button>
+					<app-button
+						[variant]="'basic'"
+						[status]="'error'"
+						(clicked)="updateStatusDialog(medicalRecordDocStatusEnum.REJECTED, index, row)"
+						[size]="'sm'">
+						<span>{{ t("Reject") }}</span>
+					</app-button>
+				</div>
+				<app-button
+					(clicked)="updateStatusDialog(medicalRecordDocStatusEnum.RETURNED, index, row)"
+					[isDisabled]="row.status !== medicalRecordDocStatusEnum.APPROVED"
+					[size]="'sm'"
+					[status]="row.status === medicalRecordDocStatusEnum.PENDING_APPROVAL ? 'accent' : 'cyan'">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("Receive") }}</span>
+				</app-button>
+				<ng-template #approvedAction>
+          <section class="text-primary-500 min-w-[112px] flex items-center gap-x-xxs">
+            <span>{{ t("Approved") }}</span>
+            <app-icon 
+              [icon]="'info'" 
+              [message]="
+                t('approved_by') + 
+                ': ' + 
+                (row.statusUpdatedBy.personDetail | nameTranslation) + 
+                ', ' +
+                t('approved_at') +
+                ': ' +
+                (row.statusUpdatedAt | formatDateTime:'DD-MM-yyyy, HH:mm':false)
+              "
+            ></app-icon>
+          </section>
+				</ng-template>
+			</div>
+			<app-button variant="flat" color="accent" size="sm" (clicked)="openDetailsDialog(row)">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+			<div class="flex items-center border-l border-hr pl-sm">
+				<app-button [variant]="'icon'" [size]="'md'" [color]="'accent'" [matMenuTriggerFor]="menuOptions">
+					<app-icon [icon]="'more'" [size]="'md'"></app-icon>
+				</app-button>
+				<mat-menu #menuOptions="matMenu" class="mat-menu-option-icon">
+					<app-button (clicked)="onPrintMedicalInfo(row)" [variant]="'menuItem'">
+						<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+						<span>{{ t("Print") }}</span>
+					</app-button>
+				</mat-menu>
+			</div>
+		</div>
+	</ng-template>
+  <ng-template #nurseStationOrWardTemplate let-col="colDef" let-index="index" let-row>
+    <span *ngIf="row.nurseStation; else showWard">{{ row.nurseStation }}</span>
+    <ng-template #showWard>
+        <span>{{ row.wardName || '-' }}</span>
+    </ng-template>
+</ng-template>
+
+
+</ng-container>
+<div [hidden]="true">
+	<app-medical-record-request-info-print
+		[id]="'requestInfo'"
+		[data]="currentMedicalRecord"></app-medical-record-request-info-print>
+</div>

@@ -1,0 +1,257 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<div class="h-full grid grid-rows-[auto_1fr]">
+		<div class="grid grid-cols-3 bg-card p-xxs border-b border-accent-200 shadow-md">
+			<div>
+				<div class="flex items-center calendar-view-button-group">
+					<div
+						class="calendar-button calendar-button-month"
+						(click)="setView(CalendarView.Month)"
+						[class.active]="view === CalendarView.Month">
+						{{ t("Month") }}
+					</div>
+					<div
+						class="calendar-button calendar-button-week"
+						(click)="setView(CalendarView.Week)"
+						[class.active]="view === CalendarView.Week">
+						{{ t("Week") }}
+					</div>
+					<div
+						class="calendar-button calendar-button-day"
+						(click)="setView(CalendarView.Day)"
+						[class.active]="view === CalendarView.Day">
+						{{ t("Day") }}
+					</div>
+					<div class="calendar-button calendar-button-list" (click)="setView('List')" [class.active]="isListView">
+						{{ t("List") }}
+					</div>
+				</div>
+			</div>
+			<div *ngIf="!isListView" class="flex items-center gap-x-sm justify-center">
+				<app-button
+					[variant]="'flat'"
+					[size]="'sm'"
+					[color]="'accent'"
+					mwlCalendarPreviousView
+					[view]="view"
+					[(viewDate)]="viewDate"
+					(viewDateChange)="closeOpenMonthViewDay()">
+					<app-icon [icon]="'arrow-left'"></app-icon>
+				</app-button>
+				<h3 class="text-body2 font-bold">{{ viewDate | calendarDate : view + "ViewTitle" : "en" }}</h3>
+				<app-button
+					[variant]="'flat'"
+					[size]="'sm'"
+					[color]="'accent'"
+					mwlCalendarNextView
+					[view]="view"
+					[(viewDate)]="viewDate"
+					(viewDateChange)="closeOpenMonthViewDay()">
+					<app-icon [icon]="'arrow-right'"></app-icon>
+				</app-button>
+			</div>
+			<div *ngIf="isListView" class="flex items-center gap-x-sm justify-center">
+				<app-button [variant]="'flat'" [size]="'sm'" [color]="'accent'" (clicked)="changeMonth(false)">
+					<app-icon [icon]="'arrow-left'"></app-icon>
+				</app-button>
+				<h3 class="text-body2 font-bold">{{ listViewDate | commonDate : "MMMM yyyy" }}</h3>
+				<app-button [variant]="'flat'" [size]="'sm'" [color]="'accent'" (clicked)="changeMonth()">
+					<app-icon [icon]="'arrow-right'"></app-icon>
+				</app-button>
+			</div>
+      <div *ngIf="isLoading" class="inline-flex justify-end items-center">
+        <app-loader></app-loader>
+      </div>
+		</div>
+		<ng-container [ngSwitch]="view">
+			<div class="overflow-auto bg-white">
+				<mwl-calendar-month-view
+					*ngSwitchCase="CalendarView.Month"
+					[viewDate]="viewDate"
+					[cellTemplate]="customCellTemplate"
+					[events]="events"
+          [locale]="locale"
+					[refresh]="refresh"
+					[activeDayIsOpen]="false"
+					(eventClicked)="handleEvent('Clicked', $event.event)"
+					(eventTimesChanged)="eventTimesChanged($event)">
+				</mwl-calendar-month-view>
+				<mwl-calendar-week-view
+					*ngSwitchCase="CalendarView.Week"
+					[viewDate]="viewDate"
+					[eventTemplate]="customEventTemplate"
+					[events]="events"
+          [locale]="locale"
+					[refresh]="refresh"
+					(eventClicked)="handleEvent('Clicked', $event.event)"
+					(eventTimesChanged)="eventTimesChanged($event)"
+					[hourDuration]="30"
+					[hourSegments]="1"
+					[hourSegmentHeight]="132">
+				</mwl-calendar-week-view>
+				<mwl-calendar-day-view
+					*ngSwitchCase="CalendarView.Day"
+					[viewDate]="viewDate"
+					[eventTemplate]="customEventTemplate"
+					[events]="events"
+          [locale]="locale"
+					[refresh]="refresh"
+					(eventClicked)="handleEvent('Clicked', $event.event)"
+					(eventTimesChanged)="eventTimesChanged($event)"
+					[hourDuration]="30"
+					[hourSegments]="1"
+					[hourSegmentHeight]="75">
+				</mwl-calendar-day-view>
+				<app-calendar-list-view
+					[hidden]="!(isListView && events.length)"
+					[calenderData]="events"
+					(eventClicked)="handleEvent('Clicked', $event)"
+					[listViewDate]="listViewDate"></app-calendar-list-view>
+			</div>
+		</ng-container>
+	</div>
+
+	<!-- calendar event template -->
+	<ng-template #customCellTemplate let-data="day" let-locale="locale">
+		<div class="cal-cell-top">
+			<span class="cal-day-number">{{ data?.date | calendarDate : "monthViewDayNumber" : locale }}</span>
+			<ng-container *ngIf="data?.events?.length">
+				<ng-container *ngFor="let item of data.events">
+					<small
+						(click)="handleEvent('clicked', item)"
+						[popoverTriggerFor]="monthPopover"
+						[popoverTriggerData]="{ data: item?.meta }"
+						popoverTriggerOn="click"
+						class="mx-0.5 event-pill-wrapper">
+						<span class="event-pill bg-orange-500">
+							{{ item?.meta?.startDateTime | commonTime : "HH:mm" : true | isEmpty }} -
+							{{ item?.meta?.endDateTime | commonTime : "HH:mm" : true | isEmpty }}
+						</span>
+					</small>
+				</ng-container>
+			</ng-container>
+		</div>
+	</ng-template>
+	<ng-template #customEventTemplate let-data="weekEvent" let-locale="locale">
+		<ng-container *ngIf="data?.event">
+			<div class="event-card-wrapper">
+				<div
+					class="event-card priority-{{ data?.event?.meta?.severityColor }}"
+					(click)="handleEvent('clicked', data.event)"
+					[ngClass]="{ 'day-event': view === CalendarView.Day }"
+					[popoverTriggerFor]="eventPopover"
+					[popoverTriggerData]="{ data: data }"
+					popoverTriggerOn="click">
+					<div
+						*ngIf="isLessThan15Mins(data?.event?.meta?.startDateTime,data?.event?.meta?.endDateTime) else moreThan15Mins">
+						<div class="event-basic-info-wrapper">
+							<span>{{ data?.event?.meta?.doctor.firstLastWithInitials }}</span>
+							<p class="text-body3 font-semibold">{{ data?.event?.meta.departmentName | isEmpty }}</p>
+							<span class="event-time-block flex items-center gap-1">
+							<app-icon [size]="'xs'" [icon]="'time'" classRoot="event-time-icon"></app-icon>
+							<span class="text-accent-300 align-middle">{{ data?.event?.meta?.startDateTime | commonTime : "HH:mm" : true | isEmpty }} - {{ data?.event?.meta?.endDateTime | commonTime : "HH:mm" : true | isEmpty }}</span>
+							</span>
+						</div>
+					</div>
+					<ng-template #moreThan15Mins>
+						<div class="event-basic-info-wrapper">
+							<span>{{ data?.event?.meta?.doctor.firstLastWithInitials }}</span>
+							<p class="text-body3 font-semibold">{{ data?.event?.meta.departmentName | isEmpty }}</p>
+						</div>
+						<div class="event-time-wrapper">
+							<app-icon [size]="'xs'" [icon]="'time'" classRoot="event-time-icon"></app-icon>
+							<span class="event-time-block">
+							<span>{{ data?.event?.meta?.startDateTime | commonTime : "HH:mm" : true | isEmpty }}</span>
+							<span class="{{ view === CalendarView.Day ? 'inline-block' : 'hidden' }}">-</span>
+							<span>{{ data?.event?.meta?.endDateTime | commonTime : "HH:mm" : true | isEmpty }}</span>
+						</span>
+						</div>
+					</ng-template>
+
+
+				</div>
+			</div>
+		</ng-container>
+	</ng-template>
+
+	<app-popover
+		#eventPopover="popover"
+		[fixedWidth]="350"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'center']">
+		<ng-template popoverContent let-data="data">
+			<div class="py-xs px-md">
+				<div class="flex items-center justify-between">
+					<div class="flex items-center gap-x-xxs">
+						<div>
+							<span>{{ data?.event?.meta?.doctor.firstLastWithInitials }}</span>
+							<p class="text-body3 font-semibold">{{ data?.event?.meta.departmentName | isEmpty }}</p>
+						</div>
+					</div>
+					<!--					<div>-->
+					<!--						<app-button [size]="'md'" [variant]="'icon'" [color]="'accent'">-->
+					<!--							<app-icon [icon]="'more'"></app-icon>-->
+					<!--						</app-button>-->
+					<!--					</div>-->
+				</div>
+				<hr class="col-span-full my-3"/>
+				<div class="grid grid-cols-2 gap-3">
+					<app-text-info [title]="t('Date')">{{
+							data?.event?.meta?.startDateTime | commonDate | isEmpty
+						}}
+					</app-text-info>
+					<app-text-info [title]="t('Time')"
+					>{{ data?.event?.meta?.startDateTime | commonTime : "HH:mm" : true | isEmpty }} -
+						{{ data?.event?.meta?.endDateTime | commonTime : "HH:mm" : true | isEmpty }}
+					</app-text-info
+					>
+					<app-text-info [title]="t('Visit Type')">{{
+							data?.event?.meta?.appointmentTypeValue | isEmpty
+						}}
+					</app-text-info>
+					<!--					<app-text-info [title]="t('Priority')">{{ data?.event?.meta?.severityValue | isEmpty }}</app-text-info>-->
+					<app-text-info [title]="t('Appointment Note')" class="col-span-full">
+						<span [innerHTML]="data?.event?.meta?.appointmentNote | sanitizeHtml | isEmpty"></span
+						></app-text-info>
+				</div>
+			</div>
+		</ng-template>
+	</app-popover>
+	<app-popover
+		#monthPopover="popover"
+		[fixedWidth]="350"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'center']">
+		<ng-template popoverContent let-data="data">
+			<div class="py-xs px-md">
+				<div class="flex items-center justify-between">
+					<div class="flex items-center gap-x-xxs">
+						<div>
+							<span>{{ data?.doctor.firstLastWithInitials }}</span>
+							<p class="text-body3 font-semibold">{{ data?.deptName | isEmpty }}</p>
+						</div>
+					</div>
+					<!--					<div>-->
+					<!--						<app-button [size]="'md'" [variant]="'icon'" [color]="'accent'">-->
+					<!--							<app-icon [icon]="'more'"></app-icon>-->
+					<!--						</app-button>-->
+					<!--					</div>-->
+				</div>
+				<hr class="col-span-full my-3"/>
+				<div class="grid grid-cols-2 gap-3">
+					<app-text-info [title]="t('Date')">{{ data?.startDateTime | commonDate | isEmpty }}</app-text-info>
+					<app-text-info [title]="t('Time')">{{ data?.startDateTime | commonTime : "HH:mm" : true | isEmpty }}
+						- {{ data?.endDateTime | commonTime : "HH:mm" : true | isEmpty }}
+					</app-text-info>
+					<app-text-info [title]="t('Visit Type')">{{ data?.appointmentTypeValue | isEmpty }}</app-text-info>
+					<app-text-info [title]="t('Priority')">{{ data?.severityValue && t(data?.severityValue) | isEmpty }}
+					</app-text-info>
+					<app-text-info [title]="t('Appointment Note')" class="col-span-full">
+						<span [innerHTML]="data?.appointmentNote | sanitizeHtml | isEmpty"></span>
+					</app-text-info>
+				</div>
+			</div>
+		</ng-template>
+	</app-popover>
+</ng-container>

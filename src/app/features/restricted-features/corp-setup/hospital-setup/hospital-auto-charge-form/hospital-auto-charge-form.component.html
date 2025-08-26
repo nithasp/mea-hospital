@@ -1,0 +1,30 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+  <div class="flex flex-row justify-start items-center gap-sm">
+    <div class="w-3/6 h-12">
+       <app-input-checkbox [color]="'primary'" 
+            [label]="t('auto_charge')" 
+            [control]="autoChargeFormGroup.controls.autoCharge"
+            [isSubscript]="false"
+            (selectionChanged)="autoChargeValueChanged($event)"></app-input-checkbox>
+    </div>
+    <div class="w-3/6 flex flex-row gap-sm" *ngIf="autoChargeFormGroup.controls.autoCharge.value">
+      <app-select
+        [isAsyncData]="false"
+        [label]="t('select_charge_type')"
+        [options]="autoChargeOptions"
+        [placeholder]="t('select_charge_type')"
+        [control]="autoChargeFormGroup.controls.autoChargeType"
+        class="w-4/6"></app-select>
+
+       <!-- Hide Price Only
+        <app-input-text
+        [label]="t('enter_price', { currency: currencySymbol })"
+        [placeholder]="t('enter_price', { currency: currencySymbol })"
+        [control]="autoChargeFormGroup.controls.autoChargeFee"
+        [type]="'number'"
+        [classField]="'w-2/6 inc-dec-remover'"></app-input-text>
+       -->
+
+    </div>
+  </div>
+</ng-container>

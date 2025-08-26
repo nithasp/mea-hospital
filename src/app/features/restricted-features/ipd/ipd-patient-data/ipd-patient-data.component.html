@@ -1,0 +1,39 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-page>
+    <app-sub-header slotPageHeader [classRoot]="'sub-header-profile'">
+      <app-patient-banner
+        [admissionId]="admissionId"
+        [patientId]="patientUUId"
+        [visitId]="visitUUId"
+				[isNpoChangeable]="true"
+        (patientAdmissionResponse)="setCurrentAdmissionDetails($event)"
+        (npoChanged)="handleNpoChange($event)"
+        (patientVisitResponse)="setCurrentVisitDetails($event)"
+        (consultVisit)="setCurrentConsultDetails($event)"
+        (patientDetailResponse)="setPatientDetail($event)"
+				(editClicked)="onEditPatient()"/>
+    </app-sub-header>
+    <div class="grid grid-cols-[auto_1fr] gap-sm h-full overflow-auto" *ngIf="currentAdmissionDetail">
+      <div class="h-full bg-card overflow-auto">
+        <div class="grid grid-cols-[auto_172px] h-full overflow-auto">
+          <div class="h-full overflow-auto">
+            <ng-container *ngIf="visitUUId">
+              <app-patient-review
+                [visitId]="visitUUId"
+                [patientId]="patientUUId"
+                (selectedVisitChange)="onVisitChanges($event)"
+              ></app-patient-review>
+            </ng-container>
+          </div>
+          <div class="h-full overflow-auto border-l border-hr">
+            <app-sidemenu></app-sidemenu>
+          </div>
+        </div>
+      </div>
+      <div class="h-full overflow-auto" *ngIf="!isLoading  && currentAdmissionDetail && currentUser && patientDetail">
+        <app-topbar [primaryDoctorId]="doctorUUId" [isLoading]="isDoctorUpdating" (primaryDoctorChanged)="updatePrimaryDoctor($event)" [opdVisitId]="opdVisitId" [consultId]="consultId" [ipdVisitId]="ipdVisitId"></app-topbar>
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </app-page>
+</ng-container>

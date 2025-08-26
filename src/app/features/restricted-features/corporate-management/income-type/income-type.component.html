@@ -1,0 +1,197 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("income_type") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[{ label: t('corporate_management'), url: ['..'] }, { label: t('income_type') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="loadIncomeTypeList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<div class="flex items-center">
+							<app-page-filters
+								(filtersChanged)="handleFilters($event)"
+								[filterConfig]="filterConfig"
+								(filtersReset)="clearTypeFilter(false)"
+								[filterFormData]="sessionFilterData"
+								(filtersEmpty)="isFilterEmpty = $event"
+								[listingTileEnum]="listingTileEnum.CORPORATE_MANAGMENT_INCOME_TYPE">
+							</app-page-filters>
+							<app-button
+								(clicked)="toggleTypeFilter()"
+								[popoverTriggerFor]="keywordsPopover"
+								popoverTriggerOn="click"
+								variant="stroked"
+								color="accent"
+								[size]="'md'">
+								{{ t("filter") }}
+								<app-icon icon="tune" color="primary" classRoot="text-primary-default" size="xs"></app-icon>
+							</app-button>
+
+							<app-popover
+								#keywordsPopover="popover"
+                (closed)="toggleTypeFilter()"
+								[fixedWidth]="350"
+								[isPopoverVisible]="isFilterOpen"
+								[isCustomHTML]="true"
+								[focusTrapAutoCaptureEnabled]="false"
+								[position]="['below', 'center']"
+								[classList]="'popover-radius-xs'">
+								<div class="m-0">
+									<app-input-text
+										[elementId]="'typeSearch'"
+										[isSubscript]="false"
+										[placeholder]="t('search_filter_here')">
+										<app-button [variant]="'icon'" slotPrefix>
+											<app-icon [icon]="'search'" [classRoot]="'text-accent-300'"></app-icon>
+										</app-button>
+									</app-input-text>
+								</div>
+								<div class="py-xs px-md border-b border-hr">
+									<span class="mb-2">
+										{{ t("type") }}: {{ this.selectedType.length }}/{{ this.enumTypeOption.length }}
+									</span>
+									<ul class="max-h-[200px] overflow-y-auto">
+										<li *ngFor="let keyword of enumTypeOption; let i = index">
+											<div class="flex flex-row gap-2 items-center">
+												<app-input-checkbox
+													[color]="'primary'"
+													[isChecked]="selectedType.includes(keyword.id)"
+													[labelTemplateRef]="avatarTemplate"
+													[label]="null"
+													(selectionChanged)="onTypeChecked($event, i)">
+												</app-input-checkbox>
+												<ng-template #avatarTemplate let-item="keyword">
+													<div class="flex flex-row gap-2 items-center min-w-max">
+														<app-avatar
+															[classRoot]="'border border-accent-200 !bg-green-200'"
+															[initials]="getInitials(keyword.value)"
+															[size]="'xs'"
+															[isRounded]="true">
+														</app-avatar>
+														<span>{{ keyword.value }}</span>
+													</div>
+												</ng-template>
+											</div>
+										</li>
+									</ul>
+								</div>
+								<div class="py-xs px-md flex flex-row justify-between">
+									<app-button [variant]="'flat'" (clicked)="clearTypeFilter()">
+										{{ t("clear_selection") }}
+									</app-button>
+									<div class="flex flex-row gap-2">
+										<app-button [color]="'accent'" (clicked)="toggleTypeFilter()">
+											{{ t("cancel") }}
+										</app-button>
+										<app-button (clicked)="applyTypeFilter()">
+											{{ t("apply") }}
+										</app-button>
+									</div>
+								</div>
+							</app-popover>
+						</div>
+						<div class="card-cta">
+							<app-button (clicked)="openBulkUpload()" [color]="'accent'">
+								<app-icon [icon]="'bulk-upload'"></app-icon>
+								<span>{{ t("Bulk Upload") }}</span>
+							</app-button>
+							<app-button (clicked)="openIncomeTypeModal(false)" [color]="'primary'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("add_new") }}</span>
+							</app-button>
+						</div>
+					</div>
+
+					<app-generic-table
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="incomeTypeListData"
+						[isFilterEmpty]="isFilterEmpty"
+						[isResultItemCountVisible]="true"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[length]="totalItems"
+						[pageIndex]="pageNumber - 1">
+					</app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+
+	<ng-template #sequenceCodeTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-row gap-0.5 place-items-center justify-between" *ngIf="!sequenceFieldEdit[index]">
+			<span>{{ row.sequence_code }}</span>
+			<app-icon
+				class="text-primary-500 cursor-pointer"
+				[icon]="'edit'"
+				[size]="'xs'"
+				(click)="toggleFieldEdit(index, row)"></app-icon>
+		</div>
+
+		<div *ngIf="sequenceFieldEdit[index]" class="flex w-11/12" [formGroup]="sequenceCodeFormArray">
+			<div class="w-11/12" formArrayName="code">
+				<app-input-text
+					[isInitiallyFocused]="true"
+					[elementId]="'sequence-code'"
+					[type]="'string'"
+					[control]="getFormControlByIndex(index)"
+					[placeholder]="t('enter_sequence')">
+					<app-button [variant]="'icon'" slotSuffix (click)="updateIncomeType(index, row)">
+						<app-icon class="text-primary-500" [size]="'xs'" [icon]="'true'"></app-icon>
+					</app-button>
+				</app-input-text>
+			</div>
+		</div>
+	</ng-template>
+
+	<ng-template #typeTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set [isClickable]="false" [list]="formatIncomeType(row)" [displayedChipCount]="2"></app-chip-set>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[size]="'md'"
+			[activeStatusIcon]="'status'"
+			[activeStatusIconShow]="true"
+			[activeStatusText]="row.is_active == 1 ? t('active') : t('inactive')"
+			[activeStatus]="row.is_active == 1 ? statusEnum.active : statusEnum.inactive"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #viewActionTemplate let-col="colDef" let-index="index" let-row>
+		<app-button [isDisabled]="row.is_active == -1" (clicked)="onViewActionClick(row)" [size]="'sm'" [color]="'primary'">
+			<app-icon [icon]="'plan-details'"></app-icon>
+			<span>{{ t("view") }}</span>
+		</app-button>
+	</ng-template>
+
+	<ng-template #menuActionTemplate let-col="colDef" let-index="index" let-row>
+		<app-button *ngIf="row.is_active != -1" [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+			<app-icon [icon]="'more'"></app-icon>
+		</app-button>
+		<mat-menu #menuOptions="matMenu">
+			<app-button [variant]="'menuItem'" (clicked)="openIncomeTypeModal(true, row.id)">
+				<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("Edit") }}</span>
+			</app-button>
+
+			<app-button (clicked)="viewHistoryLog(row.id)" [variant]="'menuItem'">
+				<app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("history_log") }}</span>
+			</app-button>
+		</mat-menu>
+	</ng-template>
+</ng-container>
+
+<div>
+	<app-income-type-view
+		#incomeTypeViewComponent
+		(drawerActionButtons)="incomeTypeViewActionEvent($event)"></app-income-type-view>
+	<app-history-log #historyLogComponent></app-history-log>
+</div>

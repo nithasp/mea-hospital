@@ -1,0 +1,79 @@
+<div class="py-xs" *transloco="let t; read: 'shared'">
+	<div class="bg-card-light p-xs">
+		<div class="flex flex-col gap-xs" *ngIf="!compactMode; else compacyModeDesign">
+			<div class="{{ isManageSize ? 'grid grid-cols-12 gap-sm' : 'flex space-x-sm' }} ">
+				<div class="{{ isManageSize ? 'col-span-7' : 'grow' }} ">
+					<app-input-text
+						[control]="searchControl"
+						[placeholder]="t('Search Shortcut...')"
+						[isSubscript]="false"
+						[classField]="'input-w-sm'">
+						<app-button [variant]="'icon'" slotPrefix>
+							<app-icon [icon]="'search'" [classRoot]="'text-accent-300'"></app-icon>
+						</app-button>
+					</app-input-text>
+				</div>
+				<div class="{{ isManageSize ? 'col-span-5' : 'w-auto' }} ">
+					<app-button [variant]="'stroked'" [size]="'lg'" (clicked)="manageShortcutDialog()">
+						<span class="text-accent-500">{{ t("Manage") }} </span>
+						<app-icon [icon]="'settings'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+			<section class="w-full flex items-center gap-xxs">
+        <app-icon [icon]="'next'" class="rotate-180 cursor-pointer" [classRoot]="'text-accent-400'" (clicked)="scrollChipLeft()"> </app-icon>
+        <div
+          class="w-full overflow-x-hidden"
+          #dragChip
+          (wheel)="scrollEvent($event)">
+          <div class="child whitespace-nowrap cursor-pointer w-full max-w-[270px]">
+            <div class="flex gap-xs">
+              <app-chip *ngFor="let noteTitle of filteredShortcutList" (click)="onShortcutNoteClick(noteTitle)">
+                {{ noteTitle?.title }}
+              </app-chip>
+            </div>
+          </div>
+        </div>
+        <app-icon [icon]="'next'" class="cursor-pointer" [classRoot]="'text-accent-400'" (clicked)="scrollChipRight()"> </app-icon>
+      </section>
+		</div>
+
+		<ng-template #compacyModeDesign>
+			<div class="flex space-x-sm items-center">
+				<div class="w-[25%]">
+					<app-input-text
+						[control]="searchControl"
+						[placeholder]="t('Search Shortcut...')"
+						[isSubscript]="false"
+						[classField]="'input-w-sm'">
+						<app-button [variant]="'icon'" slotPrefix>
+							<app-icon [icon]="'search'" [classRoot]="'text-accent-300'"></app-icon>
+						</app-button>
+					</app-input-text>
+				</div>
+				<section class="w-full flex items-center gap-xxs overflow-hidden">
+          <app-icon [icon]="'next'" class="rotate-180 cursor-pointer" [classRoot]="'text-accent-400'" (clicked)="scrollChipLeft()"> </app-icon>
+          <div
+            class="w-full overflow-x-hidden"
+            #dragChip
+            (wheel)="scrollEvent($event)">
+            <div class="child whitespace-nowrap cursor-pointer w-full max-w-[270px]">
+              <div class="flex gap-xs">
+                <app-chip *ngFor="let noteTitle of filteredShortcutList" (click)="onShortcutNoteClick(noteTitle)">
+                  {{ noteTitle?.title }}
+                </app-chip>
+              </div>
+            </div>
+          </div>
+          <app-icon [icon]="'next'" class="cursor-pointer" [classRoot]="'text-accent-400'" (clicked)="scrollChipRight()"> </app-icon>
+        </section>
+				<span class="border-l-2 border-accent-200 h-6"></span>
+				<div class="w-auto">
+					<app-button [variant]="'basic'" [size]="'lg'" (clicked)="manageShortcutDialog()">
+						<app-icon [icon]="'settings'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+		</ng-template>
+	</div>
+</div>

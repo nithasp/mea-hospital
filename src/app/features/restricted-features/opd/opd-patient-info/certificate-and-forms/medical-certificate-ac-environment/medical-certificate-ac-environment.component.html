@@ -1,0 +1,377 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="space-y-sm">
+		<section>
+			<div class="grid grid-cols-3 gap-lg pt-md">
+				<div>
+					<app-input-text
+						[isDisabled]="isViewMode"
+						[label]="t('Doctor Name')"
+						[control]="form.controls.doctor_name"></app-input-text>
+				</div>
+				<div>
+					<app-input-text
+						[isDisabled]="isViewMode"
+						[label]="t('Medical License No')"
+						[control]="form.controls.professional_number"></app-input-text>
+				</div>
+				<div>
+					<app-input-text
+						[isDisabled]="isViewMode"
+						[label]="t('patient_name')"
+						[control]="form.controls.patient_name"></app-input-text>
+				</div>
+				<div>
+					<app-input-text
+						[isDisabled]="isViewMode"
+						[label]="t('employee_id')"
+						[control]="form.controls.employee_id"></app-input-text>
+				</div>
+				<div class="flex justify-between">
+					<div class="flex flex-col">
+						<span class="text-h7 font-normal ml-1 -mb-1.5">{{ t("is") }}</span>
+						<app-input-checkbox
+							[isDisabled]="isViewMode"
+							[label]="t('employee')"
+							[classRoot]="'checkbox-align-top'"
+							[control]="form.controls.is_employee"></app-input-checkbox>
+					</div>
+					<div class="mt-4">
+						<app-input-checkbox
+							[isDisabled]="isViewMode"
+							[label]="t('contractor')"
+							[classRoot]="'checkbox-align-top'"
+							[control]="form.controls.is_contractor"></app-input-checkbox>
+					</div>
+				</div>
+				<div>
+					<app-input-text
+						[isDisabled]="isViewMode"
+						[label]="t('affiliated_with_the_company')"
+						[control]="form.controls.affiliated_company"></app-input-text>
+				</div>
+				<div class="col-span-3">
+					<span class="text-h6 font-normal">{{ t("ac_env_desc") }}</span>
+				</div>
+				<div>
+					<app-input-date
+						[isDisabled]="isViewMode"
+						[control]="form.controls.visit_date"
+						[placeholder]="t('on_the_date')"
+						[isSubscript]="false"
+						[size]="'sm'"
+						class="w-full"
+						[isLabel]="false"></app-input-date>
+				</div>
+				<div></div>
+				<div></div>
+				<div class="col-span-3">
+					<span>{{ t("it_appears_that") }}</span>
+				</div>
+				<div>
+					<app-input-text
+						[isDisabled]="isViewMode"
+						[label]="t('weight')"
+						type="number"
+						[control]="form.controls.weight"></app-input-text>
+				</div>
+				<div>
+					<app-input-text
+						[isDisabled]="isViewMode"
+						[label]="t('height')"
+						type="number"
+						[control]="form.controls.height"></app-input-text>
+				</div>
+				<div>
+					<app-input-text [isDisabled]="isViewMode" [label]="t('bmi')" [control]="form.controls.bmi"></app-input-text>
+				</div>
+				<div class="blood-pressure-box">
+					<div>
+						<app-input-text
+							[isDisabled]="isViewMode"
+							[label]="t('bpmmhg_1')"
+							type="number"
+							[control]="form.controls.blood_pressure_systolic1"></app-input-text>
+					</div>
+					<div class="mb-3">
+						<span>/</span>
+					</div>
+					<div>
+						<app-input-text
+							[isDisabled]="isViewMode"
+							type="number"
+							[control]="form.controls.blood_pressure_diastolic1"></app-input-text>
+					</div>
+				</div>
+				<div class="blood-pressure-box">
+					<div>
+						<app-input-text
+							[isDisabled]="isViewMode"
+							[label]="t('bpmmhg_2')"
+							type="number"
+							[control]="form.controls.blood_pressure_systolic2"></app-input-text>
+					</div>
+					<div class="mb-3">
+						<span>/</span>
+					</div>
+					<div>
+						<app-input-text
+							[isDisabled]="isViewMode"
+							type="number"
+							[control]="form.controls.blood_pressure_diastolic2"></app-input-text>
+					</div>
+				</div>
+				<div>
+					<app-input-text
+						[isDisabled]="isViewMode"
+						[label]="t('pulse')"
+						type="number"
+						[control]="form.controls.heart_rate"></app-input-text>
+				</div>
+			</div>
+		</section>
+		<section class="flex flex-row">
+			<div class="w-11/12">
+				<div class="w-full grid grid-cols-3 gap-lg pt-md">
+					<div>
+						<app-input-checkbox
+							[isDisabled]="isViewMode"
+							[label]="t('ac_env_title_1')"
+							[classRoot]="'checkbox-align-top mr-2'"
+							[control]="form.controls.respiratory_heart_condition">
+						</app-input-checkbox>
+					</div>
+					<div class="col-span-2"></div>
+					<div>
+						<app-input-checkbox
+							[isDisabled]="isViewMode"
+							[label]="t('ac_env_title_2')"
+							[control]="form.controls.coronary_heart_disease"
+							[classRoot]="'checkbox-align-top mr-2'">
+						</app-input-checkbox>
+					</div>
+					<div class="col-span-2">
+						<app-input-text
+							[isDisabled]="isViewMode"
+							[placeholder]="t('is')"
+							[control]="form.controls.coronary_heart_disease_details"></app-input-text>
+					</div>
+					<div>
+						<app-input-checkbox
+							[isDisabled]="isViewMode"
+							[label]="t('ac_env_title_3')"
+							[control]="form.controls.other_abnormalities"
+							[classRoot]="'checkbox-align-top mr-2'">
+						</app-input-checkbox>
+					</div>
+					<div class="col-span-2">
+						<app-input-text
+							[isDisabled]="isViewMode"
+							[placeholder]="t('is')"
+							[control]="form.controls.other_abnormalities_details"></app-input-text>
+					</div>
+					<div>
+						<app-input-checkbox
+							[isDisabled]="isViewMode"
+							[label]="t('ac_env_title_4')"
+							[control]="form.controls.health_checkup"
+							[classRoot]="'checkbox-align-top mr-2'">
+						</app-input-checkbox>
+					</div>
+					<div class="col-span-2">
+						<app-input-text
+							[isDisabled]="isViewMode"
+							[placeholder]="t('is')"
+							[control]="form.controls.health_checkup_details"></app-input-text>
+					</div>
+				</div>
+			</div>
+		</section>
+		<section>
+			<div class="flex ml-8">
+				<div class="w-3/5">
+					<div class="w-full grid gap-lg pt-md">
+						<div class="flex">
+							<div class="flex flex-row w-1/3">
+								<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">1</div>
+								<span class="ml-4">{{ t("cbc") }}</span>
+							</div>
+							<div class="w-full flex">
+								<app-input-radio
+									[isDisabled]="!form.controls.health_checkup.value || isViewMode"
+									[control]="form.controls.cbc"
+									[data]="cbcAbnormalOptions"
+									[classRoot]="'w-2/3 ml-6'"></app-input-radio>
+								<div class="w-2/3 ml-6">
+									<app-input-text
+										[isDisabled]="!form.controls.health_checkup.value || !!form.controls.cbc.value || isViewMode"
+										[label]="t('indicate')"
+										[control]="form.controls.cbc_details"></app-input-text>
+								</div>
+							</div>
+						</div>
+						<div class="flex">
+							<div class="flex flex-row w-1/3">
+								<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">2</div>
+								<span class="ml-4">{{ t("chest_X_Ray") }}</span>
+							</div>
+							<div class="w-full flex">
+								<app-input-radio
+									[isDisabled]="!form.controls.health_checkup.value || isViewMode"
+									[control]="form.controls.chest_xray"
+									[data]="cbcAbnormalOptions"
+									[classRoot]="'w-2/3 ml-6'"></app-input-radio>
+								<div class="w-2/3 ml-6">
+									<app-input-text
+										[isDisabled]="!form.controls.health_checkup.value || !!form.controls.chest_xray.value || isViewMode"
+										[control]="form.controls.chest_xray_details"
+										[label]="t('indicate')"></app-input-text>
+								</div>
+							</div>
+						</div>
+						<div class="flex">
+							<div class="flex flex-row w-1/3">
+								<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">3</div>
+								<span class="ml-4">{{ t("spironmetry") }}</span>
+							</div>
+							<div class="w-full flex">
+								<app-input-radio
+									[isDisabled]="!form.controls.health_checkup.value || isViewMode"
+									[control]="form.controls.spironmetry"
+									[data]="cbcAbnormalOptions"
+									[classRoot]="'w-2/3 ml-6'"></app-input-radio>
+								<div class="w-2/3 ml-6">
+									<app-input-text
+										[isDisabled]="
+											!form.controls.health_checkup.value || !!form.controls.spironmetry.value || isViewMode
+										"
+										[control]="form.controls.spironmetry_details"
+										[label]="t('indicate')"></app-input-text>
+								</div>
+							</div>
+						</div>
+						<div class="flex">
+							<div class="flex flex-row w-1/3">
+								<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">4</div>
+								<span class="ml-4">{{ t("ekg") }}</span>
+							</div>
+							<div class="w-full flex">
+								<app-input-radio
+									[isDisabled]="!form.controls.health_checkup.value || isViewMode"
+									[control]="form.controls.ekg"
+									[data]="cbcAbnormalOptions"
+									[classRoot]="'w-2/3 ml-6'"></app-input-radio>
+								<div class="w-2/3 ml-6">
+									<app-input-text
+										[isDisabled]="!form.controls.health_checkup.value || !!form.controls.ekg.value || isViewMode"
+										[control]="form.controls.ekg_details"
+										[label]="t('indicate')"></app-input-text>
+								</div>
+							</div>
+						</div>
+						<div class="flex">
+							<div class="flex flex-row">
+								<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">5</div>
+							</div>
+							<div class="w-full ml-4">
+								<app-input-text
+									[isDisabled]="!form.controls.health_checkup.value || isViewMode"
+									[control]="form.controls.other_note"
+									[label]="t('other_note')"></app-input-text>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+		<section>
+			<div>
+				<span>{{ t("doctor_opinion_title_1") }}</span>
+			</div>
+			<div class="flex flex-row justify-end">
+				<div class="w-11/12">
+					<div class="w-full grid grid-cols-3 gap-lg pt-md">
+						<div class="col-span-3">
+							<app-input-checkbox
+								[isDisabled]="isViewMode"
+								[control]="form.controls.risk_factor_air_condition"
+								[label]="t('doctor_opinion_1')"
+								[classRoot]="'checkbox-align-top mr-2'">
+							</app-input-checkbox>
+						</div>
+						<div class="col-span-3">
+							<app-input-checkbox
+								[isDisabled]="isViewMode"
+								[control]="form.controls.risk_factor_poor_ventilation"
+								[label]="t('doctor_opinion_2')"
+								[classRoot]="'checkbox-align-top mr-2'">
+							</app-input-checkbox>
+						</div>
+						<div class="col-span-3">
+							<app-input-textarea
+								[isDisabled]="isViewMode"
+								[control]="form.controls.risk_factor_poor_ventilation_details"
+								[label]="t('is')"
+								[rows]="5"></app-input-textarea>
+						</div>
+						<div class="col-span-3">
+							<app-input-checkbox
+								[isDisabled]="isViewMode"
+								[control]="form.controls.prohibit_poor_ventilation"
+								[label]="t('doctor_opinion_3')"
+								[classRoot]="'checkbox-align-top mr-2'">
+							</app-input-checkbox>
+						</div>
+						<div class="col-span-3">
+							<app-input-textarea
+								[isDisabled]="isViewMode"
+								[control]="form.controls.prohibit_poor_ventilation_details"
+								[label]="t('is')"
+								[rows]="5"></app-input-textarea>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div>
+				<span>{{ t("doctor_opinion_title_2") }}</span>
+			</div>
+			<div class="flex flex-row justify-end">
+				<div class="w-11/12">
+					<div class="grid grid-cols-4 gap-lg pt-md">
+						<div class="col-span-2">
+							<app-input-checkbox
+								[isDisabled]="isViewMode"
+								[control]="form.controls.no_asthma_epilepsy_heart_disease_history"
+								[label]="t('doctor_opinion_4')"
+								[classRoot]="'checkbox-align-top mr-2'">
+							</app-input-checkbox>
+						</div>
+
+						<div class="col-span-2">
+							<app-input-text
+								[isDisabled]="isViewMode"
+								[control]="form.controls.no_asthma_epilepsy_heart_disease_history_details"
+								[label]="t('is')"></app-input-text>
+						</div>
+						<div class="col-span-2">
+							<app-input-checkbox
+								[isDisabled]="isViewMode"
+								[control]="form.controls.asthma_epilepsy_other_heart_disease_history"
+								[label]="t('doctor_opinion_5')"
+								[classRoot]="'checkbox-align-top mr-2'">
+							</app-input-checkbox>
+						</div>
+						<div class="col-span-2">
+							<app-input-text
+								[isDisabled]="isViewMode"
+								[control]="form.controls.asthma_epilepsy_other_heart_disease_history_details"
+								[label]="t('is')"></app-input-text>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-span-3">
+				<span class="text-h6">{{ t("remark") + t("doctor_opinion_remark") }}</span>
+			</div>
+		</section>
+	</div>
+</ng-container>

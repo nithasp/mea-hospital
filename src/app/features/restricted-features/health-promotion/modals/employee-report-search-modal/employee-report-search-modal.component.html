@@ -1,0 +1,44 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-modal
+		(submitted)="addEmployee()"
+		[isLoading]="isLoading"
+		[title]="t('personnel_information_search')"
+		[labelSubmit]="t('select')">
+		<div class="">
+			<app-input-text
+				[control]="searchValue"
+        [label]="t('all_info')"
+				[placeholder]="t('all_info')"></app-input-text>
+		</div>
+		<form>
+			<ng-container>
+				<div class="mt-md">
+					<app-table-base
+						[columns]="columnForFamily"
+						[elementId]="'table-id'"
+						[classRoot]="'basic-table'">
+						<ng-container>
+							<tr
+								class="active"
+								*ngFor="let rowData of employeeData; let i = index"
+                [ngStyle]="displayActiveness(rowData?.id)
+                ? {'background-color':'#4DA6FC'} 
+                : {'background-color': ''}"
+								(click)="onClickSelectedItem(rowData)">
+								<td width="4%">{{ i + 1 }}</td>
+								<td>{{ rowData?.employee_name | isEmpty }}</td>
+								<td width="10%">{{ rowData?.sex | isEmpty }}</td>
+								<td>{{ rowData?.employee_code | isEmpty }}</td>
+								<td>{{ rowData?.citizen_id | isEmpty }}</td>
+								<td>{{ rowData?.tel | isEmpty }}</td>
+							</tr>
+						</ng-container>
+					</app-table-base>
+				</div>
+			</ng-container>
+		</form>
+	</app-modal>
+	<ng-template #loader>
+		<app-loader-content class="min-h-[200px]" [isLoading]="true"></app-loader-content>
+	</ng-template>
+</ng-container>

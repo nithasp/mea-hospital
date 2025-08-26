@@ -1,0 +1,40 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+
+    <app-dialog 
+      [icon]="'check'" 
+      [templateContent]="content" 
+      [isDialogFooter]="true" 
+      [templateFooter]="footer" 
+      [status]="'success'"
+      [title]="t('on_duty_details')"
+      [description]="t('imp_details_on_duty')">
+    </app-dialog>
+  
+    <ng-template class="max-h-none" #content>
+      <section class="description">
+        <hr>        
+        <div class="grid grid-cols-1 gap-lg pt-md">
+            <app-input-textarea
+            [control]="notes"
+            class="w-full"
+            [label]="t('note')"
+            [maxLength]="300"
+            [placeholder]="t('type')"
+            [hint]="t('on_duty_note_hint')"
+            [isSubscript]="true"></app-input-textarea>
+        </div>
+
+      </section>
+    </ng-template>
+  
+    <ng-template #footer>
+      <app-button [color]="'accent'" (clicked)="onClose()" [isDisabled]="isLoading">
+        <app-icon [icon]="'cancel'"></app-icon>
+        <span>{{ t("Cancel") }}</span>
+      </app-button>
+      <app-button [color]="'primary'" (clicked)="onConfirm()" [isDisabled]="isLoading" [isLoading]="isLoading">
+        <app-icon [icon]="'check'"></app-icon>
+        <span>{{ t("Confirm") }}</span>
+      </app-button>
+    </ng-template>
+  </ng-container>

@@ -1,0 +1,46 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-info-layout
+		[addMultipleCard]="true"
+		(saveAll)="onSaveAll()"
+		[showMedicalRecords]="true"
+    [showCompleteVisit]="true"
+		[showMedProfile]="true"
+		[isLoading]="isLoading || isSaving"
+		[completeButtonText]="
+			(visitDetail?.visitStatusValue === opdVisitStatusEnum.DOCTOR_COMPLETE &&
+				currentStaffType === opdStaffTypeEnum.DOCTOR &&
+				isDoctor) ||
+			visitDetail?.visitStatusValue === opdVisitStatusEnum.COMPLETED ||
+			isDoctor
+				? t('Completed')
+				: t('Complete')
+	">
+		<section class="flex flex-col gap-sm relative">
+			<ng-container *ngIf="isLoading || isSaving">
+				<app-loader-content [isLoading]="isLoading || isSaving" [isBackdrop]="true" class="!absolute top-0 left-0 z-[1000]"></app-loader-content>
+			</ng-container>
+
+			<app-emergency-form
+				[emergencyTypeEnum]="emergencyTypeEnum"
+				[priorityEnum]="priorityEnum"
+				[emergencyAndAccidentForm]="emergencyAndAccidentForm"
+				[emergencyAndAccidentViewModel]="emergencyAndAccidentViewModel"
+				[visitStartDate]="visitStartDate"
+				[visitStartTime]="visitStartTime"
+				[isViewOnly]="isViewOnly"
+			></app-emergency-form>
+			<app-accident-form
+				[emergencyAndAccidentForm]="emergencyAndAccidentForm"
+				[emergencyAndAccidentViewModel]="emergencyAndAccidentViewModel"
+				[isViewOnly]="isViewOnly"
+			></app-accident-form>
+			<app-emergency-cpr
+				[emergencyAndAccidentForm]="emergencyAndAccidentForm"
+				[emergencyAndAccidentViewModel]="emergencyAndAccidentViewModel"
+				[visitStartDate]="visitStartDate"
+				[visitStartTime]="visitStartTime"
+				[isViewOnly]="isViewOnly"
+			></app-emergency-cpr>
+		</section>
+	</app-patient-info-layout>
+</ng-container>

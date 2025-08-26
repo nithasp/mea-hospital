@@ -1,0 +1,55 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Competitions Management System") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[{ label: t('Health Community'), url: ['..'] }, { label: t('Health Library') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<div class="mb-sm" slotPageSubHeader>
+				<app-tab-links [appearance]="'boxed'" class="inline-flex">
+					<app-tab-link-v2
+						*ngFor="let item of listTab"
+						[isActive]="activeTab === item.key"
+						(clicked)="handleClickTab(item.key)">
+						<span>{{ t(item.name) }}</span>
+					</app-tab-link-v2>
+				</app-tab-links>
+			</div>
+			<app-detail-form-tab
+				*ngIf="activeTab === quizTestTabEnum.DETAIL"
+				[isViewMode]="isViewMode"
+				[rubricList]="rubricList"
+				[statusOptions]="statusOptions"
+				[quizTestQuestionForm]="quizTestQuestionForm"
+				[quizTestDetailForm]="quizTestDetailForm"
+				[quizTestItems]="quizTestItems"
+        [isDisabledDateAndTime]="isDisabledDateAndTime"
+				(setRubricScore)="onSetRubricScore($event)"
+				(removeRubricScore)="onRemoveRubricScore($event)"></app-detail-form-tab>
+			<app-quiz-test-form-tab
+				*ngIf="activeTab === quizTestTabEnum.QUIZ_TEST"
+				[isViewMode]="isViewMode"
+				[quizTestItems]="quizTestItems"
+				[quizTestQuestionForm]="quizTestQuestionForm"
+				(addMoreQuestionItem)="addMoreQuestionItem()"
+				(selectedCorrectChoice)="selectedCorrectChoice($event)"></app-quiz-test-form-tab>
+			<div class="flex justify-between space-x-sm mt-3">
+				<div>
+					<app-button (clicked)="handleClickBack()" type="button" variant="stroked">
+						<app-icon icon="arrow-left"></app-icon>
+						<span>{{ t("Back") }}</span>
+					</app-button>
+				</div>
+				<div *ngIf="!isViewMode" slotBlockCta class="demo-block">
+					<app-button (clicked)="handleClickSave()" [isLoading]="isProcessing">
+						<app-icon [icon]="'check'"></app-icon>
+						<span>{{ t("Save") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

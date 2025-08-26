@@ -1,0 +1,72 @@
+<section *transloco="let t; read: 'corporateManagement'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="!data.isEditMode && data.id ? 'plan-details' : 'plan-details'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="!data.isEditMode && data.id ? t('view_medical_code_list') : t('add_edit_medical_code_list')"
+		[description]="
+			data.isEditMode
+				? t('review_or_make_adjustments_to_income_types_here')
+				: !data.isEditMode && data.id
+				? t('review_or_make_adjustments_to_income_types_here')
+				: t('please_fill_in_the_required_information_below')
+		">
+	</app-dialog>
+
+	<ng-template #content>
+		<form class="border-y border-hr pt-3" [formGroup]="medicalCodeParentFormGroup">
+			<div class="grid-form grid-cols-3 gap-form m-5">
+				<app-input-text
+					[elementId]="'code_name'"
+					[control]="medicalCodeParentFormGroup.controls.code_name"
+					[label]="t('code_list_name')"
+					[placeholder]="t('medical_parent_enter_code_list_name')">
+				</app-input-text>
+				<app-input-text
+					[elementId]="'code_id'"
+					[control]="medicalCodeParentFormGroup.controls.code_id"
+					[label]="t('code_list_id')"
+					[placeholder]="t('medical_parent_enter_code_list_id')">
+				</app-input-text>
+				<app-text-info [title]="t('status_input')">
+					<app-input-slide-toggle
+						[control]="medicalCodeParentFormGroup.controls.is_active"
+						[isChecked]="true"
+						[elementId]="'status'"
+						[size]="'md'"
+						[title]="
+							medicalCodeParentFormGroup.controls.is_active.value ? t('active') : t('inactive')
+						"></app-input-slide-toggle>
+				</app-text-info>
+			</div>
+		</form>
+	</ng-template>
+
+	<ng-template #footer>
+		<div *ngIf="data.isEditMode; else isAdd" class="flex w-full flex-row justify-between">
+			<ng-container>
+				<app-update-at-info-v2 *ngIf="data.isEditMode" [updatedAt]="updated_at" [updatedBy]="updated_by">
+				</app-update-at-info-v2>
+
+				<section class="flex gap-cta" *ngIf="data.isEditMode">
+					<app-button [mat-dialog-close]="false" type="button" color="accent">
+						<app-icon [icon]="'cancel'"></app-icon>
+						<span>Cancel</span>
+					</app-button>
+					<app-button (clicked)="updateMedicalCodeParent()">
+						<app-icon [icon]="'save'"></app-icon>
+						<span>Save</span>
+					</app-button>
+				</section>
+			</ng-container>
+		</div>
+
+		<ng-template #isAdd>
+			<app-button (clicked)="addMedicalCodeParent()">
+				<app-icon [icon]="'add-new'"></app-icon>
+				<span>Add</span>
+			</app-button>
+		</ng-template>
+	</ng-template>
+</section>

@@ -1,0 +1,68 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("primary_doctor_info") }}</div>
+
+		<section class="grid grid-cols-3 gap-sm">
+			<app-select
+				(selectionChanged)="onDoctorSelection($event)"
+				[apiCall]="doctorList"
+				[control]="doctorControlId"
+				[elementId]="'patient-doctor-opd-list'"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[isDropdownPanel]="true"
+				[isPaginatedData]="true"
+				[optionTemplateRef]="doctorOptionTemplate"
+				[placeholder]="t('primary_doctor') + ' : '"
+				[isSubscript]="false">
+				<ng-template #doctorOptionTemplate let-data="data" let-i="index">
+					<div class="flex items-center gap-x-xs">
+						<app-person [displayType]="'image'" [data]="data.data" [avatarSize]="'sm'"></app-person>
+						<app-person
+							class="whitespace-nowrap text-ellipsis overflow-hidden block basis-11/12"
+							[data]="data.data"
+							[showTooltip]="true"></app-person>
+					</div>
+				</ng-template>
+			</app-select>
+
+			<app-select
+				[apiCall]="specializationDropdown"
+				[control]="specialtyControl"
+				[elementId]="'specialty'"
+				[isAsyncData]="true"
+				[isMultiple]="true"
+				[isSubscript]="false"
+				[placeholder]="t('specialty') + ' : '"
+				class="w-full">
+			</app-select>
+
+			<app-input-text
+				[control]="licenseNoControl"
+				[isSubscript]="false"
+				[placeholder]="t('medical_license_no')"
+				[label]="t('medical_license_no') + ' : '"></app-input-text>
+
+			<app-text-info [title]="t('hospital')" class="pl-2">
+				{{ hospitalName | isEmpty }}
+			</app-text-info>
+
+			<app-text-info [title]="t('address')" class="col-span-2 pl-2">
+				{{ staffBasicInfo?.addresses?.[0] | addressTranslation | isEmpty }}
+			</app-text-info>
+
+			<app-input-date
+				[isDisabled]="true"
+				[control]="orderDateControl"
+				[placeholder]="t('order_date')"
+				[label]="t('order_date') + ' : '"></app-input-date>
+
+			<app-input-time
+				[isDisabled]="true"
+        [format] = "24"
+				[control]="orderTimeControl"
+				[placeholder]="t('order_time')"
+				[label]="t('order_time') + ' : '"></app-input-time>
+		</section>
+	</app-block-info>
+</ng-container>

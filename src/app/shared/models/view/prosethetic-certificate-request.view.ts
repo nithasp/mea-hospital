@@ -1,0 +1,77 @@
+import { ConcurrencyRequestV2 } from "../computed-classes/concurrencyV2";
+import { IProsetheticCertificateRequest } from "../interfaces/http/IProstheticCertificateRequest";
+
+export class ProstheticCertificatesRequestViewModel extends ConcurrencyRequestV2 {
+	patient_id: string | null;
+	certificate_name: any | null;
+	patient_name: string | null;
+	patient_name_local: string | null;
+	visit_uuid: string | null;
+	visit_number: number | null;
+	doctor_name: string | null;
+	doctor_name_local: string | null;
+	professional_number: string | null;
+	diagnosis_disease: string | null;
+	diagnosis_disease_local: string | null;
+	medication_required: number | null;
+	blood_required: number | null;
+	nutrition_required: number | null;
+	oxygen_required: number | null;
+	prosthetic_organ_required: number | null;
+	lenses_required: number | null;
+	other_required: number | null;
+	other_details: string | null;
+	other_details_local: string | null;
+	lab_examination: number | null;
+	xray_examination: number | null;
+	service_area_a: string | null;
+	service_area_b: string | null;
+	service_area_c: string | null;
+	service_area_d: string | null;
+	service_area_alocal: string | null;
+	service_area_blocal: string | null;
+	service_area_clocal: string | null;
+	service_area_dlocal: string | null;
+	admission_number: string | null;
+	admission_id: number | null;
+  view_language:number|null;
+
+	static mapFromViewModel(httpData: IProsetheticCertificateRequest,languageData:{id:number}): ProstheticCertificatesRequestViewModel {
+		let viewData = new ProstheticCertificatesRequestViewModel();
+		viewData.id = httpData.id;
+		viewData.certificate_name = httpData.certificate_name;
+		viewData.patient_id = httpData.patient_id;
+		viewData.patient_name = httpData.patient_name;
+		viewData.patient_name_local = httpData.patient_name_local;
+		viewData.visit_uuid = httpData.visit_uuid;
+		viewData.visit_number = httpData.visit_number;
+		viewData.doctor_name = httpData.doctor_name;
+		viewData.doctor_name_local = httpData.doctor_name_local;
+		viewData.professional_number = httpData.professional_number;
+		viewData.diagnosis_disease = httpData.diagnosis_disease;
+		viewData.diagnosis_disease_local = httpData.diagnosis_disease_local;
+		viewData.medication_required = httpData.medication_required;
+		viewData.blood_required = httpData.blood_required;
+		viewData.nutrition_required = httpData.nutrition_required;
+		viewData.oxygen_required = httpData.oxygen_required;
+		viewData.prosthetic_organ_required = httpData.prosthetic_organ_required;
+		viewData.lenses_required = httpData.lenses_required;
+		viewData.other_required = httpData.other_required;
+		viewData.other_details = httpData.other_details;
+		viewData.other_details_local = httpData.other_details_local;
+		viewData.lab_examination = httpData.lab_examination;
+		viewData.xray_examination = httpData.xray_examination;
+		viewData.service_area_a = httpData.service_area_a;
+		viewData.service_area_b = httpData.service_area_b;
+		viewData.service_area_c = httpData.service_area_c;
+		viewData.service_area_d = httpData.service_area_d;
+		viewData.service_area_alocal = httpData.service_area_alocal;
+		viewData.service_area_blocal = httpData.service_area_blocal;
+		viewData.service_area_clocal = httpData.service_area_clocal;
+		viewData.service_area_dlocal = httpData.service_area_dlocal;
+		viewData.admission_number = httpData.admission_number;
+		viewData.admission_id = httpData.admission_id;
+    viewData.view_language = httpData.view_language.id;
+    return viewData;
+	}
+}

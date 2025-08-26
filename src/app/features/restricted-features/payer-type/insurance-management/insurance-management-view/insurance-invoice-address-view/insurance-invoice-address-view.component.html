@@ -1,0 +1,47 @@
+<ng-container *transloco="let t; read: 'payerInsuranceManagement'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("invoice_address") }}:</span>
+
+		<section class="col-span-full">
+			<span class="font-medium mx-2">{{ t("address") }}&nbsp;:</span>
+			<span>{{ viewModalData.invoice_address.address_line_one | isEmpty }}</span>
+			<span>{{ viewModalData.invoice_address?.address_line_two ?? ". " }}</span>
+			<span>{{ viewModalData.invoice_address.address_line_two | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"> {{ t("country") }}&nbsp;: </span>
+			<span>{{ viewModalData.invoice_address.country | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"> {{ t("postal_code") }}&nbsp;: </span>
+			<span>{{ viewModalData.invoice_address.postal_code | isEmpty }}</span>
+		</section>
+
+		<section class="col-span-full grid grid-cols-3 gap-sm">
+			<section>
+				<span class="font-medium mx-2"> {{ t("province_city") }}&nbsp;: </span>
+				<span>{{ viewModalData.invoice_address.postal_code | isEmpty }}</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2"> {{ t("district_amphoe") }}&nbsp;: </span>
+				<span>{{ viewModalData.invoice_address.district | isEmpty }}</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2"> {{ t("sub_district_tambon") }}&nbsp;: </span>
+				<span>{{ viewModalData.invoice_address.sub_district | isEmpty }}</span>
+			</section>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"> {{ t("contact_telephone") }}&nbsp;: </span>
+			<span>{{ viewModalData.invoice_address.contact | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"> {{ t("email") }}&nbsp;: </span>
+			<span>{{ viewModalData.invoice_address.email | isEmpty }}</span>
+		</section>
+	</div>
+</ng-container>

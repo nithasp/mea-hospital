@@ -1,0 +1,21 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="m-0 py-xs px-md border-b border-hr">
+		<div class="flex justify-between items-center">
+			<div class="flex justify-start items-center gap-3">
+				<h4 class="text-body2 font-bold">{{ t("contact_persons") }}</h4>
+			</div>
+		</div>
+	</div>
+	<div class="py-xs px-md popover-content-body">
+		<div class="grid grid-cols-3 gap-1 popover-content-header">
+			<span>{{ t("name") }}</span>
+			<span>{{ t("mobile") }}</span>
+			<span>{{ t("email") }}</span>
+		</div>
+		<div class="grid grid-cols-3 gap-1 popover-content-row" *ngFor="let person of contactPersons">
+			<span>{{ person?.contact_person }}</span>
+			<span>{{ person?.mobile_number }}</span>
+			<span>{{ person?.email }}</span>
+		</div>
+	</div>
+</ng-container>

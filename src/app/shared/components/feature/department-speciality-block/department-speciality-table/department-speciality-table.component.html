@@ -1,0 +1,71 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-card *ngIf="viewData.length || formData.length" [classRoot]="'card-table'">
+		<app-table-base
+			[columns]="[t('#'), t('Speciality/Subspeciality'), t('Description'), '', '']"
+			[elementId]="elementId"
+			[classRoot]="'basic-table'">
+			<ng-container *ngIf="mode === 'view'; else showLocalData">
+				<tr *ngFor="let specialty of viewData; let i = index">
+					<td width="4%">{{ i + 1 | number }}</td>
+					<td width="10%">{{ specialty.title | isEmpty }}</td>
+					<td>{{ specialty.description | isEmpty }}</td>
+					<td width="11%">
+						<app-chip-status
+							(selectionChanged)="updateSpecialtyStatus(specialty, i, $event)"
+							[activeStatusText]="specialty.isActive ? t('Active') : t('Inactive')"
+							[activeStatus]="specialty.isActive ? 'active' : 'inactive'"
+							[isLoading]="$any(specialty.isUpdatingStatus)"
+							[list]="specialtyStatus">
+						</app-chip-status>
+					</td>
+					<td class="text-right" width="3%">
+						<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+							<app-icon [icon]="'more'"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu">
+							<app-button (clicked)="onEditClicked(i, specialty)" [variant]="'menuItem'">
+								<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("Edit") }}</span>
+							</app-button>
+							<app-button (clicked)="onDeleteClicked(i, specialty)" [variant]="'menuItem'">
+								<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("Delete") }}</span>
+							</app-button>
+						</mat-menu>
+					</td>
+				</tr>
+			</ng-container>
+			<ng-template #showLocalData>
+				<tr *ngFor="let specialty of formData; let i = index" [ngClass]="{ highlighted: i === editIndex }">
+					<td width="3%">{{ i + 1 | number }}</td>
+					<td width="10%">{{ specialty.title | isEmpty }}</td>
+					<td>{{ specialty.description | isEmpty }}</td>
+					<td width="5%">
+						<app-chip-set
+							*ngIf="isStatusVisible"
+							[list]="specialty.isActive ? t('Active') : t('Inactive')"
+							[size]="'sm'"
+							[status]="specialty.isActive ? 'success' : 'error'"></app-chip-set>
+					</td>
+					<td class="text-right" colspan="2" width="10%">
+						<app-progress-status-wrapper
+							[errorMessage]="specialty.errorMessage"
+							[isSaved]="specialty.isSaved"
+							[isSaving]="specialty.isSaving">
+							<app-button
+								(clicked)="onEditClicked(i, specialty)"
+								*ngIf="showEdit"
+								[isDisabled]="i === editIndex"
+								[variant]="'icon'">
+								<app-icon [icon]="'edit'"></app-icon>
+							</app-button>
+							<app-button (clicked)="onDeleteClicked(i, specialty)" [color]="'warn'" [variant]="'icon'">
+								<app-icon [icon]="'delete'"></app-icon>
+							</app-button>
+						</app-progress-status-wrapper>
+					</td>
+				</tr>
+			</ng-template>
+		</app-table-base>
+	</app-card>
+</ng-container>

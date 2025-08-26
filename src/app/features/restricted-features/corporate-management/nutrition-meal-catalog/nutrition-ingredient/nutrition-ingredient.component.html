@@ -1,0 +1,153 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<!-- <mat-card class="my-4 p-3"> -->
+	<app-card [classRoot]="'mt-4'">
+		<app-block-info class="">
+			<section>
+				<span class="font-medium text-primary-900 text-label2">{{t('ingredient')}} :</span>
+				<div class="mt-2">
+					<ng-container>
+						<!-- <app-generic-table
+							[columns]="valueColumns"
+							[data]="labResultRawData"
+							[elementId]="'lab-result'"
+							[isLoading]="isLoading"
+							[showPaginator]="false"
+							[rowClassFormatter]="rowClassFormatter"
+							[cellTemplate]="{
+								ingredient_name: ingredientNameCellTemplate,
+								nutrition_value: nutritionValueCellTemplate,
+								quantity: quantityCellTemplate,
+								unit: unitCellTemplate,
+								calorie: calorieCellTemplate
+							}">
+						</app-generic-table> -->
+
+						<app-generic-form-table
+							class="mt-4 catalog-form-table"
+							[isLoading]="isLoading"
+							[isFullBorder]="false"
+							[columns]="columns"
+							[rawData]="formValues"
+							[formData]="rowsData"
+							[showPaginator]="false"
+							[isResultItemCountVisible]="false"
+							[cellTemplate]="{
+								ingredient_name: ingredientNameCellTemplate,
+								nutrition_value: nutritionValueCellTemplate,
+								quantity: quantityCellTemplate,
+								unit: unitCellTemplate,
+								calorie: calorieCellTemplate
+							}">
+						</app-generic-form-table>
+					</ng-container>
+
+					<ng-template #ingredientNameCellTemplate let-col="colDef" let-index="index" let-row>
+						<app-select
+              [isReloadDataOnClear]="true"
+              [isClearable]="true"
+							[control]="row.controls.ingredient_id"
+							[isV2Apis]="true"
+							[apiCallV2]="ingredientCategoryApi"
+							[isAsyncData]="true"
+							[isInline]="false"
+							[showSubscriptChip]="false"
+							[isSearchable]="true"
+							[isRequired]="true"
+					    [isSetDefaultValue]="false"
+					    [setInitialValueAsDefault]="false"
+							(selectionChanged)="onSelected($event, index)"
+							class="w-full">
+						</app-select>
+					</ng-template>
+
+					<ng-template #nutritionValueCellTemplate let-col="colDef" let-index="index" let-row>
+            <span>
+              <app-chip-set
+                [isClickable]="false"
+                [size]="'md'"
+                [list]="formatKeyWords(index)"
+                [displayedChipCount]="getChipDisplayCount(index)">
+              </app-chip-set>
+            </span>
+					</ng-template>
+
+					<ng-template #quantityCellTemplate let-col="colDef" let-index="index" let-row>
+						<app-input-text
+              [maxLimit]="99"
+							[control]="row.controls.quantity"
+							[isRequired]="true"
+							[type]="'number'"
+							[size]="'sm'"
+							[placeholder]="'0'"
+							[listenValueChange]="true">
+						</app-input-text>
+					</ng-template>
+
+					<ng-template #unitCellTemplate let-col="colDef" let-index="index" let-row>
+            <app-select
+							#englishUnitDropDown
+							[isAsyncData]="true"
+							[apiCallV2]="orderEnglishUnitApi"
+							[isV2Apis]="true"
+							[pageConfigV2]="unitEnglishFilter"
+							[elementId]="'unit_english_id'"
+							[label]="t('unit')"
+							[control]="row.controls.unit_id"
+							class="w-2/6"
+							[placeholder]="t('unit')"></app-select>
+						<!-- <app-input-text
+							[control]="row.controls.unit_id"
+							[isRequired]="true"
+							[type]="'number'"
+							[size]="'sm'"
+							[placeholder]="'0'"
+							[classField]="'!w-32 borderless'"
+							[listenValueChange]="true">
+						</app-input-text> -->
+					</ng-template>
+
+					<ng-template #calorieCellTemplate let-col="colDef" let-index="index" let-row>
+						<div class="flex">
+							<app-input-text
+                [maxLimit]="9999"
+								[control]="row.controls.calorie"
+								[isRequired]="true"
+								[type]="'number'"
+								[size]="'sm'"
+								[placeholder]="'0'"
+								[classField]="'!w-32 borderless inc-dec-remover'"
+								[listenValueChange]="true"
+                [suffixTemplate]="kcalTemplate">
+							</app-input-text>
+              <ng-template #kcalTemplate>
+                <span class="mr-2">
+                  {{ t("kcal") }}
+                </span>
+              </ng-template>
+							<app-button *ngIf="formValues.length !== 1" [variant]="'icon'" [size]="'sm'" (clicked)="removeRow(index)">
+								<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+							</app-button>
+						</div>
+					</ng-template>
+					<div class="flex justify-end mt-6">
+						<div class="multiple-entry-btn">
+							<span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+								<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+								<span>{{ t("add_more_category") }}.</span>
+							</span>
+							<app-button
+								(clicked)="addNewRow()"
+								[isDisabled]="isCommonTypeAdded"
+								[elementId]="'con-per-add-more'"
+								[color]="'accent'">
+								<app-icon [icon]="'plus'"></app-icon>
+								<span>{{ t("add_more") }}</span>
+							</app-button>
+						</div>
+					</div>
+				</div>
+			</section>
+		</app-block-info>
+	</app-card>
+	<!-- </mat-card> -->
+</ng-container>

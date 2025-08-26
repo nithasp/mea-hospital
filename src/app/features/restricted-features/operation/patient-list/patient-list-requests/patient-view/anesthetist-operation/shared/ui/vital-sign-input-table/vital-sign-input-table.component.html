@@ -1,0 +1,88 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div class="flex flex-col gap-2">
+    <app-generic-form-table class="catalog-form-table" [isLoading]="isLoading" [isFullBorder]="true" [columns]="columns"
+      [formData]="vitalsFormArray" [rawData]="vitalsFormArrayValues" [showPaginator]="false" [showToolbar]="true"
+      [columnHideable]="true" [columnSortable]="true" [columnPinnable]="false" [showColumnMenuHeader]="true"
+      [columnChangeType]="'submit'" [columnMenuHeaderText]="t('Customize Table')"
+      [columnMenuHeaderTemplate]="columnMenuHeaderTemplate" [showColumnMenuFooter]="true" [checkboxPosition]="'end'"
+      [cellTemplate]="tableCellTemplate">
+    </app-generic-form-table>
+    <section class="w-full">
+      <app-button [elementId]="'add-item-btn'" [variant]="'dashed'" [color]="'primary'" [customClass]="'w-full'"
+        (clicked)="onAddNewItem()">
+        <app-icon [icon]="'add-new'"></app-icon>
+        Add item
+      </app-button>
+    </section>
+  </div>
+
+  <ng-template #columnMenuHeaderTemplate>
+    <div class="flex items-center justify-between">
+      <h2 class="text-body2 font-semibold text-blue-900">Customize Table</h2>
+
+      <app-button (click)="openInputDialog()" [elementId]="'menu-submit-btn'" [size]="'sm'">
+        <app-icon [icon]="'add-new'" [size]="'xs'"></app-icon>
+        <span class="font-medium">{{ t("Add on") }}</span>
+      </app-button>
+    </div>
+  </ng-template>
+
+  <ng-template #timeTemplate let-col="colDef" let-index="index" let-row>
+    <app-input-time [control]="row.controls[col.fieldId]" [isLabel]="false"
+      [classField]="'borderless input-w-sm inc-dec-remover'" [elementId]="'vitals-time-' + index" [isSubscript]="false"
+      [placeholder]="t(col.valueFieldPath)" [format]="24"></app-input-time>
+  </ng-template>
+
+  <ng-template #inputTemplate let-col="colDef" let-index="index" let-row>
+    <app-input-text [type]="'number'" [control]="row.controls[col.fieldId]" [placeholder]="t(col.valueFieldPath)"
+      [classField]="'borderless input-w-sm inc-dec-remover'" [elementId]="'vitals-' + index" [isSubscript]="false">
+    </app-input-text>
+  </ng-template>
+
+  <ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+    <app-button [color]="'primary'" [variant]="'dashed'" [size]="'sm'" [popoverTriggerFor]="popover3"
+      popoverTriggerOn="click" (clicked)="openNote(row.value.note)">
+      <app-icon *ngIf="row.value.note !== null" [icon]="'note'" [color]="'primary'"></app-icon>
+      <app-icon *ngIf="row.value.note === null" [icon]="'form-checked'" [color]="'primary'"></app-icon>
+      <span *ngIf="row.value.note === null">{{ t("note") }}</span>
+      <span *ngIf="row.value.note !== null">{{ t("view_note") }}</span>
+    </app-button>
+
+    <app-popover #popover3="popover" [fixedWidth]="350" [isCustomHTML]="true" [isPopoverVisible]="isPopoverOpen"
+      [closeOnBackdropClick]="false" [position]="['below', 'center']" [classList]="'popover-radius-md'">
+      <div class="m-0 py-xs px-md border-b border-hr">
+        <div class="flex justify-between items-center">
+          <div class="flex justify-start items-center gap-3">
+            <span>{{ t("note") }} :</span>
+          </div>
+          <div class="flex justify-start items-center" *ngIf="!isEdit">
+            <app-icon [icon]="'edit'" [size]="'sm'" (clicked)="isEdit = true"></app-icon>
+            &nbsp;
+            <app-icon [icon]="'cross'" [size]="'sm'" (clicked)="closeNote(row)"></app-icon>
+          </div>
+        </div>
+      </div>
+      <div class="py-xs px-md" *ngIf="isEdit; else showRead">
+        <app-input-textarea [control]="row.controls[col.fieldId]" [label]="'Label'"
+          [placeholder]="'Input Text'"></app-input-textarea>
+      </div>
+      <ng-template #showRead>
+        <div class="py-xs px-md" *ngIf="!isEdit">
+          <span>
+            {{ row.value.note | isEmpty }}
+          </span>
+        </div>
+      </ng-template>
+      <div class="flex justify-end items-center" *ngIf="isEdit">
+        <app-button [size]="'sm'" (clicked)="getNote(row)">
+          <span>{{ t("save") }}</span>
+        </app-button>
+        &nbsp;
+        <app-button [size]="'sm'" class="pr-4" (clicked)="closeNote(row)">
+          <span>{{ t("cancel") }}</span>
+        </app-button>
+      </div>
+      <br />
+    </app-popover>
+  </ng-template>
+</ng-container>

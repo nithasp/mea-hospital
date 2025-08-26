@@ -1,0 +1,86 @@
+<ng-container *transloco="let t; read: 'inventoryMasterApprovalCommittee'">
+	<app-dialog
+		[icon]="'staff-user'"
+		[status]="'info'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="'Add Committee'">
+	</app-dialog>
+
+	<ng-template #content>
+		<section class="border-t border-accent-200 w-full mb-2" id="addedMember">
+			<div class="grid-form gap-form grid-cols-1 w-full">
+				<div class="flex items-center">
+					<span class="text-body-3 text-primary-900 font-medium mr-1">{{ t("Type") }}: </span>
+					<app-input-radio
+						[classRoot]="'flex items-center pt-2'"
+						[control]="staffTypeControl"
+						[isTextNormal]="true"
+						[isSubscript]="false"
+						[data]="listStaffType"
+						[isBlock]="false"
+						(selectionChanged)="staffTypeChangeHandler($event)"></app-input-radio>
+				</div>
+				<ng-container *ngIf="staffTypeControl.value === inventoryMasterStaffTypeEnum.STAFF; else otherStaff">
+					<app-select
+						#staffs
+						[apiCall]="staffListApi"
+						[elementId]="'user-staff'"
+						[isRequired]="true"
+						[isAsyncData]="true"
+						[isSearchable]="true"
+						[isSubscript]="false"
+						(selectionChanged)="staffSelectionChanges($event)"
+						[label]="t('employee_name')"
+						[placeholder]="t('employee_name')"
+						[control]="memberFormGroup.controls.memberId">
+					</app-select>
+				</ng-container>
+
+				<ng-template #otherStaff>
+					<app-input-text
+						[maxLength]="maxChars"
+						[label]="t('other_staff')"
+						[isRequired]="true"
+						[placeholder]="t('other_staff')"
+						[elementId]="'other_staff'"
+						class="w-ful"
+						[isSubscript]="false"
+						[control]="memberFormGroup.controls.memberName">
+					</app-input-text>
+				</ng-template>
+
+				<app-input-text
+					[label]="t('role')"
+					[maxLength]="maxChars"
+					[placeholder]="t('role')"
+					[elementId]="'role'"
+					class="w-ful"
+					[isSubscript]="false"
+					[control]="memberFormGroup.controls.memberRole">
+				</app-input-text>
+			</div>
+		</section>
+	</ng-template>
+
+	<ng-template #footer>
+		<app-button [mat-dialog-close]="false" type="button" [color]="'accent'" variant="flat">
+			<span>{{ t("cancel") }}</span>
+		</app-button>
+		<app-button
+			[isDisabled]="memberFormGroup.invalid"
+			[isLoading]="isLoading"
+			[color]="memberFormGroup.invalid ? 'accent' : 'primary'"
+			(clicked)="onAddedMember()">
+			<span>{{ t("save") }}</span>
+		</app-button>
+
+		<app-button
+			[isDisabled]="memberFormGroup.invalid"
+			[color]="memberFormGroup.invalid ? 'accent' : 'primary'"
+			(clicked)="onSelectTeamMember()">
+			<app-icon [icon]="'hospital-team'"></app-icon>
+			<span>{{ t("select_team") }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

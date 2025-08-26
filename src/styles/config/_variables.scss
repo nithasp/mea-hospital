@@ -1,0 +1,672 @@
+:root {
+	// ===========================================================
+	// [Status colors]
+	// ===========================================================
+
+	// --------------------------
+	// Application status
+	// --------------------------
+	--status-primary-bg-lighter: var(--primary-50);
+	--status-primary-bg-default: var(--primary-100);
+	--status-primary-bg-darker: var(--primary-100);
+	--status-primary-fg-default: var(--primary-default);
+	--status-primary-fg-darker: var(--primary-darker);
+
+	--status-neutral-bg-lighter: var(--accent-100);
+	--status-neutral-bg-default: var(--accent-100);
+	--status-neutral-bg-darker: var(--accent-200);
+  --status-neutral-bg-gray: var(--accent-400);
+	--status-neutral-fg-default: var(--accent-600);
+	--status-neutral-fg-darker: var(--accent-600);
+  --status-neutral-fg-gray: var(--accent-100);
+
+	--status-info-bg-lighter: var(--light-blue-100);
+	--status-info-bg-default: var(--light-blue-100);
+	--status-info-bg-darker: var(--light-blue-200);
+	--status-info-fg-default: var(--light-blue-500);
+	--status-info-fg-darker: var(--light-blue-700);
+
+	--status-error-bg-lighter: var(--warn-50);
+	--status-error-bg-default: var(--warn-100);
+	--status-error-bg-darker: var(--warn-100);
+	--status-error-fg-default: var(--warn-500);
+	--status-error-fg-darker: var(--warn-700);
+	//[Inverse status]//
+	--status-error-bg-inverse-default: var(--warn-500);
+	--status-error-fg-inverse-default: var(--warn-contrast);
+
+	--status-danger-bg-lighter: var(--yellow-100);
+	--status-danger-bg-default: var(--yellow-100);
+	--status-danger-bg-darker: var(--yellow-200);
+	--status-danger-fg-default: var(--yellow-600);
+	--status-danger-fg-darker: var(--yellow-700);
+
+	--status-alert-bg-lighter: var(--orange-100);
+	--status-alert-bg-default: var(--orange-100);
+	--status-alert-bg-darker: var(--orange-200);
+	--status-alert-fg-default: var(--orange-500);
+	--status-alert-fg-darker: var(--orange-700);
+
+	--status-success-bg-lighter: var(--green-100);
+	--status-success-bg-default: var(--green-100);
+  --status-success-bg-darker: var(--green-200);
+	--status-success-fg-default: var(--green-500);
+	--status-success-fg-darker: var(--green-700);
+
+	--status-failed-bg-lighter: var(--warn-50);
+	--status-failed-bg-default: var(--warn-100);
+	--status-failed-bg-darker: var(--warn-200);
+	--status-failed-fg-default: var(--warn-500);
+	--status-failed-fg-darker: var(--warn-700);
+
+	// --------------------------
+	// Logical status
+	// --------------------------
+	--status-active-bg: var(--green-100);
+	--status-active-fg: var(--green-500);
+	--status-inactive-bg: var(--warn-100);
+	--status-inactive-fg: var(--warn-500);
+
+	--status-triage-bg: var(--accent-100);
+	--status-triage-fg: var(--accent-500);
+	--status-schedule-bg: var(--light-blue-100);
+	--status-schedule-fg: var(--light-blue-800);
+	--status-reschedule-bg: var(--orange-100);
+	--status-reschedule-fg: var(--orange-700);
+	--status-checkIn-bg: var(--amber-100);
+	--status-checkIn-fg: var(--amber-600);
+	--status-cancel-bg: var(--warn-100);
+	--status-cancel-fg: var(--warn-700);
+	--status-nothing-bg: var(--pink-100);
+	--status-nothing-fg: var(--pink-800);
+
+	--status-normal-bg: var(--accent-100);
+	--status-normal-fg: var(--accent-500);
+	--status-urgent-bg: var(--warn-100);
+	--status-urgent-fg: var(--warn-700);
+
+	--status-minor-bg: var(--light-blue-100);
+	--status-minor-fg: var(--light-blue-800);
+	--status-moderate-bg: var(--green-100);
+	--status-moderate-fg: var(--green-800);
+	--status-major-bg: var(--yellow-100);
+	--status-major-fg: var(--yellow-700);
+	--status-critical-bg: var(--warn-100);
+	--status-critical-fg: var(--warn-700);
+	--status-critical-bg-lighter: var(--warn-100);
+	--status-critical-fg-default: var(--warn-500);
+
+	// --------------------------
+	// Color status
+	// --------------------------
+
+	--status-purple-bg: var(--purple-100);
+	--status-purple-fg: var(--purple-700);
+	--status-purple-fg-default: var(--purple-400);
+	--status-purple-bg-darker: var(--purple-default);
+	--status-purple-bg-lighter: #ECD5FC80;
+	--status-purple-fg-darker: var(--purple-contrast);
+
+	--status-cyan-bg-light: var(--cyan-100);
+	--status-cyan-bg-lighter: var(--cyan-50);
+	--status-cyan-bg-darker: var(--cyan-100);
+	--status-cyan-bg: var(--cyan-500);
+	--status-cyan-fg: var(--cyan-600);
+	--status-cyan-fg-light: var(--cyan-contrast);
+  
+	--status-blue-bg-light: var(--blue-100);
+	--status-blue-bg: var(--blue-800);
+	--status-blue-fg: var(--blue-contrast);
+
+	--status-white-bg: var(--card);
+	--status-white-fg: var(--accent-500);
+
+	--status-yellow-bg-darker: var(--yellow-default);
+	--status-yellow-fg-darker: var(--yellow-contrast);
+
+	--status-purple-bg: var(--purple-100);
+	--status-purple-fg: var(--purple-700);
+
+	--status-purple-bg-darker: var(--purple-default);
+	--status-purple-fg-darker: var(--purple-contrast);
+
+	--status-blue-bg-light: var(--blue-100);
+	--status-blue-bg: var(--blue-800);
+	--status-blue-fg: var(--blue-contrast);
+	--status-blue-bg-light-50: rgba(#{getRgb(#d1f2ff)}, 0.5);
+
+	--status-white-bg: var(--card);
+	--status-white-fg: var(--accent-500);
+
+	--status-yellow-bg: var(--yellow-100);
+	--status-yellow-fg: var(--yellow-600);
+	//[Inverse status]//
+	--status-yellow-bg-inverse-default: var(--yellow-500);
+	--status-yellow-fg-inverse-default: var(--yellow-contrast);
+
+	--status-orange-bg: var(--orange-highlight);
+	--status-orange-fg: var(--orange-500);
+
+	--status-yellow-bg-darker: var(--yellow-default);
+	--status-yellow-fg-darker: var(--yellow-contrast);
+
+  --status-pink-bg: var(--pink-100);
+	--status-pink-fg: var(--pink-700);
+	--status-pink-fg-default: var(--pink-default);
+	--status-pink-bg-darker: var(--pink-default);
+	--status-pink-fg-darker: var(--pink-contrast);
+
+	--status-missed-fg-default: var(--accent-400);
+
+	// ===========================================================
+	// [Components]
+	// ===========================================================
+
+	// --------------------------
+	// [Common]
+	// --------------------------
+	--base-size: 16px;
+
+	--container-fluid-padding: 16px;
+
+	--container-padding-offset: calc(var(--container-fluid-padding) * 2);
+
+	--separator-color: var(--accent-200);
+
+	// --------------------------
+	// [Layout]
+	// --------------------------
+	// [Header]
+	--header-height: 48px;
+	--header-height-detail: 82px;
+	--header-padding-x: 16px;
+	--header-placeholder-img-height: 44px;
+	--header-placeholder-img-width: 44px;
+
+	// [Sub Header]
+	--sub-header-height: 48px;
+	--sub-header-padding-x: 16px;
+
+	// [profile Header]
+	--profile-header-height: 66px;
+	--profile-height-detail: 30px;
+
+	// [Footer]
+	--footer-height: 24px;
+
+	// [Layout]
+	--layout-height: 100vh;
+
+	--layout-base-fixed-area: calc(var(--header-height) + var(--footer-height) + var(--container-padding-offset));
+	--layout-base-offset: calc(var(--layout-height) - var(--layout-base-fixed-area) - 2px);
+
+	// --------------------------
+	// [Avatar]
+	// --------------------------
+
+	--avatar-xxxl-size: 108px;
+	--avatar-xxxl-font-size: 20px;
+
+	--avatar-xxl-size: 56px;
+	--avatar-xxl-font-size: 18px;
+
+	--avatar-xl-size: 46px;
+	--avatar-xl-font-size: 18px;
+
+	--avatar-lg-size: 40px;
+	--avatar-lg-font-size: 16px;
+
+	--avatar-md-size: 32px;
+	--avatar-md-font-size: 14px;
+
+	--avatar-sm-size: 24px;
+	--avatar-sm-font-size: 10px;
+
+	--avatar-xs-size: 18px;
+	--avatar-xs-font-size: 8px;
+
+	// --------------------------
+	// [Block Info]
+	// --------------------------
+	--block-radius: 8px;
+
+	--block-header-padding: 2px 16px;
+	--block-header-height: 36px;
+	--block-header-background: var(--highlight);
+
+	--block-content-padding: 16px;
+
+	// --------------------------
+	// [Block Timeline]
+	// --------------------------
+	--timeline-padding-y: 16px;
+	--timeline-padding-x: 24px;
+
+	--timeline-item-space: 12px;
+
+	// --------------------------
+	// [Button]
+	// --------------------------
+	// --button-min-width: 50px;
+	--button-min-width: 0;
+
+	--button-lg-size: 36px;
+	--button-lg-font-size: 14px;
+	--button-lg-padding: 12px;
+
+	--button-md-size: 32px;
+	--button-md-font-size: 14px;
+	--button-md-padding: 8px;
+
+	--button-sm-size: 24px;
+	--button-sm-font-size: 12px;
+	--button-sm-padding: 6px;
+
+	--button-xs-size: 18px;
+	--button-xs-font-size: 8px;
+	--button-xs-padding: 4px;
+
+	--button-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05);
+	--button-shadow-hover: 0px 4px 6px -1px rgba(0, 0, 0, 0.1), 0px 2px 4px -1px rgba(0, 0, 0, 0.06);
+
+	// [Close]
+	--button-close-bg: var(--warn-100);
+	--button-close-fg: var(--warn-400);
+
+	// --------------------------
+	// [Controls]
+	// --------------------------
+	// [common]
+	--form-field-subscript-height: 18px;
+
+	// [Input]
+	--input-border-width: 1px;
+	--input-border-radius: 4px;
+
+	--input-md-y-padding: 0;
+	--input-md-x-padding: 12px;
+	--input-md-height: 36px;
+	--input-md-font-size: 14px;
+
+	--input-sm-y-padding: 0;
+	--input-sm-x-padding: 8px;
+	--input-sm-height: 32px;
+	--input-sm-font-size: 12px;
+	--input-xs-height: 24px;
+	--input-xs-font-size: 10px;
+	--input-xs-y-padding: 0;
+	--input-xs-x-padding: 6px;
+
+	// [To get exact scale of 12px]
+	// [Required floating label size / Actual size]
+	--input-floating-scale: #{calc(12 / 14)};
+
+	--input-hint-color: var(--muted);
+
+	--input-label-color: var(--muted);
+	--input-label-color-focus: var(--primary-default);
+	--input-label-color-error: var(--warn-400);
+
+	--input-value-color: var(--accent-900);
+	--input-value-color-disable: var(--accent-900);
+
+	--input-border-color-default: var(--accent-200);
+	--input-border-color-hover: var(--accent-400);
+	--input-border-color-focus: var(--primary-default);
+	--input-border-color-error: var(--warn-400);
+	--input-border-color-disable: rgba(#{getRgb(#e5e7eb)}, 0.5);
+
+	--input-infix-t-padding: 0.5em;
+	--textarea-infix-t-padding: 0.65em;
+	--input-infix-b-padding: 0.33em;
+
+	--input-error-font-size: 10px;
+
+	--input-border-transition: border-color 300ms cubic-bezier(0.25, 0.8, 0.25, 1);
+
+	// [filter-input]
+	--filter-input-height: 32px;
+
+	// [tel-input]
+	--tel-input-panel-height: 250px;
+
+	// --------------------------
+	// [radio]
+	// --------------------------
+	--radio-form-height: 54px;
+
+	// --------------------------
+	// [Card]
+	// --------------------------
+	--card-radius: 8px;
+	--card-border-color: var(--accent-200);
+
+	--card-header-padding: 4px 16px;
+	--card-header-background: transparent;
+
+	--card-content-padding: 8.1px 16px;
+	--card-stroked-no-padding: 0;
+	--card-stroked-xs-padding: 4px 12px;
+	--card-stroked-sm-padding: 6px 12px;
+	--card-stroked-md-padding: 8px 12px;
+	--card-action-padding: 8px 16px;
+
+	// --------------------------
+	// [Chips]
+	// --------------------------
+	--chip-bg: var(--accent-100);
+	--chip-fg: var(--accent-500);
+
+	--chip-basic-fg: var(--accent-800);
+
+	--chip-radius: 4px;
+
+	--chip-sm-height: 18px;
+	--chip-sm-font-size: 10px;
+
+	--chip-md-height: 22px;
+	--chip-md-font-size: 12px;
+
+	--chip-lg-height: 26px;
+	--chip-lg-font-size: 14px;
+
+	--chip-xl-height: 30px;
+	--chip-xl-font-size: 16px;
+
+	--chip-xxl-height: 34px;
+	--chip-xxl-font-size: 16px;
+
+	--chip-action-size: 14px;
+	--chip-action-padding: 0;
+
+	--chip-basic-fg: var(--accent-800);
+
+	--chip-badge-height: 18px;
+	--chip-badge-bg: rgba(0, 0, 0, 0.05);
+
+	--chip-badge-active-bg: var(--primary-50);
+	--chip-badge-active-fg: var(--primary-default);
+
+	--chip-dropdown-height: 22px;
+
+	// --------------------------
+	// [dialog]
+	// --------------------------
+	--dialog-radius: 8px;
+	--dialog-padding-y: 16px;
+	--dialog-padding-x: 24px;
+	--dialog-font-size: 14px;
+	--dialog-title-height: 40px;
+	--dialog-title-font-size: 16px;
+	--dialog-title-fg: var(--primary-darker);
+	--dialog-full-screen-radius: 0px;
+	--dialog-full-screen-bg: rgba(17, 24, 39, 0.7);
+	--dialog-content-padding-y: 24px;
+	--dialog-action-height: 64px;
+	--dialog-full-content-screen: 45px;
+
+	// [2px added for header & action borders]
+	--dialog-fixed-area: calc(var(--dialog-title-height) + var(--dialog-action-height) + 2px);
+
+	// [large modals]
+	--modal-screen-offset: 112px;
+	--modal-height: calc(100vh - var(--dialog-fixed-area) - var(--modal-screen-offset));
+
+	// [full screen modals]
+	--modal-max-height: calc(100% - var(--dialog-full-content-screen));
+
+	// --------------------------
+	// [Drag and Drop]
+	// --------------------------
+	--drag-shadow: 0 10px 25px 0 rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+	--drag-transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+
+	--drag-area-bg: var(--accent-50);
+	--drag-area-border: var(--accent-200);
+
+	// --------------------------
+	// [Drawer]
+	// --------------------------
+	--drawer-overlay-bg: rgba(111, 111, 111, 0.5);
+
+	--drawer-width: 300px;
+	--drawer-width-md: 424px;
+	--drawer-width-lg: 585px;
+	--drawer-bg: #fff;
+	--drawer-fg: inherit;
+	--drawer-separator: var(--accent-200);
+
+	// [Drawer variants]
+	--drawer-dark-bg: rgba(17, 24, 39, 0.8);
+	--drawer-dark-fg: #fff;
+	--drawer-dark-separator: rgba(255, 255, 255, 0.2);
+
+	// --------------------------
+	// [File Upload]
+	// --------------------------
+	--file-upload-height: 52px;
+	--file-upload-circle-height: 108px;
+	--file-upload-width: 108px;
+	--file-upload-font-size: 10px;
+
+	// --file-preview-size: 48px;
+	--file-preview-width: 130px;
+
+	// [multiple upload]
+	--file-upload-multiple-height: 75px;
+
+	// --------------------------
+	// [Icon]
+	// --------------------------
+	--icon-size-xxs: 10px;
+	--icon-size-xs: 14px;
+	--icon-size-sm: 16px;
+	--icon-size-md: 18px;
+	--icon-size-lg: 20px;
+	--icon-size-xl: 24px;
+	--icon-size-2xl: 32px;
+	--icon-size-3xl: 36px;
+	--icon-size-5xl: 10rem;
+
+	// --------------------------
+	// [List]
+	// --------------------------
+	--list-height: 32px;
+
+	--list-hover-bg: var(--accent-200);
+
+	--list-active-bg: var(--primary-default);
+	--list-active-fg: var(--primary-contrast);
+
+	// --------------------------
+	// [Loader]
+	// --------------------------
+	--loader-bar-height: 3px;
+
+	--loader-backdrop-bg: #fafafabf;
+
+	// --------------------------
+	// [Menu]
+	// --------------------------
+	--menu-width-default: 104px;
+
+	--menu-item-height: 34px;
+
+	// --------------------------
+	// [Paginator]
+	// --------------------------
+	--paginator-height: 40px;
+	--paginator-fg: var(--accent-500);
+
+	--paginator-button-fg: var(--primary-default);
+
+	// --------------------------
+	// [Popover]
+	// --------------------------
+	--popover-height: 360px;
+	--popover-border-color: var(--accent-200);
+
+	// --------------------------
+	// [scrollbar]
+	// --------------------------
+	--scrollbar-size: 4px;
+	--scrollbar-radius: 20px;
+
+	--scrollbar-bg: rgba(#666, 0.5);
+	--scrollbar--thumb-bg: rgba(#666, 1);
+
+	// --------------------------
+	// [sidenav]
+	// --------------------------
+	--sidenav-width: 160px;
+	--sidenav-font-size: 12px;
+	--sidenav-font-size-sm: 10px;
+	--sidenav-line-height: 14px;
+
+	--sidenav-header-height: 48px;
+
+	// --------------------------
+	// [Snackbar]
+	// --------------------------
+	--snackbar-width: 400px;
+	--snackbar-icon-wrapper-size: 32px;
+	--snackbar-alert-min-height: 106px;
+
+	// --------------------------
+	// [Table]
+	// --------------------------
+	--table-radius: var(--card-radius);
+	--table-fg: var(--accent-900);
+	--table-separator-color: var(--accent-200);
+	--table-font-size: var(--body3-font-size);
+
+	--table-header-bg: var(--highlight);
+	--table-header-fg: var(--primary-darker);
+	--table-header-font-size: var(--body3-font-size);
+	--table-header-font-weight: 700;
+	--table-header-height: 30px;
+
+	--table-row-hover-bg: var(--highlight);
+	--table-row-active-bg: var(--primary-50);
+	--table-row-height: 42px;
+
+	--table-cell-y-padding: 4px;
+	--table-cell-x-padding: 10px;
+	--table-cell-x-edge-padding: 16px;
+
+	// --------------------------
+	// [Tabs]
+	// --------------------------
+	--tab-indicator-color: var(--primary-default);
+	--tab-height: 34px;
+	--tab-boxed-bg: rgba(0, 168, 255, 0.05);
+	--tab-boxed-height: 24px;
+
+	// [Tab block]
+	--tab-block-height: 50px;
+
+	// --------------------------
+	// [Text components]
+	// --------------------------
+
+	// [Text Badge]
+	//[xl]
+	--text-badge-xl-font-size: 12px;
+	--text-badge-xl-height: 24px;
+	--text-badge-xl-padding-x: 8px;
+
+	// [lg]
+	--text-badge-lg-font-size: 12px;
+	--text-badge-lg-height: 22px;
+	--text-badge-lg-padding-x: 8px;
+	// [md]
+	--text-badge-md-font-size: 12px;
+	--text-badge-md-height: 18px;
+	--text-badge-md-padding-x: 6px;
+	// [sm]
+	--text-badge-sm-font-size: 10px;
+	--text-badge-sm-height: 16px;
+	--text-badge-sm-padding-x: 5px;
+	// [xs]
+	--text-badge-xs-font-size: 10px;
+	--text-badge-xs-height: 14px;
+	--text-badge-xs-padding-x: 4px;
+
+	// [Text Badge Icon]
+	--text-badge-icon-sm-height: 18px;
+	--text-badge-icon-sm-width: 18px;
+
+	// --------------------------
+	// [Tooltip]
+	// --------------------------
+	--tooltip-arrow-width: 6px;
+	--tooltip-arrow-height: 4px;
+
+	// --------------------------
+	//[hr gap]
+	// --------------------------
+	--hr-gap-primary: 16px 0px;
+	--hr-md-gap: 10px 0px 0px 0px;
+	--hr-gap-form-field: 2px 0 19px 0;
+
+	// --------------------------
+	//[gap readonly]
+	// --------------------------
+	--gap-readonly: 0px 0px 24px 0px;
+
+	// --------------------------
+	//[shadow]
+	// --------------------------
+	--shadow-inner: 0px -2px 4px rgba(0, 0, 0, 0.1);
+
+	// --------------------------
+	//[flag]
+	// --------------------------
+	--flag-padding: 3px 12px;
+	--flag-lg-padding: 11px 12px;
+
+	// --------------------------
+	//[slide Toggle]
+	// --------------------------
+	--switch-track-shape: 12px;
+
+	--switch-handle-sm-height: 16px;
+	--switch-handle-sm-width: 16px;
+
+	--switch-handle-md-height: 20px;
+	--switch-handle-md-width: 20px;
+
+	--switch-track-sm-height: 20px;
+	--switch-track-sm-width: 36px;
+
+	--switch-track-md-height: 24px;
+	--switch-track-md-width: 44px;
+
+	--switch-state-layer-size: 22px;
+	--switch-disabled-handel-elevation: 0px 1px 3px rgba(16, 24, 40, 0.1), 0px 1px 2px rgba(16, 24, 40, 0.06);
+
+	// --------------------------
+	//[accordion ]
+	// --------------------------
+
+	--accordion-header-panel-sm-height: 34px;
+	--accordion-header-panel-md-height: 52px;
+
+	// --------------------------
+	// [slider(Range-slider)]
+	// --------------------------
+	--slider-thumb-width: 10px;
+	--slider-thumb-height: 10px;
+}
+
+// [CSS variables end here]
+
+// ===========================================================
+// [Maps]
+// ===========================================================
+
+// [Icon size map: Keep this same as icon-size enum]
+$icon-size: (xxs, xs, sm, md, lg, xl, 2xl, 3xl, 5xl);
+
+// [Status map]
+$alert-status: (neutral, primary, info, error, danger, alert, success, critical, failed, purple, missed);

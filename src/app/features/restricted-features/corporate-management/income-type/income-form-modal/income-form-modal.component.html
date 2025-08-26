@@ -1,0 +1,181 @@
+<section *transloco="let t; read: 'corporateManagement'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="!data.isEditMode && data.id ? 'document' : 'income-type'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="!data.isEditMode && data.id ? t('view_income_type') : t('add/edit_income_type')"
+		[description]="
+			data.isEditMode
+				? t('please_fill_in_the_required_information_below')
+				: !data.isEditMode && data.id
+				? t('review_or_make_adjustments_to_income_types_here')
+				: t('please_fill_in_the_required_information_below')
+		">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<form class="border-y border-hr pt-3" [formGroup]="incomeFormGroup">
+			<div class="flex justify-between">
+				<app-text-info [title]="t('status_input')">
+					<app-input-slide-toggle
+						[elementId]="'income-status'"
+						[control]="incomeFormGroup.controls.is_active"
+						[isChecked]="true"
+						[size]="'md'"
+						[title]="incomeFormGroup.controls.is_active.value ? t('active') : t('inactive')"></app-input-slide-toggle>
+				</app-text-info>
+				<app-select
+					[isMultiple]="true"
+					[elementId]="'income-type'"
+					[isAsyncData]="false"
+					[showCheckbox]="true"
+					[optionTemplateRef]="optionTemplateRef"
+					[control]="incomeFormGroup.controls.type"
+					[label]="t('type')"
+					[placeholder]="t('select_type')"
+					[options]="options"
+					class="w-48">
+				</app-select>
+			</div>
+			<div class="flex mt-2">
+				<app-input-text
+					[elementId]="'income-sequency-code'"
+					[control]="incomeFormGroup.controls.sequence_code"
+					class="w-1/6"
+					[type]="'number'"
+					[placeholder]="t('enter_sequence')"
+					[label]="t('sequence')">
+				</app-input-text>
+				<app-input-text
+					[elementId]="'income-sequency'"
+					[control]="incomeFormGroup.controls.sequence"
+					class="w-1/6 ml-2"
+					[type]="'string'"
+					[placeholder]="t('enter_income_id')"
+					[label]="t('income_id')">
+				</app-input-text>
+				<app-input-text
+					[elementId]="'income-code-id'"
+					[maxLength]="10"
+					[control]="incomeFormGroup.controls.code_id"
+					class="w-4/6 ml-2"
+					[type]="'text'"
+					[placeholder]="t('enter_code_id')"
+					[label]="t('code_id')">
+				</app-input-text>
+			</div>
+			<app-input-text
+				[classField]="'mt-2'"
+				[elementId]="'income-english-name'"
+				[control]="incomeFormGroup.controls.english_name"
+				[placeholder]="t('enter_english_name')"
+				[label]="t('english_name')">
+			</app-input-text>
+			<app-input-text
+				[classField]="'mt-2'"
+				[elementId]="'income-regional-name'"
+				[control]="incomeFormGroup.controls.regional_name"
+				[placeholder]="t('enter_regional_name')"
+				[label]="t('regional_name')">
+			</app-input-text>
+			<app-input-text
+				[classField]="'mt-2'"
+				[elementId]="'income-drg-income-grp'"
+				[control]="incomeFormGroup.controls.drg_income_group"
+				[placeholder]="t('enter_drg_incom_grp')"
+				[label]="t('DRG Income Group')">
+			</app-input-text>
+			<div class="flex mt-2">
+				<app-input-text
+					[elementId]="'income-sso-income-grp-no'"
+					[maxLength]="10"
+					[control]="incomeFormGroup.controls.sso_income_group_no"
+					class="w-1/4"
+					[placeholder]="t('enter_sso_incom_grp_no')"
+					[label]="t('sso_income_grp_no')">
+				</app-input-text>
+				<app-input-text
+					[elementId]="'income-sso-income-grp'"
+					[control]="incomeFormGroup.controls.sso_income_group"
+					class="w-3/4 ml-2"
+					[placeholder]="t('enter_sso_incom_grp')"
+					[label]="t('sso_income_grp')">
+				</app-input-text>
+			</div>
+			<div class="grid-form grid-cols-2 gap-form mt-2">
+				<app-input-text
+					[elementId]="'income-chi-income-grp'"
+					[control]="incomeFormGroup.controls.chi_income_group"
+					[placeholder]="t('enter_chi_incom_grp')"
+					[label]="t('chi_income_grp')">
+				</app-input-text>
+				<app-input-text
+					[elementId]="'income-nk2-income-grp'"
+					[control]="incomeFormGroup.controls.nk2_income_group"
+					[placeholder]="t('enter_nk2_incom_grp')"
+					[label]="t('nk2_income_grp')">
+				</app-input-text>
+			</div>
+			<div class="grid-form grid-cols-2 gap-form mt-2">
+				<app-input-text
+					[elementId]="'income-charge-item-income-group'"
+					[control]="incomeFormGroup.controls.charge_item_income_group"
+					[placeholder]="t('enter_chr_item_incom_grp')"
+					[label]="t('charge_item_income_group')">
+				</app-input-text>
+				<app-input-text
+					[elementId]="'income-ssn-income-group'"
+					[control]="incomeFormGroup.controls.ssn_income_group"
+					[placeholder]="t('enter_ssn_incom_grp')"
+					[label]="t('SSN Income Group')">
+				</app-input-text>
+			</div>
+			<app-input-text
+				[elementId]="'income-init-income-group'"
+				[control]="incomeFormGroup.controls.int_income_group"
+				[placeholder]="t('enter_int_incom_grp')"
+				[label]="t('INT Income Group')">
+			</app-input-text>
+		</form>
+	</ng-template>
+
+	<ng-template #footer>
+		<div *ngIf="!!data.isEditMode && !!data.id; else isAdd" class="flex mb-5 w-full justify-between">
+			<app-update-at-info-v2 [updatedAt]="updated_at" [updatedBy]="updated_by"></app-update-at-info-v2>
+			<section class="flex gap-cta">
+				<app-button [mat-dialog-close]="false" type="button" color="accent">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("cancel") }}</span>
+				</app-button>
+				<app-button (clicked)="updateIncomeType()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</section>
+		</div>
+		<ng-template #isAdd>
+			<div class="flex gap-cta">
+				<app-button [mat-dialog-close]="false" type="button" color="accent">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("cancel") }}</span>
+				</app-button>
+				<app-button (clicked)="addIncomeType()">
+					<app-icon [icon]="'add-new'"></app-icon>
+					<span>{{ t("add") }}</span>
+				</app-button>
+			</div>
+		</ng-template>
+	</ng-template>
+</section>
+<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+	<div class="flex flex-row gap-2 items-center">
+		<app-avatar
+			[classRoot]="'border border-accent-200 !bg-green-200'"
+			[initials]="getInitials(item.value)"
+			[size]="'sm'"
+			[isRounded]="true">
+		</app-avatar>
+		<span>{{ item.value }}</span>
+	</div>
+</ng-template>

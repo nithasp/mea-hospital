@@ -1,0 +1,24 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+  <app-dialog [status]="'info'" [templateContent]="content" [templateFooter]="footer" [isClose]="false"
+    (closeDialogEmitter)="close()" [title]="data?.title ?? t('save_changes')" [icon]="data?.icon ?? 'placeholder'">
+  </app-dialog>
+
+  <!-- [Content template] -->
+  <ng-template #content>
+    <div class="space-y-md">
+      <div>{{ data?.description ?? t("sure_want_to_change") }}</div>
+    </div>
+  </ng-template>
+
+  <!-- [Footer template] -->
+  <ng-template #footer>
+    <app-button (clicked)="close()" variant="stroked">
+      <app-icon [icon]="'cancel'"></app-icon>
+      <span class="text-accent-500">{{ t("discard") }}</span>
+    </app-button>
+    <app-button (clicked)="confirmSave()">
+      <app-icon [icon]="data?.saveButtonIcon ?? 'check'"></app-icon>
+      <span>{{ t("save") }}</span>
+    </app-button>
+  </ng-template>
+</ng-container>

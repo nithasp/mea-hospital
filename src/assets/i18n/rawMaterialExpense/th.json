@@ -1,0 +1,21 @@
+{
+  "raw_material_expense": "ค่าใช้จ่ายวัตถุดิบ",
+  "raw_material_expense_list": "รายการค่าใช้จ่ายวัตถุดิบ",
+  "date": "วันที่",
+  "in_patient_no": "AN",
+  "cost_per_person": "ค่าใช้จ่ายต่อคน",
+  "total_cost": "ค่าใช้จ่ายทั้งหมด",
+  "created_by": "สร้างโดย",
+  "created_date": "วันที่สร้าง",
+  "add": "เพิ่ม",
+  "edit": "แก้ไข",
+  "save": "บันทึก",
+  "delete": "ลบ",
+  "cancel": "ยกเลิก",
+  "add_raw_material_expense": "เพิ่มค่าใช้จ่ายวัตถุดิบ",
+  "want_to_add_raw_material_expense": "คุณต้องการเพิ่มค่าใช้จ่ายวัตถุดิบหรือไม่?",
+  "edit_raw_material_expense": "แก้ไขค่าใช้จ่ายวัตถุดิบ",
+  "want_to_edit_raw_material_expense": "คุณต้องการแก้ไขค่าใช้จ่ายวัตถุดิบหรือไม่?",
+  "raw_material_expense_added": "ค่าใช้จ่ายวัตถุดิบที่เพิ่มเข้ามาได้รับการบันทึกเรียบร้อยแล้ว",
+  "raw_material_expense_edited": "ค่าใช้จ่ายวัตถุดิบได้รับการแก้ไขเรียบร้อยแล้ว"
+}

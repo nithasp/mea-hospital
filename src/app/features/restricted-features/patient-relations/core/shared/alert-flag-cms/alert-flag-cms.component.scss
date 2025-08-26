@@ -1,0 +1,30 @@
+// TODO: init val
+.alerts {
+	padding: 8px 12px;
+	margin: 16px 0;
+	font-size: 12px;
+	display: flex;
+	align-items: center;
+	border-left: 3px solid;
+	border-radius: 4px;
+	width: 100%;
+
+	&.success {
+		background-color: #cefbec;
+		border-left-color: #0d99a6;
+	}
+
+	&.warning {
+		background-color: #fff2ac;
+		border-left-color: #eb9800;
+	}
+
+	&.error {
+		background-color: #fee6d9;
+		border-left-color: #f43f5e;
+	}
+
+	.alerts-text {
+		padding-left: 4px;
+	}
+}

@@ -1,0 +1,106 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-error-handler (reloadPage)="loadBuildings()" [errorHandlerConfig]="errorHandlerConfig">
+		<div class="grid grid-cols-2 gap-md h-full overflow-auto">
+			<app-card [classRoot]="'card-table grid grid-rows-[auto_1fr]'" class="h-full overflow-auto">
+				<div class="card-top-bar">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						[storeFilterData]="false"
+						(filtersEmpty)="isFilterEmpty = $event"></app-page-filters>
+					<div class="card-cta">
+						<app-button (clicked)="openBuildingModal(false)" [elementId]="'bul-add'" [variant]="'stroked'">
+							<app-icon [icon]="'add-new'"></app-icon>
+							{{ t("Add Building") }}
+						</app-button>
+					</div>
+				</div>
+				<div class="card-title">
+					<strong>{{ t("Buildings") }}</strong> {{ t("of") }}
+					{{ entityName | isEmpty }}
+				</div>
+				<app-generic-table
+					[cellTemplate]="{ description: descriptionTemplate, note: noteTemplate, action: buildingActionTemplate }"
+					(pageChanged)="buildingPageChanged($event)"
+					(rowClicked)="onBuildingSelected($event)"
+					(sortChanged)="buildingSortChanged($event)"
+					[columns]="buildingColumns"
+					[data]="buildingList"
+					[pageIndex]="pageNumberBuilding - 1"
+					[isLoading]="isBuildingLoading"
+					[length]="(buildingTotalItems$ | async) || buildingTotalItems"
+					[rowClassFormatter]="buildingRowClassFormatter"
+					[isFilterEmpty]="isFilterEmpty"
+					[elementId]="'bul-list'"></app-generic-table>
+			</app-card>
+
+			<app-card [classRoot]="'card-table grid grid-rows-[auto_1fr]'" class="h-full overflow-auto">
+				<div class="card-title">
+					<strong>{{ t("Floors") }}</strong>
+					<ng-container *ngIf="selectedBuilding"> {{ t("of") }} {{ selectedBuilding.title }}</ng-container>
+				</div>
+				<app-generic-table
+					[cellTemplate]="{ description: descriptionTemplate, note: noteTemplate, action: floorActionTemplate }"
+					(pageChanged)="floorPageChanged($event)"
+					(sortChanged)="floorSortChanged($event)"
+					[columns]="floorColumns"
+					[data]="floorList"
+					[pageIndex]="pageNumberFloor - 1"
+					[isLoading]="isFloorLoading || isBuildingLoading"
+					[length]="(floorTotalItems$ | async) || floorTotalItems"
+					[elementId]="'flr-list'"></app-generic-table>
+			</app-card>
+		</div>
+	</app-error-handler>
+
+	<ng-template #descriptionTemplate let-col="colDef" let-index="index" let-row>
+		<app-icon
+			[classRoot]="'text-primary-default mt-[6px]'"
+			[icon]="'note'"
+			[message]="row.description"
+			[mode]="'popover'"
+			popoverTriggerOn="hover"
+			size="md"></app-icon>
+	</ng-template>
+
+	<ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+		<app-icon
+			[classRoot]="'text-primary-default mt-[6px]'"
+			[icon]="'note'"
+			[message]="row.note"
+			[mode]="'popover'"
+			popoverTriggerOn="hover"
+			size="md"></app-icon>
+	</ng-template>
+
+	<ng-template #buildingActionTemplate let-col="colDef" let-index="index" let-row>
+		<app-button
+			(click)="$event.stopPropagation()"
+			[color]="'primary'"
+			[matMenuTriggerFor]="menuOptions"
+			[variant]="'icon'">
+			<app-icon [icon]="'more'"></app-icon>
+		</app-button>
+		<app-button [className]="'navigate-arrow'" [color]="'primary'" [size]="'sm'" [variant]="'icon'">
+			<app-icon [className]="'navigate-arrow-hover'" [icon]="'arrow-right'" [size]="'md'"></app-icon>
+		</app-button>
+		<mat-menu #menuOptions="matMenu">
+			<app-button (clicked)="openBuildingModal(true, row)" [variant]="'menuItem'">
+				<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("Edit") }}</span>
+			</app-button>
+		</mat-menu>
+	</ng-template>
+
+	<ng-template #floorActionTemplate let-col="colDef" let-index="index" let-row>
+		<app-button [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+			<app-icon [icon]="'more'"></app-icon>
+		</app-button>
+		<mat-menu #menuOptions="matMenu">
+			<app-button (clicked)="openFloorModal(true, row, index)" [variant]="'menuItem'">
+				<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("Edit") }}</span>
+			</app-button>
+		</mat-menu>
+	</ng-template>
+</ng-container>

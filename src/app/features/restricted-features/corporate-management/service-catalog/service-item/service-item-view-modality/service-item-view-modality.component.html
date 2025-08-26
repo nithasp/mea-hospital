@@ -1,0 +1,38 @@
+<ng-container *transloco="let t; read: 'corpServiceCatalog'">
+	<div class="form-view-drawer mt-4">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("modality_detail") }}:</span>
+
+		<section>
+			<span class="font-medium mx-2">{{ t("category") }}&nbsp;:</span>
+			<span>{{ viewModalData.category_obj.category_name | isEmpty }}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("sub_category") }}&nbsp;:</span>
+			<span>{{ viewModalData.sub_category_obj.category_name | isEmpty }}</span>
+		</section>
+
+		<section class="col-span-2 flex flex-col">
+			<span class="font-medium mx-2">{{ t("order_notification_message") }}&nbsp;:</span>
+			<span class="mx-2">{{ viewModalData.order_confirm_text | isEmpty }}</span>
+		</section>
+
+		<section class="flex">
+			<span class="font-medium mx-2 w-1/4">{{ t("instruction_en") }}&nbsp;:</span>
+			<span class="mx-2 w-3/4">{{ viewModalData.instruction_english | isEmpty }}</span>
+		</section>
+		<section class="flex">
+			<span class="font-medium mx-2 w-1/4">{{ t("instruction_th") }}&nbsp;:</span>
+			<span class="mx-2 w-3/4">{{ viewModalData.instruction_local | isEmpty }}</span>
+		</section>
+
+		<section class="flex">
+			<span class="font-medium mx-2 w-1/4">{{ t("description_en") }}&nbsp;:</span>
+			<span class="mx-2 w-3/4">{{ viewModalData.description_english | isEmpty }}</span>
+		</section>
+		<section class="flex">
+			<span class="font-medium mx-2 w-1/4">{{ t("description_th") }}&nbsp;:</span>
+			<span class="mx-2 w-3/4">{{ viewModalData.description_local | isEmpty }}</span>
+		</section>
+	</div>
+	<hr class="col-span-full gap-primary" />
+</ng-container>

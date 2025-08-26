@@ -1,0 +1,49 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-page-layout-base>
+    <app-page>
+      <app-card [classRoot]="'flex flex-col card-overflow-header'">
+        <div class="health-team-detail-info mx-auto p-[18px_24px]">
+          
+          <div class="field-wrapper flex gap-[120px] justify-around pt-2 -mb-2.5">
+            <div class="space-y-md">
+              <app-avatar [src]="formGroupHealthTeam.get('picture')?.getRawValue()" [size]="'xxxl'"
+                slotProfileImage></app-avatar>
+            </div>
+
+            <div class="health-team-detail">
+              <div class="grid grid-cols-[repeat(2,_220px)] justify-between gap-y-md gap-x-28 mb-5">
+                <app-text-info [title]="t('team_name')">
+                  {{ formGroupHealthTeam.get("team_name")?.getRawValue() | isEmpty }}
+                </app-text-info>
+                <app-text-info [title]="t('slogan')">
+                  {{ formGroupHealthTeam.get("slogan")?.getRawValue() | isEmpty }}
+                </app-text-info>
+              </div>
+
+              <div class="grid grid-cols-[repeat(2,_220px)] justify-between gap-y-md gap-x-28 mb-5">
+                <app-text-info [title]="t('department')">
+                  {{ formGroupHealthTeam.get("department")?.getRawValue() | isEmpty }}
+                </app-text-info>
+                <app-text-info [title]="t('Departments')">
+                  {{ formGroupHealthTeam.get("division")?.getRawValue() | isEmpty }}
+                </app-text-info>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="member-info">
+          <app-block-info>
+            <div slotBlockTitle>{{ t("member_list") }}</div>
+            <app-generic-table [cellTemplate]="{
+							index: indexTemplate
+						}" [showPaginator]="false" [isResultItemCountVisible]="true" [elementId]="'health-team-detail'" [columns]="columns"
+              [data]="teamUserInfo" [isLoading]="isLoading" [isRowHover]="true"></app-generic-table>
+          </app-block-info>
+        </div>
+      </app-card>
+    </app-page>
+  </app-page-layout-base>
+  <ng-template #indexTemplate let-col="colDef" let-index="index" let-row>
+    {{ index + 1 }}
+  </ng-template>
+</ng-container>

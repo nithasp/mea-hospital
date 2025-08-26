@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-block-info [classRoot]="'w-full'" [isCustomContent]="true">
+    <div slotBlockTitle>
+      <span>{{ t("history") + ' : ' }}</span>
+    </div>
+
+    <ng-container *ngIf="form.controls as control">
+      <div class="flex flex-col gap-4 py-4 px-1 w-full">
+        <app-input-textarea elementId="past-history" class="w-full" [control]="control.pastHistory"
+          [label]="t('past_history_label') + ' : '" [placeholder]="t('input_text')"
+          [isSubscript]="false"></app-input-textarea>
+        <app-input-textarea elementId="personal-history-and-family-history" class="w-full"
+          [control]="control.personalHistoryAndFamilyHistory" [label]="t('personal_history_and_family_history') + ' : '"
+          [placeholder]="t('input_text')" [isSubscript]="false"></app-input-textarea>
+        <app-input-textarea elementId="drug-and-substance-allergy" class="w-full"
+          [control]="control.drugAndSubstanceAllergy" [label]="t('drug_and_substance_allergy') + ' : '"
+          [placeholder]="t('input_text')" [isSubscript]="false"></app-input-textarea>
+        <app-input-textarea elementId="pre-mission-lab-and-radiology-result" class="w-full"
+          [control]="control.preAdmissionLabAndRadiologyResult"
+          [label]="t('pre_mission_lab_and_radiology_result') + ' : '" [placeholder]="t('input_text')"
+          [isSubscript]="false"></app-input-textarea>
+      </div>
+    </ng-container>
+  </app-block-info>
+</ng-container>

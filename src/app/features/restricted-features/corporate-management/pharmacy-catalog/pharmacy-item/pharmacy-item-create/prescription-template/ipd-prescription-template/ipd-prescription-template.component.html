@@ -1,0 +1,40 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<mat-card class="my-4 p-3">
+		<div class="flex justify-between">
+			<span class="font-medium text-primary-900 text-label2">{{ t("ipd_prescription_template") + " : " }}</span>
+
+			<app-button (clicked)="copyFromOpd()" [color]="'accent'">
+				<app-icon [icon]="'copy'"></app-icon>
+				{{ t("same_as_opd") }}
+			</app-button>
+		</div>
+
+		<div>
+			<app-prescription-template-form
+				[prescriptionFormControl]="prescriptionFormControl"
+				[previewValues]="previewValues"
+				[previewConditionList]="previewConditionList"
+				[templateType]="'ipd'"
+				[language]="'en'"
+				[conditionAddModeOn]="conditionAddModeOn"
+				(previewChanged)="previewChanged($event)"
+				(conditionAddModeChanged)="ipdConditionAddModeChanged($event)"
+				(previewConditionChanged)="ipdPreviewConditionChanged($event)">
+			</app-prescription-template-form>
+		</div>
+
+		<div>
+			<app-prescription-template-form
+				[prescriptionFormControl]="prescriptionFormControl"
+				[previewValues]="previewValues"
+				[previewConditionList]="previewConditionList"
+				[templateType]="'ipd'"
+				[language]="'local'"
+				[conditionAddModeOn]="conditionAddModeOn"
+				(previewChanged)="previewChanged($event)"
+				(conditionAddModeChanged)="ipdConditionAddModeChanged($event)"
+				(previewConditionChanged)="ipdPreviewConditionChanged($event)">
+			</app-prescription-template-form>
+		</div>
+	</mat-card>
+</ng-container>

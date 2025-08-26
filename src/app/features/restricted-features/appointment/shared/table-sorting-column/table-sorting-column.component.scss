@@ -1,0 +1,30 @@
+.sorting-table {
+	border-radius: 16px;
+}
+
+.sorting-header {
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 24px;
+	padding: 1rem;
+}
+
+.sorting-body {
+	background-color: #f4f4f4;
+	padding: 0.5rem 1rem;
+
+	.sort-item {
+		background-color: #ffffff;
+		height: 30px;
+		padding: 6px 12px;
+		margin: 0.5rem 0;
+		align-items: center;
+	}
+}
+
+.sorting-footer {
+	padding: 16px 0px;
+	display: flex;
+	justify-content: end;
+	margin-right: 1rem;
+}

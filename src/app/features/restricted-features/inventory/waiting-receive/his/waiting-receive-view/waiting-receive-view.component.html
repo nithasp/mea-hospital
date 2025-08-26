@@ -1,0 +1,63 @@
+<ng-container *transloco="let t; read: 'inventoryWaitingReceive'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+    <section class="flex justify-between mb-4">
+      <section>
+        <app-button (clicked)="routeToBack()" [status]="'white'">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+
+      <!-- <section class="w-full flex justify-end gap-md">
+        <app-button>
+          <app-icon [icon]="'print'"></app-icon>
+          <span>{{ t("print_tr") }}</span>
+        </app-button>
+      </section> -->
+    </section>
+
+    <section>
+      <ng-container *ngIf="!isLoading; else loader">
+        <section>   
+          <app-waiting-receive-view-details [viewDetils]="viewDetils" *ngIf="viewDetils"></app-waiting-receive-view-details>      
+          <hr class="bg-accent-300 w-full mt-1" />
+          <div>
+            <section class="block-info bg-white">
+              <section class="block-content">
+                <div class="flex items-center justify-between">
+                  <p class="text-h7 text-blue-900"> {{ t('receive_items') + ' :' }}</p>
+                </div>
+
+                <app-card [classRoot]="'mt-4 card-table generic-table'">
+                  <app-generic-table [cellTemplate]="{
+                     id: idTemplate,
+                    }" 
+                    [columns]="receiveColumns" 
+                    [data]="receiveItemList" 
+                    [isLoading]="isLoading" 
+                    [showPaginator]="false">
+                  </app-generic-table>
+                </app-card>
+                <div class="grid mt-4">
+                  <app-text-info [elementId]="'receive-note'" [title]="t('receive_note') + ' :'" [class]="'w-full'" *ngIf="!WrItemPendingStatus">
+                    <span class="text-accent-400"> {{ viewDetils?.received_note | isEmpty }}</span>
+                  </app-text-info>
+                </div>
+                <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+                  <span>{{ index + 1 }}</span>
+                </ng-template>
+              </section>
+            </section>
+          </div>
+        </section>
+        <app-waiting-receive-received-items [receivedItemDetails]="receivedItemDetails" *ngIf="receivedItemDetails && !WrItemPendingStatus" ></app-waiting-receive-received-items>
+      </ng-container>
+
+      <ng-template #loader>
+        <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+      </ng-template>
+    </section>
+
+  </div>
+
+</ng-container>

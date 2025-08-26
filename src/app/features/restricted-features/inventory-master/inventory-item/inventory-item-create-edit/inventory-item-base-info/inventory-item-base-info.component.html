@@ -1,0 +1,368 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+	<app-card>
+		<app-block-info>
+			<div slotBlockTitle>
+				<span *ngIf="!isEdit; else editHeader">{{ t("new_inventory_item") }}</span>
+				<ng-template #editHeader>
+					<span>{{ t("edit_inventory_item") }}</span></ng-template
+				>
+			</div>
+		</app-block-info>
+		<div class="mx-4 mb-4">
+			<span class="font-medium text-primary-900 text-label2">{{ t("item_info") }}:</span>
+			<div class="flex mt-4 gap-3">
+				<div *ngIf="!isView; else viewModeTemplate" class="w-1/2 grid-form grid-cols-2 gap-form">
+					<div class="col-span-2">
+						<app-select
+							[elementId]="'inventory-type'"
+							[placeholder]="t('inventory_type')"
+							[label]="t('inventory_type')"
+							[control]="basicInfoForm.controls.inventory_type"
+							[options]="inventoryType"
+							[isSearchable]="false"
+							[isClearable]="false"
+							[isAsyncData]="false"
+							(selectionChanged)="inventoryTypeSelectionChange($event)" />
+					</div>
+					<div class="col-span-2 flex gap-2">
+						<app-text-info class="w-2/5" [title]="t('item_id')">
+							{{ this.isEdit ? this.itemDetails.item_id : t("no_will_be_generated_on_submit") }}
+						</app-text-info>
+						<app-input-text
+							[control]="basicInfoForm.controls.item_name"
+							class="w-3/5"
+							[placeholder]="t('item_name')"
+							[label]="t('item_name')">
+						</app-input-text>
+					</div>
+
+          <app-select 
+            #dispensingUnit 
+            [elementId]="'dispensing-unit'"
+            [placeholder]="t('dispensing_unit')"
+						[label]="t('dispensing_unit')"
+            [isReload]="isDispensingUnitReload"
+            [control]="basicInfoForm.controls.dispensing_unit"
+            [apiCallV2]="dispensingUnitApi" 
+            [isV2Apis]="true"
+            [pageConfigV2]="dispensingUnitFilters" 
+            [isAsyncData]="true" 
+            [isRequired]="true" 
+            [isSearchable]="true" 
+            [isMultiple]="false">
+          </app-select>
+
+					<app-select
+						[elementId]="'stock-status'"
+						[placeholder]="t('stock_status')"
+						[label]="t('stock_status')"
+						[options]="stockStatusOptions"
+						[control]="basicInfoForm.controls.stock_status"
+						[isSearchable]="false"
+						[isClearable]="false"
+            [isRequired]="true" 
+						[isAsyncData]="false"></app-select>
+
+          <app-select 
+            #category 
+            [elementId]="'category'"
+            [placeholder]="t('category')"
+						[label]="t('category')"
+            [isReload]="isCategoryReload"
+            [control]="basicInfoForm.controls.category"
+            [apiCallV2]="categoryListAPI" 
+            [isV2Apis]="true"
+            [pageConfigV2]="categoryFilter" 
+            [isAsyncData]="true" 
+            [isSearchable]="true" 
+            [isMultiple]="false"
+            (selectionChanged)="categorySelectionChange($event)">
+          </app-select>
+
+					<app-select
+						[elementId]="'sub-category'"
+						[placeholder]="t('sub_category')"
+						[label]="t('sub_category')"
+						[isReload]="isSubCateLoading"
+						[options]="subCategoryOptions"
+						[control]="basicInfoForm.controls.sub_category"
+						[isAsyncData]="false">
+          </app-select>
+
+					<div class="col-span-2">
+						<app-input-chips
+							[chipsListLength]="3"
+							[elementId]="'search_keyword'"
+							[label]="t('search_keyword')"
+							[placeholder]="t('search_keyword')"
+							[control]="basicInfoForm.controls.search_keyword"
+							[chipsList]="keyWords">
+						</app-input-chips>
+					</div>
+
+					<app-input-text
+						[placeholder]="t('budget_type')"
+						[label]="t('budget_type')"
+						[control]="basicInfoForm.controls.budget_type" />
+					<app-input-text
+						[maxLength]="7"
+						[placeholder]="t('pre_pack_short_name ')"
+						[label]="t('short_name')"
+						[errorMaxLength]="'maximum character'"
+						[control]="basicInfoForm.controls.short_name" />
+
+					<div class="col-span-2">
+						<app-card>
+							<div class="p-2 w-full">
+								<div class="flex items-center">
+									<span class="font-medium text-primary-900 text-label2">{{ t("abc_ved") }}: </span>
+									<app-popover
+										#infoPopover="popover"
+										[isCustomHTML]="true"
+										[classList]="'popover-radius-md popover-dark-bg'"
+										[fixedWidth]="500">
+										<div class="flex gap-2 p-2">
+											<div class="flex gap-2 p-2">
+												<app-icon [classRoot]="'text-warn-900'" [icon]="'status'"> </app-icon>
+												<span>{{ t("100%") }}</span>
+											</div>
+
+											<div class="flex gap-2 p-2">
+												<app-icon [classRoot]="'text-warn-default'" [icon]="'status'"> </app-icon>
+												<span>{{ t("90%") }}</span>
+											</div>
+
+											<div class="flex gap-2 p-2">
+												<app-icon [classRoot]="'text-yellow-900'" [icon]="'status'"> </app-icon>
+												<span>{{ t("80%") }}</span>
+											</div>
+
+											<div class="flex gap-2 p-2">
+												<app-icon [classRoot]="'text-yellow-100'" [icon]="'status'"> </app-icon>
+												<span>{{ t("70%") }}</span>
+											</div>
+
+											<div class="flex gap-2 p-2">
+												<app-icon [classRoot]="'text-green-100'" [icon]="'status'"> </app-icon>
+												<span>{{ t("60%") }}</span>
+											</div>
+
+											<div class="flex gap-2 p-2">
+												<app-icon [classRoot]="'text-green-default'" [icon]="'status'"> </app-icon>
+												<span>{{ t("50%") }}</span>
+											</div>
+										</div>
+									</app-popover>
+									<app-icon
+										[classRoot]="'text-primary-default'"
+										[icon]="'info'"
+										[size]="'xs'"
+										[popoverTriggerFor]="infoPopover"
+										popoverTriggerOn="hover"></app-icon>
+								</div>
+
+								<div class="flex gap-2 w-full items-center mt-2">
+									<app-select
+										[elementId]="'abc'"
+										class="w-[40%]"
+										[isSubscript]="false"
+										[placeholder]="t('abc')"
+										[label]="t('abc')"
+										[options]="ABCOptions"
+										[control]="basicInfoForm.controls.inventory_item_abc"
+										[isSearchable]="false"
+										[isClearable]="false"
+										[isAsyncData]="false" />
+
+									<app-select
+										[elementId]="'ved'"
+										class="w-[40%]"
+										[isSubscript]="false"
+										[placeholder]="t('ved')"
+										[label]="t('ved')"
+										[options]="VEDOptions"
+										[control]="basicInfoForm.controls.inventory_item_ved"
+										[isSearchable]="false"
+										[isClearable]="false"
+										[isAsyncData]="false" />
+
+									<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 h-[35px] w-[100px]'">
+										<div class="flex justify-center items-center h-full">
+											<span class="font-medium text-accent-400">{{
+												this.itemDetails ? this.itemDetails.inventory_item_abcved : t("no_data")
+											}}</span>
+										</div>
+									</app-card-inner>
+								</div>
+							</div>
+						</app-card>
+					</div>
+				</div>
+
+				<div class="w-1/2">
+					<div class="flex">
+						<span class="font-medium text-primary-900 text-label2">{{ t("file_result") }}:</span>
+						<app-tab-links [appearance]="'boxed'">
+							<ng-container *ngFor="let tab of fileResultTabs">
+								<app-tab-link (clicked)="tabChanges(tab.key)" [isActive]="activeFileTab === tab.tabName">
+									<span>{{ t(tab.tabName) }}</span>
+								</app-tab-link>
+							</ng-container>
+						</app-tab-links>
+					</div>
+					<div class="mt-4">
+						<ng-container *ngIf="activeFileTab === 'image'">
+							<app-file-upload-gallery
+								[showDeletedAction]="!isView"
+								[isShowFileUploader]="!isView"
+								[uploadDocumentEnum]="uploadImageEnum.INVENTORY_ITEM_IMAGES_UPLOAD"
+								[control]="imageGalleryControl"
+								[showThumbnail]="true"
+								(imageSelected)="onFileUploading()"
+								(imageDeleted)="onFileDeleting($event)"></app-file-upload-gallery>
+						</ng-container>
+
+						<ng-container *ngIf="activeFileTab === 'document'">
+							<app-file-upload-v2
+								*ngIf="!isView"
+								(fileRemoved)="fileRemoved($event)"
+								(fileProcessed)="fileAdded($event)"
+								[uploadDocuments]="'JPG, PNG, PDF (Max file size - 2MB)'"
+								[maxFileUploadSize]="'2MB'"
+								[control]="documentControl"
+								[isRequired]="false"
+								[allowMultiple]="true"
+								[uploadEndPoint]="uploadDocumentEnum.INVENTORY_ITEM_FILES_UPLOAD"
+								type="default"></app-file-upload-v2>
+
+							<ng-container *ngIf="isFileAdded">
+								<section class="mt-4" *ngFor="let files of itemDetails.document">
+									<app-block-info-detail [cardImg]="false" [isElevated]="false">
+										<div class="flex flex-col">
+											<app-text-title
+												[classRoot]="'text-blue-500 text-body2 pb-0'"
+												[spacingBottom]="'5px'"
+												[isSemiBold]="false">
+												{{ files.original_file_name ? files.original_file_name : (files.file_name | isEmpty) }}
+											</app-text-title>
+											<app-text-info [classRoot]="'text-body3 text-accent-400'"
+												>{{ t("update_by") }} {{ files?.updatedBy ?? "-" | titlecase }}
+												{{ formatLocalDateTime(files.updated_at, "DD-MM-YYYY hh:mm") }}
+											</app-text-info>
+										</div>
+										<div class="mr-sm border-l border-hr pl-xs" slotCardAction>
+											<app-progress-status-wrapper>
+												<app-button (clicked)="openFile(files.id)" [variant]="'basic'">
+													<app-icon [icon]="'eye-open'"></app-icon>
+												</app-button>
+												<app-button
+													*ngIf="!isView"
+													(clicked)="fileRemoved(files.id)"
+													[variant]="'basic'"
+													[color]="'warn'">
+													<app-icon [icon]="'delete'"></app-icon>
+												</app-button>
+											</app-progress-status-wrapper>
+										</div>
+									</app-block-info-detail>
+								</section>
+							</ng-container>
+						</ng-container>
+					</div>
+				</div>
+			</div>
+
+			<ng-template #viewModeTemplate>
+				<div class="w-1/2 grid-form grid-cols-2 gap-lg">
+					<div class="col-span-2">
+						<app-text-info [title]="t('inventory_type')">
+							{{ itemDetails.inventory_type?.name | isEmpty }}</app-text-info
+						>
+					</div>
+
+					<app-text-info [title]="t('item_id')"> {{ itemDetails.item_id | isEmpty }}</app-text-info>
+					<app-text-info [title]="t('item_name')">{{ itemDetails.item_name | isEmpty }}</app-text-info>
+
+					<app-text-info [title]="t('dispensing_unit')">
+						{{ itemDetails.dispensing_unit?.unit_english | isEmpty }}</app-text-info
+					>
+					<app-text-info [title]="t('stock_status')"> {{ itemDetails.stock_status?.name | isEmpty }}</app-text-info>
+
+					<app-text-info [title]="t('category')">{{ itemDetails.category?.category_name | isEmpty }}</app-text-info>
+					<app-text-info [title]="t('sub_category')">
+						{{ itemDetails.sub_category?.category_name | isEmpty }}
+					</app-text-info>
+
+					<div class="col-span-2">
+						<app-text-info [title]="t('search_keyword')"> {{ itemDetails.search_keyword | isEmpty }}</app-text-info>
+					</div>
+
+					<div class="col-span-2">
+						<app-text-info [title]="t('budget_type')"> {{ itemDetails.budget_type | isEmpty }}</app-text-info>
+					</div>
+
+					<div class="col-span-2">
+						<app-card>
+							<div class="p-2 w-full">
+								<div class="flex items-center">
+									<span class="font-medium text-primary-900 text-label2">{{ t("abc_ved") }}: </span>
+									<app-popover
+										#infoPopover="popover"
+										[isCustomHTML]="true"
+										[classList]="'popover-radius-md popover-dark-bg'"
+										[fixedWidth]="500">
+										<div class="flex gap-2 p-2">
+											<div class="flex gap-2 p-2">
+												<app-icon [classRoot]="'text-warn-900'" [icon]="'status'"> </app-icon>
+												<span>{{ t("100%") }}</span>
+											</div>
+
+											<div class="flex gap-2 p-2">
+												<app-icon [classRoot]="'text-warn-default'" [icon]="'status'"> </app-icon>
+												<span>{{ t("90%") }}</span>
+											</div>
+
+											<div class="flex gap-2 p-2">
+												<app-icon [classRoot]="'text-yellow-900'" [icon]="'status'"> </app-icon>
+												<span>{{ t("80%") }}</span>
+											</div>
+
+											<div class="flex gap-2 p-2">
+												<app-icon [classRoot]="'text-yellow-100'" [icon]="'status'"> </app-icon>
+												<span>{{ t("70%") }}</span>
+											</div>
+
+											<div class="flex gap-2 p-2">
+												<app-icon [classRoot]="'text-green-100'" [icon]="'status'"> </app-icon>
+												<span>{{ t("60%") }}</span>
+											</div>
+
+											<div class="flex gap-2 p-2">
+												<app-icon [classRoot]="'text-green-default'" [icon]="'status'"> </app-icon>
+												<span>{{ t("50%") }}</span>
+											</div>
+										</div>
+									</app-popover>
+									<app-icon
+										[classRoot]="'text-primary-default'"
+										[icon]="'info'"
+										[size]="'xs'"
+										[popoverTriggerFor]="infoPopover"
+										popoverTriggerOn="hover"></app-icon>
+								</div>
+
+								<div class="w-full mt-2">
+									<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 h-[35px] w-full'">
+										<div class="flex justify-center items-center h-full">
+											<span class="text-accent-400">{{ itemDetails.inventory_item_abcved ?? t("no_data") }}</span>
+										</div>
+									</app-card-inner>
+								</div>
+							</div>
+						</app-card>
+					</div>
+				</div>
+			</ng-template>
+		</div>
+	</app-card>
+</ng-container>

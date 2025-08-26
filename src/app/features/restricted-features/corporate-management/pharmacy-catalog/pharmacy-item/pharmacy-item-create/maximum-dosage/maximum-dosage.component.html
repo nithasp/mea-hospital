@@ -1,0 +1,90 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<form>
+		<mat-card class="my-4 p-3">
+			<span class="font-medium text-primary-900 text-label2">{{ t("maximum_dispensing_quantity_and_duration") }}:</span>
+			<div class="grid-form grid-cols-2 gap-form mt-2">
+				<section class="mt-4">
+					<app-input-text
+						[classField]="'!bg-white'"
+						[elementId]="'maximum_dispensing_quantity'"
+						[control]="maximumDosageFormControl.controls.maximum_dispensing_quantity"
+						[suffixTemplate]="dispensingUnitTemplate"
+						[label]="t('maximum_dispensing_quantity_label')"
+						[placeholder]="t('maximum_dispensing_quantity')">
+						<ng-template #dispensingUnitTemplate>
+              <span class="mr-2">
+							  {{dispensingUnit.unit_english | isEmpty}}
+							</span>
+						</ng-template>
+					</app-input-text>
+
+					<app-input-text
+						[classField]="'!bg-white mt-4'"
+						[elementId]="'maximum_duration'"
+						[control]="maximumDosageFormControl.controls.maximum_duration"
+						[label]="t('maximum_duration_label')"
+						[placeholder]="t('maximum_duration')"
+						[suffixTemplate]="durationUnitTemplate">
+						<ng-template #durationUnitTemplate>
+							<span class="mr-2">
+								{{ t("days") }}
+							</span>
+						</ng-template>
+					</app-input-text>
+				</section>
+
+				<section>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-2'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("check_history_day_number") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									(toggleChange)="toggleCheckHistory($event.checked)"
+									[control]="maximumDosageFormControl.controls.check_history_status"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<app-input-text
+								[isDisabled]="disableHistory"
+								[classField]="'!bg-white inc-dec-remover'"
+                [type]="'number'"
+								[elementId]="'check_history_day'"
+								[control]="maximumDosageFormControl.controls.check_history"
+								[isSubscript]="
+									maximumDosageFormControl.controls.check_history.errors &&
+									maximumDosageFormControl.controls.check_history.touched
+										? true
+										: false
+								"
+								[suffixTemplate]="turnaroundTimeUnitTemplate"
+								[placeholder]="t('check_history_day')">
+								<ng-template #turnaroundTimeUnitTemplate>
+									<app-select
+										[isDisabled]="disableHistory"
+										[isAsyncData]="false"
+										class="flex justify-end mr-[9px] border-l-0"
+										[isSubscript]="false"
+										[isClearable]="false"
+										[isSetDefaultValue]="!isEdit"
+										[setInitialValueAsDefault]="!isEdit"
+										[control]="maximumDosageFormControl.controls.check_history_unit"
+										[options]="waitingTimeUnit"
+										[isSearchable]="false">
+									</app-select>
+								</ng-template>
+							</app-input-text>
+							<p class="text-label4 text-accent-400 py-2">
+								{{ t("check_history_tips") }}
+							</p>
+						</div>
+					</app-card-inner>
+				</section>
+			</div>
+		</mat-card>
+	</form>
+</ng-container>

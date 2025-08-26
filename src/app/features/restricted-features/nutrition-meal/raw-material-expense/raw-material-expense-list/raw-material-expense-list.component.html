@@ -1,0 +1,89 @@
+<ng-container *transloco="let t; read: 'rawMaterialExpense'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>
+				{{ t("raw_material_expense") }}
+			</span>
+			<div slotHeaderRight>
+				<!-- <app-button [variant]="'stroked'" (clicked)="openMedicalRecordRequestDialog()">
+					<app-icon icon="medical-record"></app-icon>
+					<span class="text-accent-500">
+						{{ t("MR Request") }}
+					</span>
+				</app-button> -->
+			</div>
+			<div slotHeaderBreadcrumb>
+				<breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-card [classRoot]="'card-table'">
+				<app-block-info [isBlockContent]="false">
+					<div slotBlockTitle>
+						{{ t("raw_material_expense_list") }}
+					</div>
+					<div class="'card-table'">
+						<div class="custom-card-top-bar flex justify-between p-xs">
+							<div class="flex items-center">
+                <app-page-filters-compact
+                  [refreshPage]="true"
+                  [filterConfig]="filterConfig"
+                  [filterFormData]="sessionFilterData"
+                  (filtersChanged)="handleFilters($event)"
+                  (filtersEmpty)="isFilterEmpty = $event"
+                  [listingTileEnum]="listingTileEnum.NUTRITION_MEAL_RAW_MATERIAL_EXPENSE">
+                </app-page-filters-compact>
+							</div>
+
+							<div class="card-cta">
+                <app-button [color]="'accent'" (clicked)="openCreateEditDialog()">
+                  <app-icon [classRoot]="'!text-primary-default'" [icon]="'add-new'"></app-icon>
+                  <span>{{ t('add') }}</span>
+                </app-button>
+							</div>
+						</div>
+					</div>
+				</app-block-info>
+
+				<app-generic-table
+					[cellTemplate]="{
+            date: dateTemplate,
+						action: actionTemplate,
+					}"
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					[length]="totalItems"
+					[data]="data"
+					[columns]="columns"
+					[isFilterEmpty]="isFilterEmpty"
+					[pageIndex]="pageNumber - 1"
+					[isResultItemCountVisible]="true"
+					[columnSortable]="true"
+					[isLoading]="isLoading"
+					[isRowHover]="true">
+				</app-generic-table>
+
+        <ng-template #dateTemplate let-col="colDef" let-index="index" let-row>
+          {{ row.date | parseDateTime }}
+        </ng-template>
+
+				<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+					<app-button [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+						<app-icon [icon]="'more'"></app-icon>
+					</app-button>
+					<mat-menu #menuOptions="matMenu">
+						<app-button [variant]="'menuItem'" (click)="openCreateEditDialog(row)">
+							<app-icon [icon]="'edit'" [classRoot]="'!text-primary-default'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("edit") }}</span>
+						</app-button>
+						<app-button [variant]="'menuItem'" (clicked)="onDeleteItem(row)">
+							<app-icon [icon]="'cross'" [classRoot]="'!text-warn-default'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("delete") }}</span>
+						</app-button>
+					</mat-menu>
+				</ng-template>
+			</app-card>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

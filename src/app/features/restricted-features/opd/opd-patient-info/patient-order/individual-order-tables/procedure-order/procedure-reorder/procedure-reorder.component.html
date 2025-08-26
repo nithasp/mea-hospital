@@ -1,0 +1,98 @@
+<ng-container *transloco="let t; read: 'opd'">
+<app-individual-order-tables
+[isReorder]="true"
+[catalogId]="'service'"
+[title]="'procedure_service'"
+[titleIcon]="'injection'"
+[itemsCount]="rowsData.length"
+[mode]="mode">
+<ng-container slotTable>
+  <app-generic-form-table
+    class="mt-2 catalog-form-table"
+    [isLoading]="isLoading"
+    [columns]="columns"
+    [rawData]="formValues"
+    [formData]="rowsData"
+    [showPaginator]="false"
+    [isFullBorder]="true"
+    [isRowSelectable]="!isPreOrder"
+     [checkboxPosition]="'start'"
+     [isRowClickDisabled]="true"
+     (rowSelectionChanged)="tableRowClicked($event)"
+    [cellTemplate]="{
+    procedure_id: procedureTemplate,
+    assigned_id: assignedTemplate,
+    instruction: instructionTemplate,
+    unit_id: quantityTemplate,
+    severity: severityTemplate,
+    ordered_by : orderedByTemplate,
+    price: priceTemplate,
+  }">
+  </app-generic-form-table>
+</ng-container>
+</app-individual-order-tables>
+
+<ng-template #procedureTemplate let-col="colDef" let-index="index" let-row>
+  <div class="flex flex-col px-3">
+    <span class="text-body3">{{ row.controls.item_name_english.value }}</span>
+    <span class="text-primary-500 text-bold text-body4">{{ row.controls.procedure_item_id.value }}</span>
+  </div>
+</ng-template>
+
+<ng-template #assignedTemplate let-col="colDef" let-index="index" let-row>
+<ng-container *ngIf="row.controls.is_procedure.value || row.controls.is_dental.value; else noProcedure">
+    {{ row.controls.staff_name.value | isEmpty }}
+</ng-container>
+</ng-template>
+
+<ng-template #quantityTemplate let-col="colDef" let-index="index" let-row>
+	{{ (row.controls.item_quantity.value | isEmpty) + (" " + row.controls.unit_name.value | isEmpty) }}
+</ng-template>
+
+<ng-template #instructionTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+  {{ row.controls.instruction.value }}
+</ng-template>
+
+<ng-template #orderedByTemplate let-col="colDef" let-index="index" let-row>
+  {{ row.controls.created_by.value | isEmpty }}
+</ng-template>
+
+<ng-template #severityTemplate let-col="colDef" let-index="index" let-row>
+<!-- <ng-container
+  *ngIf="
+    mode === 'add' ||
+      row.controls.order_item_status.value === patientOrderStatus.PENDING ||
+      !row.controls.order_item_status.value;
+    else severityViewTemplate
+  ">
+  <ng-container *ngIf="!!severityList.length"> -->
+<ng-container *ngIf="!row.controls.is_dental.value; else noProcedure">
+  <app-chip-status
+    [list]="severityList"
+    [isClickable]="false"
+    [size]="'md'"
+    [activeStatusText]="getActiveSeverity(row.controls.severity_id.value)?.value ?? 0"
+    [activeStatus]="getActiveSeverity(row.controls.severity_id.value)?.status ?? 'success'"
+    [activeStatusIconShow]="true"
+    [activeStatusIcon]="getActiveSeverity(row.controls.severity_id.value).iconPrefix ?? 'priority-normal'"
+  >
+  </app-chip-status>
+</ng-container>
+<!-- </ng-container>
+</ng-container>
+
+<ng-template #severityViewTemplate>
+  <app-chip-status [size]="'md'" [isClickable]="false"> </app-chip-status>
+</ng-template> -->
+</ng-template>
+
+<ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+<div class="flex flex-row justify-between">
+    {{ row.controls.price.value | formatPrice }}
+</div>
+</ng-template>
+
+<ng-template #noProcedure>
+<span>-</span>
+</ng-template>
+</ng-container>

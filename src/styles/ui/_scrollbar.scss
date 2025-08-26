@@ -1,0 +1,30 @@
+$scrollbar-size: 4px;
+$scrollbar-radius: 20px;
+$scrollbar-thumb-color: rgba(#666, 0.5);
+$scrollbar-thumb-hover-color: rgba(#666, 1);
+
+::-webkit-scrollbar {
+	width: $scrollbar-size;
+}
+
+::-webkit-scrollbar:horizontal {
+	height: $scrollbar-size;
+}
+
+::-webkit-scrollbar-thumb {
+	background: $scrollbar-thumb-color;
+	border-radius: $scrollbar-radius;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: $scrollbar-thumb-hover-color;
+}
+
+/* mozilla firefox scrollbar */
+html,
+body,
+div,
+section,
+.overflow-auto {
+	scrollbar-width: thin;
+}

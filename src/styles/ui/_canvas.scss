@@ -1,0 +1,13 @@
+:root {
+	.examination-note-canvas {
+		.canvas-container {
+			max-width: 500px;
+
+			canvas {
+				&.lower-canvas, &.upper-canvas {
+					max-width: 500px;
+				}
+			}
+		}
+	}
+}

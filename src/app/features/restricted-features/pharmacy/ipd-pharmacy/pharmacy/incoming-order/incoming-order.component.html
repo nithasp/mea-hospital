@@ -1,0 +1,99 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+  <ng-container *ngIf="!isLoading else loaderTemplate">
+    <app-card>
+      <app-card>
+        <app-block-info>
+          <div slotBlockTitle>
+            <span>{{ t('incoming_order') }}</span>
+          </div>
+          <div slotBlockCta class="flex justify-between">
+            <ng-container *ngIf="activeTab === 'order'">
+              <div class="flex gap-2 items-center">
+                <span class="text-label1 text-primary-900">{{t('billing_status')}} :</span>
+                <span class="text-black">{{billingStatus}}</span>
+              </div>
+            </ng-container>
+          </div>
+          <div class="flex w-full justify-between">
+            <app-tab-links>
+              <ng-container *ngFor="let item of listingTabs">
+                <app-tab-link
+                  [isActive]="activeTab === item.key"
+                  [icon]="item.icon"
+                  (click)="changeTab(item.key)">
+                  <span>{{ t(item.tabName) }}</span>
+                </app-tab-link>
+              </ng-container>
+            </app-tab-links>
+
+            <ng-container *ngIf="activeTab === IPDPharmacyConfig.MED_PROFILE.key">
+              <div class="flex gap-2 items-center">
+                <app-input-slide-toggle
+                [control]="showActiveItems"
+                [title]="t('active_items_only')"
+                (toggleChange)="showActiveItemToggle($event)"></app-input-slide-toggle>
+                <app-button
+									[isDisabled]="isMedProfileLoading || isSavingOrder"
+									[isLoading]="isSavingOrder"
+									(clicked)="addToOrderButtonClicked()">
+                  <app-icon [icon]="'add-new'"></app-icon>
+                  <span>{{ t("add_to_order") }}</span>
+                </app-button>
+              </div>
+            </ng-container>
+
+            <ng-container *ngIf="activeTab === IPDPharmacyConfig.ORDER.key">
+                <div class="flex items-center gap-2">
+                <app-input-date
+                  [control]="inputDate"
+                  (dateChanged)="dateChanges($event)"
+                  [label]="t('date')"
+                  [minDate]="currentDateInputFormate"
+                  [maxDate]="nextWeekDate"
+                  [placeholder]="t('select_date')"
+                  [size]="'sm'"
+
+                  [isSubscript]="false">
+                </app-input-date>
+                <div class="w-[165px]">
+                  <app-select
+                  [isAsyncData]="false"
+                  [options]="itemStatusOptions"
+                  [isSubscript]="false"
+                  [isSearchable]="false"
+                  [isClearable]="false"
+                  [control]="statusControl"
+                  [label]="t('status')"
+                  (selectionChanged)="onPharmacyStatusChanges($event)"
+                  [placeholder]="t('status')">
+                </app-select>
+                </div>
+                </div>
+            </ng-container>
+          </div>
+          <ng-container *ngIf="activeTab === IPDPharmacyConfig.ORDER.key">
+            <app-order [selectedOrderDate]="selectedOrderDate"></app-order>
+          </ng-container>
+
+          <ng-container *ngIf="activeTab === IPDPharmacyConfig.MED_PROFILE.key">
+						<app-med-profile
+							[medProfileRowDisabler]="medProfileRowDisabler"
+							[rowResourceSelection]="rowResourceSelection"
+							[rowSelectionFormatter]="rowSelectionFormatter"
+							[medProfileMedicationOrder]="medProfileMedicationOrder"
+							[dosageFormArray]="dosageFormArray"
+							[isAddToOrder]="isAddToOrder"
+							[isLoading]="isMedProfileLoading"
+							(emitAddToOrder)="addToOrder($event)"
+							(rowSelectionChanged)="handleRowSelectionChanged($event)"
+							(medicationUpdate)="medicationUpdate($event)"
+							(offMedicationEvent)="offMedication($event)"></app-med-profile>
+          </ng-container>
+        </app-block-info>
+      </app-card>
+    </app-card>
+  </ng-container>
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true"></app-loader-content>
+  </ng-template>
+</ng-container>

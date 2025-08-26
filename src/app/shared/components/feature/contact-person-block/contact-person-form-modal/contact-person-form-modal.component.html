@@ -1,0 +1,8 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		(submitted)="saveContactPerson()"
+		[isLoading]="isSaving"
+		[title]="data.isEditMode ? t('Edit Contact Person Info') : t('Add Contact Person Info')">
+		<app-contact-person-form [contactPersonData]="data.selectedContactPerson"></app-contact-person-form>
+	</app-modal>
+</ng-container>

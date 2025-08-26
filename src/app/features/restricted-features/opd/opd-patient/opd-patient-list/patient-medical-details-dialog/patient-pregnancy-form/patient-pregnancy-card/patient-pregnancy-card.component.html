@@ -1,0 +1,70 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-container *ngIf="formData?.length">
+    <div class="space-y-md" class="grid grid-cols-2 gap-2">
+      <ng-container *ngFor="let pregnancyData of formData; let index = index">
+        <div class="border border-accent-200 rounded-sm p-sm">
+          <div class="flex justify-between items-center">
+            <div class="flex flex-row gap-xs items-center">
+              <span class="text-label3 text-accent-500">{{ t('pregnancy_status') }} on {{pregnancyData.updatedAtFormatted}}</span>
+              <app-chip-set [size]="'md'" [iconPrefix]="'status'" [list]="pregnancyData.isActive ? 'Active' : 'Inactive'"
+                [isClickable]="false" [status]="pregnancyData.isActive ? 'active' : 'inactive'">
+              </app-chip-set>
+            </div>
+
+            <div class="flex flex-row gap-xs items-center">
+              <app-button class="border border-accent-200 rounded-xs" [variant]="'icon'" [size]="'md'" (clicked)="onEditClicked(index, pregnancyData)">
+                <app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+              </app-button>
+              <app-button class="border border-accent-200 rounded-xs" [variant]="'icon'" [size]="'md'" (clicked)="onDeleteClicked(index)">
+                <app-icon [icon]="'delete'" [size]="'sm'" [classRoot]="'text-warn-default'"></app-icon>
+              </app-button>
+            </div>
+          </div>
+          <div class="flex space-y-xs my-md justify-between">
+            <div class="flex flex-col justify-end">
+              <ng-container *ngIf="pregnancyData.isPregnant && pregnancyData.isBreastfeeding">
+                <app-text-info [title]="t('status')">
+                    <span class="text-black">{{t("Pregnant")}}, {{t('Breastfeeding')}}</span>
+                </app-text-info>
+              </ng-container>
+
+              <ng-container *ngIf="pregnancyData.isPregnant && !pregnancyData.isBreastfeeding">
+                <app-text-info [title]="t('status')">
+                    <span class="text-black">{{t("Pregnant")}}</span>  
+                </app-text-info>
+              </ng-container>
+
+              <ng-container *ngIf="!pregnancyData.isPregnant && pregnancyData.isBreastfeeding">
+                <app-text-info [title]="t('status')">
+                   <span class="text-black">{{t("Breastfeeding")}}</span> 
+                </app-text-info>
+              </ng-container>
+              
+            </div>
+
+            <div class="flex flex-col">
+              <app-text-info [title]="t('Gestational Age')">
+                  <span class="text-black">{{ pregnancyData?.gestationalAgeInWeeks | isEmpty }} {{pregnancyData?.gestationalAgeInWeeks ? t("Weeks") :  ""}}</span> 
+              </app-text-info>
+            </div>
+            
+            <div>
+              <app-text-info [title]="t('The youngest child\'s age')">
+               <span class="text-black">{{ pregnancyData?.youngestChildAge?.searchText | isEmpty }} {{pregnancyData?.youngestChildAge?.searchText ? t(pregnancyData.youngestChildAgeUnitLabel) : ""}}</span> 
+              </app-text-info>
+            </div>
+          </div>
+          <ng-container *ngIf="pregnancyData?.updatedAt">
+            <app-entity-updated-at-info
+              class="block mt-md"
+              [updatedAt]="pregnancyData?.updatedAt!"
+              [updatedBy]="pregnancyData?.updatedBy!"
+              [borderColor]="'border-transparent'"
+              [isHorizontalSmall]="true"
+              [isVerticalSmall]="true"></app-entity-updated-at-info>
+          </ng-container>
+          
+        </div>
+      </ng-container>
+    </div>
+  </ng-container>

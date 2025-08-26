@@ -1,0 +1,151 @@
+<ng-container *transloco="let t; read: 'inventoryWaitingReceive'">
+	<app-card classRoot="card-table">
+		<app-block-info [isBlockContent]="false">
+			<span slotBlockTitle>{{ t("waiting_receive_list") }}</span>
+		</app-block-info>
+		<section class="pt-4 px-4 mb-0">
+			<app-tab
+				[getActiveTab]="true"
+				(currentActiveTab)="onTabChange($event)"
+				[classRoot]="'tab-boxed'"
+        [tabHeaderClass]="'px-4'"
+        [isNoPaddingBody]="true"
+				[tabs]="tabs"></app-tab>
+		</section>
+
+		<section>
+			<ng-template #pendingListTemplate>
+				<div class="card-top-bar !py-4 !px-0">
+					<div class="flex items-center gap-xs">
+						<app-page-filters 
+            [filterConfig]="filterConfig" 
+            (filtersChanged)="handleFiltersSearch($event)"         
+            (filtersEmpty)="isFilterEmpty = $event" 
+            (filtersReset)="pageFilterReset($event)"       
+            >
+						</app-page-filters>
+						<ng-container *ngIf="filtersComboList.length">
+							<app-filters-combo
+								[filtersConfig]="filtersComboList"
+								(filtersChanged)="handleComboFilters($event)">
+              </app-filters-combo>
+						</ng-container>
+					</div>
+				</div>
+				<app-generic-table
+					[data]="waitingItemList"
+					[columns]="pendingColumns"
+					[cellTemplate]="{ 
+              id: idTemplate, 
+              dispatch_no: dispatchNoTemplate, 
+              action: actionTemplate, 
+          }"
+					[elementId]="'item-list'"
+					[isResultItemCountVisible]="true"
+					[length]="totalItems"
+					[pageIndex]="pageNumber - 1"
+					[showColumnMenuFooter]="true"
+					[isLoading]="isLoading"
+					(pageChanged)="pageChanged($event)">
+				</app-generic-table>
+
+        <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+          <span>{{ index + 1 }}</span>
+        </ng-template>
+
+				<ng-template #dispatchNoTemplate let-col="colDef" let-index="index" let-row>
+					<app-chip-status
+						[activeStatusText]="row.dispatch_no"
+						[activeStatus]="row.priority === 'Urgent' ? 'yellow' : 'neutral'"
+						[isClickable]="false"
+            [size]="'md'"></app-chip-status>
+				</ng-template>
+
+				<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+					<div class="inline-flex gap-1 items-center">
+						<app-button [variant]="'flat'" [color]="'primary'" [size]="'sm'" (clicked)="routeToPendingView(row)">
+							<span>{{ t("view") }}</span>
+						</app-button>
+						<app-button
+							[variant]="'flat'"
+							[customClass]="'!bg-cyan-500'"
+							[size]="'sm'"
+							(clicked)="routeToReceiveDetails(row)">
+							<span>{{ t("receive") }}</span>
+						</app-button>
+						<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+							<app-icon [icon]="'more'"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu">
+							<app-button [variant]="'menuItem'" (clicked)="routeToReject(row)">
+								<app-icon [icon]="'decline-status'" [classRoot]="'!text-warn-default'" [size]="'md'"></app-icon>
+								<span class="text-accent-500 text-label3">{{ t("reject") }}</span>
+							</app-button>
+						</mat-menu>
+					</div>
+				</ng-template>
+
+			</ng-template>
+			<ng-template #completedListTemplate>
+				<div class="card-top-bar !py-4 !px-0">
+					<div class="flex items-center gap-xs">
+						<app-page-filters [filterConfig]="filterConfig" (filtersChanged)="handleFiltersSearch($event)">
+						</app-page-filters>
+						<ng-container *ngIf="filtersComboList.length">
+							<app-filters-combo
+								[filtersConfig]="filtersComboList"
+								(filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+						</ng-container>
+					</div>
+				</div>
+				<app-generic-table
+					[data]="waitingItemList"
+					[columns]="completedColumns"
+					[cellTemplate]="{ 
+            id: idTemplate, 
+            dispatch_no: dispatchNoTemplate, 
+            fulfilment_status: fulfilmentStatusTemplate,
+            action: actionTemplate, 
+          }"
+					[elementId]="'item-list'"
+					[isResultItemCountVisible]="true"
+					[length]="totalItems"
+					[pageIndex]="pageNumber - 1"
+					[showColumnMenuFooter]="true"
+					[isLoading]="isLoading"
+					(pageChanged)="pageChanged($event)">
+				</app-generic-table>
+
+        <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+          <span>{{ index + 1 }}</span>
+        </ng-template>
+
+				<ng-template #dispatchNoTemplate let-col="colDef" let-index="index" let-row>
+					<app-chip-status
+						[activeStatusText]="row.dispatch_no"
+						[activeStatus]="row.priority === inventoryPriorityEnum.URGENT ? 'yellow' : 'neutral'"
+						[isClickable]="false"
+            [size]="'md'"></app-chip-status>
+				</ng-template>
+
+        <ng-template #fulfilmentStatusTemplate let-col="colDef" let-index="index" let-row>
+          <div>
+              <app-chip-status 
+                [activeStatusText]="row.fulfillment_status" 
+                [activeStatus]="statusColor.get(row.fulfillment_status) ?? statusEnum.accent" 
+                [isClickable]="false" [size]="'md'"></app-chip-status>
+          </div>
+      </ng-template>
+
+				<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+					<div class="inline-flex gap-1 items-center">
+						<app-button [variant]="'flat'" [color]="'primary'" [size]="'sm'" (clicked)="routeToCompletedView(row)">
+							<span>{{ t("view") }}</span>
+						</app-button>
+					</div>
+				</ng-template>
+
+			</ng-template>
+		</section>
+	</app-card>
+</ng-container>

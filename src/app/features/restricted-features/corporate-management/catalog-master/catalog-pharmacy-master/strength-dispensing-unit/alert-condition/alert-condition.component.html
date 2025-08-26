@@ -1,0 +1,65 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<div class="grid grid-cols-2 grid-rows-5 gap-4 mt-4">
+		<ng-container *ngFor="let item of alertConditions">
+			<div class="col-span-1 {{ item.row_span }}">
+				<app-individual-alert
+					[title]="item.title"
+					[tip]="item.tip"
+					[footerTemplate]="item.templateRef"
+					[radioData]="radioData"
+					[group]="getAlertConditionName(item.title)"></app-individual-alert>
+			</div>
+		</ng-container>
+	</div>
+
+	<ng-template #drugControlForm>
+		<section class="flex flex-col gap-y-4">
+			<span class="text-accent-400 mt-4">
+				{{ t("form_attachment") + " :" }}
+			</span>
+
+			<div>
+				<app-select
+					[isAsyncData]="true"
+					[excludeSelectedItems]="true"
+					[excludeItems]="[]"
+					[isV2Apis]="true"
+					[isSetDefaultValue]="true"
+					[apiCallV2]="requiredFormApi"
+					[pageConfigV2]="requiredFormFilter"
+					[isSearchable]="true"
+					[isSubscript]="false"
+					[isRequired]="true"
+					[groupBy]="'type'"
+					[label]="t('drug_control')"
+					[placeholder]="t('select_drug_control_type')"
+					[classRoot]="'bg-white'">
+				</app-select>
+			</div>
+			<div class="flex gap-x-2">
+				<app-select
+					[isAsyncData]="true"
+					[excludeSelectedItems]="true"
+					[excludeItems]="[]"
+					[isV2Apis]="true"
+					[isSetDefaultValue]="true"
+					[apiCallV2]="requiredFormApi"
+					[pageConfigV2]="requiredFormFilter"
+					[isSearchable]="true"
+					[isSubscript]="false"
+					[isRequired]="true"
+					[groupBy]="'type'"
+					[label]="t('drug_control')"
+					[placeholder]="t('select_drug_control_type')"
+					[classRoot]="'bg-white'"
+					class="flex-1">
+				</app-select>
+
+				<app-button [variant]="'basic'">
+					<app-icon [icon]="'eye-open'"> </app-icon>
+					{{ t("preview") }}
+				</app-button>
+			</div>
+		</section>
+	</ng-template>
+</ng-container>

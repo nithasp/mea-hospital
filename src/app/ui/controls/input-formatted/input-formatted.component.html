@@ -1,0 +1,24 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<mat-form-field
+		[appearance]="appearance"
+    [ngClass]="{ 'opacity-50 pointer-events-none select-none': isDisabled }"
+		class="{{ classField }} fi-type-{{ type }}"
+		[class.without-subscript]="!isSubscript">
+		<mat-label>{{ label }}</mat-label>
+		<div matPrefix>
+			<ng-content select="[slotPrefix]"></ng-content>
+		</div>
+		<ng-container *ngIf="type === 'age'">
+			<app-input-age 
+        [config]="config" 
+        [formControl]="control" 
+        (dobChanged)="dobHandler($event)"
+      ></app-input-age>
+		</ng-container>
+		<div matSuffix>
+			<ng-content select="[slotSuffix]"></ng-content>
+		</div>
+		<mat-hint>{{ hint }}</mat-hint>
+		<mat-error *ngIf="control.hasError('required')">{{ errorRequired || t("This field is required") }}</mat-error>
+	</mat-form-field>
+</ng-container>

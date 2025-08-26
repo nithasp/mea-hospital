@@ -1,0 +1,200 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-accordion>
+		<app-expansion-panel
+			[isAction]="true"
+			[classRoot]="'!rounded-br-none !rounded-bl-none rounded-tl-[6px] rounded-tr-[6px]'"
+			[expanded]="true"
+			[showToggleButtonBeforeTittle]="true"
+			[tittleLabelClass]="'text-body3'"
+			[togglePosition]="'beforeName'"
+			[borderColor]="statusColor.get(patientAppointmentView.appointment_status.name) ?? StatusEnum.primary"
+			[toggleButtonClass]="'!mr-0 !pr-0'">
+			<div slotTitle class="flex flex-row items-center gap-xs">
+				<span class="border-r px-2 text-label2"
+					>{{ t("appointment_id") }}&nbsp;:&nbsp;{{ patientAppointmentView.id | isEmpty }}</span
+				>
+				<span class="border-r px-2 text-label2">{{ patientAppointmentView.station_name | isEmpty }}</span>
+				<span class="border-r px-2 text-label2">{{ patientAppointmentView.doctor_name | isEmpty }}</span>
+				<div *ngIf="patientAppointmentView.appointment_status.id">
+					<app-chip
+						[class]="'ml-2'"
+						[iconPrefix]="'status'"
+						[size]="'md'"
+						[status]="statusColor.get(patientAppointmentView.appointment_status.name) ?? StatusEnum.primary"
+						[iconSuffix]="
+							patientAppointmentView.appointment_status.name === PatientAppointmentStatusEnum.RESCHEDULED
+								? 'warning-rounded'
+								: undefined
+						"
+						[iconSuffixMessage]="
+							patientAppointmentView.appointment_status.name === PatientAppointmentStatusEnum.RESCHEDULED
+								? patientAppointmentView.rescheduled_note
+								: undefined
+						">
+						{{ patientAppointmentView.appointment_status.name | titlecase }}
+					</app-chip>
+				</div>
+			</div>
+
+			<div slotAction class="flex items-center gap-2">
+				<div class="flex items-center gap-xs">
+					<app-icon [icon]="'appointment'" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-label2 text-accent-500"> {{ patientAppointmentView.appointment_date }}</span>
+				</div>
+				<div class="flex items-center gap-xs">
+					<app-icon [icon]="'time'" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-label2 text-accent-500">
+						{{ patientAppointmentView.appointment_start_time }}-{{ patientAppointmentView.appointment_end_time }}</span
+					>
+				</div>
+				<app-button
+					[variant]="patientAppointmentView.appointment_confirm_status ? 'stroked' : 'flat'"
+					size="sm"
+					[status]="patientAppointmentView.appointment_confirm_status ? 'primary' : 'none'"
+          [isDisabled]="
+          patientAppointmentView.appointment_status.name === PatientAppointmentStatusEnum.REJECTED ||
+          patientAppointmentView.appointment_status.name === PatientAppointmentStatusEnum.REVOKED ||
+          patientAppointmentView.appointment_status.name == PatientAppointmentStatusEnum.MISSED
+        "
+					[customClass]="
+						patientAppointmentView.appointment_confirm_status ? 'w-[22px] !border-cyan-500 !bg-cyan-100' : 'w-[22px]'
+					"
+					(clicked)="confirmAppointment(patientAppointmentView)">
+					<app-icon
+						[icon]="'check'"
+						[size]="'lg'"
+						[class.text-cyan-600]="patientAppointmentView.appointment_confirm_status"
+						[message]="
+							patientAppointmentView.confirmed_date_time
+								? t('confirmed_date_and_time') + ' : ' + (patientAppointmentView.confirmed_date_time ?? '-')
+								: undefined
+						"></app-icon>
+				</app-button>
+				<app-button
+					[elementId]="'accordion-edit'"
+					[class]="'bg-white'"
+					[isDisabled]="
+						!!patientAppointmentView.id &&
+						patientAppointmentView.appointment_status.name !== PatientAppointmentStatusEnum.SCHEDULED &&
+						patientAppointmentView.appointment_status.name !== PatientAppointmentStatusEnum.RESCHEDULED &&
+						patientAppointmentView.appointment_status.name !== PatientAppointmentStatusEnum.MISSED
+					"
+					[variant]="'stroked'"
+					(clicked)="editEventEmit.emit()">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span>
+						{{
+							patientAppointmentView.appointment_status.name === PatientAppointmentStatusEnum.MISSED
+								? t("re_create_apt")
+								: t("Edit")
+						}}</span
+					>
+				</app-button>
+				<app-button
+					[elementId]="'accordion-print'"
+					[class]="'border-r border-accent-200'"
+					[color]="'accent'"
+					[isDisabled]="!patientAppointmentView.id"
+					(clicked)="printEventEmit.emit()">
+					<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+					<span> {{ t("Print") }}</span>
+				</app-button>
+				<app-button [elementId]="'accordion-print'" [variant]="'icon'" (clicked)="deleteEventEmit.emit()">
+					<app-icon
+						class="cursor-pointer"
+						[isDisabled]="
+							!!patientAppointmentView.id &&
+							patientAppointmentView.appointment_status.name !== PatientAppointmentStatusEnum.SCHEDULED &&
+							patientAppointmentView.appointment_status.name !== PatientAppointmentStatusEnum.RESCHEDULED
+						"
+						[size]="'lg'"
+						[icon]="'delete'"
+						[classRoot]="'text-warn-default'"></app-icon>
+				</app-button>
+			</div>
+
+			<section class="flex items-center">
+				<app-chip [class]="'border-r border-accent-200 ml-2 pr-2'" [size]="'md'" [status]="StatusEnum.success">
+					{{ appointmentTypeEnumName }}
+				</app-chip>
+				<span class="ml-2"> {{ t("apt_note") }}: {{ patientAppointmentView.appointment_note | isEmpty }} </span>
+			</section>
+			<hr class="w-full mt-2" />
+
+			<section class="flex flex-row items-center mt-2 gap-xs">
+				<span class="ml-2 border-r border-accent-200 pr-2">{{ patientAppointmentView.hospital_name | isEmpty }}</span>
+				<span class="ml-2 border-r border-accent-200 pr-2">{{ patientAppointmentView.department_name | isEmpty }}</span>
+				<span class="ml-2 border-r border-accent-200 pr-2"
+					>{{ t("station_contact_no") }}&nbsp;:&nbsp;{{ patientAppointmentView.station_contact_number | isEmpty }}</span
+				>
+				<span class="ml-2">{{ t("room") }}&nbsp;:&nbsp;{{ (patientAppointmentView?.room_details?.title ?? patientAppointmentView.room_name) | isEmpty }}</span>
+				<span class="ml-2">{{ t("appointment_source") }}&nbsp;:&nbsp;{{ appointmentSource | isEmpty }}</span>
+			</section>
+			<hr class="w-full mt-2" />
+			<div class="flex flex-col gap-y-lg overflow-auto" *ngIf="!isPatientOrderLoading; else placedOrderLoading">
+				<div class="px-2" *ngIf="!!placedPatientOrderForm.controls.radiology.controls.items.length">
+					<app-radiology-reorder
+						[radiologyForm]="placedPatientOrderForm.controls.radiology"
+						[isPreOrder]="true"
+						[mode]="'edit'"
+						[severityList]="severityList"></app-radiology-reorder>
+				</div>
+
+				<div class="px-2" *ngIf="!!placedPatientOrderForm.controls.lab.controls.items.length">
+					<app-lab-reorder
+						[labForm]="placedPatientOrderForm.controls.lab"
+						[mode]="'edit'"
+						[severityList]="severityList"
+						[isPreOrder]="true"
+						[outletsList]="outletsList"></app-lab-reorder>
+				</div>
+
+				<div class="px-2" *ngIf="!!placedPatientOrderForm.controls.nutrition.controls.items.length">
+					<app-nutrition-meal-reorder
+						[nutrionForm]="placedPatientOrderForm.controls.nutrition"
+						[mode]="'edit'"
+						[isPreOrder]="true"></app-nutrition-meal-reorder>
+				</div>
+
+				<div class="px-2" *ngIf="!!placedPatientOrderForm.controls.procedure.controls.items.length">
+					<app-procedure-reorder
+						[procedureForm]="placedPatientOrderForm.controls.procedure"
+						[mode]="'edit'"
+						[severityList]="severityList"
+						[masterTypes]="masterTypes"
+						[isPreOrder]="true"
+						[staffTypes]="staffTypes"></app-procedure-reorder>
+				</div>
+
+				<div class="px-2" *ngIf="!!placedPatientOrderForm.controls.supply.controls.items.length">
+					<app-supply-reorder
+						[supplyForm]="placedPatientOrderForm.controls.supply"
+						[mode]="'edit'"
+						[isPreOrder]="true"
+						[outletsList]="outletsList"></app-supply-reorder>
+				</div>
+
+				<div class="px-2" *ngIf="!!placedPatientOrderForm.controls.medication.controls.items.length">
+					<app-medication-reorder
+						[medicationForm]="placedPatientOrderForm.controls.medication"
+						[mode]="'edit'"
+						[isPreOrder]="true"
+						[outletsList]="outletsList"></app-medication-reorder>
+				</div>
+			</div>
+			<ng-template #placedOrderLoading>
+				<app-loader-content [isLoading]="true" class="min-h-[270px]"></app-loader-content>
+			</ng-template>
+		</app-expansion-panel>
+	</app-accordion>
+	<ng-container *ngIf="patientAppointmentView.id">
+		<app-update-at-info-v2
+			[borderColor]="
+				'border-status-' + (statusColor.get(patientAppointmentView.appointment_status.name) ?? StatusEnum.primary)
+			"
+			[border]="'bg-white rounded-br-[6px] rounded-bl-[6px]'"
+			[updatedAt]="patientAppointmentView.updated_at"
+			[updatedBy]="patientAppointmentView.updated_by_name">
+		</app-update-at-info-v2>
+	</ng-container>
+</ng-container>

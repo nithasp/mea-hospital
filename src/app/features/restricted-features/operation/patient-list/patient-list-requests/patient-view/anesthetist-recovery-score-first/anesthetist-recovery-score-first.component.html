@@ -1,0 +1,72 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div class="space-y-2">
+    <div>
+      <app-table-base [columns]="[
+					'Time',
+					'Activity',
+					'Respiration',
+					'Circulation',
+					'Consciousness',
+					'SpO2 / Color',
+					'Total  Score',
+					''
+				]" [elementId]="'opd-basic-table'" [classRoot]="'basic-table opd-basic-table'">
+        <ng-container *ngFor="let control of basicFormArray.controls; let i = index">
+          <tr>
+            <td class="min-w-[200px]">
+              <app-input-time [control]="control.controls.vitals.controls.time.controls.value" [isLabel]="false"
+                [classField]="'borderless input-w-tiny inc-dec-remover'" [isSubscript]="false" placeholder="Select Time"
+                [format]="24"></app-input-time>
+            </td>
+            <td class="min-w-[200px]">
+              <app-input-text [type]="'number'" [control]="control.controls.vitals.controls.activity.controls.value"
+                [placeholder]="'0'" [isSubscript]="false"
+                [classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+            </td>
+            <td class="min-w-[200px]">
+              <app-input-text [type]="'number'" [control]="control.controls.vitals.controls.respiration.controls.value"
+                [placeholder]="'0'" [isSubscript]="false"
+                [classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+            </td>
+            <td class="min-w-[200px]">
+              <app-input-text [type]="'number'" [control]="control.controls.vitals.controls.circulation.controls.value"
+                [placeholder]="'0'" [isSubscript]="false"
+                [classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+            </td>
+            <td class="min-w-[200px]">
+              <app-input-text [type]="'number'"
+                [control]="control.controls.vitals.controls.consciousness.controls.value" [placeholder]="'0'"
+                [isSubscript]="false" [classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+            </td>
+            <td class="min-w-[200px]">
+              <app-input-text [type]="'number'" [control]="control.controls.vitals.controls.spO2.controls.value"
+                [placeholder]="'0'" [isSubscript]="false"
+                [classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+            </td>
+            <td class="min-w-[200px]">
+              <div class="input-style">{{ control.value.vitals | sumAnesthetistRecoveryScore }}</div>
+              <!-- <app-input-text
+								[type]="'text'"
+								[control]="control.controls.vitals.controls.total.controls.value"
+								[placeholder]="t('Auto-calculated')"
+								[isSubscript]="false"
+								[classField]="'input-w-tiny inc-dec-remover'"></app-input-text> -->
+            </td>
+            <td>
+              <app-button (clicked)="onControlRemoved(control, i)" [size]="'sm'" [variant]="'flat'" [status]="'neutral'"
+                classRoot="square-action-button">
+                <app-icon [icon]="'cross'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+              </app-button>
+            </td>
+          </tr>
+        </ng-container>
+      </app-table-base>
+    </div>
+  </div>
+  <div>
+    <app-button [variant]="'dashed'" class="w-full" classRoot="w-full background-white" (clicked)="onAddItem()">
+      <app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+      <span class="text-accent-default">{{ t("Add Time Slot") }}</span>
+    </app-button>
+  </div>
+</ng-container>

@@ -1,0 +1,23 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <section class="mt-4 p-2">
+    <app-tab-links class="inline-flex" [appearance]="'boxed'">
+      <app-tab-link-v2 *ngFor="let item of listingTabList" [isActive]="activeTab === item.key"
+        (clicked)="handleClickTab(item.key)">
+        <span>{{ item.label }}</span>
+      </app-tab-link-v2>
+    </app-tab-links>
+  </section>
+
+  <section class="bg-white">
+    <ng-container *ngIf="organizationId$ | async as organizationId">
+      <ng-container [ngSwitch]="activeTab">
+        <ng-container *ngSwitchCase="TAB.PHYSICAL_EXAM_AND_HISTORY">
+          <app-physical-exam-and-history [organizationId]="organizationId"></app-physical-exam-and-history>
+        </ng-container>
+        <ng-container *ngSwitchCase="TAB.INITIAL_PATIENT_ASSESSMENT_FORM">
+          <app-initial-patient-assessment-form [organizationId]="organizationId"></app-initial-patient-assessment-form>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </section>
+</ng-container>

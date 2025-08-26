@@ -1,0 +1,137 @@
+<section *transloco="let t; read: 'wardSetup'">
+	<app-dialog [isLoading]="isLoading" [icon]="'admission'" [templateContent]="content" [templateFooter]="footer"
+		[title]="t('add/view/edit_bed_details')">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<p>{{t('do_you_want_to')}}&nbsp;{{t('add/view/edit_bed_details')}} ?</p>
+		<form class="border-y border-hr pt-1" [formGroup]="bedForm">
+			<div class="grid-form grid-cols-3 gap-x-1">
+				<app-select #hospital [elementId]="'Hospital'" [isAsyncData]="true" [isRequired]="true"
+					[label]="t('Hospital') + ' :'" [control]="bedForm.controls.hospital" [placeholder]="t('Hospital')"
+					(selectionChanged)="hospitalSelectionChanges($event)" [apiCall]="hospitalListApi" [isSetDefaultValue]="true"
+					[setInitialValueAsDefault]="true" (getInitialValueSet)="onHospitalInitialValueSet($event)"
+					[isSearchable]="true">
+				</app-select>
+
+				<app-select #building [label]="'Building'" [isSearchable]="false" [options]="buildingOption" [isRequired]="true"
+					[isAsyncData]="false" [control]="bedForm.controls.building" (selectionChanged)="buildingSelection($event)"
+					[isReset]="resetBuildingFlag" [elementId]="'building'" [placeholder]="'Building'" class="w-full">
+				</app-select>
+				<app-select #floor [isAsyncData]="false" [label]="'Floor'" [isRequired]="true"
+					[control]="bedForm.controls.floor" [isSearchable]="false" [options]="floorOption" [isReset]="resetFloorFlag"
+					[placeholder]="'Floor'" (selectionChanged)="floortSelectedChanges($event)" class="w-full">
+				</app-select>
+
+				<app-select #department [elementId]="'Department'" [control]="bedForm.controls.department" [isAsyncData]="true"
+					[isSearchable]="true" [isRequired]="true" [isSetDefaultValue]="true" [apiCall]="departmentListApi"
+					(selectionChanged)="departmentSelectionChanges($event)" [isReset]="resetDepartmentFlag"
+					[label]="t('Department')" [placeholder]="t('Department')">
+				</app-select>
+
+				<app-select [elementId]="'ward'" [isAsyncData]="false" [isSearchable]="true" [isRequired]="true"
+					[options]="wardOption" (selectionChanged)="wardSelected($event)" [isSetDefaultValue]="true"
+					[label]="t('Ward')" [control]="bedForm.controls.ward" [placeholder]="t('Ward')">
+				</app-select>
+
+				<app-text-info class="pl-4" [title]="t('Nurse Station :')">{{ bedForm.value.nurse_station | isEmpty
+					}}</app-text-info>
+				<!-- // -->
+				<app-text-info class="pl-4" [title]="t('Room Type :')">{{ bedForm.value.room_type | isEmpty }}</app-text-info>
+				<app-select #roomList [isRequired]="true" [apiCallV2]="roomListApi" [isV2Apis]="true"
+					[control]="bedForm.controls.room_no" [pageConfigV2]="roomNoListFilter"
+					(selectionChanged)="roomNoSelection($event)" [isAsyncData]="true" [elementId]="'Room No'"
+					[label]="t('Room No')" [placeholder]="t('Room No')" [isSearchable]="true"></app-select>
+
+				<app-text-info class="pl-4" [title]="t('Room ID :')">{{ bedForm.value.room_id | isEmpty }}</app-text-info>
+
+				<!-- // -->
+
+			</div>
+			<div class="grid-form grid-cols-2 gap-form mt-1">
+				<div class="block-info w-auto" style="width: 30vw;">
+					<div class="!block block-header mt-1">
+						<app-input-range-slider [control]="bedForm.controls.bed_duration" [classRoot]="'w-[90%] range-slider'"
+							[sliderTitle]="''" [sliderEndRange]="hours" [hideSliderLabels]="true" [bedValues]="sliderData"
+							[showInputBoxes]="false">
+						</app-input-range-slider>
+					</div>
+				</div>
+				<div class="flex" style="padding-left: 8em">
+					<app-icon [icon]="'info'" [color]="'primary'"></app-icon>
+					<span class="font-medium mx-2 text-primary-900 text-label1">
+						{{t("having_the_bed_beyond_the_selected_hours")}} <br>
+						{{t("full_day's_charges_will_be_applied")}}
+					</span>
+				</div>
+			</div>
+			<div class="grid-form grid-cols-3 gap-form mt-2">
+				<app-input-text [elementId]="'Bed No'" [control]="bedForm.controls.bed_no" [type]="'string'"
+					[placeholder]="t('Bed No') + ' :'" [label]="t('Bed No') + ' :'">
+				</app-input-text>
+
+				<app-text-info [title]="t('Bed ID :')">{{ bedForm.value.bed_id | isEmpty }}</app-text-info>
+				<!-- // -->
+
+				<app-select [elementId]="'Bed Daily Charge'" [isSearchable]="true" [isAsyncData]="true"
+					[optionTemplateRef]="optionTemplateRef"
+					[label]="t('Bed Daily Charge') + ' :'" [isV2Apis]="true" [apiCallV2]="bedChargeApi"
+					[pageConfigV2]="pageConfigService" (selectionChanged)="dailyChargeSelectionChanges($event)"
+					[control]="bedForm.controls.bed_daily_charge" [placeholder]="t('Bed Daily Charge') + ' :'">
+				</app-select>
+
+				<app-select [elementId]="'Bed Nursing Charge'" [isSearchable]="true" [isAsyncData]="true"
+					[optionTemplateRef]="optionTemplateRef"
+					[label]="t('Bed Nursing Charge') + ' :'" [isV2Apis]="true" [apiCallV2]="bedChargeApi"
+					[pageConfigV2]="pageConfigService" (selectionChanged)="nurseChargeSelectionChanges($event)"
+					[control]="bedForm.controls.bed_nursing_charge" [placeholder]="t('Bed Nursing Charge') + ' :'">
+				</app-select>
+
+				<app-select [elementId]="'Bed Hospital Charge'" [isSearchable]="true"
+					[optionTemplateRef]="optionTemplateRef"
+					(selectionChanged)="hospitalChargeSelectionChanges($event)" [isAsyncData]="true"
+					[label]="t('Bed Hospital Charge') + ' :'" [isV2Apis]="true" [apiCallV2]="bedChargeApi"
+					[pageConfigV2]="pageConfigService" [control]="bedForm.controls.bed_hospital_charge"
+					[placeholder]="t('Bed Hospital Charge') + ' :'">
+				</app-select>
+
+				<app-select [elementId]="'Bed Other Charge'" [isSearchable]="true" [isV2Apis]="true" [apiCallV2]="bedChargeApi"
+					[optionTemplateRef]="optionTemplateRef"
+					[pageConfigV2]="pageConfigService"  (selectionChanged)="otherChargeSelectionChanges($event)"
+					[isAsyncData]="true" [label]="t('Bed Other Charge') + ' :'" [control]="bedForm.controls.bed_other_charge"
+					[placeholder]="t('Bed Other Charge') + ' :'">
+				</app-select>
+
+        <ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+          <div class="flex flex-col my-1">
+            <span class="text-body3">{{ item?.data.item_id }}</span>
+            <span class="text-primary-500 text-bold text-body4">{{ item?.data.item_name_english }}</span>
+          </div>
+        </ng-template>
+
+				<app-input-slide-toggle class="mb-4" [control]="bedForm.controls.is_active"
+					[title]="t('active_status')"></app-input-slide-toggle>
+
+			</div>
+		</form>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex w-full mb-5 mr-4 justify-between">
+			<div>
+				<!-- <app-update-at-info-v2 *ngIf="!!data.isEditMode && !!data.id" [updatedAt]="updated_at" [updatedBy]="updated_by">
+				</app-update-at-info-v2> -->
+			</div>
+			<section class="flex gap-cta">
+				<app-button [mat-dialog-close]="false" [color]="'accent'">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("cancel") }}</span>
+				</app-button>
+				<app-button (clicked)="!!data.isEditMode && !!data.id ? update() : create()" [isLoading]="isLoading">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</section>
+		</div>
+	</ng-template>
+</section>

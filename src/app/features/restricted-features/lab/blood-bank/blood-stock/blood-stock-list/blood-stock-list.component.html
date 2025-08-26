@@ -1,0 +1,116 @@
+<ng-container *transloco="let t; read: 'labBloodBank'">
+	<app-error-handler (reloadPage)="loadbloodStockList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar">
+				<div class="flex items-center gap-xs">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						(filtersReset)="pageFilterReset($event)"
+						[filterFormData]="sessionFilterData"
+						(filtersEmpty)="isFilterEmpty = $event"
+						[listingTileEnum]="listingTileEnum.CORPORATE_MANAGMENT_INCOME_TYPE">
+					</app-page-filters>
+
+					<div *ngIf="filtersComboList.length">
+						<app-filters-combo
+							[activeFilter]="activeFilter"
+							[filtersConfig]="filtersComboList"
+							[filtersReset]="resetBtnFilter.value"
+							(filtersChanged)="handleComboFilters($event)">
+						</app-filters-combo>
+					</div>
+				</div>
+
+				<div class="card-cta">
+					<app-button [color]="'primary'" (clicked)="openBloodStockCreate()">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("add_blood_stock") }}</span>
+					</app-button>
+				</div>
+			</div>
+
+			<app-generic-table
+				[cellTemplate]="{
+          status: statusTemplate,
+          note: noteTemplate,
+          action: reserveActionTemplate,
+          menuAction: menuActionTemplate,
+        }"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[columns]="columns"
+				[data]="bloodStockListData"
+				[isFilterEmpty]="isFilterEmpty"
+				[isResultItemCountVisible]="true"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[length]="totalItems"
+				[pageIndex]="pageNumber - 1">
+			</app-generic-table>
+		</app-card>
+	</app-error-handler>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[size]="'md'"
+			[activeStatusIcon]="'status'"
+			[activeStatusIconShow]="true"
+			[activeStatusText]="t(row.stock_status?.toLowerCase())"
+			[activeStatus]="
+				row.stock_status == bloodBankStatusEnum.AVAILABLE
+					? statusEnum.active
+					: row.stock_status == bloodBankStatusEnum.EXPIRED
+					? statusEnum.inactive
+					: statusEnum.accent
+			"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+		<div *ngIf="row.stock_note || row.returned_note || row.stock_status == bloodBankStatusEnum.DISPOSED">
+			<app-notes-dialog [itemIndex]="index" [notesFrom]="bloodBankStatusEnum.AVAILABLE" [notesData]="row">
+			</app-notes-dialog>
+		</div>
+		<app-button
+			[variant]="'icon'"
+			[size]="'md'"
+			[isDisabled]="true"
+			*ngIf="!row.stock_note && !row.returned_note && row.stock_status != bloodBankStatusEnum.DISPOSED">
+			<app-icon [icon]="'note'" [size]="'sm'"></app-icon>
+		</app-button>
+	</ng-template>
+
+	<ng-template #reserveActionTemplate let-col="colDef" let-index="index" let-row>
+		<app-button
+			[isDisabled]="row.stock_status == bloodBankStatusEnum.EXPIRED || row.stock_status == bloodBankStatusEnum.DISPOSED"
+			[size]="'sm'"
+			[color]="'primary'"
+			(clicked)="openReserveBlood(row)">
+			<span>{{ t("reserve") }}</span>
+		</app-button>
+	</ng-template>
+
+	<ng-template #menuActionTemplate let-col="colDef" let-index="index" let-row>
+		<app-button
+			*ngIf="row.is_active != -1"
+			[color]="'primary'"
+			[matMenuTriggerFor]="menuOptions"
+			[variant]="'icon'"
+			[ngClass]="{ 'pointer-events-none': row.stock_status == bloodBankStatusEnum.DISPOSED }"
+			[isDisabled]="row.stock_status == bloodBankStatusEnum.DISPOSED">
+			<app-icon [icon]="'more'"></app-icon>
+		</app-button>
+		<mat-menu #menuOptions="matMenu">
+			<app-button [variant]="'menuItem'" (clicked)="openBloodStockCreate(true, row.id)">
+				<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("edit") }}</span>
+			</app-button>
+
+			<app-button [variant]="'menuItem'" (clicked)="openBloodDispose(row.id)">
+				<app-icon [icon]="'brush'" [size]="'sm'"></app-icon>
+				<span class="text-accent-500">{{ t("disposed") }}</span>
+			</app-button>
+		</mat-menu>
+	</ng-template>
+</ng-container>

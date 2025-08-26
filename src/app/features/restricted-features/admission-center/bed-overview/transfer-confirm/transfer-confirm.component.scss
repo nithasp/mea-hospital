@@ -1,0 +1,14 @@
+::ng-deep {
+	.transfer-confirm {
+		.mat-mdc-dialog-content {
+            max-height: none !important;
+        }
+
+        .popover-content .custom-inner{
+            padding: 5px !important;
+            background-color: black !important;
+            color: white !important;
+            border-radius: 0.5em !important;
+        }
+	}
+}

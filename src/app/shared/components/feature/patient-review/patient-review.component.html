@@ -1,0 +1,34 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div form class="patient-review-sidebar {{ isExpand ? '!w-[228px]' : '' }}" [ngClass]="{ expand: isExpand }">
+		<div class="sidebar-header-wrapper flex flex-col items-center">
+			<div class="sidebar-header">
+				<app-icon [icon]="'i-card'" [size]="'lg'" *ngIf="isPatientReview"></app-icon>
+				<h1 class="text-body1 font-medium sidebar-title flex-shrink-0">
+					{{ sidebarTitle ? sidebarTitle : t("patient_review") }}
+				</h1>
+				<span class="review-sidebar-toggle" (click)="toggleHandle()" *ngIf="isExpandToggle">
+					<app-icon [icon]="'drop-down'" [size]="'xl'" class="toggle-icon"></app-icon>
+				</span>
+			</div>
+			<div class="sidebar-header-cta px-sm" *ngIf="isPatientReview">
+				<app-patient-review-timeline
+					[patientId]="patientId"
+					[visitId]="visitId"
+					(selectedVisitId)="onLoadVisitTreatments($event)"></app-patient-review-timeline>
+			</div>
+		</div>
+
+		<div class="patient-review-timeline-summary" *ngIf="!isExpand">
+			<div class="summary-opd">
+				<span class="summary-icon summary-opd-icon"> {{ t('opd') }} </span>
+			</div>
+			<div class="summary-ipd">
+				<span class="summary-icon summary-ipd-icon"> {{ t('ipd') }} </span>
+			</div>
+		</div>
+	</div>
+
+	<ng-template #defaultNoResultTmpl>
+		<app-block-empty icon="warning"></app-block-empty>
+	</ng-template>
+</ng-container>

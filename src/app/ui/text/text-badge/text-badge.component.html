@@ -1,0 +1,13 @@
+<div
+	matRipple
+	[matRippleDisabled]="!isClickable"
+	class="{{ isIcon ? 'icon-size-' + size : 'size-' + size }} text-badge-root status-{{ status }} {{ classRoot }}"
+	[class.with-rounded]="isRounded"
+	[class.with-inverse]="isInverse"
+	[class.with-border]="isBorder"
+	[class.with-clickable]="isClickable"
+	(click)="onClick($event)"
+	[matTooltipPosition]="tooltipPosition"
+	[matTooltip]="tooltip">
+	<ng-content></ng-content>
+</div>

@@ -1,0 +1,18 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-dialog
+		[templateFooter]="footer"
+		[description]="data.description ? (data.description | async) : t('')"
+		[icon]="data.icon ?? ''"
+		[status]="data.confirmText === HOLD ? 'purple' : 'alert'"
+		[title]="data.title ? (data.title | async) : t('')">
+	</app-dialog>
+	<ng-template #footer>
+		<app-button [type]="'button'" (clicked)="onClose()" [variant]="'stroked'">
+			<span>{{ t("Close") }}</span>
+		</app-button>
+		<app-button (clicked)="onClicked()" [isDisabled]="isDeleting" [isLoading]="isDeleting" 
+		[classRoot]="data.confirmText === HOLD ? '!bg-purple-default' : '!bg-yellow-default'">
+			<span>{{ data.confirmText ? t(data.confirmText) : t("") }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

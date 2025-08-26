@@ -1,0 +1,14 @@
+<ng-container *transloco="let t; read: 'kiosk'">
+	<div class="flex items-center gap-xs pt-4" style="justify-content: center">
+		<img src="assets/images/cancel-circle.png" />
+	</div>
+
+	<p class="text-h1 pt-4" style="text-align: center; color: orange">{{ t("not_found_message") }}</p>
+	<p class="text-h1 pt-4" style="text-align: center; color: orange">{{ t("contact_officer_message") }}</p>
+
+	<div class="flex items-center gap-xs pt-8" style="justify-content: center">
+		<app-button [classRoot]="'!bg-orange-default'" (clicked)="goPageMain()" [variant]="'basic'" [size]="'lg'">
+			<span class="font-medium custom-text-white">{{ t("done_not_found") }}</span>
+		</app-button>
+	</div>
+</ng-container>

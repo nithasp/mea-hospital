@@ -1,0 +1,104 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<div class="bg-card" *ngIf="!isEdit">
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">{{ t("placed_orders_sheet") }}</div>
+
+			<div slotBlockCta>
+				<app-date-navigator
+					[minDate]="admissionStartDate"
+					[maxDate]="currentDate"
+					(dateChanged)="handleDateChange($event)"
+				></app-date-navigator>
+			</div>
+
+			<div class="flex flex-col space-y-md">
+				<div class="flex flex-row gap-x-sm items-center">
+					<app-generic-table
+						class="h-[calc(100vh-21rem)]"
+						[columns]="columns"
+						[data]="placedOrdersList"
+						[elementId]="'patient-order-fav'"
+						[isLoading]="isLoading"
+						[isResultItemCountVisible]="true"
+						[length]="totalItems"
+						[pageIndex]="pageNumber - 1"
+            [isFullBorder]="true"
+						[cellTemplate]="{
+							orderDateTime: orderDateTimeTemplate,
+							oneDay: oneDayTemplate,
+							continue: continueTemplate,
+							doctor: doctorTemplate,
+						}"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)">
+					</app-generic-table>
+
+				<ng-template #orderDateTimeTemplate let-col="colDef" let-index="index" let-row>
+    <div class="flex flex-row items-center gap-xxs">
+    <span>{{ row.parent_order_date ? row.parent_order_date : row.order_date }}</span>
+    </div>
+</ng-template>
+
+
+					<ng-template #oneDayTemplate let-col="colDef" let-index="index" let-row>
+						<section class="flex flex-col">
+							<app-radiology-order-sheet [isViewMode]="isViewMode" [orders]="row.radiology" [module]="module" [orderDate]="row.order_date" (editOrder)="handleEditOrder($event,'radiology')" (deleteOrder)="handleDeleteOrder($event)"></app-radiology-order-sheet>
+							<app-lab-order-sheet [isViewMode]="isViewMode" [orders]="row.lab" [module]="module" (editOrder)="handleEditOrder($event,'lab')" (deleteOrder)="handleDeleteOrder($event)"></app-lab-order-sheet>
+							<app-medication-order-sheet [isViewMode]="isViewMode" [orders]="row.medication" [module]="module" (editOrder)="handleEditOrder($event,'medication')" (deleteOrder)="handleDeleteOrder($event)"></app-medication-order-sheet>
+							<app-supply-order-sheet [isViewMode]="isViewMode" [orders]="row.supply" [module]="module" (editOrder)="handleEditOrder($event,'supply')" (deleteOrder)="handleDeleteOrder($event)"></app-supply-order-sheet>
+							<app-procedure-order-sheet [isViewMode]="isViewMode" [orders]="row.procedure" [module]="module" (editOrder)="handleEditOrder($event,'service')" (deleteOrder)="handleDeleteOrder($event)" ></app-procedure-order-sheet>
+							<app-nutrition-order-sheet [isViewMode]="isViewMode" [orders]="row.nutrition" [module]="module" (editOrder)="handleEditOrder($event,'nutrition')" (deleteOrder)="handleDeleteOrder($event)"></app-nutrition-order-sheet>
+							<app-custom-order-sheet [isViewMode]="isViewMode" [orders]="row.customs" [module]="module" (editOrder)="handleEditOrder($event,'custom')" (deleteOrder)="handleDeleteOrder($event)"></app-custom-order-sheet>
+						</section>
+					</ng-template>
+
+					<ng-template #continueTemplate let-col="colDef" let-index="index" let-row>
+						<section class="flex flex-col">
+							<app-radiology-order-sheet [isViewMode]="isViewMode" [orders]="row.radiology" [orderDate]="row.order_date" [viewType]="orderTypeEnum.CONTINUE" [module]="module"
+								(editOrder)="handleEditOrder($event,'radiology')" (deleteOrder)="handleDeleteOrder($event)"
+								(offMode)="handleContinueOffMode($event)"></app-radiology-order-sheet>
+							<app-lab-order-sheet [isViewMode]="isViewMode" [orders]="row.lab" [viewType]="orderTypeEnum.CONTINUE" [module]="module" (editOrder)="handleEditOrder($event,'lab')"
+								(deleteOrder)="handleDeleteOrder($event)" (offMode)="handleContinueOffMode($event)"></app-lab-order-sheet>
+							<app-medication-order-sheet [isViewMode]="isViewMode" [orders]="row.medication" [viewType]="orderTypeEnum.CONTINUE" [module]="module"
+								(editOrder)="handleEditOrder($event,'medication')" (deleteOrder)="handleDeleteOrder($event)"
+								(offMode)="handleContinueOffMode($event)"></app-medication-order-sheet>
+							<app-supply-order-sheet [isViewMode]="isViewMode" [orders]="row.supply" [viewType]="orderTypeEnum.CONTINUE" [module]="module"
+								(editOrder)="handleEditOrder($event,'supply')" (deleteOrder)="handleDeleteOrder($event)"
+								(offMode)="handleContinueOffMode($event)"></app-supply-order-sheet>
+							<app-procedure-order-sheet [isViewMode]="isViewMode" [orders]="row.procedure" [viewType]="orderTypeEnum.CONTINUE" [module]="module"
+								(editOrder)="handleEditOrder($event,'service')" (deleteOrder)="handleDeleteOrder($event)"
+								(offMode)="handleContinueOffMode($event)"></app-procedure-order-sheet>
+							<app-nutrition-order-sheet [isViewMode]="isViewMode" [orders]="row.nutrition" [viewType]="orderTypeEnum.CONTINUE" [module]="module"
+								(editOrder)="handleEditOrder($event,'nutrition')"
+                (offMode)="handleContinueOffMode($event)"
+								(deleteOrder)="handleDeleteOrder($event)"></app-nutrition-order-sheet>
+							<app-custom-order-sheet [isViewMode]="isViewMode" [orders]="row.customs" [viewType]="orderTypeEnum.CONTINUE" [module]="module"
+                (editOrder)="handleEditOrder($event,'custom')"
+								(deleteOrder)="handleDeleteOrder($event)"
+                (offMode)="handleContinueOffMode($event)"
+                 ></app-custom-order-sheet>
+						</section>
+					</ng-template>
+
+					<ng-template #doctorTemplate let-col="colDef" let-index="index" let-row>
+						<div class="flex flex-col gap-xs">
+              <div *ngIf="row.onbehalf_doctor">
+                {{ row.onbehalf_doctor }}
+                <div *ngIf="row.created_by_name != (row.onbehalf_doctor).split('.')[1]?.trim()">{{row.created_by_name}} <span
+                    class="text-primary-default"> {{t('on_behalf_of')}}</span></div>
+              </div>
+              <div *ngIf="!row.onbehalf_doctor">
+                {{row.created_by_name}}
+              </div>
+							<!-- <span>On behalf of</span> -->
+						</div>
+					</ng-template>
+				</div>
+			</div>
+		</app-block-info>
+	</div>
+
+	<div class="bg-card" *ngIf="isEdit">
+		<app-placed-orders-sheet-edit [editData]="editData" [type]="typeToEdit" (editDone)="editMode($event)"></app-placed-orders-sheet-edit>
+	</div>
+</ng-container>

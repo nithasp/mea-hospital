@@ -1,0 +1,195 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <div class="border-[1px] border-accent-200 mr-6 rounded">
+    <section class="h-full flex w-full">
+      <div class="border-r-[1px] border-r-accent-200 flex flex-col w-[168px] h-full bg-primary-highlight">
+        <div
+          class="text-primary-900 text-label3 w-full flex !min-h-[36px] border-b-[1px] border-b-accent-200 justify-center items-center">
+          <span class="text-primary-900 text-label3">
+            {{ t("Urine") }}
+          </span>
+        </div>
+        <div
+          class="text-primary-900 text-label3 w-full !min-h-[36px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <span class="text-primary-900 text-label3">
+            {{ t("Stool") }}
+          </span>
+        </div>
+        <div
+          class="text-primary-900 text-label3 w-full !min-h-[36px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <span class="text-primary-900 text-label3"> {{ t("Diet") }}. </span>
+        </div>
+        <div
+          class="text-primary-900 text-label3 w-full !min-h-[36px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <span class="text-primary-900 text-label3">
+            {{ t("Wt.(kg)") }}
+          </span>
+        </div>
+        <div
+          class="text-primary-900 text-label3 w-full !min-h-[36px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <span class="text-primary-900 text-label3">
+            {{ t("Ht.(cm)") }}
+          </span>
+        </div>
+        <div
+          class="text-primary-900 text-label3 w-full !min-h-[36px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <span class="text-primary-900 text-label3">
+            {{ t("BMI") }}
+          </span>
+        </div>
+        <div
+          class="text-primary-900 text-label3 w-full !min-h-[36px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <span class="text-primary-900 text-label3">
+            {{ t("BSA") }}
+          </span>
+        </div>
+        <div
+          class="text-primary-900 text-label1 w-full !min-h-[36px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <app-input-text *ngIf="vitalSignIpdFormArray?.controls" class="w-full h-full"
+            [control]="vitalSignIpdFormArray.controls.customFieldName" [isSubscript]="false"
+            [classField]="'input-w-tiny'" [elementId]="'custom-title'" [maskPattern]="'B{20}'"
+            [maskCustomPatterns]="ALL_CHARACTERS">
+          </app-input-text>
+        </div>
+      </div>
+      <ng-container *ngIf="vitalSignIpdFormArray?.controls">
+        <div class="grid grid-cols-7 w-full">
+          <ng-container *ngFor="let vitalSignIpdForm of vitalSignIpdFormArray.controls.item.controls; let i = index">
+            <div class="grid grid-cols-2 w-full border-r-[1px] border-r-primary-400" *ngIf="checkValidDateRange(vitalSignIpdForm.value.date!)">
+              <ng-container *ngFor="
+									let vitalSignIpdForm of vitalSignIpdForm.controls.vital_sign_ipd_requests.controls;
+									let ci = index
+								">
+                <div class="grid grid-rows-7 w-full">
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px]"
+                    (click)="onEditClicked('urine' + i + ci)">
+                    <ng-container *ngIf="isEdit('urine' + i + ci)"
+                      [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.urine }"
+                      [ngTemplateOutlet]="editTemplate">
+                    </ng-container>
+                    <ng-container *ngIf="!isEdit('urine' + i + ci)">
+                      <span>{{ vitalSignIpdForm.controls.urine.value }}</span>
+                    </ng-container>
+                  </span>
+
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px]"
+                    (click)="onEditClicked('stool' + i + ci)">
+                    <ng-container *ngIf="isEdit('stool' + i + ci)"
+                      [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.stool }"
+                      [ngTemplateOutlet]="editTemplate">
+                    </ng-container>
+                    <ng-container *ngIf="!isEdit('stool' + i + ci)">
+                      <span>{{ vitalSignIpdForm.controls.stool.value }}</span>
+                    </ng-container>
+                  </span>
+
+                  <span class="flex justify-center border-b-[1px] border-b-accent-200 items-center relative !h-[36px]"
+                    [class.w-0]="ci !== 0" [class.w-[200%]]="ci === 0" (click)="onEditClicked('diet' + i + ci)">
+                    <ng-container *ngIf="isEdit('diet' + i + ci)"
+                      [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.diet }"
+                      [ngTemplateOutlet]="ci === 0 ? editTemplate : blankTemplate">
+                    </ng-container>
+                    <ng-container *ngIf="!isEdit('diet' + i + ci)">
+                      <span>{{ vitalSignIpdForm.controls.diet.value }}</span>
+                    </ng-container>
+                  </span>
+
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px]"
+                    (click)="onEditClicked('wt' + i + ci)">
+                    <ng-container *ngIf="isEdit('wt' + i + ci)"
+                      [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.wt }"
+                      [ngTemplateOutlet]="editNumberTemplate">
+                    </ng-container>
+                    <ng-container *ngIf="!isEdit('wt' + i + ci)">
+                      <span>{{ vitalSignIpdForm.controls.wt.value }}</span>
+                    </ng-container>
+                  </span>
+
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px]"
+                    (click)="onEditClicked('ht' + i + ci)">
+                    <ng-container *ngIf="isEdit('ht' + i + ci)"
+                      [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.ht }"
+                      [ngTemplateOutlet]="editNumberTemplate">
+                    </ng-container>
+                    <ng-container *ngIf="!isEdit('ht' + i + ci)">
+                      <span>{{ vitalSignIpdForm.controls.ht.value }}</span>
+                    </ng-container>
+                  </span>
+
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px] bg-primary-highlight"
+                    [class.!bg-accent-100]="vitalSignIpdForm.disabled" (click)="onEditClicked('bmi' + i + ci)">
+                    <ng-container>
+                      <span *ngIf="
+													(vitalSignIpdForm.controls.wt.value ?? 0) > 0 && (vitalSignIpdForm.controls.ht.value ?? 0) > 0
+												">
+                        {{
+                        +(vitalSignIpdForm.controls.wt.value ?? 0) /
+                        ((+(vitalSignIpdForm.controls.ht.value ?? 0) / 100) *
+                        (+(vitalSignIpdForm.controls.ht.value ?? 0) / 100)) | squareBmi : 2
+                        }}
+                      </span>
+                    </ng-container>
+                  </span>
+
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px] bg-primary-highlight"
+                    [class.!bg-accent-100]="vitalSignIpdForm.disabled" (click)="onEditClicked('bsa' + i + ci)">
+                    <ng-container>
+                      <span *ngIf="
+													(vitalSignIpdForm.controls.wt.value ?? 0) > 0 && (vitalSignIpdForm.controls.ht.value ?? 0) > 0
+												">{{
+                        (+(vitalSignIpdForm.controls.ht.value ?? 0) * (vitalSignIpdForm.controls.wt.value ?? 0)) /
+                        3600
+                        | squareBsa
+                        | number : "1.2-2"
+                        }}</span>
+                    </ng-container>
+                  </span>
+
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px]"
+                    [class.!bg-accent-100]="vitalSignIpdForm.disabled"
+                    (click)="vitalSignIpdFormArray.value.customFieldName ? onEditClicked('custom' + i + ci) : undefined">
+                    <ng-container *ngIf="isEdit('custom' + i + ci) && vitalSignIpdFormArray.value.customFieldName"
+                      [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.custom }"
+                      [ngTemplateOutlet]="editTemplate">
+                    </ng-container>
+                    <ng-container *ngIf="!isEdit('custom' + i + ci) || !vitalSignIpdFormArray.controls.customFieldName.value">
+                      <span>{{ vitalSignIpdFormArray.value.customFieldName ? vitalSignIpdForm.controls.custom.value : '-' }}</span>
+                    </ng-container>
+                  </span>
+                </div>
+              </ng-container>
+            </div>
+          </ng-container>
+        </div>
+      </ng-container>
+    </section>
+  </div>
+
+  <ng-template #editTemplate let-control="control" let-placeholder="placeholder">
+    <div class="absolute bg-white w-full h-full">
+      <app-input-text [control]="control" (blurEvent)="onBlurEdit()" [isSubscript]="false"
+        [isDisabled]="control.disabled" [classField]="'input-w-tiny'" [maskPattern]="'B{20}'"
+        [maskCustomPatterns]="ALL_CHARACTERS" [placeholder]="placeholder ? placeholder : ' '">
+      </app-input-text>
+    </div>
+  </ng-template>
+
+  <ng-template #editNumberTemplate let-control="control" let-placeholder="placeholder">
+    <div class="absolute bg-white w-full h-full">
+      <app-input-text [type]="'number'" [placeholder]="placeholder ? placeholder : ' '" [maskPattern]="'999999'"
+        [control]="control" (blurEvent)="onBlurEdit()" [isSubscript]="false" [isDisabled]="control.disabled"
+        [classField]="'input-w-tiny'">
+      </app-input-text>
+    </div>
+  </ng-template>
+
+  <ng-template #blankTemplate>
+    <div class="absolute bg-white"></div>
+  </ng-template>
+</ng-container>

@@ -1,0 +1,216 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<app-patient-view-base [showCalendarView]="false" [showORReview]="false"></app-patient-view-base>
+
+	<app-time-view-or-request></app-time-view-or-request>
+
+	<div class="bg-white mt-4">
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">{{ t("document") }} :</div>
+			<div slotBlockCta>
+				<app-button [color]="'accent'" [size]="'sm'" class="px-2" (clicked)="onSave()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+				<div class="w-full"></div>
+			</div>
+
+			<div class="w-full" *ngIf="!isLoading; else loader">
+				<div class="form-view-drawer-third">
+					<section class="flex justify-center bg-accent-100 w-[95%]">
+						<span class="font-medium text-primary-900 text-label1 mx-2">{{ t("pre_op") }}&nbsp;:</span>
+					</section>
+					<section class="flex justify-center bg-accent-100 w-[95%]">
+						<span class="font-medium text-primary-900 text-label1 mx-2">{{ t("intra_op") }}&nbsp;:</span>
+					</section>
+					<section class="flex justify-center bg-accent-100 w-[95%]">
+						<span class="font-medium text-primary-900 text-label1 mx-2">{{ t("post_op") }}&nbsp;:</span>
+					</section>
+					<section class="flex justify-center w-[95%]">
+						<div class="w-full">
+							<app-file-upload-pdf-image
+								[isShowFileUploader]="true"
+								[imageFiles]="preFiles"
+								[uploadDocumentEnum]="uploadDocumentEnum.OR_REQUEST_SURGEON_PRE"
+								[isDuplicateCreate]="isDuplicateCreate"
+								[control]="baseInfoFormControl.controls.pre_files"
+								[maxSize]="5"
+								[maxUploads]="5"></app-file-upload-pdf-image>
+						</div>
+					</section>
+					<section class="flex justify-center w-[95%]">
+						<div class="w-full">
+							<app-file-upload-pdf-image
+								[imageFiles]="intraFiles"
+								[uploadDocumentEnum]="uploadDocumentEnum.OR_REQUEST_SURGEON_INTRA"
+								[isDuplicateCreate]="isDuplicateCreate"
+								[control]="baseInfoFormControl.controls.intra_files"
+								[maxSize]="5"
+								[maxUploads]="5"></app-file-upload-pdf-image>
+						</div>
+					</section>
+					<section class="flex justify-center w-[95%]">
+						<div class="w-full">
+							<app-file-upload-pdf-image
+								[imageFiles]="postFiles"
+								[uploadDocumentEnum]="uploadDocumentEnum.OR_REQUEST_SURGEON_POST"
+								[isDuplicateCreate]="isDuplicateCreate"
+								[control]="baseInfoFormControl.controls.post_files"
+								[maxSize]="5"
+								[maxUploads]="5"></app-file-upload-pdf-image>
+						</div>
+					</section>
+				</div>
+			</div>
+		</app-block-info>
+	</div>
+
+	<div class="bg-white mt-4" *ngIf="!isLoading; else loader">
+		<app-block-info [isBlockContent]="false">
+			<div slotBlockCta>
+				<app-button [color]="'accent'" [size]="'sm'" (clicked)="onSaveForm()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+			<app-card [classRoot]="'card-table w-full'">
+				<app-tab class="w-full" [tabs]="tabs"></app-tab>
+			</app-card>
+		</app-block-info>
+	</div>
+
+	<ng-template #preOperationTemplate>
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">Pre-Operation:</div>
+			<div slotBlockCta>
+				<!-- <app-button class="pt-1" [color]="'accent'" [size]="'sm'">
+					<app-icon [icon]="'print'"></app-icon>
+					<span>{{ t("print") }}</span>
+				</app-button> -->
+			</div>
+			<app-input-text
+				[control]="detailInfoFormControl.controls.operative_plan"
+				[label]="t('Operative Plan')"
+				[placeholder]="t('Enter Operative Plan')"></app-input-text>
+			<app-input-text
+				[control]="detailInfoFormControl.controls.preop_care"
+				[label]="t('Pre-op care')"
+				[placeholder]="t('Enter Pre-op care')"></app-input-text>
+			<hr />
+			<app-update-at-info-v2 *ngIf="preUpdateAt" [updatedAt]="preUpdateAt" [updatedBy]="preUpdatedByName"> </app-update-at-info-v2>
+		</app-block-info>
+	</ng-template>
+
+	<ng-template #intraOperationTemplate>
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">Intra-Operation:</div>
+			<div slotBlockCta>
+				<!-- <app-button class="pt-1" [color]="'accent'" [size]="'sm'">
+					<app-icon [icon]="'print'"></app-icon>
+					<span>{{ t("print") }}</span>
+				</app-button> -->
+			</div>
+			<app-input-text
+				[control]="detailIntraFormControl.controls.position"
+				[label]="t('Position')"
+				[placeholder]="t('Input Text')"></app-input-text>
+			<app-input-textarea
+				[control]="detailIntraFormControl.controls.incision"
+				[label]="t('Incision')"
+				[placeholder]="t('Incision')"></app-input-textarea>
+			<app-input-text
+				[control]="detailIntraFormControl.controls.wound_type"
+				[label]="t('Wound type')"
+				[placeholder]="t('Input Text')"></app-input-text>
+			<app-input-text
+				[control]="detailIntraFormControl.controls.procedures"
+				[label]="t('Procedure')"
+				[placeholder]="t('Input Text')"></app-input-text>
+			<app-input-text
+				[control]="detailIntraFormControl.controls.patho_note"
+				[label]="t('Patho note')"
+				[placeholder]="t('Input Text')"></app-input-text>
+			<app-input-textarea
+				[control]="detailIntraFormControl.controls.operative_note"
+				[label]="t('Operative note')"
+				[placeholder]="t('Operative note')"></app-input-textarea>
+			<app-input-text
+				[control]="detailIntraFormControl.controls.findings"
+				[label]="t('Findings')"
+				[placeholder]="t('Enter Findings')"></app-input-text>
+			<section class="flex flex-col gap-xs pb-3">
+				<div class="flex flex-row flex-wrap">
+					<div class="col-span-2 mx-3 pt-2">
+						<p class="text-primary-900">Patho</p>
+					</div>
+					<div class="col-span-2">
+						<app-input-radio
+							[control]="detailIntraFormControl.controls.patho"
+							[data]="booleanData1"
+							[classRoot]="'radio-input-box'"
+							[isSubscript]="false"></app-input-radio>
+					</div>
+				</div>
+			</section>
+			<app-input-textarea
+				[control]="detailIntraFormControl.controls.patho_note"
+				[label]="t('Patho Notes')"
+				[placeholder]="t('Patho Notes')"></app-input-textarea>
+			<hr />
+			<app-update-at-info-v2 *ngIf="intraUpdateAt" [updatedAt]="intraUpdateAt" [updatedBy]="intraUpdatedByName">
+			</app-update-at-info-v2>
+		</app-block-info>
+	</ng-template>
+
+	<ng-template #postOperationTemplate>
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">Post-Operation:</div>
+			<div slotBlockCta>
+				<!-- <app-button class="pt-1" [color]="'accent'" [size]="'sm'">
+					<app-icon [icon]="'print'"></app-icon>
+					<span>{{ t("print") }}</span>
+				</app-button> -->
+			</div>
+			<app-input-text
+				[control]="detailPostFormControl.controls.postop_diagnosis"
+				[label]="t('Post-op Diagnosis')"
+				[placeholder]="t('Enter Post-op Diagnosis')"></app-input-text>
+			<app-input-text
+				[control]="detailPostFormControl.controls.postop_note"
+				[label]="t('Post-op Note')"
+				[placeholder]="t('Enter Post-op  Note')"></app-input-text>
+			<app-input-text
+				[control]="detailPostFormControl.controls.postop_care"
+				[label]="t('Post-op Care')"
+				[placeholder]="t('Enter Post-op Care')"></app-input-text>
+			<app-cascade-select
+				[placeholder]="'--search complications--'"
+				[parentTitle]="'Medical Code List'"
+				[parentApi]="intakeFilterApi"
+				[parentFilters]="intakeFilter"
+				[childApi]="intakeOptionFilterApi"
+				[parentDefaultSelectedValue]="intakeDefaultValue"
+				[childDefaultSelectedValue]="intakeOptionDefaultValue"
+				[isChildSearchable]="true"
+				[childFilters]="intakeOptionFilter"
+				[isChildSelectionMultiple]="true"
+				[parentFilters]="intakeFilter"
+				[fixedWidth]="700"
+				(selectionChanged)="selectionChangedEvent($event)"
+				[childOptionTemplateRef]="childOptionTemplate">
+				<ng-template let-item="data" #childOptionTemplate>
+					<div class="flex flex-col gap-xxs">
+						<span>{{ item.id }}</span>
+						<app-text-badge [status]="'primary'">{{ item.value }}</app-text-badge>
+					</div>
+				</ng-template>
+			</app-cascade-select>
+			<hr class="pt-2" />
+			<app-update-at-info-v2 *ngIf="postUpdateAt" [updatedAt]="postUpdateAt" [updatedBy]="postUpdatedByName">
+			</app-update-at-info-v2>
+		</app-block-info>
+	</ng-template>
+</ng-container>
+
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+</ng-template>

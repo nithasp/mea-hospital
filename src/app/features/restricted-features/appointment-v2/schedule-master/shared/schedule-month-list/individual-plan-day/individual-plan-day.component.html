@@ -1,0 +1,10 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+  <app-block-info [isBlockContent]="false">
+    <div slotBlockTitle>{{ date | formatDateTime: "ddd MMM DD, YYYY" }}</div>
+    <section>
+      <ng-container *ngFor="let event of eventData">
+        <app-individual-plan-item (aptCountClicked)="aptCountClicked.emit($event)" [eventData]="event"></app-individual-plan-item>
+      </ng-container>
+    </section>
+  </app-block-info>
+</ng-container>

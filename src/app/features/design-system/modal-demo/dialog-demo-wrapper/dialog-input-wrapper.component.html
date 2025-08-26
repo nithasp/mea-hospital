@@ -1,0 +1,23 @@
+<app-dialog
+	[description]="'Do you want to cancel this request ?'"
+	[icon]="'cancel'"
+	[status]="'error'"
+	[templateContent]="content"
+	[templateFooter]="footer"
+	[title]="'Cancel Request'">
+</app-dialog>
+
+<!-- [Content template] -->
+<ng-template #content>
+	<app-input-textarea [label]="'Cancellation Note'" [placeholder]="'Enter text'"></app-input-textarea>
+</ng-template>
+
+<!-- [Footer template] -->
+<ng-template #footer>
+	<app-button [mat-dialog-close]="false" type="button" variant="stroked">
+		<span>Cancel</span>
+	</app-button>
+	<app-button [color]="'warn'">
+		<span>Cancel Request</span>
+	</app-button>
+</ng-template>

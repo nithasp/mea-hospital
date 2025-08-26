@@ -1,0 +1,61 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+      <span slotHeaderTitle>{{ t("Pharmacy") | isEmpty }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: 'Pharmacy / Patient List' }]"></app-breadcrumb>
+			</div>
+
+      <div slotHeaderRight>
+        <div class="flex w-[250px]">
+          <app-select
+            class="w-full mt-4"
+            [isAsyncData]="true"
+            [isClearable]="false"
+            [isV2Apis]="true"
+            [apiCallV2]="outletListApi"
+            [pageConfigV2]="outletFilter"
+            [label]="'pharmacy_outlet'"
+            [isSetDefaultValue]="true"
+            [setInitialValueAsDefault]="true"
+            (getInitialValueSet)="onOutletSelectedChanges($event)"
+            (selectionChanged)="onOutletSelectedChanges($event)"
+            [placeholder]="t('pharmacy_outlet')">
+          </app-select>
+        </div>
+			</div>
+		</app-header>
+
+    <app-page [spacing]="false" [containerClass]="'px-xxs py-sm'">
+      <div class="flex w-full h-full gap-1">
+        <div class="w-[30%]">
+          <app-patient-list></app-patient-list>
+        </div>
+        <div class="flex flex-col gap-1 w-[70%] h-full overflow-auto">
+					<ng-container *ngIf="patientId && visitId; else selectVisitTemplate">
+						<app-patient-banner
+							[classRoot]="'rounded-tr-[6px] rounded-tl-[6px]'"
+							[isAppointmentView]="true"
+							[visitId]="visitId"
+              [admissionId]="admission_id"
+							[patientId]="patientId"
+              (patientVisitResponse)="setCurrentVisitDetails($event)" >
+              </app-patient-banner>
+
+						<router-outlet></router-outlet>
+					</ng-container>
+
+					<ng-template #selectVisitTemplate>
+						<app-card class="h-full" [classRoot]="'h-full flex flex-col justify-center'">
+							<app-block-empty
+								[isDefault]="false"
+								[title]="t('no_visit_selected')"
+								[description]="t('select_visit_from_table')"
+							></app-block-empty>
+						</app-card>
+					</ng-template>
+        </div>
+      </div>
+		</app-page>
+  </app-page-layout-base>
+</ng-container>

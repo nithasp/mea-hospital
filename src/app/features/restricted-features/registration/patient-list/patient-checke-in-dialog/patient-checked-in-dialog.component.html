@@ -1,0 +1,28 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-dialog
+		[status]="'success'"
+		[icon]="'verify-check'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('Mass V.N. Created Successfully')">
+	</app-dialog>
+
+	<ng-template #content>
+		<div class="space-y-md">
+			<div>{{ t("SELECTED_PATIENTS_COUNT", { patientCount: data.selectedPatient?.length || 0 }) }}</div>
+			<section class="flex flex-wrap items-center gap-md w-[380px]">
+				<div class="flex gap-xs flex-wrap" *ngFor="let item of data.selectedPatient">
+					<app-text-badge [status]="'primary'">
+						<span class="text-label3"> {{ item.value }} </span>
+					</app-text-badge>
+				</div>
+			</section>
+		</div>
+	</ng-template>
+
+	<ng-template #footer>
+		<app-button (clicked)="onPatientCheckedDialogClose()">
+			<span>{{ t("Done") }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

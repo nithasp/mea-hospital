@@ -1,0 +1,156 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <div class="border-[1px] border-accent-200 mr-6 rounded">
+    <section class="h-full flex w-full">
+      <div class="border-r-[1px] border-r-accent-200 flex flex-col w-[168px] h-full bg-primary-highlight">
+        <div
+          class="text-primary-900 text-label3 w-full flex !min-h-[36px] border-b-[1px] border-b-accent-200 justify-center items-center">
+          <span class="text-primary-900 text-label3">
+            {{ t("Urine") }}
+          </span>
+        </div>
+        <div
+          class="text-primary-900 text-label3 w-full !min-h-[36px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <span class="text-primary-900 text-label3">
+            {{ t("Emesis") }}
+          </span>
+        </div>
+        <div
+          class="text-primary-900 text-label3 w-full !min-h-[36px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <span class="text-primary-900 text-label3"> {{ t("Drainage") }} </span>
+        </div>
+        <div
+          class="text-primary-900 text-label1 w-full !min-h-[36px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <app-input-text *ngIf="vitalSignIpdFormArray?.controls" class="w-full h-full" [control]="vitalSignIpdFormArray.controls.customFieldName1"
+            [isSubscript]="false" [classField]="'input-w-tiny'" [elementId]="'custom-title'" [maskPattern]="'B{20}'"
+            [maskCustomPatterns]="ALL_CHARACTERS">
+          </app-input-text>
+        </div>
+        <div
+          class="text-primary-900 text-label1 w-full !min-h-[36px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <app-input-text *ngIf="vitalSignIpdFormArray?.controls" class="w-full h-full" [control]="vitalSignIpdFormArray.controls.customFieldName2"
+            [isSubscript]="false" [classField]="'input-w-tiny'" [elementId]="'custom-title'" [maskPattern]="'B{20}'"
+            [maskCustomPatterns]="ALL_CHARACTERS">
+          </app-input-text>
+        </div>
+        <div
+          class="text-primary-900 text-label3 w-full !min-h-[36px] border-b-[1px] border-b-accent-200 flex justify-center items-center">
+          <span class="text-primary-900 text-label3">
+            {{ t("Total") }}
+          </span>
+        </div>
+      </div>
+      <ng-container *ngIf="vitalSignIpdFormArray?.controls">
+        <div class="grid grid-cols-7 w-full">
+          <ng-container *ngFor="let vitalSignIpdForm of vitalSignIpdFormArray.controls.item.controls; let i = index">
+            <div class="grid grid-cols-3 w-full border-r-[1px] border-r-primary-400" *ngIf="checkValidDateRange(vitalSignIpdForm.value.date!)">
+              <ng-container *ngFor="
+									let vitalSignIpdForm of vitalSignIpdForm.controls.vital_sign_ipd_requests.controls,
+									let ci = index
+								">
+                <div class="grid grid-rows-4 w-full">
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px]"
+                    [ngClass]="{
+											'bg-warn-100 text-warn-500': vitalSignIpdForm.controls.urine.invalid,
+										}" (click)="onEditClicked('urine' + i + ci)">
+                    <ng-container *ngIf="isEdit('urine' + i + ci)"
+                      [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.urine }"
+                      [ngTemplateOutlet]="editNumberTemplate">
+                    </ng-container>
+                    <ng-container *ngIf="!isEdit('urine' + i + ci)">
+                      <span>{{ vitalSignIpdForm.controls.urine.value }}</span>
+                    </ng-container>
+                  </span>
+
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px]"
+                    (click)="onEditClicked('emesis' + i + ci)">
+                    <ng-container *ngIf="isEdit('emesis' + i + ci)"
+                      [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.emesis }"
+                      [ngTemplateOutlet]="editNumberTemplate">
+                    </ng-container>
+                    <ng-container *ngIf="!isEdit('emesis' + i + ci)">
+                      <span>{{ vitalSignIpdForm.controls.emesis.value }}</span>
+                    </ng-container>
+                  </span>
+
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px]"
+                    (click)="onEditClicked('drainage' + i + ci)">
+                    <ng-container *ngIf="isEdit('drainage' + i + ci)"
+                      [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.drainage }"
+                      [ngTemplateOutlet]="editNumberTemplate">
+                    </ng-container>
+                    <ng-container *ngIf="!isEdit('drainage' + i + ci)">
+                      <span>{{ vitalSignIpdForm.controls.drainage.value }}</span>
+                    </ng-container>
+                  </span>
+
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px]"
+                    [class.!bg-accent-100]="vitalSignIpdForm.disabled"
+                    (click)="vitalSignIpdFormArray.controls.customFieldName1.value ? onEditClicked('output1' + i + ci) : undefined">
+                    <ng-container
+                      *ngIf="isEdit('output1' + i + ci) && vitalSignIpdFormArray.controls.customFieldName1.value"
+                      [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.output1 }"
+                      [ngTemplateOutlet]="editNumberTemplate">
+                    </ng-container>
+                    <ng-container
+                      *ngIf="!isEdit('output1' + i + ci) || !vitalSignIpdFormArray.controls.customFieldName1.value">
+                      <span>{{ vitalSignIpdFormArray.controls.customFieldName1.value ?
+                        vitalSignIpdForm.controls.output1.value : '-' }}</span>
+                    </ng-container>
+                  </span>
+
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px]"
+                    [class.!bg-accent-100]="vitalSignIpdForm.disabled"
+                    (click)="vitalSignIpdFormArray.controls.customFieldName2.value ? onEditClicked('output2' + i + ci) : undefined">
+                    <ng-container
+                      *ngIf="isEdit('output2' + i + ci) && vitalSignIpdFormArray.controls.customFieldName2.value"
+                      [ngTemplateOutletContext]="{ control: vitalSignIpdForm.controls.output2 }"
+                      [ngTemplateOutlet]="editNumberTemplate">
+                    </ng-container>
+                    <ng-container
+                      *ngIf="!isEdit('output2' + i + ci) || !vitalSignIpdFormArray.controls.customFieldName2.value">
+                      <span>{{ vitalSignIpdFormArray.controls.customFieldName2.value ?
+                        vitalSignIpdForm.controls.output2.value : '-' }}</span>
+                    </ng-container>
+                  </span>
+
+                  <span
+                    class="flex justify-center items-center border-r-[1px] border-r-accent-200 border-b-[1px] border-b-accent-200 relative !h-[36px] bg-primary-highlight"
+                    [class.!bg-accent-100]="vitalSignIpdForm.disabled"
+                    (click)="onEditClicked('total' + i + ci)">
+                    <ng-container>
+                      <span *ngIf="vitalSignIpdForm.controls.urine.value || vitalSignIpdForm.controls.emesis.value || vitalSignIpdForm.controls.drainage.value || vitalSignIpdForm.controls.output1.value || vitalSignIpdForm.controls.output2.value">{{
+                        +(vitalSignIpdForm.controls.urine.value ?? 0) +
+                        +(vitalSignIpdForm.controls.emesis.value ?? 0) +
+                        +(vitalSignIpdForm.controls.drainage.value ?? 0) +
+                        +(vitalSignIpdForm.controls.output1.value ?? 0) +
+                        +(vitalSignIpdForm.controls.output2.value ?? 0)
+                        }}</span>
+                    </ng-container>
+                  </span>
+                </div>
+              </ng-container>
+            </div>
+          </ng-container>
+        </div>
+      </ng-container>
+    </section>
+  </div>
+
+  <ng-template #editNumberTemplate let-control="control" let-placeholder="placeholder">
+    <div class="absolute bg-white w-full h-full">
+      <app-input-text [type]="'number'" [placeholder]="placeholder ? placeholder : ' '" [maskPattern]="'999999'"
+        [control]="control" (blurEvent)="onBlurEdit()" [isSubscript]="false" [isDisabled]="control.disabled"
+        [classField]="'input-w-tiny'">
+      </app-input-text>
+    </div>
+  </ng-template>
+
+  <ng-template #blankTemplate>
+    <div class="absolute bg-white"></div>
+  </ng-template>
+</ng-container>

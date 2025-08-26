@@ -1,0 +1,267 @@
+<ng-container *transloco="let t; read: 'payerGovernmentManagement'">
+	<div *ngIf="viewModalData && viewModalData.id">
+		<div class="form-view-drawer">
+			<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("basic_info") }}&nbsp;:</span>
+
+			<section>
+				<span class="font-medium mx-2">{{ t("government_id") }}&nbsp;:</span>
+				<span>{{ viewModalData.goverment_id | isEmpty }}</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2">{{ t("tax_id") }}&nbsp;:</span>
+				<span>{{ viewModalData.tax_id | isEmpty }}</span>
+			</section>
+
+			<section>
+				<span class="font-medium mx-2">{{ t("government_name") }}&nbsp;:</span>
+				<span>{{ viewModalData.goverment_name | isEmpty }}</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2">{{ t("payment_detail") }}&nbsp;:</span>
+				<span>{{ viewModalData.payment_detail | isEmpty }}</span>
+			</section>
+
+			<section>
+				<span class="font-medium mx-2">{{ t("government_name_local") }}&nbsp;:</span>
+				<span>{{ viewModalData.goverment_name_local | isEmpty }}</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2">{{ t("credit_term") }}&nbsp;:</span>
+				<span>{{ viewModalData.credit_term | isEmpty }}</span>
+			</section>
+      <section>
+				<span class="font-medium mx-2">{{ t("payer_type_link") }}&nbsp;:</span>
+				<span><a href="{{ viewModalData.payer_type_link | isEmpty }}" class="text-primary-default" target="_blank">{{ viewModalData.payer_type_link | isEmpty }}</a></span>
+			</section>
+		</div>
+
+		<div class="form-view-drawer mt-4"></div>
+
+		<div class="form-view-drawer">
+			<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("active_status") }}&nbsp;:</span>
+
+			<section class="col-span-2">
+				<div class="flex items-center gap-md w-1/2">
+					<div>
+						<app-chip-status
+							[size]="'md'"
+							[activeStatusIcon]="'status'"
+							[activeStatusIconShow]="true"
+							[activeStatusText]="viewModalData.is_active === 1 ? t('active') : t('inactive')"
+							[activeStatus]="viewModalData.is_active === 1 ? statusEnum.active : statusEnum.inactive"
+							[isClickable]="false"></app-chip-status>
+					</div>
+					<div>
+						<span class="font-medium mx-2">{{ t("start_date") }}&nbsp;:</span>
+						<span>
+							{{ viewModalData.start_date | isEmpty }}
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<section
+				class="col-span-2 flex justify-between w-10/12"
+				*ngFor="let person of viewModalData.contact_details_list; let i = index">
+				<div>
+					<span class="font-medium mx-2">{{ t("contact_person") }} ({{ i + 1 }}) &nbsp;:</span>
+					<span>{{ person.contact_person | isEmpty }}</span>
+				</div>
+				<div>
+					<span class="font-medium mx-2">{{ t("mobile") }} ({{ i + 1 }}) &nbsp;:</span>
+					<span>{{ person.mobile_number | isEmpty }}</span>
+				</div>
+				<div>
+					<span class="font-medium mx-2">{{ t("email") }} ({{ i + 1 }}) &nbsp;:</span>
+					<span>{{ person.email | isEmpty }}</span>
+				</div>
+			</section>
+		</div>
+
+		<hr class="col-span-full gap-primary" />
+		<div class="form-view-drawer mt-4"></div>
+
+		<div class="form-view-drawer">
+			<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("head_quarters") }}&nbsp;:</span>
+
+			<section class="col-span-2 flex flex-col">
+				<span class="font-medium mx-2">{{ t("address") }}&nbsp;:</span>
+				<span class="mx-2">
+					{{ viewModalData.head_quarters.address_line_one }}&nbsp;
+					{{ viewModalData.head_quarters.address_line_two | isEmpty }}
+				</span>
+			</section>
+
+			<section>
+				<span class="font-medium mx-2">{{ t("country") }}&nbsp;:</span>
+				<span>
+					{{ viewModalData.head_quarters.country | isEmpty }}
+				</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2">{{ t("postal_code") }}&nbsp;:</span>
+				<span>
+					{{ viewModalData.head_quarters.postal_code }}
+				</span>
+			</section>
+
+			<section class="col-span-2 flex justify-between w-10/12">
+				<div>
+					<span class="font-medium mx-2">{{ t("province") }}&nbsp;:</span>
+					<span>
+						{{ viewModalData.head_quarters.province | isEmpty }}
+					</span>
+				</div>
+				<div>
+					<span class="font-medium mx-2">{{ t("district") }}&nbsp;:</span>
+					<span>
+						{{ viewModalData.head_quarters.district | isEmpty }}
+					</span>
+				</div>
+				<div>
+					<span class="font-medium mx-2">{{ t("sub_district") }}&nbsp;:</span>
+					<span>
+						{{ viewModalData.head_quarters.sub_district | isEmpty }}
+					</span>
+				</div>
+			</section>
+
+			<section>
+				<span class="font-medium mx-2">{{ t("contact_telephone") }}&nbsp;:</span>
+				<span>
+					{{ viewModalData.head_quarters.contact }}
+				</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2">{{ t("email") }}&nbsp;:</span>
+				<span>
+					{{ viewModalData.head_quarters.email | isEmpty }}
+				</span>
+			</section>
+		</div>
+
+		<hr class="col-span-full gap-primary" />
+		<div class="form-view-drawer mt-4"></div>
+
+		<div class="form-view-drawer">
+			<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("business_office") }}&nbsp;:</span>
+
+			<section class="col-span-2 flex flex-col">
+				<span class="font-medium mx-2">{{ t("address") }}&nbsp;:</span>
+				<span class="mx-2">
+					{{ viewModalData.business_office.address_line_one }}&nbsp;
+					{{ viewModalData.business_office.address_line_two | isEmpty }}
+				</span>
+			</section>
+
+			<section>
+				<span class="font-medium mx-2">{{ t("country") }}&nbsp;:</span>
+				<span>
+					{{ viewModalData.business_office.country | isEmpty }}
+				</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2">{{ t("postal_code") }}&nbsp;:</span>
+				<span>
+					{{ viewModalData.business_office.postal_code }}
+				</span>
+			</section>
+
+			<section class="col-span-2 flex justify-between w-10/12">
+				<div>
+					<span class="font-medium mx-2">{{ t("province") }}&nbsp;:</span>
+					<span>
+						{{ viewModalData.business_office.province | isEmpty }}
+					</span>
+				</div>
+				<div>
+					<span class="font-medium mx-2">{{ t("district") }}&nbsp;:</span>
+					<span>
+						{{ viewModalData.business_office.district | isEmpty }}
+					</span>
+				</div>
+				<div>
+					<span class="font-medium mx-2">{{ t("sub_district") }}&nbsp;:</span>
+					<span>
+						{{ viewModalData.business_office.sub_district | isEmpty }}
+					</span>
+				</div>
+			</section>
+
+			<section>
+				<span class="font-medium mx-2">{{ t("contact_telephone") }}&nbsp;:</span>
+				<span>
+					{{ viewModalData.business_office.contact }}
+				</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2">{{ t("email") }}&nbsp;:</span>
+				<span>
+					{{ viewModalData.business_office.email | isEmpty }}
+				</span>
+			</section>
+		</div>
+
+		<hr class="col-span-full gap-primary" />
+		<div class="form-view-drawer mt-4"></div>
+
+		<div class="form-view-drawer">
+			<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("invoice_address") }}&nbsp;:</span>
+
+			<section class="col-span-2 flex flex-col">
+				<span class="font-medium mx-2">{{ t("address") }}&nbsp;:</span>
+				<span class="mx-2">
+					{{ viewModalData.invoice_address.address_line_one }}&nbsp;
+					{{ viewModalData.invoice_address.address_line_two | isEmpty }}
+				</span>
+			</section>
+
+			<section>
+				<span class="font-medium mx-2">{{ t("country") }}&nbsp;:</span>
+				<span>
+					{{ viewModalData.invoice_address.country | isEmpty }}
+				</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2">{{ t("postal_code") }}&nbsp;:</span>
+				<span>
+					{{ viewModalData.invoice_address.postal_code }}
+				</span>
+			</section>
+
+			<section class="col-span-2 flex justify-between w-10/12">
+				<div>
+					<span class="font-medium mx-2">{{ t("province") }}&nbsp;:</span>
+					<span>
+						{{ viewModalData.invoice_address.province | isEmpty }}
+					</span>
+				</div>
+				<div>
+					<span class="font-medium mx-2">{{ t("district") }}&nbsp;:</span>
+					<span>
+						{{ viewModalData.invoice_address.district | isEmpty }}
+					</span>
+				</div>
+				<div>
+					<span class="font-medium mx-2">{{ t("sub_district") }}&nbsp;:</span>
+					<span>
+						{{ viewModalData.invoice_address.sub_district | isEmpty }}
+					</span>
+				</div>
+			</section>
+
+			<section>
+				<span class="font-medium mx-2">{{ t("contact_telephone") }}&nbsp;:</span>
+				<span>
+					{{ viewModalData.invoice_address.contact }}
+				</span>
+			</section>
+			<section>
+				<span class="font-medium mx-2">{{ t("email") }}&nbsp;:</span>
+				<span>
+					{{ viewModalData.invoice_address.email | isEmpty }}
+				</span>
+			</section>
+		</div>
+	</div>
+</ng-container>

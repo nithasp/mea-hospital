@@ -1,0 +1,58 @@
+<div
+	class="event-card border-l-2 border-l-{{ status }}-default bg-{{backgroundColor}} overflow-hidden"
+	[popoverTriggerFor]="datePopover"
+	popoverTriggerOn="hover">
+	<app-chip [status]="status">
+		{{ (eventData?.meta?.status | titlecase) + " : " + eventData?.meta?.operation }}
+	</app-chip>
+
+	<div class="flex items-center gap-xxs">
+		<app-icon [icon]="'time'"></app-icon>
+		<span class="truncate">{{ eventData.allDay ? ((eventData.start | commonDate) + ", All Day") : getFormattedAppointmentDate(eventData) }}</span>
+	</div>
+
+	<div class="flex items-center gap-xxs">
+		<app-icon [icon]="'patient'"></app-icon>
+		<span class="truncate">{{ eventData?.meta?.patient_name | isEmpty }}</span>
+	</div>
+
+	<div class="flex items-center gap-xxs">
+		<app-icon [icon]="'doctor'"></app-icon>
+		<span class="truncate">{{ eventData?.meta?.surgeon_name | isEmpty }}</span>
+	</div>
+
+	<ng-container *ngIf="eventData?.meta?.appointment_note && !eventData.allDay">
+		<div class="flex items-center gap-xxs">
+			<app-icon [icon]="'edit'"></app-icon>
+			<span>Note</span>
+		</div>
+		<span class="line-clamp-3">{{ eventData?.meta?.appointment_note | isEmpty }}</span>
+	</ng-container>
+</div>
+
+<app-popover #datePopover="popover" [isCustomHTML]="true" [classList]="'popover-radius-xs popover-dark-bg'">
+	<section class="p-sm text-label3">
+		<div class="flex items-center gap-xxs">
+			<app-icon [icon]="'time'" [classRoot]="'text-primary-default'"></app-icon>
+			<span>{{ getFormattedAppointmentDate(eventData) }}</span>
+		</div>
+
+		<div class="flex items-center gap-xxs">
+			<app-icon [icon]="'patient'" [classRoot]="'text-primary-default'"></app-icon>
+			<span>{{ eventData?.meta?.patient_name | isEmpty }}</span>
+		</div>
+
+		<div class="flex items-center gap-xxs">
+			<app-icon [icon]="'doctor'" [classRoot]="'text-primary-default'"></app-icon>
+			<span>{{ eventData?.meta?.surgeon_name | isEmpty }}</span>
+		</div>
+
+		<ng-container *ngIf="eventData?.meta?.appointment_note">
+			<div class="flex items-center gap-xxs">
+				<app-icon [icon]="'edit'" [classRoot]="'text-primary-default'"></app-icon>
+				<span>Note</span>
+			</div>
+			<span>{{ eventData?.meta?.appointment_note | isEmpty }}</span>
+		</ng-container>
+	</section>
+</app-popover>

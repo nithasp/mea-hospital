@@ -1,0 +1,121 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="flex flex-col items-center justify-center">
+		<!-- Navigation Bar -->
+		<div *ngIf="showControls" class="top-controls flex justify-between items-center w-full p-2 bg-accent-300 shadow-sm">
+			<div>
+				<!-- Left side of Nav Bar -->
+				<button variant="icon" class="mx-1" (click)="zoomeIn()">
+					<app-icon [icon]="'zoom-in'" color="primary" classRoot="text-white" size="sm"></app-icon>
+				</button>
+				<button variant="icon" class="mx-1" (click)="zoomeOut()">
+					<app-icon [icon]="'zoom-out'" color="primary" classRoot="text-white" size="sm"></app-icon>
+				</button>
+				<button variant="icon" class="mx-1" (click)="toggleFullscreen()">
+					<app-icon icon="focus" color="primary" classRoot="text-white" size="sm"></app-icon>
+				</button>
+			</div>
+			<div *ngIf="showFilename">
+				<span class="label-instractions text-white">{{ currentImageName }}</span>
+			</div>
+			<div>
+				<!-- Right side of Nav Bar -->
+				<button variant="icon" (click)="downloadImage()">
+					<app-icon icon="download" class="mx-1" color="primary" classRoot="text-white" size="sm"></app-icon>
+				</button>
+				<button variant="icon" (click)="printImage()">
+					<app-icon icon="print" class="mx-1" color="primary" classRoot="text-white" size="sm"></app-icon>
+				</button>
+				<button variant="icon" (click)="deleteImage()" *ngIf="showDeletedAction">
+					<app-icon icon="delete" class="mx-1" color="primary" classRoot="text-white" size="sm"></app-icon>
+				</button>
+			</div>
+		</div>
+
+		<!-- Main Image Display -->
+		<!-- <div class="image-container flex justify-center items-center w-full shadow-sm">
+      <img
+        [src]="images[currentIndex]"
+        [style.transform]="'scale(' + zoomLevel + ')'"
+        class="max-w-md rounded-lg transition-transform" />
+    </div> -->
+		<div class="image-container flex justify-center items-center w-full shadow-sm">
+			<img
+				#imgElement
+				[src]="images[currentIndex]"
+				[style.transform]="'scale(' + zoomLevel + ') translate(' + imgPosX + 'px, ' + imgPosY + 'px)'"
+				class="max-w-md rounded-lg transition-transform"
+				(mousedown)="onMouseDown($event)"
+				(mousemove)="onMouseMove($event)"
+				(mouseup)="onMouseUp()"
+				(mouseleave)="onMouseUp()" />
+		</div>
+
+		<div *ngIf="showThumbnail" class="thumbnail flex items-center w-full bg-white shadow-sm">
+			<div *ngFor="let image of images; let i = index" (click)="selectImage(i)">
+				<img [src]="image" [class.selected]="i === currentIndex" />
+			</div>
+		</div>
+
+		<!-- Pagination Indicator -->
+		<div class="page-control-wrapper flex items-center w-full p-2 bg-white shadow-sm mb-2">
+			<span class="text-sm">Page {{ paginationDisplay }}</span>
+			<div class="page-control">
+				<app-icon
+					class="mx-2"
+					icon="pagination-prev"
+					size="sm"
+					(click)="goToFirstImage()"
+					[ngClass]="{ 'text-primary-default': !isFirstImage }"></app-icon>
+				<app-icon
+					class="mx-1"
+					icon="next"
+					size="sm"
+					(click)="previousImage()"
+					class="previous-icon"
+					[ngClass]="{ 'text-primary-default': !isFirstImage }"></app-icon>
+				<app-icon
+					class="mx-1"
+					icon="next"
+					size="sm"
+					(click)="nextImage()"
+					[ngClass]="{ 'text-primary-default': !isLastImage }"></app-icon>
+				<app-icon
+					class="mx-2"
+					icon="pagination-next"
+					size="sm"
+					(click)="goToLastImage()"
+					[ngClass]="{ 'text-primary-default': !isLastImage }"></app-icon>
+			</div>
+		</div>
+	</div>
+	<ng-container *ngIf="isShowFileUploader; else notFileUploader">
+		<app-file-upload-v2
+			*ngIf="maxUploads ? imageFiles.length < maxUploads : true"
+			[maxFiles]="maxUploads"
+			(fileUploaded)="fileAdded($event)"
+			[uploadDocuments]="'JPG, PNG, (Max file size - 2 MB)'"
+			[isRequired]="false"
+			[allowMultiple]="maxUploads > 1 ? true : false"
+			[control]="control"
+			[uploadedFilesCounter]="control.value?.length"
+			[controlMuiltFile]="maxUploads > 1 ? true : false"
+			[isEdit]="true"
+			[acceptedFileTypes]="acceptedFileTypes"
+			[fileRemoveUpload]="true"
+			[uploadEndPoint]="uploadDocumentEnum"
+			type="default"></app-file-upload-v2>
+		<div *ngIf="imageFiles.length >= maxUploads" class="error-message">*{{ t("maximum_number_file_error") }}</div>
+	</ng-container>
+	<ng-template #notFileUploader let-index="index" let-item="item" let-search="searchTerm" ng-option-tmp>
+		<ng-container [ngTemplateOutlet]="nonFileUploaderTemp"> </ng-container>
+	</ng-template>
+
+	<!-- Fullscreen Modal -->
+	<div *ngIf="isFullscreen" class="fullscreen-modal">
+		<div class="modal-content">
+			<button class="close-btn" (click)="toggleFullscreen()">Close</button>
+			<img [src]="images[currentIndex]" class="fullscreen-image" />
+			<p class="modal-content-desc">{{ currentImageName }}</p>
+		</div>
+	</div>
+</ng-container>

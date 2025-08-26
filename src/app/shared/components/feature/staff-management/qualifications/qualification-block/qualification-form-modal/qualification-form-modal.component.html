@@ -1,0 +1,13 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		(submitted)="saveQualification()"
+		[isDisabled]="isSaving"
+		[isLoading]="isSaving"
+		[title]="data.showAddMoreOption ? t('Add Educational Qualifications') : t('Edit Educational Qualifications')">
+		<app-qualification-form
+			[isEducationalTable]="true"
+			[isPopupView]="data.isPopupView"
+			[qualificationData]="data.selectedQualification"
+			[showAddMoreOption]="data.showAddMoreOption"></app-qualification-form>
+	</app-modal>
+</ng-container>

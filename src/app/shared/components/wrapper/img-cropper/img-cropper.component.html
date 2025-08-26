@@ -1,0 +1,31 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div
+		(click)="handleFileClick(fileInput)"
+		(fileDropped)="onFileDropped($event)"
+		*ngIf="!imagePath"
+		[id]="elementId ? elementId + '-imgCrop' : 'imgCrop'"
+		appFileDragDrop
+		class="upload-box">
+		<div class="icon-holder icon-holder-primary w-9 h-9">
+			<app-icon [icon]="'upload'" [size]="'lg'"></app-icon>
+		</div>
+		<div class="space-y-1">
+			<div>
+				<strong class="text-primary-default">{{ t("Click to upload") }}</strong>
+				{{ t("or drag and drop") }}
+			</div>
+			<div>{{ t("JPG or PNG(Max file size - 2 MB)") }}</div>
+		</div>
+	</div>
+
+	<input #fileInput (change)="openDialog($event)" accept=".jpg,.png,.jpeg" style="display: none" type="file" />
+
+	<div *ngIf="imagePath" class="image-preview">
+		<img [attr.loading]="'lazy'" [src]="imagePath" />
+		<ng-container *ngIf="hasWriteAccess">
+			<div (click)="removeImagePreview()" class="image-preview-close">
+				<app-icon [icon]="'cancel'" [size]="'md'"></app-icon>
+			</div>
+		</ng-container>
+	</div>
+</ng-container>

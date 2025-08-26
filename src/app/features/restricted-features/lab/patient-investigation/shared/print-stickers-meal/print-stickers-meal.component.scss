@@ -1,0 +1,89 @@
+#printable-area-all{
+	display: none;
+}
+
+.print-wrapper {
+	height: -webkit-fill-available;
+	height: 100%;
+	align-items: center;
+
+	.header-content {
+		border-bottom: 1px solid #ebebeb;
+		padding-bottom: 0.25rem;
+	}
+
+	.wrapper-container {
+		background-color: #ebebeb;
+		height: 490px;
+	}
+}
+
+.text-bold {
+	font-weight: 600;
+}
+.printable {
+	background: #fff;
+	border-radius: 8px;
+	margin: 30% 0;
+	padding: 0 !important;
+}
+
+.control-wrapper {
+	background: #fff;
+	height: 489px;
+	ul {
+		li {
+			padding: 0.5rem;
+			color: #252525;
+			margin: 1rem;
+			border-radius: 5px;
+			cursor: pointer;
+		}
+	}
+}
+
+#printable-area {
+	height: 120px;
+	overflow-y: scroll;
+	background-color: #fff;
+	margin: 0 1rem;
+	padding: 0;
+}
+
+@media print {
+	body * {
+		visibility: hidden;
+	}
+	#printable-area .sticker-pain {
+		visibility: visible;
+	}
+	#printable-area {
+		position: absolute;
+		left: 0;
+		top: 0;
+
+		height: 120px;
+		overflow-y: scroll;
+		background-color: #fff;
+		margin: 0 1rem;
+		padding: 0;
+	}
+}
+
+.active-item {
+	background-color: #00a8ff;
+	color: #fff !important;
+}
+
+.sticker-pai {
+	align-items: center;
+	height: 120px;
+}
+
+.barcode-wrapper {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	justify-content: flex-end;
+	margin-right:-12px;
+}

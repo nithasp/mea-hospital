@@ -1,0 +1,142 @@
+<ng-container *transloco="let t; read: 'cms'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Contents List") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Contents List') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<app-error-handler (reloadPage)="loadContentList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<div class="flex items-center">
+							<app-page-filters
+								(filtersChanged)="handleFilters($event)"
+								[filterConfig]="filterConfig"
+								[filterFormData]="sessionFilterData"
+								(filtersEmpty)="isFilterEmpty = $event">
+							</app-page-filters>
+							<!-- customize -->
+							<app-btns-filters
+								class="ml-2"
+								[count]="selectedcategory.length + selectedstatus.length"
+								[isOpen]="false"
+								(click)="toggleFilter()"></app-btns-filters>
+							<div class="dropdown-filter" *ngIf="isfilterOpen">
+								<div class="filter-box">
+									<div class="status-option">
+										<p class="text-small fw-500">
+											{{ t("Status") }}: {{ selectedstatus.length }}/{{ statusOptions.length }}
+										</p>
+										<div class="checkbox-group">
+											<span *ngFor="let items of statusOptions">
+												<input
+													class="statuschecks"
+													type="checkbox"
+													[value]="items.id"
+													(change)="onStatusChange(items)"
+													[checked]="selectedstatus.includes(items.id)" />
+												<label class="checkbox-caption tag-{{ items.label }}">• {{ items.label }}</label>
+											</span>
+										</div>
+									</div>
+									<div class="status-option">
+										<p class="text-small fw-500">
+											{{ t("Category") }}: {{ selectedcategory.length }}/{{ categoryOptions.length }}
+										</p>
+										<div class="checkbox-group scroll-shadows">
+											<span *ngFor="let items of categoryOptions">
+												<input
+													class="statuschecks"
+													type="checkbox"
+													[value]="items.id"
+													(change)="onCategoryChange(items)"
+													[checked]="selectedcategory.includes(items.id)" />
+												<label class="checkbox-caption flex">
+													<span class="me-1">• {{ items.title }}</span>
+												</label>
+											</span>
+										</div>
+									</div>
+
+									<hr />
+									<div class="filter-footer">
+										<a class="text-small fw-500" (click)="clearFilters()">{{ t("Clear section") }}</a>
+										<div>
+											<app-btns-primary-defualt
+												btnClass="btns btns-secondary"
+												label="{{ t('Cancel') }}"
+												(click)="toggleFilter()"></app-btns-primary-defualt>
+											<app-btns-primary-defualt
+												btnClass="btns btns-primary"
+												label="{{ t('Apply') }}"
+												(clicked)="ApplyFilter()"></app-btns-primary-defualt>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!-- customize -->
+						<!-- TODO:: Search date -->
+						<!-- <app-page-filters-compact
+							(filtersChanged)="handleFilters($event)"
+							[filterConfig]="filterCompactConfig"
+							[filterFormData]="sessionFilterData2"
+							(filtersEmpty)="isFilterEmpty = $event">
+						</app-page-filters-compact> -->
+						<div class="card-cta">
+							<app-button (click)="openDialog()" [color]="'accent'">
+								<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+								<span>{{ t("Create Category") }}</span>
+							</app-button>
+							<app-button (clicked)="onAddNewContentClick()" [elementId]="'conts-add'" [color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("Add New Content") }}</span>
+							</app-button>
+						</div>
+					</div>
+					<app-generic-table
+						[cellTemplate]="{ action: contentsActionTemplate, status: statusTemplate }"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[elementId]="'cont-list'"
+						[data]="ContentsData"
+						[pageIndex]="pageNumber - 1"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[isFilterEmpty]="isFilterEmpty"
+						[length]="(totalItems$ | async) || totalItems"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+
+	<ng-template #categoryTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="row.category"
+			[activeStatus]="row.category.toLowerCase()"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="row.status"
+			[activeStatus]="getMappedStatus(row.status)"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+	<ng-template #contentsActionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta">
+			<app-button
+				(clicked)="onViewContentClick(row)"
+				[elementId]="'conts-view-' + index"
+				[size]="'md'"
+				[variant]="'icon'">
+				<app-icon [icon]="'edit'"></app-icon>
+			</app-button>
+			<app-button [variant]="'icon'" (click)="onDeleteContentItem(row)">
+				<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

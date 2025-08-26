@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'ipd'">
+    <app-block-info>
+        <div slotBlockTitle class="py-sm">{{ t("edited_orders_sheet") + " : " }}</div>
+        <div class="flex flex-col space-y-md">
+            <app-patient-order-create #patientOrderCreateComp [componentFrom]="patientOrderTpeEnum.ORDER_SHEET"
+                [patientOrderForm]="patientOrderForm" [reset]="resetCreateOrder" [severityList]="severityList"
+                [mode]="'edit'" [placedOrderEdit]="true"
+                [outletsList]="outletsList" [orderTypeList]="orderTypes" [orderTypeColor]="orderTypeColor"
+                [masterTypes]="masterTypes" [staffTypes]="staffTypes" (blockingOrder)="blockingOrder($event)"
+                [reOrderData]="reOrderList" (medicationOrderConfirmation)="medicationOrderConfirmation($event)"
+                (placedOrderEditdeleteClicked)="deleteClicked($event)"
+                (selectedCatalogChange)="setSelectedCatalog($event)">
+            </app-patient-order-create>
+        </div>
+
+        <div class="bg-card flex flex-row justify-end items-center gap-x-sm p-4 !mt-2">
+            <app-button [color]="'accent'" (clicked)="resetPlaceOrderForm()">
+                {{ t("cancel") }}
+            </app-button>
+
+            <app-button [isLoading]="isLoading" (clicked)="saveEditedData()">{{ t("save") }}
+            </app-button>
+        </div>
+    </app-block-info>
+</ng-container>

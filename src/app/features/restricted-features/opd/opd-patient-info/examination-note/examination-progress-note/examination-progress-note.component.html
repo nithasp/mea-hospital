@@ -1,0 +1,105 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="bg-card" [formGroup]="examinationNoteForm">
+		<div *ngIf="isViewOnly; else editProgressNote">
+			<div class="p-4">
+				<div *ngFor="let each of progressNoteArrayValues; let ind = index">
+					<div class="flex flex-col py-2">
+						<span class="text-body3 text-accent-400">{{ t("subjective") }} :</span>
+						<span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.subjective }}</span>
+					</div>
+					<div class="flex flex-col py-2">
+						<span class="text-body3 text-accent-400">{{ t("objective") }} :</span>
+						<span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.objective }}</span>
+					</div>
+					<div class="flex flex-col py-2">
+						<span class="text-body3 text-accent-400">{{ t("assessment") }} :</span>
+						<span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.assessment }}</span>
+					</div>
+					<div class="flex flex-col py-2">
+						<span class="text-body3 text-accent-400">{{ t("plan") }} :</span>
+						<span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.plan }}</span>
+					</div>
+					<app-update-at-info-v2
+						[border]="'!px-0'"
+						[updatedAt]="each.updated_at"
+						[updatedBy]="each.updated_by_name"></app-update-at-info-v2>
+				</div>
+			</div>
+		</div>
+		<ng-template #editProgressNote>
+			<div class="p-4">
+				<div *ngFor="let each of filteredProgressNotes; let ind = index">
+          <ng-container *ngIf="each.subjective">
+            <div class="flex flex-col py-2">
+              <span class="text-body3 text-accent-400">{{ t("subjective") }} :</span>
+              <span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.subjective }}</span>
+            </div>
+          </ng-container>
+					<ng-container *ngIf="each.objective">
+            <div class="flex flex-col py-2">
+              <span class="text-body3 text-accent-400">{{ t("objective") }} :</span>
+              <span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.objective }}</span>
+            </div>
+          </ng-container>
+					<ng-container *ngIf="each.assessment">
+            <div class="flex flex-col py-2">
+              <span class="text-body3 text-accent-400">{{ t("assessment") }} :</span>
+              <span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.assessment }}</span>
+            </div>
+          </ng-container>
+					<ng-container *ngIf="each.plan">
+            <div class="flex flex-col py-2">
+              <span class="text-body3 text-accent-400">{{ t("plan") }} :</span>
+              <span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.plan }}</span>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="each.subjective || each.objective || each.assessment || each.plan">
+            <app-update-at-info-v2
+              [border]="'!px-0'"
+              [updatedAt]="each.updated_at"
+              [updatedBy]="each.updated_by_name"></app-update-at-info-v2>
+          </ng-container>
+				</div>
+				<div *ngIf="progressNoteFormArray.length">
+					<div class="w-full flex flex-col gap-md">
+						<app-input-textarea
+							[control]="getFormControlByIndex(0, 'subjective')"
+							[maxLength]="300"
+							[label]="t('subjective')"
+							[rows]="5"
+							[placeholder]="t('enter_subjective')"></app-input-textarea>
+						<app-input-textarea
+							[control]="getFormControlByIndex(0, 'objective')"
+							[maxLength]="300"
+							[label]="t('objective')"
+							[rows]="5"
+							[placeholder]="t('enter_objective')"></app-input-textarea>
+						<app-input-textarea
+							[control]="getFormControlByIndex(0, 'assessment')"
+							[maxLength]="300"
+							[label]="t('assessment')"
+							[rows]="5"
+							[placeholder]="t('enter_assessment')"></app-input-textarea>
+						<app-input-textarea
+							[control]="getFormControlByIndex(0, 'plan')"
+							[maxLength]="300"
+							[label]="t('plan')"
+							[rows]="5"
+							[placeholder]="t('enter_plan')"></app-input-textarea>
+					</div>
+					<app-update-at-info-v2
+						[border]="'!px-0'"
+						[updatedAt]="loggedUserNotes?.updated_at"
+						[updatedBy]="loggedUserNotes?.updated_by_name"></app-update-at-info-v2>
+				</div>
+				<div class="multiple-entry-btn" *ngIf="!isLoggedUserHaveNotes && !progressNoteFormArray.length">
+					<span class="border-l-2 border-accent-200 h-6"></span>
+					<app-button [color]="'accent'" (clicked)="addNoteFormControl()">
+						<app-icon [icon]="'plus'"></app-icon>
+						<span>{{ t("add") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</ng-template>
+	</div>
+</ng-container>

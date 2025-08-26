@@ -1,0 +1,265 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-individual-order-tables
+		[title]="'nutrition'"
+		[itemsCount]="rowsData.length"
+		[titleIcon]="'hot_meal'"
+		[catalogId]="'nutrition'"
+		[mode]="mode"
+		(addRowClicked)="addRow()"
+		(deleteRowClicked)="deleteRow($event)"
+		(deleteCatalogClicked)="deleteCatalog($event)">
+		<ng-container slotTable>
+			<app-generic-form-table
+				class="mt-2 catalog-form-table"
+				[isLoading]="isLoading"
+				[columns]="columns"
+				[rawData]="formValues"
+				[formData]="rowsData"
+				[showPaginator]="false"
+				[isFullBorder]="true"
+				[cellTemplate]="{
+          item_name: itemListTemplate,
+          meal_group: mealGroupTemplate,
+          meal_sub_group: mealSubGroupTemplate,
+          instruction: instructionTemplate,
+          quantity: quantityTemplate,
+          ordered_by: orderedByTemplate,
+          price: priceTemplate,
+        }">
+			</app-generic-form-table>
+		</ng-container>
+	</app-individual-order-tables>
+	<ng-template #itemListTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container
+			*ngIf="
+				row.controls.order_item_status.value === patientOrderStatus.PENDING || !row.controls.order_item_status.value;
+				else viewItemName
+			">
+			<div class="flex items-center gap-x-sm">
+				<app-select
+					[elementId]="col.fieldId + index"
+					[control]="row.controls.nutrition_item"
+					[isSearchable]="true"
+					[isAsyncData]="true"
+					[apiCallV2]="nutritionListOptions"
+					[isV2Apis]="true"
+					[pageConfigV2]="nutritionListFilter"
+					[isRequired]="false"
+					[isClearable]="false"
+					[showSideChecked]="true"
+          [isChipVisible]="false"
+          [isSetDefaultValue]="false"
+          [setInitialValueAsDefault]="false"
+					[optionTemplateRef]="optionTemplateRef"
+					[labelTemplateRef]="labelTemplateRef"
+					(selectionChanged)="selectionChanged($event, index)"
+					[classRoot]="'no-floating-placeholder borderless custom-label-auto-height'"
+					[label]="t('item_name')"
+					class="flex-1">
+					<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+						<div class="flex flex-row items-center justify-between">
+							<span>{{ item.data.item_name_english }}</span>
+							<span class="text-primary-default font-semibold text-body4 py-2 truncate">{{ item.data.item_id }}</span>
+						</div>
+					</ng-template>
+
+					<ng-template let-index="index" let-item="data" let-search="search" ng-label-tmp #labelTemplateRef>
+            <div class="flex flex-row gap-sm">
+              <div class="flex flex-col">
+                <span class="text-body3">{{ item?.data?.item_name_english }}</span>
+                <span class="text-primary-500 text-bold text-body4">{{ item?.data?.item_id }}</span>
+              </div>
+              <ng-container *ngIf="item?.data?.halal_status === 1">
+                <app-icon [icon]="'halal'"></app-icon>
+              </ng-container>
+              <app-icon 
+                class="z-[1]"
+                [classRoot]="'!text-primary-default'"
+                [icon]="'info'" 
+                [mode]="'popover'" 
+                [popoverTriggerOn]="'hover'" 
+                [popoverClass]="'popover-radius-sm popover-dark-bg'"
+                [popoverTemplateRef]="ingredientInfoTemplate"></app-icon>
+						</div>
+
+            <ng-template #ingredientInfoTemplate>
+              <app-ingridents-list-details [ingredient_list]="item?.data?.ingredient_list"></app-ingridents-list-details>
+            </ng-template>
+					</ng-template>
+				</app-select>
+			</div>
+		</ng-container>
+
+		<ng-template #viewItemName>
+      <div class="flex flex-row gap-sm mx-3">
+        <div class="flex flex-col">
+          <span class="text-body3">{{ row.controls.nutrition_item_name.value }}</span>
+          <span class="text-primary-500 text-bold text-body4">{{ row.controls.nutrition_item_id.value }}</span>
+        </div>
+        <ng-container *ngIf="row.controls.halal_status.value === 1">
+          <app-icon [icon]="'halal'"></app-icon>
+        </ng-container>
+
+        <app-icon 
+          class="z-[1]"
+          [classRoot]="'!text-primary-default'"
+          [icon]="'info'" 
+          [mode]="'popover'" 
+          [popoverTriggerOn]="'hover'" 
+          [popoverClass]="'popover-radius-sm popover-dark-bg'"
+          [popoverTemplateRef]="ingredientInfoTemplate"></app-icon>
+      </div>
+
+      <ng-template #ingredientInfoTemplate>
+        <section class="flex flex-col gap-xs">
+          <div class="flex gap-xxs">
+            <app-icon [icon]="'status'" [classRoot]="'!text-primary-default'"></app-icon>
+            <span>{{ t("total_calorie", { calories: row.controls.total_calorie.value }) }}</span>
+          </div>
+      
+          <span>{{ t("ingredient_detail") }}</span>
+
+          <ng-container *ngFor="let ingredient of row.controls.ingridient_list.value">
+            <div class="flex gap-xxs">
+              <app-icon [icon]="'status'" [classRoot]="'!text-primary-default'"></app-icon>
+              <span>
+                {{ ingredient | isEmpty }}
+              </span>
+            </div>
+          </ng-container>
+        </section>
+      </ng-template>
+		</ng-template>
+	</ng-template>
+
+  <ng-template #mealGroupTemplate let-col="colDef" let-index="index" let-row>
+    <app-select
+      [size]="'xs'"
+      [classRoot]="'bg-accent-100 rounded w-28'"
+      [options]="mealGroup"
+      [isAsyncData]="false"
+      [isSearchable]="false"
+      [elementId]="col.fieldId + index"
+      [control]="row.controls.meal_group"
+      [isClearable]="false"
+      [isSetDefaultValue]="mode === 'add'"
+      [setInitialValueAsDefault]="true"
+      [isDisabled]="!(row.controls.order_item_status.value === patientOrderStatus.PENDING || !row.controls.order_item_status.value)"
+      [isSubscript]="false"
+      (selectionChanged)="valueUpdated(index)"
+    ></app-select>
+  </ng-template>
+
+  <ng-template #mealSubGroupTemplate let-col="colDef" let-index="index" let-row>
+    <app-select
+      [size]="'xs'"
+      [classRoot]="'bg-accent-100 rounded w-36'"
+      [options]="mealSubGroup"
+      [isAsyncData]="false"
+      [isSearchable]="false"
+      [elementId]="col.fieldId + index"
+      [control]="row.controls.meal_sub_group"
+      [isClearable]="false"
+      [isSetDefaultValue]="mode === 'add'"
+      [setInitialValueAsDefault]="true"
+      [isDisabled]="!(row.controls.order_item_status.value === patientOrderStatus.PENDING || !row.controls.order_item_status.value)"
+      [isSubscript]="false"
+      (selectionChanged)="valueUpdated(index)"
+    ></app-select>
+  </ng-template>
+
+	<ng-template #instructionTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+		<ng-container
+			*ngIf="
+				mode === 'add' ||
+					row.controls.order_item_status.value === patientOrderStatus.PENDING ||
+					!row.controls.order_item_status.value;
+				else instructionViewTemplate
+			">
+			<app-editable-table-cell
+				[control]="row.controls.instruction"
+        [isSubscript]="false"
+				(onBlurEvent)="valueUpdated(index)"></app-editable-table-cell>
+		</ng-container>
+
+		<ng-template #instructionViewTemplate>
+			{{ row.controls.instruction.value }}
+		</ng-template>
+	</ng-template>
+
+  <ng-template #orderedByTemplate let-col="colDef" let-index="index" let-row>
+		{{ row.controls.created_by.value | isEmpty }}
+	</ng-template>
+
+  <ng-template #quantityTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+		<ng-container
+			*ngIf="
+				mode === 'add' ||
+					row.controls.order_item_status.value === patientOrderStatus.PENDING ||
+					!row.controls.order_item_status.value;
+				else quantityViewTemplate
+			">
+			<app-editable-table-cell
+				[control]="row.controls.quantity"
+        [inputClassField]="'input-w-sm'"
+				[inputSuffixTemplate]="qtySuffixTemplate"
+				[isInitiallyEditable]="true"
+        [isSubscript]="false"
+				[inputType]="'number'"
+				(onBlurEvent)="calculateTotalPrice(index)">
+				<ng-template #qtySuffixTemplate>
+					<span class="truncate">
+						{{ row.controls.nutrition_unit_name.value }}
+					</span>
+				</ng-template>
+			</app-editable-table-cell>
+		</ng-container>
+
+		<ng-template #quantityViewTemplate>
+			{{ row.controls.quantity.value }}
+      <ng-container *ngIf="row.controls.nutrition_unit_name.value">
+        {{ " " + row.controls.nutrition_unit_name.value }}
+      </ng-container>
+		</ng-template>
+	</ng-template>
+
+	<ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-row justify-between">
+			<span>
+				{{ row.controls.price.value | formatPrice }}
+			</span>
+			<div class="grid grid-cols-2">
+				<ng-container [ngSwitch]="row.controls.order_item_status.value">
+					<ng-container *ngSwitchCase="patientOrderStatus.PENDING">
+						<app-icon [icon]="'order-pending-filled'" [classRoot]="'text-yellow-default'"></app-icon>
+						<app-delete-patient-order
+							[mode]="mode"
+							[orderItemId]="row.controls.order_item_id.value"
+							[module]="'nutrition'"
+							(deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="patientOrderStatus.CONFIRMED">
+						<app-icon class="col-span-full" [icon]="'check-circle'" [classRoot]="'text-cyan-default'"></app-icon>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="patientOrderStatus.CANCELLED">
+						<app-button class="col-span-full" [variant]="'icon'" [status]="'error'" [size]="'sm'">
+							<app-icon [icon]="'info'" [size]="'sm'"></app-icon>
+						</app-button>
+					</ng-container>
+
+					<ng-container *ngSwitchDefault>
+						<app-delete-patient-order
+							*ngIf="mode === 'edit' || rowsData.length > 1"
+							[mode]="mode"
+							[orderItemId]="row.controls.order_item_id.value"
+							[module]="'nutrition'"
+							(deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+					</ng-container>
+				</ng-container>
+			</div>
+		</div>
+	</ng-template>
+
+</ng-container>

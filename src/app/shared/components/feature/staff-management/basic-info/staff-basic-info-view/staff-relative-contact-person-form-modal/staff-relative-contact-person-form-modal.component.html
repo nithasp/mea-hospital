@@ -1,0 +1,13 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		(submitted)="updateRelativeContactDetails()"
+		[isDisabled]="isSubmitting"
+		[isLoading]="isSubmitting"
+		[title]="data.isEditMode ? t('Edit Emergency Contact') : t('Add Emergency Contact')">
+		<app-relation-contact-person-form
+			[relativeContactPersonData]="data.relativeContactPersonData"
+			[isEditMode]="data.isEditMode"
+			[saveRelativeContactPerson]="data.staffData.emergencyContactDetails"
+			[showAddMoreOption]="false"></app-relation-contact-person-form>
+	</app-modal>
+</ng-container>

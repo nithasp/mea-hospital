@@ -1,0 +1,108 @@
+<ng-container *transloco="let t; read: 'checkupProjectSetup'">
+	<section>
+		<app-card [classRoot]="'card-table !rounded-none !max-h-[80vh] !overflow-hidden !border-none'">
+			<app-block-info [isBlockContent]="false">
+				<div slotBlockTitle>{{ t("filter") }}</div>
+				<div slotBlockCta>
+					<div class="flex items-center gaps-form">
+						<div class="mr-2">
+							<mat-form-field
+								class="language-mat-field"
+								appearance="outline"
+								[ngStyle]="{ 'background-color': '#ebebeb', 'border-radius': '8px', width: '220px' }">
+								<mat-select [(value)]="selectedLangs" (selectionChange)="onLanguageSelect($event.value)">
+									<mat-select-trigger class="flex items-center">
+										<span class="select-prefix">{{ t("language_type") }}:&nbsp; </span>
+										<app-icon *ngIf="selectedLangs" [icon]="selectedLangs.flagIcon"></app-icon>
+										<span class="ml-1"> {{ t(selectedLangs?.name) }} </span>
+									</mat-select-trigger>
+									<mat-option *ngFor="let langs of languageValue" [value]="langs">
+										<div class="flex items-start">
+											<app-icon [icon]="langs.flagIcon"></app-icon>
+											{{ t(langs.name) }}
+										</div>
+									</mat-option>
+								</mat-select>
+							</mat-form-field>
+						</div>
+						<app-button [isDisabled]="true" [color]="'accent'" [status]="'disabled'" size="md">
+							<app-icon [icon]="'download'"></app-icon>
+							<span>{{ t("Excel") }}</span>
+						</app-button>
+					</div>
+				</div>
+			</app-block-info>
+
+			<div class="flex flex-col mt-sm">
+				<label for="location-fields" class="text-label3 text-primary-900">{{ t("pe_for_checkup") + " : " }}</label>
+				<div class="inline-flex gap-4 items-center">
+					<div class="inline-flex flex-wrap gap-4 items-center">
+						<app-input-checkbox
+							[control]="statisticResultFiltersForm.controls.peCheckAll"
+							class="whitespace-nowrap"
+							elementId="pe-check-all"
+							[label]="t('all')"></app-input-checkbox>
+						<app-input-checkbox
+							class="whitespace-nowrap"
+							[control]="statisticResultFiltersForm.controls.peCheckeye"
+							elementId="pe-check-eye"
+							[label]="t('Eye')"></app-input-checkbox>
+						<app-input-checkbox
+							class="whitespace-nowrap"
+							elementId="pe-check-oral"
+							[control]="statisticResultFiltersForm.controls.peCheckoral"
+							[label]="t('Oral')"></app-input-checkbox>
+						<app-input-checkbox
+							class="whitespace-nowrap"
+							elementId="pe-check-lung"
+							[control]="statisticResultFiltersForm.controls.peChecklung"
+							[label]="t('Lung')"></app-input-checkbox>
+						<app-input-checkbox
+							class="whitespace-nowrap"
+							elementId="pe-check-ekg"
+							[control]="statisticResultFiltersForm.controls.peCheckekg"
+							[label]="t('EKG')"></app-input-checkbox>
+						<app-input-checkbox
+							class="whitespace-nowrap"
+							elementId="pe-check-ray"
+							[control]="statisticResultFiltersForm.controls.peCheckchestxray"
+							[label]="t('Chest X-ray')"></app-input-checkbox>
+						<app-input-checkbox
+							class="whitespace-nowrap"
+							elementId="pe-check-inbody"
+							[control]="statisticResultFiltersForm.controls.peCheckinbody"
+							[label]="t('Inboday')"></app-input-checkbox>
+					</div>
+				</div>
+			</div>
+			<div class="flex flex-col my-sm">
+				<label for="location-fields" class="text-label3 text-primary-900 pb-sm">{{ t("department") + " : " }}</label>
+				<app-select
+					[control]="statisticResultFiltersForm.controls.department"
+					[apiCallV2]="departmentListApi"
+					[isV2Apis]="true"
+					[isMultiple]="true"
+					[isChipVisible]="true"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[label]="t('department')"
+					[placeholder]="t('department')"
+					[isSubscript]="false"
+					(selectionChanged)="departmentSelectionChanges($event)">
+				</app-select>
+			</div>
+
+			<div class="inline-flex py-2 gap-4 justify-end">
+				<app-flag
+					icon="info"
+					status="info"
+					[title]="t('report_will_be_generated_on_click_generate')"
+					[classRoot]="'!py-2 !px-3'"
+					[isBold]="false"></app-flag>
+				<app-button [color]="'primary'" [isLoading]="false" [isDisabled]="false" (clicked)="generateReport()">
+					<span>{{ t("generate") }}</span>
+				</app-button>
+			</div>
+		</app-card>
+	</section>
+</ng-container>

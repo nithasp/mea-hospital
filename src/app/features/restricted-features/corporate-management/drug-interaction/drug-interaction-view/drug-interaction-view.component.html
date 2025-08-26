@@ -1,0 +1,44 @@
+<ng-container *transloco="let t; read: 'corpDrugInteraction'">
+	<app-drawer [isDrawerHeader]="false" [classRoot]="'!w-[80%]'" #viewDrawer [isAutoFocus]="false">
+		<div class="flex h-screen flex-col justify-between" *ngIf="viewModalData && viewModalData.id">
+			<div>
+				<div class="drawer-header">
+					<div class="drawer-title">
+						<div class="flex items-center gap-xs">
+							<p class="text-h5">{{ t("view_detail") }}</p>
+						</div>
+					</div>
+					<div class="flex items-center">
+						<app-button
+							*ngIf="showEdit"
+							[classRoot]="'mx-2'"
+							type="button"
+							color="accent"
+							(clicked)="actionButtonEvent('edit')">
+							<app-icon [icon]="'edit'"></app-icon>
+							<span>{{ t("edit") }}</span>
+						</app-button>
+						<app-button *ngIf="showDelete" [status]="'error'" (clicked)="actionButtonEvent('delete')" color="accent">
+							<app-icon [icon]="'delete'" [size]="'xl'"></app-icon>
+						</app-button>
+						<app-button (clicked)="toggleDrawer()" color="accent" [variant]="'icon'">
+							<app-icon class="text-muted" [icon]="'cross'" color="accent" [size]="'xl'"></app-icon>
+						</app-button>
+					</div>
+				</div>
+				<div class="border-y border-hr pt-3 pb-3">
+					<section class="basic-info">
+						<app-drug-interaction-view-basic [viewModalData]="viewModalData"></app-drug-interaction-view-basic>
+					</section>
+					<section class="basic-info">
+						<app-drug-interaction-view-price [viewModalData]="viewModalData"></app-drug-interaction-view-price>
+					</section>
+				</div>
+			</div>
+			<app-update-at-info-v2
+				[updatedAt]="viewModalData.updated_at  | formatDateTime : dateTimeFormat : true | isEmpty"
+				[updatedBy]="viewModalData.updated_by_name"
+				[border]="'border-t'"></app-update-at-info-v2>
+		</div>
+	</app-drawer>
+</ng-container>

@@ -1,0 +1,253 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-dialog [icon]="'note'" [isTitleAction]="true" [templateAction]="templateAction" [templateContent]="content"
+    [templateFooter]="footer" [title]="t('medical_invoice')" [dialogContentClass]="'border border-accent-200'">
+  </app-dialog>
+
+  <ng-template #templateAction>
+    <div class="inline-flex items-center">
+      <span class="text-label3 font-semibold text-accent-default">{{ t("language_type") }}&nbsp;:</span>
+      <app-button [classRoot]="'btn-text'" [isLoading]="isUpdatingLanguage()" [isDisabled]="isUpdatingLanguage()"
+        [matMenuTriggerFor]="languageMenu" [size]="'sm'" [variant]="'basic'" color="accent">
+        <app-icon [icon]="selectedLanguage() === TranslationLanguageEnum.ENGLISH ? 'flags-en' : 'flags-th'"
+          [size]="'sm'"></app-icon>
+        {{ selectedLanguage() }}
+        <app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+      </app-button>
+      <mat-menu #languageMenu="matMenu">
+        <app-button [variant]="'menuItem'"
+          (clicked)="languageSelectionChanged($event, TranslationLanguageEnum.ENGLISH)">
+          <app-icon [icon]="'flags-en'" [size]="'sm'"></app-icon>
+          {{ 'English (UK)' }}
+        </app-button>
+        <app-button [variant]="'menuItem'" (clicked)="languageSelectionChanged($event, TranslationLanguageEnum.THAI)">
+          <app-icon [icon]="'flags-th'" [size]="'sm'"></app-icon>
+          {{ 'ภาษาไทย' }}
+        </app-button>
+      </mat-menu>
+
+      <div class="inline-flex items-center gap-3">
+        <ng-container *ngIf="isViewMode()">
+          <app-button [color]="'accent'" (clicked)="onEdit()">
+            <app-icon [icon]="'edit'" [color]="'primary'" [size]="'md'"></app-icon>
+            {{ t("edit") }}
+          </app-button>
+
+          <app-button (clicked)="onPrint()">
+            <app-icon [icon]="'print'" [size]="'md'"></app-icon>
+            {{ t("print") }}
+          </app-button>
+        </ng-container>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #content>
+    <div class="min-h-[220px] flex flex-col gap-4">
+      <ng-container
+        *ngIf="!isLoading() && billingInvoiceManagementCustomInvoiceForm.value.billingData; else loaderTemplate">
+        <ng-container *ngIf="billingInvoiceManagementCustomInvoiceForm.controls as controls">
+          <div class="grid grid-cols-4 gap-4">
+            <app-input-text elementId="invoice-no" [control]="controls.customInvoiceNumber"
+              [placeholder]="t('input_text')" [label]="t('custom_invoice_number') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.customInvoiceNumber.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-text>
+
+            <app-input-date class="relative" elementId="bill-date" suffixIcon="appointment"
+              suffixIconClass="text-primary-default {{ isViewMode() ? '!hidden' : '' }}" [control]="controls.billDate"
+              [label]="t('date') + ' : '" [isSubscript]="false" [isDisabled]="controls.billDate.disabled"
+              [isClearHidden]="true" [isPickerHidden]="isViewMode()"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-date>
+
+            <app-input-text class="col-start-1 col-span-4" elementId="topic" [control]="controls.topic"
+              [placeholder]="t('input_text')" [label]="t('topic') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.topic.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-text>
+
+            <app-input-text class="col-start-1 col-span-4" elementId="bill-to" [control]="controls.billTo"
+              [placeholder]="t('input_text')" [label]="t('topic_to') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.billTo.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-text>
+
+            <app-input-text class="col-span-2" elementId="according-to-the-certificate-of"
+              [control]="controls.accordingToTheCertificateOf" [placeholder]="t('input_text')"
+              [label]="t('according_to_the_certificate_of') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.accordingToTheCertificateOf.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-text>
+
+            <app-input-text class="col-span-2" elementId="according-to-the-certificate-to"
+              [control]="controls.accordingToTheCertificateTo" [placeholder]="t('input_text')"
+              [label]="t('refer_in_no') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.accordingToTheCertificateTo.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-text>
+
+            <app-input-date class="relative" elementId="referral-date" suffixIcon="appointment"
+              suffixIconClass="text-primary-default {{ isViewMode() ? '!hidden' : '' }}"
+              [control]="controls.referralDate" [label]="t('referral_date') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.referralDate.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''" [isClearHidden]="true"
+              [isPickerHidden]="isViewMode()">
+            </app-input-date>
+
+            <p class="col-span-3 text-body2 text-accent-default flex items-center">
+              {{ t("the_metropolitan_electricity_authority_requests_reimbursement_for_hospital_treatment_expenses") }}
+            </p>
+
+            <div class="flex flex-col">
+              <label for="patient-name" class="text-body3 text-accent-400"> {{ t("patient") + " : " }} </label>
+              <div id="patient-name" class="inline-flex gap-2 items-center text-body2 text-accent-default">
+                <app-person [avatarSize]="'sm'" [isConceal]="false" [displayType]="'image'"
+                  [showDeceasedOn]="true"></app-person>
+                {{ controls.patientName.value }}
+              </div>
+            </div>
+
+            <app-input-text elementId="patient-id" [control]="controls.patientId" [placeholder]="t('input_text')"
+              [label]="t('patient_id') + ' : '" [isSubscript]="false" [isDisabled]="controls.patientId.disabled"
+              [classField]="'borderless pointer-events-none'">
+            </app-input-text>
+
+            <div class="col-span-2 inline-flex items-center gap-4">
+              <app-input-text elementId="visit-type" [control]="controls.visitType" [placeholder]="t('input_text')"
+                [label]="t('visit_type') + ' : '" [isSubscript]="false" [isDisabled]="controls.visitType.disabled"
+                [classField]="'borderless pointer-events-none'">
+              </app-input-text>
+
+              <app-input-text elementId="an_vn" [control]="controls.anVn" [placeholder]="t('input_text')"
+                [label]="t('an_vn') + ' : '" [isSubscript]="false" [isDisabled]="controls.anVn.disabled"
+                [classField]="'borderless pointer-events-none'">
+              </app-input-text>
+            </div>
+
+            <app-input-text elementId="which-is-relationship" [control]="controls.whichIsRelationship"
+              [placeholder]="t('input_text')" [label]="t('which_is_relationship') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.whichIsRelationship.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-text>
+
+            <app-input-text elementId="to-owner-of-the-rights" [control]="controls.toOwnerOfTheRights"
+              [placeholder]="t('input_text')" [label]="t('to_owner_of_the_rights') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.toOwnerOfTheRights.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-text>
+
+            <app-input-text class="col-start-1" elementId="role" [control]="controls.role"
+              [placeholder]="t('input_text')" [label]="t('role') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.role.disabled" [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-text>
+
+            <app-input-text elementId="affiliated-with" [control]="controls.affiliatedWith"
+              [placeholder]="t('input_text')" [label]="t('affiliated_with') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.affiliatedWith.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-text>
+
+            <app-input-text class="col-start-1 col-span-4" elementId="diagnosis" [control]="controls.diagnosis"
+              [placeholder]="t('input_text')" [label]="t('diagnosis') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.diagnosis.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-text>
+
+            <p class="col-span-4 text-body2 text-accent-default flex items-center">
+              {{ t("i_request_certification_that_the_hospital_treatment_costs_are_accurate_as_billed") }}
+            </p>
+
+            <app-input-date class="relative" elementId="start-date" suffixIcon="appointment"
+              suffixIconClass="text-primary-default {{ isViewMode() ? '!hidden' : '' }}" [control]="controls.startDate"
+              [label]="t('from_date')" [maxDate]="controls.endDate.value" [isSubscript]="false"
+              [isDisabled]="controls.startDate.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''" [isClearHidden]="true"
+              [isPickerHidden]="isViewMode()">
+            </app-input-date>
+
+            <app-input-date class="relative" elementId="end-date" suffixIcon="appointment"
+              suffixIconClass="text-primary-default {{ isViewMode() ? '!hidden' : '' }}" [control]="controls.endDate"
+              [label]="t('to_date')" [minDate]="controls.startDate.value" [isSubscript]="false"
+              [isDisabled]="controls.endDate.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''" [isClearHidden]="true"
+              [isPickerHidden]="isViewMode()">
+            </app-input-date>
+
+            <app-input-text elementId="total-day" [control]="controls.totalDay" [placeholder]="t('input_text')"
+              [label]="t('total_day') + ' : '" [isSubscript]="false" [isDisabled]="controls.totalDay.disabled"
+              [classField]="'borderless pointer-events-none'">
+            </app-input-text>
+          </div>
+
+          <app-generic-form-table [columns]="incomeTypeTableColumns()" [formData]="controls.incomeTypes"
+            [showPaginator]="false" [isFullBorder]="true" [headerTemplate]="headerTemplate"
+            [cellTemplate]="{ note: noteTemplate }" [expansionTemplate]="itemDetailTemplate" [isExpandable]="true">
+            <tr customBottomHeaderRow mat-footer-row *matFooterRowDef="customBottomRowPlanColumns()" class="py-2 px-4">
+            </tr>
+
+            <ng-container customColumns>
+              <ng-container matColumnDef="footer-total">
+                <td mat-footer-cell *matFooterCellDef class="!text-h7 !border-t-transparent !border-b"> {{
+                  t("total_baht") }} </td>
+              </ng-container>
+
+              <ng-container *ngFor="let item of controls.billingData.value?.planColumnList">
+                <ng-container [matColumnDef]="'footer' + '-' + item.planName">
+                  <td mat-footer-cell *matFooterCellDef class="!text-end !text-h7 !border-t-transparent !border-b"> {{
+                    item.total |
+                    formatPrice }}
+                  </td>
+                </ng-container>
+              </ng-container>
+            </ng-container>
+          </app-generic-form-table>
+
+          <ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+            <app-note-popover [control]="row.controls.note" [isFormBased]="true" [isOnlyView]="isViewMode()">
+            </app-note-popover>
+          </ng-template>
+
+          <ng-template #itemDetailTemplate let-col="colDef" let-index="index" let-row>
+            <app-generic-table [data]="row.value.incomeTypeViewData.items" [columns]="incomeTypeDetailTableColumns()"
+              [showPaginator]="false" [elementId]="'income-type-item-list'"
+              [length]="row.value.incomeTypeViewData.items.length">
+            </app-generic-table>
+          </ng-template>
+        </ng-container>
+      </ng-container>
+    </div>
+
+    <ng-container customColumns>
+
+    </ng-container>
+  </ng-template>
+
+  <ng-template #footer>
+    <app-update-at-info-v2 class="flex-grow" [updatedAt]="'-'" [updatedBy]="'-'"></app-update-at-info-v2>
+
+    <ng-container *ngIf="!isViewMode()">
+      <app-button [color]="'accent'" (clicked)="onClose()">
+        <app-icon [icon]="'cancel'" [color]="'primary'" [size]="'md'"></app-icon>
+        {{ t("cancel") }}
+      </app-button>
+
+      <app-button [isDisabled]="false" (clicked)="onEdit()">
+        <app-icon [icon]="'save'" [size]="'md'"></app-icon>
+        {{ t("save") }}
+      </app-button>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" [color]="'primary'" [classRoot]="'h-40'"></app-loader-content>
+  </ng-template>
+
+  <ng-template #planAndReimbursableHeaderTemplate let-col="colDef" let-index="index" let-row>
+    <div class="flex flex-col w-full px-2.5 py-1">
+      <div class="px-2 py-1 border-b border-hr inline-flex gap-1.5 justify-end whitespace-nowrap">
+        {{ col.meta.planName }}
+        <app-text-badge [status]="'primary'" [size]="'sm'"> {{ col.meta.type }} </app-text-badge>
+      </div>
+    </div>
+  </ng-template>
+</ng-container>

@@ -1,0 +1,64 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<ng-container *ngIf="headerText">
+		<app-text-title spacingBottom="10px" classRoot="text-accent-500">{{ headerText }}</app-text-title>
+	</ng-container>
+	<mat-form-field
+		[appearance]="appearance"
+		class="{{ classField }} size-{{ size }}"
+		[class.without-subscript]="!isSubscript"
+		color="primary">
+		<mat-label *ngIf="isLabel">
+			{{ label }}
+			<ng-content select="[label-suffix]"></ng-content>
+		</mat-label>
+		<div matPrefix>
+			<ng-content select="[labelPrefix]"></ng-content>
+		</div>
+		<mat-date-range-input
+			(click)="picker.open()"
+			(focus)="picker.open()"
+			[formGroup]="group"
+			[id]="elementId ? elementId + '-date-range' : 'date-range'"
+			[max]="maxDate"
+			[min]="minDate"
+			[disabled]="isDisabled"
+			[rangePicker]="picker">
+			<input
+				(dateChange)="startDateChangeHandler($event)"
+				[placeholder]="startDatePlaceholder"
+				formControlName="begin"
+				matStartDate
+				readonly />
+			<input
+				(dateChange)="endDateChangeHandler($event)"
+				[placeholder]="endDatePlaceholder"
+				formControlName="end"
+				matEndDate
+				readonly />
+		</mat-date-range-input>
+		<mat-hint *ngIf="hint">{{ hint }}</mat-hint>
+		<app-button
+			(click)="clearPicker($event)"
+			*ngIf="(group.controls.begin.value || group.controls.end.value) && !isDisabled && isClearable"
+			[classRoot]="'relative top-[-4px] right-[5px]'"
+			[color]="'accent'"
+			[size]="'sm'"
+			[variant]="'icon'"
+			matSuffix>
+			<span class="text-body2">x</span>
+		</app-button>
+		<mat-datepicker-toggle [for]="picker" matIconSuffix>
+			<app-icon [icon]="'date-range'" [size]="'sm'" matDatepickerToggleIcon matIconSuffix></app-icon>
+		</mat-datepicker-toggle>
+		<mat-date-range-picker [disabled]="isDisabled" #picker (closed)="onDateRangePickerClosed()"></mat-date-range-picker>
+		<mat-error *ngIf="group.controls.begin.hasError('required') || group.controls.end.hasError('required')">{{
+			errorRequired || t("This field is required")
+		}}</mat-error>
+		<mat-error *ngIf="group.controls.begin.hasError('matStartDateInvalid')">{{
+			errorInvalidDateRange || t("Please select valid date")
+		}}</mat-error>
+		<mat-error *ngIf="group.controls.end.hasError('matEndDateInvalid')">{{
+			errorInvalidDateRange || t("Please select valid date")
+		}}</mat-error>
+	</mat-form-field>
+</ng-container>

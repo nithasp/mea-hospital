@@ -1,0 +1,87 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("basic_info") }}:</span>
+
+		<section class="col-span-2">
+			<span class="font-medium mx-2">{{ actionName === "item" ? t("lab_item_id") : t("lab_group_id") }}&nbsp;:</span>
+			<span>{{ viewModalData.item_id }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"
+				>{{ actionName === "item" ? t("lab_item_name_en") : t("lab_group_name_en") }}&nbsp;:</span
+			>
+			<span>{{ viewModalData.item_name_english }}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("unit") }}&nbsp;:</span>
+			<span>{{ viewModalData.unit_english_obj.unit_english }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"
+				>{{ actionName === "item" ? t("lab_item_name_th") : t("lab_group_name_th") }}&nbsp;:</span
+			>
+			<span>{{ viewModalData.item_name_local | isEmpty }}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("unit_th") }}&nbsp;:</span>
+			<span>{{ viewModalData.unit_local_obj.unit_local | isEmpty }}</span>
+		</section>
+
+		<section class="col-span-2 flex items-center">
+			<span class="font-medium mx-2">{{ t("keyword") }}:</span>
+			<span>
+				<app-chip-set
+					[isClickable]="false"
+					[size]="'md'"
+					[list]="formatKeyWords(viewModalData)"
+					[displayedChipCount]="getChipDisplayCount(viewModalData.search_keyword)">
+				</app-chip-set>
+			</span>
+		</section>
+	</div>
+
+	<hr class="col-span-full gap-primary" />
+
+	<div class="form-view-drawer mt-4">
+		<section>
+			<span class="font-medium mx-2">{{ t("lab_class_id") }}&nbsp;:</span>
+			<span>{{ viewModalData.lab_class.lab_class_name | isEmpty }}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("specimen_id") }}&nbsp;:</span>
+			<span>{{ viewModalData.specimen.specimen_detail | isEmpty }}</span>
+		</section>
+
+		<section class="col-span-2">
+			<span class="font-medium mx-2">{{ t("turnaround_time") }}&nbsp;:</span>
+			<span>{{
+				viewModalData.turnaround_time ? viewModalData.turnaround_time + " " + viewModalData.time_unit_obj.name : "-"
+			}}</span>
+		</section>
+
+		<section class="col-span-2 flex flex-col">
+			<span class="font-medium mx-2">{{ t("order_notification_message") }}&nbsp;:</span>
+			<span class="mx-2">{{ viewModalData.order_confirm_text | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2">{{ t("instruction_en") }}&nbsp;:</span>
+			<span class="mx-2">{{ viewModalData.instruction_english | isEmpty }}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("instruction_th") }}&nbsp;:</span>
+			<span class="mx-2">{{ viewModalData.instruction_local | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2">{{ t("description_en") }}&nbsp;:</span>
+			<span class="mx-2">{{ viewModalData.description_english | isEmpty }}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("description_th") }}&nbsp;:</span>
+			<span class="mx-2">{{ viewModalData.description_local | isEmpty }}</span>
+		</section>
+	</div>
+</ng-container>

@@ -1,0 +1,74 @@
+<ng-container *transloco="let t; read: 'appointmentManagement'">
+  <app-dialog [icon]="'info'" [status]="'alert'" [templateContent]="content" [templateFooter]="footer"
+    [title]="t('check_same_date_appointment_dialog_title')" [dialogContentClass]="'border border-accent-200'">
+  </app-dialog>
+
+  <ng-template #content>
+    <div class="bg-accent-100 p-2 gap-2 flex flex-col">
+      <div class="bg-white flex flex-col gap-2 pb-1">
+        <span class="inline-flex items-center justify-between">
+          <h1 class="text-sm text-accent-500 font-semibold">{{ t('appointment_details') }}</h1>
+          <h1 class="text-sm text-accent-500 font-semibold">{{ t('appointment_date') }} : {{ data.appointmentDate }}
+          </h1>
+        </span>
+
+        <app-table-base
+          [columns]="[t('apt_id'), t('apt_time'), t('hospital_clinic'), t('department'), t('nurse_station'), t('doctor'), t('status'), '']"
+          [elementId]="'appointment-table'" [classRoot]="'basic-table'">
+          <ng-container *ngFor="let item of data.appointmentList">
+            <tr>
+              <td>
+                {{item.id}}
+              </td>
+              <td>
+                {{item.appointmentStartTime}}
+              </td>
+              <td>
+                {{item.hospitalName}}
+              </td>
+              <td>
+                {{item.departmentName}}
+              </td>
+              <td>
+                {{item.stationName}}
+              </td>
+              <td>
+                {{item.doctorName}}
+              </td>
+              <td>
+                <app-chip [size]="'md'" [iconPrefix]="'status'"
+                  [status]="statusColor.get(item.appointmentStatus.name ?? '') ?? StatusEnum.primary"
+                  [isClickable]="false">
+                  <span class="inline-flex gap-1">
+                    {{ item.appointmentStatus.name | titlecase }}
+                    <app-icon [icon]="'warning-rounded'" [size]="'sm'"
+                      *ngIf="item.appointmentStatus.name === PatientAppointmentStatusEnum.RESCHEDULED">
+                    </app-icon>
+                  </span>
+                </app-chip>
+              </td>
+              <td>
+                <app-button [variant]="item.isConfirmed ? 'stroked' : 'flat'" size="sm"
+                  [status]="item.isConfirmed ? 'primary' : 'none'"
+                  [customClass]="item.isConfirmed ? 'w-[22px] !border-cyan-500 !bg-cyan-100' : 'w-[22px]'"
+                  (clicked)="onConfirmAppointment(item)">
+                  <app-icon [icon]="'check'" [size]="'lg'" [class.text-cyan-600]="item.isConfirmed"
+                    [message]="item.confirmedDateTime ? t('confirmed_date_and_time') + ' : ' + (item.confirmedDateTime ?? '-') : undefined"></app-icon>
+                </app-button>
+              </td>
+            </tr>
+          </ng-container>
+        </app-table-base>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #footer>
+    <app-button type="button" variant="stroked" [color]="'accent'" (clicked)="onClose(false)">
+      <span>{{ t("back") }}</span>
+    </app-button>
+    <app-button [color]="'primary'" (clicked)="onClose(true)">
+      <span>{{ t("continue") }}</span>
+    </app-button>
+  </ng-template>
+</ng-container>

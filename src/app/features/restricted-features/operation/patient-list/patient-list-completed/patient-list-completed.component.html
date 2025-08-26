@@ -1,0 +1,126 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<app-error-handler (reloadPage)="loadList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar" style="display: flex; justify-content: space-between; align-items: center">
+				<div class="flex" style="display: flex; align-items: center">
+					<app-patient-list-filter
+						[pageConfig]="pageConfig"
+						(handleFilterEvent)="handleFilters($event)"></app-patient-list-filter>
+				</div>
+
+				<div class="card-cta">
+          <app-qr-bar-code-scanner (onScannerEmit)="searchByPatientId($event)"></app-qr-bar-code-scanner>
+					<!-- <app-button [variant]="'stroked'" [size]="'md'">
+						<app-icon [icon]="'excel'"></app-icon>
+					</app-button> -->
+					<app-input-date
+						[control]="visitDateControl"
+						(dateChanged)="onVisitDateChange($event)"
+						(dateReset)="onVisitDateReset()"
+						[isSubscript]="false"
+						[placeholder]="t('select_date')"></app-input-date>
+				</div>
+			</div>
+
+			<app-generic-table
+				[cellTemplate]="{
+					action: action,
+					or_request_status: qrStatusTemplate,
+					patient_name: patientNameTemplate,
+					priority_status: priorityType,
+					or_room: orRoom
+				}"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[length]="totalItems"
+				[data]="data"
+				[columns]="columns"
+				[isFilterEmpty]="isFilterEmpty"
+				[pageIndex]="pageNumber - 1"
+				[showToolbar]="true"
+				[isResultItemCountVisible]="true"
+				(columnChange)="onTableColumnChanges($event)"
+				[showToolbar]="true"
+				[columnHideable]="true"
+				[columnSortable]="true"
+				[columnPinnable]="false"
+				[showColumnMenuHeader]="true"
+				[columnChangeType]="'submit'"
+				[columnMenuHeaderText]="t('customize_table')"
+				[headerTemplateCloseIcon]="'cross'"
+				[headerTemplateCloseIconColor]="'accent'"
+				[showColumnMenuFooter]="true"
+				[checkboxPosition]="'end'"
+				[isLoading]="isLoading"
+				[isRowHover]="true">
+			</app-generic-table>
+		</app-card>
+	</app-error-handler>
+
+	<ng-template #action let-col="colDef" let-index="index" let-row>
+		<div class="flex">
+			<app-button [variant]="'dashed'" (clicked)="viewClicked(row.id,row.patient_uuid, row.visit_uuid)" [color]="'primary'" [size]="'sm'">
+				<app-icon [icon]="'plan-details'" [color]="'primary'"></app-icon>
+				<span>{{ t("view") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #patientNameTemplate let-col="colDef" let-index="index" let-row>
+		<section class="flex items-center justify-between w-full">
+			<span class="truncate">{{ row.patient_name | isEmpty }}</span>
+			<!-- <app-icon
+				class="ml-2"
+				[popoverTriggerFor]="patientJourney"
+				[popoverTriggerData]="{ data: row }"
+				[popoverTriggerOn]="'click'"
+				[icon]="'eye-open'"
+				(clicked)="getPatientJourney(row.id)"
+				[classRoot]="'text-primary-default cursor-pointer'"></app-icon> -->
+		</section>
+	</ng-template>
+	<ng-template #priorityType let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			class="ml-2"
+			[iconPrefix]="$any(iconForPriority.get(row.priority_status.name ?? 'Normal')) ?? 'priority-normal'"
+			[list]="row.priority_status.name | isEmpty"
+			[size]="'md'"
+			[status]="$any(statusForPriority.get(row.priority_status.name ?? 'Normal')) ?? 'cyan'"></app-chip-set>
+	</ng-template>
+
+	<app-popover
+		#patientJourney="popover"
+		[fixedWidth]="250"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'before']"
+		[panelClass]="'popover-patient-journey'"
+		[elevation]="0"
+		[backdropClass]="'backdrop'">
+		<ng-template popoverContent let-data="data">
+			<section class="journey-timeline-wrapper">
+				<div
+					*ngFor="let item of patientJourneyHistory; let i = index"
+					class="journey-step"
+					[class.step-done]="getPatientJourneyStatus(item.value)">
+					<div class="step-indicator">
+						<span class="step-count">{{ i + 1 }}</span>
+						<app-icon [icon]="'check'" [size]="'sm'" class="step-icon"></app-icon>
+					</div>
+					<div class="step-content">
+						<h3>{{ item.value | isEmpty }}</h3>
+						<h3>{{ getPatientJourneyTime(item.value) }}</h3>
+					</div>
+				</div>
+			</section>
+		</ng-template>
+	</app-popover>
+
+	<ng-template #qrStatusTemplate let-col="colDef" let-index="index" let-row>
+    <app-or-request-status [or_request_status]="row.or_request_status" [cancel_request_note]="row.cancel_request_note"></app-or-request-status>
+	</ng-template>
+
+	<ng-template #orRoom let-col="colDef" let-index="index" let-row>
+		{{ getRoomsNames(row) | isEmpty }}
+	</ng-template>
+</ng-container>

@@ -1,0 +1,318 @@
+<ng-container *transloco="let t; read: 'inventoryTransferStockOut'">
+	<div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+		<section class="flex justify-between mb-4">
+			<section>
+				<app-button (clicked)="routeToBack()" [status]="'white'">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</section>
+		</section>
+
+		<section>
+			<ng-container *ngIf="!isLoading; else loader">
+				<app-block-info [contentClass]="'bg-white'">
+					<div slotBlockTitle>{{ t("transfer_request") }}</div>
+
+					<div class="grid grid-cols-4 gap-4">
+						<app-text-info [title]="t('transfer_request_no') + ' : '" [classRoot]="'text-accent-400'">
+							<span class="text-accent-default">
+								{{ trStockOutDetails?.tr_number | isEmpty }}
+							</span>
+						</app-text-info>
+
+						<app-text-info [title]="t('requested_from') + ' : '" [classRoot]="'text-accent-400'">
+							<span class="text-accent-default">
+								{{ trStockOutDetails?.requested_stock?.stock_name | isEmpty }}
+							</span>
+						</app-text-info>
+
+						<app-text-info [title]="t('department') + ' : '" [classRoot]="'text-accent-400'">
+							<span class="text-accent-default">
+								{{ trStockOutDetails?.requested_stock?.department_name | isEmpty }}
+							</span>
+						</app-text-info>
+
+						<app-text-info
+							class="col-start-1"
+							[title]="t('requester_stock_type') + ' : '"
+							[classRoot]="'text-accent-400'">
+							<span class="text-accent-default">
+								{{ trStockOutDetails?.stock_type?.name | isEmpty }}
+							</span>
+						</app-text-info>
+
+						<app-text-info [title]="t('request_date') + ' : '" [classRoot]="'text-accent-400'">
+							<span class="text-accent-default">
+								{{ trStockOutDetails?.created_at | isEmpty }}
+							</span>
+						</app-text-info>
+
+						<app-text-info [title]="t('request_to') + ' : '" [classRoot]="'text-accent-400'">
+							<span class="text-accent-default">
+								{{ trStockOutDetails?.request_to?.stock_name | isEmpty }}
+							</span>
+						</app-text-info>
+
+						<app-text-info [elementId]="'priority'" [title]="t('priority') + ' :'">
+							<app-chip-status
+								[size]="'md'"
+								[activeStatusIcon]="'status'"
+								[activeStatusIconShow]="true"
+								[activeStatusText]="
+									trStockOutDetails?.priority?.name === inventoryPriorityEnum.NORMAL ? t('normal') : t('urgent')
+								"
+								[activeStatus]="
+									trStockOutDetails?.priority?.name === inventoryPriorityEnum.NORMAL
+										? statusEnum.success
+										: statusEnum.danger
+								"
+								[isClickable]="false">
+							</app-chip-status>
+						</app-text-info>
+
+						<app-text-info class="col-span-full" [title]="t('tr_note') + ' : '" [classRoot]="'text-accent-400'">
+							<span class="text-accent-900"> {{ trStockOutDetails?.tr_note | isEmpty }}</span>
+						</app-text-info>
+					</div>
+				</app-block-info>
+
+				<section class="block-info bg-white mt-1">
+					<section class="block-content flex flex-col gap-4 w-full">
+						<div class="flex items-center justify-between">
+							<p class="text-h7 text-blue-900">{{ t("transfer_request_items") + " : " }}</p>
+						</div>
+
+						<app-card [classRoot]="'card-table generic-table'">
+							<app-generic-table
+								[cellTemplate]="{
+									id: idTemplate,
+									batch_no: batchNoTemplate,
+									dispatch_qty_du: dispatchQtyDuInputTemplate
+								}"
+								[elementId]="'transfer-request-table'"
+								[class]="'max-h-[18rem]'"
+								[isRowSelectable]="true"
+								[isRowClickDisabled]="true"
+								[checkboxPosition]="'end'"
+								[rowSelectionFormatter]="rowSelectionFormatter"
+								(rowSelectionChanged)="rowSelectionChanged($event)"
+								[length]="transferRequestItemList.length"
+								[data]="transferRequestItemList"
+								[columns]="transferRequestItemColumns"
+								[showPaginator]="false"
+								[isResultItemCountVisible]="true">
+							</app-generic-table>
+						</app-card>
+
+						<ng-template #indexTemplate let-col="colDef" let-index="index" let-row>
+							{{ index + 1 }}
+						</ng-template>
+
+						<ng-template #batchNoTemplate let-col="colDef" let-index="index" let-row>
+							<div class="flex items-center gap-1">
+								<app-select
+									[elementId]="'item-name-' + index"
+									[control]="getFormControl(index, 'number')"
+									class="flex-1"
+									[isAsyncData]="false"
+									[isRequired]="true"
+									[isV2Apis]="true"
+									[isMultiple]="true"
+									[isSearchable]="false"
+									[isSetDefaultValue]="false"
+									[setInitialValueAsDefault]="true"
+									(selectionChanged)="batchSelected($event, index)"
+									[classRoot]="'no-floating-placeholder borderless'"
+									[options]="getFormControl(index, 'autocompleteArray')?.value ?? []"
+									[isSubscript]="false"
+									[optionTemplateRef]="optionTemplateRef"
+									[customDropDownPanelWidth]="'300px'"
+									[showSideChecked]="true">
+									<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+										<div class="flex flex-col gap-4 p-2 w-full">
+											<div class="inline-flex w-full justify-between items-center">
+												<span class="text-body3 text-accent-default">{{ item?.data?.batch_info?.batch_no }}</span>
+												<span class="text-body5 text-accent-default"
+													>{{ t("remaining_qty") }} :
+													<span class="text-primary-default"> {{ item?.data?.remaining_item_qty }} </span>
+												</span>
+											</div>
+
+											<span class="text-label2 text-primary-default"
+												>Mfd: {{ item?.data?.mfd_date }} / Exp: {{ item?.data?.exp_date }}</span
+											>
+										</div>
+									</ng-template>
+								</app-select>
+
+								<app-icon
+									*ngIf="!getFormControl(index, 'autocompleteArray')?.value.length"
+									[icon]="'info'"
+									[popoverTemplateRef]="errorPopover"
+									[mode]="'popover'"
+									[popoverTriggerOn]="'hover'"
+									[popoverClass]="'popover-radius-xs popover-dark-bg w-full text-white'"
+									class="rounded-full p-1 text-warn-default"
+									[classRoot]="'warn'"></app-icon>
+
+								<app-icon
+									*ngIf="getFormControl(index, 'number')?.hasError('insufficientQuantity')"
+									[icon]="'info'"
+									[popoverTemplateRef]="insufficientQuantityPopover"
+									[mode]="'popover'"
+									[popoverTriggerOn]="'hover'"
+									[popoverClass]="'popover-radius-xs popover-dark-bg w-full text-white'"
+									class="rounded-full p-1 text-warn-default"
+									[classRoot]="'warn'"></app-icon>
+							</div>
+
+							<ng-template #errorPopover>
+								<div class="flex items-center justify-center p-1">
+									<span>{{ t("no batch available") }}</span>
+								</div>
+							</ng-template>
+							<ng-template #insufficientQuantityPopover>
+								<div class="flex items-center justify-center p-1">
+									<span>{{ t("quantity_insufficient") }}</span>
+								</div>
+							</ng-template>
+						</ng-template>
+
+						<ng-template #dispatchQtyDuInputTemplate let-col="colDef" let-index="index" let-row>
+							<div class="mt-3">
+								<app-input-text
+									[elementId]="'dispatch-qty'"
+									[type]="'number'"
+									[classField]="' inc-dec-remover'"
+									[isSubscript]="true"
+									[listenValueChange]="true"
+									[control]="getFormControl(index, 'quantity')"
+									[maskPattern]="'999999.99'"
+									[placeholder]="' '"
+									[customErrorMessage]="t('exceed_quantity')"
+									(valueChanged)="dispatchQuantityChanged($event, index)">
+								</app-input-text>
+							</div>
+						</ng-template>
+
+						<app-input-textarea
+							class="w-full"
+							[control]="dispatchNote"
+							[label]="t('dispatch_note') + ' : '"
+							[placeholder]="t('add_description_note_here')"
+							[isSubscript]="false">
+						</app-input-textarea>
+
+						<div class="inline-flex justify-between w-full items-center">
+							<app-button
+								[status]="'cyan'"
+								[size]="'md'"
+								[isDisabled]="!enableForceComplete"
+								(clicked)="forceComplete()">
+								<app-icon [icon]="'page-last'" [size]="'sm'"></app-icon>
+								{{ t("force_complete") }}
+							</app-button>
+
+							<div class="inline-flex gap-2 w-full items-center justify-end">
+								<app-button [color]="'warn'" [size]="'md'" [isDisabled]="rejectTrButtonDisabled" (clicked)="rejectTr()">
+									{{ t("reject_tr") }}
+								</app-button>
+								<app-button [size]="'md'" (clicked)="printTr()">
+									<app-icon [size]="'sm'" [icon]="'print'"></app-icon>
+									{{ t("print_tr") }}
+								</app-button>
+								<app-button
+									[status]="'cyan'"
+									[size]="'md'"
+									[isLoading]="isDispatching"
+									[isDisabled]="!selectedItems.length || isDispatching"
+									(clicked)="dispatch()">
+									<app-icon [icon]="'check'" [size]="'sm'"></app-icon>
+									{{ selectedItems.length ? t("dispatch_count", { count: selectedItems.length }) : t("dispatch") }}
+								</app-button>
+							</div>
+						</div>
+					</section>
+				</section>
+
+				<section class="block-info bg-white mt-2">
+					<section class="block-content flex flex-col gap-4 w-full">
+						<div class="flex items-center justify-between">
+							<p class="text-h7 text-blue-900">{{ t("dispatch_item_list") + " : " }}</p>
+							<app-button [size]="'md'" (clicked)="openCancelDispatchLogDialog()">
+								<app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+								<span>{{ t("cancel_dispatch_log") }}</span>
+							</app-button>
+						</div>
+
+						<app-card [classRoot]="'card-table generic-table'">
+							<app-generic-table
+								[cellTemplate]="{
+									id: idTemplate,
+									status: statusTemplate
+								}"
+								[elementId]="'receiving-table'"
+								[class]="'max-h-[18rem]'"
+								[length]="dispatchItemList.length"
+								[data]="dispatchItemList"
+								[columns]="dispatchItemColumns"
+								[showPaginator]="false"
+								[isResultItemCountVisible]="true">
+							</app-generic-table>
+						</app-card>
+
+						<ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+							{{ index + 1 }}
+						</ng-template>
+
+						<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+							<div class="inline-flex gap-1 items-center justify-between w-full">
+								<app-chip
+									[popoverTriggerFor]="itemPopover"
+									[popoverTriggerOn]="'hover'"
+									[iconSuffix]="[dispatchStatus.CANCELED].includes(row?.dispatch_status?.name) ? 'note' : ''"
+									[status]="statusColor.get(row?.dispatch_status?.name) ?? statusEnum.accent"
+									[isClickable]="false"
+									[size]="'md'">
+									<span class="inline-flex gap-1">
+										{{ row?.dispatch_status?.name ?? "-" }}
+									</span>
+								</app-chip>
+
+								<app-popover
+									#itemPopover="popover"
+									[isPopoverVisible]="[dispatchStatus.CANCELED].includes(row?.dispatch_status?.name)"
+									[isCustomHTML]="true"
+									[panelClass]="'hide-arrow'">
+									<div class="bg-accent-600 px-2 p-1.5 rounded-xxs">
+										<div class="flex items-center">
+											<app-icon [icon]="'status'" [size]="'sm'" [classRoot]="'text-warn-default'"></app-icon>
+											<span class="marker:text-green marker:text-warn-default text-white"> {{ t("reason") }}: </span>
+											<span class="text-white">{{ row?.cancel_reason | isEmpty }}</span>
+										</div>
+									</div>
+								</app-popover>
+								<app-button
+									*ngIf="row?.dispatch_status?.name === dispatchStatus.DISPATCH"
+									[color]="'accent'"
+									[size]="'xs'"
+									(clicked)="cancelDispatch(row?.id)">
+									<app-icon [icon]="'cross'" [size]="'xxs'"></app-icon>
+								</app-button>
+							</div>
+						</ng-template>
+					</section>
+				</section>
+			</ng-container>
+		</section>
+	</div>
+
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>
+
+<div>
+	<app-transfer-stock-out-reject-history #rejectHistoryLog></app-transfer-stock-out-reject-history>
+</div>

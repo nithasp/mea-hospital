@@ -1,0 +1,31 @@
+<div class="space-y-2 p-4 border-b border-hr" *transloco="let t; read: 'opd'">
+	<div class="flex items-center justify-between">
+		<h2 class="text-body2 text-blue-900 font-semibold">{{ t("Last Menstrual Period") }} :</h2>
+		<div>
+			<app-button
+				[size]="'sm'"
+				[variant]="'flat'"
+				[status]="'neutral'"
+				classRoot="square-action-button"
+				(clicked)="addOnRemoved.emit(data?.idUlid)">
+				<app-icon [icon]="'cross'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+			</app-button>
+		</div>
+	</div>
+	<div class="space-y-2">
+		<div class="bg-primary-highlight gap-x-xxs w-full">
+			<div class="py-1.5 pl-2">
+				<p class="text-label4 font-medium text-blue-900">{{ t("LMP") }} :</p>
+			</div>
+		</div>
+		<div class="gap-x-xxs w-full">
+			<div>
+				<app-input-date [control]="lmpForm.controls.value" [placeholder]="t('LMP')" [isSubscript]="false">
+					<div slotPrefix>
+						<h2 class="text-body2 text-accent-default">{{ t("LMP") }}</h2>
+					</div>
+				</app-input-date>
+			</div>
+		</div>
+	</div>
+</div>

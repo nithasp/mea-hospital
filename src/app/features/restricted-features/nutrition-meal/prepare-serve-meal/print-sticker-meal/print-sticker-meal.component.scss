@@ -1,0 +1,152 @@
+#printable-area-all {
+	display: none;
+}
+
+.print-wrapper {
+	height: -webkit-fill-available;
+	height: 100%;
+	align-items: center;
+
+	.header-content {
+		h1 {
+			color: var(--black-color-black-85-title, rgba(0, 0, 0, 0.85));
+			font-family: IBM Plex Sans Thai;
+			font-size: 20px;
+			font-weight: 600;
+			padding: 0.5rem 2rem;
+		}
+
+		border-bottom: 1px solid #ebebeb;
+		padding-bottom: 0.25rem;
+	}
+
+	.wrapper-container {
+		background-color: #ebebeb;
+		height: 490px;
+
+		h2 {
+			padding: 0.5rem 0rem;
+			font-size: 14px;
+			font-weight: 500;
+		}
+	}
+}
+
+p {
+	font-size: 12px;
+	color: var(--black-color-black-85-title, rgba(0, 0, 0, 0.85));
+	font-family: IBM Plex Sans Thai;
+}
+
+.text-bold {
+	font-weight: 600;
+}
+
+.printable {
+	background: #fff;
+	border-radius: 8px;
+	margin: 30% 0;
+	padding: 0 !important;
+}
+
+.control-wrapper {
+	background: #fff;
+	overflow-y: auto;
+	height: 489px;
+
+	ul {
+		li {
+			padding: 0.5rem;
+			color: #252525;
+			margin: 1rem;
+			border-radius: 5px;
+			cursor: pointer;
+		}
+	}
+}
+
+#printable-area {
+	height: 200px;
+	overflow-y: hidden;
+	background-color: #fff;
+	margin: 0 1rem;
+	padding: 0;
+}
+
+.top-right {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	float: right;
+}
+
+.card {
+	padding: 8px;
+	//border: 1px solid #ebebeb;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	height: 100%
+}
+
+.center {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.card-row {
+	display: flex;
+	flex-direction: row;
+	position: relative;
+	gap: 16px;
+	align-items: center;
+	width: 100%;
+}
+
+.value {
+	font-size: 14px;
+	font-weight: 800;
+	color: var(--black-color-black-85-title);
+	font-family: IBM Plex Sans Thai;
+}
+
+@media print {
+	body * {
+		visibility: hidden;
+	}
+	#printable-area .sticker-pain {
+		visibility: visible;
+	}
+	#printable-area {
+		position: absolute;
+		left: 0;
+		top: 0;
+
+		height: 120px;
+		overflow: hidden;
+		background-color: #fff;
+		margin: 0 1rem;
+		padding: 0;
+	}
+}
+
+.active-item {
+	background-color: #00a8ff;
+	color: #fff !important;
+}
+
+.sticker-pai {
+	align-items: center;
+	height: 120px;
+}
+
+.barcode-wrapper {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	justify-content: flex-end;
+	margin-right: -12px;
+}

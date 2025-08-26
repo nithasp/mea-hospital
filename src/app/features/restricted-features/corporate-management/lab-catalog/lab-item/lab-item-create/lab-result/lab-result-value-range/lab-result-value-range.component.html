@@ -1,0 +1,29 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<div class="flex gap-1 items-baseline">
+		<app-input-text
+			[control]="low"
+			[isRequired]="true"
+			[type]="'number'"
+			[size]="'sm'"
+			[placeholder]="'0'"
+			[classField]="'!w-32 borderless inc-dec-remover'"
+			[listenValueChange]="true"
+			(valueChanged)="textValueChanged()">
+			<span class="text-accent-default" slotSuffix> {{ unit }} </span>
+		</app-input-text>
+		<app-icon [color]="'accent'" class="text-accent-300" [icon]="'arrow-right'" [size]="'xs'"> </app-icon>
+		<app-input-text
+			[control]="high"
+			[isRequired]="true"
+			[errorMinLimit]="t('cant_be_lower', { value: low.value })"
+			[errorInValidRange]="t('high_range_error', { low: low.value })"
+			[type]="'number'"
+			[size]="'sm'"
+			[placeholder]="'0'"
+			[classField]="'!w-32 borderless inc-dec-remover'"
+			[listenValueChange]="true"
+			(valueChanged)="textValueChanged()">
+			<span slotSuffix> {{ unit }} </span>
+		</app-input-text>
+	</div>
+</ng-container>

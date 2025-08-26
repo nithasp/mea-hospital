@@ -1,0 +1,142 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="space-y-sm">
+		<div class="grid grid-cols-3 gap-lg pt-md">
+			<div class="col-span-full">
+				<app-text-info [title]="t('Date Create :')">{{ currentDate | commonDate }}</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="t('HN :')">{{ currentPatientVisit.patientId | isEmpty }}</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="t('AN :')">{{ currentPatientVisit.visitId | isEmpty }}</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="t('Department :')">{{ currentPatientVisit.deptName | isEmpty }}</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="t('Patient Name :')">
+					<app-person [data]="currentPatientVisit.patientData"></app-person>
+				</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="t('Age :')">
+					<app-age-info
+						[isTitleVisible]="false"
+						[dob]="currentPatientVisit.dob"
+						[displayFormat]="ageDisplayFormatEnum.YEAR_ONLY"></app-age-info>
+				</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="t('Med cer No. :')">i8476277</app-text-info>
+			</div>
+		</div>
+		<div class="grid grid-cols-3 py-sm">
+			<div class="col-span-full">
+				<p class="text-body2 text-accent-default">
+					Confirm that the patient has come to the hospital for OPD treatment on
+				</p>
+			</div>
+			<div class="py-base">
+				<app-input-date
+					[label]="t('Select Date')"
+					[placeholder]="t('Select Date')"
+					[elementId]="'med-cert-trtmnt-dt'"
+					[control]="medCertMotherAndChildForm.controls.date"
+					[isSubscript]="false"
+					[isLabel]="false"></app-input-date>
+			</div>
+		</div>
+		<div class="space-y-sm">
+			<div>
+				<app-input-textarea
+					[label]="t('Diagnosis :')"
+					[control]="medCertMotherAndChildForm.controls.diagnosis"
+					[isSubscript]="false"
+					[elementId]="'med-cert-trtmnt-dignsis'"
+					[isLength]="false"></app-input-textarea>
+			</div>
+			<div>
+				<app-search-shortcut
+					[shortcutType]="shortcutEnum.DOCTOR_NOTE"
+					[isManageSize]="false"
+					[title]="t('Doctor Note Shortcut :')"
+					(shortcutNoteClick)="onShortcutNoteClick($event)"></app-search-shortcut>
+			</div>
+			<div>
+				<app-input-textarea
+					[label]="t('Doctor Note :')"
+					[control]="medCertMotherAndChildForm.controls.doctorNote"
+					[isSubscript]="false"
+					[elementId]="'med-cert-trtmnt-dctr-nt'"
+					[isLength]="false"></app-input-textarea>
+			</div>
+		</div>
+		<div class="space-y-sm">
+			<div>
+				<p class="text-body2 text-accent-default">{{ t("Appropriate for the Patient to rest/recover for") }} :</p>
+			</div>
+			<div class="grid grid-cols-3 gap-form">
+				<div>
+					<app-input-text
+						[label]="t('Day Counts :')"
+						[elementId]="'med-cert-trtmnt-rcvr-day'"
+						[control]="medCertMotherAndChildForm.controls.recoveryDaysCount">
+						<div slotSuffix>
+							<span class="text-body2 text-accent-default mx-sm">{{ t("Days") }}</span>
+						</div>
+					</app-input-text>
+				</div>
+				<div class="col-span-2 flex">
+					<div class="basis-[57%] grow-0">
+						<app-input-date-range
+							(dateChanged)="onRecoveryDateRangeSelected($event)"
+							[control]="medCertMotherAndChildForm.controls.recoveryDateRange"
+							[elementId]="'med-cert-trtmnt-rcvr-dt-rng'"
+							[isLabel]="false">
+							<div labelPrefix>
+								<span class="text-body2 font-medium text-accent-default mx-sm whitespace-nowrap">{{
+									t("Date Range")
+								}}</span>
+							</div>
+						</app-input-date-range>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="grid grid-cols-3 gap-form">
+			<div>
+				<app-text-info [title]="t('Doctor’s Signature :')">
+					<app-person [data]="currentPatientVisit.doctor"></app-person>
+				</app-text-info>
+			</div>
+			<div class="col-span-2 flex">
+				<div class="basis-[57%] grow-0">
+					<app-input-date
+						[label]="t('Select Date :')"
+						[elementId]="'med-cert-trtmnt-sign-dt'"
+						[placeholder]="t('Select Date')"
+						[control]="medCertMotherAndChildForm.controls.signDate"
+						[isDisabled]="true"
+						[isSubscript]="false">
+					</app-input-date>
+				</div>
+			</div>
+			<div class="col-span-full">
+				<app-signature-pad
+					[isAutoSwitch]="true"
+					[formGroup]="medCertMotherAndChildForm.controls.doctorSign"></app-signature-pad>
+			</div>
+		</div>
+		<div class="py-sm">
+			<app-button
+				[variant]="'dashed'"
+				class="w-full"
+				classRoot="w-full background-white"
+				[status]="'neutral'"
+				(clicked)="onAddNewSection()">
+				<app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-accent-default">Add item</span>
+			</app-button>
+		</div>
+	</div>
+</ng-container>

@@ -1,0 +1,8 @@
+<div
+	[class.font-semibold]="isSemiBold"
+	[style.padding-bottom]="spacingBottom"
+	[style.margin-top]="spacingTop"
+	class="text-title-root flex items-center {{ classRoot }}">
+	<ng-content></ng-content>
+	<span *ngIf="showSelectionCount">{{ selectedCount || 0 }}/{{ totalCount || 0 }}</span>
+</div>

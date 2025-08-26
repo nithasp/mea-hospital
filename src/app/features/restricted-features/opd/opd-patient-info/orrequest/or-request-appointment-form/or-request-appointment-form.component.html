@@ -1,0 +1,103 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="flex flex-col">
+		<div class="bg-card">
+			<app-block-info>
+				<div slotBlockTitle class="py-sm">{{ t("appointment_details") }}:</div>
+			</app-block-info>
+
+			<section>
+				<app-input-radio
+					[label]="t('appointment_type')"
+					[data]="appointmentTypeData"
+					(selectionChanged)="onRadioValueChanged($event)">
+				</app-input-radio>
+			</section>
+
+			<section class="grid grid-cols-3 gap-form">
+				<app-select
+					[elementId]="'hospital'"
+					[apiCall]="hospitalsDropdown"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[placeholder]="t('hospital_name')"
+					(selectionChanged)="onHospitalSelectionChanged($event)">
+				</app-select>
+
+				<app-select
+					[control]="orAppiontmentForm.controls.department_uuid"
+					[elementId]="'user-department'"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[isSetDefaultValue]="true"
+					[apiCall]="useDepartmentApi"
+					(selectionChanged)="departmentSelectedChanges($event)"
+					[label]="t('department')"
+					[placeholder]="t('department')">
+				</app-select>
+				<app-select
+					#nurseStation
+					[control]="orAppiontmentForm.controls.nurse_station_id"
+					[elementId]="'nurse-station'"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[isSetDefaultValue]="true"
+					[setInitialValueAsDefault]="false"
+					[apiCall]="nurseStationApi"
+					(selectionChanged)="nurseStationSelectedChanges($event)"
+					[label]="t('nurse_station')"
+					[placeholder]="t('nurse_station')">
+				</app-select>
+				<app-select
+					#surgeonSelect
+					[elementId]="'surgeon-list'"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[apiCall]="surgeonListApi"
+					[control]="orAppiontmentForm.controls.surgeon_uuid"
+					(selectionChanged)="surgeonSelectedChanges($event)"
+					[label]="t('doctor')"
+					[placeholder]="t('doctor')">
+				</app-select>
+
+				<app-select
+					#specialitySelect
+					[elementId]="'surgeon-list'"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[apiCall]="specializationDropdown"
+					[control]="orAppiontmentForm.controls.surgeon_uuid"
+					(selectionChanged)="surgeonSelectedChanges($event)"
+					[label]="t('speciality')"
+					[placeholder]="t('speciality')">
+				</app-select>
+
+				<section class="flex gap-2">
+					<section class="flex gap-4 w-[64%]">
+						<app-input-date [elementId]="'preferred_date'" [label]="t('preferred_date')"> </app-input-date>
+						<app-input-time
+							[label]="t('preferred_time')"
+							[placeholder]="t('preferred_time')"
+							class="w-[64%]"></app-input-time>
+					</section>
+				</section>
+
+				<app-input-text [elementId]="'surgeon_contact'" [placeholder]="t('surgeon_contact')"></app-input-text>
+				<app-text-info [title]="t('appointment_source')">
+					<span class="text-body2">OPD</span>
+				</app-text-info>
+				<app-input-text [elementId]="'lead_source'" [placeholder]="t('lead_source')"></app-input-text>
+			</section>
+
+			<ng-container>
+				<div class="w-full py-1">
+					<app-input-textarea
+						[maxLength]="300"
+						[label]="t('appointment_note')"
+						[rows]="5"
+						[placeholder]="t('appointment_note_placeholder')"></app-input-textarea>
+				</div>
+			</ng-container>
+		</div>
+	</div>
+</ng-container>
+<app-or-request-appoinment-list></app-or-request-appoinment-list>

@@ -1,0 +1,149 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="space-y-sm">
+		<div>
+			<div class="grid grid-cols-3 gap-lg py-md">
+				<div>
+					<app-text-info [title]="t('Reimbursement No. :')">129330</app-text-info>
+				</div>
+				<div>
+					<app-text-info [title]="t('Create Date :')">{{ currentDate | commonDate }}</app-text-info>
+				</div>
+				<div class="col-start-1">
+					<app-text-info [title]="t('Patient Name :')">
+						<app-person [data]="currentPatientVisit.patientData"></app-person>
+					</app-text-info>
+				</div>
+				<div>
+					<app-text-info [title]="t('Patient ID')">{{ currentPatientVisit.patientId | isEmpty }}</app-text-info>
+				</div>
+				<!-- TODO: ซึ่งป่วยเป็นโรค : add control -->
+				<div class="col-span-full">
+					<app-input-textarea
+						[label]="t('Diagnosis :')"
+						[control]="reimbursementForm.controls.diagnosis"
+						[isSubscript]="false"
+						[elementId]="'reimburse-dignosis'"
+						[isLength]="false"></app-input-textarea>
+				</div>
+			</div>
+			<div class="space-y-sm">
+				<div>
+					<app-text-title
+						[spacingBottom]="'0px'"
+						[classRoot]="'text-accent-default text-body2'"
+						[isBold]="false"
+						[isSemiBold]="false"
+						>ตารางรายการ
+					</app-text-title>
+				</div>
+				<div>
+					<app-table-base
+						[columns]="['รายการ', 'จำนวนเงิน(บาท) เบิกไม่ได้', 'จำนวนเงิน(บาท) เบิกได้', '']"
+						classRoot="basic-table h-full certificate-basic-table"
+						class="overflow-auto">
+						<ng-container *ngFor="let amountForm of reimbursementForm.controls.amountsControls.controls; let i = index">
+							<tr>
+								<td>
+									<app-input-text
+										[isRequired]="true"
+										[isSubscript]="false"
+										[control]="amountForm.controls.title"></app-input-text>
+								</td>
+								<td>
+									<app-input-text
+										(blurEvent)="onAmountChange(amountForm)"
+										[isRequired]="true"
+										[isSubscript]="false"
+										[type]="'number'"
+										[control]="amountForm.controls.claimableAmount"
+										[classField]="'input-w-sm'"></app-input-text>
+								</td>
+								<td>
+									<app-input-text
+										(blurEvent)="onAmountChange(amountForm)"
+										[isRequired]="true"
+										[isSubscript]="false"
+										[type]="'number'"
+										[control]="amountForm.controls.nonClaimableAmount"
+										[classField]="'input-w-sm'"></app-input-text>
+								</td>
+								<td class="text-right w-9">
+									<app-button
+										[size]="'sm'"
+										[variant]="'flat'"
+										[status]="'neutral'"
+										classRoot="square-action-button"
+										(clicked)="removeAmountForm(i, amountForm)">
+										<app-icon [icon]="'cross'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+									</app-button>
+								</td>
+							</tr>
+						</ng-container>
+					</app-table-base>
+					<div class="py-sm">
+						<app-button
+							[variant]="'dashed'"
+							class="w-full"
+							classRoot="w-full background-white"
+							[status]="'neutral'"
+							(clicked)="onAddNewAmountForm()">
+							<app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+							<span class="text-accent-default">Add item</span>
+						</app-button>
+					</div>
+				</div>
+				<div>
+					<app-input-text
+						[label]="t('Total amount')"
+						[elementId]="'reimbrsmnt-total-amnt'"
+						class="col-span-full"
+						[control]="reimbursementForm.controls.totalAmount"
+						[isSubscript]="false">
+					</app-input-text>
+				</div>
+			</div>
+		</div>
+		<div class="grid grid-cols-3 gap-md">
+			<div>
+				<app-text-info [title]="'Doctor’s Signature :'">
+					<app-person [data]="currentPatientVisit.doctor"></app-person>
+				</app-text-info>
+			</div>
+			<!-- TODO: add dynamic value -->
+			<div>
+				<app-text-info [title]="'Position'"> ผู้อำนวยการฝ่ายการแพทย์</app-text-info>
+			</div>
+			<div class="col-span-full flex flex-col gap-y-lg">
+				<ng-container *ngFor="let signPadControl of reimbursementForm.controls.doctorSign.controls; let i = index">
+					<app-signature-pad [isAutoSwitch]="true" [isTopContent]="i !== 0" [formGroup]="signPadControl">
+						<div class="grid grid-cols-3 gap-md" slotTopContent *ngIf="i !== 0">
+							<div>
+								<app-input-text
+									[label]="'ลงชื่อ :'"
+									[isSubscript]="false"
+									[control]="signPadControl.controls.signerName"></app-input-text>
+							</div>
+							<div>
+								<app-input-text
+									[label]="'ตำแหน่ง :'"
+									[isSubscript]="false"
+									[control]="signPadControl.controls.position"></app-input-text>
+							</div>
+						</div>
+					</app-signature-pad>
+				</ng-container>
+			</div>
+		</div>
+		<div class="py-sm">
+			<app-button
+				[variant]="'dashed'"
+				class="w-full"
+				classRoot="w-full background-white"
+				[status]="'neutral'"
+				(clicked)="onAddNewSection()">
+				<app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-accent-default">Add item</span>
+			</app-button>
+		</div>
+	</div>
+</ng-container>

@@ -1,0 +1,40 @@
+<form
+	#form="ngForm"
+	(ngSubmit)="submitHandler()"
+	[formGroup]="createNewVitalSignModalForm"
+	*ngIf="createNewVitalSignModalForm.controls as control">
+	<app-modal [templateFooter]="templateFooter" [title]="'Create a new vital sign'">
+		<div class="flex flex-col gap-4">
+			<app-button (clicked)="goBack()" [variant]="'stroked'">
+				<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-black">{{ "back" }}</span>
+			</app-button>
+
+			<section class="flex flex-row gap-4">
+				<app-input-text
+					[control]="control.title"
+					[elementId]="'create-new-vital-sign-modal-title'"
+					[label]="'Title :'"
+					[placeholder]="'Enter'"></app-input-text>
+				<app-input-text
+					[control]="control.unit"
+					[elementId]="'create-new-vital-sign-modal-unit'"
+					[label]="'Unit :'"
+					[placeholder]="'Enter'"></app-input-text>
+			</section>
+		</div>
+	</app-modal>
+
+	<ng-template #templateFooter>
+		<app-button
+			(clicked)="form.onSubmit($event)"
+			[elementId]="'mod-save'"
+			[isDisabled]="isProcessing"
+			[isLoading]="isProcessing"
+			[type]="'submit'">
+			<!-- <span>{{ labelSubmit || t("Save") }}</span> -->
+			<app-icon [icon]="'check-circle'" [size]="'sm'"></app-icon>
+			<span> Save </span>
+		</app-button>
+	</ng-template>
+</form>

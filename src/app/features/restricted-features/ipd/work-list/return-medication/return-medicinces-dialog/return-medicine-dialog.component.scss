@@ -1,0 +1,23 @@
+:host {
+	::ng-deep {
+		input::-webkit-outer-spin-button,
+		input::-webkit-inner-spin-button {
+			-webkit-appearance: none;
+			margin: 0;
+		}
+
+		/* Firefox */
+		input[type="number"] {
+			-moz-appearance: textfield;
+		}
+
+		.mat-mdc-form-field-subscript-wrapper {
+			position: absolute;
+			bottom: -12px;
+		}
+
+		.form-field-subscript-wrapper {
+			position: absolute;
+		}
+	}
+}

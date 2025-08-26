@@ -1,0 +1,360 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="true"></app-loader-content>
+	</ng-template>
+	<!-- <section>
+		<app-input-radio
+			[isRequired]="true"
+			[control]="orRequestSingleForm.controls.or_request_type"
+			[label]="t('or_request_type')"
+			(selectionChanged)="onRadioValueChanged($event)"
+			[data]="requestTypeData">
+		</app-input-radio>
+	</section> -->
+	<section class="grid grid-cols-3 gap-form">
+		<!-- <app-select #surgeryName [elementId]="'operation'" [isAsyncData]="true" [isRequired]="true" [isSearchable]="true"
+      [isV2Apis]="true" [pageConfigV2]="surgeryNameFilter" [apiCallV2]="surgeryNameListApi"
+      [control]="orRequestSingleForm.controls.operation" [label]="t('operation')" [placeholder]="t('operation')">
+    </app-select> -->
+
+		<app-input-text
+			[elementId]="'operation'"
+			[control]="orRequestSingleForm.controls.operation"
+			[label]="t('operation')"
+			[placeholder]="t('operation')">
+		</app-input-text>
+
+		<app-group-checkbox
+			[mainCheckboxControl]="orRequestSingleForm.controls.surgery_category"
+			[subCheckboxControl]="orRequestSingleForm.controls.surgery_subcategory"
+			[isAsync]="true"
+			[isRequired]="true"
+			[setInitialValueAsDefault]="orRequestSingleForm.controls?.id?.getRawValue() ? false : true"
+			[parentApi]="categoryListApi"
+			[parentFilters]="categoryFilter"
+			[childApi]="subCategoryListApi"
+			[childFilters]="subCategoryFilter"
+			(valueChanged)="onCategoryChanged($event)">
+		</app-group-checkbox>
+		<app-input-radio
+			[isRequired]="true"
+			[isGrid]="true"
+			[isGridCols]="3"
+			[isTextNormal]="true"
+			[control]="orRequestSingleForm.controls.priority_status"
+			[gridGap]="'sm'"
+			[isRadioChip]="true"
+			[cssClass]="'radio-light'"
+			[data]="priorityData">
+		</app-input-radio>
+	</section>
+	<!-- ? -->
+
+	<section class="grid grid-cols-1 gap-form">
+		<app-cascade-select
+      [parentControl]="orRequestSingleForm.controls.procedure_code.controls.medical_code_parent"
+      [childControl]="orRequestSingleForm.controls.procedure_code.controls.medical_code_child"
+			[parentApi]="principaDiagnosisParentApi"
+			[placeholder]="t('Procedure code')"
+			[parentFilters]="principalDoctorParentFilters"
+			[childApi]="principalDiagnosisChildApi"
+			[childFilters]="principalDoctorChildFilters"
+			(selectionChanged)="principalDiagnosisSelectionChanged($event)"
+			childDefaultSelectedValue:true
+			[childTitle]="t('child_code_list')"
+			[parentTitle]="t('medical_code_list')"
+			[childOptionTemplateRef]="childOptionTemplate"
+			[parentOptionTemplateRef]="parentOptionTemplate"
+			[isParentCheckBoxHidden]="true"
+			[isCheckBoxHidden]="true"
+			[isChildSelectionMultiple]="true"
+			[fixedHeight]="350"
+			[borderStyle]="'!border'"
+			[fixedWidth]="700"
+			[parentContainerWidth]="'w-1/3'"
+			[childContainerWidth]="'w-2/3'"
+			[isChildSearchable]="true"
+			[heightClass]="'h-[22rem] max-h-[22rem]'"
+			[showOutlineLable]="true"
+			[showSelectedChildChips]="true"
+			[isDisplayDropdownIcon]="true"
+			[labelTemplateRef]="diagnosisLabelTempalate">
+		</app-cascade-select>
+
+		<ng-template let-item="data" #childOptionTemplate>
+			<div class="flex flex-col gap-xxs">
+				<span>{{ item.data.code_id }}</span>
+				<app-text-badge [status]="'primary'" [tooltip]="item.data.english_name" [classRoot]="'!justify-start truncate'">{{ item.data.english_name }}</app-text-badge>
+			</div>
+		</ng-template>
+
+		<ng-template let-item="data" #parentOptionTemplate>
+			<div class="flex flex-col gap-xxs">
+				<span>{{ item.data.code_id }}</span>
+				<app-text-badge [status]="'primary'">{{ item.data.code_name }}</app-text-badge>
+			</div>
+		</ng-template>
+
+		<ng-template let-parentItem="parent" let-childrenItem="children" #diagnosisLabelTempalate>
+			<span>
+				{{ (parentItem?.value + " - " + parentItem?.data?.code_name | isEmpty) + " : " }}
+			</span>
+			<app-chip-set
+				[isClickable]="false"
+				[list]="formattedProcedureCode"
+				[displayedChipCount]="childrenItem.length"
+        [customClass]="'!max-w-[15rem]'"
+        [showToolTip]="true"
+				[size]="'md'"
+        appStopPropagation>
+			</app-chip-set>
+		</ng-template>
+	</section>
+
+	<!-- ? -->
+	<section class="grid grid-cols-3 gap-form mt-3">
+		<app-input-date
+			[isRequired]="true"
+      [isReadOnly]="true"
+			[minDate]="todayDate"
+			[control]="orRequestSingleForm.controls.preferred_date"
+			[elementId]="'preferred_date'"
+      [isDisabled]="orRequestSingleForm.controls.is_disabled.value!"
+			[label]="t('preferred_date')">
+		</app-input-date>
+		<section class="flex">
+			<app-input-time
+				[isRequired]="true"
+				[label]="t('preferred_time')"
+				[placeholder]="t('preferred_time')"
+				class="w-[48%]"
+        [isDisabled]="orRequestSingleForm.controls.is_disabled.value!"
+				[control]="orRequestSingleForm.controls.preferred_time">
+			</app-input-time>
+			<app-input-text
+				[type]="'number'"
+				[minLimit]="0"
+				[maxLimit]="24"
+				[placeholder]="'00'"
+				class="w-[25%] ml-4"
+				[classField]="'inc-dec-remover'"
+				[listenValueChange]="true"
+        [isReadOnly]="true"
+				[control]="hourControl"
+				(valueChanged)="onHourChanged($event)">
+				<span class="ml-1" slotSuffix>h</span>
+			</app-input-text>
+			<app-input-text
+				[type]="'number'"
+				[placeholder]="'00'"
+				class="w-[25%]"
+				[minLimit]="0"
+        [isReadOnly]="true"
+				[maxLimit]="59"
+				[classField]="'inc-dec-remover'"
+				[listenValueChange]="true"
+				[control]="minuteControl"
+				(valueChanged)="onMinuteChanged($event)"
+				><span class="ml-1" slotSuffix>m</span></app-input-text
+			>
+		</section>
+		<div class="flex gap-form">
+			<div class="flex flex-col">
+				<app-button [color]="'accent'" (clicked)="onViewRoom()">
+					<app-icon [icon]="'appointment'"></app-icon>
+					<span>{{ t("view_schedule_room_btn") }}</span>
+				</app-button>
+				<span
+					class="text-[10px] text-warn-500 mt-[2px]"
+					*ngIf="
+						orRequestSingleForm.controls.room_ids.hasError('required') && orRequestSingleForm.controls.room_ids.touched
+					"
+					>{{ t("this_field_is_required") }}</span
+				>
+			</div>
+			<div class="flex items-baseline gap-2">
+				<label for="room-name-list">{{ t("selected_room_name_label") }}:</label>
+				<app-chip-set
+					elementId="room-name-list"
+					size="lg"
+					[isClickable]="false"
+					[list]="
+						orRequestSingleForm.value.room_id_list?.length
+							? orRequestSingleForm.value.room_id_list![0].room_info.room_name
+							: '-'
+					"></app-chip-set>
+			</div>
+		</div>
+		<app-select
+			[elementId]="'user-hospital'"
+			[apiCall]="hospitalsDropdownApi"
+			[isAsyncData]="true"
+			[isSearchable]="true"
+			[isRequired]="true"
+			[isSetDefaultValue]="true"
+			[setInitialValueAsDefault]="true"
+			[control]="orRequestSingleForm.controls.hospital_uuid"
+			(selectionChanged)="hospitalSelectedChanges($event)"
+			[label]="t('hospital_clinic')"
+			[placeholder]="t('hospital_clinic')">
+		</app-select>
+		<app-select
+			#department
+			[isRequired]="true"
+			[elementId]="'user-department'"
+			[isAsyncData]="true"
+			[isSearchable]="true"
+			[isSetDefaultValue]="true"
+			[setInitialValueAsDefault]="true"
+			(getInitialValueSet)="setDepartmentInitialValue($event)"
+			[control]="orRequestSingleForm.controls.department_uuid"
+			[apiCall]="useDepartmentApi"
+			[isReset]="isDepartmentReset"
+			(selectionChanged)="departmentSelectedChanges($event)"
+			[label]="t('department')"
+			[placeholder]="t('department')">
+		</app-select>
+		<app-select
+			#nurseStation
+			[isRequired]="true"
+			[elementId]="'nurse-station'"
+			[isAsyncData]="true"
+			[isSearchable]="true"
+			[isSetDefaultValue]="true"
+			[setInitialValueAsDefault]="true"
+			[apiCall]="nurseStationApi"
+			(getInitialValueSet)="setNurseStationInitialValue($event)"
+			[isReset]="isStationReset"
+			[control]="orRequestSingleForm.controls.nurse_station_id"
+			(selectionChanged)="nurseStationSelectedChanges($event)"
+			[label]="t('nurse_station')"
+			[placeholder]="t('nurse_station')">
+		</app-select>
+		<section class="flex col-span-3 gap-xl">
+			<app-select
+				class="w-[25%]"
+				#surgeonSelect
+				[isRequired]="true"
+				[elementId]="'surgeon-list'"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[isSetDefaultValue]="true"
+				[setInitialValueAsDefault]="true"
+				(getInitialValueSet)="setSurgeonInitialValue($event)"
+				[apiCall]="surgeonListApi"
+				[isReset]="isDoctorReset"
+				[control]="orRequestSingleForm.controls.surgeon_uuid"
+				(selectionChanged)="surgeonSelectedChanges($event)"
+				[label]="t('surgeon')"
+				[placeholder]="t('surgeon')">
+			</app-select>
+			<app-select
+				class="w-[25%]"
+				#coSurgeonSelect
+				[showCheckbox]="true"
+				[showSubscriptChip]="false"
+				[elementId]="'co-surgeon'"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[isReset]="isDoctorReset"
+				[control]="orRequestSingleForm.controls.co_surgeons"
+				(selectionChanged)="coSurgeonSelectedChanges($event)"
+				[isMultiple]="true"
+				[apiCall]="surgeonListApi"
+				[label]="t('co_surgeon')"
+				[placeholder]="t('co_surgeon')">
+			</app-select>
+			<app-select
+				class="w-[25%]"
+				#anesType
+				[showCheckbox]="true"
+				[showSubscriptChip]="false"
+				[isMultiple]="true"
+				[elementId]="'anes-type'"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[isV2Apis]="true"
+				[apiCallV2]="AnesTypeListApi"
+				[pageConfigV2]="AnesTypeFilter"
+				[control]="orRequestSingleForm.controls.anes_type"
+				(selectionChanged)="anesTypeSelectedChanges($event)"
+				[label]="t('anes_type')"
+				[placeholder]="t('anes_type')">
+			</app-select>
+			<app-select
+				#anesthetists
+				class="w-[25%]"
+				[showCheckbox]="true"
+				[showSubscriptChip]="false"
+				[elementId]="'anesthetists'"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[isReset]="isDoctorReset"
+				[control]="orRequestSingleForm.controls.anesthetists"
+				[isMultiple]="true"
+				[apiCall]="surgeonListApi"
+				[label]="t('anesthetists')"
+				(selectionChanged)="anesthetistSelectedChanges($event)"
+				[placeholder]="t('anesthetists')">
+			</app-select>
+		</section>
+	</section>
+
+	<div class="w-1/2 relative">
+		<app-input-radio
+			[control]="orRequestSingleForm.controls.consent_form"
+			[label]="t('consent_form')"
+			[data]="consentFormTypeData">
+		</app-input-radio>
+		<app-button
+			class="z-[1] right-[10px] mt-4 absolute bg-white"
+			[size]="'xs'"
+			[elementId]="'con-per-add-more'"
+			[variant]="'stroked'"
+			(clicked)="openPrintModal()">
+			<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+			<span class="text-black"> {{ t("consent_form") }}</span>
+		</app-button>
+		<app-file-upload-v2
+			[acceptedFileTypes]="['application/pdf']"
+			[allowMultiple]="true"
+			[maxFileUploadSize]="'40KB'"
+			[uploadDocuments]="'PDF (Max file size - 40 KB)'"></app-file-upload-v2>
+		<section class="flex items-center">
+			<span>{{ t("fill_tip_advance") }}</span>
+			<app-button variant="basic" [queryParamsHandling]="'merge'" [routerLink]="certificateFormsLink">
+				<app-icon [icon]="'arrow-outward'"></app-icon>
+				{{ t("certificates_forms") }}
+			</app-button>
+		</section>
+	</div>
+
+	<section class="grid">
+		<app-diagnosis-doctor-note [ORRequestDiagnosisData] = "orRequestDiagnosisData" [ORRequestDiagnosis]="orRequestSingleForm" ></app-diagnosis-doctor-note>
+	</section>
+
+	<section class="grid" *ngIf="selectedORRequestType === 'Appointment'">
+		<app-or-request-appointment-form></app-or-request-appointment-form>
+	</section>
+
+	<section class="mt-4 w-full">
+		<div class="multiple-entry-btn">
+			<span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px] text-primary-default'" [icon]="'info'"></app-icon>
+				<span>{{ t("or_request_submit_info") }}.</span>
+			</span>
+			<ng-container *ngIf="orRequestSingleForm.controls?.id?.getRawValue(); else addTemplate">
+				<app-button [color]="'accent'" (clicked)="onUpdateOrRequest()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("update_or") }}</span>
+				</app-button>
+			</ng-container>
+			<ng-template #addTemplate>
+				<app-button [color]="'accent'" (clicked)="onAddOrRequest()">
+					<app-icon [icon]="'plus'"></app-icon>
+					<span>{{ t("add_or_request_btn") }}</span>
+				</app-button>
+			</ng-template>
+		</div>
+	</section>
+</ng-container>

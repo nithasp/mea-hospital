@@ -1,0 +1,28 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<section class="flex flex-row items-center gap-sm">
+		<app-button [color]="'accent'" [isDisabled]="isPreviousDisabled || isDisabled" (clicked)="navigateDate('dec')">
+			<app-icon [icon]="'arrow-left'"></app-icon>
+		</app-button>
+
+		<ng-container *ngIf="viewType === 'date'; else dateRangeTemplate">
+			<app-input-date
+				[control]="dateControl"
+				[minDate]="minDate"
+				[maxDate]="maxDate"
+				[isDisabled]="isDisabled"
+				[isClearHidden]="true"
+				[isSubscript]="false"
+				[classField]="'input-w-sm'"
+				(dateChanged)="emitDateChanges(true)"
+			></app-input-date>
+		</ng-container>
+
+		<ng-template #dateRangeTemplate>
+			<app-input-date-range></app-input-date-range>
+		</ng-template>
+
+		<app-button [color]="'accent'" [isDisabled]="isNextDisabled || isDisabled" (clicked)="navigateDate('inc')">
+			<app-icon [icon]="'arrow-right'"></app-icon>
+		</app-button>
+	</section>
+</ng-container>

@@ -1,0 +1,18 @@
+<ng-container *transloco="let t; read: 'kiosk'">
+	<div class="flex flex-col justify-center items-center w-full min-h-full">
+		<div>
+			<p class="text-h1 pt-4" style="text-align: center; color: orange">{{ t("welcome") }}</p>
+
+			<p class="text-h2" style="text-align: center; color: grey">{{ t("insert_id_card") }}</p>
+			<p class="text-h2" style="text-align: center; color: grey">{{ t("scan_qr_code") }}</p>
+		</div>
+
+		<div class="flex items-center gap-xs pt-4" style="justify-content: center">
+			<img src="assets/images/register-qrcode-1.png" />
+			<p class="text-h2" style="color: orange">{{ t("or") }}</p>
+			<a (click)="openScanPatientDialog()">
+				<img src="assets/images/register-qrcode-2.png" />
+			</a>
+		</div>
+	</div>
+</ng-container>

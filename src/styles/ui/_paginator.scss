@@ -1,0 +1,48 @@
+:root {
+	.mat-mdc-paginator {
+		@apply border-t border-hr;
+		@apply antialiased text-label4 tracking-normal;
+
+		.mat-mdc-paginator-container {
+			@apply justify-between;
+			min-height: var(--paginator-height);
+
+			.mat-mdc-paginator-page-size-select {
+				@apply max-w-[55px];
+			}
+
+			.mat-mdc-text-field-wrapper {
+				@apply h-6 px-xxs;
+
+				.mat-mdc-form-field-infix {
+					@apply py-0 min-h-[24px];
+				}
+			}
+
+			.mat-mdc-paginator-page-size-label {
+				@apply text-body3;
+				color: var(--paginator-fg);
+			}
+
+			.mat-mdc-select-value {
+				@apply text-label4;
+				color: var(--paginator-fg);
+			}
+		}
+
+		.mat-mdc-paginator-range-label {
+			@apply mx-xl;
+		}
+
+		.mat-mdc-paginator-navigation-first,
+		.mat-mdc-paginator-navigation-previous,
+		.mat-mdc-paginator-navigation-next,
+		.mat-mdc-paginator-navigation-last {
+			--mdc-icon-button-icon-color: var(--paginator-button-fg);
+		}
+
+		.mat-mdc-paginator-icon {
+			@apply fill-current;
+		}
+	}
+}

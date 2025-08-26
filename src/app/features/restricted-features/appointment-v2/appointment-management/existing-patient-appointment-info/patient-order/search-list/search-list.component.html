@@ -1,0 +1,36 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<section class="mt-2">
+		<app-input-text [control]="searchString" [placeholder]="t('search_here')">
+			<app-icon [color]="'accent'" slotPrefix [icon]="'search'" [size]="'lg'"></app-icon>
+		</app-input-text>
+
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="isSearchListLoading"></app-loader-content>
+		<ng-container *ngIf="searchList.length > 0; else noChildFound">
+			<section
+				class="h-[360px] mt-4 overflow-scroll"
+				[scrollEnum]="scrollEnum.PATIENT_ORDER_CATALOG_SEARCH"
+				appOnScrollLoad>
+				<ng-container *ngFor="let category of searchList; let i = index">
+					<section (click)="onSelectCatalogItem(i, category)" class="search-list flex cursor-pointer">
+						<div class="flex flex-col my-1 ml-2">
+							<span class="text-body3">{{ category.value }}</span>
+							<span class="text-primary-500 text-bold text-body4">{{ category.data.item_id }}</span>
+						</div>
+					</section>
+				</ng-container>
+			</section>
+		</ng-container>
+	</section>
+	<ng-template #noChildFound>
+		<div class="mt-6">
+			<app-block-empty
+				[title]="'&nbsp;'"
+				[description]="t('no_data_found')"
+				[icon]="'no-records'"
+				[iconSize]="'5xl'"
+				[iconStyle]="'flat'"
+				[status]="'none'">
+			</app-block-empty>
+		</div>
+	</ng-template>
+</ng-container>

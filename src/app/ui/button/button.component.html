@@ -1,0 +1,149 @@
+<ng-container *ngIf="variant === 'flat'">
+	<button
+		mat-flat-button
+		[id]="elementId ? elementId + '-btn' : 'btn'"
+		[matTooltipClass]="classTooltip"
+		[color]="status === 'none' ? color : null"
+		(click)="onClick($event)"
+		[disabled]="isDisabled"
+		[ngClass]="{ 'animate-loader': isLoading }"
+		[matTooltipPosition]="tooltipPosition"
+		[matTooltip]="tooltip"
+		[type]="type"
+		class="{{ classes.join(' ') }} {{ customClass }}"
+		[class.btn-rounded]="isRounded">
+		<ng-template [ngTemplateOutlet]="btnInner"></ng-template>
+	</button>
+</ng-container>
+<ng-container *ngIf="variant === 'stroked'">
+	<button
+		mat-stroked-button
+		[id]="elementId ? elementId + '-btn' : 'btn'"
+		[matTooltipClass]="classTooltip"
+		[color]="status === 'none' ? color : null"
+		(click)="onClick($event)"
+		[disabled]="isDisabled"
+		[ngClass]="{
+			'animate-loader': isLoading,
+			'inverse-outline': strokedInverse
+		}"
+		[matTooltipPosition]="tooltipPosition"
+		[matTooltip]="tooltip"
+		[type]="type"
+		class="{{ classes.join(' ') }} {{ customClass }}">
+		<ng-template [ngTemplateOutlet]="btnInner"></ng-template>
+	</button>
+</ng-container>
+<ng-container *ngIf="variant === 'basic'">
+	<button
+		mat-button
+		[id]="elementId ? elementId + '-btn' : 'btn'"
+		[matTooltipClass]="classTooltip"
+		[color]="status === 'none' ? color : null"
+		(click)="onClick($event)"
+		[disabled]="isDisabled"
+		[ngClass]="{ 'animate-loader': isLoading }"
+		[matTooltipPosition]="tooltipPosition"
+		[matTooltip]="tooltip"
+		[type]="type"
+		class="{{ classes.join(' ') }} {{ customClass }}">
+		<ng-template [ngTemplateOutlet]="btnInner"></ng-template>
+	</button>
+</ng-container>
+<ng-container *ngIf="variant === 'dashed'">
+	<button
+		mat-stroked-button
+		[id]="elementId ? elementId + '-btn' : 'btn'"
+		[matTooltipClass]="classTooltip"
+		[color]="status === 'none' ? color : null"
+		(click)="onClick($event)"
+		[disabled]="isDisabled"
+		[ngClass]="{
+			'animate-loader': isLoading,
+			'inverse-outline': strokedInverse
+		}"
+		[matTooltipPosition]="tooltipPosition"
+		[matTooltip]="tooltip"
+		[type]="type"
+		class="button-dashed {{ classes.join(' ') }} {{ customClass }}">
+		<ng-template [ngTemplateOutlet]="btnInner"></ng-template>
+	</button>
+</ng-container>
+<ng-container *ngIf="variant === 'icon'">
+	<button
+		mat-icon-button
+		[id]="elementId ? elementId + '-btn' : 'btn'"
+		[matTooltipClass]="classTooltip"
+		[color]="status === 'none' ? color : null"
+		(click)="onClick($event)"
+		[disabled]="isDisabled"
+		[ngClass]="{ 'animate-loader': isLoading }"
+		[matTooltipPosition]="tooltipPosition"
+		[matTooltip]="tooltip"
+		[type]="type"
+		class="{{ classes.join(' ') }} {{ customClass }}">
+		<ng-template [ngTemplateOutlet]="btnInner"></ng-template>
+	</button>
+</ng-container>
+<ng-container *ngIf="variant === 'menuItem'">
+	<button
+		mat-menu-item
+		[id]="elementId ? elementId + '-btn' : 'btn'"
+		class="{{ classes.join(' ') }} {{ customClass }}"
+		(click)="onClick($event)"
+		[disabled]="isDisabled"
+		[ngClass]="{ 'animate-loader': isLoading }"
+		[type]="type">
+		<ng-template [ngTemplateOutlet]="btnInner"></ng-template>
+	</button>
+</ng-container>
+
+<ng-container *ngIf="variant === 'teritary'">
+	<button
+		mat-button
+		[id]="elementId ? elementId + '-btn' : 'btn'"
+		[matTooltipClass]="classTooltip"
+		[color]="status === 'none' ? 'none' : null"
+		(click)="onClick($event)"
+		[disabled]="isDisabled"
+		[ngClass]="{ 'animate-loader': isLoading }"
+		[matTooltipPosition]="tooltipPosition"
+		[matTooltip]="tooltip"
+		[type]="type"
+		class="{{ classes.join(' ') }} {{ customClass }}">
+		<ng-template [ngTemplateOutlet]="btnInner"></ng-template>
+	</button>
+</ng-container>
+
+<ng-container *ngIf="variant === 'bluestretch'">
+	<button
+		mat-button
+		[id]="elementId ? elementId + '-btn' : 'btn'"
+		[color]="status === 'none' ? 'none' : null "
+		(click)="onClick($event)"
+		[disabled]="isDisabled"
+		[ngClass]="{ 'animate-loader': isLoading }"
+		[type]="type"
+		class="{{ classes.join(' ') }} {{ customClass }}">
+		<ng-template [ngTemplateOutlet]="btnInner"></ng-template>
+	</button>
+</ng-container>
+
+<ng-container *ngIf="variant === 'disabled'">
+	<button
+		mat-button
+		[id]="elementId ? elementId + '-btn' : 'btn'"
+		[color]="status === 'none' ? 'none' : null "
+		[disabled]="isDisabled"
+		[ngClass]="{ 'animate-loader': isLoading }"
+		[type]="type"
+		class="btn-disabled {{ classes.join(' ') }} {{ customClass }}"
+		[class.btn-rounded]="isRounded">
+		<ng-template [ngTemplateOutlet]="btnInner"></ng-template>
+	</button>
+</ng-container>
+
+<ng-template #btnInner>
+	<app-loader *ngIf="isLoading"></app-loader>
+	<span class="inline-flex items-center gap-xs"><ng-content></ng-content></span>
+</ng-template>

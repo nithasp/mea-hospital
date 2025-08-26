@@ -1,0 +1,59 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div class="border border-accent-200 rounded-sm py-2">
+    <div class="flex justify-between items-center px-2">
+      <div class="flex gap-x-sm items-center">
+        <app-button [classRoot]="'!px-0'" [variant]="'basic'" [status]="'info'" [size]="'sm'">
+          <app-icon [icon]="titleIcon" [size]="titleIconSize" [classRoot]="'mx-0.5'"></app-icon>
+        </app-button>
+        <span class="font-semibold">
+          {{ t(title) + " (" + itemsCount + ")" }}
+        </span>
+        <ng-container *ngIf="!isReorder">
+          <ng-container *ngIf="title === 'medication' && mode == 'add'">
+            <app-input-radio [data]="listRadio" [isBlock]="false" [isSubscript]="false"
+              (selectionChanged)="usageTypeChangeHandler($event)"></app-input-radio>
+          </ng-container>
+        </ng-container>
+      </div>
+      <ng-container *ngIf="!isReorder">
+        <div class="flex gap-x-sm items-center">
+          <!-- Patient order note component -->
+          <app-patient-order-note [mode]="mode" [module]="title"> </app-patient-order-note>
+
+          <ng-container *ngIf="mode === 'add'">
+            <span class="border-l-2 border-accent-200 h-6"></span>
+
+            <app-button [variant]="'icon'" [size]="'sm'" (clicked)="removeCatalog()">
+              <app-icon [icon]="'cross'"></app-icon>
+            </app-button>
+          </ng-container>
+
+          <!--				<ng-template #printTemplate>-->
+          <!--					<app-button [variant]="'icon'" [size]="'sm'" (clicked)="printCatalogOrder()">-->
+          <!--						<app-icon [icon]="'print'"></app-icon>-->
+          <!--					</app-button>-->
+          <!--				</ng-template>-->
+        </div>
+      </ng-container>
+    </div>
+
+    <ng-content select="[slotTable]" [ngTemplateOutletContext]="{
+				deleteRow: deleteRow
+			}"></ng-content>
+  </div>
+
+  <div class="flex mt-4 items-center gap-x-sm" *ngIf="mode === 'add'">
+    <hr class="flex-1" />
+    <div class="flex items-center gap-x-sm">
+      <span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+        <app-icon [classRoot]="'mr-[4px] text-primary-default'" [icon]="'info'"></app-icon>
+        <span>{{ t("add_more_" + title + "_order") }}</span>
+      </span>
+      <app-button [variant]="'dashed'" (clicked)="addRow()" [elementId]="'radiology-add-more'" [color]="'accent'"
+        [classRoot]="'!border-primary-default'">
+        <app-icon [icon]="'plus'" [classRoot]="'text-primary-default'"></app-icon>
+        <span>{{ t("add_more") }}</span>
+      </app-button>
+    </div>
+  </div>
+</ng-container>

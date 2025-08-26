@@ -1,0 +1,25 @@
+:host {
+	::ng-deep {
+		.vertical-radio-group mat-radio-group {
+			flex-direction: column;
+			gap: 16px;
+		}
+
+    .mdc-label {
+      overflow: visible !important;
+    }
+
+		mat-radio-button {
+			height: 36px;
+			display: flex;
+		}
+
+		.mat-expansion-panel-body {
+			padding: 0;
+		}
+
+		.ng-select-container {
+			width: 100% !important;
+		}
+	}
+}

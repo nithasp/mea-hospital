@@ -1,0 +1,148 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+	<section
+		class="flex flex-col gap-xs w-full px-1 py-xs h-full overflow-y-auto"
+		[ngClass]="{
+			'border-l-2 border-accent-200 bg-accent-100 text-accent-300': isOffDuty,
+			'border-l-2 border-cyan-700 bg-cyan-200 text-cyan-900': !isOffDuty
+		}"
+		(click)="slotClicked()">
+		<ng-container *ngIf="!scheduleData?.event?.meta?.master_off_duty && scheduleData?.event?.meta?.hospital_name; else generalOffDutyTemplate">
+			<div class="flex flex-row items-center gap-xxs">
+				<div
+					class="px-1 py-0.5 w-fit rounded font-semibold"
+					[ngClass]="{
+						'bg-accent-200': isOffDuty,
+						'bg-cyan-300': !isOffDuty,
+					}">
+					{{ scheduleData?.event?.meta?.schedule_name }}
+				</div>
+
+				<ng-container *ngIf="isOffDuty">
+					<app-chip
+						[status]="'error'"
+						[iconSuffix]="scheduleData?.event?.meta?.off_duty_note ? 'info' : ''"
+						[iconSuffixMessage]="scheduleData?.event?.meta?.off_duty_note ? scheduleData?.event?.meta?.off_duty_note : ''"
+					>
+						{{ t("off_duty") }}
+					</app-chip>
+				</ng-container>
+
+				<ng-container *ngIf="isHoliday">
+					<app-chip
+						[status]="'success'"
+						[iconSuffix]="(scheduleData?.event?.meta?.holiday_title || scheduleData?.event?.meta?.local_holiday_title) ? 'info' : ''"
+						[iconSuffixMessage]="scheduleData?.event?.meta?.holiday_title ? (scheduleData?.event?.meta?.holiday_title | translateData : scheduleData?.event?.meta?.local_holiday_title) : ''"
+					>{{ t("holiday") }}</app-chip>
+				</ng-container>
+			</div>
+
+			<div class="flex gap-xxs font-semibold">
+				<app-icon [icon]="'time'"></app-icon>
+				<span>
+					{{ scheduleData?.event?.meta?.start_time | commonTime : "HH:mm" }}
+				</span>
+				<span>-</span>
+				<span>
+					{{ scheduleData?.event?.meta?.end_time | commonTime : "HH:mm" }}
+				</span>
+			</div>
+
+			<div class="flex gap-xxs">
+				<app-icon [icon]="'hospital'"></app-icon>
+				<span class="truncate">
+					{{ scheduleData?.event?.meta?.hospital_name }}
+				</span>
+			</div>
+
+			<ng-container *ngIf="scheduleData?.event?.meta?.department_name || scheduleData?.event?.meta?.station_name">
+				<div class="flex" [ngClass]="{ 'gap-xxs': viewMode !== 'week' }">
+					<ng-container *ngIf="scheduleData?.event?.meta?.department_name">
+						<div class="flex" [ngClass]="{ 'w-1/2': viewMode === 'week' }">
+							<app-icon [icon]="'department'"></app-icon>
+							<span class="truncate" [matTooltip]="scheduleData?.event?.meta?.department_name">
+								{{ scheduleData?.event?.meta?.department_name }}
+							</span>
+						</div>
+					</ng-container>
+
+					<ng-container *ngIf="scheduleData?.event?.meta?.station_name">
+						<div class="flex" [ngClass]="{ 'w-1/2': viewMode === 'week' }">
+							<app-icon [icon]="'patient-location'"></app-icon>
+							<span class="truncate" [matTooltip]="scheduleData?.event?.meta?.station_name">
+								{{ scheduleData?.event?.meta?.station_name }}
+							</span>
+						</div>
+					</ng-container>
+				</div>
+			</ng-container>
+			<ng-container *ngIf="isOffDuty; else aptCountTemplate">
+				<app-button
+					[variant]="'stroked'"
+					[isDisabled]="!isPresentOrFuture"
+					[classRoot]="'!bg-primary-highlight !border-primary-default w-full'"
+					(click)="onDutySchedule($event)">
+					<app-icon [icon]="'pending'"></app-icon>
+					<span>{{ t("on_duty") }}</span>
+				</app-button>
+			</ng-container>
+
+			<ng-template #aptCountTemplate>
+				<div
+					class="bg-white flex gap-x-1.5 rounded items-center p-xxs w-fit"
+					[ngClass]="{ 'self-center': viewMode === 'week' }"
+					(click)="openAptsList($event)">
+					<app-icon [icon]="'date-range'" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-body3">{{ scheduleData?.event?.meta?.total }}</span>
+          <div class="h-6 border-l border-accent-200"></div>
+          <app-icon [icon]="'verify-check'" [classRoot]="'text-cyan-default'"></app-icon>
+          <span class="text-body3">{{ scheduleData?.event?.meta?.confirmed }}</span>
+          <div class="h-6 border-l border-accent-200"></div>
+          <app-icon [icon]="'cancel'" [classRoot]="'text-warn-default'"></app-icon>
+          <span class="text-body3">{{ scheduleData?.event?.meta?.cancelled }}</span>
+				</div>
+			</ng-template>
+
+			<div class="flex flex-col gap-xxs font-semibold">
+				<div class="flex gap-xxs">
+					<app-icon [icon]="'edit'"></app-icon>
+					<span>{{ t("note") }}</span>
+				</div>
+				<span>
+					{{ scheduleData?.event?.meta?.note }}
+				</span>
+			</div>
+		</ng-container>
+
+		<ng-template #generalOffDutyTemplate>
+			<div class="flex gap-xxs font-semibold">
+				<app-icon [icon]="'time'"></app-icon>
+				<span>
+					{{ scheduleData?.event?.meta?.start_time | commonTime : "HH:mm" }}
+				</span>
+				<span>-</span>
+				<span>
+					{{ scheduleData?.event?.meta?.end_time | commonTime : "HH:mm" }}
+				</span>
+
+				<ng-container *ngIf="isOffDuty">
+					<app-chip
+						[status]="'error'"
+						[iconSuffix]="scheduleData?.event?.meta?.off_duty_note ? 'info' : ''"
+						[iconSuffixMessage]="scheduleData?.event?.meta?.off_duty_note ? scheduleData?.event?.meta?.off_duty_note : ''"
+					>
+						{{ t("off_duty") }}
+					</app-chip>
+				</ng-container>
+
+				<ng-container *ngIf="isHoliday">
+					<app-chip
+						[status]="'success'"
+						[iconSuffix]="(scheduleData?.event?.meta?.holiday_title || scheduleData?.event?.meta?.local_holiday_title) ? 'info' : ''"
+						[iconSuffixMessage]="scheduleData?.event?.meta?.holiday_title ? (scheduleData?.event?.meta?.holiday_title | translateData : scheduleData?.event?.meta?.local_holiday_title) : ''"
+					>{{ t("holiday") }}</app-chip>
+				</ng-container>
+			</div>
+
+		</ng-template>
+	</section>
+</ng-container>

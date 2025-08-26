@@ -1,0 +1,80 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-error-handler [errorHandlerConfig]="errorHandlerConfig" (reloadPage)="onPageReload()">
+    <div class="h-full overflow-auto">
+      <app-card [classRoot]="'card-table'">
+        <div class="card-top-bar">
+          <div class="inline-flex gap-xs items-center">
+            <app-page-filters-compact [filterConfig]="filterConfig" (filtersChanged)="handleFilters($event)"
+              (filtersEmpty)="handleIsFilterEmpty($event)"
+              [filterFormData]="sessionFilterData"></app-page-filters-compact>
+            <ng-container *ngIf="filtersComboList$ | async as filtersComboList">
+              <app-filters-combo [filtersConfig]="filtersComboList"
+                (filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+            </ng-container>
+
+          </div>
+          <div class="card-cta flex items-center">
+            <app-button [classRoot]="'btn-icon'" [color]="'accent'" [size]="'md'">
+              <app-icon [icon]="'barcode-scanner'"></app-icon>
+            </app-button>
+
+            <app-button [variant]="'stroked'" [size]="'md'">
+              <app-icon [icon]="'excel'"></app-icon>
+            </app-button>
+
+            <app-input-date-range
+              *ngIf="billStatus === BillingIpdListTypeEnum.ADMISSION || billStatus === BillingIpdListTypeEnum.COMPLETED"
+              classField="!w-70" [elementId]="'admit-filter-date-range'" [label]="t('admit_date')" [isClearable]="false"
+              [control]="admitFilterDateRangeFormControl" [isSubscript]="false"></app-input-date-range>
+
+            <app-input-date-range
+              *ngIf="billStatus === BillingIpdListTypeEnum.DISCHARGE || billStatus === BillingIpdListTypeEnum.COMPLETED"
+              classField="!w-70" [elementId]="'discharge-filter-date-range'" [label]="t('discharge_date')"
+              [isClearable]="false" [control]="dischargeFilterDateRangeFormControl"
+              [isSubscript]="false"></app-input-date-range>
+          </div>
+        </div>
+
+        <app-generic-table [columns]="columns()" [data]="billingPatientData()" [isFilterEmpty]="isFilterEmpty()"
+          [length]="totalItems()" [showToolbar]="true" [isLoading]="isLoading()" [pageIndex]="pageNumber - 1"
+          [columnHideable]="true" [showColumnMenuButton]="true" [columnChangeType]="'submit'"
+          [showColumnMenuFooter]="true" [columnPinnable]="false" [showColumnMenuHeader]="true"
+          [columnMenuHeaderText]="t('customize_table')" [isResultItemCountVisible]="true"
+          (sortChanged)="sortChanged($event)" (pageChanged)="pageChanged($event)" [cellTemplate]="{
+          action: actionTemplate,
+          planName: planTemplate,
+          profilePic: profilePicTemplate,
+          payerType: payerTypeTemplate
+        }">
+        </app-generic-table>
+
+        <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+          <div class="inline-flex gap-1 items-center">
+            <app-button [color]="'accent'" [size]="'sm'" (clicked)="viewRegistration(row)">
+              <app-icon [icon]="'eye-open'" [color]="'primary'" [size]="'sm'"></app-icon>
+            </app-button>
+
+            <app-button (clicked)="navigateToBillingData(row.patientidUlid, row.visitidUlid, row.admitRequestId)"
+              [variant]="'flat'" [color]="'primary'" [size]="'sm'">
+              <span>{{ t("bills") }}</span>
+            </app-button>
+          </div>
+        </ng-template>
+
+        <ng-template #profilePicTemplate let-col="colDef" let-index="index" let-row>
+          <app-avatar [classRoot]="'border border-accent-200'" [initials]="row.patientName?.charAt(0)" [size]="'md'"
+            [src]="row.profilePicPath" [isRounded]="true">
+          </app-avatar>
+        </ng-template>
+
+        <ng-template #planTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip-set [displayedChipCount]="1" [list]="row.planName"></app-chip-set>
+        </ng-template>
+
+        <ng-template #payerTypeTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip-set [displayedChipCount]="1" [list]="row.payerType"></app-chip-set>
+        </ng-template>
+      </app-card>
+    </div>
+  </app-error-handler>
+</ng-container>

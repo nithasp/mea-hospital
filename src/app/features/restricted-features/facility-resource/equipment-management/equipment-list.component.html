@@ -1,0 +1,193 @@
+<ng-container *transloco="let t; read: 'facilityResource'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Equipment Management") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Equipments') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="loadEquipmentList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters
+							(filtersChanged)="handleFilters($event)"
+							(filtersEmpty)="isFilterEmpty = $event"
+							[filterConfig]="filterConfig"
+							[filterFormData]="sessionFilterData"
+							[listingTileEnum]="listingTileEnum.FACILITY_RESOURCE_EQUIPMENT">
+						</app-page-filters>
+						<div class="card-cta">
+							<app-button (clicked)="onAddNewEquipmentClick()" [elementId]="'eqp-add'" [color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("Add New Equipment") }}</span>
+							</app-button>
+						</div>
+					</div>
+
+					<app-generic-table
+						[cellTemplate]="{
+							status: statusTemplate,
+							serviceStatus: serviceStatusTemplate,
+							warrantyStatus: warrantyStatusTemplate,
+							maintenance: maintenanceTemplate,
+							warranty: warrantyTemplate,
+							action: actionTemplate
+						}"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="equipmentData"
+						[elementId]="'eqp-list'"
+						[isFilterEmpty]="isFilterEmpty"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[length]="(totalItems$ | async) || totalItems"
+						[pageIndex]="pageNumber - 1"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="row.statusLabel"
+			[activeStatus]="row.statusColor"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+	<ng-template #serviceStatusTemplate let-col="colDef" let-index="index" let-row>
+		<!-- Logic to show the latest status -->
+		<ng-container *ngIf="row.maintenanceDetails?.[0]?.serviceStatusLabel">
+			<app-chip-status
+				[activeStatusText]="row.maintenanceDetails[0].serviceStatusLabel"
+				[activeStatus]="row.maintenanceDetails[0].serviceStatusColor"
+				[isClickable]="false"></app-chip-status>
+		</ng-container>
+	</ng-template>
+
+	<ng-template #warrantyStatusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="row.warrantyDetails.warrantyStatusLabel"
+			[activeStatus]="row.warrantyDetails.warrantyStatusColor"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #maintenanceTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta">
+			<ng-container *ngIf="row.maintenanceDetails?.[0]?.serviceStatusLabel">
+				<app-button
+					[popoverTriggerFor]="maintenancePopover"
+					popoverTriggerOn="hover"
+					[elementId]="'maintenance-view-' + index"
+					[size]="'md'"
+					[variant]="'icon'">
+					<app-icon [icon]="'info'"></app-icon>
+				</app-button>
+
+				<app-popover
+					#maintenancePopover="popover"
+					[fixedWidth]="350"
+					[isCustomHTML]="true"
+					[focusTrapAutoCaptureEnabled]="false"
+					[position]="['below', 'center']">
+					<div>
+						<div class="m-0 py-xxs px-md border-b border-hr text-body3 font-medium">
+							Maintenance ID ({{ row.maintenanceDetails[0].maintenanceId | isEmpty }})
+						</div>
+						<div class="py-xs px-md grid grid-cols-2 gap-3">
+							<app-text-info [title]="t('Maintenance Date')">{{
+								row.maintenanceDetails[0].maintenanceDate | commonDate | isEmpty
+							}}</app-text-info>
+							<app-text-info [title]="t('Calibration')">{{
+								(row.maintenanceDetails[0].calibration ? "Yes" : "No") | isEmpty
+							}}</app-text-info>
+							<app-text-info [title]="t('Service Status')">{{
+								row.maintenanceDetails[0].serviceStatusLabel | isEmpty
+							}}</app-text-info>
+							<app-text-info [title]="t('Note')" class="col-span-full">
+								{{ row.maintenanceDetails[0].serviceNotes | isEmpty }}
+							</app-text-info>
+						</div>
+					</div>
+				</app-popover>
+			</ng-container>
+		</div>
+	</ng-template>
+
+	<ng-template #warrantyTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta">
+			<app-button
+				[popoverTriggerFor]="warrantyPopover"
+				popoverTriggerOn="hover"
+				[elementId]="'warranty-view-' + index"
+				[size]="'md'"
+				[variant]="'icon'">
+				<app-icon [icon]="'info'"></app-icon>
+			</app-button>
+		</div>
+
+		<app-popover
+			#warrantyPopover="popover"
+			[fixedWidth]="350"
+			[isCustomHTML]="true"
+			[focusTrapAutoCaptureEnabled]="false"
+			[position]="['below', 'center']">
+			<div>
+				<div class="py-xs px-md grid grid-cols-2 gap-3">
+					<app-text-info [title]="t('MA Start Date')">{{
+						row.warrantyDetails.startDate | commonDate | isEmpty
+					}}</app-text-info>
+					<app-text-info [title]="t('MA End Date')">{{
+						row.warrantyDetails.endDate | commonDate | isEmpty
+					}}</app-text-info>
+					<app-text-info [title]="t('MA Price')"
+						>{{ currencySymbol }}{{ row.warrantyDetails.warrantyPrice | number : ".2-2" | isEmpty }}</app-text-info
+					>
+					<app-text-info [title]="t('Maintenance Count per MA')">{{
+						row.warrantyDetails.maintenanceCountPerMA | isEmpty
+					}}</app-text-info>
+					<app-text-info [title]="t('MA Status')" class="col-span-full">{{
+						row.warrantyDetails.warrantyStatusLabel | isEmpty
+					}}</app-text-info>
+					<app-text-info [title]="t('MA Note')" class="col-span-full">{{
+						row.warrantyDetails.warrantyNotes | isEmpty
+					}}</app-text-info>
+					<hr class="col-span-full gap-form-field" />
+					<ng-container *ngIf="row.warrantyDetails.images; else noImage">
+						<app-attachment-view
+							[attachments]="row.warrantyDetails.images"
+							class="w-[54px] h-[54px] border-0"></app-attachment-view>
+					</ng-container>
+					<ng-template #noImage> -</ng-template>
+				</div>
+			</div>
+		</app-popover>
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="overflow-action-wrapper-overlay">
+			<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button
+					(clicked)="onViewEquipment(row)"
+					[elementId]="'station-view-' + index"
+					[size]="'md'"
+					[variant]="'menuItem'">
+					<app-icon [icon]="'eye-open'"></app-icon>
+					<span class="text-accent-500">{{ t("View") }}</span>
+				</app-button>
+				<app-button [variant]="'menuItem'" (clicked)="openEquipmentModal(true, row)">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("Edit") }}</span>
+				</app-button>
+				<app-button [variant]="'menuItem'" (clicked)="openDeleteModal(row)">
+					<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("Delete") }}</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+</ng-container>

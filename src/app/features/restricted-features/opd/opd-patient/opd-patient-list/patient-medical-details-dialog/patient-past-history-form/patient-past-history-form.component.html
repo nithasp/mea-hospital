@@ -1,0 +1,65 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-past-history-card
+		(deleteClicked)="deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[editIndex]="editIndex"
+		[formData]="locallyAddedChronicDisease"
+		[mode]="isEditMode ? 'edit' : 'view'">
+	</app-patient-past-history-card>
+
+	<ng-container *ngIf="isEditMode">
+		<ng-container *ngIf="!isLoading; else loader">
+			<app-form-action-wrapper
+				(formAdded)="addNewForm($event)"
+				(formReset)="resetForm()"
+				[validatorFnConfig]="validatorConfig"
+				[group]="patientChronicDiseaseForm"
+				[editIndex]="editIndex"
+				[showAddMoreOption]="showAddMoreOption">
+				<div form class="grid grid-cols-3 gap-form">
+					<div>
+						<app-input-text
+							[control]="patientChronicDiseaseForm.controls.title"
+							[label]="t('Disease Name')"
+							[placeholder]="t('Disease Name')">
+						</app-input-text>
+						<!--<app-select
+						[control]="patientChronicDiseaseForm.controls.diseaseName"
+						[isAsyncData]="false"
+						[label]="t('Disease Name')"
+						[options]="options"
+						[placeholder]="t('Disease Name')"
+						[isSearchable]="true"
+						class="w-full">
+					</app-select>-->
+					</div>
+					<div>
+						<app-input-month
+							[control]="patientChronicDiseaseForm.controls.month"
+							[label]="t('Month')"
+							[maxDate]="monthValidatorDate"
+							[placeholder]="t('Month')"></app-input-month>
+					</div>
+					<div>
+						<app-input-year
+							(yearSelected)="onYearSelection($event)"
+							[control]="patientChronicDiseaseForm.controls.year"
+							[isDisabled]="false"
+							[label]="t('Year')"
+							[maxYear]="todayDate"
+							[placeholder]="t('Year')"></app-input-year>
+					</div>
+					<div class="col-span-full">
+						<app-input-textarea
+							[control]="patientChronicDiseaseForm.controls.note"
+							[label]="t('Note')"
+							[placeholder]="t('Note')"></app-input-textarea>
+					</div>
+				</div>
+			</app-form-action-wrapper>
+		</ng-container>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</ng-container>
+</ng-container>

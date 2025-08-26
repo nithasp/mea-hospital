@@ -1,0 +1,56 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-button
+		(clicked)="toggleFilter()"
+		[popoverTriggerFor]="keywordsPopover"
+		popoverTriggerOn="click"
+		variant="stroked"
+		color="accent"
+		[size]="'md'">
+		{{ _filter.buttonText$ | async }}
+		<app-icon [icon]="'calendar_add'" [color]="'primary'" [classRoot]="'text-primary-default'" [size]="'xs'"></app-icon>
+	</app-button>
+
+	<app-popover
+		#keywordsPopover="popover"
+    (closed)="toggleFilter()"
+		[fixedWidth]="350"
+		[isPopoverVisible]="isFilterOpen"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'center']"
+		[classList]="'popover-radius-xs'">
+		<div class="m-0">
+			<app-input-text [elementId]="'typeSearch'" [isSubscript]="false" [placeholder]="t('Search filter here')">
+				<app-button [variant]="'icon'" slotPrefix>
+					<app-icon [icon]="'search'" [classRoot]="'text-accent-300'"></app-icon>
+				</app-button>
+			</app-input-text>
+		</div>
+
+		<div class="py-xs px-md border-b border-hr">
+			<span>
+				{{ _filter.label$ | async }}
+			</span>
+			<div class="max-h-[200px] overflow-y-auto pt-2">
+				<app-input-date
+					[control]="dateControl"
+					[label]="_filter.label$ | async"
+					[placeholder]="t('select_date')"></app-input-date>
+			</div>
+		</div>
+
+		<div class="py-xs px-md flex flex-row justify-between">
+			<app-button [variant]="'flat'" (clicked)="clearFilter()" [size]="'sm'">
+				{{ t("Clear Selection") }}
+			</app-button>
+			<div class="flex flex-row gap-2">
+				<app-button [color]="'accent'" (clicked)="toggleFilter()" [size]="'sm'">
+					{{ t("Cancel") }}
+				</app-button>
+				<app-button (clicked)="applyFilter()" [size]="'sm'">
+					{{ t("Apply") }}
+				</app-button>
+			</div>
+		</div>
+	</app-popover>
+</ng-container>

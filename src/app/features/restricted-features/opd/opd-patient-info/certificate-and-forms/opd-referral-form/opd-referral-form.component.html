@@ -1,0 +1,192 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="space-y-sm">
+		<div class="grid grid-cols-3 gap-lg py-md">
+			<div>
+				<app-text-info [title]="t('Refer No. :')">1234</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="t('Create Date :')">{{ currentDate | commonDate | isEmpty }}</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="t('Department :')">{{ currentPatientVisit.deptName | isEmpty }}</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="t('From :')">{{ currentPatientVisit.institutionName | isEmpty }}</app-text-info>
+			</div>
+			<div>
+				<app-text-info [title]="t('Contact number :')">{{
+					currentPatientVisit.institutionName | isEmpty
+				}}</app-text-info>
+			</div>
+			<div class="col-span-full">
+				<app-input-text
+					[isSubscript]="false"
+					[label]="t('To Hospital :')"
+					[control]="opdReferralForm.controls.toHospital">
+				</app-input-text>
+			</div>
+		</div>
+		<div class="space-y-sm">
+			<p class="text-body2 text-accent-default">{{ t("With this Document") }}</p>
+			<div class="grid grid-cols-3 gap-lg py-md">
+				<div>
+					<app-text-info [title]="t('Patient Name :')">
+						<app-person [data]="currentPatientVisit.patientData"></app-person>
+					</app-text-info>
+				</div>
+				<div>
+					<app-text-info [title]="t('Citizen ID :')">{{
+						currentPatientVisit.patientData.citizenId | isEmpty
+					}}</app-text-info>
+				</div>
+				<div>
+					<app-text-info [title]="t('Gender :')">{{ currentPatientVisit.gender | isEmpty }}</app-text-info>
+				</div>
+				<div>
+					<app-text-info [title]="t('Age :')">
+						<app-age-info
+							[isTitleVisible]="false"
+							[dob]="currentPatientVisit.dob"
+							[displayFormat]="ageDisplayFormatEnum.YEAR_ONLY"></app-age-info>
+					</app-text-info>
+				</div>
+				<div>
+					<app-text-info [title]="t('Address :')">{{
+						currentPatientVisit.patientData.addresses[0] | addressTranslation | isEmpty
+					}}</app-text-info>
+				</div>
+			</div>
+		</div>
+		<div>
+			<div class="flex gap-x-md">
+				<div>
+					<div class="form-point-count">1</div>
+				</div>
+				<div class="grow">
+					<app-input-textarea
+						[label]="t('Chief complaints :')"
+						[control]="opdReferralForm.controls.chiefComplaint"
+						[isLength]="false"></app-input-textarea>
+				</div>
+			</div>
+			<div class="flex gap-x-md">
+				<div>
+					<div class="form-point-count">2</div>
+				</div>
+				<div class="grow">
+					<app-input-textarea
+						[label]="t('Past Patient history and Family History :')"
+						[control]="opdReferralForm.controls.patientPastHistory"
+						[isLength]="false"></app-input-textarea>
+				</div>
+			</div>
+			<div class="flex gap-x-md">
+				<div>
+					<div class="form-point-count">3</div>
+				</div>
+				<div class="grow">
+					<app-input-textarea
+						[label]="t('Present History :')"
+						[control]="opdReferralForm.controls.presentHistory"
+						[isLength]="false"></app-input-textarea>
+				</div>
+			</div>
+			<div class="flex gap-x-md">
+				<div>
+					<div class="form-point-count">4</div>
+				</div>
+				<div class="grow">
+					<app-input-textarea
+						[label]="t('Physical examination :')"
+						[control]="opdReferralForm.controls.physicalExamination"
+						[isLength]="false"></app-input-textarea>
+				</div>
+			</div>
+			<div class="flex gap-x-md">
+				<div>
+					<div class="form-point-count">5</div>
+				</div>
+				<div class="grow">
+					<app-input-textarea
+						[label]="t('Result Lab & X-Ray :')"
+						[control]="opdReferralForm.controls.resultLabXRay"
+						[isLength]="false"></app-input-textarea>
+				</div>
+			</div>
+			<div class="flex gap-x-md">
+				<div>
+					<div class="form-point-count">6</div>
+				</div>
+				<div class="grow">
+					<app-input-textarea
+						[label]="t('Diagnosis :')"
+						[control]="opdReferralForm.controls.diagnosis"
+						[isLength]="false"></app-input-textarea>
+				</div>
+			</div>
+			<div class="flex gap-x-md">
+				<div>
+					<div class="form-point-count">7</div>
+				</div>
+				<div class="grow">
+					<app-input-textarea
+						[label]="t('Result of Treatment :')"
+						[control]="opdReferralForm.controls.resultOfTreatment"
+						[isLength]="false"></app-input-textarea>
+				</div>
+			</div>
+			<div class="flex gap-x-md">
+				<div>
+					<div class="form-point-count">8</div>
+				</div>
+				<div class="grow">
+					<app-input-textarea
+						[label]="t('Reason for send :')"
+						[control]="opdReferralForm.controls.reasonForSend"
+						[isLength]="false"></app-input-textarea>
+				</div>
+			</div>
+			<div class="flex gap-x-md">
+				<div>
+					<div class="form-point-count">9</div>
+				</div>
+				<div class="grow">
+					<app-input-textarea
+						[label]="t('Other Note :')"
+						[control]="opdReferralForm.controls.otherNote"
+						[isLength]="false"></app-input-textarea>
+				</div>
+			</div>
+		</div>
+		<div class="grid grid-cols-3 gap-form">
+			<div>
+				<app-text-info [title]="t('Doctor’s Signature :')">
+					<app-person [data]="currentPatientVisit.doctor"></app-person>
+				</app-text-info>
+			</div>
+			<div>
+				<app-input-date
+					[label]="t('Signature Date :')"
+					[elementId]="'med-cert-trtmnt-sign-dt'"
+					[placeholder]="t('Select Date')"
+					[control]="opdReferralForm.controls.signDate"
+					[isDisabled]="true"
+					[isSubscript]="false"></app-input-date>
+			</div>
+			<div class="col-span-full">
+				<app-signature-pad [isAutoSwitch]="true" [formGroup]="opdReferralForm.controls.doctorSign"></app-signature-pad>
+			</div>
+		</div>
+		<div class="py-sm">
+			<app-button
+				[variant]="'dashed'"
+				class="w-full"
+				classRoot="w-full background-white"
+				[status]="'neutral'"
+				(clicked)="onAddNewSection()">
+				<app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-accent-default">Add item</span>
+			</app-button>
+		</div>
+	</div>
+</ng-container>

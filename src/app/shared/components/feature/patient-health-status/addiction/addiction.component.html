@@ -1,0 +1,37 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="!isLoading; else loader">
+		<ng-container *ngIf="patientAddictionData?.length; else noRecordFound">
+			<div class="flex flex-col gap-y-sm">
+				<app-card-inner *ngFor="let addiction of patientAddictionData">
+					<div slotCardTitle>
+						<div class="flex flex-col">
+							<span class="text-label3"> {{ addiction.title | isEmpty }} </span>
+							<span class="text-body3 text-accent-400">{{ addiction.addictionType | isEmpty }}</span>
+						</div>
+					</div>
+					<div slotCardContent>
+						<div class="grid grid-cols-2 gap-sm">
+							<app-text-info [title]="t('Frequency')">
+								<span class="text-body3">{{ addiction.addictionFrequency | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Duration')">
+								<span class="text-body3">{{ addiction.durationInYears | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Note')" class="col-start-1 col-span-2">
+								<span class="text-body3">{{ addiction.note | isEmpty }}</span>
+							</app-text-info>
+						</div>
+					</div>
+				</app-card-inner>
+			</div>
+		</ng-container>
+	</ng-container>
+
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+
+	<ng-template #noRecordFound>
+		<span> {{ t("No records available") }} </span>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,176 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<form>
+		<mat-card class="my-4 p-3">
+			<span class="font-medium text-primary-900 text-label2">{{ t("medical_condition") }}:</span>
+			<div class="grid-form grid-cols-2 gap-form mt-2">
+				<section>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-2'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("child") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									(toggleChange)="toggleChild($event.checked)"
+									[control]="medicalConditionFormControl.controls.child_status"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<div class="relative flex" *ngIf="!disableChild">
+								<app-input-text
+									[isDisabled]="disableChild"
+									[classField]="'!bg-[#FFFFFF]'"
+									[elementId]="'child_min_age'"
+									[control]="medicalConditionFormControl.controls.child_min_age"
+									[isSubscript]="false"
+									[isSubscript]="medicalConditionFormControl.controls.child_min_age.errors ? true : false"
+									[suffixTemplate]="childMinimumAgeUnitTemplate"
+									[label]="t('child_minimum_age')"
+									[placeholder]="t('child_minimum_age')">
+									<ng-template #childMinimumAgeUnitTemplate>
+										<app-select
+											[isDisabled]="disableChild"
+											[isAsyncData]="false"
+											class="flex justify-end min-w-[120px] mr-[9px] border-l-0"
+											[isSubscript]="false"
+											[classRoot]="'w-[96%]'"
+											[isClearable]="false"
+											[isSetDefaultValue]="!isEdit"
+											[setInitialValueAsDefault]="!isEdit"
+											[control]="medicalConditionFormControl.controls.child_minimum_age_unit"
+											[options]="waitingAgeUnit"
+											[isSearchable]="false">
+										</app-select>
+									</ng-template>
+								</app-input-text>
+
+								<app-input-text
+									[isDisabled]="disableChild"
+									[classField]="'!bg-[#FFFFFF]'"
+									class="ml-2"
+									[elementId]="'child_max_age'"
+									[control]="medicalConditionFormControl.controls.child_max_age"
+									[suffixTemplate]="childMaximumAgeUnitTemplate"
+									[label]="t('child_maximum_age')"
+									[isSubscript]="medicalConditionFormControl.controls.child_max_age.errors ? true : false"
+									[placeholder]="t('child_maximum_age')">
+									<ng-template #childMaximumAgeUnitTemplate>
+										<app-select
+											[isDisabled]="disableChild"
+											[isAsyncData]="false"
+											class="flex justify-end min-w-[120px] mr-[9px] border-l-0"
+											[isSubscript]="false"
+											[classRoot]="'w-[96%]'"
+											[isClearable]="false"
+											[isSetDefaultValue]="!isEdit"
+											[setInitialValueAsDefault]="!isEdit"
+											[control]="medicalConditionFormControl.controls.child_maximum_age_unit"
+											[options]="waitingAgeUnit"
+											[isSearchable]="false">
+										</app-select>
+									</ng-template>
+								</app-input-text>
+							</div>
+							<p class="text-label4 text-[#7C7C7C]">
+								{{ t("child_tips") }}
+							</p>
+						</div>
+					</app-card-inner>
+
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-2'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("pregnancy_and_lactation") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									(toggleChange)="togglePregnancy($event.checked)"
+									[control]="medicalConditionFormControl.controls.pregnancy_and_lactation_status"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<div class="relative flex" *ngIf="!disablePregnancyAlertMessage">
+								<app-input-textarea
+									class="w-full"
+									[isDisabled]="disablePregnancyAlertMessage"
+									[rows]="5"
+									[maxLength]="descMaxChar"
+									[control]="medicalConditionFormControl.controls.alert_message"
+									[isSubscript]="false"
+									[classField]="'!bg-white'"
+									[isLength]="false"
+									[label]="t('pregnancy_alert_message_here')"
+									[placeholder]="t('pregnancy_alert_message_here')">
+								</app-input-textarea>
+							</div>
+							<p class="text-label4 text-[#7C7C7C]">
+								{{ t("pregnancy_and_lactation_tips") }}
+							</p>
+						</div>
+					</app-card-inner>
+				</section>
+
+				<section>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-2'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("sex") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									(toggleChange)="toggleSex($event.checked)"
+									[control]="medicalConditionFormControl.controls.sex_status"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<div class="relative flex" *ngIf="!disableSexRadio">
+								<app-input-radio
+									[isGrid]="true"
+									[isGridCols]="5"
+									[isTextNormal]="true"
+									[gridGap]="'sm'"
+									[isRadioChip]="true"
+									[cssClass]="'radio-light'"
+									[control]="medicalConditionFormControl.controls.sex"
+									[data]="sexRadioData">
+								</app-input-radio>
+							</div>
+							<p class="text-label4 text-[#7C7C7C]">
+								{{ t("sex_tips") }}
+							</p>
+						</div>
+					</app-card-inner>
+
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-2'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("g6pd") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									[control]="medicalConditionFormControl.controls.g6pd_status"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<p class="text-label4 text-[#7C7C7C]">
+								{{ t("g6pd_tips") }}
+							</p>
+						</div>
+					</app-card-inner>
+				</section>
+			</div>
+		</mat-card>
+	</form>
+</ng-container>

@@ -1,0 +1,51 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("uploaded_picture") }}:</span>
+
+		<div class="flex gap-sm mx-2">
+			<ng-container *ngFor="let img of getImagesByType('image')">
+				<app-image-preview [imageId]="img.id" [altText]="img.file_name"></app-image-preview>
+			</ng-container>
+
+			<ng-container *ngIf="getImagesByType('image').length === 0">
+				<span class="mx-2">-</span>
+			</ng-container>
+		</div>
+
+		<hr class="col-span-full gap-primary" />
+
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("upload_qr_code") }}:</span>
+
+		<div class="flex gap-sm mx-2" *ngFor="let img of getImagesByType('qr')">
+			<ng-container>
+				<app-image-preview [imageId]="img.id" [altText]="img.file_name"></app-image-preview>
+			</ng-container>
+
+			<ng-container *ngIf="getImagesByType('qr').length === 0">
+				<span class="mx-2">-</span>
+			</ng-container>
+
+			<ng-container>
+				<div class="flex flex-col items-start">
+					<div class="flex flex-col">
+						<span class="col-span-2 font-medium text-accent-900 text-label1 mx-2">{{ t("document_name") }}:</span>
+						<span class="col-span-2 font-normal text-accent-500 text-body1 mx-2">{{
+							pharmacyViewModel.qr_code_refers_to
+						}}</span>
+					</div>
+					<div class="flex flex-col mt-2">
+						<span class="col-span-2 font-medium text-accent-900 text-label1 mx-2">{{ t("web_site_url") }}:</span>
+						<div class="flex flex-row items-center">
+							<span class="col-span-2 font-normal text-primary-500 text-body1 mx-2">{{
+								pharmacyViewModel.web_site_url
+							}}</span>
+							<app-button (clicked)="open()" class="text-primary-500 ml-1" [variant]="'icon'">
+								<app-icon class="text-muted text-primary-500" [icon]="'arrow-outward'" [size]="'xl'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+				</div>
+			</ng-container>
+		</div>
+	</div>
+</ng-container>

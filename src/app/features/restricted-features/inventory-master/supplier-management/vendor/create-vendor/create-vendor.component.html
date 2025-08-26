@@ -1,0 +1,115 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+	<ng-container *ngIf="!isLoading; else loadpage">
+		<section class="flex justify-between">
+			<section class="w-fit bg-white mb-4">
+				<app-button [routerLink]="['../../']" [variant]="'stroked'">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</section>
+
+			<section class="flex justify-between">
+				<app-button (clicked)="onActions()">
+					<app-icon [icon]="isViewMode ? 'edit' : 'save'"></app-icon>
+					<span>{{ isViewMode ? t("edit") : t("save") }}</span>
+				</app-button>
+			</section>
+		</section>
+
+		<app-card>
+			<app-block-info>
+				<div slotBlockTitle>{{ t("add_vendor") }}</div>
+				<app-basic-info [VendorForm]="vendorForm" [viewMode]="isViewMode" [viewData]="vendorData"></app-basic-info>
+				<section class="border-t border-hr mt-4">
+					<div *ngIf="isViewMode; else AddressForms">
+						<p class="font-bold text-primary-900 text-label2 mb-4 mt-3">{{ t("company_address") }} :</p>
+						<div class="grid-form grid-cols-2 gap-form">
+							<app-text-info
+								[elementId]="'company_address1'"
+								[isSubscript]="true"
+								[title]="t('address_line_one') + ':'"
+								class="col-auto">
+								<span class="text-accent-900"> {{ vendorData.company_address_line1 | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info
+								[elementId]="'country_name'"
+								[isSubscript]="true"
+								[title]="t('country') + ':'"
+								class="col-auto">
+								<span class="text-accent-900"> {{ vendorData.country_name | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info
+								[elementId]="'company_address2'"
+								[isSubscript]="true"
+								[title]="t('address_line_two') + ':'"
+								class="col-start-1">
+								<span class="text-accent-900"> {{ vendorData.company_address_line2 | isEmpty }}</span>
+							</app-text-info>
+
+							<div class="flex items-center">
+								<app-text-info
+									[elementId]="'postal-code'"
+									[isSubscript]="true"
+									[title]="t('postal_code') + ':'"
+									class="col-auto">
+									<span class="text-accent-900"> {{ vendorData.postal_code_name | isEmpty }}</span>
+								</app-text-info>
+								<app-text-info
+									[elementId]="'province-name'"
+									[isSubscript]="true"
+									[title]="t('province') + ':'"
+									class="col-auto ml-7">
+									<span class="text-accent-900"> {{ vendorData.province_name | isEmpty }}</span>
+								</app-text-info>
+							</div>
+
+							<div class="flex items-center col-start-2">
+								<app-text-info
+									[elementId]="'district_namee'"
+									[isSubscript]="true"
+									[title]="t('district') + ':'"
+									class="col-auto">
+									<span class="text-accent-900"> {{ vendorData.district_name | isEmpty }}</span>
+								</app-text-info>
+								<app-text-info
+									[elementId]="'sub_district_name'"
+									[isSubscript]="true"
+									[title]="t('sub_district') + ':'"
+									class="col-auto ml-7">
+									<span class="text-accent-900"> {{ vendorData.sub_district_name | isEmpty }}</span>
+								</app-text-info>
+							</div>
+						</div>
+					</div>
+					<ng-template #AddressForms>
+						<app-address-v2
+							[addressData]="vendorAddressData"
+							[addressFormGroup]="addressForm"
+							[tittle]="t('company_address')"
+              [setFirstValueDefault]="true"
+							[isSetDefaultValue]="true"
+							[hideContactForm]="true"></app-address-v2>
+					</ng-template>
+				</section>
+			</app-block-info>
+		</app-card>
+
+		<app-company-account-detail
+			[VendorForm]="vendorForm"
+			[viewMode]="isViewMode"
+			[viewData]="vendorData"></app-company-account-detail>
+		<app-principal-manufactures
+			[vendorForm]="vendorForm"
+			[viewMode]="isViewMode"
+			[viewData]="vendorData"></app-principal-manufactures>
+
+		<app-update-at-info-v2
+			[classRoot]="'mt-2'"
+			[border]="'bg-white rounded-[8px]'"
+			[updatedAt]="vendorData.updated_at | formatDateTime : 'DD-MM-YYYY hh:mm:ss' | isEmpty"
+			[updatedBy]="vendorData.updated_by_name | isEmpty"></app-update-at-info-v2>
+	</ng-container>
+</ng-container>
+<ng-template #loadpage>
+	<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+</ng-template>

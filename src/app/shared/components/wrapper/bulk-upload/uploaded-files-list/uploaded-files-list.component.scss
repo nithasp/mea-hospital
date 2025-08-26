@@ -1,0 +1,14 @@
+::ng-deep {
+	.upload-files-list {
+		.mdc-dialog .mat-mdc-dialog-content {
+			max-height: none;
+			min-height: 100%;
+		}
+	}
+
+	.bulk-upload {
+		.file-upload.filepond--root {
+			border: 0;
+		}
+	}
+}

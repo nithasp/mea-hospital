@@ -1,0 +1,58 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<ng-container *ngIf="headerText">
+		<app-text-title spacingBottom="10px" classRoot="text-accent-500">{{ headerText }}</app-text-title>
+	</ng-container>
+	<mat-form-field
+		[appearance]="appearance"
+		class="{{ classField }} size-{{ size }} calendar-form-field"
+		[class.without-subscript]="!isSubscript"
+		color="primary">
+		<mat-label *ngIf="isLabel">
+			{{ label }}
+			<ng-content select="[label-suffix]"></ng-content>
+		</mat-label>
+		<div matPrefix>
+			<ng-content select="[slotPrefix]"></ng-content>
+		</div>
+		<input
+			matInput
+			(timeChanged)="timeChangeHandler($event)"
+			name="selected_time"
+			[disabled]="isDisabled"
+			[formControl]="control"
+			[ngxMatTimepicker]="timePickerInput"
+			[format]="format ?? 24"
+			[placeholder]="placeholder || $any(label) || t('Select Time')"
+			readonly
+			[min]="minTime"
+      [max]="maxTime" />
+
+		<mat-hint *ngIf="hint">{{ hint }}</mat-hint>
+
+		<app-button
+			[color]="'primary'"
+			[size]="'sm'"
+			[variant]="'icon'"
+			[isDisabled]="isDisabled"
+			(clicked)="timePickerInput.open()"
+			matSuffix>
+			<app-icon [icon]="'time'"></app-icon>
+		</app-button>
+		<mat-error *ngIf="control.hasError('required') && !control.hasError('matDatepickerParse')">{{
+			errorRequired || t("This field is required")
+		}}</mat-error>
+		<mat-error *ngIf="control.hasError('min')">{{ errorInvalidTime || t("select_valid_time") }}</mat-error>
+		<mat-error *ngIf="control.hasError('max')">{{ errorInvalidTime || t("select_valid_time") }}</mat-error>
+		<mat-error *ngIf="control.hasError('matDatepickerParse')">{{ t("select_valid_time") }}</mat-error>
+		<mat-error *ngIf="control.hasError('startEndTimeEqual')">{{ t("both_time_equal") }}</mat-error>
+	</mat-form-field>
+
+	<ngx-mat-timepicker
+		(timeChanged)="timeChangeHandler($event)"
+		(closed)="pickerClosed.emit()"
+		[min]="$any(minTime)"
+		[max]="$any(maxTime)"
+    [minutesGap]="minutesGap"
+    [hoursOnly]="hoursOnly"
+		#timePickerInput></ngx-mat-timepicker>
+</ng-container>

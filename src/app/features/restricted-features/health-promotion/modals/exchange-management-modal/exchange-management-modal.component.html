@@ -1,0 +1,31 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-modal (submitted)="editExchangeManagementDetail()" 
+  [isLoading]="isLoading" 
+  [title]="t('exchange_management')"
+  [labelSubmit]="t('select')"
+  [templateFooter]="footer"
+  >
+    <div class="flex justify-between">
+      <app-input-text [control]="formGroupExchangeManagement.controls.amount_health_score" [type]="'number'" class="col-span-3"
+        [label]="t('Healthy Score Amount')" [placeholder]="t('Healthy Score Amount')">
+        <div slotSuffix>{{t('score')}}</div>
+      </app-input-text>
+      <app-icon [icon]="'arrow-right'"  ></app-icon>
+      <app-input-text [control]="formGroupExchangeManagement.controls.amount_mea_coin" [type]="'number'" [minLimit]="0"
+        [label]="t('MEA Coin Amount')" [placeholder]="t('MEA Coin Amount')">
+        <div slotSuffix>{{t('coin')}}</div>
+      </app-input-text>
+    </div>
+  </app-modal>
+	<ng-template #footer>
+		<ng-container class="exchange-management-modal-footer">
+			<app-button type="button" [variant]="'basic'" [color]="'accent'" (clicked)="handleCloseModal()">
+        <app-icon [icon]="'arrow-left'"></app-icon>
+				<span>{{t('Back')}}</span>
+			</app-button>
+			<app-button type="button" (clicked)="editExchangeManagementDetail()">
+				<span>{{t('save')}}</span>
+			</app-button>
+		</ng-container>
+	</ng-template>
+</ng-container>

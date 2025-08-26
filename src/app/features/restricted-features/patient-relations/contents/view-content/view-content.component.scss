@@ -1,0 +1,43 @@
+.status-group {
+	display: flex;
+	padding: 8px;
+	flex-direction: column;
+	align-items: flex-start;
+	align-self: stretch;
+
+	mat-radio-group {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	mat-radio-button {
+		display: flex;
+		padding: 16px;
+		align-items: center;
+		//margin: 16px 0;
+		align-self: stretch;
+
+		border-radius: 8px;
+		border: 1px dashed var(--neutral-border-300, #bdbdbd);
+		background: var(--primary-white, #fff);
+
+		&.checked-radio {
+			border-radius: 8px;
+			border: 1px dashed var(--primary-primary, #00a8ff);
+			background: var(--primary-selected-bg-light, #f5fcff);
+		}
+	}
+}
+
+.custom-date-range {
+	mat-date-range-input {
+		background: #ffffff !important;
+	}
+}
+
+.text-required {
+	color: #f44336;
+	font-size: 11px;
+	margin-left: 1rem;
+}

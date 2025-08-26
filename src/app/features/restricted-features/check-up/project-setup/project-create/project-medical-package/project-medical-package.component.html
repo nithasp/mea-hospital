@@ -1,0 +1,92 @@
+<ng-container *transloco="let t; read: 'checkupProjectSetup'">
+  <app-block-info [classRoot]="'w-full'" [contentClass]="'bg-white flex flex-col gap-4'">
+    <div slotBlockTitle>
+      <span>{{t('medical_package')}}</span>
+    </div>
+
+    <section>
+        <app-generic-form-table
+        [formData]="rowsData"
+        [rawData]="formValues" 
+        [columns]="columns"
+        [showPaginator]="false" 
+        [cellTemplate]="{
+          medical_package: medicalPackageTemplate,
+          add_employee : addEmployeeTemplate
+        }"
+        >
+        </app-generic-form-table>
+
+        <div class="flex justify-end mt-6">
+          <div class="multiple-entry-btn">
+            <span class="text-accent-400 flex items-center text-body3 border-r border-accent-200 pr-sm">
+              <app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+              <span>{{ t("add_more_hint") }}.</span>
+            </span>
+            <app-button [elementId]="'add-more'" [color]="'accent'" (clicked)="addRow()">
+              <app-icon [icon]="'plus'"></app-icon>
+              <span>{{ t("add_package") }}</span>
+            </app-button>
+          </div>
+        </div>
+
+        <ng-template #medicalPackageTemplate let-col="colDef" let-index="index" let-row> 
+          <app-select
+          *ngIf="!row.controls.medical_package_employee_count.value"
+          [isAsyncData]="true"
+          [isV2Apis]="true"
+          [classRoot]="'pt-4'"
+          [isRequired]="true"
+          [defaultSelectionValue]="row.controls.medical_package_id.value"
+          [control]="row.controls.medical_package_id"
+          [isSearchable]="true"
+          (selectionChanged)="medicalPackageSelected($event, index)"
+          [label]="t('select_medical_package')"
+          [placeholder]="t('select_medical_package')"
+          [isSubscript]="true"
+          [customErrorMessage]="t('item_already_added')"
+					[optionTemplateRef]="optionTemplateRef"
+          [pageConfigV2]="medicalPackageInfoFilter"
+          [apiCallV2]="medicalPackageInfoApi"
+          >
+
+          </app-select>
+
+          <ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+            <div class="flex flex-col gap-0.5">
+							<span>{{ item.data.package_name }}</span>
+							<span class="text-primary-default font-semibold text-body4 py-2 truncate">{{ item.data.item_id }}</span>
+						</div>
+          </ng-template>
+
+          <div *ngIf="row.controls.medical_package_employee_count.value" class="flex flex-col gap-0.25">
+            <span>{{ row.controls.medical_package_name.value }}</span>
+            <span class="text-primary-default font-semibold text-body4 py-2 truncate">{{ row.controls.medical_package_itemId.value}}</span>
+          </div>
+
+        </ng-template>
+
+        
+        
+        <ng-template #addEmployeeTemplate let-col="colDef" let-index="index" let-row>
+          <div class="flex justify-between items-center">
+            <app-button *ngIf="!row.controls.medical_package_employee_count.value" [color]="'primary'" [variant]="'dashed'" (clicked)="addEmployee(row.controls.medical_package_id.value)" [isDisabled]="!(row.controls.medical_package_id.value && projectSetupForm.value.project_id)">
+              <app-icon [icon]="'add-user'"></app-icon>
+              <span>{{t("add")}}</span>
+            </app-button>
+            <app-button *ngIf="row.controls.medical_package_employee_count.value" [color]="'primary'" (clicked)="addEmployee(row.controls.medical_package_id.value)">
+              <app-icon [icon]="'eye-open'"></app-icon>
+              <span>{{t("view")}}</span>
+            </app-button>
+            <app-icon 
+                (clicked)="removeRow(index)" 
+                [isDisabled]="rowsData.length == 1 || !!row.controls.medical_package_employee_count.value"
+                [icon]="'cross'"
+                [classRoot]="'text-primary-default cursor-pointer'">
+          </app-icon>
+          </div>
+          
+        </ng-template>
+    </section>
+  </app-block-info>
+</ng-container>

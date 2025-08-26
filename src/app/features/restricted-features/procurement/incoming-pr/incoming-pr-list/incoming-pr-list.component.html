@@ -1,0 +1,133 @@
+<ng-container *transloco="let t; read: 'procurement'">
+  <app-error-handler [errorHandlerConfig]="errorHandlerConfig"
+    (reloadPage)="onPageReload()">
+    <div class="h-full overflow-auto">
+      <app-card [classRoot]="'card-table'">
+        <div class="card-top-bar">
+          <div class="inline-flex gap-xs items-center">
+            <app-page-filters-compact [filterConfig]="filterConfig()"
+              [isManageSize]="true"
+              [listingTileEnum]="listingTile()"
+              [isReset]="pageFiltersCompactResetFlag()"
+              [filterFormData]="sessionFilterData()"
+              (filtersChanged)="handleFilters($event)"
+              (filtersEmpty)="handleIsFilterEmpty($event)"></app-page-filters-compact>
+
+            <ng-container *ngIf="prStatusEnumData().length">
+              <ng-container *ngIf="filtersComboList$ | async as filtersComboList">
+                <app-filters-combo [filtersConfig]="filtersComboList"
+                  (filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+              </ng-container>
+            </ng-container>
+          </div>
+        </div>
+
+        <div *ngIf="incomingPrStatus === ProcurementIncomingPrListTypeEnum.PENDING"
+          class="inline-flex items-center gap-4 p-4">
+          <app-button [size]="'md'"
+            [isDisabled]="!selectedIncomingPrs().length"
+            (clicked)="routeToCreatePo()">
+            <span>{{
+              selectedIncomingPrs().length
+              ? t("create_po_count", { count: selectedIncomingPrs().length })
+              : t("create_po")
+              }}</span>
+          </app-button>
+
+          <app-flag [icon]="'info'"
+            [status]="'info'"
+            [size]="'lg'"
+            [isBold]="false"
+            [title]="t('select_the_checkboxes_below_in_order_to_action')"></app-flag>
+        </div>
+
+        <app-generic-table [columns]="columns()"
+          [data]="incomingPrList()"
+          [length]="totalItems()"
+          [isLoading]="isLoading()"
+          [pageIndex]="pageNumber - 1"
+          [isResultItemCountVisible]="true"
+          [isRowSelectable]="incomingPrStatus === ProcurementIncomingPrListTypeEnum.PENDING"
+          [isRowClickDisabled]="true"
+          [cellTemplate]="{
+						pr_no: prNoTemplate,
+						pr_status: prStatusTemplate,
+						vendor_names: vendorNamesTemplate,
+						pr_note: prNoteTemplate,
+						action: actionTemplate
+					}"
+          (sortChanged)="sortChanged($event)"
+          (pageChanged)="pageChanged($event)"
+          (rowSelectionChanged)="onRowSelectionChanged($event)">
+        </app-generic-table>
+
+        <ng-template #prNoTemplate
+          let-col="colDef"
+          let-index="index"
+          let-row>
+          <app-chip-set [isClickable]="false"
+            [list]="row.pr_no"
+            [status]="row.priority === InventoryPriorityEnum.NORMAL ? 'neutral' : 'danger'"
+            [popoverTriggerFor]="popoverItems"
+            [popoverTriggerDisabled]="!row.items.length"></app-chip-set>
+          <app-popover #popoverItems="popover"
+            [isCustomHTML]="true"
+            [panelClass]="'hide-arrow'"
+            [customClass]="'w-max'">
+            <div class="bg-accent-600 opacity-[85%] px-2 py-1.5 rounded-xxs flex flex-col text-white text-label3">
+              <ul class="list-disc list-inside marker:text-primary-default text-white">
+                <li *ngFor="let item of row.items"
+                  class="whitespace-nowrap">{{ item.inventory_item_name + " X " + item.required_qty }}</li>
+              </ul>
+            </div>
+          </app-popover>
+        </ng-template>
+
+        <ng-template #prStatusTemplate
+          let-col="colDef"
+          let-index="index"
+          let-row>
+          <app-chip [size]="'md'"
+            [status]="statusColor.get(row.pr_status)!"
+            [iconSuffix]="row.pr_status === PrStatusEnum.CANCELED ? 'note' : ''"
+            [iconSuffixMessage]="row.cancelededReason ?? undefined"
+            [isClickable]="false">
+            {{ row.pr_status }}
+          </app-chip>
+        </ng-template>
+
+        <ng-template #vendorNamesTemplate
+          let-col="colDef"
+          let-index="index"
+          let-row>
+          <app-chip-set [isClickable]="false"
+            [list]="row.vendor_name_chips"
+            [displayedChipCount]="2"></app-chip-set>
+        </ng-template>
+
+        <ng-template #prNoteTemplate
+          let-col="colDef"
+          let-index="index"
+          let-row>
+          <app-note-popover [isOnlyView]="true"
+            [btnText]="t('view_note')"
+            [notes]="row.pr_note | isEmpty"
+            [isShortcutRequired]="false"
+            [noteDefaultClass]="''"
+            noteFilledIcon="note">
+          </app-note-popover>
+        </ng-template>
+
+        <ng-template #actionTemplate
+          let-col="colDef"
+          let-index="index"
+          let-row>
+          <app-button [size]="'sm'"
+            (clicked)="routeToCreatePo(row.id)">
+            <span>{{ t("create_po") }}</span>
+          </app-button>
+        </ng-template>
+      </app-card>
+    </div>
+  </app-error-handler>
+</ng-container>

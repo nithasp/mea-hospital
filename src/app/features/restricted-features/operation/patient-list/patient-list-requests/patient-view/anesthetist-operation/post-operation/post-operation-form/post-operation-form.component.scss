@@ -1,0 +1,46 @@
+:host {
+	::ng-deep {
+		.mat-expansion-panel-body {
+			padding: 0;
+		}
+
+		mat-panel-title {
+			div {
+				width: 100%;
+			}
+		}
+
+		.mdc-label {
+			overflow: visible !important;
+		}
+
+		.type-of-anesthesia-radio {
+			mat-radio-button:nth-child(n + 5) {
+				grid-column: 1 / -1 !important;
+			}
+
+			mat-radio-button:nth-child(n + 3):nth-child(-n + 5) {
+				* {
+					pointer-events: none;
+				}
+
+				input {
+					pointer-events: all;
+				}
+
+				.mdc-radio {
+					display: none;
+				}
+
+				label {
+					margin: 0 !important;
+					padding: 0 !important;
+				}
+			}
+
+      mat-radio-button:last-child {
+        padding-top: 52px;
+      }
+		}
+	}
+}

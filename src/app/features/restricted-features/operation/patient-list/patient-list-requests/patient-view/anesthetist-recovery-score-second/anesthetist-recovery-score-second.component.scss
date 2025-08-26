@@ -1,0 +1,10 @@
+.input-style {
+	padding: var(--input-md-y-padding) var(--input-md-x-padding);
+	border-radius: var(--input-border-radius);
+	border: solid 1px #f3f3f3;
+	height: 36px;
+	align-items: center;
+	justify-content: center;
+	display: flex;
+	font-family: var(--font-default);
+}

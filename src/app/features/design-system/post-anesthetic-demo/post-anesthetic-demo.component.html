@@ -1,0 +1,38 @@
+<app-block-info>
+	<div slotBlockTitle>Post Anesthetic</div>
+	<div slotBlockCta>
+		<app-button [color]="'accent'" [size]="'sm'" class="px-2" (clicked)="onSave()">
+			<app-icon [icon]="'save'"></app-icon>
+			<span>Save</span>
+		</app-button>
+	</div>
+	<div class="demo-block">
+		<app-anesthetist-recovery-score-first
+			#anesthetistRecoveryScoreFirstComponentRef
+			[vitalTypeConfig]="vitalTypeConfigScoreFirst"
+			[vitalUnitConfig]="vitalUnitConfigScoreFirst"
+			[vitalApiData]="vitalDetailsScoreFirst"
+			(vitalGroupRemoved)="onBasicVitalSignRemovedScoreFirst($event)"
+			(vitalComparisonData)="handleComparisonDataChangeScoreFirst($event)"></app-anesthetist-recovery-score-first>
+	</div>
+
+	<div class="demo-block">
+		<app-anesthetist-recovery-score-second
+			#anesthetistRecoveryScoreSecondComponentRef
+			[vitalTypeConfig]="vitalTypeConfigScoreSecond"
+			[vitalUnitConfig]="vitalUnitConfigScoreSecond"
+			[vitalApiData]="vitalDetailsScoreSecond"
+			(vitalGroupRemoved)="onBasicVitalSignRemovedScoreSecond($event)"
+			(vitalComparisonData)="handleComparisonDataChangeScoreSecond($event)"></app-anesthetist-recovery-score-second>
+	</div>
+
+	<div class="demo-block">
+		<app-anesthetist-recovery-remark
+			#anesthetistRecoveryRemarkComponentRef
+			[vitalTypeConfig]="vitalTypeConfigRemark"
+			[vitalUnitConfig]="vitalUnitConfigRemark"
+			[vitalApiData]="vitalDetailsRemark"
+			(vitalGroupRemoved)="onBasicVitalSignRemovedRemark($event)"
+			(vitalComparisonData)="handleComparisonDataChangeRemark($event)"></app-anesthetist-recovery-remark>
+	</div>
+</app-block-info>

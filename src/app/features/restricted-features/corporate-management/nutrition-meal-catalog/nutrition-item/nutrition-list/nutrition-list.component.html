@@ -1,0 +1,127 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<app-error-handler (reloadPage)="loadNutritionItemList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar bg-primary-highlight mb-2">
+				<span class="col-span-full font-medium text-primary-darker">{{ t("nutrition_items") }}</span>
+			</div>
+			<div class="card-top-bar">
+				<div class="flex items-center gap-xs">
+					<app-page-filters
+            [filterConfig]="filterConfig"
+            [filterFormData]="sessionFilterData"
+            (filtersChanged)="handleFilters($event)"
+            (filtersEmpty)="isFilterEmpty = $event"
+            (filtersReset)="pageFilterReset($event)"
+            [listingTileEnum]="listingTileEnum.CORPORATE_MANAGMENT_LAB_ITEM">
+          </app-page-filters>
+
+          <div *ngIf="filtersComboList.length">
+            <app-filters-combo
+              [activeFilter]="activeFilter"
+              [filtersConfig]="filtersComboList"
+              [filtersReset]="resetBtnFilter.value"
+              (filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+          </div>
+
+					<app-input-slide-toggle
+						[control]="showActiveItems"
+						[title]="t('active_items_only')"
+						(toggleChange)="showActiveItemToggle()">
+					</app-input-slide-toggle>
+				</div>
+
+				<div class="card-cta">
+					<app-button [variant]="'stroked'" [size]="'md'">
+						<app-icon [icon]="'excel'"></app-icon>
+					</app-button>
+					<app-button [color]="'accent'" (clicked)="openBulkUpload()">
+						<app-icon [icon]="'bulk-upload'"></app-icon>
+						<span>{{ t("bulk_upload") }}</span>
+					</app-button>
+					<app-button [routerLink]="'/corporate-management/nutrition-meal-catalog/nutrition-item/create'" [color]="'accent'">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("add_new") }}</span>
+					</app-button>
+				</div>
+			</div>
+			<app-generic-table
+				[cellTemplate]="{
+              keyword: this.keywordTemplate,
+              status: this.statusTemplate,
+              action: this.actionTemplate,
+            }"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[length]="totalItems"
+				[data]="ItemListData"
+				[columns]="columns"
+				[isFilterEmpty]="isFilterEmpty"
+				[pageIndex]="pageNumber - 1"
+				[showToolbar]="true"
+				[isResultItemCountVisible]="true"
+				(columnChange)="onTableColumnChanges($event)"
+				[showToolbar]="true"
+				[columnHideable]="true"
+				[columnSortable]="true"
+				[columnPinnable]="false"
+				[showColumnMenuHeader]="true"
+				[columnChangeType]="'submit'"
+				[columnMenuHeaderText]="t('customize_table')"
+				[headerTemplateCloseIcon]="'cross'"
+				[headerTemplateCloseIconColor]="'accent'"
+				[showColumnMenuFooter]="true"
+				[checkboxPosition]="'end'"
+				[isLoading]="isLoading"
+				[isRowHover]="true">
+			</app-generic-table>
+		</app-card>
+	</app-error-handler>
+
+	<ng-template #keywordTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set [isClickable]="false" [list]="formatKeywordData(row)" [displayedChipCount]="2"></app-chip-set>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[size]="'md'"
+			[activeStatusIcon]="'status'"
+			[activeStatusIconShow]="true"
+			[activeStatusText]="row.is_active == 1 ? t('active') : t('inactive')"
+			[activeStatus]="row.is_active == 1 ? statusEnum.active : statusEnum.inactive"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta items-center">
+			<app-button [variant]="'icon'" [color]="'primary'" [size]="'sm'" (clicked)="onViewActionClick(row)">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+			<app-button *ngIf="row.is_active != -1" [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button (clicked)="onEditClicked(row.id)" [variant]="'menuItem'">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("Edit") }}</span>
+				</app-button>
+				<app-button [variant]="'menuItem'" (clicked)="viewHistoryLog(row.id)">
+					<app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("history_log") }}</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+
+	<ng-template #labClassSpecimenIDTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			<span>{{ row.lab_class.lab_class_id | isEmpty }} / {{ row.specimen.specimen_id | isEmpty }} </span>
+		</div>
+	</ng-template>
+</ng-container>
+
+<div>
+	<app-nutrition-detail-view
+		#nutritionDetailViewComponent
+		(drawerActionButtons)="nutritionItemViewActionEvent($event)"></app-nutrition-detail-view>
+	<!-- <app-lab-item-history-log #labItemHistoryLogComponent></app-lab-item-history-log> -->
+</div>

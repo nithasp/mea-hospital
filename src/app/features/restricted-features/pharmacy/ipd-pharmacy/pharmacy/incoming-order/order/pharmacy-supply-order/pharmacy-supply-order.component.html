@@ -1,0 +1,207 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+
+	<app-individual-order-tables
+		[catalogId]="'supply'"
+		[title]="'supply'"
+		[titleIcon]="'supply'"
+		[titleIconSize]="'md'"
+    [isReorder]="true"
+		[itemsCount]="rowsData.length"
+		[mode]="mode"
+		(addRowClicked)="addRow()"
+		(deleteRowClicked)="deleteRow($event)"
+		(deleteCatalogClicked)="deleteCatalog($event)">
+		<ng-container slotTable>
+			<app-generic-form-table
+				class="mt-2 catalog-form-table"
+				[isLoading]="isLoading"
+				[columns]="columns"
+				[rawData]="formValues"
+				[formData]="rowsData"
+				[showPaginator]="false"
+				[isFullBorder]="true"
+				[cellTemplate]="{
+          supply_master: supplyMasterTemplate,
+          instruction: instructionTemplate,
+          supply_quantity: quantityTemplate,
+          outlet: outletTemplate,
+          price: priceTemplate,
+          action: actionTemplate,
+          order_no: orderNo, 
+          created_at: createdAt,
+          created_by: createdBy
+      }">
+			</app-generic-form-table>
+		</ng-container>
+	</app-individual-order-tables>
+
+	<ng-template #supplyMasterTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-col px-3">
+			<span class="text-body3">{{ row.controls.supply_item_name.value }}</span>
+			<span class="text-primary-500 text-bold text-body4">{{ row.controls.supply_item_id.value }}</span>
+		</div>
+	</ng-template>
+
+
+	<ng-template #instructionTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+		<ng-container
+			*ngIf="
+			    mode === 'add' || row.controls.pharmacy_item_status.value === 'Open' || row.controls.pharmacy_item_status.value === 'Verify' ||
+					row.controls.pharmacy_item_status.value === 'Prepare' || 	row.controls.pharmacy_item_status.value === 'Pass from'
+				else instructionViewTemplate
+			">
+			<app-editable-table-cell
+				[control]="row.controls.instruction"
+				(onBlurEvent)="valueUpdated(index)"></app-editable-table-cell>
+		</ng-container>
+
+		<ng-template #instructionViewTemplate>
+			{{ row.controls.instruction.value | isEmpty}}
+		</ng-template>
+	</ng-template>
+
+	<ng-template #quantityTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+		<ng-container
+			*ngIf="
+				mode === 'add' || row.controls.pharmacy_item_status.value === 'Open' || row.controls.pharmacy_item_status.value === 'Verify' ||
+					row.controls.pharmacy_item_status.value === 'Prepare' || 	row.controls.pharmacy_item_status.value === 'Pass from'
+				else instructionViewTemplate
+			">
+			<app-editable-table-cell
+				[control]="row.controls.supply_quantity"
+				[inputSuffixTemplate]="qtySuffixTemplate"
+				[isInitiallyEditable]="true"
+				[inputType]="'number'"
+				[maxValue]="row.controls.maximum_quantity.value"
+				(valueChanged)="checkMaxDispensingQty(index)"
+				(onBlurEvent)="valueUpdated(index)">
+				<ng-template #qtySuffixTemplate>
+					<span class="truncate">
+						{{ row.controls.supply_quantity_name.value }}
+					</span>
+				</ng-template>
+			</app-editable-table-cell>
+		</ng-container>
+
+		<ng-template #instructionViewTemplate>
+      <div class="flex justify-between w-full">
+        <ng-container *ngIf="row.controls.pharmacy_item_status.value !== 'Return' else returnTemplate">
+          <span>
+            {{row.controls.supply_quantity.value | isEmpty}}&nbsp;
+          </span>
+        </ng-container>
+        <ng-template #returnTemplate>
+          <span class="!text-purple-default font-semibold">
+          - {{row.controls.return_quantity.value | isEmpty}}&nbsp;
+          </span>
+        </ng-template>
+        <span>
+        	{{ row.controls.supply_quantity_name.value | isEmpty}}
+        </span>
+      </div>
+		</ng-template>
+	</ng-template>
+
+	<ng-template #outletTemplate let-col="colDef" let-index="index" let-row>		
+			{{ row.controls.outlet_name?.value }}
+	</ng-template>
+
+	<ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container *ngIf="row.controls.pharmacy_item_status.value !== 'Return' else returnTemplate">
+      <!-- <span>
+        {{ row.controls.price.value | formatPrice }}
+      </span> -->
+      <app-price-info [patientUuid]="currentVisitDetails!.patientIdUlid"
+        [visitUuid]="currentVisitDetails!.visitIdUlid" [catalogType]="'Supply'" [visitOrderType]="'IPD'"
+        [control]="row.controls.price" [reimbursementPrice]="row.controls.ipd_reimbursement_price.value || 0"
+        [selfPay]="row.controls.self_pay.value" [quantity]="row.controls.supply_quantity.value"
+        [itemPriceControl]="row.controls.item_ipd_price" [itemId]="row.controls.supply_master.value">
+      </app-price-info>
+    </ng-container>
+    <ng-template #returnTemplate>
+      <span class="!text-purple-default font-semibold">
+        {{getReturnPrice(row.getRawValue())}}
+      </span>
+    </ng-template>
+	</ng-template>
+
+  <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+   
+    <div class="flex justify-between items-center">
+      <app-chip-set
+      [size]="'md'"
+      (chipItemClicked)="onStatusCLicked(row.controls.pharmacy_item_status.value , row.getRawValue())"
+      [iconSuffix]="row.controls.pharmacy_item_status.value === 'Canceled' ? 'warning-rounded': '' "
+      [showToolTip]="getShowToolTipOnStatus(row.controls.pharmacy_item_status.value)"
+      [tooltipPosition]="'below'"
+      [tooltipText]="getToolTipText(row.controls.pharmacy_item_status.value ,row.getRawValue())"
+      [list]="row.controls.pharmacy_item_status.value"
+      [status]="getStatus(row.controls.pharmacy_item_status.value)"
+      [isClickable]="false"></app-chip-set>   
+      <div>
+        <ng-container *ngIf="row.controls.pharmacy_item_status.value !== 'Canceled' && row.controls.can_revert_or_cancel.value !== false">
+          <app-button  [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+            <app-icon [icon]="'more'"></app-icon>
+          </app-button>
+        </ng-container>
+      </div>
+      
+			<mat-menu #menuOptions="matMenu">
+				<app-button [variant]="'menuItem'" (clicked)="onStatusChanges('Verify',row)" 
+        *ngIf="showAction('verify', row.controls.pharmacy_item_status.value)">
+					<app-icon [icon]="'verify-check'" [classRoot]="'!text-cyan-default'"></app-icon>
+					<span class="text-accent-500">{{ t("verify") }}</span>
+				</app-button>
+        <app-button [variant]="'menuItem'" (clicked)="onStatusChanges('Dispense',row)"
+        *ngIf="showAction('dispense', row.controls.pharmacy_item_status.value)"
+        >
+          <app-icon [icon]="'pharmacy-dispense'" [size]="'sm'" [classRoot]="'!text-primary-default'" ></app-icon>
+          <span class="text-accent-500">{{ t("dispense") }}</span>
+        </app-button>
+        <app-button [variant]="'menuItem'" (clicked)="printSticker(row.getRawValue())"
+        *ngIf="showAction('print_sticker', row.controls.pharmacy_item_status.value)"
+        >
+          <app-icon [icon]="'print'" [size]="'sm'" [classRoot]="'!text-primary-default'"></app-icon>
+          <span class="text-accent-500">{{ t("print_sticker") }}</span>
+        </app-button> 
+        <app-button [variant]="'menuItem'" (clicked)="onStatusChanges('Return',row)"
+        *ngIf="showAction('return_medicines', row.controls.pharmacy_item_status.value)">
+          <app-icon [icon]="'pharmacy-return'" [size]="'sm'" [classRoot]="'!text-purple-default'"></app-icon>
+          <span class="text-accent-500">{{ t("return_medicines") }}</span>
+        </app-button>
+        <app-button [variant]="'menuItem'"   (clicked)="onStatusChanges('Prepare',row)"
+        *ngIf="showAction('prepare', row.controls.pharmacy_item_status.value)">
+          <app-icon [icon]="'medicine'" [size]="'sm'" [classRoot]="'!text-yellow-default'" ></app-icon>
+          <span class="text-accent-500">{{ t("prepare") }}</span>
+        </app-button>
+        <!-- <app-button [variant]="'menuItem'" (clicked)="openRevertToOpenModal('Open',row)" 
+        *ngIf="showAction('revert_to_open', row.controls.pharmacy_item_status.value)">
+          <app-icon [icon]="'undo'" [size]="'sm'" [classRoot]="'!text-primary-default'"></app-icon>
+          <span class="text-accent-500">{{ t("revert_to_open") }}</span>
+        </app-button> -->
+				<app-button [variant]="'menuItem'" (clicked)="onCancelOrder('Canceled',row)"  
+        *ngIf="showAction('cancel', row.controls.pharmacy_item_status.value)">
+          <app-icon [icon]="'decline-status'" [classRoot]="'!text-warn-default'" ></app-icon>
+					<span class="text-accent-500">{{ t("cancel") }}</span>
+				</app-button>
+        <!-- <app-button [variant]="'menuItem'" (clicked)="onReturnCancel('Dispense',row)"
+        *ngIf="showAction('cancel_return', row.controls.pharmacy_item_status.value)">
+          <app-icon [icon]="'decline-status'" [classRoot]="'!text-warn-default'"></app-icon>
+					<span class="text-accent-500">{{ t("cancel_return") }}</span>
+				</app-button> -->
+			</mat-menu>
+		</div>
+  </ng-template>
+
+  <ng-template #orderNo let-col="colDef" let-index="index" let-row>
+    {{row.controls.order_id.value}}
+</ng-template>
+
+<ng-template #createdAt let-col="colDef" let-index="index" let-row>
+  {{row.controls.created_at.value}}
+</ng-template>
+
+<ng-template #createdBy let-col="colDef" let-index="index" let-row>
+  {{row.controls.created_by.value}}
+</ng-template>
+</ng-container>

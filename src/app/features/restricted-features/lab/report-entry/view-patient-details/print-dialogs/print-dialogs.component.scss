@@ -1,0 +1,76 @@
+.print-wrapper {
+	padding: 2rem 0;
+	// justify-content: space-between;
+	height: -webkit-fill-available;
+	height: 100%;
+	align-items: center;
+
+	.header-content {
+		h1 {
+			color: var(--black-color-black-85-title, rgba(0, 0, 0, 0.85));
+			font-family: IBM Plex Sans Thai;
+			font-size: 20px;
+			font-weight: 600;
+			padding: 0 2rem;
+		}
+
+		border-bottom: 1px solid #ebebeb;
+	}
+
+	.wrapper-container {
+		background-color: #ebebeb;
+		height: 90%;
+
+		h2 {
+			padding: 0.5rem 2rem;
+			font-size: 14px;
+		}
+	}
+}
+
+.printable {
+	background: #fff;
+	border-radius: 8px;
+}
+
+.control-wrapper {
+	background: #fff;
+
+	ul {
+		li {
+			padding: 0.5rem;
+			// background-color: #00a8ff;
+			// color: #fff;
+			margin: 1rem;
+			border-radius: 5px;
+			cursor: pointer;
+		}
+	}
+}
+
+#printable-area {
+	height: 435px;
+	overflow-y: scroll;
+	background-color: #fff;
+	margin: 0 1rem;
+	border-radius: 8px;
+}
+
+@media print {
+	body * {
+		visibility: hidden;
+	}
+	#printable-area,
+	#printable-area * {
+		visibility: visible;
+	}
+	#printable-area {
+		position: absolute;
+		left: 0;
+		top: 0;
+	}
+}
+.active-item {
+	background-color: #00a8ff;
+	color: #fff !important;
+}

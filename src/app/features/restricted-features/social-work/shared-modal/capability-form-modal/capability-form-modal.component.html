@@ -1,0 +1,219 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-modal
+		(submitted)="submitHandler()"
+		[isLoading]="isSubmitting"
+		[title]="'บันทึกรายการประเมินการสูญเสียสมรรถภาพ'"
+		[isDefaultActionVisible]="!isViewMode">
+		<form [formGroup]="formGroup" *ngIf="!isViewMode; else assessmentViewMode">
+			<div class="grid-form grid-cols-6 gap-form">
+				<app-input-text
+					[control]="formGroup.controls.assessment_number"
+					[label]="'เลขที่เอกสาร'"
+					[isRequired]="true"
+					class="col-span-2"
+					[placeholder]="'เลขที่เอกสาร'"></app-input-text>
+				<app-input-date
+					[control]="formGroup.controls.user_created_date"
+					[label]="'วันที่สร้างเอกสาร'"
+					[errorRequired]="'Date is required'"
+					class="col-span-2"
+					[placeholder]="'วันที่สร้างเอกสาร'"></app-input-date>
+				<app-input-date
+					[control]="formGroup.controls.evaluation_date"
+					[label]="'วันที่ประเมิน'"
+					[errorRequired]="'Date is required'"
+					class="col-span-2"
+					[placeholder]="'วันที่ประเมิน'"></app-input-date>
+
+				<app-input-date
+					[maxDate]="formGroup.controls.end_date_treatment.value"
+					[control]="formGroup.controls.begin_date_treatment"
+					[label]="'หยุดพักรักษาตัวตั้งแต่วันที่'"
+					[errorRequired]="'Date is required'"
+					class="col-span-3"
+					[placeholder]="'หยุดพักรักษาตัวตั้งแต่วันที่'"></app-input-date>
+				<app-input-date
+					[minDate]="formGroup.controls.begin_date_treatment.value"
+					[control]="formGroup.controls.end_date_treatment"
+					[label]="'หยุดพักรักษาถึงวันที่'"
+					[errorRequired]="'Date is required'"
+					class="col-span-3"
+					[placeholder]="'หยุดพักรักษาถึงวันที่'"></app-input-date>
+
+				<app-input-textarea
+					[control]="formGroup.controls.symptom"
+					[label]="'ลักษณะโรค'"
+					class="col-span-6"
+					[placeholder]="'ลักษณะโรค'"></app-input-textarea>
+				<div class="col-span-6">
+					<div class="grid-form grid-cols-6 gap-form">
+						<div class="col-span-5 col-start-2" *ngIf="organsList.length > 0">รายการอวัยวะที่สูญเสีย</div>
+						<ng-container *ngFor="let item of organsList; let i = index">
+							<div class="col-span-1 text-right">3.{{ item.no }}</div>
+							<div *ngIf="editOrgansListAtIndex === i; else showOrgansListText" class="col-span-4">
+								<app-input-textarea
+									[control]="editOrgansListText"
+									[label]="'สูญเสียอวัยวะ'"
+									[placeholder]="'สูญเสียอวัยวะ'"></app-input-textarea>
+							</div>
+							<ng-template #showOrgansListText>
+								<div class="col-span-4">{{ item.detail }}</div>
+							</ng-template>
+							<div class="col-span-1">
+								<app-button
+									*ngIf="editOrgansListAtIndex === i; else showEditAction"
+									[size]="'sm'"
+									(clicked)="editOrgansDone(i)">
+									<app-icon [icon]="'check'"></app-icon>
+								</app-button>
+								<ng-template #showEditAction>
+									<app-button [size]="'sm'" (clicked)="editOrgans(i)" [isDisabled]="!!editOrgansListAtIndex">
+										<app-icon [icon]="'edit'"></app-icon>
+									</app-button>
+								</ng-template>
+
+								<app-button [color]="'warn'" [size]="'sm'" (clicked)="removeNewOrgans(i)" class="ml-2">
+									<app-icon [icon]="'delete'"></app-icon>
+								</app-button>
+							</div>
+						</ng-container>
+						<div *ngIf="organsList.length < 10" class="col-span-1 text-right">เพิ่มรายการ</div>
+						<div *ngIf="organsList.length < 10" class="col-span-4">
+							<app-input-textarea
+								[control]="formGroup.controls.organs"
+								[label]="'สูญเสียอวัยวะ'"
+								[errorRequired]="'This field is required before add to list'"
+								[placeholder]="'สูญเสียอวัยวะ'"></app-input-textarea>
+						</div>
+
+						<div *ngIf="organsList.length < 10" class="col-span-1">
+							<app-button [color]="'primary'" [size]="'sm'" (clicked)="addNewOrgans()">
+								<app-icon [icon]="'plus'"></app-icon>
+							</app-button>
+						</div>
+						<div *ngIf="organsList.length >= 10" class="col-span-6 text-center">เพิ่มรายการได้สูงสุด 10 รายการ</div>
+					</div>
+				</div>
+				<div class="col-span-6">
+					<div class="grid grid-cols-6">
+						<div class="text-end self-center pr-4">ประเมิน</div>
+						<div class="col-span-5">
+							<app-input-checkbox
+								[control]="formGroup.controls.rehabilitation"
+								[color]="'primary'"
+								[label]="'ต้องส่งไปฟิ้นฟูสมรรถภาพร่างกายและจิตใจ'"></app-input-checkbox>
+						</div>
+						<div class="col-start-2 col-span-5">
+							<app-input-checkbox
+								[control]="formGroup.controls.died"
+								[color]="'primary'"
+								[label]="'เสียชีวิตด้วยสาเหตุ'"></app-input-checkbox>
+						</div>
+						<div class="col-start-2 col-span-5">
+							<app-input-text
+								[control]="formGroup.controls.cause_death"
+								[isDisabled]="formGroup.controls.died.getRawValue() !== true"
+								[label]="'โปรดระบุ'"
+								[placeholder]="'โปรดระบุ'"
+								class="w-full"></app-input-text>
+						</div>
+					</div>
+				</div>
+				<div class="col-span-6">
+					<div class="grid grid-cols-6">
+						<div class="text-end self-center pr-4">อุบัติเหตุ</div>
+						<div class="col-span-5 row-span-2">
+							<app-input-radio
+								[isGrid]="true"
+								[isGridCols]="1"
+								[gridGap]="'sm'"
+								[control]="formGroup.controls.impairment"
+								[data]="mockImpairmentDataForTab3"
+								[classRoot]="'!min-h-fit !mt-0'"></app-input-radio>
+							<!-- TODO: update key impairment_text after BE update API -->
+							<app-input-text
+								[control]="formGroup.controls.impairment_text"
+								[isDisabled]="formGroup.controls.impairment.getRawValue() !== false"
+								[label]="'โปรดระบุ'"
+								[placeholder]="'โปรดระบุ'"
+								class="w-full"></app-input-text>
+						</div>
+					</div>
+				</div>
+			</div>
+		</form>
+
+		<ng-template #assessmentViewMode>
+			<div class="grid grid-cols-6 gap-y-md gap-x-md">
+				<app-text-info [title]="t('เลขที่เอกสาร')" class="col-span-2">{{
+					formGroup.get("assessment_number")?.getRawValue() | isEmpty
+				}}</app-text-info>
+				<app-text-info [title]="t('วันที่สร้างเอกสาร')" class="col-span-2">{{
+					formGroup.get("user_created_date")?.getRawValue()
+						? formatToThaiDate(formGroup.get("user_created_date")?.getRawValue())
+						: (null | isEmpty)
+				}}</app-text-info>
+				<app-text-info [title]="t('วันที่ประเมิน')" class="col-span-2">{{
+					formGroup.get("evaluation_date")?.getRawValue()
+						? formatToThaiDate(formGroup.get("evaluation_date")?.getRawValue())
+						: (null | isEmpty)
+				}}</app-text-info>
+
+				<app-text-info [title]="t('หยุดพักรักษาตัวตั้งแต่วันที่')" class="col-span-3">{{
+					formGroup.get("begin_date_treatment")?.getRawValue()
+						? formatToThaiDate(formGroup.get("begin_date_treatment")?.getRawValue())
+						: (null | isEmpty)
+				}}</app-text-info>
+				<app-text-info [title]="t('หยุดพักรักษาตัวถึงวันที่')" class="col-span-3">{{
+					formGroup.get("end_date_treatment")?.getRawValue()
+						? formatToThaiDate(formGroup.get("end_date_treatment")?.getRawValue())
+						: (null | isEmpty)
+				}}</app-text-info>
+
+				<app-text-info [title]="t('ลักษณะโรค')" class="col-span-6">{{
+					formGroup.get("symptom")?.getRawValue() | isEmpty
+				}}</app-text-info>
+
+				<div class="col-span-6">
+					<div>รายการอวัยวะที่สูญเสีย</div>
+					<div *ngIf="organsList.length > 0; else noOrgansList">
+						<ng-container *ngFor="let item of organsList; let i = index">
+							<div>3.{{ item.no }} {{ item.detail }}</div>
+						</ng-container>
+					</div>
+					<ng-template #noOrgansList>
+						<div>-</div>
+					</ng-template>
+				</div>
+				<app-text-info [title]="t('ประเมิน')" class="col-span-6">
+					<span>
+						{{
+							formGroup.get("rehabilitation")?.getRawValue()
+								? "ต้องส่งไปฟิ้นฟูสมรรถภาพร่างกายและจิตใจ"
+								: (null | isEmpty)
+						}}
+					</span>
+					<span>
+						{{ formGroup.get("rehabilitation")?.getRawValue() && formGroup.get("died")?.getRawValue() ? " และ " : "" }}
+					</span>
+					<span>
+						{{
+							formGroup.get("died")?.getRawValue()
+								? "เสียชีวิต ด้วยสาเหตุ " + formGroup.get("cause_death")?.getRawValue()
+								: null
+						}}
+					</span>
+				</app-text-info>
+				<!-- TODO: update key impairment_text after BE update API -->
+				<app-text-info [title]="t('อุบัติเหตุ')" class="col-span-6"
+					>{{
+						(formGroup.get("impairment")?.getRawValue() === true
+							? "ไม่มีการสูญเสียสมรรถภาพ"
+							: "มีการสูญเสียสมรรถภาพของร่างกาย " + (formGroup.get("impairment_text")?.getRawValue() || "")
+						) | isEmpty
+					}}
+				</app-text-info>
+			</div>
+		</ng-template>
+	</app-modal>
+</ng-container>

@@ -1,0 +1,17 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		(submitted)="saveStaffPosition()"
+		[isDisabled]="isSaving"
+		[isLoading]="isSaving"
+		[title]="data.isEditMode ? t('Edit Staff Position') : t('Add Staff Position')">
+		<app-staff-assign-info-form
+			[isEditMode]="data.isEditMode"
+			[isMedicalParty]="data.isMedicalParty"
+			[isPopupView]="data.isPopupView"
+			[medicalPartyTypeId]="data.medicalPartyTypeId"
+			[showAddMoreOption]="data.showAddMore"
+			[staffAssignData]="data.selectedStaffAssign"
+			[staffTypeId]="data.staffTypeId"
+			[savedStaffAssign]="data.savedStaffAssign"></app-staff-assign-info-form>
+	</app-modal>
+</ng-container>

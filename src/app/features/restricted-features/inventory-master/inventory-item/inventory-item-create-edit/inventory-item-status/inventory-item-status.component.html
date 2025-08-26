@@ -1,0 +1,197 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+	<div class="mt-4">
+		<app-card class="">
+			<div class="p-2">
+				<span class="font-medium text-primary-900 text-label2">{{ t("status") }}:</span>
+				<div *ngIf="!isView; else viewModeTemplate" class="grid-form grid-cols-2 gap-form">
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("active_status") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[control]="statusForm.controls.is_active"
+									[isChecked]="false"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'active_status_toggle'" />
+							</div>
+						</div>
+						<div slotCardContent>
+							<section class="grid-cols-1 gap-form grid-form">
+								<app-input-date
+									[classRoot]="'w-full '"
+									class="!bg-white"
+									[elementId]="'start-dt'"
+									[control]="statusForm.controls.start_date"
+									[label]="t('start_date')" 
+                  (dateChanged)="onStartDateChanged()"
+                  />
+							</section>
+						</div>
+					</app-card-inner>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("specific_stock") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									[isToggleGray]="true"
+									[control]="statusForm.controls.specific_stock_status"
+									[size]="'sm'"
+									[elementId]="'specific_stock_toggle'"
+									(toggleChange)="toggleSpecificStockStatus($event)" />
+							</div>
+						</div>
+						<div slotCardContent>
+							<section class="grid-cols-1 gap-form grid-form">
+								<app-select
+									#stockName
+									class="!bg-white"
+									[placeholder]="t('stock_name')"
+									[label]="t('stock_name')"
+									[apiCallV2]="getStockNameListAPIs"
+									[isSearchable]="true"
+									[isClearable]="false"
+									[isMultiple]="true"
+									[isV2Apis]="true"
+									[isRequired]="true"
+									[isSetDefaultValue]="true"
+									[pageConfigV2]="stockNameFilter"
+									[isDisabled]="disableSpecificStockStatus"
+									[control]="statusForm.controls.stock_name"
+									[isSubscript]="false" />
+							</section>
+						</div>
+					</app-card-inner>
+
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-4'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("purchase_text_message") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									[isToggleGray]="true"
+									[control]="statusForm.controls.purchase_text_message_status"
+									[size]="'sm'"
+									[elementId]="'purchase_text_message_toggle'"
+									(toggleChange)="togglePurchaseTextStatus($event)" />
+							</div>
+						</div>
+						<div slotCardContent>
+							<section class="grid-cols-1 gap-form grid-form">
+								<app-input-textarea
+									[isRequired]="false"
+									[isDisabled]="disablePurchaseStatus"
+									[rows]="4"
+									[maxLength]="descMaxChar"
+									[control]="statusForm.controls.purchase_text_message"
+									[isSubscript]="false"
+									[classField]="'!bg-white'"
+									[isLength]="false"
+									[label]="''"
+									[placeholder]="t('purchase_text_message_placeholder')" />
+								<p class="text-label4 text-accent-400 py-2">{{ t("purchase_text_message_tip") }}</p>
+							</section>
+						</div>
+					</app-card-inner>
+					<div class="mt-4">
+						<app-select
+							[placeholder]="t('item_status')"
+							[label]="t('item_status')"
+							[apiCallV2]="getItemsStatusAPIs"
+							[control]="statusForm.controls.item_status"
+							[isSearchable]="false"
+							[isClearable]="false"
+							[isV2Apis]="true" />
+						<app-input-text
+							class="w-3/5"
+							[maxLength]="10"
+							[isInteger]="true"
+							[placeholder]="t('remaining_self_life')"
+							[label]="t('remaining_self_life')"
+							[control]="statusForm.controls.remaining_shelf_life" />
+						<app-input-textarea
+							[isRequired]="true"
+							[rows]="3"
+							[maxLength]="descMaxChar"
+							[control]="statusForm.controls.note"
+							[isSubscript]="false"
+							[classField]="'!bg-white'"
+							[isLength]="false"
+							[label]="t('note')"
+							[placeholder]="t('note_placeholder')" />
+					</div>
+				</div>
+
+				<ng-template #viewModeTemplate>
+					<div class="flex gap-3 pt-md">
+						<div class="w-1/2">
+							<app-text-info [title]="t('active_status')">
+								<div class="flex items-center">
+									<app-chip-status
+										[classRoot]="''"
+										[size]="'md'"
+										[activeStatusIcon]="'status'"
+										[activeStatusIconShow]="true"
+										[activeStatusText]="itemDetails.active_status ? t('active') : t('inactive')"
+										[activeStatus]="itemDetails.active_status ? statusEnum.active : statusEnum.inactive"
+										[isClickable]="false"></app-chip-status>
+									<span class="text-accent-900 ml-3"> {{ itemDetails.start_date | isEmpty }} </span>
+								</div>
+							</app-text-info>
+							<div class="pt-md">
+								<app-text-info [title]="t('purchase_text_message')">
+									<div class="flex items-center">
+										<app-chip-status
+											[classRoot]="''"
+											[size]="'md'"
+											[activeStatusIcon]="'status'"
+											[activeStatusIconShow]="true"
+											[activeStatusText]="itemDetails.purchase_text_message_status ? t('active') : t('inactive')"
+											[activeStatus]="
+												itemDetails.purchase_text_message_status ? statusEnum.active : statusEnum.inactive
+											"
+											[isClickable]="false"></app-chip-status>
+										<span class="text-accent-900 ml-3"> {{ itemDetails.purchase_text_message | isEmpty }} </span>
+									</div>
+								</app-text-info>
+							</div>
+						</div>
+
+						<div class="w-1/2">
+							<app-text-info [title]="t('specific_stock')">
+								<div class="flex items-center">
+									<app-chip-status
+										[classRoot]="''"
+										[size]="'md'"
+										[activeStatusIcon]="'status'"
+										[activeStatusIconShow]="true"
+										[activeStatusText]="itemDetails.specific_stock_status ? t('active') : t('inactive')"
+										[activeStatus]="itemDetails.specific_stock_status ? statusEnum.active : statusEnum.inactive"
+										[isClickable]="false"></app-chip-status>
+
+									<div *ngFor="let stock of itemDetails?.stock_name; let last = last" class="list-disc">
+										<span class="text-accent-900 ml-3">
+											{{ stock.stock_overview?.stock_name }}
+											<span *ngIf="!last">,</span>
+										</span>
+									</div>
+								</div>
+							</app-text-info>
+
+							<div class="mt-4 flex flex-col gap-4">
+								<app-text-info [title]="t('item_status')">
+									{{ itemDetails.item_status?.item_status_name | isEmpty }}
+								</app-text-info>
+								<app-text-info [title]="t('remaining_self_life')">
+									{{ itemDetails.remaining_shelf_life | isEmpty }}
+								</app-text-info>
+								<app-text-info [title]="t('note')">{{ itemDetails.note | isEmpty }}</app-text-info>
+							</div>
+						</div>
+					</div>
+				</ng-template>
+			</div>
+		</app-card>
+	</div>
+</ng-container>

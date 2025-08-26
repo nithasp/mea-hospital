@@ -1,0 +1,113 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-error-handler (reloadPage)="fetchDataList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar">
+				<div class="flex">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						(filtersEmpty)="isFilterEmpty = $event"
+						[listingTileEnum]="listingTileEnum.CORP_SETUP_CLINIC"></app-page-filters>
+					<div class="filter-section">
+						<app-btn-filters-health
+							class="ml-2 flex"
+							[count]="selectedCategory.length + selectedStatus.length"
+							[isOpen]="false"
+							(click)="toggleFilter()"></app-btn-filters-health>
+
+						<div class="dropdown-filter" *ngIf="isFilterOpen">
+							<div class="filter-box">
+								<div class="status-option">
+									<p class="text-small fw-500">
+										{{ t("Status") }}: {{ selectedStatus.length }}/{{ statusOptions.length }}
+									</p>
+									<div class="checkbox-group">
+										<span *ngFor="let items of statusOptions">
+											<input
+												class="statuschecks"
+												type="checkbox"
+												[value]="items.id"
+												(change)="onStatusChange(items)"
+												[checked]="selectedStatus.includes(items.id)" />
+											<label class="checkbox-caption">{{ items?.value }}</label>
+										</span>
+									</div>
+								</div>
+
+								<hr />
+								<div class="filter-footer">
+									<a class="text-small fw-500" (click)="clearFilters()">{{ t("Clear section") }}</a>
+									<div>
+										<app-button (click)="toggleFilter()" [color]="'accent'" class="btn-health-cancel">
+											<span>{{ t("Cancel") }}</span>
+										</app-button>
+
+										<app-button (click)="ApplyFilter()" class="btn-health-apply">
+											<span>{{ t("Apply") }}</span>
+										</app-button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="card-cta">
+					<app-button (clicked)="openAddVideoClip()" [color]="'accent'">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("Add Video Clip") }}</span>
+					</app-button>
+				</div>
+			</div>
+
+			<app-generic-table
+				[cellTemplate]="{
+					status: statusTemplate,
+					action: actionTemplate
+				}"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[columns]="columns"
+				[elementId]="'cli-list'"
+				[data]="dataList"
+				[pageIndex]="pageNumber - 1"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[isFilterEmpty]="isFilterEmpty"
+				[length]="(totalItems$ | async) || totalItems"></app-generic-table>
+		</app-card>
+	</app-error-handler>
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta">
+			<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button (clicked)="handleClickViewDetail(row)" [variant]="'menuItem'">
+					<app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500 font-semibold">ดูรายละเอียด</span>
+				</app-button>
+				<app-button (clicked)="handleClickEditDetail(row)" [variant]="'menuItem'">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500 font-semibold">แก้ไข</span>
+				</app-button>
+				<app-button (clicked)="openConfirmDeleteDialog(row)" [variant]="'menuItem'">
+					<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500 font-semibold">ลบ</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="renderStatusName(row.status) || ''"
+			[activeStatus]="
+				row.status === 1 ? statusEnum.neutral : row.status === 2 ? statusEnum.active : statusEnum.inactive
+			"
+      (selectionChanged)="handleSelectStatusChange(row, $event)"
+			[list]="chipStatus"
+      [ngClass]="isLoading ? 'opacity-50 pointer-events-none' : ''"
+      >
+    </app-chip-status>
+	</ng-template>
+</ng-container>

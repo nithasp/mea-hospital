@@ -1,0 +1,128 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-card [classRoot]="'flex flex-col card-overflow-header'">
+		<form [formGroup]="formGroup">
+			<app-block-info>
+				<div slotBlockTitle>{{ isEdit ? t("Edit Health Season") : t("Add Health Season") }}</div>
+				<div class="flex gap-form mb-5">
+					<div class="border-r border-r-hr pr-sm space-y-md">
+						<app-file-upload-health-promotion
+							*ngIf="isEdit ? isFileUploadDisplay : true"
+							(fileAdded)="fileAddedHandler($event)"
+							(fileRemoved)="fileRemoveHandler($event)"
+							[isEdit]="isEdit"
+							[isReset]="true"
+							[isRequired]="true"
+							[pondOptions]="pondOptions"
+							[imageUrl]="imageUrl">
+						</app-file-upload-health-promotion>
+					</div>
+					<div class="grid-form grid-cols-4 gap-form flex-1">
+						<app-input-text
+							[control]="formGroup.controls.title_th"
+							class="col-span-3"
+							[label]="t('Season Name')"></app-input-text>
+						<app-select
+							[control]="formGroup.controls.status_id"
+							[isAsyncData]="false"
+							[label]="t('Status')"
+							[options]="statusOptions"
+							[placeholder]="t('Status')">
+						</app-select>
+						<app-input-text
+							[control]="formGroup.controls.description_th"
+							class="col-span-4"
+							[label]="t('Description')"
+							[placeholder]="t('Description')"></app-input-text>
+					</div>
+				</div>
+				<div class="flex gap-form">
+					<div class="grid-form grid-cols-4 gap-form flex-1">
+						<app-input-date
+							[maxDate]="formGroup.controls.end_date.value"
+							[control]="formGroup.controls.start_date"
+							[label]="t('start_date_season')"
+							[errorRequired]="'Date is required'"
+							[placeholder]="t('start_date_season')"></app-input-date>
+						<app-input-time
+							[format]="24"
+							[control]="formGroup.controls.start_publish_time"
+							[label]="t('Start Publish Time')"
+							[errorRequired]="'Time is required'"
+							[placeholder]="t('Start Publish Time')"></app-input-time>
+						<app-input-date
+							[minDate]="formGroup.controls.start_date.value"
+							[control]="formGroup.controls.end_date"
+							[label]="t('end_date_season')"
+							[errorRequired]="'Date is required'"
+							[placeholder]="t('end_date_season')"></app-input-date>
+						<app-input-time
+							[format]="24"
+							[control]="formGroup.controls.end_publish_time"
+							[label]="t('End Publish Time')"
+							[errorRequired]="'Time is required'"
+							[placeholder]="t('End Publish Time')"></app-input-time>
+					</div>
+				</div>
+			</app-block-info>
+			<app-block-info>
+				<div slotBlockTitle>{{ t("Competition details") }}</div>
+				<div class="flex gap-form">
+					<div class="grid-form grid-cols-4 gap-form flex-1">
+						<app-select
+							[control]="formGroup.controls.season_type_id"
+							[isAsyncData]="false"
+							[label]="t('Season Type')"
+							[options]="seasonTypeOptions"
+							[placeholder]="t('Season Type')"
+              (selectionChanged)="handleSeasonTypeChanged($event)"
+              >
+						</app-select>
+						<app-input-text
+							*ngIf="seasonTypeValue === seasonTypeEnum.Team || seasonTypeValue === seasonTypeEnum.Department"
+							[control]="formGroup.controls.total_person_team"
+							[type]="'number'"
+							[label]="t('Minimum Number of Participants')"
+							[placeholder]="t('Minimum Number of Participants')">
+							<div slotSuffix>%</div>
+						</app-input-text>
+						<app-input-text
+							*ngIf="seasonTypeValue === seasonTypeEnum.Department"
+							[control]="formGroup.controls.average_of_missions"
+							[type]="'number'"
+							[label]="t('Average Number of Completed Missions')"
+							[placeholder]="t('Average Number of Completed Missions')">
+							<div slotSuffix>%</div>
+						</app-input-text>
+						<app-input-checkbox
+							*ngIf="seasonTypeValue === seasonTypeEnum.Department"
+							[control]="formGroup.controls.leader_joins"
+							[color]="'primary'"
+							[isChecked]="false"
+							[label]="t('Participation of Department Head')"></app-input-checkbox>
+						<app-select
+							*ngIf="seasonTypeValue === seasonTypeEnum.Department"
+							[control]="formGroup.controls.divisionList_id"
+							[chipData]="formGroup.controls.divisionList_name.value"
+							class="col-span-2 department"
+							[ngClass]="isDepartmentDisabled ? 'department-disabled' : ''"
+							[isAsyncData]="false"
+							[isSearchable]="true"
+							[isMultiple]="true"
+							[label]="t('Department')"
+							[options]="divisionOptions"
+							[placeholder]="t('Department')"
+							(selectionChanged)="selectionChangedDepartmentSelect($event)"
+							(selectionChipRemoved)="selectionChipRemovedDepartment($event)">
+						</app-select>
+						<app-input-checkbox
+							*ngIf="seasonTypeValue === seasonTypeEnum.Department"
+							[control]="formGroup.controls.join"
+							[color]="'primary'"
+							(selectionChanged)="selectionChangedDepartmentCheckbox($event)"
+							[label]="t('all_division')"></app-input-checkbox>
+					</div>
+				</div>
+			</app-block-info>
+		</form>
+	</app-card>
+</ng-container>

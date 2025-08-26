@@ -1,0 +1,75 @@
+<ng-container *transloco="let t; read: 'facilityResource'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Hospital Room") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Rooms') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="loadHospitalRoomList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters
+							(filtersChanged)="handleFilters($event)"
+							(filtersEmpty)="isFilterEmpty = $event"
+							[filterConfig]="filterConfig"
+							[filterFormData]="sessionFilterData"
+							[listingTileEnum]="listingTileEnum.FACILITY_RESOURCE_HOSPITAL_ROOM">
+						</app-page-filters>
+						<div class="card-cta">
+							<app-button (clicked)="onAddNewHospitalRoomClick()" [elementId]="'hospital-room-add'" [color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("Add Hospital Room") }}</span>
+							</app-button>
+						</div>
+					</div>
+
+					<app-generic-table
+						[cellTemplate]="{ assignedEquipment: assignedEquipment, action: action }"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="hospitalRoomData"
+						[elementId]="'hos-room-list'"
+						[isFilterEmpty]="isFilterEmpty"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[isResultItemCountVisible]="true"
+						[length]="(totalItems$ | async) || totalItems"
+						[pageIndex]="pageNumber - 1"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+
+		<!-- Templates -->
+		<ng-template #assignedEquipment let-col="colDef" let-index="index" let-row>
+			<app-chip-set
+				[list]="row.assignedEquipmentChips"
+				[size]="'md'"
+				[variant]="'basic'"
+				[isClickable]="false"></app-chip-set>
+		</ng-template>
+
+		<ng-template #action let-col="colDef" let-index="index" let-row>
+			<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button (clicked)="onViewRoom(row)" [elementId]="'room-view-' + index" [size]="'md'" [variant]="'menuItem'">
+					<app-icon [icon]="'eye-open'"></app-icon>
+					<span class="text-accent-500">{{ t("View") }}</span>
+				</app-button>
+				<app-button (clicked)="openHospitalRoomModal(true, row)" [variant]="'menuItem'">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("Edit") }}</span>
+				</app-button>
+				<app-button (clicked)="openDeleteModal(row)" [variant]="'menuItem'">
+					<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("Delete") }}</span>
+				</app-button>
+			</mat-menu>
+		</ng-template>
+	</app-page-layout-base>
+</ng-container>

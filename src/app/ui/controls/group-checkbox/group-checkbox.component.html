@@ -1,0 +1,96 @@
+<div
+	[class.group-disabled]="isDisabled"
+	class="group-control-root size-{{ size }} {{ classRoot }} {{
+		(mainCheckboxControl.touched && mainCheckboxControl.invalid) ||
+		(subCheckboxControl.touched && subCheckboxControl.invalid)
+			? ' !border-warn-500 '
+			: ''
+	}}"
+	[popoverTriggerFor]="checkboxPopover"
+	popoverTriggerOn="click"
+	(click)="isPopoverOpen = true">
+	<div class="h-10 px-md py-xxs flex w-full justify-between gap-xxs">
+		<div class="overflow-clip">
+			<ng-container *ngIf="selectedMainValue; else placeholderTemp">
+				<div class="flex gap-xxs items-center">
+					<div class="flex-shrink-0">{{ selectedMainValue + " : " }}</div>
+					<ng-container *ngIf="selectedSubValue">
+						<div>
+							<app-chip [status]="$any(selectedSubStatusValue) ?? 'none'">
+								{{ selectedSubValue }}
+							</app-chip>
+						</div>
+					</ng-container>
+				</div>
+			</ng-container>
+			<ng-template #placeholderTemp>
+				{{ headerText }}
+			</ng-template>
+		</div>
+
+		<app-icon [icon]="'drop-down'" [classRoot]="'text-accent-400'"></app-icon>
+	</div>
+</div>
+
+<app-popover
+	#checkboxPopover="popover"
+	[isCustomHTML]="true"
+	[classList]="'popover-radius-xs overflow-hidden'"
+	[fixedWidth]="300"
+	[isPopoverVisible]="isPopoverOpen">
+
+  <ng-container *ngIf="!isParentLoading;else loaderTemplate">
+    <app-input-radio
+      #radioComponent
+      (selectionChanged)="radioSelectionChange($event)"
+      [data]="radioItems"
+      [classRoot]="'radio-input-box radio-date-group-combo p-sm'"
+      [isSubscript]="false"
+      [control]="mainCheckboxControl"
+      [isGrid]="true"
+      [isGridCols]="1">
+      <ng-container [ngTemplateOutlet]="subItemsTemplate"></ng-container>
+    </app-input-radio>
+  </ng-container>
+
+</app-popover>
+
+<ng-template #subItemsTemplate>
+	<div class="date-control-wrapper">
+    <ng-container *ngIf="!isChildLoading;else loaderTemplate">
+      <app-input-radio
+        #subRadioComponent
+        [data]="radioSubItems"
+        [classRoot]="'radio-input-box radio-date-group-combo'"
+        [isSubscript]="false"
+        [control]="subCheckboxControl"
+        [isGrid]="true"
+        [labelTemplateRef]="subItemTemplate"
+        [isGridCols]="1"
+        (selectionChanged)="subItemSelectionChange($event)">
+      </app-input-radio>
+    </ng-container>
+
+		<ng-template let-item="item" #subItemTemplate>
+			<ng-container *ngIf="item.status; else normalTemplate">
+				<app-chip [status]="item.status" [iconPrefix]="'status'">
+					{{
+						(item.label$ | async) ||
+							(activeLanguage === translationLanguageEnum.THAI && item.thaiLabel ? item.thaiLabel : item.label)
+					}}
+				</app-chip>
+			</ng-container>
+
+			<ng-template #normalTemplate>
+				{{
+					(item.label$ | async) ||
+						(activeLanguage === translationLanguageEnum.THAI && item.thaiLabel ? item.thaiLabel : item.label)
+				}}
+			</ng-template>
+		</ng-template>
+	</div>
+</ng-template>
+
+<ng-template #loaderTemplate>
+  <app-loader-content [isLoading]="true"></app-loader-content>
+</ng-template>

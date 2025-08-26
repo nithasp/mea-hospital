@@ -1,0 +1,14 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+	<section class="flex flex-row flex-wrap items-center gap-xxs min-h-0 ms-2">
+		<ng-container *ngFor="let alert of displayAlerts">
+			<app-chip
+				class="cursor-pointer"
+				[status]="alert.notify_type === 1 ? 'yellow' : 'error'"
+				[iconPrefix]="'info'"
+				(click)="alertClicked.emit(alert)"
+			>
+				{{ alert.alert_type }}
+			</app-chip>
+		</ng-container>
+	</section>
+</ng-container>

@@ -1,0 +1,24 @@
+:host {
+	::ng-deep {
+			th, td {
+        &:first-child {
+          width: 42px !important;
+          text-align: center !important;
+        }
+
+				&:nth-child(2) {
+					text-align: left;
+				}
+
+        &:last-child {
+          width: 32px !important;
+				}
+			}
+	}
+}
+
+.divider {
+  height: 16px;
+  width: 1px;
+  background-color: var(--hr-darker);
+}

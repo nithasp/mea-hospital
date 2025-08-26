@@ -1,0 +1,75 @@
+<div
+	*ngIf="isSelectionView; else radioView"
+	[class.group-disabled]="isDisabled"
+	class="group-control-root size-{{ size }} {{ classRoot }}">
+	<ng-container [formGroup]="group">
+		<app-select
+			(selectionChanged)="handleSelectionChange($event)"
+			[control]="group.controls.selectedItemId"
+			[isAsyncData]="false"
+			[isClearable]="false"
+			[isDisabled]="isDisabled"
+			[isInline]="true"
+			[isPaginatedData]="false"
+			[isSearchable]="false"
+			[options]="items"
+			[size]="size"
+			class="mat-select-combo"></app-select>
+		<span class="group-separator"></span>
+		<ng-container *ngIf="selectedItemData?.type === 'date-range'; else showDate">
+			<ng-container [ngTemplateOutlet]="dateRangeTemplate"></ng-container>
+		</ng-container>
+		<ng-template #showDate>
+			<ng-container [ngTemplateOutlet]="dateTemplate"></ng-container>
+		</ng-template>
+	</ng-container>
+</div>
+<ng-template #radioView>
+	<div>
+		<app-text-title
+			*ngIf="headerText"
+			spacingBottom="0px"
+			classRoot="text-accent-500 gap-x-base"
+			[showSelectionCount]="showSelectionCount"
+			[selectedCount]="isSelected ? 1 : 0"
+			[totalCount]="1"
+			>{{ headerText }}</app-text-title
+		>
+		<app-input-radio
+			#radioComponent
+			(selectionChanged)="radioSelectionChange($event)"
+			[data]="radioItems"
+			[classRoot]="'radio-input-box radio-date-group-combo'"
+			[isSubscript]="false"
+			[control]="group.controls.selectedItemId"
+			[isGrid]="true"
+			[isGridCols]="1">
+			<ng-container [ngTemplateOutlet]="selectedTemplateRef"></ng-container>
+		</app-input-radio>
+	</div>
+</ng-template>
+<ng-template #dateRangeTemplate>
+	<div class="date-control-wrapper {{ dateControlCustomClass }} {{ isDateTemplateTopSpacing ? '-ml-6 mt-3' : '' }}">
+		<app-input-date-range
+			[label]="selectedItemData?.label$ | async"
+			[control]="group.controls.selectedDateRange"
+			[endDatePlaceholder]="selectedItemData?.dateRangePlaceholder?.endDate$ | async"
+			[isDisabled]="isDisabled"
+			[size]="size"
+			[startDatePlaceholder]="selectedItemData?.dateRangePlaceholder?.startDate$ | async"
+			[isSubscript]="false"
+      [formatDateLocally]="formatDateLocally"></app-input-date-range>
+	</div>
+</ng-template>
+<ng-template #dateTemplate>
+	<div class="date-control-wrapper {{ dateControlCustomClass }} {{ isDateTemplateTopSpacing ? '-ml-6 mt-3' : '' }}">
+		<app-input-date
+			[label]="selectedItemData?.label$ | async"
+			[control]="group.controls.selectedDate"
+			[elementId]="'fil-dt'"
+			[isDisabled]="isDisabled"
+			[placeholder]="$any(selectedItemData?.placeholder$ | async)"
+			[size]="size"
+			[isSubscript]="false"></app-input-date>
+	</div>
+</ng-template>

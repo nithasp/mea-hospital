@@ -1,0 +1,31 @@
+export interface IRegistrationEmployee {
+	title: string;
+	full_name_th: string;
+	employee_id: string;
+	termination_reason: string;
+	department_code: string;
+	position_name_c: string;
+	position_abbr_c: string;
+	national_id: string;
+	nationality: string;
+	sub_district: string;
+	district: string;
+	province: string;
+	joining_date: string;
+	full_name_en: string;
+	gender: string;
+	status: string;
+	division: string;
+	section: string;
+	department: string;
+	position_code: string;
+	cost_center_code: string;
+	c_level: string;
+	effective_date_it0001: string;
+	marital_status: string;
+	religion: string;
+	birth_date: string;
+	ethnicity: string;
+	house_number: string;
+	country: string;
+}

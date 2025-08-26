@@ -1,0 +1,47 @@
+<ng-container *transloco="let t; read: 'inventoryWaitingReceive'">
+  <div>
+    <app-block-info [contentClass]="'bg-white'">
+      <div slotBlockTitle>{{t("waiting_receive")}}</div>
+      <div class="grid grid-cols-3 gap-4">
+        <app-text-info [elementId]="'dispatch-no'"
+          [title]="t('dispatch_no') + ' : '">
+          {{ viewDetils?.dispatch_no | isEmpty }}
+        </app-text-info>
+        <app-text-info [elementId]="'dispatch-from'"
+          [title]="t('dispatch_from') + ' : '">
+          {{ viewDetils?.stock_detail?.stock_name | isEmpty }}
+        </app-text-info>
+        <app-text-info [elementId]="'sending-system'"
+          [title]="t('sending_system') + ' : '">
+          <app-text-badge [status]="'info'">{{'HIS' | isEmpty}}</app-text-badge>
+        </app-text-info>
+        <app-text-info [elementId]="'dispatch-date'"
+          [title]="t('dispatch_date') + ' : '">
+          {{ dispatchDate | isEmpty}}
+        </app-text-info>
+        <app-text-info [elementId]="'destination-stock'"
+          [title]="t('destination_stock') + ' : '">
+          {{ viewDetils?.destination_stock_detail?.stock_name | isEmpty }}
+        </app-text-info>
+        <app-text-info [elementId]="'priority'"
+          [title]="t('priority') + ' :'">
+          <app-chip-status [size]="'md'"
+            [activeStatusIcon]="'status'"
+            [activeStatusIconShow]="true"
+            [activeStatusText]="viewDetils?.priority?.name === inventoryPriorityEnum.NORMAL ? t('normal') : t('urgent')"
+            [activeStatus]="viewDetils?.priority?.name === inventoryPriorityEnum.NORMAL ? statusEnum.success : statusEnum.danger"
+            [isClickable]="false">
+          </app-chip-status>
+        </app-text-info>
+        <app-text-info [elementId]="'manual-dispatch-type'"
+          [title]="t('manual_dispatch_type') + ' : '">
+          {{ viewDetils?.manual_dispatch_type?.name | isEmpty }}
+        </app-text-info>
+        <app-text-info [elementId]="'dispatch-note'"
+          [title]="t('dispatch_note') + ' :'">
+          <span class="text-accent-400"> {{ viewDetils?.dispatch_note | isEmpty }}</span>
+        </app-text-info>
+      </div>
+    </app-block-info>
+  </div>
+</ng-container>

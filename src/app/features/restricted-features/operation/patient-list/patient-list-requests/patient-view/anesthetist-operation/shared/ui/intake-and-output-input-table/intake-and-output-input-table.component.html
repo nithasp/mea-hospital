@@ -1,0 +1,33 @@
+<div class="flex flex-col gap-4">
+  <app-monitoring-input-table [data]="data?.intake" tableName="Intake"></app-monitoring-input-table>
+
+  <section class="flex flex-row items-center justify-end text-accent-400 gap-3">
+    <hr class="flex-grow">
+    <span class="flex flex-row items-center">
+      <app-icon [icon]="'info'" [size]="'xs'" class=""></app-icon>
+      Before saving, you must add details by clicking the "Add" button.
+    </span>
+    <div class="divider"></div>
+    <app-button [elementId]="'add-item-btn'" [size]="'md'" [color]="'accent'" [customClass]="'w-full'"
+      (clicked)="onAddFluidAndBlood()">
+      <app-icon [icon]="'add-new'"></app-icon>
+      Add Fluid and Blood
+    </app-button>
+  </section>
+
+  <app-monitoring-input-table [data]="data?.outputData" tableName="Output"></app-monitoring-input-table>
+
+  <section class="flex flex-row items-center justify-end text-accent-400 gap-3">
+    <hr class="flex-grow">
+    <span class="flex flex-row items-center">
+      <app-icon [icon]="'info'" [size]="'xs'" class=""></app-icon>
+      Before saving, you must add details by clicking the "Add" button.
+    </span>
+    <div class="divider"></div>
+    <app-button [elementId]="'add-item-btn'" [size]="'md'" [color]="'accent'" [customClass]="'w-full'"
+      (clicked)="onAddFluid()">
+      <app-icon [icon]="'add-new'"></app-icon>
+      Add Fluid
+    </app-button>
+  </section>
+</div>

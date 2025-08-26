@@ -1,0 +1,142 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<ng-container *ngIf="!patientDocRequestData || (patientDocRequestData && isEditMode); else medRecordViewTemplate">
+		<div class="grid grid-cols-12 gap-sm">
+			<app-select
+				(selectionChanged)="onPatientIdChange($event)"
+				[apiCall]="patientIds"
+				[control]="medicalRecordMgmtRequestForm.controls.patientId"
+				[elementId]="'req-doc-patid'"
+				[isAsyncData]="true"
+				[isEdit]="isEditPatientId"
+				[isSearchable]="true"
+				[isDependent]="true"
+				[isRequired]="true"
+				[placeholder]="t('Request Patient ID')"
+				class="w-full col-span-4">
+			</app-select>
+			<app-select
+				(selectionChanged)="onPatientNameChange($event)"
+				[apiCall]="patientName"
+				[control]="medicalRecordMgmtRequestForm.controls.patientIdUlid"
+				[elementId]="'req-doc-patname'"
+				[isAsyncData]="true"
+				[isEdit]="isEditPatientName"
+				[isSearchable]="true"
+				[isDependent]="true"
+				[isRequired]="true"
+				[placeholder]="t('Request Patient Name')"
+				class="w-full col-span-8">
+			</app-select>
+			<app-select
+				(selectionChanged)="institutionSelection($event)"
+				[apiCall]="institution"
+				[elementId]="'req-doc-ins'"
+				[control]="medicalRecordMgmtRequestForm.controls.institutionId"
+				[isAsyncData]="true"
+				[isSearchable]="true"
+				[isEdit]="editInstitutionFlag"
+				[placeholder]="t('Request Hospital')"
+				class="w-full col-span-6">
+			</app-select>
+			<app-select
+				(selectionChanged)="departmentSelection($event)"
+				[control]="medicalRecordMgmtRequestForm.controls.departmentId"
+				[apiCall]="departments"
+				[isAsyncData]="true"
+				[elementId]="'req-doc-dept'"
+				[isReset]="resetDepartmentFlag"
+				[isReset]="editDepartmentFlag"
+				[isSearchable]="true"
+				[isDependent]="true"
+				[placeholder]="t('Request Department')"
+				class="w-full col-span-6">
+			</app-select>
+			<app-select
+       (selectionChanged)="isIpd? wardSelection($event) : stationSelection($event)"
+				[control]="isIpd? medicalRecordMgmtRequestForm.controls.wardId : medicalRecordMgmtRequestForm.controls.stationId"
+        [apiCallV2]="isIpd ? wardListApi : null"
+        [apiCall]="!isIpd ? station : null"
+        [isAsyncData]="true"
+				[isReset]="resetStationFlag"
+				[isReset]="editStationFlag"
+				[isSearchable]="true"
+				[elementId]="'req-doc-stn'"
+				[isDependent]="true"
+        [isV2Apis]="isIpd ?true : false"
+				[placeholder]="t('Request Station/Wards')"
+				class="w-full col-span-6">
+			</app-select>
+			<app-text-info [title]="t('Requester Name')" class="col-span-6">
+				<app-person [data]="currentUser"></app-person>
+			</app-text-info>
+			<!-- <app-input-date
+			[control]="medicalRecordMgmtRequestForm.controls.startDate"
+			[label]="t('Start Date')"
+			[elementId]="'req-doc-srt-dt'"></app-input-date> -->
+			<!-- <app-input-date [control]="medicalRecordMgmtRequestForm.controls.endDate" [label]="t('End Date')"></app-input-date> -->
+			<div class="col-start-1 col-span-full">
+				<div class="flex flex-col">
+					<app-input-radio
+						[control]="medicalRecordMgmtRequestForm.controls.requestFromId"
+						[data]="requestReturnData"
+						[isGrid]="true"
+						[elementId]="'req-doc-req-tp'"
+						[isGridCols]="2"
+            (selectionChanged)="inputRadiochanged($event)"
+						[gridGap]="'sm'">
+					</app-input-radio>
+					<!--				<app-input-radio-->
+					<!--					(selectionChanged)="ipdSelectionChange($event)"-->
+					<!--					[control]="medicalRecordMgmtRequestForm.controls.ipdTypeId"-->
+					<!--					[data]="ipdData"-->
+					<!--					[isGrid]="true"-->
+					<!--					[isGridCols]="2"></app-input-radio>-->
+				</div>
+			</div>
+			<app-input-textarea
+				[control]="medicalRecordMgmtRequestForm.controls.note"
+				[elementId]="'req-doc-note'"
+				[label]="t('Note')"
+				[rows]="2"
+				class="col-span-full">
+			</app-input-textarea>
+		</div>
+	</ng-container>
+	<ng-template #medRecordViewTemplate>
+		<div class="grid grid-cols-12 gap-sm">
+			<app-text-info [title]="t('Patient ID')" class="w-full col-span-4">{{
+				patientDocRequestData?.hnNo | isEmpty
+			}}</app-text-info>
+			<app-text-info [title]="t('Patient Name')" class="w-full col-span-8"
+				><app-person *ngIf="patientDocRequestData" [data]="patientDocRequestData.patientDetail"></app-person
+			></app-text-info>
+			<app-text-info [title]="t('Hospital')" class="w-full col-span-6">{{
+				patientDocRequestData?.institution | isEmpty
+			}}</app-text-info>
+			<app-text-info [title]="t('Department')" class="w-full col-span-6">{{
+				patientDocRequestData?.department | isEmpty
+			}}</app-text-info>
+    <ng-container *ngIf="patientDocRequestData?.nurseStation; else wardTemplate">
+      <app-text-info [title]="t('Nurse Station/Wards')" class="w-full col-span-6">
+          {{ patientDocRequestData?.nurseStation | isEmpty }}
+      </app-text-info>
+     </ng-container>
+
+     <ng-template #wardTemplate>
+      <app-text-info [title]="t('Nurse Station/Wards')" class="w-full col-span-6">
+          {{ patientDocRequestData?.wardName | isEmpty }}
+      </app-text-info>
+     </ng-template>
+
+			<app-text-info [title]="t('Requester')" class="col-span-6">
+				<app-person *ngIf="patientDocRequestData" [data]="patientDocRequestData.requestedBy"></app-person>
+			</app-text-info>
+			<app-text-info [title]="t('Record Type')" class="col-span-full"
+				>{{ t("Send Request for ") }}{{ patientDocRequestData?.docReqFrom | isEmpty }}</app-text-info
+			>
+			<app-text-info [title]="t('Note')" class="col-span-full">{{
+				patientDocRequestData?.note | isEmpty
+			}}</app-text-info>
+		</div>
+	</ng-template>
+</ng-container>

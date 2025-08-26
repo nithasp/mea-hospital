@@ -1,0 +1,359 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="space-y-sm">
+		<div class="w-10/12">
+			<section>
+				<div class="grid grid-cols-3 gap-lg pt-md">
+					<div>
+						<app-input-text
+							[label]="t('book_no')"
+							[control]="form.controls.book_number"
+							[isDisabled]="isViewMode"></app-input-text>
+					</div>
+					<div>
+						<app-input-text
+							[label]="t('no')"
+							[control]="form.controls.number"
+							[isDisabled]="isViewMode"></app-input-text>
+					</div>
+					<div></div>
+				</div>
+			</section>
+			<section>
+				<div class="flex flex-row items-center first-letter mt-3">
+					<span class="text-h6">{{ t("driver_license_title_part_1") }}</span>
+				</div>
+			</section>
+			<section>
+				<div class="grid grid-cols-3 gap-lg pt-md">
+					<div>
+						<app-input-text
+							[label]="t('patient_name')"
+							[control]="form.controls.patient_name"
+							[isDisabled]="isViewMode"></app-input-text>
+					</div>
+					<div>
+						<app-input-text
+							[label]="t('identification_card_number')"
+							[control]="form.controls.identification_card_number"
+							[isDisabled]="isViewMode"></app-input-text>
+					</div>
+					<div></div>
+					<div class="col-span-2">
+						<app-input-textarea
+							[label]="t('address_caontable')"
+							[rows]="5"
+							[control]="form.controls.patient_address"
+							[isDisabled]="isViewMode"></app-input-textarea>
+					</div>
+				</div>
+			</section>
+
+			<section class="flex flex-col">
+				<div class="flex flex-row items-center">
+					<span class="text-h6">{{ t("driver_license_title_part_2") }}</span>
+				</div>
+				<div>
+					<div class="flex flex-row items-center">
+						<div class="flex flex-row w-10/12 mt-1 self-start">
+							<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">1</div>
+							<span class="ml-8">{{ t("chronic_disease") }}</span>
+						</div>
+						<div class="flex flex-row">
+							<app-input-radio
+								[isDisabled]="isViewMode"
+								[data]="chronicRadio"
+								[control]="form.controls.chronic_disease"
+								[elementId]="'chronic_decease'">
+							</app-input-radio>
+						</div>
+
+						<div class="ml-3 w-full">
+							<app-input-text
+								[isDisabled]="!form.controls.chronic_disease.value || isViewMode"
+								[label]="t('indicate')"
+								[placeholder]="t('Free Text')"
+								[control]="form.controls.chronic_disease_details">
+							</app-input-text>
+						</div>
+					</div>
+					<div class="flex flex-row items-center">
+						<div class="flex flex-row w-10/12 mt-1 self-start">
+							<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">2</div>
+							<span class="ml-8">{{ t("accident_and_Surgery") }}</span>
+						</div>
+
+						<div class="flex flex-row">
+							<app-input-radio
+								[isDisabled]="isViewMode"
+								[data]="accidentRadio"
+								[control]="form.controls.accident_and_surgery"></app-input-radio>
+						</div>
+
+						<div class="ml-3 w-full">
+							<app-input-text
+								[isDisabled]="!form.controls.accident_and_surgery.value || isViewMode"
+								[label]="t('indicate')"
+								[placeholder]="t('Free Text')"
+								[control]="form.controls.accident_and_surgery_details">
+							</app-input-text>
+						</div>
+					</div>
+					<div class="flex flex-row items-center">
+						<div class="flex flex-row w-10/12 mt-1 self-start">
+							<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">3</div>
+							<span class="ml-8">{{ t("received_medical_treatment_at_the_hospital") }}</span>
+						</div>
+
+						<div class="flex flex-row">
+							<app-input-radio
+								[isDisabled]="isViewMode"
+								[data]="generalPhysicalConditionRadio"
+								[control]="form.controls.other_history_hospital">
+							</app-input-radio>
+						</div>
+
+						<div class="ml-3 w-full">
+							<app-input-text
+								[isDisabled]="!form.controls.other_history_hospital.value || isViewMode"
+								[label]="t('indicate')"
+								[placeholder]="t('Free Text')"
+								[control]="form.controls.other_history_hospital_details">
+							</app-input-text>
+						</div>
+					</div>
+					<div class="flex flex-row items-center">
+						<div class="flex flex-row w-10/12 mt-1 self-start">
+							<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">4</div>
+							<span class="ml-8">{{ t("epilepsy") }}*</span>
+						</div>
+
+						<div class="flex flex-row">
+							<app-input-radio
+								[isDisabled]="isViewMode"
+								[data]="epilepsyRadio"
+								[control]="form.controls.epilepsy"></app-input-radio>
+						</div>
+
+						<div class="ml-3 w-full">
+							<app-input-text
+								[isDisabled]="!form.controls.epilepsy.value || isViewMode"
+								[label]="t('indicate')"
+								[placeholder]="t('Free Text')"
+								[control]="form.controls.epilepsy_details">
+							</app-input-text>
+						</div>
+					</div>
+					<div class="flex flex-row items-center">
+						<div class="flex flex-row w-1/2self-start">
+							<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">5</div>
+							<span class="ml-8">{{ t("other_important_history") }}</span>
+						</div>
+
+						<div class="ml-3 w-full">
+							<app-input-text
+								[label]="t('indicate')"
+								[placeholder]="t('Free Text')"
+								[control]="form.controls.other_history"
+								[isDisabled]="isViewMode">
+							</app-input-text>
+						</div>
+					</div>
+				</div>
+			</section>
+		</div>
+		<section>
+			<div class="w-10/12">
+				<div class="flex flex-row items-center first-letter mt-3">
+					<span>*{{ t("driver_license_desc") }}</span>
+				</div>
+				<div class="mt-4">
+					<span class="text-h6">{{ t("driver_license_title_part_3") }}</span>
+				</div>
+				<div class="grid grid-cols-3 gap-lg pt-md">
+					<div class="w-full col-span-2">
+						<app-input-text
+							[label]="t('examination_location')"
+							[placeholder]="t('free_text')"
+							[control]="form.controls.examination_location"
+							[isDisabled]="isViewMode"></app-input-text>
+					</div>
+					<div>
+						<app-input-date
+							[control]="form.controls.on_current_date"
+							[label]="t('on_date')"
+							[placeholder]="t('on_date')"
+							[isSubscript]="false"
+							[size]="'sm'"
+							class="w-full"
+							[isDisabled]="isViewMode"></app-input-date>
+					</div>
+					<div>
+						<app-input-text
+							[label]="t('Doctor Name')"
+							[control]="form.controls.doctor_name"
+							[isDisabled]="isViewMode"></app-input-text>
+					</div>
+					<div>
+						<app-input-text
+							[label]="t('Medical License No')"
+							[control]="form.controls.professional_number"
+							[isDisabled]="isViewMode"></app-input-text>
+					</div>
+					<div>
+						<app-input-text
+							[label]="t('place_of_medical_practice')"
+							[control]="form.controls.medical_practice_place"
+							[isDisabled]="isViewMode"></app-input-text>
+					</div>
+				</div>
+			</div>
+			<div class="w-10/12">
+				<section>
+					<div class="grid grid-cols-3 gap-lg pt-md">
+						<div class="col-span-2">
+							<app-input-textarea
+								[label]="t('Address')"
+								[rows]="5"
+								[control]="form.controls.doctor_address"
+								[isDisabled]="isViewMode"></app-input-textarea>
+						</div>
+						<div></div>
+						<div>
+							<app-input-text
+								[control]="form.controls.patient_name"
+								[label]="t('had_a_physical_examination_patient_name')"
+								[isDisabled]="isViewMode">
+							</app-input-text>
+						</div>
+						<div>
+							<app-input-date
+								[control]="form.controls.visit_date"
+								[label]="t('on_date')"
+								[placeholder]="t('on_date')"
+								[isSubscript]="false"
+								[size]="'sm'"
+								class="w-full"
+								[isDisabled]="isViewMode"></app-input-date>
+						</div>
+					</div>
+				</section>
+			</div>
+		</section>
+		<section>
+			<div class="w-10/12">
+				<section>
+					<div>
+						<span>{{ t("following_details") }}</span>
+					</div>
+					<div class="grid grid-cols-2 gap-2 gap-x-6 mt-2 box-content">
+						<app-input-text
+							[label]="t('weight')"
+							[control]="form.controls.weight"
+							[isDisabled]="isViewMode"></app-input-text>
+						<app-input-text
+							[label]="t('height')"
+							[control]="form.controls.height"
+							[isDisabled]="isViewMode"></app-input-text>
+						<div class="flex items-baseline">
+							<app-input-text
+								class="w-24"
+								[label]="t('blood_pressure')"
+								[placeholder]="'SBP'"
+								[control]="form.controls.blood_pressure_systolic"
+								[isDisabled]="isViewMode"></app-input-text>
+							<div class="mx-1">/</div>
+							<app-input-text
+								[placeholder]="'DBP'"
+								class="w-24"
+								[control]="form.controls.blood_pressure_diastolic"
+								[isDisabled]="isViewMode"></app-input-text>
+							<div class="mx-1">
+								{{ t("mmhg") }}
+							</div>
+						</div>
+						<app-input-text
+							[label]="t('pulse')"
+							[type]="'number'"
+							[control]="form.controls.heart_rate"
+							[isDisabled]="isViewMode">
+							<div slotSuffix>
+								{{ t("time_per_sec") }}
+							</div>
+						</app-input-text>
+					</div>
+				</section>
+			</div>
+		</section>
+		<section>
+			<div class="flex flex-row w-full items-center">
+				<div class="w-1/4">
+					<span>{{ t("general_physical_condition") }}</span>
+				</div>
+				<app-input-radio
+					class="mt-5"
+					[data]="conditionOptions"
+					[control]="form.controls.general_physical_condition"
+					[isDisabled]="isViewMode"></app-input-radio>
+				<div class="w-1/3 mt-4 ml-4">
+					<app-input-text
+						[label]="t('indicate')"
+						[isDisabled]="isViewMode || !form.controls.general_physical_condition"
+						[control]="form.controls.general_physical_condition_details"></app-input-text>
+				</div>
+			</div>
+			<div>
+				<span class="ml-30 text-accent-500 font-normal tracking-wide">{{ t("following_details_1") }}</span>
+				<br />
+				<span class="text-accent-500 font-normal tracking-wide">{{ t("following_details_2") }}</span>
+				<br />
+				<span class="text-accent-500 font-normal tracking-wide">{{ t("following_details_3") }}</span>
+			</div>
+			<div class="flex flex-col gap-4 mt-4">
+				<div class="flex flex-row">
+					<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">1</div>
+					<span class="ml-4">{{ t("following_details_4") }}</span>
+				</div>
+				<div class="flex flex-row">
+					<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">2</div>
+					<span class="ml-4">{{ t("following_details_5") }}</span>
+				</div>
+				<div class="flex flex-row">
+					<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">3</div>
+					<span class="ml-4">{{ t("following_details_6") }}</span>
+				</div>
+				<div class="flex flex-row items-start">
+					<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">4</div>
+					<span class="ml-4">{{ t("following_details_7") }}</span>
+					<app-input-text
+						class="-mt-1 ml-4"
+						[control]="form.controls.other_disease"
+						[label]="t('if_any')"
+						[isDisabled]="isViewMode"></app-input-text>
+				</div>
+			</div>
+		</section>
+		<section>
+			<div class="grid gap-lg pt-md">
+				<div class="w-full">
+					<app-input-textarea
+						[control]="form.controls.doctor_summary"
+						[label]="t('summary_of_doctors_opinions_and_recommendations')"
+						[placeholder]="t('free_text')"
+						[rows]="5"
+						[isDisabled]="isViewMode"></app-input-textarea>
+				</div>
+			</div>
+		</section>
+		<section>
+			<div class="flex mt-3 gap-2">
+				<span class="text-accent-700 whitespace-nowrap">{{ t("remark") }}</span>
+				<div>
+					<p class="text-accent-700">{{ t("driver_license_remark_1") }}</p>
+					<p class="text-accent-700">{{ t("driver_license_remark_2") }}</p>
+					<p class="text-accent-700">{{ t("driver_license_remark_3") }}</p>
+					<p class="text-accent-700">{{ t("driver_license_remark_4") }}</p>
+				</div>
+			</div>
+		</section>
+	</div>
+</ng-container>

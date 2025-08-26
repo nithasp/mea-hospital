@@ -1,0 +1,113 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+  <div class="form-view-drawer">
+
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("plan_parameter") }}:</span>
+    <section class="col-span-2">
+			<app-generic-table
+      [cellTemplate]="{
+        opd_discount: this.opdDiscountTemplate,
+        ipd_discount: this.ipdDiscountTemplate,
+        opd_cover: this.is_opd_coverTemplate,
+        ipd_cover: this.is_ipd_coverTemplate,
+        opd_reimb: this.opdReimbTemplate,
+        ipd_reimb: this.ipdReimbTemplate,
+        opd_reimbname: this.opdOrderNameTemplate,
+        ipd_reimbname: this.ipdOrderNameTemplate,
+      }" 
+				[columns]="columns"
+				[data]="viewModelData ? viewModelData : []"
+        [pageSizeOptions]="[5,10,15]"
+        [pageSize]="5"
+        [isPaginationOnFrontEnd]="true"
+        [length]="viewModelData ? viewModelData.length : 0"
+        ></app-generic-table>
+		</section>
+
+    <ng-template #opdDiscountTemplate let-col="colDef" let-index="index" let-row>
+      <span [ngClass]="{'text-primary-default': row.is_opd_cover }">{{row.opd_discount}}</span>
+    </ng-template>
+
+    <ng-template #ipdDiscountTemplate let-col="colDef" let-index="index" let-row>
+      <span [ngClass]="{'text-primary-default': row.is_ipd_cover }">{{row.ipd_discount}}</span>
+    </ng-template>
+
+    <ng-template #is_opd_coverTemplate let-col="colDef" let-index="index" let-row>
+		  <app-input-checkbox [color]="'primary'" [isDisabled]="true" [isChecked]="row.is_opd_cover"></app-input-checkbox>
+    </ng-template>
+
+    <ng-template #is_ipd_coverTemplate let-col="colDef" let-index="index" let-row>
+		  <app-input-checkbox [color]="'primary'" [isDisabled]="true" [isChecked]="row.is_ipd_cover"></app-input-checkbox>
+    </ng-template>
+
+    <ng-template #opdReimbTemplate let-col="colDef" let-index="index" let-row>
+      <span [ngClass]="{'text-primary-default': row.is_opd_cover }">{{row.opd_reimburse}}</span>
+    </ng-template>
+
+    <ng-template #ipdReimbTemplate let-col="colDef" let-index="index" let-row>
+      <span [ngClass]="{'text-primary-default': row.is_ipd_cover }">{{row.ipd_reimburse}}</span>
+    </ng-template>
+
+    <ng-template #opdOrderNameTemplate let-col="colDef" let-index="index" let-row>
+      <app-button [size]="'sm'" [variant]="'dashed'" [isDisabled]="!row.opd_reimburse_name" [popoverTriggerFor]="notesPopover"
+        [popoverTriggerOn]="'click'" [class.pointer-events-none]="!row.opd_reimburse_name" (clicked)="viewNote()">
+        <app-icon [icon]="'eye-open'" [classRoot]="row.opd_reimburse_name ? 'text-primary-default': ''"></app-icon>
+        <span class="row.opd_reimburse_name ? 'text-primary-default': ''">{{t('view')}}</span>
+      </app-button>
+      <app-popover #notesPopover="popover" [fixedWidth]="300" [isPopoverVisible]="isPopoverOpen" [isCustomHTML]="true"
+        [position]="['below', 'center']" [classList]="'popover-radius-xs'" [closeOnBackdropClick]="false">
+        <div class="flex flex-col gap-1 p-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <span>{{ t("order_name") + " :" }}</span>
+            </div>
+            <div>
+              <app-button [variant]="'icon'" slotPrefix (clicked)="closePopover()">
+                <app-icon [icon]="'cross'" [classRoot]="'text-accent-300'"></app-icon>
+              </app-button>
+            </div>
+          </div>
+        <div>
+          <span class="text-accent-500 text-body2 w-full">
+            {{ row.opd_reimburse_name | isEmpty }}
+          </span>
+        </div>
+      </div>
+      
+      </app-popover>
+    </ng-template>
+
+    <ng-template #ipdOrderNameTemplate let-col="colDef" let-index="index" let-row>
+      <app-button [size]="'sm'" [variant]="'dashed'" [isDisabled]="!row.ipd_reimburse_name" [popoverTriggerFor]="notesPopover"
+        [popoverTriggerOn]="'click'" [class.pointer-events-none]="!row.ipd_reimburse_name" (clicked)="viewNote()">
+        <app-icon [icon]="'eye-open'" [classRoot]="row.ipd_reimburse_name ? 'text-primary-default': ''"></app-icon>
+        <span class="row.ipd_reimburse_name ? 'text-primary-default': ''">{{t('view')}}</span>
+      </app-button>
+      <app-popover #notesPopover="popover" [fixedWidth]="300" [isPopoverVisible]="isPopoverOpen" [isCustomHTML]="true"
+        [position]="['below', 'center']" [classList]="'popover-radius-xs'" [closeOnBackdropClick]="false">
+        <div class="flex flex-col gap-1 p-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <span>{{ t("order_name") + " :" }}</span>
+            </div>
+            <div>
+              <app-button [variant]="'icon'" slotPrefix (clicked)="closePopover()">
+                <app-icon [icon]="'cross'" [classRoot]="'text-accent-300'"></app-icon>
+              </app-button>
+            </div>
+          </div>
+        <div>
+          <span class="text-accent-500 text-body2 w-full">
+            {{ row.ipd_reimburse_name | isEmpty }}
+          </span>
+        </div>
+      </div>
+      
+      </app-popover>
+    </ng-template>
+  </div>
+
+
+
+  
+
+</ng-container>

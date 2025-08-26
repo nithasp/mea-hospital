@@ -1,0 +1,164 @@
+:root {
+	.mat-mdc-menu-content,
+	.mat-mdc-menu-content .mat-mdc-menu-item .mdc-list-item__primary-text {
+		@apply antialiased text-body3 tracking-normal font-medium;
+	}
+
+  .mat-mdc-menu-content {
+    @apply max-h-60;
+  }
+
+  .generic-table-column-menu {
+    .mat-mdc-menu-content {
+      max-height: calc(100vh - 20rem);
+    }
+  }
+  
+	.mdc-list-item__primary-text {
+		// TODO: Need to find out where it applies and do variable refinement accordingly
+		--mdc-theme-text-primary-on-background: var(--muted);
+		--mdc-list-list-item-label-text-size: var(--body3-font-size);
+		@apply flex items-center gap-sm;
+	}
+
+	.mat-mdc-menu-panel.mat-mdc-menu-panel {
+		@apply border border-accent-200 shadow-lg;
+		min-width: var(--menu-width-default);
+		// for customize-table menu
+		&.generic-table-column-menu {
+			@apply w-[400px] overflow-auto rounded-sm border-0 shadow-md;
+			max-height: calc(100vh - 235px);
+
+			.mat-mdc-menu-content {
+				@apply h-full overflow-auto;
+				.generic-table-column-menu-content {
+					@apply grid grid-rows-[auto_1fr_auto] h-full overflow-auto;
+				}
+			}
+		}
+	}
+
+	.mat-mdc-menu-content {
+		@apply p-0;
+	}
+
+	.mat-mdc-menu-item {
+		min-height: var(--menu-item-height);
+		@apply font-medium;
+
+		.mat-icon {
+			@apply mr-0;
+		}
+
+		&.banner-menu-button {
+			.mdc-list-item__primary-text {
+				app-icon {
+					.mat-icon {
+						@apply text-primary-default;
+					}
+				}
+			}
+		}
+
+		// .mat-icon-no-color {
+		//   color: var(--muted);
+		// }
+	}
+
+	.mat-mdc-option {
+		.mdc-list-item__primary-text {
+			@apply font-semibold;
+		}
+	}
+
+	.dropdown-menu {
+		.mdc-button {
+			@apply font-normal;
+		}
+	}
+
+	// [mat menu option icon color]
+	.mat-menu-option-icon {
+		.mat-mdc-menu-item {
+			.mat-icon-no-color {
+				@apply text-primary-default;
+			}
+		}
+	}
+
+	// Forward Doctor
+	.mat-mdc-menu-panel.mat-mdc-menu-panel.queue-select-menu {
+		@apply w-[355px] max-h-[398px] max-w-none overflow-visible;
+		.mat-mdc-menu-content {
+			@apply h-full;
+			.forward-doc-queue-select-wrapper {
+				@apply grid grid-rows-[auto_1fr_auto] h-full;
+				.queue-select-option-wrapper {
+					@apply overflow-auto bg-accent-100 p-2 flex flex-col gap-y-2;
+					.queue-items {
+						@apply flex items-center justify-between bg-card py-2 px-4 border-l-2 border-transparent;
+						@apply hover:border-l-primary-default hover:bg-primary-highlight cursor-pointer;
+						&.active {
+							@apply bg-primary-highlight border-l-primary-default;
+						}
+					}
+				}
+
+				.queue-select-header {
+					@apply bg-card p-sm flex flex-col gap-y-sm;
+				}
+
+				.queue-select-action {
+					@apply flex justify-end bg-card py-sm px-sm;
+				}
+			}
+		}
+	}
+  // Diagnosis Note
+  .mat-mdc-menu-panel.mat-mdc-menu-panel.diagnosis-select-menu {
+		@apply w-[450px] max-h-[400px] max-w-none overflow-visible;
+		.mat-mdc-menu-content {
+			@apply h-full;
+			.diagnosis-select-wrapper {
+				@apply grid grid-rows-[auto_1fr_auto] h-full;
+				.diagnosis-select-option-wrapper {
+					@apply overflow-auto bg-accent-100 p-2 flex flex-col gap-y-2;
+					.diagnosis-items {
+						@apply flex items-center justify-between bg-card py-2 px-4 border-l-2 border-transparent;
+						@apply hover:border-l-primary-default hover:bg-primary-highlight cursor-pointer;
+						&.active {
+							@apply bg-primary-highlight border-l-primary-default;
+						}
+					}
+				}
+
+				.diagnosis-select-header {
+					@apply bg-card p-sm flex flex-col gap-y-sm;
+				}
+
+				.diagnosis-select-action {
+					@apply flex justify-end bg-card py-sm px-sm;
+				}
+			}
+		}
+	}
+
+	.mat-mdc-menu-panel.mat-mdc-menu-panel.journey-timeline-menu {
+		@apply w-[165px] h-[200px] max-w-none rounded-sm;
+		.mdc-list {
+			@apply p-4 h-full overflow-auto;
+		}
+	}
+
+	.mat-mdc-menu-panel.mat-mdc-menu-panel.discharge-type-menu {
+		@apply w-[355px] rounded-sm;
+	}
+
+	.mat-mdc-menu-panel.mat-mdc-menu-panel.banner-shortcut-menu {
+		@apply w-[120px] rounded-sm mt-base;
+	}
+
+	.mat-mdc-menu-item-text {
+		@apply flex;
+	}
+}

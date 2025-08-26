@@ -1,0 +1,130 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<section>
+		<div class="flex flex-row">
+			<div class="flex flex-col h-72 w-1/3 mr-5 border-r border-accent-300 p-2">
+				<ng-container *ngFor="let comb of comboFilterMenu">
+					<app-button
+						[variant]="'basic'"
+						[classRoot]="'!w-full !mb-2 !text-accent-400 !p-2 text-left'"
+						(clicked)="onSelectMenu(comb.data)"
+						>{{ comb.value }}</app-button
+					>
+				</ng-container>
+			</div>
+			<div class="w-full">
+				<ng-container *ngIf="selectedMenu === 'location'">
+					<!-- Your content goes here -->
+					<section class="flex flex-col">
+						<span>{{ t("hospital") }}</span>
+						<app-select
+							[control]="$any(myForm.controls.location)"
+							[elementId]="'hospital'"
+							[apiCall]="hospitalsDropdown"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							(selectionChanged)="onHospitalSelectionChanged($event)"></app-select>
+					</section>
+					<section class="flex flex-col">
+						<span>{{ t("department") }}</span>
+						<app-select
+							[control]="myForm.controls.department"
+							[elementId]="'user-department'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[apiCall]="useDepartmentApi"
+							(selectionChanged)="departmentSelectedChanges($event)"
+							[label]="t('department')">
+						</app-select>
+					</section>
+
+					<section class="flex flex-col">
+						<span>{{ t("Station") }}</span>
+						<app-select
+							[control]="myForm.controls.station"
+							#nurseStation
+							[elementId]="'nurse-station'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[setInitialValueAsDefault]="true"
+							[apiCall]="nurseStationApi"
+							(selectionChanged)="nurseStationSelectedChanges($event)"
+							[label]="t('nurse_station')">
+						</app-select>
+					</section>
+				</ng-container>
+				<ng-container *ngIf="selectedMenu === 'doctor'">
+					<section class="flex flex-col">
+						<span>{{ t("Doctor") }}</span>
+						<app-select
+							[control]="myForm.controls.doctor"
+							#surgeonSelect
+							[elementId]="'surgeon-list'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isSetDefaultValue]="true"
+							[apiCall]="surgeonListApi"
+							[label]="t('doctor')">
+						</app-select>
+					</section>
+					<section class="flex flex-col">
+						<span>{{ t("Speciality") }}</span>
+						<app-select
+							#specialiytSelect
+							[control]="myForm.controls.specialization"
+							[showCheckbox]="true"
+							[showSubscriptChip]="false"
+							[elementId]="'speciality'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isMultiple]="true"
+							[apiCall]="specializationDropdown"
+							[label]="t('speciality')">
+						</app-select>
+					</section>
+				</ng-container>
+
+				<ng-container *ngIf="selectedMenu === 'status'">
+					<section class="flex flex-col">
+						<div class="status-option">
+							<p class="text-small fw-500">{{ t("Status") }}: {{ selectedstatus.length }}/{{ statusOptions.length }}</p>
+							<div class="checkbox-group flex flex-col mb-3">
+								<span *ngFor="let items of statusOptions">
+									<input
+										class="statuschecks"
+										type="checkbox"
+										[value]="items.id"
+										(change)="onStatusChange(items)"
+										[checked]="selectedstatus.includes(items.id)" />
+									<label class="checkbox-caption tag-{{ items.label }}"> {{ items.label }}</label>
+								</span>
+							</div>
+						</div>
+					</section>
+				</ng-container>
+			</div>
+		</div>
+	</section>
+	<section class="absolute top-80 w-[88%]">
+		<div class="flex flex-row items-center justify-between w-full">
+			<div>
+				<app-button>
+					{{ t("clear selection") }}
+				</app-button>
+			</div>
+			<div>
+				<div class="py-xs px-md flex flex-row justify-end">
+					<div class="flex flex-row gap-2">
+						<app-button (clicked)="cancelClicked()" [color]="'accent'">
+							{{ t("cancel") }}
+						</app-button>
+						<app-button (clicked)="applyComboFilter()">
+							{{ t("Apply") }}
+						</app-button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+</ng-container>

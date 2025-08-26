@@ -1,0 +1,8 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+<app-patient-verify
+[isVerifyPayment]="isLoading"
+(verify)="verifyPatient()"
+(cancel)="cancelVerify()"
+[stepper]="stepper"
+></app-patient-verify>
+</ng-container>

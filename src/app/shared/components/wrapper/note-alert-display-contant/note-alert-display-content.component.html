@@ -1,0 +1,86 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="grid grid-rows-[auto_1fr] h-full">
+		<div class="p-4 shadow-sm">
+			<div class="flex justify-between items-center">
+				<div class="flex space-x-3 items-center">
+					<app-person [displayType]="'image'" [data]="noteAlertData?.personDetail || personDetail"></app-person>
+					<div class="flex flex-col">
+						<app-person class="text-body3 font-bold" [data]="noteAlertData?.personDetail || personDetail"></app-person>
+						<span class="text-accent-300 text-body3 break-all">{{
+							personDetail ? personDetail?.patientId : (noteAlertData?.personId | isEmpty)
+						}}</span>
+					</div>
+				</div>
+				<app-button (clicked)="onAddNewNoteClick()" [elementId]="'cli-add'" [color]="'accent'">
+					<app-icon [icon]="'plus'" [size]="'md'"></app-icon>
+					<span class="font-semibold">{{ t("Add") }}</span>
+				</app-button>
+			</div>
+		</div>
+		<div class="p-4 flex flex-col gap-sm overflow-auto">
+			<ng-container *ngIf="!isLoading; else loader">
+				<ng-container *ngIf="noteAlerts.length; else noRecordFound">
+					<app-card
+						*ngFor="let noteAlert of noteAlerts; let i = index"
+						[classRoot]="'p-md flex flex-col gap-sm text-accent-500 text-body3'">
+						<div class="flex flex-col gap-xs overflow-auto">
+							<div class="flex flex-col gap-xs flex-1">
+								<div class="flex justify-between items-center">
+									<div *ngIf="noteAlert.validityStartDT" class="text-accent-400 text-body3">
+										{{ noteAlert.validityStartDT | commonDate }} {{ t("To") }}
+										{{ noteAlert.validityEndDT | commonDate }}
+									</div>
+									<div class="flex items-center border-l border-hr pl-sm">
+										<app-button [variant]="'icon'" [size]="'md'" [color]="'accent'" [matMenuTriggerFor]="menuOptions">
+											<app-icon [icon]="'more'" [size]="'md'"></app-icon>
+										</app-button>
+										<mat-menu #menuOptions="matMenu" class="mat-menu-option-icon">
+											<app-button (clicked)="onEditClicked(noteAlert, i)" [variant]="'menuItem'">
+												<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+												<span>{{ t("Edit") }}</span>
+											</app-button>
+											<app-button (clicked)="onDeleteClicked(noteAlert, i)" [variant]="'menuItem'">
+												<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+												<span>{{ t("Delete") }}</span>
+											</app-button>
+											<app-button (clicked)="onNoteHistoryClick(noteAlert)" [variant]="'menuItem'">
+												<app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+												<span>{{ t("History") }}</span>
+											</app-button>
+										</mat-menu>
+									</div>
+								</div>
+								<div>
+									<p
+										class="line-clamp-4 text-body3"
+										[class.show-note-content]="noteAlert.note"
+										[innerHTML]="noteAlert.note | lineBreak | isEmpty"></p>
+									<!--<app-button (click)="showNote = !showNote" [variant]="'basic'" [size]="'sm'">{{
+										showNote ? "SHOW LESS" : "SHOW MORE"
+									}}</app-button>-->
+								</div>
+							</div>
+
+							<div class="flex items-center gap-sm justify-between">
+								<app-chip-set
+									[list]="noteAlert.priorityLabel | isEmpty"
+									[iconPrefix]="noteAlert.priorityPrefix"
+									[status]="noteAlert.priorityColor"></app-chip-set>
+								<div>
+									<app-button (clicked)="onClickAcknowledged(noteAlert)" [variant]="'basic'">
+										<app-icon [icon]="'check-circle'" [size]="'sm'"></app-icon>
+										<span>{{ t("Acknowledged") }}</span>
+									</app-button>
+								</div>
+							</div>
+						</div>
+					</app-card>
+				</ng-container>
+			</ng-container>
+		</div>
+	</div>
+</ng-container>
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+</ng-template>
+<ng-template #noRecordFound></ng-template>

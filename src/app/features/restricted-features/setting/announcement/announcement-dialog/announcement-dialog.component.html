@@ -1,0 +1,145 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-dialog
+		[title]="!!this.data.data ? t('Edit Announcement') : t('Creating Announcement')"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[icon]="'notification'"
+		[status]="'error'">
+	</app-dialog>
+	<ng-template #content>
+		<div class="space-y-2 mt-5">
+			<div class="grid grid-cols-1 gap-3">
+				<app-input-text
+					[control]="announcementForm.controls.title"
+					[label]="t('Announcement Title')"
+					[placeholder]="t('Announcement Title')"></app-input-text>
+				<app-input-textarea
+					[control]="announcementForm.controls.desc"
+					[label]="t('Announcement Description')"
+					[placeholder]="t('Announcement Description')"></app-input-textarea>
+			</div>
+			<div class="grid grid-cols-1 gap-3">
+				<h5 class="font-semibold">{{ t("Send Announcement to :") }}</h5>
+				<app-select
+					(selectionChanged)="setInstitution($event)"
+					(selectionChipRemoved)="setInstitution($event)"
+					(selectionAll)="setAllSelected($event, 'institution')"
+					[control]="announcementForm.controls.institution"
+					[apiCall]="institution"
+					[isSubscript]="false"
+					[isAsyncData]="true"
+					[isMultiple]="true"
+					[isPaginatedData]="false"
+					[pageSize]="-1"
+					[showInlineChip]="false"
+					[showSubscriptChip]="false"
+					[showHeaderTemplate]="true"
+					[showAllSelectionChip]="true"
+					[showCheckbox]="true"
+					[label]="t('Institution')"
+					[placeholder]="t('Institution')"
+					[isSearchable]="true"
+					class="w-full">
+				</app-select>
+				<app-select
+					(selectionChanged)="setDepartmentName($event)"
+					(selectionChipRemoved)="setDepartmentName($event)"
+					(selectionAll)="setAllSelected($event, 'department')"
+					[control]="announcementForm.controls.department"
+					[apiCall]="departments"
+					[isReset]="isResetDepartment"
+					[isEdit]="isEditDept"
+					[isMultiple]="true"
+					[pageSize]="-1"
+					[isPaginatedData]="false"
+					[showInlineChip]="false"
+					[showAllSelectionChip]="true"
+					[showSubscriptChip]="false"
+					[showHeaderTemplate]="true"
+					[showCheckbox]="true"
+					[isAsyncData]="true"
+					[isSubscript]="false"
+					[label]="t('Department')"
+					[placeholder]="t('Department')"
+					[isSearchable]="true"
+					[isDependent]="true"
+					class="w-full">
+				</app-select>
+				<app-select
+					(selectionChanged)="onRoleChange($event)"
+					(selectionChipRemoved)="onRoleChange($event)"
+					(selectionAll)="setAllSelected($event, 'role')"
+					[control]="announcementForm.controls.role"
+					[apiCall]="roles"
+					[isReset]="isResetRole"
+					[isEdit]="isEditRole"
+					[isAsyncData]="true"
+					[isSubscript]="false"
+					[isMultiple]="true"
+					[pageSize]="-1"
+					[isPaginatedData]="false"
+					[showAllSelectionChip]="true"
+					[showInlineChip]="false"
+					[showSubscriptChip]="false"
+					[showHeaderTemplate]="true"
+					[showCheckbox]="true"
+					[isDependent]="true"
+					[placeholder]="t('Role')"
+					[label]="t('Role')"
+					[isSearchable]="true"
+					class="w-full">
+				</app-select>
+<!--				<app-input-checkbox-->
+<!--					(selectionChanged)="onPopUpAsAnnouncemntChange($event)"-->
+<!--					[color]="'primary'"-->
+<!--					[isChecked]="!!announcementForm.controls.isAnnouncementAsPop.value"-->
+<!--					[label]="t('Announcement as a pop-up')"></app-input-checkbox>-->
+			</div>
+			<div class="grid grid-cols-1 gap-3">
+				<h5 class="font-semibold">{{ t("Announcement Date :") }}</h5>
+<!--				<div class="flex items-center">-->
+<!--					<app-input-radio-->
+<!--						(selectionChanged)="announcementTypeChange($event)"-->
+<!--						[control]="announcementForm.controls.isScheduledFor"-->
+<!--						[size]="'sm'"-->
+<!--						[isGrid]="true"-->
+<!--						[isGridCols]="2"-->
+<!--						[gridGap]="'sm'"-->
+<!--						[isRadioChipTransparent]="true"-->
+<!--						[data]="announceDateType"></app-input-radio>-->
+<!--				</div>-->
+				<!-- TODO: show this div on click of 'Scheduled for' radio button  -->
+				<ng-container >
+					<div class="grid grid-cols-2 gap-4">
+						<app-input-date
+							[control]="announcementForm.controls.startDate"
+							[label]="t('Start Date')"
+							[errorRequired]="'Date is required'"
+							[placeholder]="'Select Date'"></app-input-date>
+						<app-input-date
+							[control]="announcementForm.controls.endDate"
+							[label]="'End Date'"
+							[errorRequired]="'Date is required'"
+							[placeholder]="'Select Date'"></app-input-date>
+					</div>
+				</ng-container>
+			</div>
+		</div>
+	</ng-template>
+	<ng-template #footer>
+		<div class="flex items-center gap-4">
+			<app-button [color]="'accent'" (clicked)="onClose()">
+				<app-icon [icon]="'cancel'"></app-icon>
+				{{ t("Cancel") }}
+			</app-button>
+			<app-button
+				[color]="isInvalidForm ? 'accent' : 'primary'"
+				[isDisabled]="isInvalidForm"
+				(clicked)="onAnnounce()"
+				[isLoading]="isSaving">
+				<app-icon [icon]="'megaphone'"></app-icon>
+				{{ t("Announce") }}
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

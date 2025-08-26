@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+  <div class="col-span-2 py-xs px-md bg-highlight">
+    <app-chip-set 
+      [list]="!isFrequencyRepeat ? (serviceDay + ' ' + serviceDate) : serviceDay" 
+      [status]="serviceDayColor.get(serviceDay) ?? 'primary'"
+      [size]="'md'"> 
+    </app-chip-set>
+    <div class="flex mt-2 items-center gap-x-sm">
+      <div class="flex items-center gap-x-sm">
+        <span class="flex items-center text-body2 border-accent-200 pr-sm">
+          <span class="text-label3 text-blue-default">{{ t("service_time") }}</span>
+        </span>
+      </div>
+      <hr class="flex-1" />
+    </div>
+    <div class="items-center text-body3">
+      <ng-container *ngFor="let slot of timeSlots">
+        <div class="flex gap-xxs">
+          <app-icon [icon]="'status'" [classRoot]="'text-primary-default'"></app-icon>
+          {{ slot.start_time + " - " + slot.end_time }} <span class="text-blue-default"> {{ findTimeDiff(slot.start_time, slot.end_time) }} </span>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</ng-container>

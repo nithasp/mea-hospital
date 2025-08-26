@@ -1,0 +1,222 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+	<app-dialog
+		[icon]="'book-bed'"
+		[templateContent]="content"
+		[isDialogFooter]="true"
+		[templateFooter]="footer"
+		[title]="t('transfer_bed')"
+		[description]="t('want_to_transfer')">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<section class="description">
+			<hr />
+			<div class="flex justify-between gap-2 p-2">
+				<div class="flex gap-xs items-center">
+					<span class="text-body1 text-primary-900 font-medium"> {{ t("patient_id") }} : </span>
+					<span class="text-black">
+						{{ data.patientDetails?.patient_id }}
+					</span>
+				</div>
+				<div class="flex gap-xs items-center">
+					<span class="text-body1 text-primary-900 font-medium"> {{ t("patient_name") }} : </span>
+					<span class="text-black">
+						{{ data.patientDetails?.patient_name }}
+					</span>
+				</div>
+				<div class="flex gap-xs items-center">
+					<span class="text-body1 text-primary-900 font-medium"> {{ t("an") }} : </span>
+					<span class="text-black">
+						{{ data.patientDetails?.admission_ref }}
+					</span>
+				</div>
+			</div>
+			<app-block-info>
+				<div slotBlockTitle class="flex items-center">
+					<span>
+						{{ t("current_bed") }}
+					</span>
+					<app-chip-set
+						class="ml-2"
+						*ngIf="this.showActiveItems.value"
+						[list]="bedStatusEnum.HOLD"
+						[status]="bedStatusEnum.HOLD ? statusEnum.purple : statusEnum.cyan"
+						[size]="'md'">
+					</app-chip-set>
+				</div>
+				<section class="w-full">
+					<div class="grid grid-cols-3 gap-2 p-2">
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("hospital") }} : </span>
+							<span class="text-black">
+								{{ currentBedDetail?.room_info?.ward?.hospital_name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("building") }} : </span>
+							<span class="text-black">
+								{{ currentBedDetail?.room_info?.ward?.building_name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("floor") }} : </span>
+							<span class="text-black">
+								{{ currentBedDetail?.room_info?.ward?.floor_name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("department") }} : </span>
+							<span class="text-black">
+								{{ currentBedDetail?.room_info?.ward?.department_name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("ward") }} : </span>
+							<span class="text-black">
+								{{ currentBedDetail?.room_info?.ward?.ward_name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("nurse_station") }} : </span>
+							<span class="text-black">
+								{{ currentBedDetail?.room_info?.ward?.station_name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("room_type") }} : </span>
+							<span class="text-black">
+								{{ currentBedDetail?.room_info?.room_type?.name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("room_no") }} : </span>
+							<span class="text-black">
+								{{ currentBedDetail?.room_info?.room_number }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("bed_no") }} : </span>
+							<span class="text-black">
+								{{ currentBedDetail?.bed_no }}
+							</span>
+						</div>
+					</div>
+				</section>
+			</app-block-info>
+			<app-block-info>
+				<div slotBlockTitle>
+					<span>
+						{{ t("new_bed") }}
+					</span>
+				</div>
+
+				<section class="w-full">
+					<div class="grid grid-cols-3 gap-2 p-2">
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("hospital") }} : </span>
+							<span class="text-black">
+								{{ newBedDetail?.room_info?.ward?.hospital_name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("building") }} : </span>
+							<span class="text-black">
+								{{ newBedDetail?.room_info?.ward?.building_name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("floor") }} : </span>
+							<span class="text-black">
+								{{ newBedDetail?.room_info?.ward?.floor_name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("department") }} : </span>
+							<span class="text-black">
+								{{ newBedDetail?.room_info?.ward?.department_name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("ward") }} : </span>
+							<span class="text-black">
+								{{ newBedDetail?.room_info?.ward?.ward_name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("nurse_station") }} : </span>
+							<span class="text-black">
+								{{ newBedDetail?.room_info?.ward?.station_name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("room_type") }} : </span>
+							<span class="text-black">
+								{{ newBedDetail?.room_info?.room_type?.name }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("room_no") }} : </span>
+							<span class="text-black">
+								{{ newBedDetail?.room_info?.room_number }}
+							</span>
+						</div>
+						<div class="flex gap-xs items-center">
+							<span class="text-body1 text-primary-900 font-medium"> {{ t("bed_no") }} : </span>
+							<span class="text-black">
+								{{ newBedDetail?.bed_no }}
+							</span>
+						</div>
+					</div>
+				</section>
+			</app-block-info>
+			<app-block-info>
+				<app-input-textarea
+					[control]="inputWithValue"
+					[label]="t('transfer_note')"
+					[placeholder]="t('add_your_note_here')"
+					[isSubscript]="false"></app-input-textarea>
+				<br /><br />
+
+				<div class="flex gap-1 items-center">
+					<div class="flex flex-col">
+						<div class="flex">
+							<app-input-slide-toggle
+								[isDisabled]="data.hasHoldBed"
+								[size]="'md'"
+								[control]="showActiveItems"
+								(toggleChange)="showActiveItemToggle()"
+								[title]="t('hold_current_bed')">
+							</app-input-slide-toggle>
+							<app-icon [icon]="'info'" [popoverTriggerFor]="popover4" popoverTriggerOn="hover"></app-icon>
+						</div>
+						<app-flag
+							*ngIf="data.hasHoldBed"
+							[icon]="'info'"
+							[status]="'error'"
+							[title]="'Disabled - Hold Bed exists'"></app-flag>
+					</div>
+
+					<app-popover
+						#popover4="popover"
+						[fixedWidth]="250"
+						[isCustomHTML]="true"
+						[focusTrapAutoCaptureEnabled]="false"
+						[position]="['below', 'center']"
+						[classList]="'popover-radius-md'">
+						<span> {{ t("once_open_bedhold") }} </span>
+					</app-popover>
+				</div>
+			</app-block-info>
+			<hr />
+		</section>
+	</ng-template>
+
+	<ng-template #footer>
+		<app-button [type]="'button'" (clicked)="onClose()" [variant]="'stroked'">
+			<span>{{ t("Cancel") }}</span>
+		</app-button>
+		<app-button [color]="'primary'" (clicked)="onTransfer()" [isLoading]="isLoading">
+			<span>{{ t("Transfer") }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

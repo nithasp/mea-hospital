@@ -1,0 +1,112 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Medical Record Management") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Medical Record Management') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<div class="flex flex-col gap-md">
+				<app-card [classRoot]="'p-4'">
+					<div class="grid grid-cols-4 gap-sm">
+						<app-select
+							[apiCall]="patientIds"
+							[control]="medicalRecordMgmtRequestForm.controls.patientId"
+							[elementId]="'req-doc-patid'"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[isRequired]="true"
+							[placeholder]="t('Request Patient ID')"
+							class="w-full">
+						</app-select>
+						<!-- <app-input-text
+							[control]="medicalRecordMgmtRequestForm.controls.requestId"
+							[elementId]="'req-doc-reqid'"
+							[label]="t('Request ID (Nurse)')"></app-input-text> -->
+						<app-input-textarea
+							[control]="medicalRecordMgmtRequestForm.controls.note"
+							[elementId]="'req-doc-note'"
+							[label]="t('Note 1111')"
+							class="col-span-2"></app-input-textarea>
+						<app-select
+							(selectionChanged)="institutionSelection($event)"
+							[apiCall]="institution"
+							[elementId]="'req-doc-ins'"
+							[control]="medicalRecordMgmtRequestForm.controls.institutionId"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[placeholder]="t('Request Hospital')"
+							class="w-full">
+						</app-select>
+						<app-select
+							(selectionChanged)="departmentSelection($event)"
+							[control]="medicalRecordMgmtRequestForm.controls.departmentId"
+							[apiCall]="departments"
+							[isAsyncData]="true"
+							[elementId]="'req-doc-dept'"
+							[isReset]="resetDepartmentFlag"
+							[isSearchable]="true"
+							[isDependent]="true"
+							[placeholder]="t('Request Department')"
+							class="w-full">
+						</app-select>
+						<app-select
+							(selectionChanged)="stationSelection($event)"
+							[control]="medicalRecordMgmtRequestForm.controls.stationId"
+							[apiCall]="station"
+							[isAsyncData]="true"
+							[isReset]="resetStationFlag"
+							[isSearchable]="true"
+							[elementId]="'req-doc-stn'"
+							[isDependent]="true"
+							[placeholder]="t('Request station')"
+							class="w-full">
+						</app-select>
+						<!-- <app-input-date
+							[control]="medicalRecordMgmtRequestForm.controls.startDate"
+							[label]="t('Start Date')"
+							[elementId]="'req-doc-srt-dt'"></app-input-date>
+						<app-input-date
+							[control]="medicalRecordMgmtRequestForm.controls.endDate"
+							[label]="t('End Date')"></app-input-date> -->
+						<div class="col-start-1 col-span-2">
+							<div class="flex flex-col">
+								<app-input-radio
+									(selectionChanged)="requestReturnSelection($event)"
+									[data]="requestReturnData"
+									[isGrid]="true"
+									[elementId]="'req-doc-req-tp'"
+									[isGridCols]="2"
+									[gridGap]="'sm'"></app-input-radio>
+								<!--				<app-input-radio-->
+								<!--					(selectionChanged)="ipdSelectionChange($event)"-->
+								<!--					[control]="medicalRecordMgmtRequestForm.controls.ipdTypeId"-->
+								<!--					[data]="ipdData"-->
+								<!--					[isGrid]="true"-->
+								<!--					[isGridCols]="2"></app-input-radio>-->
+							</div>
+						</div>
+					</div>
+				</app-card>
+				<div class="flex items-center justify-end gap-cta">
+					<app-button (clicked)="medicalRecordMgmtRequestForm.reset()" [elementId]="'mod-can'" [variant]="'basic'">
+						<app-icon [icon]="'cancel'"></app-icon>
+						<span>{{ t("Cancel") }}</span>
+					</app-button>
+					<app-button
+						(clicked)="addRequest()"
+						[elementId]="'mod-save'"
+						[isDisabled]="isProcessing"
+						[isLoading]="isProcessing"
+						[type]="'submit'">
+						<span>{{ t("Submit") }}</span>
+						<app-icon [icon]="'check'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+			<router-outlet></router-outlet>
+
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

@@ -1,0 +1,66 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-form-action-wrapper
+		(formAdded)="addNewForm($event)"
+		(formReset)="resetForm()"
+		[group]="teamsFormGroup"
+		[validatorFnConfig]="staffFormValue"
+		[showAddMoreOption]="true">
+		<ng-container ngProjectAs="[form]">
+			<form [formGroup]="teamsFormGroup">
+				<div class="grid grid-cols-4 gap-form">
+					<app-institution-type-wrapper
+						[parentMsoTypeId]="teamsFormGroup.controls.parentMsoTypeId"
+						[parentMsoTypeLabel]="teamsFormGroup.controls.parentMsoTypeLabel"
+						[institutionId]="teamsFormGroup.controls.institutionId"
+						[institutionIdLabel]="teamsFormGroup.controls.institutionLabel"
+						[isEditMode]="true"
+						[disableHospitalSelect]="currentInstituionType === 'Company'"
+						[pageConfig]="pageConfig"
+						(institutionChanged)="onInstitutionChange($event)"
+						(institutionTypeChanged)="onInstitutionTypeChange($event)"
+						class="col-span-2"></app-institution-type-wrapper>
+					<app-select
+						#teamSelect
+						[elementId]="'user-teams-selector'"
+						[isAsyncData]="true"
+						[label]="t('Team')"
+						[apiCall]="getTeams"
+						[isReset]="teamsFlag"
+						[placeholder]="t('Team(s)')"
+						[isRequired]="false"
+						[isMultiple]="false"
+						[notFoundText]="selectInstitutionMessage"
+						[control]="teamsFormGroup.controls.teamId"
+						(selectionChanged)="onTeamsChanged($event)"
+						class="w-full">
+					</app-select>
+				</div>
+			</form>
+		</ng-container>
+	</app-form-action-wrapper>
+
+	<div class="flex gap-md flex-wrap mt-3">
+		<div class="w-[120px] flex-shrink-0" *ngFor="let teamDetails of locallyAssignedTeams; let i = index">
+			<app-block-info-detail [isElevated]="false" [size]="'sm'">
+				<div class="flex flex-col">
+					<strong class="text-accent-500">{{ teamDetails.teamLabel | isEmpty }}</strong>
+					<p
+						class="text-muted text-body3 text-ellipsis whitespace-nowrap w-16 overflow-hidden"
+						[matTooltip]="teamDetails.institutionLabel | isEmpty">
+						{{ teamDetails.institutionLabel | isEmpty }}
+					</p>
+				</div>
+				<div slotCardAction class="ml-xxs">
+					<app-progress-status-wrapper
+						[errorMessage]="teamDetails.errorMessage"
+						[isSaved]="teamDetails.isSaved"
+						[isSaving]="teamDetails.isSaving">
+						<app-button (clicked)="removeMaintenanceDetail(teamDetails, i)" [color]="'warn'" [variant]="'icon'">
+							<app-icon [icon]="'delete'"></app-icon>
+						</app-button>
+					</app-progress-status-wrapper>
+				</div>
+			</app-block-info-detail>
+		</div>
+	</div>
+</ng-container>

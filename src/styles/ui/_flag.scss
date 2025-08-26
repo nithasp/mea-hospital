@@ -1,0 +1,50 @@
+:root {
+	// [Status colors]
+	@each $status in $alert-status {
+		.status-#{$status} {
+			--status-bg-lighter: var(--status-#{$status}-bg-default);
+			--status-fg-default: var(--status-#{$status}-fg-default);
+			--status-fg-darker: var(--status-#{$status}-fg-darker);
+		}
+	}
+	// [flag]
+	.flag-root {
+		@apply flex flex-wrap items-center justify-between space-x-xs w-full rounded;
+		padding: var(--flag-padding);
+		background-color: var(--status-bg-lighter);
+		color: var(--status-fg-default);
+
+		&.status-danger,
+		&.status-error {
+			box-shadow: 2px 0 0 0 var(--status-fg-default) inset;
+		}
+
+		&.status-info {
+			color: var(--accent-500);
+			box-shadow: 2px 0 0 0 var(--primary-default) inset;
+		}
+
+		&.size-lg {
+			padding: var(--flag-lg-padding);
+			height: 36px;
+		}
+
+		& .icon-status-info {
+			color: var(--primary-default);
+		}
+
+		&.status-warning {
+			background-color: var(--yellow-200);
+			box-shadow: 2px 0 0 0 var(--yellow-default) inset;
+		}
+
+		&.status-yellow {
+			background-color: var(--yellow-100);
+			box-shadow: 2px 0 0 0 var(--yellow-default) inset;
+		}
+
+		&.status-error {
+			box-shadow: 2px 0 0 0 var(--warn-default) inset;
+		}
+	}
+}

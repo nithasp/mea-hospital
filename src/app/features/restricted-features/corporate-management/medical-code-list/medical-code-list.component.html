@@ -1,0 +1,116 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("medical_code_list") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('corporate_management'), url: ['../medical-code-list'] },
+						{ label: t('medical_code_list') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<app-error-handler (reloadPage)="loadMedicalCodeParentList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<div class="flex items-center">
+							<app-page-filters
+								(filtersChanged)="handleFilters($event)"
+								[filterConfig]="filterConfig"
+								[filterFormData]="sessionFilterData"
+								(filtersEmpty)="isFilterEmpty = $event"
+								[listingTileEnum]="listingTileEnum.CORPORATE_MANAGMENT_MEDICAL_CODE">
+							</app-page-filters>
+							<div class="mx-2">
+								<app-input-slide-toggle
+									[control]="showIsActive"
+									[title]="t('show_active_status_only')"
+									(toggleChange)="isShowActiveList()"></app-input-slide-toggle>
+							</div>
+						</div>
+						<div class="card-cta">
+							<app-button (clicked)="openMedicalCodeParentModal(false)" [color]="'primary'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("add_code_list") }}</span>
+							</app-button>
+						</div>
+					</div>
+
+					<app-generic-table
+						[cellTemplate]="{
+							status: statusTemplate,
+							action: viewActionTemplate,
+						}"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="medicalCodeParentList"
+						[isFilterEmpty]="isFilterEmpty"
+						[isResultItemCountVisible]="true"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[length]="totalItems"
+						[pageIndex]="pageNumber - 1">
+					</app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+		<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+			<app-chip-status
+				[size]="'md'"
+				[activeStatusIcon]="'status'"
+				[activeStatusIconShow]="true"
+				[activeStatusText]="row.is_active == 1 ? t('active') : t('inactive')"
+				[activeStatus]="row.is_active == 1 ? statusEnum.active : statusEnum.inactive"
+				[isClickable]="false"></app-chip-status>
+		</ng-template>
+
+		<ng-template #viewActionTemplate let-col="colDef" let-index="index" let-row>
+			<div class="flex gap-2 items-center">
+				<app-button
+					[isDisabled]="row.is_active == -1"
+					(clicked)="onViewActionClick(row)"
+					[size]="'sm'"
+					[color]="'accent'">
+					<app-icon [icon]="'plan-details'"></app-icon>
+					<span>{{ t("view") }}</span>
+				</app-button>
+				<app-button
+					[isDisabled]="row.is_active == -1"
+					(clicked)="this.openChildList(row.id, row.code_name)"
+					[size]="'sm'"
+					[color]="'primary'">
+					<span>{{ t("list") }}</span>
+					<app-icon [icon]="'arrow-right'"></app-icon>
+				</app-button>
+				<app-button
+					[isDisabled]="row.is_active == -1"
+					*ngIf="row.is_active != -1"
+					[color]="'primary'"
+					[matMenuTriggerFor]="menuOptions"
+					[variant]="'icon'">
+					<app-icon [icon]="'more'"></app-icon>
+				</app-button>
+				<mat-menu #menuOptions="matMenu">
+					<app-button [variant]="'menuItem'" (clicked)="openMedicalCodeParentModal(true, row.id)">
+						<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500">{{ t("Edit") }}</span>
+					</app-button>
+
+					<app-button [variant]="'menuItem'" (clicked)="viewHistoryLog(row.id)">
+						<app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500">{{ t("history_log") }}</span>
+					</app-button>
+				</mat-menu>
+			</div>
+		</ng-template>
+	</app-page-layout-base>
+</ng-container>
+
+<div>
+	<app-medical-code-parent-view
+		#medicalCodeParentViewComponent
+		(drawerActionButtons)="medicalCodeViewActionEvent($event)"></app-medical-code-parent-view>
+	<app-history-log #historyLogComponent></app-history-log>
+</div>

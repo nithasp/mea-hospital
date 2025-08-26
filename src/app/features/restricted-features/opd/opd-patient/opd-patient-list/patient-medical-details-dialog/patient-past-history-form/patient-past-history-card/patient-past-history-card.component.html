@@ -1,0 +1,81 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-container *ngIf="formData?.length">
+		<ng-container *ngIf="mode === 'view'; else showLocalData">
+			<div class="mb-sm" *ngFor="let ChronicDiseaseData of formData">
+				<div class="flex flex-col space-y-sm">
+					<div class="border border-accent-200 rounded-sm p-sm">
+						<div class="border-b border-background pb-xs flex justify-between items-center">
+							<div class="">
+								<div class="text-label3 text-accent-500">{{ ChronicDiseaseData.title | isEmpty }}</div>
+							</div>
+							<div class="flex justify-between gap-xs items-center">
+								<div class="text-label3 text-accent-400">
+									{{ ChronicDiseaseData?.month | commonDate : "MMMM" | isEmpty }}
+									{{ ChronicDiseaseData?.year | isEmpty }}
+								</div>
+							</div>
+						</div>
+
+						<div class="pt-xs">
+							<span class="text-body3 text-accent-500">{{ ChronicDiseaseData.note | isEmpty }}</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</ng-container>
+
+		<ng-template #showLocalData>
+			<div class="grid gap-4" [ngClass]="{ 'grid-cols-1': formData.length === 1, 'grid-cols-2': formData.length > 1 }">
+				<div *ngFor="let ChronicDiseaseData of formData; let index = index">
+					<div class="flex flex-col space-y-sm">
+						<div class="border border-accent-200 rounded-sm p-sm shadow-sm">
+							<div class="border-b border-background pb-xs flex justify-between items-center">
+								<div class="">
+									<div class="text-label3 text-accent-500">{{ ChronicDiseaseData.title | isEmpty }}</div>
+								</div>
+								<div class="flex justify-between gap-xs items-center">
+									<div class="text-label3 text-accent-400">
+										{{ ChronicDiseaseData.month | commonDate : "MMMM" | isEmpty }}
+										{{ ChronicDiseaseData.year | isEmpty }}
+									</div>
+									<app-button [color]="'accent'" [variant]="'icon'" [matMenuTriggerFor]="menuOptions" [size]="'sm'">
+										<app-icon [icon]="'more'"></app-icon>
+									</app-button>
+									<mat-menu #menuOptions="matMenu">
+										<app-button
+											[variant]="'menuItem'"
+											[size]="'sm'"
+											(clicked)="onEditClicked(index, ChronicDiseaseData)">
+											<app-icon [icon]="'edit'" [size]="'sm'" class="text-primary-default"></app-icon>
+											<span class="text-accent-500 font-medium">{{ t("Edit") }}</span>
+										</app-button>
+										<app-button
+											[variant]="'menuItem'"
+											[color]="'warn'"
+											[size]="'md'"
+											(clicked)="onDeleteClicked(index)">
+											<app-icon [icon]="'delete'" [size]="'sm'" class="text-primary-default"></app-icon>
+											<span class="text-accent-500 font-medium">{{ t("Delete") }}</span>
+										</app-button>
+									</mat-menu>
+								</div>
+							</div>
+
+							<div class="pt-xs">
+								<span class="text-body3 text-accent-500">{{ ChronicDiseaseData.note | isEmpty }}</span>
+							</div>
+							<app-entity-updated-at-info
+								class="block mt-xs"
+								[borderColor]="'border-transparent'"
+								[isHorizontalSmall]="true"
+								[isVerticalSmall]="true"
+								[updatedAt]="ChronicDiseaseData.updatedAt"
+								[updatedBy]="ChronicDiseaseData.updatedBy"></app-entity-updated-at-info>
+						</div>
+					</div>
+				</div>
+			</div>
+		</ng-template>
+		<hr class="gap-primary" />
+	</ng-container>
+</ng-container>

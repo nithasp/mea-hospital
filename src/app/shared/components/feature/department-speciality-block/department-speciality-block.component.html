@@ -1,0 +1,31 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Speciality/Subspeciality") }}</div>
+		<div *ngIf="isEditMode" slotBlockCta>
+			<app-button (clicked)="openSpecialityModal(false)" [elementId]="'dep-spe-add'" variant="icon">
+				<app-icon [icon]="'add-new'"></app-icon>
+			</app-button>
+		</div>
+		<div class="flex flex-col gap-sm">
+			<ng-container *ngIf="isEditMode; else showSpecialityForm">
+				<ng-container *ngIf="!isLoading; else loader">
+					<app-department-speciality-table
+						[elementId]="'dep-spe'"
+						(editClicked)="editClickHandler($event)"
+						(deleteClicked)="deleteClickHandler($event)"
+						(specialtyStatusChanged)="updateSpecialtyStatus($event)"
+						[viewData]="savedSpecialities"
+						mode="view"></app-department-speciality-table>
+				</ng-container>
+			</ng-container>
+			<ng-template #showSpecialityForm>
+				<app-department-speciality-form
+					[savedSpecialities]="savedSpecialities"
+					[showAddMoreOption]="true"></app-department-speciality-form>
+			</ng-template>
+		</div>
+	</app-block-info>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

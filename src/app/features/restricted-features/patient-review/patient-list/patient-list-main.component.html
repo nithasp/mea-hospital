@@ -1,0 +1,164 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Patient List") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Patient List') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<div slotPageSubHeader class="mb-sm">
+
+        <div class="grid grid-rows-[1fr_auto] h-full overflow-auto" [ngClass]="{ 'gap-md': this.isRowSelectable }">
+          <div class="h-full overflow-auto">
+            <app-card [classRoot]="'card-table'">
+              <div class="card-top-bar">
+                <app-page-filters-compact
+                  [filterConfig]="filterConfig"
+                  (filtersEmpty)="handleIsFilterEmpty($event)"
+                  (filtersChanged)="handleFilters($event)"
+                  [filterFormData]="sessionFilterData">
+                </app-page-filters-compact>
+              </div>
+              <app-customize-table
+                [cellTemplate]="{
+                  firstLastName: nameTemplate,
+                  citizenPassportId: citizenPassportTemplate,
+                  dob: dobUnknownTemplate,
+                  age: ageTemplate,
+                  paymentType: paymentTypeTemplate,
+                  id: patientIdTemplate,
+                  action: actionTemplate
+                }"
+                [isLoading]="isLoading"
+                [emptyBlockTitle]="t('Search a patient to view patient medical record')"
+                [isAsyncData]="false"
+                [hasSelectedRows]="true"
+                [columns]="columns"
+                [isFilterEmpty]="isFilterEmpty"
+                [totalItems]="totalItems"
+                [data]="patientList"
+                [getAlertNoteCount]="true"
+                [pageIndex]="pageNumber - 1"
+                [tableConfig]="allPatientListTableConfig()"
+                (pageChanged)="pageChanged($event)"
+                (sortChanged)="sortChanged($event)"
+                [triggerObs]="triggerObs"
+                [userPreferenceEnum]="userPreferenceEnum.PATIENT_REVIEW_PATIENTS_LISTING"
+                class="h-full overflow-auto">
+              </app-customize-table>
+            </app-card>
+          </div>
+        </div>
+			</div>
+			<router-outlet></router-outlet>
+		</app-page>
+
+    <ng-template #nameTemplate let-col="colDef" let-index="index" let-row>
+      <div class="flex items-center justify-between">
+        <app-person
+          [isConceal]="row.isConcealPatient"
+          [showTooltip]="true"
+          [data]="row"
+          [titleStyleClass]="'whitespace-nowrap'"
+          class="max-w-[240px] flex-grow-0"></app-person>
+        <div class="flex gap-x-xs items-end">
+          <app-button [variant]="'icon'" [size]="'sm'" (clicked)="patientDetailsDialog(row)">
+            <app-icon [icon]="'eye-open'" [size]="'sm'"></app-icon>
+          </app-button>
+        </div>
+      </div>
+    </ng-template>
+
+    <ng-template #dobUnknownTemplate let-col="colDef" let-index="index" let-row>
+      <div class="flex items-center gap-base">
+        <span class="whitespace-nowrap">{{ row.dob | commonDate | concealPatientInfo : row | isEmpty }}</span>
+        <app-text-badge
+          *ngIf="row.isBirthdayUnknown"
+          [status]="'error'"
+          [isRounded]="true"
+          [size]="'md'"
+          [tooltip]="t('Unknown')"
+          [tooltipPosition]="'above'">
+          <app-icon [icon]="'info'" [size]="'xs'"></app-icon>
+        </app-text-badge>
+      </div>
+    </ng-template>
+
+    <ng-template #patientIdTemplate let-col="colDef" let-index="index" let-row>
+      <span>{{ row.patientId | isEmpty }}</span>
+    </ng-template>
+
+    <ng-template #paymentTypeTemplate let-col="colDef" let-index="index" let-row>
+      <app-chip-set
+        [isClickable]="false"
+        [list]="row.paymentTypeChips"
+        [isConcealPatient]="row.isConcealPatient"
+        (chipItemClicked)="openPaymentTypeDetailDialog($event, row)"
+        size="md"
+        [isWrap]="false"></app-chip-set>
+    </ng-template>
+
+    <ng-template #citizenPassportTemplate let-col="colDef" let-index="index" let-row>
+      <div>
+        <span
+          >{{ row.citizenId | concealPatientInfo : row | isEmpty }} <br />
+          {{ row.passport | concealPatientInfo : row | isEmpty }}
+        </span>
+      </div>
+    </ng-template>
+
+    <app-popover #mergePatientLogsPopover="popover" [classList]="'popover-form-field popover-table-detail'">
+      <ng-template popoverContent let-data="data">
+        <div class="bg-background px-xs py-xxs">
+          <span class="text-muted text-body4 font-bold">{{ t("Merged") }}</span>
+        </div>
+        <div class="p-xs">
+          <span class="text-body4">{{ t("Last updated by") }}</span>
+          <app-person
+            [nameDisplayType]="'firstLastName'"
+            [data]="data.mergePatientUpdatedBy"
+            [titleStyleClass]="'text-body4 font-semibold'">
+          </app-person>
+          <span class="text-body4">{{ t("on ") }}</span>
+          <span class="text-body4"
+            ><strong>{{ data.mergePatientUpdatedAt }}</strong></span
+          >
+          <div class="mt-xs">
+            <app-note-alert
+              [title]="t('View log')"
+              [isButton]="true"
+              [isMergeHistoryLog]="true"
+              [allowVisitRestriction]="false"
+              [personDetail]="data"
+              [isViewHistoryLog]="true"
+              [historyType]="historyLogEnum.MERGE_PATIENT"
+              [organizationId]="organizationId"
+              [personId]="data?.idUlid"></app-note-alert>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template #ageTemplate let-col="colDef" let-index="index" let-row>
+        <app-age-info
+          [isTitleVisible]="false"
+          [displayFormat]="ageDisplayFormatEnum.YEAR_ONLY"
+          [dob]="row.dob"
+          [isConceal]="row.isConcealPatient"
+          [isNowrap]="true"></app-age-info>
+      </ng-template>
+
+	    <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+        <app-button
+          [color]="'primary'"
+          [isDisabled]="!row.patientVisitIdUlid"
+          [size]="'sm'"
+          (clicked)="navigateToPatientData(row)">
+          <span class="font-semibold">{{ t("View") }}</span>
+        </app-button>
+      </ng-template>
+
+    </app-popover>
+	</app-page-layout-base>
+
+</ng-container>

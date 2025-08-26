@@ -1,0 +1,38 @@
+<ng-container *transloco="let t; read: 'facilityResource'">
+	<app-card [classRoot]="'generic-table !max-h-[calc(54vh)] !flex'">
+		<app-generic-form-table
+			[class]="'!max-h-[calc(47vh)] overflow-auto'"
+			[isLoading]="isLoading"
+			[columns]="columns"
+			[rawData]="formValues"
+			[formData]="rowsData"
+			[showPaginator]="true"
+			[cellTemplate]="{
+           runId: idTemplate,
+           servicePointNameEng: nameTemplate,
+           servicePointNameThai: nameTemplate,
+      }">
+		</app-generic-form-table>
+	</app-card>
+
+	<ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+		<span>{{ index + 1 }}</span>
+	</ng-template>
+
+	<ng-template #nameTemplate let-col="colDef" let-index="index" let-row>
+		<div *ngIf="isEditMode; else readOnly">
+			<app-input-text
+				[size]="'sm'"
+				[class]="'w-full'"
+				[elementId]="'required-qty'"
+				[classField]="'inc-dec-name w-full'"
+				[control]="row.get(col.fieldId)"
+				[isRequired]="true"
+				[isSubscript]="true">
+			</app-input-text>
+		</div>
+		<ng-template #readOnly>
+			{{ row.get(col.fieldId).value }}
+		</ng-template>
+	</ng-template>
+</ng-container>

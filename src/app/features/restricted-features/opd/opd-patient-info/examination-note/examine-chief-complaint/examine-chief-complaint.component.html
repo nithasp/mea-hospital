@@ -1,0 +1,121 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="bg-card" [formGroup]="examinationNoteForm">
+		<app-block-info [isCustomContent]="true">
+			<div slotBlockTitle>{{ t("chief_complaint_illness") }} :</div>
+			<div *ngIf="isViewOnly; else view">
+				<div class="flex">
+					<div class="p-4 w-full">
+            <span class="text-body3 text-accent-400">{{ t("chief_complaint") }} :</span>
+						<div *ngFor="let each of complaintNotesArrayValues; let ind = index">
+							<div class="flex flex-col py-2">
+								<span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.chief_complaint }}</span>
+							</div>
+							<app-update-at-info-v2
+								[border]="'!px-0'"
+								[updatedAt]="each.updated_at"
+								[updatedBy]="each.updated_by_name"></app-update-at-info-v2>
+						</div>
+					</div>
+
+					<div class="p-4 w-full">
+            <span class="text-body3 text-accent-400">{{ t("present_illness") }} :</span>
+						<div *ngFor="let each of complaintNotesArrayValues; let ind = index">
+							<div class="flex flex-col py-2">
+								<span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.present_illness }}</span>
+							</div>
+							<app-update-at-info-v2
+								[border]="'!px-0'"
+								[updatedAt]="each.updated_at"
+								[updatedBy]="each.updated_by_name"></app-update-at-info-v2>
+						</div>
+					</div>
+				</div>
+				<div class="multiple-entry-btn p-4" *ngIf="!isLoggedUserHaveComplaintNotes && !complaintNoteFormArray.length">
+					<span class="border-l-2 border-accent-200 h-6"></span>
+					<app-button [color]="'accent'" (clicked)="addComplaintNoteFormControl()">
+						<app-icon [icon]="'plus'"></app-icon>
+						<span>{{ t("add") }}</span>
+					</app-button>
+				</div>
+			</div>
+			<ng-template #view>
+				<div class="flex">
+          <div class="p-4 w-full">
+            <span class="text-body3 text-accent-400">{{ t("chief_complaint") }} :</span>
+						<div *ngFor="let each of filteredComplaintNotes; let ind = index">
+							<div class="flex flex-col py-2">
+								<span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.chief_complaint }}</span>
+							</div>
+							<app-update-at-info-v2
+								[border]="'!px-0'"
+								[updatedAt]="each.updated_at"
+								[updatedBy]="each.updated_by_name"></app-update-at-info-v2>
+						</div>
+						<div *ngIf="complaintNoteFormArray.length">
+							<app-search-shortcut
+								[shortcutType]="shortcutEnum.CHIEF_COMPLAINT"
+								[isManageSize]="false"
+								[compactMode]="true"
+								[title]="t('Search Shortcut')"
+								(shortcutNoteClick)="onComplaintNoteClick($event, 'CHIEF_COMPLAINT')">
+							</app-search-shortcut>
+							<div class="w-full">
+								<app-input-textarea
+									[control]="getComplaintFormControlByIndex(0, 'chief_complaint')"
+									[maxLength]="300"
+									[label]="t('chief_complaint')"
+									[rows]="5"
+									[placeholder]="t('enter_chief_complaint')"></app-input-textarea>
+							</div>
+							<app-update-at-info-v2
+								[border]="'!px-0'"
+								[updatedAt]="loggedUserComplaintNotes?.updated_at"
+								[updatedBy]="loggedUserComplaintNotes?.updated_by_name"></app-update-at-info-v2>
+						</div>
+					</div>
+
+					<div class="p-4 w-full">
+            <span class="text-body3 text-accent-400">{{ t("present_illness") }} :</span>
+						<div *ngFor="let each of filteredComplaintNotes; let ind = index">
+							<div class="flex flex-col py-2">
+								<span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.present_illness }}</span>
+							</div>
+							<app-update-at-info-v2
+								[border]="'!px-0'"
+								[updatedAt]="each.updated_at"
+								[updatedBy]="each.updated_by_name"></app-update-at-info-v2>
+						</div>
+						<div *ngIf="complaintNoteFormArray.length">
+							<app-search-shortcut
+								[shortcutType]="shortcutEnum.PRESENT_ILLNESS"
+								[isManageSize]="false"
+								[compactMode]="true"
+								[title]="t('Search Shortcut')"
+								(shortcutNoteClick)="onComplaintNoteClick($event, 'PRESENT_ILLNESS')">
+							</app-search-shortcut>
+							<div class="w-full">
+								<app-input-textarea
+									[control]="getComplaintFormControlByIndex(0, 'present_illness')"
+									[maxLength]="300"
+									[label]="t('present_illness')"
+									[rows]="5"
+									[placeholder]="t('enter_present_illness')"></app-input-textarea>
+							</div>
+							<app-update-at-info-v2
+								[border]="'!px-0'"
+								[updatedAt]="loggedUserComplaintNotes?.updated_at"
+								[updatedBy]="loggedUserComplaintNotes?.updated_by_name"></app-update-at-info-v2>
+						</div>
+					</div>
+				</div>
+				<div class="multiple-entry-btn p-4" *ngIf="!isLoggedUserHaveComplaintNotes && !complaintNoteFormArray.length">
+					<span class="border-l-2 border-accent-200 h-6"></span>
+					<app-button [color]="'accent'" (clicked)="addComplaintNoteFormControl()">
+						<app-icon [icon]="'plus'"></app-icon>
+						<span>{{ t("add") }}</span>
+					</app-button>
+				</div>
+			</ng-template>
+		</app-block-info>
+	</div>
+</ng-container>

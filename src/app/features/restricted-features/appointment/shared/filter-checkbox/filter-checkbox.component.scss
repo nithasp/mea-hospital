@@ -1,0 +1,81 @@
+.filter-wrapper {
+	position: relative;
+	font-size: 12px;
+	width: fit-content;
+
+	.text-accent-500 {
+		font-weight: 500;
+	}
+}
+
+.filter-button {
+	width: auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid #ebebeb;
+	border-radius: 4px;
+	height: 32px;
+	padding: 0.5rem;
+
+	.icon-filter {
+		height: 20px;
+		filter: invert(46%) sepia(45%) saturate(2212%) hue-rotate(173deg) brightness(101%) contrast(107%);
+	}
+
+	.badge {
+		align-items: center;
+		width: 22px;
+		height: 18px;
+		border-radius: 4px;
+		background-color: #f5fcff;
+		color: #00a8ff;
+		font-size: 12px;
+	}
+
+	&:hover,
+	&.active {
+		background-color: #f5fcff;
+		border-color: #00a8ff;
+	}
+}
+
+.checkbox-filter {
+	top: 33px;
+	left: 0;
+	width: 250px;
+	cursor: pointer;
+	position: absolute;
+	background: #ffffff;
+	height: fit-content;
+	box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1), 0px 4px 6px -2px rgba(0, 0, 0, 0.05);
+	border-radius: 8px;
+	z-index: 103;
+
+	a {
+		color: #00a8ff;
+	}
+}
+
+.list-option {
+	padding: 0.5rem;
+}
+
+.filter-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0.5rem;
+
+	span {
+		font-size: 12px;
+	}
+}
+
+.label {
+	width: 180px !important;
+	border-radius: 4px;
+	font-size: 12px;
+	padding: 0.5rem;
+	background: #f4f4f4;
+}

@@ -1,0 +1,206 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+	<ng-container *ngIf="supplierForm?.controls as controls">
+		<h1 class="text-h7 text-primary-900 col-span-full">{{ t("promotion_criteria") + " : " }}</h1>
+
+		<section class="grid grid-cols-8 gap-4 col-span-full">
+			<ng-container *ngFor="let promotionForm of supplierForm.controls.promotions.controls; index as promotionIndex">
+				<ng-container *ngIf="promotionForm.controls as controls">
+					<div class="grid grid-cols-10 gap-2 col-span-full">
+						<app-select
+							class="col-span-2"
+							[elementId]="'promotion-type-select-' + promotionIndex"
+							[options]="promotionTypeOptions"
+							[control]="controls.promotionTypeId"
+							[isSearchable]="false"
+							[isClearable]="true"
+							[isAsyncData]="false"
+							[isSubscript]="false"
+							[placeholder]="t('promotion_type', { index: promotionIndex + 1 }) + ' : '"
+							(selectionChanged)="onPromotionTypeChanges(promotionIndex, $event)">
+						</app-select>
+
+						<div class="col-span-4 flex flex-col justify-top relative">
+							<label for="payment-methods-{{ promotionIndex }}" class="text-body3 text-accent-400 absolute top-[-12px]">
+								{{ t("payment_method") + " : " }}
+							</label>
+							<div id="payment-methods-{{ promotionIndex }}" class="inline-flex items-center gap-4">
+								<ng-container
+									*ngFor="let paymentMethodForm of controls.paymentMethods.controls; index as paymentMethodIndex">
+									<app-input-checkbox
+										class="whitespace-nowrap"
+										[elementId]="'priority-type-' + paymentMethodIndex"
+										[control]="paymentMethodForm.controls.checked"
+										[label]="t(paymentMethodForm.value.metaData!.value + '')"></app-input-checkbox>
+								</ng-container>
+							</div>
+						</div>
+						<ng-container *ngIf="promotionForm.controls.promotionTypeId.value">
+							<ng-container *ngIf="selectedPromotionTypes[promotionIndex] === 'Discount'; else default">
+								<div class="col-span-3 inline-flex items-center gap-4">
+									<app-input-text
+										[maskPattern]="'999999.99'"
+										[isSubscript]="false"
+										[control]="controls.minimumValue"
+										[label]="t('minimum_value_baht') + ' : '"
+										[placeholder]="t('input_number')"
+										[isRequired]="true"></app-input-text>
+
+									<div class="col-span-2 inline-flex items-center gap-4">
+										<app-input-text
+											class="flex-grow"
+											[maskPattern]="'999999.99'"
+											[isSubscript]="false"
+											[control]="controls.discountRate"
+											[label]="t('discount_rate') + ' : '"
+											[placeholder]="t('input_number')"
+											[isRequired]="true"></app-input-text>
+										<app-button
+											*ngIf="supplierForm.controls.promotions.controls.length > 1"
+											[color]="'accent'"
+											[size]="'sm'"
+											(clicked)="onDeletePromotion(promotionIndex)">
+											<app-icon [icon]="'cross'" [size]="'xs'"></app-icon>
+										</app-button>
+									</div>
+								</div>
+							</ng-container>
+
+							<ng-template #default>
+								<app-input-text
+									[maskPattern]="'999999.99'"
+									[isSubscript]="false"
+									[control]="controls.minimumQuantity"
+									[label]="t('minimum_quantity_sku') + ' : '"
+									[placeholder]="t('input_number')"
+									[isRequired]="true"></app-input-text>
+
+								<div class="grid grid-cols-5 col-span-3 gap-x-2 gap-y-4">
+									<ng-container
+										*ngFor="
+											let freeItemForm of controls.freeItems.controls;
+											index as freeItemIndex;
+											let isLast = last;
+											let isFirst = first
+										">
+										<app-select
+											class="col-span-2"
+											[apiCallV2]="itemNameListApi"
+											[isV2Apis]="true"
+											[elementId]="'free-item-select-' + freeItemIndex"
+											[control]="freeItemForm.controls.itemNameId"
+											[isAsyncData]="true"
+											[isSearchable]="true"
+											[placeholder]="t('free_item_name', { index: freeItemIndex + 1 }) + ' : '"
+											[isSubscript]="false"
+											(selectionChanged)="onFreeItemChanges(promotionIndex, freeItemIndex, $event)">
+										</app-select>
+										<app-input-text
+											[maskPattern]="'999999.99'"
+											[isSubscript]="false"
+											[control]="freeItemForm.controls.qty"
+											[label]="t('qty_sku') + ' : '"
+											[placeholder]="t('input_number')"
+											[isRequired]="true"></app-input-text>
+										<app-select
+											[elementId]="'free-type-select-' + freeItemIndex"
+											[control]="freeItemForm.controls.freeTypeId"
+											[options]="freeTypeOptions"
+											[isAsyncData]="false"
+											[isSearchable]="false"
+											[placeholder]="t('free_type', { index: freeItemIndex + 1 }) + ' : '"
+											[isSubscript]="false"
+											(selectionChanged)="onFreeItemTypeChanges(promotionIndex, freeItemIndex, $event)">
+										</app-select>
+										<div class="inline-flex items-center gap-4 justify-end">
+											<app-button
+												*ngIf="controls.freeItems.controls.length > 1"
+												[color]="'accent'"
+												[size]="'sm'"
+												[status]="'error'"
+												(clicked)="onDeleteFreeItem(promotionIndex, freeItemIndex)">
+												<app-icon [icon]="'minus'" [size]="'xs'"></app-icon>
+											</app-button>
+											<app-button
+												*ngIf="isLast"
+												[color]="'accent'"
+												[size]="'sm'"
+												(clicked)="onAddFreeItem(promotionIndex, freeItemIndex)">
+												<app-icon [icon]="'plus'" [size]="'xs'"></app-icon>
+											</app-button>
+											<app-button
+												*ngIf="isFirst && supplierForm.controls.promotions.controls.length > 1"
+												[color]="'accent'"
+												[size]="'sm'"
+												(clicked)="onDeletePromotion(promotionIndex)">
+												<app-icon [icon]="'cross'" [size]="'xs'"></app-icon>
+											</app-button>
+											<div *ngIf="!isLast && !isFirst" class="w-[26px] h-6"></div>
+										</div>
+									</ng-container>
+								</div>
+							</ng-template>
+						</ng-container>
+					</div>
+				</ng-container>
+			</ng-container>
+		</section>
+
+		<section class="inline-flex items-center justify-end text-accent-400 gap-3 col-span-full">
+			<span class="inline-flex items-center gap-1">
+				<app-icon [icon]="'info'" [classRoot]="'text-primary-default'"></app-icon>
+				{{ t("click_add_to_add_another_promotion") }}
+			</span>
+			<div class="h-4 w-[1px] bg-hr-darker"></div>
+			<app-button
+				[elementId]="'add-promotion-btn'"
+				[color]="'accent'"
+				[size]="'md'"
+				[customClass]="'w-full'"
+				(clicked)="onAddPromotion()"
+				[isDisabled]="(supplierForm.value.promotions ?? []).length > 1">
+				<app-icon [icon]="'add-new'"></app-icon>
+				{{ t("add_promotion") }}
+			</app-button>
+		</section>
+
+		<h1 class="text-h7 text-primary-900 col-span-full">{{ t("price_proposal_quatation") + " : " }}</h1>
+
+		<div class="flex flex-col gap-2">
+			<app-file-upload-v2
+				type="default"
+				[isRequired]="false"
+				[acceptedFileTypes]="acceptedFileTypes"
+				[uploadDocuments]="'Excel or PDF (Max file size - 2 MB)'"
+				[isReset]="fileReset()"
+				[fileRemoveUpload]="false"
+				[uploadEndPoint]="UploadDocumentEnum.INVENTORY_ITEM_FILES_SUPPLIER_QT_UPLOAD"
+				[control]="controls.fileUpload">
+			</app-file-upload-v2>
+
+			<app-block-info-detail
+				*ngIf="!controls.fileUpload.value && controls.file.value as file"
+				[cardImg]="false"
+				[isElevated]="false">
+				<div class="flex flex-col">
+					<app-text-title [classRoot]="'text-blue-500 text-body2 pb-0'" [spacingBottom]="'5px'" [isSemiBold]="false">
+						{{ file.original_file_name ? file.original_file_name : (file.file_name | isEmpty) }}
+					</app-text-title>
+					<app-text-info [classRoot]="'text-body3 text-accent-400'"
+						>{{ t("update_by") }} {{ file?.updated_by ?? "-" | titlecase }}
+						{{ file.updated_at }}
+					</app-text-info>
+				</div>
+				<div class="mr-sm border-l border-hr pl-xs" slotCardAction>
+					<app-progress-status-wrapper>
+						<app-button (clicked)="openFile(file.id)" [variant]="'basic'">
+							<app-icon [icon]="'eye-open'"></app-icon>
+						</app-button>
+						<app-button (clicked)="fileRemoved(file.id)" [variant]="'basic'" [color]="'warn'">
+							<app-icon [icon]="'delete'"></app-icon>
+						</app-button>
+					</app-progress-status-wrapper>
+				</div>
+			</app-block-info-detail>
+		</div>
+	</ng-container>
+</ng-container>

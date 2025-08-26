@@ -1,0 +1,56 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle class="py-sm">{{ t(title) + " : " }}</div>
+
+		<ng-container *ngIf="topContentTemplate">
+			<ng-container [ngTemplateOutlet]="topContentTemplate"> </ng-container>
+		</ng-container>
+
+		<app-generic-table
+			[data]="medicationData"
+			[columns]="columns"
+			[isPaginatorVisible]="false"
+			[showPaginator]="false"
+			[isFullBorder]="true"
+			[cellTemplate]="{
+      sNo: sNoTemplate,
+      medication_name: medicationNameTemplate,
+      prescription_template: prescriptionTemplate,
+      quantity: quantityTemplate,
+    }">
+			<ng-template let-col="colDef" let-index="index" let-row #sNoTemplate>
+				{{ index + 1 }}
+			</ng-template>
+
+			<ng-template let-col="colDef" let-index="index" let-row #medicationNameTemplate>
+				<div class="flex flex-col px-3">
+					<span class="text-body3">{{ row.medication_item_name }}</span>
+					<span class="text-primary-500 text-bold text-body4">{{ row.medication_item_id }}</span>
+				</div>
+			</ng-template>
+
+			<ng-template let-col="colDef" let-index="index" let-row #prescriptionTemplate>
+				<div class="flex flex-col gap-xs">
+					<ng-container *ngFor="let template of row.prescription_item">
+						<app-chip-set
+							[isClickable]="false"
+							[list]="formatKeywordData(template)"
+							[displayedChipCount]="formatKeywordData(template).length">
+						</app-chip-set>
+					</ng-container>
+				</div>
+			</ng-template>
+
+			<ng-template let-col="colDef" let-index="index" let-row #quantityTemplate>
+				<div class="flex flex-col gap-xs">
+					<ng-container *ngFor="let template of row.prescription_item">
+						<div class="flex items-center justify-between">
+							<span>{{ template.medication_item_quantity }}</span>
+							<span>{{ template.prescription_unit_name }}</span>
+						</div>
+					</ng-container>
+				</div>
+			</ng-template>
+		</app-generic-table>
+	</app-block-info>
+</ng-container>

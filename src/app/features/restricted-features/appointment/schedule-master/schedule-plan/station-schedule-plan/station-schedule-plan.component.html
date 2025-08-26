@@ -1,0 +1,51 @@
+<!-- eslint-disable prettier/prettier -->
+<ng-container *transloco="let t; read: 'appointment'">
+	<app-page-layout-base>
+		<!-- <app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Master Plan") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[{ label: t('Master Plan'), url: ['..'] }, { label: t('Create Master Plan') }]"></app-breadcrumb>
+			</div>
+		</app-header> -->
+		<app-page [spacing]="!TypeHeader">
+			<app-sub-header *ngIf="!TypeHeader" slotPageHeader [classRoot]="'sub-header-profile'">
+				<app-header-station-schedule
+					[status]="true"
+					[labName]="'Lab PRH 1'"
+					[labId]="'LBPRH000112'"
+					[departments]="departments">
+					<div slotProfileNotes>
+						General Notes : A design system for enterprise-level products. Create an efficient and enjoyable work
+						experience.
+					</div>
+					<div slotProfileCTA>
+						<div class="flex gap-cta items-center">
+							<app-button [variant]="'icon'" [size]="'sm'">
+								<app-icon [icon]="'edit'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+				</app-header-station-schedule>
+			</app-sub-header>
+
+			<!-- TODO:: refactors? -->
+			<div class="flex items-baseline justify-between mt-3 mx-4" slotPageHeader>
+				<app-status-box [boxData]="stationStatus"></app-status-box>
+				<div class="flex">
+					<div class="mx-1">
+						<app-button [variant]="'flat'">
+							<app-icon [icon]="'edit'"></app-icon>
+							<span>Edit Plan</span>
+						</app-button>
+					</div>
+				</div>
+			</div>
+
+			<app-all-view></app-all-view>
+		</app-page>
+	</app-page-layout-base>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+	</ng-template>
+</ng-container>

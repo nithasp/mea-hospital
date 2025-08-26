@@ -1,0 +1,216 @@
+<ng-container *ngIf="toolbarType === 'toolbar'">
+	<ng-container [ngSwitch]="buttonType">
+		<ng-container *ngSwitchCase="'raised'">
+			<button [ngClass]="buttonClass" mat-raised-button type="button" [color]="buttonColor" [matMenuTriggerFor]="menu">
+				<mat-icon *ngIf="buttonIcon">{{ buttonIcon }}</mat-icon>
+				{{ buttonText }}
+			</button>
+		</ng-container>
+		<ng-container *ngSwitchCase="'stroked'">
+			<button [ngClass]="buttonClass" mat-stroked-button type="button" [color]="buttonColor" [matMenuTriggerFor]="menu">
+				<mat-icon *ngIf="buttonIcon">{{ buttonIcon }}</mat-icon>
+				{{ buttonText }}
+			</button>
+		</ng-container>
+		<ng-container *ngSwitchCase="'flat'">
+			<button [ngClass]="buttonClass" mat-flat-button type="button" [color]="buttonColor" [matMenuTriggerFor]="menu">
+				<mat-icon *ngIf="buttonIcon">{{ buttonIcon }}</mat-icon>
+				{{ buttonText }}
+			</button>
+		</ng-container>
+		<ng-container *ngSwitchCase="'icon'">
+			<button [ngClass]="buttonClass" mat-icon-button type="button" [color]="buttonColor" [matMenuTriggerFor]="menu">
+				<mat-icon *ngIf="buttonIcon">{{ buttonIcon }}</mat-icon>
+			</button>
+		</ng-container>
+		<ng-container *ngSwitchCase="'fab'">
+			<button [ngClass]="buttonClass" mat-fab type="button" [color]="buttonColor" [matMenuTriggerFor]="menu">
+				<mat-icon *ngIf="buttonIcon">{{ buttonIcon }}</mat-icon>
+				{{ buttonText }}
+			</button>
+		</ng-container>
+		<ng-container *ngSwitchCase="'mini-fab'">
+			<button [ngClass]="buttonClass" mat-mini-fab type="button" [color]="buttonColor" [matMenuTriggerFor]="menu">
+				<mat-icon *ngIf="buttonIcon">{{ buttonIcon }}</mat-icon>
+				{{ buttonText }}
+			</button>
+		</ng-container>
+		<ng-container *ngSwitchDefault>
+			<button [ngClass]="buttonClass" mat-button type="button" [color]="buttonColor" [matMenuTriggerFor]="menu">
+				<mat-icon *ngIf="buttonIcon">{{ buttonIcon }}</mat-icon>
+				{{ buttonText }}
+			</button>
+		</ng-container>
+	</ng-container>
+</ng-container>
+
+<ng-container *ngIf="toolbarType === 'inline'">
+	<mat-icon [matMenuTriggerFor]="menu" class="text-primary-default text-body1">add_new</mat-icon>
+</ng-container>
+
+<mat-menu #menu="matMenu" class="generic-table-column-menu">
+	<div
+		class="generic-table-column-menu-content"
+		(click)="$event.stopPropagation()"
+		(keydown)="$event.stopPropagation()">
+		<div class="generic-table-column-menu-header" *ngIf="showHeader">
+			<ng-template [ngIf]="headerTemplate" [ngIfElse]="defaultHeaderTpl">
+				<ng-template [ngTemplateOutlet]="headerTemplate"></ng-template>
+			</ng-template>
+			<ng-template #defaultHeaderTpl>
+				<div class="flex items-center justify-between" *transloco="let t; read: 'ui'">
+					<h2 class="text-body2 font-semibold text-blue-900">{{ headerText }}</h2>
+					<app-button
+						(click)="closeMenu()"
+						[type]="'button'"
+						[variant]="'icon'"
+						[color]="headerTemplateCloseIconColor"
+						[size]="'sm'">
+						<app-icon [icon]="headerTemplateCloseIcon"></app-icon>
+					</app-button>
+				</div>
+			</ng-template>
+		</div>
+
+		<div class="generic-table-column-menu-body">
+			<div
+				class="generic-table-column-menu-list"
+				*ngIf="sortable"
+				cdkDropList
+				(cdkDropListDropped)="_handleDropped($event)"
+				[cdkDropListSortPredicate]="handleDragSortPredicate">
+				<div
+					class="generic-table-column-menu-item"
+					*ngFor="let col of columns"
+					cdkDrag
+					[cdkDragData]="col"
+					[cdkDragDisabled]="selectableChecked === 'show' ? col.fixed || !col.show : col.hide">
+					<ng-template [ngTemplateOutlet]="checkboxList" [ngTemplateOutletContext]="{ $implicit: col }"></ng-template>
+					<!-- <svg
+						class="generic-table-icon generic-table-column-drag-handle-icon"
+						viewBox="0 0 24 24"
+						width="24px"
+						height="24px"
+						fill="currentColor"
+						focusable="false">
+						<path
+							d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path>
+					</svg> -->
+					<app-icon
+						cdkDragHandle
+						[icon]="'drag-horizontal'"
+						[size]="'md'"
+						[classRoot]="'generic-table-icon generic-table-column-drag-handle-icon text-primary-default rotate-90'">
+					</app-icon>
+				</div>
+			</div>
+
+			<div class="generic-table-column-menu-list" *ngIf="!sortable">
+				<div class="generic-table-column-menu-item" *ngFor="let col of columns">
+					<ng-template [ngTemplateOutlet]="checkboxList" [ngTemplateOutletContext]="{ $implicit: col }"></ng-template>
+				</div>
+			</div>
+		</div>
+
+		<div class="generic-table-column-menu-footer flex items-center justify-end gap-xs" *ngIf="showFooter">
+			<ng-template [ngIf]="footerTemplate" [ngIfElse]="defaultFooterTpl">
+				<ng-template [ngTemplateOutlet]="footerTemplate"></ng-template>
+			</ng-template>
+			<ng-template #defaultFooterTpl>
+				<!-- <button mat-button [id]="'menu-cancel-btn'" (click)="closeMenu()" [color]="'primary'" [type]="'submit'">
+					<span>Cancel</span>
+				</button>
+				<button (click)="_handleClick()" mat-flat-button [id]="'menu-submit-btn'" [color]="'primary'" [type]="'submit'">
+					<span>Save</span>
+				</button> -->
+				<ng-container *transloco="let t; read: 'ui'">
+					<app-button (click)="closeMenu()" [color]="'accent'" [elementId]="'menu-cancel-btn'">
+						<app-icon [icon]="'cancel'" [size]="'md'"></app-icon>
+						<span class="text-accent-500 font-medium">{{ t("Cancel") }}</span>
+					</app-button>
+					<app-button (click)="_handleClick()" [elementId]="'menu-submit-btn'">
+						<app-icon [icon]="'add-new'" [size]="'md'"></app-icon>
+						<span class="font-medium">{{ t("Save") }}</span>
+					</app-button>
+				</ng-container>
+			</ng-template>
+		</div>
+	</div>
+</mat-menu>
+
+<ng-template #checkboxList let-col>
+	<ng-container *ngIf="pinnable">
+		<app-button
+			[matMenuTriggerFor]="pinList"
+			[variant]="'icon'"
+			[size]="'sm'"
+			[classRoot]="'generic-table-column-pin-button'"
+			class="inline-flex">
+			<!-- TODO: icon svg replace with app-icon -->
+			<svg
+				class="generic-table-icon generic-table-column-pin-icon"
+				*ngIf="col.pinned"
+				viewBox="0 0 24 24"
+				width="24px"
+				height="24px"
+				fill="currentColor"
+				focusable="false">
+				<path d="M16,12V4H17V2H7V4H8V12L6,14V16H11.2V22H12.8V16H18V14L16,12Z" />
+			</svg>
+			<svg
+				class="generic-table-icon generic-table-column-pin-off-icon"
+				*ngIf="!col.pinned"
+				viewBox="0 0 24 24"
+				width="24px"
+				height="24px"
+				fill="currentColor"
+				focusable="false">
+				<path
+					d="M2,5.27L3.28,4L20,20.72L18.73,22L12.8,16.07V22H11.2V16H6V14L8,12V11.27L2,5.27M16,12L18,14V16H17.82L8,6.18V4H7V2H17V4H16V12Z" />
+			</svg>
+		</app-button>
+		<mat-menu #pinList="matMenu" class="generic-table-column-pin-list">
+			<app-button
+				[classRoot]="'generic-table-column-pin-option'"
+				*ngFor="let item of pinOptions"
+				[variant]="'menuItem'"
+				(click)="_handlePinSelect(col, item.value)">
+				<span class="generic-table-column-pin-option-placeholder">
+					<!-- eslint-disable-next-line @angular-eslint/template/eqeqeq -->
+					<!-- <svg
+						class="generic-table-icon generic-table-column-pin-check-icon"
+						*ngIf="col.pinned === item.value"
+						viewBox="0 0 24 24"
+						width="24px"
+						height="24px"
+						fill="currentColor"
+						focusable="false">
+						<path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z" />
+					</svg> -->
+					<app-icon [icon]="'check'" [size]="'lg'" *ngIf="col.pinned === item.value"></app-icon>
+				</span>
+				<span class="generic-table-column-pin-option-text">{{ item.label }}</span>
+			</app-button>
+		</mat-menu>
+	</ng-container>
+
+	<mat-checkbox
+		class="generic-table-column-menu-item-label"
+		*ngIf="selectable"
+		[(ngModel)]="col[selectableChecked]"
+		[disabled]="col.disabled"
+		(change)="_handleChecked($event)">
+		<ng-container *ngIf="col.columnLabel">
+			{{ col.columnLabel | async }}
+		</ng-container>
+		<ng-container *ngIf="col.multiColumnLabel">
+			{{ col.multiColumnLabel | async }}
+		</ng-container>
+	</mat-checkbox>
+	<span class="generic-table-column-menu-item-label" *ngIf="!selectable && col.columnLabel">
+		{{ col.columnLabel | async }}
+	</span>
+	<span class="generic-table-column-menu-item-label" *ngIf="!selectable && col.multiColumnLabel">
+		{{ col.multiColumnLabel | async }}
+	</span>
+</ng-template>

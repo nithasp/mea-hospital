@@ -1,0 +1,125 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-block-info *ngIf="activeLanguage$ | async as activeLanguage" [isBlockContent]="false">
+    <div slotBlockTitle>{{ t('patient_info') }}</div>
+    <div *ngIf="patientData$ | async as patientData" class="flex flex-col gap-4 p-4 bg-white">
+      <div class="grid grid-cols-6 gap-2">
+        <div class="flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('admission_no') }}
+          </p>
+          <p class="text-body3 text-accent-500">
+            {{ patientData.an_ref | isEmpty }}
+          </p>
+        </div>
+        <div class="flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('cid_or_passport_no') }}
+          </p>
+          <p class="text-body3 text-accent-500">
+            {{ (patientData.citizenId ?? patientData.passport) | isEmpty | concealPatientInfo : patientData }}
+          </p>
+        </div>
+        <div class="flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('patient_id') }}
+          </p>
+          <p class="text-body3 text-accent-500">
+            {{ patientData.patient_id | isEmpty }}
+          </p>
+        </div>
+        <div class="flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('patient_name') }}
+          </p>
+          <p class="text-body3 text-accent-500">
+            {{ patientData.personDetail | nameTranslation : 'firstLastWithInitials' | concealPatientInfo : patientData
+            }}
+          </p>
+        </div>
+        <div class="flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('gender') }}
+          </p>
+          <p class="text-body3 text-accent-500">
+            {{ patientData.gender | isEmpty }}
+          </p>
+        </div>
+        <div class="flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('age') }}
+          </p>
+          <p class="text-body3 text-accent-500">
+            {{ patientData.dob ? (patientData.dob | age | concealPatientInfo : patientData) : '-' }}
+          </p>
+        </div>
+      </div>
+      <div class="grid grid-cols-6 gap-2">
+        <div class="flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('ward') }}
+          </p>
+          <p class="text-body3 text-accent-500">
+            {{ patientData.bookedBed?.bed_info?.room_info?.ward?.ward_name | isEmpty }}
+          </p>
+        </div>
+        <div class="flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('room_and_bed') }}
+          </p>
+          <p class="text-body3 text-accent-500">
+            {{
+            (patientData.bookedBed?.bed_info?.room_info?.room_number | isEmpty )
+            + " / "
+            + (patientData.bookedBed?.bed_info?.bed_no | isEmpty )
+            }}
+          </p>
+        </div>
+        <div class="flex flex-col col-span-2">
+          <p class="text-body3 text-accent-400">
+            {{ t('patient_address') }}
+          </p>
+          <p class="text-body3 text-accent-500">
+            {{ (patientData.address ? (patientData.address.addressLine1 + (patientData.address.addressLine2 ? ', ' +
+            patientData.address.addressLine2 : '') +
+            (patientData.address.addressLine3 ? ', ' +
+            patientData.address.addressLine3 : '')) : patientData.address | isEmpty) | concealPatientInfo : patientData
+            }}
+            {{
+            (patientData.address?.subDistrictId ? ', ' + (activeLanguage === TranslationLanguageEnum.ENGLISH ?
+            patientData.address?.subDistrictValue : patientData.address?.subDistrictThaiValue) : '') |
+            concealPatientInfo : patientData }}
+            {{
+            (patientData.address?.districtId ? ', ' + (activeLanguage === TranslationLanguageEnum.ENGLISH ?
+            patientData.address?.districtValue : patientData.address?.districtThaiValue) : '') | concealPatientInfo :
+            patientData }}
+            {{
+            (patientData.address?.provinceId ? ', ' + (activeLanguage === TranslationLanguageEnum.ENGLISH ?
+            patientData.address?.provinceValue : patientData.address?.provinceThaiValue) : '') | concealPatientInfo :
+            patientData}}
+            {{
+            (patientData.address?.postalCode ? ', ' + patientData.address?.postalCode : '') | concealPatientInfo :
+            patientData}}
+          </p>
+        </div>
+        <div class="flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('occupation') }}
+          </p>
+          <p class="text-body3 text-accent-500">
+            {{ patientData.occupation | isEmpty }}
+          </p>
+        </div>
+        <div class="flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('length_of_stay') }}
+          </p>
+          <p class="text-body3 text-accent-500">
+            {{ dischargeDate && patientData.admission_date ? (patientData.admission_date | lengthOfStay : dischargeDate)
+            : (patientData.admission_date ?
+            (patientData.admission_date | lengthOfStay) : (patientData.admission_date | isEmpty)) }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </app-block-info>
+</ng-container>

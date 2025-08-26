@@ -1,0 +1,65 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<ng-container *ngIf="!isLoading; else loader">
+		<div class="print-wrapper">
+			<div class="text-body1 p-2 font-semibold">
+				<h1>{{ t("document_record") }}</h1>
+			</div>
+			<div class="h-[490px] w-full pb-1 bg-accent-lighter">
+				<div class="grid grid-cols-3 gap-2">
+					<div class="col-span-2">
+						<h2 class="py-2 px-8">{{ t("preview") }}</h2>
+
+						<div class="bg-white rounded-sm h-[435px] !mx-4" mat-dialog-content>
+							<iframe
+								title="pdf"
+								id="ifram-area"
+								class="bg-white"
+								*ngIf="sanitizedPdfUrl"
+								[src]="sanitizedPdfUrl"
+								type="application/pdf"
+								width="100%"
+								height="100%">
+							</iframe>
+						</div>
+					</div>
+					<div class="control-wrapper bg-white p-2">
+						<div class="pb-4">
+							<p class="text-h5">{{ t("record_id") }} :</p>
+						</div>
+						<div>
+							<p>{{ t("record_id") }} :</p>
+							<p>{{ viewModalData.record_id }}</p>
+						</div>
+						<div class="row pt-2">
+							<p>{{ t("create_at") }} :</p>
+							<p>{{ viewModalData.created_at }}</p>
+						</div>
+						<div class="row pt-2">
+							<p>{{ t("uploaded_by") }} :</p>
+							<p>{{ viewModalData.updated_by }}</p>
+						</div>
+						<div class="row pt-2">
+							<p>{{ t("note") }} :</p>
+							<p>{{ viewModalData.note }}</p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="p-2 w-full flex justify-end">
+				<app-button [size]="'md'" [color]="'accent'">
+					<span>{{ t("download_pdf") }}</span>
+				</app-button>
+				<app-button class="ml-2" mat-dialog-close [size]="'md'" [color]="'accent'" (clicked)="onClose()">
+					<span>{{ t("back") }}</span>
+				</app-button>
+				<app-button class="ml-2" [size]="'md'" (click)="printPdf()">
+					<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+					<span>{{ t("print") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-container>
+	<ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="isLoading"></app-loader-content>
+	</ng-template>
+</ng-container>

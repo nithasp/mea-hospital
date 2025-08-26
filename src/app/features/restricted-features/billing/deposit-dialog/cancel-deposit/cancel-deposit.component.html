@@ -1,0 +1,16 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-dialog [templateFooter]="footer" [templateContent]="content" [description]=" t('are_you_sure_cancel_deposit')"
+    [icon]="'decline-status'" [status]="'error'" [title]="t('cancel_deposit', { depositNumber: data.referenceNumber })">
+  </app-dialog>
+  <ng-template #content>
+    <app-input-textarea [control]="reasonControl" [label]="t('reason')" [placeholder]="''" />
+  </ng-template>
+  <ng-template #footer>
+    <app-button (clicked)="cancelDeposit()" [type]="'button'">
+      <span>{{ t('confirm') }}</span>
+    </app-button>
+    <app-button [color]="'accent'" (clicked)="onClose()">
+      <span>{{ t('close') }}</span>
+    </app-button>
+  </ng-template>
+</ng-container>

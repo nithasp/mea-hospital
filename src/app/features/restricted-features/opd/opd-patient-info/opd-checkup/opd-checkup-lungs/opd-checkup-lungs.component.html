@@ -1,0 +1,174 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <section class="flex flex-col gap-lg" *ngIf="!isEnumLoading; else loader">
+
+    <section class="flex w-full flex-row gap-xl">
+      <div class="w-1/2 flex flex-col gap-lg">
+        <div>
+          <div class="flex flex-row items-center gap-sm">
+            <span class="font-medium text-primary-900">{{t('result')}} : </span>
+            <span class="flex-1 border-t border-accent-200 ml-2"></span>
+          </div>
+          <div class="flex flex-col gap-xs mt-2">
+            <app-generic-table 
+              [data]="[{}]" 
+              [columns]="columns"
+              [isFullBorder]="true"
+              [showPaginator]="false"
+              [cellTemplate]="{
+                fvc_l: fvclTemplate,
+                fvc: fvcTemplate,
+                fev: fevTemplate,
+              }">
+            </app-generic-table>
+          </div>
+        </div>
+
+
+        <div class="flex w-full flex-col">
+          <div>
+            <div class="flex flex-row items-center gap-sm">
+              <span class="font-medium text-primary-900">{{t('recommendation')}} : </span>
+              <span class="flex-1 border-t border-accent-200 ml-2"></span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-md mt-2">
+            <app-input-checkbox 
+              [control]="lungsFormGroup.controls.consult_doctor"
+              [label]="t('lung_consult_doctor')"> 
+            </app-input-checkbox>
+            <app-input-checkbox 
+              [control]="lungsFormGroup.controls.other_recommendation"
+              [label]="t('other')"> 
+            </app-input-checkbox>
+          </div>
+          <div class="mt-2">
+            <app-input-textarea 
+              [elementId]="'oral-other-note'"
+              [control]="lungsFormGroup.controls.other_recommendation_note"
+              [maxLength]="messageMaxChar"
+              [label]="t('other')+' :'" 
+              [rows]="3" 
+              [placeholder]="t('other')">
+            </app-input-textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-1/2">
+        <div class="flex flex-row items-center gap-sm">
+          <span class="font-medium text-primary-900">{{t('summary_result')}} : </span>
+          <span class="flex-1 border-t border-accent-200 ml-2"></span>
+        </div>
+        <div class="mt-2">
+          <app-input-radio
+            [elementId]="'summary-result-radio'" 
+            [radioGroupClass]="'flex !flex-col'"
+            [isTextNormal]="true"
+            [data]="summaryRadioData"
+            [isSubscript]="false"
+            (selectionChanged)="onSummaryChanges()"
+            [control]="lungsFormGroup.controls.summary_type_id">
+          </app-input-radio>
+        </div>
+        <div class="flex flex-row gap-lg py-2 pl-8">
+          <div class="pt-2">
+            <app-input-radio
+              [elementId]="'summary-result-radio'" 
+              [radioGroupClass]="'flex !flex-col !gap-8'"
+              [isDisabled]="abnormalEnumID !== lungsFormGroup.controls.summary_type_id.value"
+              [isTextNormal]="true"
+              [data]="abnormalTypeRadioData"
+              [isSubscript]="false"
+              (selectionChanged)="onAbnormalSummaryChanges()"
+              [control]="lungsFormGroup.controls.summary_abnormal_type_id">
+            </app-input-radio>
+          </div>
+          <div class="flex flex-col">
+            <div>
+              <app-input-radio
+                [elementId]="'restrictive-radio'" 
+                [size]="'sm'"
+                [isGrid]="true"
+                [isGridCols]="3"
+                [isTextNormal]="true"
+                [isDisabled]="restrictiveEnumID != lungsFormGroup.controls.summary_abnormal_type_id.value"
+                (selectionChanged)="onAbnormalTypeSeverityChanges($event)"
+                [control]="restrictiveSeverityFormControl"
+                [gridGap]="'sm'"
+                [isRadioChip]="true"
+                [cssClass]="'radio-light'"
+                [data]="lungSeverityRadioData">
+              </app-input-radio>
+            </div>
+            <div>
+              <app-input-radio
+                [elementId]="'obstructive-radio'" 
+                [size]="'sm'"
+                [isGrid]="true"
+                [isGridCols]="3"
+                [isTextNormal]="true"
+                [isDisabled]="obstructiveEnumID != lungsFormGroup.controls.summary_abnormal_type_id.value"
+                (selectionChanged)="onAbnormalTypeSeverityChanges($event)"
+                [control]="obstructiveSeverityFormControl"
+                [gridGap]="'sm'"
+                [isRadioChip]="true"
+                [cssClass]="'radio-light'"
+                [data]="lungSeverityRadioData">
+              </app-input-radio>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </section>
+
+
+  <ng-template #fvclTemplate let-col="colDef" let-index="index" let-row>
+    <div>
+      <app-input-text 
+        [elementId]="'fvcl'" 
+        [control]="lungsFormGroup.controls.fvcl" 
+        [type]="'number'"
+        [classField]="'inc-dec-remover'"
+        [size]="'sm'"
+        [placeholder]="t('enter_pressure')"
+        [isSubscript]="false">
+      </app-input-text>
+    </div>
+  </ng-template>
+
+
+  <ng-template #fvcTemplate let-col="colDef" let-index="index" let-row>
+    <div>
+      <app-input-text 
+        [elementId]="'fvc'" 
+        [control]="lungsFormGroup.controls.fvc" 
+        [type]="'number'"
+        [classField]="'inc-dec-remover'"
+        [size]="'sm'"
+        [placeholder]="t('enter_pressure')"
+        [isSubscript]="false">
+      </app-input-text>
+    </div>
+  </ng-template>
+
+
+  <ng-template #fevTemplate let-col="colDef" let-index="index" let-row>
+    <div>
+      <app-input-text 
+        [elementId]="'fev'" 
+        [control]="lungsFormGroup.controls.fev1" 
+        [type]="'number'"
+        [classField]="'inc-dec-remover'"
+        [size]="'sm'"
+        [placeholder]="t('enter_pressure')"
+        [isSubscript]="false">
+      </app-input-text>
+    </div>
+  </ng-template>
+
+  <ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="true"></app-loader-content>
+	</ng-template>
+</ng-container>

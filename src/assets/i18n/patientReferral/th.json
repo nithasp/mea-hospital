@@ -1,0 +1,23 @@
+{
+	"Referral From": "ทะเบียนงานใบส่งตัว",
+	"Add Referral": "เพิ่มใบส่งตัว",
+	"Save Referral Form": "บันทึกงานใบส่งตัว",
+	"Referral Report": "รายงาน",
+	"Active": "ใช้งาน",
+	"InProgress": "อยู่ระหว่างดำเนินการ",
+	"Inactive": "ยกเลิก",
+	"Personnel Information Search": "ค้นหาข้อมูลบุคคลากร",
+	"Patient Information Search": "ค้นหาข้อมูลผู้ป่วย",
+	"Employee": "พนักงาน",
+	"Family": "ครอบครัว",
+	"Print Report": "พิมพ์รายงาน",
+	"No records found": "ไม่พบข้อมูล",
+	"Accident Referral List": "ทะเบียนงานใบส่งตัวอุบัติเหตุ",
+
+	"----------MODAL----------": "",
+	"Cancel": "ยกเลิก",
+	"Save": "บันทึก",
+	"Void": "ยกเลิกการใช้งาน",
+	"Renew": "เปิดการใช้งาน",
+	"Select": "เลือก"
+}

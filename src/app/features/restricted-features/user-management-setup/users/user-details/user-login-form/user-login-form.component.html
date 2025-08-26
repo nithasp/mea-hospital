@@ -1,0 +1,131 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<div>
+		<app-text-title>{{ t("Username") }}</app-text-title>
+	</div>
+	<div [ngClass]="{ 'gap-readonly': userDetails }">
+		<ng-container *ngIf="userDetails; else addUsername">
+			<app-text-info [title]="userDetails.userNameTypeLabel">
+				{{ loginDetailsFormGroup.controls.username.value }}
+			</app-text-info>
+		</ng-container>
+		<ng-template #addUsername>
+			<app-input-radio
+				(selectionChanged)="usernameSelectionChange($event)"
+				[data]="radioUsernameType"
+				[classRoot]="'radio-input-box'"
+				[isSubscript]="false"
+				[isGrid]="true"
+				[isGridCols]="4"
+				[contentTemplateRef]="radioTemplate"
+				[control]="loginDetailsFormGroup.controls.usernameType">
+				<ng-template #radioTemplate let-item="item">
+					<span *ngIf="item.label !== usernameTypesEnum.CUSTOM_USERNAME">{{ item.description | isEmpty }}</span>
+					<app-input-text
+            [isDisabled]="true"
+						*ngIf="item.label === usernameTypesEnum.CUSTOM_USERNAME"
+						[control]="loginDetailsFormGroup.controls.custom"
+						[placeholder]="t(placeholderText)"></app-input-text>
+				</ng-template>
+			</app-input-radio>
+		</ng-template>
+	</div>
+	<div>
+		<app-text-title>{{ t("Password") }}</app-text-title>
+	</div>
+	<div class="grid grid-cols-4 gap-form gap-readonly">
+		<ng-container *ngIf="userDetails; else addPassword">
+			<ng-container *ngIf="isEditMode; else passCheckbox">
+				<app-button (clicked)="onResetPassword(userDetails)" [variant]="'stroked'">
+					<app-icon [icon]="'lock-reset'"></app-icon>
+					{{ t("Reset Password") }}
+				</app-button>
+			</ng-container>
+			<ng-template #passCheckbox>
+				<app-input-checkbox
+					[isDisabled]="true"
+					[color]="'primary'"
+					[control]="loginDetailsFormGroup.controls.changePasswordCheckbox"
+					[label]="t('Change password on first login')"
+					[classLabel]="'text-muted'"
+					[class]="'mt-[4px]'"></app-input-checkbox>
+			</ng-template>
+		</ng-container>
+		<ng-template #addPassword>
+			<div class="relative">
+				<app-input-text
+					[autoComplete]="'new-password'"
+					[control]="loginDetailsFormGroup.controls.password"
+					[elementId]="'password'"
+					(focusEvent)="isPasswordStrengthVisible = true"
+					(blurEvent)="isPasswordStrengthVisible = false"
+					[errorRequired]="t('Password is required')"
+					[label]="t('Password')"
+					[type]="showPassword ? 'password' : 'text'">
+					<app-button
+						(clicked)="showPassword = !showPassword"
+						[elementId]="'login-eye'"
+						[tooltipPosition]="'right'"
+						[tooltip]="showPassword ? t('Show Password') : t('Hide Password')"
+						[variant]="'icon'"
+						slotSuffix>
+						<app-icon [icon]="showPassword ? 'eye-open' : 'eye-close'"></app-icon>
+					</app-button>
+				</app-input-text>
+				<app-password-strength-check
+					*ngIf="isPasswordStrengthVisible"
+					[passwordToCheck]="$any(loginDetailsFormGroup.controls.password.value)"
+					(isPasswordValid)="passwordValid($event)"></app-password-strength-check>
+			</div>
+			<app-input-text
+				[autoComplete]="'new-password'"
+				[elementId]="'confirm-pass'"
+				[control]="loginDetailsFormGroup.controls.confirmPassword"
+				[errorRequired]="t('Confirm Password is required')"
+				[errorPasswordMisMatch]="t('Passwords do not match')"
+				[label]="t('Confirm Password')"
+				[type]="showConfirmPassword ? 'password' : 'text'">
+				<app-button
+					(clicked)="showConfirmPassword = !showConfirmPassword"
+					[elementId]="'login-eye'"
+					[tooltipPosition]="'right'"
+					[tooltip]="showConfirmPassword ? t('Show Confirm Password') : t('Hide Confirm Password')"
+					[variant]="'icon'"
+					slotSuffix>
+					<app-icon [icon]="showConfirmPassword ? 'eye-open' : 'eye-close'"></app-icon>
+				</app-button>
+			</app-input-text>
+
+			<app-input-checkbox
+				[color]="'primary'"
+				[control]="loginDetailsFormGroup.controls.changePasswordCheckbox"
+				[isChecked]="true"
+				[label]="t('Change password on first login')"
+				[classLabel]="'text-muted'"
+				[class]="'mt-[4px]'"></app-input-checkbox>
+		</ng-template>
+	</div>
+	<div>
+		<app-text-title>{{ t("Account Status") }}</app-text-title>
+	</div>
+	<div class="grid grid-cols-4 gap-form">
+		<ng-container *ngIf="userDetails && !isEditMode; else addEditStatus">
+			<app-text-info [title]="t('User Account Status')">
+				{{ userDetails.isActiveUser ? t("Active") : t("Inactive") }}
+			</app-text-info>
+			<app-text-info [title]="t('Start Active Date')">
+				{{ userDetails.employmentStartDate | commonDate | isEmpty }}
+			</app-text-info>
+			<app-text-info [title]="t('End Active Date')">
+				{{ userDetails.employmentEndDate | commonDate | isEmpty }}
+			</app-text-info>
+		</ng-container>
+		<ng-template #addEditStatus>
+			<app-status-selector
+				class="col-span-4"
+				[statusLabel]="t('User Account Status')"
+				[statusControl]="loginDetailsFormGroup.controls.status"
+				[startDateControl]="loginDetailsFormGroup.controls.startActiveDate"
+				[endDateControl]="loginDetailsFormGroup.controls.endActiveDate"></app-status-selector>
+		</ng-template>
+	</div>
+</ng-container>

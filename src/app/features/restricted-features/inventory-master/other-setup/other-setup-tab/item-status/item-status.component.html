@@ -1,0 +1,93 @@
+<ng-container *transloco="let t; read: 'inventoryMasterOtherSetup'">
+  
+  <section class="flex flex-row items-center mt-4">
+    <span class="font-medium text-primary-900 mr-2">{{ t("item_status") }} : </span>
+
+    <!-- <app-page-filters 
+      [filterConfig]="filterConfig" 
+      (filtersChanged)="handleFilters($event)"
+      (filtersEmpty)="isFilterEmpty = $event" 
+      (filtersReset)="pageFilterReset($event)">
+    </app-page-filters> -->
+
+    <app-input-slide-toggle 
+      [control]="showActiveItems" 
+      [title]="t('active_items_only')"
+      (toggleChange)="showActiveItemToggle()">
+    </app-input-slide-toggle>
+  </section>
+
+  <app-generic-form-table class="mt-4 catalog-form-table" 
+    [isLoading]="isLoading" 
+    [columns]="columns"
+    [rawData]="formValues" 
+    [formData]="rowsData" 
+    [length]="totalItems" 
+    [isResultItemCountVisible]="true"
+    [isFullBorder]="true" 
+    (pageChanged)="pageChanged($event)" 
+    (sortChanged)="sortChanged($event)" 
+    [cellTemplate]="{
+      item_status_id: itemStatusIdTemplate,
+      item_status_name: itemStatusNameTemplate,
+      is_active: statusTemplate,
+    }">
+  </app-generic-form-table>
+
+  <div class="flex justify-end mt-6">
+    <div class="multiple-entry-btn">
+      <span class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+        <app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+        <span>{{ t("add_more_item_status") }}.</span>
+      </span>
+      <app-button (clicked)="addRow()" [elementId]="'item-satus-add-more'" [color]="'accent'">
+        <app-icon [icon]="'plus'"></app-icon>
+        <span>{{ t("add_more") }}</span>
+      </app-button>
+    </div>
+  </div>
+
+  <ng-template #itemStatusIdTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			[control]="row.get('item_status_id')"
+			[placeholder]="t('item_status_id')"
+      [classField]="'inc-dec-remover borderless'"
+      [type]="'number'"
+			[elementId]="'item-status-id-' + index"
+			[isInitiallyFocused]="true"
+			(keyupEnterEvent)="addRow()">
+		</app-input-text>
+	</ng-template>
+
+	<ng-template #itemStatusNameTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-text
+			[control]="row.get('item_status_name')"
+			[placeholder]="t('item_status_name')"
+			[classField]="'borderless'"
+			[elementId]="'item-status-name-' + index"
+			[isInitiallyFocused]="false"
+			(keyupEnterEvent)="addRow()">
+		</app-input-text>
+	</ng-template>
+
+  <ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+    <div class="flex items-center justify-around">
+			<app-input-slide-toggle
+				[control]="row.controls.is_active"
+				[isChecked]="row.controls.is_active.value"
+				[isToggleGray]="true"
+				[size]="'sm'"
+				[title]="row.controls.is_active.value == 1 ? t('active') : t('inactive')"
+				[labelPosition]="'before'"
+				[elementId]="'active-' + index">
+			</app-input-slide-toggle>
+			<app-button
+				[variant]="'icon'"
+				[size]="'sm'"
+				*ngIf="formValues.length !== 1"
+				(clicked)="removeRow(index, row.controls.id.value)">
+				<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+			</app-button>
+		</div>
+  </ng-template>
+</ng-container>

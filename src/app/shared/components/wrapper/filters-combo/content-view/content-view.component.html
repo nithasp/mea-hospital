@@ -1,0 +1,258 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<section class="flex flex-col">
+		<div class="px-4" *ngIf="filterTabs[selectedTabIndex]?.showHeaderText">
+			<app-text-title
+				[classRoot]="'text-accent-500 gap-x-base'"
+				[showSelectionCount]="filterTabs[selectedTabIndex].showSelectionCount"
+				[selectedCount]="selectedFilterCount"
+				[totalCount]="getTotalCount()"
+				>{{ (filterTabs[selectedTabIndex].headerText$ | async) + " :"}}
+			</app-text-title>
+		</div>
+
+		<div
+			*ngFor="let filter of filterTabs[selectedTabIndex]?.tabFiltersConfig"
+			class="px-4"
+			[scrollEnum]="scrollEnum.COMBO_FILTERS"
+			appOnScrollLoad>
+			<ng-container [ngSwitch]="filter.filterType">
+				<ng-container *ngSwitchCase="filterComboEnum.EXACT_DATE">
+					<ng-container
+						[ngTemplateOutletContext]="{ filter: filter }"
+						[ngTemplateOutlet]="exactDateInputTemplate"></ng-container>
+				</ng-container>
+				<ng-container *ngSwitchCase="filterComboEnum.DATE_RANGE">
+					<ng-container
+						[ngTemplateOutletContext]="{ filter: filter }"
+						[ngTemplateOutlet]="dateRangeInputTemplate"></ng-container>
+				</ng-container>
+				<ng-container *ngSwitchCase="filterComboEnum.GROUP_DATE">
+					<ng-container
+						[ngTemplateOutletContext]="{ filter: filter }"
+						[ngTemplateOutlet]="groupDateTemplate"></ng-container>
+				</ng-container>
+				<ng-container *ngSwitchCase="filterComboEnum.SLIDE_TOGGLE">
+					<ng-container
+						[ngTemplateOutletContext]="{ filter: filter }"
+						[ngTemplateOutlet]="slideToggleTemplate"></ng-container>
+				</ng-container>
+				<ng-container *ngSwitchCase="filterComboEnum.GROUP_CHECKBOX">
+					<ng-container
+						[ngTemplateOutletContext]="{ filter: filter }"
+						[ngTemplateOutlet]="multiCheckBoxTemplate"></ng-container>
+				</ng-container>
+				<ng-container *ngSwitchCase="filterComboEnum.RANGE_SLIDER">
+					<ng-container
+						[ngTemplateOutletContext]="{ filter: filter }"
+						[ngTemplateOutlet]="rangeSliderTemplate"></ng-container>
+				</ng-container>
+				<ng-container *ngSwitchCase="filterComboEnum.AUTOCOMPLETE">
+					<ng-container
+						[ngTemplateOutletContext]="{ filter: filter }"
+						[ngTemplateOutlet]="autoCompleteTemplate"></ng-container>
+				</ng-container>
+        <ng-container *ngSwitchCase="filterComboEnum.CASCADE_SELECT">
+					<ng-container
+						[ngTemplateOutletContext]="{ filter: filter }"
+						[ngTemplateOutlet]="cascadeSelectTemplate"></ng-container>
+				</ng-container>
+			</ng-container>
+
+			<br />
+		</div>
+	</section>
+
+	<ng-template #exactDateInputTemplate let-filter="filter">
+		<app-input-date
+			[label]="$any(filter.filterConfig).labelName$ | async"
+			[control]="getFormControl(filter.filterConfig.id)"
+			[placeholder]="$any(filter.filterConfig).placeholderName"
+			[headerText]="$any(filter.filterConfig).headerText$ | async"
+			[isSubscript]="false"
+			[minDate]="$any(filter.filterConfig).minDate"
+			[maxDate]="$any(filter.filterConfig).maxDate"></app-input-date>
+	</ng-template>
+
+	<ng-template #dateRangeInputTemplate let-filter="filter">
+		<app-input-date-range
+			[label]="$any(filter.filterConfig).labelName$ | async"
+			[control]="getFormControl(filter.filterConfig.id)"
+			[endDatePlaceholder]="$any(filter.filterConfig)?.dateRangePlaceholder?.endDate$ | async"
+			[startDatePlaceholder]="$any(filter.filterConfig)?.dateRangePlaceholder?.startDate$ | async"
+			[headerText]="$any(filter.filterConfig).headerText$ | async"
+			[minDate]="$any(filter.filterConfig).minDate"
+			[maxDate]="$any(filter.filterConfig).maxDate"
+			[isSubscript]="false"
+			[formatDateLocally]="true"></app-input-date-range>
+	</ng-template>
+
+	<ng-template #groupDateTemplate let-filter="filter">
+		<app-group-date
+			[isReset]="resetFlag"
+			[isClearSelected]="isClearSelection"
+			[group]="getFormGroup(filter.filterConfig.id)"
+			[items]="$any(filter.filterConfig).items"
+			[headerText]="$any(filter.filterConfig).headerText$ | async"
+			[displayType]="$any(filter.filterConfig).displayType"
+			[changeType]="$any(filter.filterConfig).changeType"
+			[showSelectionCount]="$any(filter.filterConfig).showSelectionCount"
+			[isDateTemplateTopSpacing]="false"
+      [dateControlCustomClass]="'mt-3 ' + ($any(filter.filterConfig).dateControlCustomClass ?? '')"
+			[formatDateLocally]="true"></app-group-date>
+	</ng-template>
+
+	<ng-template #slideToggleTemplate let-filter="filter">
+		<div class="flex flex-col gap-xs">
+			<div *ngFor="let eachToggle of filter.filterConfig; let ind = index">
+				<app-input-slide-toggle
+					[control]="getFormControl(eachToggle.id)"
+					[title]="$any(eachToggle).sliderTitle"
+					[labelPosition]="$any(eachToggle).sliderTitlePosition"
+					[size]="$any(eachToggle).sliderSize"
+					[isChecked]="$any(eachToggle).isChecked"
+					(toggleChange)="toggleButtonChanged(eachToggle.id, $event.checked, ind)"
+					[isDisabled]="$any(eachToggle).isDisabled"
+					[isWiderToggle]="true"></app-input-slide-toggle>
+			</div>
+		</div>
+	</ng-template>
+	<!-- GROUP_CHECKBOX Template -->
+	<ng-template #multiCheckBoxTemplate let-filter="filter">
+    <div class="flex flex-col">
+      <app-text-title
+          [classRoot]="'text-accent-500 gap-x-base'"
+          [showSelectionCount]="filter.filterConfig?.showSelectionCount"
+          [selectedCount]="selectedFilterCount"
+          [totalCount]="getCountByFilterId(filter.filterConfig?.id)"
+          >{{ (filter.filterConfig?.labelName$ | async) + " :" }}
+        </app-text-title>
+      <div *ngIf="$any(filter.filterConfig).isSeacrchAble">
+        <app-input-text
+          [label]="'Search'"
+          [size]="'sm'"
+          [placeholder]="'Search here..'"
+          class="col-start-1"
+          [formControl]="searchText">
+          <app-button [size]="'sm'" [variant]="'icon'" slotPrefix>
+            <app-icon [size]="'sm'" [classRoot]="'text-accent-300'" [icon]="'search'"></app-icon>
+          </app-button>
+        </app-input-text>
+      </div>
+      <div  [formGroup]="filterComboForm">
+        <div *ngIf="getCheckboxesControls(filter.filterConfig.id).length" formArrayName="{{ filter.filterConfig.id }}" class="checkbox-list">
+          <ng-container *ngFor="let checkboxGroup of getCheckboxesControls(filter.filterConfig.id); let i = index">
+            <div [formGroupName]="i">
+              <app-input-checkbox
+                [classRoot]="'checkbox-group combo-custom-checkbox' + ' status-' + checkboxGroup.get('label')?.value"
+                [color]="filter.filterConfig.selectedColor ? filter.filterConfig.selectedColor : 'primary'"
+                [classLabel]="'capitalize'"
+                [isChecked]="checkboxGroup.get('checked')?.value"
+                [label]="checkboxGroup.get('label')?.value"
+                (selectionChanged)="checkboxChanged(filter.filterConfig.id, $event, i)">
+              </app-input-checkbox>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+	</ng-template>
+
+	<ng-template #rangeSliderTemplate let-filter="filter">
+		<div class="flex flex-col gap-xs">
+			<div *ngFor="let eachRange of filter.filterConfig; let ind = index">
+				<app-input-range-slider
+					[control]="getFormControl(eachRange.id)"
+					[classRoot]="'w-[90%] range-slider'"
+					[sliderTitle]="$any(eachRange).sliderTitle"
+					[sliderStartRange]="$any(eachRange).sliderStartRange"
+					[sliderEndRange]="$any(eachRange).sliderEndRange"
+					[currencySymbol]="$any(eachRange).currencySymbol"
+					[hideSliderLabels]="$any(eachRange).hideSliderLabels"
+					[isSliderDisabled]="$any(eachRange).isSliderDisabled">
+				</app-input-range-slider>
+			</div>
+		</div>
+	</ng-template>
+
+	<!-- AUTOCOMPLETED Template -->
+	<ng-template #autoCompleteTemplate let-filter="filter">
+		<div class="flex flex-col">
+        <ng-container *ngIf="filter.filterConfig?.isApiBased; else optionsTemplate">
+          <app-select
+          [control]="getFormControl(filter.filterConfig.id)"
+          [elementId]="filter.filterConfig?.id"
+          [headerText]="filter.filterConfig?.labelName$ | async"
+          [isDisabled]="getFormControlValue(filter.filterConfig?.disabledOn)"
+          [isInline]="true"
+          [classRoot]="'search-custom-inline-w-full'"
+          [isSearchable]="filter.filterConfig.isSearchable ?? false"
+          [isMultiple]="filter.filterConfig?.multiple ?? false"
+          [showSubscriptChip]="false"
+          [isAsyncData]="filter.filterConfig.isApiBased"
+          [apiCall]="filter.filterConfig?.apiCall$ ?? null"
+          [pageConfigV1]="filter.filterConfig?.pageConfigV1"
+          [isV2Apis]="filter.filterConfig?.isV2Apis ?? false"
+          [apiCallV2]="filter.filterConfig?.apiCallV2$ ?? null"
+          [pageConfigV2]="filter.filterConfig?.pageConfigV2"
+          [isReset]="filter.filterConfig?.isReset ?? false"
+          [isEdit]="filter.filterConfig?.isEdit ?? false"
+          [isDependent]="filter.filterConfig?.isDependent ?? false"
+          [showCheckbox]="filter.filterConfig?.showCheckbox ?? false"
+          [size]="'sm'"
+          (selectionChanged)="onSelectionChange(filter.filterConfig.id, $event)">
+          </app-select>
+        </ng-container>
+
+        <ng-template #optionsTemplate>
+          <app-select
+          [defaultSelectionValue]="'-- Select Option --'"
+          [control]="getFormControl(filter.filterConfig.id)"
+          [elementId]="filter.filterConfig?.id"
+          [headerText]="filter.filterConfig?.labelName$ | async"
+          [isDisabled]="getFormControlValue(filter.filterConfig?.disabledOn)"
+          [isInline]="true"
+          [classRoot]="'search-custom-inline-w-full'"
+          [isMultiple]="filter.filterConfig?.multiple"
+          [showSubscriptChip]="false"
+          [isAsyncData]="false"
+          [isReset]="filter.filterConfig?.isReset"
+          [isEdit]="filter.filterConfig?.isEdit"
+          [isDependent]="filter.filterConfig?.isDependent"
+          [showSpinner]="filter.filterConfig?.isLoading"
+          [options]="filter.filterConfig.options"
+          [isPaginatedData]="filter.filterConfig?.isPaginatedData"
+          [isSearchable]="filter.filterConfig?.isSeacrchAble"
+          [showCheckbox]="filter.filterConfig?.showCheckbox"
+          [size]="'sm'"
+          (selectionChanged)="onSelectionChange(filter.filterConfig.id, $event)">
+          </app-select>
+        </ng-template>
+		</div>
+	</ng-template>
+
+
+  <ng-template #cascadeSelectTemplate let-filter="filter">
+    <ng-container *ngIf="filter.filterConfig.tittle$">
+      <app-text-title [spacingTop]="'15px'" spacingBottom="" classRoot="text-accent-500">{{ filter.filterConfig.tittle$ | async}}</app-text-title>
+    </ng-container>
+    <app-cascade-select
+      [placeholder]="filter.filterConfig.placeholder"
+      [parentTitle]="filter.filterConfig.parentTitle"
+      [parentControl]="getFormControl(filter.filterConfig.parentId)"
+      [childControl]="getFormControl(filter.filterConfig.childId)"
+      [parentApi]="filter.filterConfig.parentApi"
+      [parentFilters]="filter.filterConfig.parentFilters"
+      [childApi]="filter.filterConfig.childApi"
+      [isChildSearchable]="filter.filterConfig.isChildSearchable"
+      [childFilters]="filter.filterConfig.childFilters"
+      [isReset]="filter.filterConfig?.isReset"
+      [isChildSelectionMultiple]="filter.filterConfig.isChildSelectionMultiple"
+      [parentFilters]="filter.filterConfig.parentFilters"
+      [isV2ApiCall]="filter.filterConfig.isV2ApiCall"
+      (selectionChanged)="onSelectCascade(filter.filterConfig.parentId,filter.filterConfig.childId, $event)"
+      [childOptionTemplateRef]="filter.filterConfig.childOptionTemplateRef">
+    </app-cascade-select>
+  </ng-template>
+</ng-container>
+
+

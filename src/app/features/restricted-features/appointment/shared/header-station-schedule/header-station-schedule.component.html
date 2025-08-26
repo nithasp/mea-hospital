@@ -1,0 +1,39 @@
+<app-profile-header>
+	<div class="flex flex-col text-accent-900 font-bold">
+		<span class="flex items-center space-x-2">
+			<app-chip-status
+				[activeStatusText]="!!status ? 'Active' : 'Inactive'"
+				[activeStatus]="'active'"
+				[isClickable]="false"></app-chip-status>
+			<app-icon [icon]="'hospital'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+			<span>{{ labName }}</span>
+		</span>
+		<span>
+			<app-chip-set [isClickable]="false" [list]="'Station ID: ' + labId" [size]="'md'"></app-chip-set>
+		</span>
+	</div>
+	<div class="flex flex-col border-r border-l border-accent-200 px-md">
+		<div class="profile-header-details">
+			<span class="text-label3">Department :</span>
+			<ng-container *ngFor="let department of departments.slice(0, 2)">
+				<app-chip-set [list]="department"></app-chip-set>
+			</ng-container>
+			<!-- <ng-container *ngIf="departments.length; else noMoredepartments">
+				<app-chip-set
+					[list]="'+' + (departments.length - 2)"
+					[matTooltip]="getTooltipText(departments, 2)"></app-chip-set>
+			</ng-container>
+			<ng-template #noMoredepartments> <span class="text-label3">N/a</span></ng-template> -->
+		</div>
+	</div>
+	<div class="flex flex-col">
+		<div class="profile-header-details">
+			<span class="text-label3">
+				<ng-content select="[slotProfileNotes]"></ng-content>
+			</span>
+		</div>
+	</div>
+	<div slotProfileCTA>
+		<ng-content select="[slotProfileCTA]"></ng-content>
+	</div>
+</app-profile-header>

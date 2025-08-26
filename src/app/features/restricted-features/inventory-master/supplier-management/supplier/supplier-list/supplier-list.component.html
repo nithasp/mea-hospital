@@ -1,0 +1,111 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+	<app-error-handler (reloadPage)="loadSupplierList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card classRoot="card-table">
+			<app-block-info [isBlockContent]="false">
+				<span slotBlockTitle>{{ t("supplier_list") }}</span>
+			</app-block-info>
+
+			<div slotPageSubHeader class="p-md">
+				<app-tab-links [appearance]="'block'">
+					<ng-container *ngFor="let item of tabList">
+						<app-tab-link [link]="item.path" [icon]="item.icon">
+							<span>{{ t(item.tabName) }}</span>
+						</app-tab-link>
+					</ng-container>
+				</app-tab-links>
+			</div>
+
+			<div class="card-top-bar !pm-4">
+				<div class="flex items-center gap-xs">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						(filtersEmpty)="isFilterEmpty = $event"
+						(filtersReset)="pageFilterReset($event)"
+						[listingTileEnum]="listingTileEnum.INVENTORY_MASTER_SUPPLIER_LIST">
+					</app-page-filters>
+					<ng-container *ngIf="filtersComboList.length">
+						<app-filters-combo
+							[filtersConfig]="filtersComboList"
+							[filtersReset]="resetBtnFilter.value"
+							(filtersChanged)="handleComboFilters($event)">
+						</app-filters-combo>
+					</ng-container>
+					<div class="mx-2">
+						<app-input-slide-toggle
+							[control]="activeItemControl"
+							[title]="t('active_items_only')"
+							(toggleChange)="activeItemToggleChanged()"></app-input-slide-toggle>
+					</div>
+				</div>
+				<div class="card-cta">
+					<div class="inline-flex gap-2 items-center">
+						<app-button [elementId]="'excel'" [color]="'accent'" [size]="'md'">
+							<app-icon [icon]="'excel'" [size]="'sm'"></app-icon>
+						</app-button>
+						<app-button [elementId]="'add-new'" [color]="'accent'" [size]="'md'" (clicked)="routeToAdd()">
+							<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("add_new") }}</span>
+						</app-button>
+					</div>
+				</div>
+			</div>
+
+			<app-generic-table
+				[cellTemplate]="{
+            contactInfo: contactInfoTemplate,
+            status: statusTemplate,
+            action: actionTemplate,
+          }"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[columns]="columns"
+				[data]="supplierList"
+				[isFilterEmpty]="isFilterEmpty"
+				[isResultItemCountVisible]="true"
+				[showColumnMenuFooter]="true"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[length]="totalItems"
+				[pageIndex]="pageNumber - 1">
+			</app-generic-table>
+		</app-card>
+	</app-error-handler>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[size]="'md'"
+			[activeStatusIcon]="'status'"
+			[activeStatusIconShow]="true"
+			[activeStatusText]="row.company_status ? t('active') : t('inactive')"
+			[activeStatus]="row.company_status ? statusEnum.active : statusEnum.accent"
+			[isClickable]="false">
+		</app-chip-status>
+	</ng-template>
+
+	<ng-template #contactInfoTemplate let-col="colDef" let-index="index" let-row>
+		<app-contact-info [itemIndex]="index" [contactInfoData]="row"></app-contact-info>
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="inline-flex items-center">
+			<app-button [color]="'accent'" [size]="'sm'">
+				<app-icon [icon]="'eye-open'" [size]="'sm'" (clicked)="routeToView(row.id)"></app-icon>
+			</app-button>
+			<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button [color]="'accent'" [variant]="'menuItem'" (clicked)="routeToEdit(row.id)">
+					<app-icon [icon]="'edit'" [size]="'sm'" [classRoot]="'!text-primary-default'"></app-icon>
+					<span class="text-accent-500 text-label3">{{ t("edit") }}</span>
+				</app-button>
+				<app-button [color]="'accent'" [variant]="'menuItem'" (clicked)="onduplicate(row)">
+					<app-icon [icon]="'copy'" [size]="'sm'" [classRoot]="'!text-primary-default'"></app-icon>
+					<span class="text-accent-500 text-label3">{{ t("duplicate") }}</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+</ng-container>

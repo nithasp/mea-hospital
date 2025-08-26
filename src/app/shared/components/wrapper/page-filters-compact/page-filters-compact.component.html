@@ -1,0 +1,293 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<form [formGroup]="filterForm">
+		<div class="flex gap-sm items-center">
+			<div [class.grow]="isManageSize">
+				<ng-container *ngFor="let item of _filters | slice : 0 : 1">
+					<ng-container [ngTemplateOutlet]="filterTemplate" [ngTemplateOutletContext]="{ item: item }"></ng-container>
+				</ng-container>
+			</div>
+
+			<app-button *ngIf="refreshPage" (clicked)="resetFilter()" [size]="'md'" [variant]="'icon'">
+				<app-icon [icon]="'refresh'"></app-icon>
+			</app-button>
+
+      <ng-container *ngIf="_filters.length > 1">
+        <app-button
+          variant="stroked"
+          color="accent"
+          [customClass]="selectedFilterCount ? 'compact-filter-activated' : ''"
+          [matMenuTriggerFor]="menuOptions"
+          [size]="'md'">
+          {{ t("Filter") }}
+          <app-text-badge [size]="'sm'" [status]="'info'" *ngIf="selectedFilterCount" [isClickable]="false"
+            >+{{ selectedFilterCount }}</app-text-badge
+          >
+          <app-icon icon="tune" color="primary" classRoot="text-primary-default" size="xs"></app-icon>
+        </app-button>
+      </ng-container>
+
+			<mat-menu #menuOptions="matMenu" class="filter-menu text-accent-800">
+				<!-- Existing filters -->
+				<div *ngIf="showSearchBox" class="filter-menu__search-box" (click)="$event.stopPropagation()">
+					<app-button [variant]="'icon'">
+						<app-icon [icon]="'search'" classRoot="text-accent-400"></app-icon>
+					</app-button>
+					<app-input-text
+						[placeholder]="t('Search filter here')"
+						[isSubscript]="false"
+						classField="filter-menu__search-box-field"
+						class="w-full"></app-input-text>
+				</div>
+
+				<div class="filter-option-wrapper" (click)="$event.stopPropagation()">
+					<ng-container *ngFor="let item of _filters | slice : 1">
+						<ng-container [ngTemplateOutlet]="filterTemplate" [ngTemplateOutletContext]="{ item: item }">
+						</ng-container>
+					</ng-container>
+				<ng-content select="[dynamicFilter]"></ng-content>
+				</div>
+				<div class="filter-menu__action">
+					<app-button (clicked)="resetFilter(); $event.stopPropagation()" variant="basic" [size]="'sm'">
+						{{ !!clearText ? clearText : t("Clear Selection") }}
+					</app-button>
+					<div class="flex items-center gap-x-sm">
+						<app-button color="accent" [size]="'sm'">{{ t("Cancel") }}</app-button>
+						<app-button (clicked)="applyFilter()" [size]="'sm'">{{ t("Apply") }}</app-button>
+					</div>
+				</div>
+			</mat-menu>
+		</div>
+	</form>
+
+	<!-- <ng-template #tab1>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</ng-template>
+	<ng-template #tab2>Aliquam accusamus facere corporis distinctio suscipit.</ng-template>
+	<ng-template #tab3>Similique velit quae illo explicabo.</ng-template> -->
+
+	<ng-template #filterTemplate let-item="item">
+		<ng-container [ngSwitch]="item.name">
+			<ng-container *ngSwitchCase="filterEnum.GROUP_SELECT_SEARCH1">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="groupTextInputTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.GROUP_DATE1">
+				<ng-container [ngTemplateOutletContext]="{ item: item }" [ngTemplateOutlet]="groupDateTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.GROUP_DATE2">
+				<ng-container [ngTemplateOutletContext]="{ item: item }" [ngTemplateOutlet]="groupDateTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_INPUT1">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="autoCompleteTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_INPUT2">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="autoCompleteTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_INPUT3">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="autoCompleteTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_INPUT4">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="autoCompleteTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_MASTER_INPUT1">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="autoCompleteMasterTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_MASTER_INPUT2">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="autoCompleteMasterTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_MASTER_INPUT3">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="autoCompleteMasterTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.AUTOCOMPLETE_MASTER_INPUT4">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="autoCompleteMasterTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.TEXT_INPUT1">
+				<ng-container [ngTemplateOutletContext]="{ item: item }" [ngTemplateOutlet]="textInputTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.TEXT_INPUT2">
+				<ng-container [ngTemplateOutletContext]="{ item: item }" [ngTemplateOutlet]="textInputTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.DATE_INPUT1">
+				<ng-container [ngTemplateOutletContext]="{ item: item }" [ngTemplateOutlet]="dateInputTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.DATE_INPUT2">
+				<ng-container [ngTemplateOutletContext]="{ item: item }" [ngTemplateOutlet]="dateInputTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.DATE_INPUT3">
+				<ng-container [ngTemplateOutletContext]="{ item: item }" [ngTemplateOutlet]="dateInputTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.DATE_INPUT4">
+				<ng-container [ngTemplateOutletContext]="{ item: item }" [ngTemplateOutlet]="dateInputTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.DATE_RANGE_INPUT1">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="dateRangeInputTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.MULTIPLE_CHECKBOX1">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="multipleCheckboxTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.MULTIPLE_CHECKBOX2">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="multipleCheckboxTemplate"></ng-container>
+			</ng-container>
+			<ng-container *ngSwitchCase="filterEnum.MULTIPLE_CHECKBOX3">
+				<ng-container
+					[ngTemplateOutletContext]="{ item: item }"
+					[ngTemplateOutlet]="multipleCheckboxTemplate"></ng-container>
+			</ng-container>
+      <ng-container *ngSwitchCase="filterEnum.RANGE_INPUT1">
+        <ng-container [ngTemplateOutletContext]="{ item: item }"
+          [ngTemplateOutlet]="rangeInputTemplate"></ng-container>
+      </ng-container>
+      <ng-container *ngSwitchCase="filterEnum.RANGE_INPUT2">
+        <ng-container [ngTemplateOutletContext]="{ item: item }"
+          [ngTemplateOutlet]="rangeInputTemplate"></ng-container>
+      </ng-container>
+		</ng-container>
+
+		<ng-template #groupDateTemplate let-item="item">
+			<app-group-date
+				[isReset]="resetFlag"
+				[group]="getFormGroup(item.name)"
+				[items]="$any(item.config).items"
+				[headerText]="$any(item.config).label$ | async"
+				[displayType]="$any(item.config).displayType"
+				[changeType]="$any(item.config).changeType"
+				[showSelectionCount]="$any(item.config).showSelectionCount"
+				[isDateTemplateTopSpacing]="false"></app-group-date>
+		</ng-template>
+		<ng-template #dateRangeInputTemplate let-item="item">
+			<app-input-date-range
+        #dateRangeFilter
+				[label]="$any(item.config).label | async"
+				[control]="getFormControl(item.name)"
+				[endDatePlaceholder]="$any(item.config)?.dateRangePlaceholder?.endDate$ | async"
+				[startDatePlaceholder]="$any(item.config)?.dateRangePlaceholder?.startDate$ | async"
+				[headerText]="$any(item.config).headerText$ | async"
+				[minDate]="$any(item.config).minDate"
+				[maxDate]="$any(item.config).maxDate"
+        (dateChanged)="applyFilter()"
+				[isSubscript]="false"></app-input-date-range>
+		</ng-template>
+
+		<ng-template #dateInputTemplate let-item="item">
+			<app-input-date
+				[label]="$any(item.config).label | async"
+				[control]="getFormControl(item.name)"
+				[placeholder]="$any(item.config).placeholder"
+				[headerText]="$any(item.config).headerText$ | async"
+				[isSubscript]="false"
+				[minDate]="$any(item.config).minDate"
+				[maxDate]="$any(item.config).maxDate"></app-input-date>
+		</ng-template>
+		<ng-template #groupTextInputTemplate let-item="item">
+			<app-group-select-search
+				(valueChanged)="applyFilter()"
+				[group]="getFormGroup(item.name)"
+				[isReset]="resetFlag"
+				[items]="$any(item.config).items"
+				[placeholder]="$any(item.config).isMultiple ? t('Search in') : t(filterSearchTextPlaceholderText)"
+				[inputTextPlaceholder]="t('Search here')"
+				[size]="'sm'"
+				[showMultiLabelName]="showMultiLabelName"
+				[changeType]="$any(item.config).changeType"
+				[isMultiple]="$any(item.config).isMultiple"
+				[showCheckbox]="$any(item.config).showCheckbox"
+				[type]="$any(item.config).inputType"></app-group-select-search>
+		</ng-template>
+		<ng-template #autoCompleteTemplate let-item="item">
+			<app-select
+				[apiCall]="$any(item.config).dataObs$"
+				[apiCallV2]="$any(item.config).dataObs2$"
+        [isV2Apis]="$any(item.config).isV2Api"
+				[control]="getFormControl(item.name)"
+				[headerText]="$any(item.config).headerText$ | async"
+				[isAsyncData]="$any(item.config).isAsyncData"
+				[isDisabled]="!!getFormControlValue($any(item.disabledOn))"
+        [isReset]="$any(item.config).isReset"
+				[isInline]="true"
+				[classRoot]="'search-inline-w-full'"
+				[isMultiple]="$any(item.config).multiple"
+				[options]="$any(item.config).options"
+				[isPaginatedData]="!!$any(item.config).isPaginatedData"
+				[isSearchable]="$any(item.config).searchable"
+				[showCheckbox]="$any(item.config).showCheckbox"
+				[isSubscript]="false"
+				[placeholder]="$any(item.config).placeholder || ($any(item.config).placeholder$ | async)"
+				[size]="'sm'"></app-select>
+		</ng-template>
+		<ng-template #autoCompleteMasterTemplate let-item="item">
+			<app-master-select
+				[control]="getFormControl(item.name)"
+				[headerText]="$any(item.config).headerText$ | async"
+				[isDisabled]="!!getFormControlValue($any(item.disabledOn))"
+				[isInline]="true"
+				[classRoot]="'search-inline-w-full'"
+				[isMultiple]="$any(item.config).multiple"
+				[options]="$any(item.config).options"
+				[isPaginatedData]="!!$any(item.config).isPaginatedData"
+				[isSearchable]="$any(item.config).searchable"
+				[isSubscript]="false"
+				[placeholder]="$any(item.config).placeholder || ($any(item.config).placeholder$ | async)"
+				[size]="'sm'"
+				[type]="$any(item.config).type"></app-master-select>
+		</ng-template>
+		<ng-template #textInputTemplate let-item="item">
+			<app-input-text
+				(valueChanged)="applyFilter()"
+				[control]="getFormControl(item.name)"
+				[listenValueChange]="true"
+				[isSubscript]="false"
+				[label]="$any(item.config).label"
+				[placeholder]="$any(item.config).placeholder || t(placeholderText)"
+				[type]="$any(item.config).inputType"></app-input-text>
+		</ng-template>
+		<ng-template #multipleCheckboxTemplate let-item="item">
+			<app-multiple-input-checkbox
+				[isReset]="resetFlag"
+				[control]="getFormControl(item.name)"
+				[isAsyncData]="$any(item.config).isAsyncData"
+				[showSelectionCount]="$any(item.config).showSelectionCount"
+				[isMultiple]="$any(item.config).multiple"
+				[isPaginatedData]="!!$any(item.config).isPaginatedData"
+				[items]="$any(item.config).items"
+				[apiCall]="$any(item.config).dataObs$"
+				[masterType]="$any(item.config).type"
+				[headerText]="$any(item.config).headerText$ | async"
+				[contentTemplateRef]="$any(item.config).contentTemplateRef"
+				[labelTemplateRef]="$any(item.config).labelTemplateRef"
+				class="-mx-sm checkbox-label-full"></app-multiple-input-checkbox>
+		</ng-template>
+
+    <ng-template #rangeInputTemplate
+      let-item="item">
+      <div class="flex flex-col gap-xs">
+        <app-input-range [control]="getFormControl(item.name)"
+          [title]="($any(item.config).title$ | async) ?? ''"
+          [maskPattern]="$any(item.config).maskPattern"
+          [isReset]="resetFlag"
+          [minInputBoxTitle]="($any(item.config).minInputBoxTitle$ | async) ?? ''"
+          [maxInputBoxTitle]="($any(item.config).maxInputBoxTitle$ | async) ?? ''" />
+      </div>
+    </ng-template>
+	</ng-template>
+</ng-container>

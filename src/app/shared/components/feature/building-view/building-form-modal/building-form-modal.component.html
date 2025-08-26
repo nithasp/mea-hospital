@@ -1,0 +1,30 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		(submitted)="validateAndSaveBuilding()"
+		[isLoading]="isSaving"
+		[title]="data.isEditMode ? t('Edit Building') : t('Add Building')">
+		<ng-container *ngIf="!isLoading; else loader">
+			<div>
+				<app-text-title>{{ t("Building Details") }}</app-text-title>
+				<app-building-form
+					[buildingData]="buildingData"
+					[buildingEntity]="data.buildingEntity"
+					[companyName]="companyName"
+					[entityId]="data.id"
+					[entityTitle]="data.entityTitle"></app-building-form>
+			</div>
+			<hr class="gap-primary" />
+			<div>
+				<app-text-title>{{ t("Floor Details") }}</app-text-title>
+				<app-floor-form
+					[savedBuildingId]="buildingData?.idUlid"
+					[msoIdUlid]="data.id"
+					[savedFloors]="buildingData?.floors || []"
+					[showAddMoreOption]="true"></app-floor-form>
+			</div>
+		</ng-container>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</app-modal>
+</ng-container>

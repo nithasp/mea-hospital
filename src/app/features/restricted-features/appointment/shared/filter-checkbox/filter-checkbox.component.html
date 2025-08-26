@@ -1,0 +1,39 @@
+<div class="filter-wrapper">
+	<button class="btns btns-defualt filter-button text-accent-500 bordered" (click)="toggleFilter()">
+		{{ title }}
+		<span class="badge"> +{{ countItems }}</span>
+		<div class="icon-filter">
+			<app-icon [icon]="'tune'"></app-icon>
+		</div>
+	</button>
+	<div class="checkbox-filter" *ngIf="isFilterOpen">
+		<div class="filter-box">
+			<div class="list-option">
+				<p class="text-accent-500 pb-2">{{ supTitle }}: {{ countItems }}/{{ filterItems.length }}</p>
+				<div class="checkbox-group my-1" *ngFor="let item of filterItems">
+					<mat-checkbox
+						[color]="'primary'"
+						type="checkbox"
+						[value]="item.value"
+						(change)="onStatusChange(item)"
+						[checked]="item.checked">
+						<div class="label">{{ item.label }}</div>
+					</mat-checkbox>
+				</div>
+			</div>
+
+			<hr />
+			<div class="filter-footer">
+				<a class="text-accent-500" (click)="clearFilters()">Clear section</a>
+				<div>
+					<app-button class="mx-1" [color]="'accent'" [size]="'md'" (click)="cancel()">
+						<span>Cancel</span>
+					</app-button>
+					<app-button class="mx-1" [color]="'primary'" [size]="'md'" (click)="applyFilters()">
+						<span class="text-white">Apply</span>
+					</app-button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

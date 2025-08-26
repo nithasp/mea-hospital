@@ -1,0 +1,129 @@
+<ng-container *transloco="let t; read: 'inventoryMasterApprovalCommittee'">
+	<form [formGroup]="committeeTeamForm" (ngSubmit)="onSubmit()" *ngIf="committeeTeamForm.controls as control">
+		<app-dialog
+			[icon]="'hospital-teams'"
+			[templateContent]="content"
+			[isDialogFooter]="true"
+			[templateFooter]="footer"
+			[title]="t('committee_team')"
+			[description]="t('team_detail') + ':'"
+			[descriptionClass]="'font-semibold text-black'">
+		</app-dialog>
+
+		<ng-template class="max-h-none" #content>
+			<section class="description pt-2">
+				<div class="grid-form grid-cols-2 gap-form-sm w-full">
+					<app-text-info [title]="t('team_id') + ':'">
+						<span *ngIf="!control.id.value"> {{ t("No will generate on save") }}</span>
+						<span *ngIf="control.id.value">{{ control.id.value }}</span>
+					</app-text-info>
+					<app-input-text
+						[maxLength]="maxChars"
+						[label]="t('team_name') + ':'"
+						[control]="control.teamName"
+						[placeholder]="t('team_name')"></app-input-text>
+				</div>
+				<div class="grid-form grid-cols-2 gap-form-sm w-full">
+					<app-input-text
+						[maxLength]="maxChars"
+						[label]="t('cost_center') + ':'"
+						[control]="control.costCenter"
+						[placeholder]="t('cost_center')"></app-input-text>
+				</div>
+			</section>
+			<section>
+				<div class="h-section px-2 mb-3">
+					<h2 class="text-base text-black text-label1">{{ t("add_team_member") + " :" }}</h2>
+					<h4 class="text-accent-400 text-black">{{ t("add_team_member_desc") }}</h4>
+				</div>
+				<app-generic-form-table
+					[cellTemplate]="{
+						action: this.statusTemplate,
+						user_id: this.inputTemplate,
+						user_position: this.tpTemplate,
+						role: roleTemplate
+					}"
+					[columns]="columns"
+					[rawData]="formValues"
+					[formData]="rowsData"
+					[isResultItemCountVisible]="true"
+					[isLoading]="isLoading"
+					[isRowHover]="true"
+					[isPaginationDisabled]="true"
+					[isPaginationActionVisible]="false"
+					[showPaginator]="false">
+				</app-generic-form-table>
+
+				<div class="flex justify-end mt-6">
+					<div class="multiple-entry-btn">
+						<span class="text-accent-500 flex items-center text-body3 border-r border-accent-200 pr-sm">
+							<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+							<span>{{ t("click") }}</span>
+						</span>
+
+						<app-button (clicked)="addRow()" [size]="'md'" [color]="'accent'">
+							<app-icon [icon]="'plus'"></app-icon>
+							<span>{{ t("add_more") }}</span>
+						</app-button>
+					</div>
+				</div>
+
+				<ng-template #inputTemplate let-col="colDef" let-index="index" let-row>
+					<app-select
+						#staffs
+						[apiCallV2]="memberStaffListApi"
+						[isV2Apis]="true"
+						[elementId]="'user-staff-' + index"
+						[control]="row.controls[col.fieldId]"
+						[isRequired]="true"
+						[isAsyncData]="true"
+						[isSearchable]="true"
+						[isSetDefaultValue]="false"
+						(selectionChanged)="staffSelectionChanges($event, index)"
+						[label]="t('employee_name')"
+						[placeholder]="t('employee_name')">
+					</app-select>
+				</ng-template>
+
+				<ng-template #roleTemplate let-col="colDef" let-index="index" let-row>
+					<app-text-info>{{ row.controls[col.fieldId].value }}</app-text-info>
+				</ng-template>
+
+				<ng-template #tpTemplate let-col="colDef" let-index="index" let-row>
+					<app-select
+						[isAsyncData]="false"
+						[isRequired]="true"
+						[control]="row.controls[col.fieldId]"
+						[size]="'md'"
+						[options]="teamPositionsOptions"
+						[isMultiple]="false"
+						[isSearchable]="false"
+						[classRoot]="'borderless'"
+						class="w-full">
+					</app-select>
+				</ng-template>
+
+				<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+					<div class="flex mt-1 justify-around" *ngIf="formValues.length !== 1">
+						<app-button [variant]="'icon'" [size]="'sm'" (clicked)="removeRow(index)">
+							<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+						</app-button>
+					</div>
+				</ng-template>
+			</section>
+		</ng-template>
+
+		<ng-template #footer>
+			<app-button [type]="'button'" (clicked)="onClose()" [variant]="'stroked'">
+				<span>{{ t("cancel") }}</span>
+			</app-button>
+			<app-button
+				[color]="rowsData.invalid ? 'accent' : 'primary'"
+				[isDisabled]="rowsData.invalid"
+				[isLoading]="isLoading"
+				(clicked)="onSubmit()">
+				<span>{{ t("save") }}</span>
+			</app-button>
+		</ng-template>
+	</form>
+</ng-container>

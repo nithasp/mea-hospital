@@ -1,0 +1,63 @@
+<ng-container *transloco="let t; read: 'corpMedicalPackageCatalog'">
+    <app-error-handler (reloadPage)="loadPackageItemList()" [errorHandlerConfig]="errorHandlerConfig">
+      <app-card [classRoot]="'card-table'">
+        <div class="card-top-bar bg-primary-highlight mb-2">
+          <span class="col-span-full font-medium text-primary-darker">{{ t("medical_pacakge_list") }}</span>
+        </div>
+        <div class="card-top-bar">
+          <div class="flex items-center">
+            <app-page-filters
+              (filtersChanged)="handleFilters($event)"
+              [filterConfig]="filterConfig"
+              [filterFormData]="sessionFilterData"
+              (filtersEmpty)="isFilterEmpty = $event"
+              [listingTileEnum]="listingTileEnum.CORPORATE_MANAGEMENT_MEDICAL_PACKAGE_CATALOG">
+            </app-page-filters>						
+          </div>
+          <div class="card-cta">
+            <app-button elementId="export" [color]="'accent'" [size]="'md'">
+              <app-icon [icon]="'excel'" [size]="'sm'"></app-icon>
+            </app-button>
+            <app-button (clicked)="openPackageItemCreate(false)" [color]="'accent'">
+              <app-icon [icon]="'add-new'"></app-icon>
+              <span>{{ t("add_new") }}</span>
+            </app-button>
+          </div>
+        </div>
+        <app-generic-table
+				[cellTemplate]="{
+							status: statusTemplate,
+							action: viewActionTemplate,
+					}"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[columns]="columns"
+				[data]="medicalPackageItemList"
+				[isFilterEmpty]="isFilterEmpty"
+				[isResultItemCountVisible]="true"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[length]="totalItems"
+				[pageIndex]="pageNumber - 1">
+			</app-generic-table>
+      </app-card>
+    </app-error-handler>
+    <ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+      <app-chip-status
+        [size]="'md'"
+        [activeStatusIcon]="'status'"
+        [activeStatusIconShow]="true"
+        [activeStatusText]="row.is_active === 'ACTIVE' ? t('active') : t('inactive')"
+        [activeStatus]="row.is_active === 'ACTIVE' ? statusEnum.active : statusEnum.inactive"
+        [isClickable]="false"></app-chip-status>
+    </ng-template>
+  
+    <ng-template #viewActionTemplate let-col="colDef" let-index="index" let-row>
+      <div class="flex gap-2 items-center">
+        <app-button [variant]="'menuItem'" (clicked)="openPackageItemCreate(true, row.id)">
+          <app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+          <span class="text-accent-500">{{ t('edit') }}</span>
+        </app-button>  
+      </div>
+    </ng-template>
+</ng-container>

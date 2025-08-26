@@ -1,0 +1,405 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+	<app-card [classRoot]="'p-4 mt-4'">
+		<p class="font-bold text-primary-900 text-label2 mb-4">{{ t("account_detail") }} :</p>
+		<div class="grid-form grid-cols-2 gap-form">
+			<!-- // TODO:: add viewModal for VendorData -->
+			<ng-container *ngIf="viewMode && viewData; else formDefault">
+				<app-text-info [elementId]="'bank-name'" [isSubscript]="true" [title]="t('bank_name') + ':'" class="col-auto">
+					<span class="text-accent-900"> {{ viewData.bank_name | isEmpty }}</span>
+				</app-text-info>
+				<div class="flex flex-col justify-end">
+					<app-text-info
+						[elementId]="'payment-fields'"
+						[isSubscript]="true"
+						[title]="t('payment_method') + ':'"
+						class="col-auto">
+						<div class="inline-flex flex-wrap gap-4 items-center">
+							{{ getPaymentMethodNames() | isEmpty }}
+						</div>
+					</app-text-info>
+				</div>
+
+				<app-text-info [elementId]="'acc-no'" [isSubscript]="true" [title]="t('account_number') + ':'" class="col-auto">
+					<span class="text-accent-900"> {{ viewData.account_number | isEmpty }}</span>
+				</app-text-info>
+				<app-text-info
+					[elementId]="'term-of-pay'"
+					[isSubscript]="true"
+					[title]="t('term_of_payment') + ':'"
+					class="col-auto">
+					<span class="text-accent-900"> {{ viewData.term_of_payment | isEmpty }}</span>
+				</app-text-info>
+
+				<app-text-info [elementId]="'vat-type'" [isSubscript]="true" [title]="t('vat_type') + ':'" class="col-auto">
+					<span class="text-accent-900"> {{ viewData.vat_type?.name | isEmpty }}</span>
+				</app-text-info>
+
+				<app-text-info
+					[elementId]="'delivery-days'"
+					[isSubscript]="true"
+					[title]="t('delivery_days') + ':'"
+					class="col-auto">
+					<span class="text-accent-900"> {{ viewData.default_days | isEmpty }}</span>
+				</app-text-info>
+
+				<div>
+					<app-text-info
+						[elementId]="'minimum_amount'"
+						[isSubscript]="true"
+						[title]="t('minimum_amount') + ':'"
+						class="col-auto">
+						<div class="flex items-center">
+							<app-chip-status
+								[classRoot]="''"
+								[size]="'md'"
+								[activeStatusIcon]="'status'"
+								[activeStatusIconShow]="true"
+								[activeStatusText]="viewData.minimum_amount_status ? t('active') : t('inactive')"
+								[activeStatus]="viewData.minimum_amount_status ? statusEnum.active : statusEnum.inactive"
+								[isClickable]="false"></app-chip-status>
+							<span class="text-accent-900 ml-3"> {{ viewData.minimum_amount | isEmpty }} </span>
+						</div>
+					</app-text-info>
+
+					<app-text-info
+						[elementId]="'minimum_amount'"
+						[isSubscript]="true"
+						[title]="t('discount_rate_per_bill_%') + ':'"
+						class="col-auto">
+						<div class="flex items-center">
+							<app-chip-status
+								[classRoot]="''"
+								[size]="'md'"
+								[activeStatusIcon]="'status'"
+								[activeStatusIconShow]="true"
+								[activeStatusText]="viewData.discount_rate_per_bill_status ? t('active') : t('inactive')"
+								[activeStatus]="viewData.discount_rate_per_bill_status ? statusEnum.active : statusEnum.inactive"
+								[isClickable]="false"></app-chip-status>
+							<span class="text-accent-900 ml-3"> {{ viewData.discount_rate_per_bill | isEmpty }} </span>
+						</div>
+					</app-text-info>
+				</div>
+
+				<div>
+					<app-text-info
+						[elementId]="'alert-setting'"
+						[isSubscript]="true"
+						[title]="t('alert_setting') + ':'"
+						class="col-auto">
+						<app-chip-status
+							[classRoot]="''"
+							[size]="'md'"
+							[activeStatusIcon]="'status'"
+							[activeStatusIconShow]="true"
+							[activeStatusText]="viewData.alert_setting ? t('active') : t('inactive')"
+							[activeStatus]="viewData.alert_setting ? statusEnum.active : statusEnum.inactive"
+							[isClickable]="false"></app-chip-status>
+					</app-text-info>
+
+					<app-text-info
+						[elementId]="'alert-message'"
+						[isSubscript]="true"
+						[title]="t('alert_vender_text_message') + ':'"
+						class="col-auto">
+						<span class="text-accent-900"> {{ viewData.alert_message | isEmpty }}</span>
+					</app-text-info>
+				</div>
+			</ng-container>
+			<ng-template #formDefault>
+				<app-input-text
+					[control]="VendorForm.controls.bank_name"
+					[elementId]="'bank-name'"
+					[label]="t('bank_name') + ':'"
+					class="col-auto"></app-input-text>
+				<div>
+					<div class="flex flex-col justify-end">
+						<label for="payment-fields" class="text-body-4 text-accent-400 mb-1">{{
+							t("payment_method") + " : "
+						}}</label>
+						<div class="inline-flex flex-wrap gap-4 items-center">
+							<ng-container *ngFor="let method of paymentMethodOptions">
+								<app-input-checkbox
+									[isChecked]="isPaymentMethodSelected(method.id)"
+									class="whitespace-nowrap"
+									[elementId]="'type-' + method.value"
+									[label]="t(method.value.toString())"
+									(selectionChanged)="selectPaymentMethodChange($event, method)">
+								</app-input-checkbox>
+							</ng-container>
+						</div>
+					</div>
+				</div>
+				<app-input-text
+					[control]="VendorForm.controls.account_number"
+					[elementId]="'acc-no'"
+					[label]="t('account_number') + ':'"
+					class="col-auto"></app-input-text>
+				<app-input-text
+					[control]="VendorForm.controls.term_of_payment"
+					[elementId]="'term-of-pay'"
+					[label]="t('term_of_payment') + ':'"
+					class="col-auto"></app-input-text>
+
+				<app-select
+					[elementId]="'vat-type'"
+					[options]="vatTypeOptions"
+					[control]="VendorForm.controls.vat_type"
+					[size]="'md'"
+					[label]="t('vat_type') + ':'"
+					[isAsyncData]="false"
+					[isMultiple]="false"
+					[isSearchable]="false"
+					class="w-full"
+					[placeholder]="t('vat_type')"
+					[isSetDefaultValue]="true"
+					(getInitialValueSet)="selectionChanges($event, 'vat_type')"
+					(selectionChanged)="selectionChanges($event)">
+				</app-select>
+
+				<app-input-text
+					[control]="VendorForm.controls.default_days"
+					[elementId]="'delivery-days'"
+					[label]="t('delivery_days') + ':'"
+					class="col-auto"></app-input-text>
+
+				<div>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 '">
+						<div slotCardTitle class="flex justify-between w-full items-center">
+							<span
+								>{{ t("minimum_amount") }}
+								<app-button [size]="'sm'" [variant]="'icon'" [tooltip]="t('minimum_amount_tooltip')"
+									><app-icon [icon]="'warning-rounded'" [size]="'sm'"></app-icon></app-button
+							></span>
+							<div class="flex items-center">
+								<app-input-text
+									[classField]="'!bg-white'"
+									[control]="VendorForm.controls.minimum_amount"
+									[isDisabled]="disableMinimunStatus"
+									[isSubscript]="false"
+									[elementId]="'min-amount'"
+									[type]="'number'"
+									class="col-auto"></app-input-text>
+								<div class="ml-1">
+									<app-input-slide-toggle
+										[isChecked]="true"
+										[control]="VendorForm.controls.minimum_amount_status"
+										(toggleChange)="toggleminAmont($event)"
+										[isToggleGray]="true"
+										[isDisable]="false"
+										[size]="'sm'"
+										[elementId]="'notification_toggle'">
+									</app-input-slide-toggle>
+								</div>
+							</div>
+						</div>
+					</app-card-inner>
+
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-2'">
+						<div slotCardTitle class="flex justify-between w-full items-center">
+							<span
+								>{{ t("discount_rate_per_bill_%") }}
+								<app-button [size]="'sm'" [variant]="'icon'" [tooltip]="t('discount_rate_per_bill_tooltip')"
+									><app-icon [icon]="'warning-rounded'" [size]="'sm'"></app-icon></app-button
+							></span>
+							<div class="flex items-center">
+								<app-input-text
+									[classField]="'!bg-white'"
+									[isSubscript]="false"
+									[elementId]="'dicount-rate'"
+									[isDisabled]="disableDiscountPerRateStatus"
+									[control]="VendorForm.controls.discount_rate_per_bill"
+									[type]="'number'"
+									class="col-auto"></app-input-text>
+								<div class="ml-1">
+									<app-input-slide-toggle
+										[isChecked]="true"
+										[control]="VendorForm.controls.discount_rate_per_bill_status"
+										(toggleChange)="toggleDicountRate($event)"
+										[isToggleGray]="true"
+										[isDisable]="false"
+										[size]="'sm'"
+										[elementId]="'notification_toggle'">
+									</app-input-slide-toggle>
+								</div>
+							</div>
+						</div>
+					</app-card-inner>
+				</div>
+
+				<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+					<div slotCardTitle class="flex justify-between w-full">
+						<span>{{ t("alert_setting") }}</span>
+						<div>
+							<app-input-slide-toggle
+								[control]="VendorForm.controls.alert_setting"
+								[isChecked]="false"
+								[isDisable]="false"
+								[isToggleGray]="true"
+								[size]="'sm'"
+								[elementId]="'notification_toggle'"
+								(toggleChange)="showNotificationAlert($event)">
+							</app-input-slide-toggle>
+						</div>
+					</div>
+					<div slotCardContent>
+						<app-input-textarea
+							[isRequired]="false"
+							[isDisabled]="disableNotificationAlert"
+							[control]="VendorForm.controls.alert_message"
+							[rows]="2"
+							[maxLength]="descMaxChar"
+							[isSubscript]="false"
+							[classField]="'!bg-white'"
+							[isLength]="false"
+							[label]="t('alert_vender_text_message') + ':'"
+							[placeholder]="t('alert_vender_text_message')">
+						</app-input-textarea>
+					</div>
+				</app-card-inner>
+			</ng-template>
+		</div>
+	</app-card>
+	<!-- ???  company -->
+	<app-card [classRoot]="'p-4 mt-4'">
+		<p class="font-bold text-primary-900 text-label2 mb-4">{{ t("company") }} :</p>
+		<div class="grid-form grid-cols-2 gap-form">
+			<ng-container *ngIf="viewMode && viewData; else compamyformDefault">
+				<div>
+					<app-text-info
+						[elementId]="'active-status'"
+						[isSubscript]="true"
+						[title]="t('active_status') + ':'"
+						class="col-auto">
+						<app-chip-status
+							[classRoot]="''"
+							[size]="'md'"
+							[activeStatusIcon]="'status'"
+							[activeStatusIconShow]="true"
+							[activeStatusText]="viewData.company_status ? t('active') : t('inactive')"
+							[activeStatus]="viewData.company_status ? statusEnum.active : statusEnum.inactive"
+							[isClickable]="false"></app-chip-status>
+					</app-text-info>
+
+					<app-text-info
+						[elementId]="'start-date'"
+						[isSubscript]="true"
+						[title]="t('start_date') + ':'"
+						class="col-auto">
+						<span class="text-accent-900"> {{ viewData.create_date | isEmpty }} </span>
+					</app-text-info>
+				</div>
+
+				<div>
+					<app-text-info
+						[elementId]="'ref-code'"
+						[isSubscript]="true"
+						[title]="t('reference_code') + ':'"
+						class="col-auto">
+						<span class="text-accent-900"> {{ viewData.reference_code | isEmpty }}</span>
+					</app-text-info>
+
+					<app-text-info
+						[elementId]="'company-remark'"
+						[isSubscript]="true"
+						[title]="t('company_remark') + ':'"
+						class="col-auto">
+						<span class="text-accent-900"> {{ viewData.company_remark?.company_remark_name | isEmpty }}</span>
+					</app-text-info>
+				</div>
+				<app-text-info
+					[elementId]="'erp-sup-code'"
+					[isSubscript]="true"
+					[title]="t('erp_supplier_code') + ':'"
+					class="col-auto">
+					<span class="text-accent-900"> {{ viewData.erp_supplier_code | isEmpty }}</span>
+				</app-text-info>
+
+				<app-text-info
+					[elementId]="'maint-field'"
+					[isSubscript]="true"
+					[title]="t('maint_field') + ':'"
+					class="col-auto">
+					<span class="text-accent-900"> {{ viewData.main_field | isEmpty }}</span>
+				</app-text-info>
+
+				<app-text-info
+					[elementId]="'cus-id'"
+					[isSubscript]="true"
+					[title]="t('customer_id') + ':'"
+					class="col-span-full">
+					<span class="text-accent-900"> {{ viewData.customer_id | isEmpty }}</span>
+				</app-text-info>
+			</ng-container>
+			<ng-template #compamyformDefault>
+				<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+					<div slotCardTitle class="flex justify-between w-full">
+						<span>{{ t("active_status") }}</span>
+						<div>
+							<app-input-slide-toggle
+								[control]="VendorForm.controls.company_status"
+								[isChecked]="true"
+								[isDisable]="false"
+								[isToggleGray]="true"
+								[size]="'sm'"
+								[elementId]="'active_status_toggle'">
+							</app-input-slide-toggle>
+						</div>
+					</div>
+					<div slotCardContent class="">
+						<section class="grid-cols-1 gap-form grid-form">
+							<app-input-date
+								[classRoot]="'w-full'"
+								class="!bg-[#ffff]"
+								[control]="VendorForm.controls.create_date"
+								[elementId]="'start-dt'"
+								[label]="t('start_date')"
+								(dateChanged)="onStartDateChanged()">
+							</app-input-date>
+						</section>
+					</div>
+				</app-card-inner>
+
+				<div>
+					<app-input-text
+						[control]="VendorForm.controls.reference_code"
+						[elementId]="'ref-code'"
+						[label]="t('reference_code') + ':'"
+						class="col-auto"></app-input-text>
+
+					<app-select
+						[elementId]="'company-remark'"
+						[options]="compamyRemarkOptions"
+						[control]="VendorForm.controls.company_remark"
+						[size]="'md'"
+						[label]="t('company_remark') + ':'"
+						[isAsyncData]="false"
+						[isMultiple]="false"
+						[isSearchable]="false"
+						class="w-full"
+						[placeholder]="t('company_remark')"
+						[isSetDefaultValue]="true"
+						(getInitialValueSet)="selectionChanges($event, 'company_remark')"
+						(selectionChanged)="selectionChanges($event)">
+					</app-select>
+				</div>
+
+				<app-input-text
+					[control]="VendorForm.controls.erp_supplier_code"
+					[elementId]="'erp-sup-code'"
+					[label]="t('erp_supplier_code') + ':'"
+					class="col-auto"></app-input-text>
+				<app-input-text
+					[control]="VendorForm.controls.main_field"
+					[elementId]="'maint-field'"
+					[label]="t('maint_field') + ':'"
+					class="col-auto"></app-input-text>
+
+				<app-input-text
+					[control]="VendorForm.controls.customer_id"
+					[elementId]="'cus-id'"
+					[label]="t('customer_id') + ':'"
+					class="col-span-full"></app-input-text>
+			</ng-template>
+		</div>
+	</app-card>
+</ng-container>

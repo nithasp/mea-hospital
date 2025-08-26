@@ -1,0 +1,82 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-error-handler (reloadPage)="onPageReload()">
+    <div class="h-full overflow-auto">
+      <app-card [Rounder]="'0px'" [isBorder]="false" [classRoot]="'card-table'">
+        <div class="card-top-bar gap-xs">
+          <div class="grid grid-cols-3 gap-xs items-center">
+            <app-input-date-range [elementId]="'filter-date-range'" [label]="t('select_date_range')"
+              [control]="filterDateRangeFormControl" [isSubscript]="false" />
+
+            <app-select [control]="payorPlanFormControl" [apiCallV2]="payorPlanListApi" [isV2Apis]="true"
+              [showHeaderTemplate]="true" [showAllSelectionChip]="true" [showCheckbox]="true"
+              [elementId]="'payor-plan-select'" [isMultiple]="true" [isChipVisible]="true" [isAsyncData]="true"
+              [isSearchable]="true" [label]="t('payor_plan')" [placeholder]="t('payor_plan')" [isSubscript]="false">
+            </app-select>
+
+            <app-select [isReset]="isHospitalReset" [apiCall]="hospitalListApi" [control]="hospitalFormControl"
+              [showHeaderTemplate]="true" [showAllSelectionChip]="true" [showCheckbox]="true"
+              [elementId]="'hospital-or-clinic-select'" [isMultiple]="true" [isChipVisible]="true" [isAsyncData]="true"
+              [isSearchable]="false" [label]="t('hospital_or_clinic')" [placeholder]="t('hospital_or_clinic')"
+              [isSubscript]="false">
+            </app-select>
+          </div>
+          <div class="card-cta flex items-center">
+            <app-button [size]="'md'" (clicked)="handleApply()" [isDisabled]="!isFilterApplied || isLoading"
+              [isLoading]="isLoading">
+              <span>{{ t('apply') }}</span>
+            </app-button>
+          </div>
+        </div>
+
+        <div class="flex gap-xs items-center px-4 py-2" *ngIf="totalItems > 0 && isFilterApplied">
+          <app-button [size]="'md'" (clicked)="billTransfer('all')">
+            <span>{{ t('transfer_all_bill', { count: totalItems }) }}</span>
+          </app-button>
+          <app-button [size]="'md'" [color]="'accent'" [isDisabled]="selectedRows.isEmpty()"
+            (clicked)="billTransfer('selected')">
+            <span>{{ t('transfer_bill', { count: selectedRows.selected.length }) }}</span>
+          </app-button>
+          <app-flag [icon]="'info'" [status]="'info'" [title]="t('select_checkboxes_for_register_debtor')"
+            [isBold]="false"></app-flag>
+        </div>
+
+        <app-generic-table [columns]="columns" [data]="payorBillingPatientData" [length]="totalItems"
+          [isRowSelectable]="true" [isLoading]="isLoading" [pageIndex]="pageNumber - 1" [isFilterEmpty]="isFilterEmpty"
+          [isResultItemCountVisible]="true" [hasSelectedRows]="true" [rowSelected]="selectedRows.selected"
+          (rowSelectionChanged)="handleRowsSelected($event)" (sortChanged)="sortChanged($event)"
+          (pageChanged)="pageChanged($event)" [noResultTemplate]="noResultTemplate" [cellTemplate]="{
+            payer_type: payerTypeTemplate,
+            payor_plan: payerPlanTemplate,
+            amount:amountTemplate,
+            action: actionTemplate,
+          }" />
+
+        <ng-template #noResultTemplate>
+          <app-block-empty [title]="t('please_select_date_range')" [icon]="'search'" [isShowDescription]="false"
+            [status]="'primary'" />
+        </ng-template>
+
+        <ng-template #payerTypeTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip-set [displayedChipCount]="1" [list]="row.payer_type"></app-chip-set>
+        </ng-template>
+
+        <ng-template #payerPlanTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip-set [displayedChipCount]="1" [list]="row.plan_name"></app-chip-set>
+        </ng-template>
+
+        <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+          <app-button (clicked)="navigateToBillingData(row.patientid_ulid, row.visitid_ulid)" [variant]="'flat'"
+            [color]="'primary'" [size]="'sm'">
+            <span>{{ t("invoice_detail") }}</span>
+          </app-button>
+        </ng-template>
+        <ng-template #amountTemplate let-col="colDef" let-index="index" let-row>
+          <span>{{ row.amount }}</span>
+          <app-icon *ngIf="row.self_pay" [isCustomColor]="true" [size]="'sm'" class="text-yellow-500 ml-2"
+            [icon]="'warning'">
+          </app-icon>
+        </ng-template>
+      </app-card>
+    </div>
+  </app-error-handler>
+</ng-container>

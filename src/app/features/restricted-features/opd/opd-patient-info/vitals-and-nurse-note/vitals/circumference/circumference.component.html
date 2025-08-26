@@ -1,0 +1,48 @@
+<div class="space-y-2 p-4 border-b border-hr" *transloco="let t; read: 'opd'">
+	<div class="flex items-center justify-between">
+		<h2 class="text-body2 text-blue-900 font-semibold">{{ t("Circumference") }} :</h2>
+		<div>
+			<app-button
+				[size]="'sm'"
+				[variant]="'flat'"
+				[status]="'neutral'"
+				classRoot="square-action-button"
+				(clicked)="addOnRemoved.emit(headCircumferenceData?.idUlid)">
+				<app-icon [icon]="'cross'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+			</app-button>
+		</div>
+	</div>
+	<div>
+		<app-table-base
+			[columns]="[t('Waist (cm.)'), t('Head (cm.)'), t('Chest (cm.)')]"
+			[elementId]="'opd-basic-table'"
+			[classRoot]="'basic-table opd-basic-table opd-circumference-table'">
+			<tr>
+				<td>
+					<app-input-text
+						[type]="'number'"
+						[control]="circumferenceForm.controls.waist.controls.value"
+						[placeholder]="t('Waist')"
+						[isSubscript]="false"
+						[classField]="'input-w-auto inc-dec-remover'"></app-input-text>
+				</td>
+				<td>
+					<app-input-text
+						[type]="'number'"
+						[control]="circumferenceForm.controls.head.controls.value"
+						[placeholder]="t('Head')"
+						[isSubscript]="false"
+						[classField]="'input-w-auto inc-dec-remover'"></app-input-text>
+				</td>
+				<td>
+					<app-input-text
+						[type]="'number'"
+						[control]="circumferenceForm.controls.chest.controls.value"
+						[placeholder]="t('Chest')"
+						[isSubscript]="false"
+						[classField]="'input-w-auto inc-dec-remover'"></app-input-text>
+				</td>
+			</tr>
+		</app-table-base>
+	</div>
+</div>

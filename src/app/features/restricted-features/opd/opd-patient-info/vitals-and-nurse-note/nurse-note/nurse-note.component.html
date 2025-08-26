@@ -1,0 +1,23 @@
+<div class="bg-card" *transloco="let t; read: 'opd'">
+	<app-block-info [isCustomContent]="true">
+		<div slotBlockTitle>{{ t("Nurse note") }} :</div>
+		<div class="p-1" *ngIf="currentStaffType === opdStaffTypeEnum.NURSE">
+			<app-search-shortcut
+				[shortcutType]="shortcutEnum.NURSE_NOTE"
+				[isManageSize]="false"
+				[title]="t('Nurse Note Shortcut')"
+				(shortcutNoteClick)="onShortcutNoteClick($event)"></app-search-shortcut>
+			<app-input-text-editor
+				[editNote]="editNoteFlag"
+				[width]="'full'"
+				[editorModulesConfig]="editorConfig"
+				[control]="noteEditorControl"
+				[placeholder]="t('Nurse note')"></app-input-text-editor>
+		</div>
+		<div class="p-4" *ngIf="currentStaffType === opdStaffTypeEnum.DOCTOR">
+			<app-text-info [title]="t('Label: ')">
+				<p [innerHTML]="nurseNoteDetails?.note"></p>
+			</app-text-info>
+		</div>
+	</app-block-info>
+</div>

@@ -1,0 +1,512 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8" />
+			<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+			<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+			<title>Document</title>
+		</head>
+		<style>
+			@page {
+				margin: 5mm;
+			}
+
+			@media print {
+				thead {
+					display: table-header-group;
+				}
+
+				tfoot {
+					display: table-footer-group;
+				}
+
+				body {
+					margin: 0;
+				}
+
+				.page-header,
+				.page-header-space {
+					height: 100px;
+				}
+
+				.page-header {
+					position: fixed;
+					top: 0;
+					width: 100%;
+				}
+
+				.page-footer {
+					position: fixed;
+					bottom: 0;
+					width: 100%;
+					background: #fff;
+				}
+
+				.page-footer {
+					height: 50px;
+				}
+
+				.page-footer-space {
+					height: 30px;
+				}
+
+				.table-footer-space {
+					height: 5px;
+				}
+
+				.display-table-header-group {
+					display: table-header-group;
+				}
+
+				.page-break {
+					page-break-after: always;
+				}
+			}
+		</style>
+		<body style="background-color: #ffff; color: #262626">
+			<div>
+				<span style="font-family: 'IBM Plex Sans Thai', sans-serif">
+					<!-- Header Block -->
+					<div class="page-header">
+						<table cellpadding="3" style="border-collapse: collapse; width: 100%; padding: 0; table-layout: fixed">
+							<tbody>
+								<tr>
+									<td>
+										<div style="text-align: center">
+											<img
+												src="/assets/images/pat-rangsit-hospital.png"
+												alt=""
+												height="56"
+												width="162"
+												style="margin: auto" />
+											<h1 style="font-size: 16px; margin: 0; font-weight: 500">
+												Referral Form Patient for examination or further treatment
+											</h1>
+										</div>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<table style="width: 100%" cellpadding="0">
+						<thead>
+							<tr>
+								<td>
+									<div class="page-header-space"></div>
+								</td>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td style="page-break-inside: auto">
+									<table style="width: 100%; page-break-inside: avoid">
+										<tbody>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<strong style="font-weight: 500">Refer No :</strong>129330
+												</td>
+												<td style="padding: 3px 10px; font-size: 12px; text-align: center">
+													<strong style="font-weight: 500">Create Date :</strong
+													>{{ certFormData.createDate | commonDate }}
+												</td>
+												<td style="padding: 3px 10px; font-size: 12px; text-align: right">
+													<strong style="font-weight: 500">{{ t("Department :") }}</strong
+													>{{ certFormData.department | isEmpty }}
+												</td>
+											</tr>
+										</tbody>
+									</table>
+									<table style="width: 100%; page-break-inside: avoid">
+										<tbody>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<strong style="font-weight: 500">From :</strong> {{ certFormData.instituteName | isEmpty }}
+												</td>
+
+												<td style="padding: 3px 10px; font-size: 12px">
+													<strong style="font-weight: 500">{{ t("Contact number :") }}</strong
+													>{{ certFormData.contactNumber | isEmpty }}
+												</td>
+											</tr>
+										</tbody>
+									</table>
+									<table style="width: 100%; page-break-inside: avoid">
+										<tbody>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<div style="display: flex; align-items: end; justify-content: start; gap: 8px">
+														<strong style="font-weight: 500">{{ t("To Hospital :") }}</strong>
+														<div style="flex-grow: 1; border-bottom: 1px dotted #262626">
+															{{ certFormData.toHospital | isEmpty }}
+														</div>
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<strong style="font-weight: 500">{{ t("With this Document") }} </strong>
+												</td>
+											</tr>
+										</tbody>
+									</table>
+									<table style="width: 100%; page-break-inside: avoid">
+										<tbody>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<strong style="font-weight: 500">{{ t("Patient name :") }}</strong
+													><span><app-person [data]="currentPatientVisit.patientData"></app-person></span>
+												</td>
+												<td style="padding: 3px 10px; font-size: 12px; text-align: left">
+													<strong style="font-weight: 500">{{ t("Passport ID :") }}</strong
+													>{{ certFormData.passportId | isEmpty }}
+												</td>
+												<td style="padding: 3px 10px; font-size: 12px; text-align: center">
+													<strong style="font-weight: 500">{{ t("Gender :") }}</strong
+													>{{ certFormData.gender | isEmpty }}
+												</td>
+											</tr>
+											<tr>
+												<td colspan="3" style="padding: 3px 10px; font-size: 12px">
+													<div style="display: flex; align-items: start; justify-content: start; gap: 16px">
+														<div style="flex-shrink: 0; display: inherit">
+															<strong style="font-weight: 500">{{ t("Age :") }}</strong>
+															<app-age-info
+																[isTitleVisible]="false"
+																[dob]="currentPatientVisit.dob"
+																[displayFormat]="ageDisplayFormatEnum.YEAR_ONLY">
+															</app-age-info>
+														</div>
+														<div style="flex-grow: 1">
+															<strong style="font-weight: 500">{{ t("Address :") }}</strong
+															>{{ currentPatientVisit.patientData.addresses[0] | addressTranslation | isEmpty }}
+														</div>
+													</div>
+												</td>
+											</tr>
+										</tbody>
+									</table>
+									<table style="width: 100%; page-break-inside: avoid">
+										<tbody>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<div style="display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px">
+														<div style="flex-shrink: 0">
+															<span
+																style="
+																	display: inline-block;
+																	height: 16px;
+																	width: 16px;
+																	border-radius: 20px;
+																	background-color: #f4f4f4;
+																	color: #00a8ff;
+																	text-align: center;
+																	font-size: 10px;
+																	font-weight: 500;
+																">
+																1
+															</span>
+														</div>
+														<div>
+															<div>
+																<strong style="font-weight: 500">{{ t("Chief complaints :") }}</strong>
+															</div>
+															<div>{{ certFormData.chiefComplaint | isEmpty }}</div>
+														</div>
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<div style="display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px">
+														<div style="flex-shrink: 0">
+															<span
+																style="
+																	display: inline-block;
+																	height: 16px;
+																	width: 16px;
+																	border-radius: 20px;
+																	background-color: #f4f4f4;
+																	color: #00a8ff;
+																	text-align: center;
+																	font-size: 10px;
+																	font-weight: 500;
+																">
+																2
+															</span>
+														</div>
+														<div style="flex-grow: 1">
+															<div>
+																<strong style="font-weight: 500">{{
+																	t("Past Patient history and Family History :")
+																}}</strong>
+															</div>
+															<div style="border-bottom: 1px dotted #262626; height: 20px">
+																{{ certFormData.patientPastHistory | isEmpty }}
+															</div>
+														</div>
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<div style="display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px">
+														<div style="flex-shrink: 0">
+															<span
+																style="
+																	display: inline-block;
+																	height: 16px;
+																	width: 16px;
+																	border-radius: 20px;
+																	background-color: #f4f4f4;
+																	color: #00a8ff;
+																	text-align: center;
+																	font-size: 10px;
+																	font-weight: 500;
+																">
+																3
+															</span>
+														</div>
+														<div style="flex-grow: 1">
+															<div>
+																<strong style="font-weight: 500">{{ t("Present History :") }}</strong>
+															</div>
+															<div style="border-bottom: 1px dotted #262626; height: 20px">
+																{{ certFormData.presentHistory | isEmpty }}
+															</div>
+														</div>
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<div style="display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px">
+														<div style="flex-shrink: 0">
+															<span
+																style="
+																	display: inline-block;
+																	height: 16px;
+																	width: 16px;
+																	border-radius: 20px;
+																	background-color: #f4f4f4;
+																	color: #00a8ff;
+																	text-align: center;
+																	font-size: 10px;
+																	font-weight: 500;
+																">
+																4
+															</span>
+														</div>
+														<div style="flex-grow: 1">
+															<div>
+																<strong style="font-weight: 500">{{ t("Physical examination :") }}</strong>
+															</div>
+															<div style="border-bottom: 1px dotted #262626; height: 20px">
+																{{ certFormData.physicalExamination | isEmpty }}
+															</div>
+														</div>
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<div style="display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px">
+														<div style="flex-shrink: 0">
+															<span
+																style="
+																	display: inline-block;
+																	height: 16px;
+																	width: 16px;
+																	border-radius: 20px;
+																	background-color: #f4f4f4;
+																	color: #00a8ff;
+																	text-align: center;
+																	font-size: 10px;
+																	font-weight: 500;
+																">
+																5
+															</span>
+														</div>
+														<div style="flex-grow: 1">
+															<div>
+																<strong style="font-weight: 500">{{ t("Result Lab & X-Ray :") }}</strong>
+															</div>
+															<div style="border-bottom: 1px dotted #262626; height: 20px">
+																{{ certFormData.resultLabXRay | isEmpty }}
+															</div>
+														</div>
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<div style="display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px">
+														<div style="flex-shrink: 0">
+															<span
+																style="
+																	display: inline-block;
+																	height: 16px;
+																	width: 16px;
+																	border-radius: 20px;
+																	background-color: #f4f4f4;
+																	color: #00a8ff;
+																	text-align: center;
+																	font-size: 10px;
+																	font-weight: 500;
+																">
+																6
+															</span>
+														</div>
+														<div style="flex-grow: 1">
+															<div>
+																<strong style="font-weight: 500">{{ t("Diagnosis :") }}</strong>
+															</div>
+															<div style="border-bottom: 1px dotted #262626; height: 20px">
+																{{ certFormData.diagnosis | isEmpty }}
+															</div>
+														</div>
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<div style="display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px">
+														<div style="flex-shrink: 0">
+															<span
+																style="
+																	display: inline-block;
+																	height: 16px;
+																	width: 16px;
+																	border-radius: 20px;
+																	background-color: #f4f4f4;
+																	color: #00a8ff;
+																	text-align: center;
+																	font-size: 10px;
+																	font-weight: 500;
+																">
+																7
+															</span>
+														</div>
+														<div style="flex-grow: 1">
+															<div>
+																<strong style="font-weight: 500">{{ t("Result of Treatment :") }}</strong>
+															</div>
+															<div style="border-bottom: 1px dotted #262626; height: 20px">
+																{{ certFormData.resultOfTreatment | isEmpty }}
+															</div>
+														</div>
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<div style="display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px">
+														<div style="flex-shrink: 0">
+															<span
+																style="
+																	display: inline-block;
+																	height: 16px;
+																	width: 16px;
+																	border-radius: 20px;
+																	background-color: #f4f4f4;
+																	color: #00a8ff;
+																	text-align: center;
+																	font-size: 10px;
+																	font-weight: 500;
+																">
+																8
+															</span>
+														</div>
+														<div style="flex-grow: 1">
+															<div>
+																<strong style="font-weight: 500">{{ t("Reason for send :") }}</strong>
+															</div>
+															<div style="border-bottom: 1px dotted #262626; height: 20px">
+																{{ certFormData.reasonForSend | isEmpty }}
+															</div>
+														</div>
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<div style="display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px">
+														<div style="flex-shrink: 0">
+															<span
+																style="
+																	display: inline-block;
+																	height: 16px;
+																	width: 16px;
+																	border-radius: 20px;
+																	background-color: #f4f4f4;
+																	color: #00a8ff;
+																	text-align: center;
+																	font-size: 10px;
+																	font-weight: 500;
+																">
+																9
+															</span>
+														</div>
+														<div style="flex-grow: 1">
+															<div>
+																<strong style="font-weight: 500">{{ t("Other Note :") }}</strong>
+															</div>
+															<div style="border-bottom: 1px dotted #262626; height: 20px">
+																{{ certFormData.otherNote | isEmpty }}
+															</div>
+														</div>
+													</div>
+												</td>
+											</tr>
+										</tbody>
+									</table>
+									<table style="width: 100%" cellpadding="0">
+										<thead>
+											<tr>
+												<td>
+													<div class="page-header-space"></div>
+												</td>
+											</tr>
+										</thead>
+									</table>
+									<table style="width: 100%; page-break-inside: avoid">
+										<tbody>
+											<tr>
+												<td style="padding: 3px 10px; font-size: 12px">
+													<div style="display: flex; justify-content: flex-end">
+														<div style="width: 250px">
+															<div style="display: flex; align-items: baseline; gap: 4px">
+																<strong style="font-weight: 500">{{ t("Signature :") }}</strong>
+																<div style="flex-basis: 180px; flex-grow: 1">
+																	<div style="display: flex; align-items: baseline; gap: 4px">
+																		(
+																		<img
+																			*ngIf="certFormData.doctorSign.signBase64"
+																			[src]="certFormData.doctorSign.signBase64"
+																			alt="" />
+																		<div style="border-bottom: 1px dotted #262626; height: 20px; flex-grow: 1"></div>
+																		)
+																	</div>
+																</div>
+															</div>
+															<div style="padding: 4px 0; font-size: 12px">
+																<p style="margin: 0; text-align: right">
+																	Date :{{ certFormData.signDate | commonDate }}
+																</p>
+															</div>
+														</div>
+													</div>
+												</td>
+											</tr>
+										</tbody>
+									</table>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</span>
+			</div>
+		</body>
+	</html>
+</ng-container>

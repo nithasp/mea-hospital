@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta content="width=device-width, initial-scale=1" name="viewport" />
+		<base href="/" />
+
+		<title>HIS</title>
+
+		<!-- Favicon -->
+		<link href="assets/favicon.ico" rel="icon" type="image/x-icon" />
+
+		<!-- Preconnect -->
+		<link href="https://fonts.googleapis.com" rel="preconnect" />
+		<link crossorigin href="https://fonts.gstatic.com" rel="preconnect" />
+
+		<!-- Fonts -->
+		<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+
+		<style>
+			body {
+				margin: 0;
+				padding: 0;
+				padding-bottom: 0 !important;
+			}
+
+			.loader-wrapper {
+				height: 100vh;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				flex-direction: column;
+				background-color: #e5f6ff;
+				color: #0086cc;
+			}
+
+			.loader-wrapper #loader {
+				width: 400px;
+			}
+
+			.loader-text {
+				margin-top: -40px;
+				display: flex;
+				text-transform: uppercase;
+				font-size: 2.5em;
+				font-weight: 700;
+				letter-spacing: 0.05em;
+			}
+
+			[svgicon="filter-icon"] {
+				display: none;
+			}
+
+			.d {
+				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, Helvetica,
+					sans-serif;
+				animation: dots 1.5s ease-out infinite;
+			}
+
+			.d-2 {
+				animation-delay: 0.5s;
+			}
+
+			.d-3 {
+				animation-delay: 1s;
+			}
+
+			@keyframes dots {
+				50% {
+					transform: translateY(-0.4rem);
+				}
+
+				100% {
+					transform: translateY(0);
+				}
+			}
+		</style>
+		<style media="print" type="text/css">
+			@page {
+				margin: 10mm;
+			}
+		</style>
+	</head>
+
+	<!-- <body class="mat-typography"> -->
+	<body>
+		<app-root>
+			<!-- Loading... -->
+			<div class="loader-wrapper">
+				<div id="loader"></div>
+				<div class="loader-text">
+					Loading <span class="d">.</span><span class="d d-2">.</span><span class="d d-3">.</span>
+				</div>
+			</div>
+		</app-root>
+	</body>
+
+	<script src="assets/js/loader/lottie.min.js"></script>
+	<script>
+		var svgContainer = document.getElementById("loader");
+		var animItem = bodymovin.loadAnimation({
+			wrapper: svgContainer,
+			animType: "svg",
+			loop: true,
+			path: "assets/js/loader/loader.json"
+		});
+		animItem.setSpeed(1.8);
+	</script>
+</html>

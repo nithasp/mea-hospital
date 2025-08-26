@@ -1,0 +1,70 @@
+<ng-container>
+	<ng-container *ngIf="!isLoading; else loader">
+		<div class="print-wrapper">
+			<div class="header-content">
+				<p class="text-h5 px-4 py-1">Print</p>
+			</div>
+			<div class="header-content">
+				<p class="text-h7 px-4 py-1">
+					Language type :
+					<app-button
+						[classRoot]="'btn-text'"
+						[matMenuTriggerFor]="menuLanguage"
+						[size]="'sm'"
+						[variant]="'basic'"
+						color="accent">
+						{{ "English (UK)" }}
+						<app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+					</app-button>
+					<mat-menu #menuLanguage="matMenu">
+						<app-button [variant]="'menuItem'">English (UK) </app-button>
+						<app-button [variant]="'menuItem'">Thai </app-button>
+					</mat-menu>
+				</p>
+			</div>
+			<div class="wrapper-container">
+				<div class="content-wrapper grid grid-cols-3 gap-2 gap-1 pr-1 px-2">
+					<div class="col-span-2">
+						<h2>Preview</h2>
+
+						<div class="printable" mat-dialog-content>
+							<div id="printable-area">
+								<!-- Wait PDF -->
+							</div>
+						</div>
+						<div id="printable-area-all">
+							<div *ngFor="let specimen of specimenList" id="printable-area" class="pageBreak">
+								<!-- Wait PDF -->
+							</div>
+						</div>
+					</div>
+					<div class="control-wrapper">
+						<ul>
+							<li
+								*ngFor="let specimen of specimenList; let i = index"
+								[class.active-item]="selectedSpecimenIndex === i">
+								{{ specimen }}
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+			<div mat-dialog-actions align="end">
+				<app-button class="mr-1" mat-dialog-close [size]="'md'" [color]="'accent'">
+					<span>Cancel</span>
+				</app-button>
+				<app-button class="mr-1" [size]="'md'" (click)="printAll()">
+					<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+					<span>Print All ({{ specimenList.length }})</span>
+				</app-button>
+				<app-button [size]="'md'" (click)="printArea()" [color]="'accent'">
+					<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+					<span>Print</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-container>
+	<ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="isLoading"></app-loader-content>
+	</ng-template>
+</ng-container>

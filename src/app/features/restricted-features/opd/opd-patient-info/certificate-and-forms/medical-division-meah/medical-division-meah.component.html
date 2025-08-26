@@ -1,0 +1,155 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="space-y-sm">
+		<div class="py-base">
+			<section>
+				<div class="grid grid-cols-3 gap-lg pt-md">
+					<div>
+						<app-input-text
+							[control]="medicalDivisionMeahFormGroup.controls.patient_id"
+							[isDisabled]="isViewMode"
+							[label]="t('no')"
+							[elementId]="'med-cert-trtmnt-rcvr-day'">
+						</app-input-text>
+					</div>
+					<div>
+						<app-input-date
+							[control]="medicalDivisionMeahFormGroup.controls.certificate_date"
+							[isDisabled]="isViewMode"
+							[label]="t('date')"
+							[placeholder]="t('current_date')"
+							[isSubscript]="false"></app-input-date>
+					</div>
+					<div></div>
+					<div>
+						<app-input-text
+							[control]="medicalDivisionMeahFormGroup.controls.offer"
+							[isDisabled]="isViewMode"
+							[label]="t('offer')"
+							[elementId]="'med-cert-trtmnt-rcvr-day'">
+						</app-input-text>
+					</div>
+					<div>
+						<app-input-text
+							[control]="patientFormControl"
+							[isDisabled]="isViewMode"
+							[isReadOnly]="true"
+							[label]="t('patient_name')"
+							[elementId]="'med-cert-trtmnt-rcvr-day'">
+						</app-input-text>
+					</div>
+					<div>
+						<app-input-text
+							[control]="medicalDivisionMeahFormGroup.controls.identification_number"
+							[isDisabled]="isViewMode"
+							[isReadOnly]="true"
+							[label]="t('identification_number')"
+							[elementId]="'med-cert-trtmnt-rcvr-day'">
+						</app-input-text>
+					</div>
+					<div>
+						<app-input-text
+							[control]="sickDiseaseFormControl"
+							[isDisabled]="isViewMode"
+							[label]="t('sick_with_a_disease')"
+							[elementId]="'med-cert-trtmnt-rcvr-day'">
+						</app-input-text>
+					</div>
+				</div>
+				<div class="grid gap-lg pt-md">
+					<div class="flex flex-row">
+						<span class="whitespace-nowrap">{{ t("should_stop_working_on_the_date") }}</span>
+						<div class="w-full flex flex-row">
+							<div>
+								<app-input-date
+									[control]="medicalDivisionMeahFormGroup.controls.break_from"
+									[isDisabled]="isViewMode"
+									[minDate]="breakFromMinDate"
+									[maxDate]="medicalDivisionMeahFormGroup.controls.break_to.value"
+									classRoot="!w-full"
+									[label]="t('on_the_date')"
+									[placeholder]="t('on_the_date')"
+									[isSubscript]="false">
+								</app-input-date>
+							</div>
+							<span class="mx-2 pt-2">{{ t("to") }}</span>
+							<div>
+								<app-input-date
+									[control]="medicalDivisionMeahFormGroup.controls.break_to"
+									[isDisabled]="isViewMode"
+									[minDate]="breakFromMinDate"
+									classRoot="!w-full"
+									[label]="t('until')"
+									[placeholder]="t('until')"
+									[isSubscript]="false">
+								</app-input-date>
+							</div>
+						</div>
+					</div>
+					<div>
+						<app-input-textarea
+							[control]="remarkFormControl"
+							[isDisabled]="isViewMode"
+							[label]="t('remarks') + ' :'"
+							[isSubscript]="false"
+							[isLength]="false"></app-input-textarea>
+					</div>
+					<div class="grid grid-cols-3 gap-lg pt-md">
+						<div>
+							<app-input-text
+								[control]="doctorFormControl"
+								[label]="t('doctor_name_and_sign')"
+								[elementId]="'med-cert-trtmnt-rcvr-day'">
+							</app-input-text>
+						</div>
+						<div>
+							<app-input-text
+								[control]="medicalDivisionMeahFormGroup.controls.license_number"
+								[label]="t('medical_license_no :')">
+							</app-input-text>
+						</div>
+						<div></div>
+					</div>
+				</div>
+				<div class="grid gap-lg pt-md">
+					<span class="text-label1">{{ t("affiliation_note") }}</span>
+					<div class="flex flex-row items-center">
+						<span class="mr-2 pb-4">
+							{{ t("affiliation_note_1") }}
+						</span>
+						<div class="w-1/3">
+							<app-input-text
+								[control]="medicalDivisionMeahFormGroup.controls.sick_days"
+								[isDisabled]="isViewMode"
+								classRoot="!w-full"
+								[type]="'number'"
+								[classField]="'inc-dec-remover'"
+								[elementId]="'med-cert-trtmnt-rcvr-day'">
+							</app-input-text>
+						</div>
+						<span class="ml-2 pb-4">
+							{{ t("work_days") }}
+						</span>
+					</div>
+					<div class="flex flex-row items-center">
+						<span class="mr-2 pb-4">
+							{{ t("affiliation_note_2") }}
+						</span>
+						<div class="w-1/3">
+							<app-input-text
+								[control]="medicalDivisionMeahFormGroup.controls.total_sick_days"
+								[isDisabled]="isViewMode"
+								[type]="'number'"
+								[classField]="'inc-dec-remover'"
+								classRoot="!w-full"
+								[elementId]="'med-cert-trtmnt-rcvr-day'">
+							</app-input-text>
+						</div>
+						<span class="ml-2 pb-4">
+							{{ t("work_days") }}
+						</span>
+					</div>
+				</div>
+			</section>
+		</div>
+	</div>
+</ng-container>

@@ -1,0 +1,78 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+	<app-error-handler (reloadPage)="loadStationList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar">
+				<div class="flex items-center gap-xs">
+					<app-page-filters
+						[filterConfig]="filterConfig"
+						(filtersChanged)="handleFiltersSearch($event)"
+						[filterFormData]="sessionFilterData"></app-page-filters>
+					<div *ngIf="filtersComboList.length">
+						<app-filters-combo
+							[activeFilter]="activeFilter"
+							[filtersConfig]="filtersComboList"
+							[filtersReset]="resetBtnFilter.value"
+							(filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+					</div>
+				</div>
+				<div class="card-cta">
+					<app-button [color]="'accent'" (clicked)="penAddStaffModal()">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("add_station") }}</span>
+					</app-button>
+				</div>
+			</div>
+
+			<app-generic-table
+				[cellTemplate]="{
+						schedule_status: scheduleStatusTemplate,
+						resource_status: resourceStatusTemplate,
+						action: actionTemplate
+					}"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[length]="totalItems"
+				[data]="stationListData"
+				[columns]="columns"
+				[isFilterEmpty]="isFilterEmpty"
+				[pageIndex]="pageNumber - 1"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[isResultItemCountVisible]="true">
+			</app-generic-table>
+
+			<ng-template #scheduleStatusTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusText]="row.schedule_status ===  scheduleStatusEnum.PLANNED ? t('planned') : t('no_plan')"
+					[activeStatus]="row.schedule_status === scheduleStatusEnum.PLANNED ? statusEnum.primary : statusEnum.error"
+					[activeStatusIconShow]="true"
+					[activeStatusIcon]="row.schedule_status === scheduleStatusEnum.PLANNED ? 'calendar-done' : 'history'"
+					[isClickable]="false"></app-chip-status>
+			</ng-template>
+
+			<ng-template #resourceStatusTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusText]="row.is_active === 1 ? t('active') : t('in_active')"
+					[activeStatus]="row.is_active === 1 ? statusEnum.active : statusEnum.none"
+					[activeStatusIconShow]="true"
+					[isClickable]="false"></app-chip-status>
+			</ng-template>
+
+			<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex gap-sm">
+					<app-button [size]="'sm'" [color]="'primary'" (clicked)="routeToDetail(row)">
+						<app-icon [icon]="'appt-history'"></app-icon>
+						<span>{{ t("view") }}</span>
+					</app-button>
+					<ng-container *ngIf="row.schedule_status != scheduleStatusEnum.PLANNED">
+						<app-icon [icon]="'remove-user'" [classRoot]="'text-warn-default cursor-pointer'"
+											(clicked)="onDeleteStation(row)"></app-icon>
+					</ng-container>
+				</div>
+			</ng-template>
+
+		</app-card>
+	</app-error-handler>
+</ng-container>

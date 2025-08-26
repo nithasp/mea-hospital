@@ -1,0 +1,41 @@
+<ng-container *transloco="let t; read: 'inventoryStockBalance'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+    <section class="flex">
+      <section class="w-fit bg-white mb-4">
+        <app-button [variant]="'stroked'" (clicked)="backToList()">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+    </section>
+
+    <section class="overflow-auto">
+      <ng-container *ngIf="!isLoading; else loader">
+        <div class="flex flex-col gap-0.5">
+          <app-item-detail-view [viewModelData]="viewModelData"></app-item-detail-view>
+          <app-catalog-element-detail [viewModelData]="viewModelData?.inventory_item_info"></app-catalog-element-detail>
+          <app-card>
+            <section class="p-4">
+                    <app-tab [getActiveTab]="true" (currentActiveTab)="onTabChange($event)" [classRoot]="'tab-card'"
+                    [classRoot]="'tab-boxed'" class="w-full" [tabs]="tabs"></app-tab>
+                    <section>
+                      <ng-template #balanceTemplate>
+                        <app-balance-all-stock *ngIf="stockDetail && viewModelData" [selectedStockDetailData] = "stockDetail"  [viewModelData]="viewModelData" ></app-balance-all-stock>
+                      </ng-template>
+                      <ng-template #itemMovementTemplate>
+                        <app-item-movement *ngIf="stockDetail && viewModelData" [selectedStockDetailData] = "stockDetail"  [viewModelData]="viewModelData"></app-item-movement>
+                      </ng-template>
+                    </section>
+            </section>
+          </app-card>
+        </div>
+      </ng-container>
+    
+      <ng-template #loader>
+        <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+      </ng-template>
+    </section>
+      
+  </div>
+
+</ng-container>

@@ -1,0 +1,7 @@
+:host {
+  ::ng-deep {
+    .generic-table-expansion-placeholder {
+      @apply h-auto #{!important};
+    }
+  }
+}

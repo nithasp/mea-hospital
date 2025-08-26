@@ -1,0 +1,34 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-card class="h-full col-span-2" [classRoot]="'h-full'">
+		<div class="relative h-full">
+			<div>
+				<p class="fw-500 header-title p-2 mb-0 flex justify-between">
+					<span class="flex justify-start items-center">
+						<span class="text-h7 mr-1">{{ t("menu") }}</span>
+						<app-icon [icon]="'info'" [size]="'sm'" [classRoot]="'text-accent-default'" *ngIf="menuInfoIcon"></app-icon>
+					</span>
+					<!-- <app-icon
+						[icon]="'tune'"
+						[size]="'sm'"
+						[classRoot]="'text-primary-default'"
+						*ngIf="menuFilterIcon"></app-icon> -->
+				</p>
+				<hr />
+				<div *ngFor="let eachTab of displayMenuList; let ind = index">
+					<div
+						class="p-2 mx-1 my-2 cursor-pointer"
+						[routerLink]="eachTab.link"
+            routerLinkActive="router-link-active"
+            [routerLinkActiveOptions]="{exact: true}"
+						[ngClass]="{
+							'pointer-events-none': eachTab.isDisabled,
+							'opacity-50': eachTab.isDisabled
+						}"
+						(click)="menuTabClicked(ind)">
+						{{ eachTab.title | async }}
+					</div>
+				</div>
+			</div>
+		</div>
+	</app-card>
+</ng-container>

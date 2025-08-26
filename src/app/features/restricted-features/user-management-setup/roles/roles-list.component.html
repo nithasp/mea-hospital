@@ -1,0 +1,96 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Roles") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Roles') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="loadAppRoleList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters
+							(filtersChanged)="handleFilters($event)"
+							[setDefaultValueAfterReset]="true"
+							[filterConfig]="filterConfig"
+							[filterFormData]="sessionFilterData"
+							(filtersEmpty)="isFilterEmpty = $event"
+							[listingTileEnum]="listingTileEnum.USER_MANAGEMENT_SETUP_APP_ROLE"></app-page-filters>
+						<div class="card-cta">
+							<app-button (clicked)="onAddNewAppRoleClick()" [elementId]="'role-add-btn'" [color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("Add New Role") }}</span>
+							</app-button>
+						</div>
+					</div>
+
+					<app-generic-table
+						[cellTemplate]="{
+							teams: teamsTemplate,
+							access: accessCountTemplate,
+							description: descriptionTemplate,
+							note: noteTemplate,
+							status: statusTemplate,
+							action: appRoleActionTemplate
+						}"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="roleData"
+						[elementId]="'role-list'"
+						[length]="(totalItems$ | async) || totalItems"
+						[isFilterEmpty]="isFilterEmpty"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[pageIndex]="pageNumber - 1"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+
+	<ng-template #appRoleActionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta">
+			<app-button (clicked)="onViewRoleClick(row)" [elementId]="'role-view-btn'" [size]="'md'" [variant]="'icon'">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+			<app-button (clicked)="onEditRoleClick(row)" [elementId]="'role-edit-btn'" [size]="'md'" [variant]="'icon'">
+				<app-icon [icon]="'edit'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #descriptionTemplate let-col="colDef" let-index="index" let-row>
+		<app-icon
+			[classRoot]="'text-primary-default'"
+			[icon]="'note'"
+			[message]="row.description"
+			[mode]="'popover'"
+			popoverTriggerOn="hover"
+			size="md"></app-icon>
+	</ng-template>
+
+	<ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+		<app-icon
+			[classRoot]="'text-primary-default'"
+			[icon]="'note'"
+			[message]="row.note"
+			[mode]="'popover'"
+			popoverTriggerOn="hover"
+			size="md"></app-icon>
+	</ng-template>
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="!!row.status ? t('Active') : t('Inactive')"
+			[activeStatus]="!!row.status ? statusEnum.active : statusEnum.inactive"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+	<ng-template #accessCountTemplate let-col="colDef" let-index="index" let-row>
+		<app-text-badge [status]="'primary'">{{ row.accessCount | number | isEmpty }}</app-text-badge>
+	</ng-template>
+
+	<ng-template #teamsTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set [list]="row.teamChips" [variant]="'basic'" [size]="'md'"></app-chip-set>
+	</ng-template>
+</ng-container>

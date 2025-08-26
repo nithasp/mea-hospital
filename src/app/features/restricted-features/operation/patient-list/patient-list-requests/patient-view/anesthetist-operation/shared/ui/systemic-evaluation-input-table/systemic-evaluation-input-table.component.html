@@ -1,0 +1,341 @@
+<form [formGroup]="systemicEvaluationInputTableForm">
+	<app-table-base
+		[columns]="['Systemic evaluation', 'Normal', 'Abnormal']"
+		[elementId]="'hos-room-table'"
+		[classRoot]="'basic-table'"
+		*ngIf="systemicEvaluationInputTableForm.controls as control">
+		<tr>
+			<td class="w-[240px]">Respiratory</td>
+			<td colspan="2">
+				<app-input-radio
+					class="flex items-center"
+					[data]="systemicEvaluationStatus"
+					[cssClass]="'radio-form-field last:flex-grow'"
+					[classRoot]="'w-full'"
+					[isTextNormal]="true"
+					[isSubscript]="false"
+					[elementId]="'systemic-evaluation-input-table-data-respiratory-status'"
+					[control]="control.respiratoryStatus"
+					[contentTemplateRef]="abnormalTemplate"
+					[radioGroupClass]="'!gap-14'">
+					<ng-template #abnormalTemplate let-item="item">
+						<ng-container [ngSwitch]="true">
+							<ng-container *ngSwitchCase="item.value === false">
+								<div class="flex flex-row gap-2 items-center">
+									{{ item.label }}
+									<app-input-text
+										[type]="'text'"
+										[label]="'Abnormal'"
+										[placeholder]="'Input Text'"
+										[classField]="'borderless input-w-sm inc-dec-remover'"
+										[elementId]="'systemic-evaluation-input-table-data-respiratory-abnormal-description'"
+										[isSubscript]="false"
+										[control]="control.respiratoryAbnormalDescription"
+										class="w-full">
+									</app-input-text>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+						</ng-container>
+					</ng-template>
+				</app-input-radio>
+			</td>
+		</tr>
+		<tr>
+			<td class="w-[240px]">Cardiovascular</td>
+			<td colspan="2">
+				<app-input-radio
+					class="flex items-center"
+					[data]="systemicEvaluationStatus"
+					[cssClass]="'radio-form-field last:flex-grow'"
+					[classRoot]="'w-full'"
+					[isTextNormal]="true"
+					[isSubscript]="false"
+					[elementId]="'systemic-evaluation-input-table-data-cardiovascular-status'"
+					[control]="control.cardiovascularStatus"
+					[contentTemplateRef]="abnormaCardiovascularlTemplate"
+					[radioGroupClass]="'!gap-14'">
+					<ng-template #abnormaCardiovascularlTemplate let-item="item">
+						<ng-container [ngSwitch]="true">
+							<ng-container *ngSwitchCase="item.value === false">
+								<div class="flex flex-row gap-2 items-center">
+									{{ item.label }}
+									<app-input-text
+										[type]="'text'"
+										[label]="'Abnormal'"
+										[placeholder]="'Input Text'"
+										[classField]="'borderless input-w-sm inc-dec-remover'"
+										[elementId]="'systemic-evaluation-input-table-data-cardiovascular-abnormal-description'"
+										[isSubscript]="false"
+										[control]="control.cardiovascularDescriptionAbnormalDescription"
+										class="w-full">
+									</app-input-text>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+						</ng-container>
+					</ng-template>
+				</app-input-radio>
+			</td>
+		</tr>
+		<tr>
+			<td class="w-[240px]">Neurologic</td>
+			<td colspan="2">
+				<app-input-radio
+					class="flex items-center"
+					[data]="systemicEvaluationStatus"
+					[cssClass]="'radio-form-field last:flex-grow'"
+					[classRoot]="'w-full'"
+					[isTextNormal]="true"
+					[isSubscript]="false"
+					[elementId]="'systemic-evaluation-input-table-data-neurologic-status'"
+					[control]="control.neurologicStatus"
+					[contentTemplateRef]="abnormalNeurologicTemplate"
+					[radioGroupClass]="'!gap-14'">
+					<ng-template #abnormalNeurologicTemplate let-item="item">
+						<ng-container [ngSwitch]="true">
+							<ng-container *ngSwitchCase="item.value === false">
+								<div class="flex flex-row gap-2 items-center">
+									{{ item.label }}
+									<app-input-text
+										[type]="'text'"
+										[label]="'Abnormal'"
+										[placeholder]="'Input Text'"
+										[classField]="'borderless input-w-sm inc-dec-remover'"
+										[elementId]="'systemic-evaluation-input-table-data-neurologic-abnormal-description'"
+										[isSubscript]="false"
+										[control]="control.neurologicAbnormalDescription"
+										class="w-full">
+									</app-input-text>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+						</ng-container>
+					</ng-template>
+				</app-input-radio>
+			</td>
+		</tr>
+		<tr>
+			<td class="w-[240px]">Eye-ENT</td>
+			<td colspan="2">
+				<app-input-radio
+					class="flex items-center"
+					[data]="systemicEvaluationStatus"
+					[cssClass]="'radio-form-field last:flex-grow'"
+					[classRoot]="'w-full'"
+					[isTextNormal]="true"
+					[isSubscript]="false"
+					[elementId]="'systemic-evaluation-input-table-data-eyeEnt-status'"
+					[control]="control.eyeEntStatus"
+					[contentTemplateRef]="abnormalEyeEntTemplate"
+					[radioGroupClass]="'!gap-14'">
+					<ng-template #abnormalEyeEntTemplate let-item="item">
+						<ng-container [ngSwitch]="true">
+							<ng-container *ngSwitchCase="item.value === false">
+								<div class="flex flex-row gap-2 items-center">
+									{{ item.label }}
+									<app-input-text
+										[type]="'text'"
+										[label]="'Abnormal'"
+										[placeholder]="'Input Text'"
+										[classField]="'borderless input-w-sm inc-dec-remover'"
+										[elementId]="'systemic-evaluation-input-table-data-eyeEnt-abnormal-description'"
+										[isSubscript]="false"
+										[control]="control.eyeEntAbnormalDescription"
+										class="w-full">
+									</app-input-text>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+						</ng-container>
+					</ng-template>
+				</app-input-radio>
+			</td>
+		</tr>
+		<tr>
+			<td class="w-[240px]">GI</td>
+			<td colspan="2">
+				<app-input-radio
+					class="flex items-center"
+					[data]="systemicEvaluationStatus"
+					[cssClass]="'radio-form-field last:flex-grow'"
+					[classRoot]="'w-full'"
+					[isTextNormal]="true"
+					[isSubscript]="false"
+					[elementId]="'systemic-evaluation-input-table-data-gi-status'"
+					[control]="control.giStatus"
+					[contentTemplateRef]="abnormalGiTemplate"
+					[radioGroupClass]="'!gap-14'">
+					<ng-template #abnormalGiTemplate let-item="item">
+						<ng-container [ngSwitch]="true">
+							<ng-container *ngSwitchCase="item.value === false">
+								<div class="flex flex-row gap-2 items-center">
+									{{ item.label }}
+									<app-input-text
+										[type]="'text'"
+										[label]="'Abnormal'"
+										[placeholder]="'Input Text'"
+										[classField]="'borderless input-w-sm inc-dec-remover'"
+										[elementId]="'systemic-evaluation-input-table-data-gi-abnormal-description'"
+										[isSubscript]="false"
+										[control]="control.giAbnormalDescription"
+										class="w-full">
+									</app-input-text>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+						</ng-container>
+					</ng-template>
+				</app-input-radio>
+			</td>
+		</tr>
+		<tr>
+			<td class="w-[240px]">Genitourinary</td>
+			<td colspan="2">
+				<app-input-radio
+					class="flex items-center"
+					[data]="systemicEvaluationStatus"
+					[cssClass]="'radio-form-field last:flex-grow'"
+					[classRoot]="'w-full'"
+					[isTextNormal]="true"
+					[isSubscript]="false"
+					[elementId]="'systemic-evaluation-input-table-data-genitourinary-status'"
+					[control]="control.genitourinaryStatus"
+					[contentTemplateRef]="abnormalGenitourinaryTemplate"
+					[radioGroupClass]="'!gap-14'">
+					<ng-template #abnormalGenitourinaryTemplate let-item="item">
+						<ng-container [ngSwitch]="true">
+							<ng-container *ngSwitchCase="item.value === false">
+								<div class="flex flex-row gap-2 items-center">
+									{{ item.label }}
+									<app-input-text
+										[type]="'text'"
+										[label]="'Abnormal'"
+										[placeholder]="'Input Text'"
+										[classField]="'borderless input-w-sm inc-dec-remover'"
+										[elementId]="'systemic-evaluation-input-table-data-genitourinary-abnormal-description'"
+										[isSubscript]="false"
+										[control]="control.genitourinaryAbnormalDescription"
+										class="w-full">
+									</app-input-text>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+						</ng-container>
+					</ng-template>
+				</app-input-radio>
+			</td>
+		</tr>
+		<tr>
+			<td class="w-[240px]">Endocrine and medtabolic</td>
+			<td colspan="2">
+				<app-input-radio
+					class="flex items-center"
+					[data]="systemicEvaluationStatus"
+					[cssClass]="'radio-form-field last:flex-grow'"
+					[classRoot]="'w-full'"
+					[isTextNormal]="true"
+					[isSubscript]="false"
+					[elementId]="'systemic-evaluation-input-table-data-endocrine-and-medtabolic-status'"
+					[control]="control.endocrineAndMedtabolicStatus"
+					[contentTemplateRef]="abnormalEndocrineAndMedtabolicTemplate"
+					[radioGroupClass]="'!gap-14'">
+					<ng-template #abnormalEndocrineAndMedtabolicTemplate let-item="item">
+						<ng-container [ngSwitch]="true">
+							<ng-container *ngSwitchCase="item.value === false">
+								<div class="flex flex-row gap-2 items-center">
+									{{ item.label }}
+									<app-input-text
+										[type]="'text'"
+										[label]="'Abnormal'"
+										[placeholder]="'Input Text'"
+										[classField]="'borderless input-w-sm inc-dec-remover'"
+										[elementId]="'systemic-evaluation-input-table-data-endocrine-and-medtabolic-abnormal-description'"
+										[isSubscript]="false"
+										[control]="control.endocrineAndMedtabolicAbnormalDescription"
+										class="w-full">
+									</app-input-text>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+						</ng-container>
+					</ng-template>
+				</app-input-radio>
+			</td>
+		</tr>
+		<tr>
+			<td class="w-[240px]">Skin / Breast</td>
+			<td colspan="2">
+				<app-input-radio
+					class="flex items-center"
+					[data]="systemicEvaluationStatus"
+					[cssClass]="'radio-form-field last:flex-grow'"
+					[classRoot]="'w-full'"
+					[isTextNormal]="true"
+					[isSubscript]="false"
+					[elementId]="'systemic-evaluation-input-table-data-skin-and-breast-status'"
+					[control]="control.skinAndBreastStatus"
+					[contentTemplateRef]="abnormalSkinAndBreastTemplate"
+					[radioGroupClass]="'!gap-14'">
+					<ng-template #abnormalSkinAndBreastTemplate let-item="item">
+						<ng-container [ngSwitch]="true">
+							<ng-container *ngSwitchCase="item.value === false">
+								<div class="flex flex-row gap-2 items-center">
+									{{ item.label }}
+									<app-input-text
+										[type]="'text'"
+										[label]="'Abnormal'"
+										[placeholder]="'Input Text'"
+										[classField]="'borderless input-w-sm inc-dec-remover'"
+										[elementId]="'systemic-evaluation-input-table-data-skin-and-breast-abnormal-description'"
+										[isSubscript]="false"
+										[control]="control.skinAndBreastAbnormalDescription"
+										class="w-full">
+									</app-input-text>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+						</ng-container>
+					</ng-template>
+				</app-input-radio>
+			</td>
+		</tr>
+		<tr>
+			<td class="w-[240px]">Immunology / Hematology</td>
+			<td colspan="2">
+				<app-input-radio
+					class="flex items-center"
+					[data]="systemicEvaluationStatus"
+					[cssClass]="'radio-form-field last:flex-grow'"
+					[classRoot]="'w-full'"
+					[isTextNormal]="true"
+					[isSubscript]="false"
+					[elementId]="'systemic-evaluation-input-table-data-immunology-and-hematology-status'"
+					[control]="control.immunologyAndHematologyStatus"
+					[contentTemplateRef]="abnormalImmunologyAndHematologyTemplate"
+					[radioGroupClass]="'!gap-14'">
+					<ng-template #abnormalImmunologyAndHematologyTemplate let-item="item">
+						<ng-container [ngSwitch]="true">
+							<ng-container *ngSwitchCase="item.value === false">
+								<div class="flex flex-row gap-2 items-center">
+									{{ item.label }}
+									<app-input-text
+										[type]="'text'"
+										[label]="'Abnormal'"
+										[placeholder]="'Input Text'"
+										[classField]="'borderless input-w-sm inc-dec-remover'"
+										[elementId]="'systemic-evaluation-input-table-data-immunology-and-hematology-abnormal-description'"
+										[isSubscript]="false"
+										[control]="control.immunologyAndHematologyAbnormalDescription"
+										class="w-full">
+									</app-input-text>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchDefault>{{ item.label }}</ng-container>
+						</ng-container>
+					</ng-template>
+				</app-input-radio>
+			</td>
+		</tr>
+	</app-table-base>
+</form>

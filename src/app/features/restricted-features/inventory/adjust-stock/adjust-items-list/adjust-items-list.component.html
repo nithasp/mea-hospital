@@ -1,0 +1,155 @@
+<ng-container *transloco="let t; read: 'inventoryAdjustStock'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+    <section *ngIf="!showSelectedReceiveList" class="bg-white">
+      <div class="flex justify-between w-full px-2 mt-4 mb-4">
+        <div class="inline-flex gap-2 items-center">
+          <span class="text-h7 text-blue-900">{{ t("adjust_item_list") }}</span>
+        </div>
+        <div class="inline-flex gap-2 items-end">
+          <app-button [status]="'yellow'" [size]="'md'">
+            <app-icon icon="play"></app-icon>
+            <span class="text-label3">{{ t("freeze_stock") }}</span>
+          </app-button>
+          <app-button [status]="'neutral'" [size]="'md'" (clicked)="openHistoryLogModel()">
+            <app-icon icon="history" [classRoot]="'!text-primary-default'"></app-icon>
+            <span class="text-label3">{{ t("history_log") }}</span>
+          </app-button>
+        </div>
+      </div>
+
+      <div class="inline-flex items-center justify-between w-full px-2 mb-2">
+        <div class="inline-flex gap-2 items-center">
+          <app-page-filters [filterConfig]="filterConfigSearch" (filtersChanged)="handleFiltersSearch($event)"
+            (filtersReset)="pageFilterReset($event)"></app-page-filters>
+          <ng-container *ngIf="filtersComboList$ | async as filtersComboList">
+            <app-filters-combo [filtersConfig]="filtersComboList" [filtersReset]="resetBtnFilter.value"
+              (filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+          </ng-container>
+          <app-input-slide-toggle [size]="'md'" [control]="showActiveItemsControl"
+            (toggleChange)="showActiveItemToggle()" [title]="t('active_status_only')">
+          </app-input-slide-toggle>
+        </div>
+        <div class="inline-flex gap-2 items-center">
+          <app-flag [icon]="'info'" [isBold]="false" [status]="'info'" [title]="t('ad_flag')" [size]="'lg'"></app-flag>
+          <app-button [color]="'primary'" [size]="'md'"
+          [isDisabled]="selectedRows.length === 0"
+          (clicked)="sendSelectedcolumns()">
+            <app-icon icon="stock-overview"></app-icon>
+            <span class="text-label3">{{ t("adjust_stock") }}</span>
+          </app-button>
+        </div>
+      </div>
+
+      <app-card classRoot="card-table">
+        <app-generic-table *ngIf="showTable" 
+          [isLoading]="isListLoading"
+          [data]="stockBalanceItemList" [columns]="modifiedColumns"
+          [elementId]="'adjust-stock-list'" [isResultItemCountVisible]="true" [length]="totalItems"
+          [pageIndex]="pageNumber - 1" [isExpandable]="true" [expansionTemplate]="balanceExpandableTemplate"
+          [rowSelectionFormatter]="rowSelectionFormatter"
+          [rowSelected]="rowResourceSelection.selected"
+          [cellTemplate]="{
+						batch_no: batchTemplate,
+						active_item: ActiveTemplate,
+            active_stock: ActiveStockTemplate,
+            rowIndex: rowIndexTemplate       
+					}" [isRowSelectable]="true" (rowSelectionChanged)="getAllRowsSelected($event)" [isLoading]="isLoading"
+          (pageChanged)="pageChanged($event)">
+        </app-generic-table>
+
+        <ng-template #rowIndexTemplate let-col="colDef" let-index="index" let-row>
+          <span>{{ index + 1 }}</span>
+        </ng-template>
+
+        <ng-template #batchTemplate let-col="colDef" let-index="index" let-row>
+            <app-chip-set [list]="getChipSetForBatch(row.batch_no)" [displayedChipCount]="1" [size]="'md'"></app-chip-set>
+        </ng-template>
+
+        <ng-template #ActiveTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip-status [size]="'md'" [activeStatusIcon]="'status'" [activeStatusIconShow]="true"
+            [activeStatusText]="row.active_item ? t('Active') : t('Inactive')"
+            [activeStatus]="row.active_item ? statusEnum.cyan : statusEnum.danger" [isClickable]="false">
+          </app-chip-status>
+        </ng-template>
+
+        <ng-template #ActiveStockTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip-status [size]="'md'" [activeStatusIcon]="'status'" [activeStatusIconShow]="true"
+            [activeStatusText]="row.is_adjust_stock ? t('Active') : t('Inactive')"
+            [activeStatus]="row.is_adjust_stock ? statusEnum.cyan : statusEnum.danger" [isClickable]="false">
+          </app-chip-status>
+        </ng-template>
+        
+
+        <ng-template #balanceExpandableTemplate let-col="colDef" let-index="index" let-row>
+          <!-- <app-generic-table [data]="row.batch_nos" [columns]="balanceTableColumns" [showPaginator]="false"
+          [elementId]="'balance-list'" [length]="row.batch_nos.length">
+        </app-generic-table> -->
+          <table class="w-full w-[100%]">
+            <tbody>
+              <thead class="!bg-primary-100">
+                <tr>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100"></th>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100"></th>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100"></th>
+                  <th class="w-[160px] border px-4 py-2 !bg-primary-100"></th>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100"></th>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100"></th>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100"></th>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100">{{ t("batch_no") }}</th>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100">{{ t("remain_qty") }}</th>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100">{{ t("expiry_date") }}</th>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100"></th>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100"></th>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100"></th>
+                  <th class="w-[120px] border px-4 py-2 !bg-primary-100"></th>
+                </tr>
+              </thead>
+              <tr *ngFor="let tile of row.batch_no" class="!bg-primary-highlight">
+            <tbody class="!bg-primary-highlight">
+              <td class="w-[120px] px-4 py-2"></td>
+              <td class="w-[120px] px-4 py-2"></td>
+              <td class="w-[120px] px-4 py-2"></td>
+              <td class="w-[160px] px-4 py-2"></td>
+              <td class="w-[120px] px-4 py-2"></td>
+              <td class="w-[120px] px-4 py-2"></td>
+              <td class="w-[120px] px-4 py-2"></td>
+              <td class="w-[120px] px-4 py-2">{{ tile.batch_no | isEmpty }}</td>
+              <td class="w-[120px] px-4 py-2">{{ tile.remaining_qty | isEmpty }}</td>
+              <td class="w-[120px] px-4 py-2">{{ tile.exp_date | isEmpty }}</td>
+              <td class="w-[120px] px-4 py-2"></td>
+              <td class="w-[120px] px-4 py-2"></td>
+              <td class="w-[120px] px-4 py-2"></td>
+              <td class="w-[120px] px-4 py-2"></td>
+            </tbody>
+            </tr>
+            </tbody>
+          </table>
+        </ng-template>
+      </app-card>
+    </section>
+    <section *ngIf="showSelectedReceiveList">
+      <section class="flex justify-between">
+        <section class="w-fit bg-white mb-4">
+          <app-button [variant]="'stroked'" (clicked)="onBack()">
+            <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+            <span class="text-black">{{ t("back") }}</span>
+          </app-button>
+        </section>
+        <section class="flex justify-between">
+          <app-button [status]="'cyan'"  (clicked)="onClickApplyandUpdate()">
+            <app-icon icon="sync"></app-icon>
+            <span>{{ t("apply_update") }} ({{selectedItemsCount }})</span>
+          </app-button>
+        </section>
+      </section>
+      <app-block-info [classRoot]="'w-full'" [contentClass]="'bg-white flex flex-col gap-4'">
+        <div>
+        </div>
+        <div slotBlockTitle>
+          <span>{{ t("selected_item_list") }} {{ selectedItemsCount }}</span>
+        </div>
+        <app-selected-adjust-items #selectedAdjustItems [selectedData]="selectedRows"></app-selected-adjust-items>
+      </app-block-info>
+    </section>
+  </div>
+</ng-container>

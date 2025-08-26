@@ -1,0 +1,126 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div class="my-2">
+    <ng-container [ngSwitch]="checkHistoryFlag">
+      <ng-container *ngSwitchCase="1">
+        <app-flag *ngIf="notifyFlagVisible" [status]="'yellow'" [icon]="'info'"
+          [title]="t('duplicate_order_same_visit', { item: checkedItemName })" [classTitle]="'text-accent-default'"
+          [isBold]="false" [isClosable]="true" (closeClicked)="notifyFlagVisible = false"></app-flag>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="-1">
+        <app-flag *ngIf="notifyFlagVisible" [status]="'error'" [icon]="'info'"
+          [title]="t('document_attached', { document_name: '' })" [classTitle]="'text-accent-default'"
+          [isBold]="false"></app-flag>
+      </ng-container>
+    </ng-container>
+  </div>
+  <app-individual-order-tables [catalogId]="'custom'" [title]="'custom'" [titleIcon]="'custom'"
+    [itemsCount]="rowsData.length" [mode]="mode" [componentFrom]="componentFrom" (addRowClicked)="addRow()"
+    [on_behalf]="rowsData"
+    (deleteRowClicked)="deleteRow($event)" (deleteCatalogClicked)="deleteCatalog($event)">
+    <ng-container slotTable>
+      <app-generic-form-table class="mt-2 catalog-form-table" [isLoading]="isLoading" [columns]="columns"
+        [rawData]="formValues" [formData]="rowsData" [showPaginator]="false" [isFullBorder]="true" [cellTemplate]="{
+        request: requestTemplate,
+        assigned_id: assignedTemplate,
+        start_date_time: startDateTemplate,
+        order_type: orderTypeTemplate,
+        note: noteTemplate
+      }" [rowSelectionFormatter]="rowSelectionFormatter">
+      </app-generic-form-table>
+    </ng-container>
+  </app-individual-order-tables>
+
+  <ng-template #requestTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+    <ng-container *ngIf="isEditMode(row); else requestViewTemplate">
+      <app-input-text [control]="row.controls.request" [elementId]="'special-request'" [isRequired]="true"
+        [placeholder]="t('add_special_request')" [label]="null"></app-input-text>
+    </ng-container>
+
+    <ng-template #requestViewTemplate>
+      {{ row.controls.request.value }}
+    </ng-template>
+  </ng-template>
+
+  <ng-template #assignedTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container *ngIf="!isViewOnly; else assigneeViewTemplate">
+      <app-select [elementId]="'staff-name'" [apiCall]="getNurses" [control]="row.controls.assigned_id"
+        [isAsyncData]="true" [isClearable]="false" [optionTemplateRef]="staffOptionTemplate" [isRequired]="true"
+        [classRoot]="'no-floating-placeholder borderless'" [isSearchable]="true" (selectionChanged)="onSelectNurse($event, index)">
+        <ng-template #staffOptionTemplate let-data="data" let-i="index">
+          <div class="flex items-center gap-x-xs">
+            <app-person class="whitespace-nowrap text-ellipsis overflow-hidden block basis-11/12"
+              [data]="data.data"></app-person>
+          </div>
+        </ng-template>
+      </app-select>
+    </ng-container>
+    <ng-template #assigneeViewTemplate>
+      {{ row.controls.staff_name.value | isEmpty }}
+    </ng-template>
+  </ng-template>
+
+  <ng-template #startDateTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container>
+      <ng-container *ngIf="getOrderTypeValue(row.controls.order_type) === orderTypeEnum.CONTINUE">
+        <div class="flex flex-row gap-2 items-center w-[60%]">
+          <app-input-date 
+            [classField]="'input-w-sm'"
+            [elementId]="col.fieldId + index" 
+            [control]="row.controls.start_date" 
+            [minDate]="currentDate"
+            [isRequired]="true" 
+            [label]="t(' ')">
+          </app-input-date>
+          <h6 class="mb-3 text-accent-500">{{t('to_smallcase')}}</h6>
+          <app-input-date 
+            [classField]="'input-w-sm'"
+            [elementId]="col.fieldId + index" 
+            [control]="row.controls.end_date" 
+            [minDate]="currentDate"
+            [isRequired]="true" 
+            [label]="t(' ')">
+          </app-input-date>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="getOrderTypeValue(row.controls.order_type) === orderTypeEnum.ONE_DAY || getOrderTypeValue(row.controls.order_type) === orderTypeEnum.STATS">
+        <div class="flex flex-row gap-2 items-center">
+          <app-input-date 
+            [classField]="'input-w-sm'"
+            [elementId]="col.fieldId + index" 
+            [control]="row.controls.start_date" 
+            [minDate]="currentDate"
+            [isRequired]="true" 
+            [label]="t(' ')">
+          </app-input-date>
+          <app-input-time 
+            [classField]="'input-w-sm'"
+            [elementId]="col.fieldId +'time' + index" 
+            [label]="t(' ')"
+            [control]="row.controls.start_time"
+            [format]="24">
+          </app-input-time>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="getOrderTypeValue(row.controls.order_type) === orderTypeEnum.HOME_MED">
+        {{ "-" }}
+      </ng-container>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #orderTypeTemplate let-col="colDef" let-index="index" let-row>
+    <ng-container>
+      <app-chip-status [list]="orderTypeList" [size]="'md'"
+      [activeStatusText]="getOrderTypeValue(row.controls.order_type)"
+      [activeStatus]="orderTypeColor.get(getOrderTypeValue(row.controls.order_type)) ?? 'success'"
+        (selectionChanged)="changeOrderType($event, index)">
+      </app-chip-status>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+    <app-note-popover [control]="row.controls.note" [isFormBased]="true" [isShortcutRequired]="true"
+      [shortcutEnum]="shortcutEnum.PATIENT_ORDER">
+    </app-note-popover>
+  </ng-template>
+</ng-container>

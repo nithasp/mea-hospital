@@ -1,0 +1,257 @@
+<ng-container *transloco="let t; read: 'inventoryTransferStockIn'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+    <section class="flex justify-between mb-4">
+      <section>
+        <app-button (clicked)="routeToBack()" [status]="'white'">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+
+      <section class="w-full flex justify-end gap-md" *ngIf="!isLoading">
+        <app-button [color]="'warn'" [isDisabled]="!isCancelVisible" (clicked)="openCancelTR()">
+          <app-icon [icon]="'cancel'"></app-icon>
+          <span>{{ t("cancel_tr") }}</span>
+        </app-button>
+        <app-button [status]="'white'" [isDisabled]="true">
+          <app-icon [icon]="'print'" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("print_tr") }}</span>
+        </app-button>
+        <app-button (clicked)="submitTR()">
+          <app-icon [icon]="'save'"></app-icon>
+          <span>{{t("save")}}</span>
+        </app-button>
+      </section>
+    </section>
+
+    <section>
+      <ng-container *ngIf="!isLoading && !isEnumLoading; else loader">
+        <app-block-info [contentClass]="'bg-white'">
+          <div slotBlockTitle>{{ isEditMode ? t("edit_transfer_request") : t("new_transfer_request") }}{{" :"}}</div>
+
+          <div class="grid grid-cols-3 gap-x-4 gap-y-6">
+            <app-text-info [title]="t('transfer_request_no') + ' : '" [classRoot]="!isEditMode ? 'text-accent-400' : ''">
+              {{(isEditMode ? trStockInDetails.tr_number : t('tr_no_hint')) | isEmpty}}
+            </app-text-info>
+            <app-text-info [title]="t('requested_from') + ' : '">
+              {{(isEditMode ? trStockInDetails.requested_stock.stock_name : selectedStock.stock_name) | isEmpty}}
+            </app-text-info>
+            <app-text-info [title]="t('department') + ' : '">
+              {{(isEditMode ? trStockInDetails.requested_stock.department_name : selectedStock.department_name) | isEmpty}}
+            </app-text-info>
+            <ng-container *ngIf="!isEditMode || trStockInDetails.tr_status?.name === trStatusEnum.TR_CREATED else stockTypeRead">
+              <app-input-radio 
+                [elementId]="'stock-type'"
+                [control]="transferStockInForm.controls.stock_type"
+                [label]="t('stock_type')+ ' :'" 
+                [data]="stockTypeOptions"
+                (selectionChanged)="onStockTypeChanged($event)" 
+                [isBlock]="false" 
+                [isSubscript]="false">
+              </app-input-radio>
+            </ng-container>
+            <ng-template #stockTypeRead>
+              <app-text-info [elementId]="'stock-type'" [title]="t('stock_type') + ' : '">
+                {{trStockInDetails.stock_type?.name | isEmpty}}
+              </app-text-info>
+            </ng-template>
+            <ng-container *ngIf="!isEditMode || trStockInDetails.tr_status?.name === trStatusEnum.TR_CREATED else reqToRead">
+              <app-select #requestTo 
+                [size]="'md'" 
+                [elementId]="'request-to'"
+                [control]="transferStockInForm.controls.request_to"
+                [isRequired]="true"
+                [apiCallV2]="requestToListApi" 
+                [isV2Apis]="true"
+                [pageConfigV2]="requestToFilter" 
+                [isAsyncData]="true" 
+                [label]="t('request_to')+' :'" 
+                [placeholder]="t('request_to')+' :'"
+                [isSearchable]="true" 
+                [isMultiple]="false"
+                (selectionChanged)="onRequestToValueChanged($event)">
+              </app-select>
+            </ng-container>
+            <ng-template #reqToRead>
+              <app-text-info [elementId]="'request-to'" [title]="t('request_to') + ' : '">
+                {{trStockInDetails.request_to?.stock_name | isEmpty}}
+              </app-text-info>
+            </ng-template>
+            <ng-container *ngIf="!isEditMode || trStockInDetails.tr_status?.name === trStatusEnum.TR_CREATED else priorityRead">
+              <div class="flex items-start gap-md">
+                <p class="text-label2 text-accent-500 pt-2">
+                  {{ t('priority') + ' :' }}
+                </p>
+                <app-input-radio 
+                  [elementId]="'radio-priority'"
+                  [control]="transferStockInForm.controls.priority"
+                  [isGrid]="true" 
+                  [isGridCols]="2" 
+                  [isTextNormal]="true" 
+                  [gridGap]="'sm'"
+                  [isRadioChip]="true" 
+                  [cssClass]="'radio-light'" 
+                  [data]="priorityOptions"
+                  [isSubscript]="false">
+                </app-input-radio>
+              </div>
+            </ng-container>
+            <ng-template #priorityRead>
+              <app-text-info [elementId]="'priority'" [title]="t('priority') + ' :'">
+                <app-chip-status [size]="'md'" [activeStatusIcon]="'status'" [activeStatusIconShow]="true"
+                  [activeStatusText]="trStockInDetails.priority.name === inventoryPriorityEnum.NORMAL ? t('normal') : t('urgent')"
+                  [activeStatus]="trStockInDetails.priority.name === inventoryPriorityEnum.NORMAL ? statusEnum.success : statusEnum.danger" [isClickable]="false">
+                </app-chip-status>
+              </app-text-info>
+            </ng-template>
+            <ng-container *ngIf="!isEditMode || trStockInDetails.tr_status?.name === trStatusEnum.TR_CREATED else noteRead">
+              <app-input-textarea 
+                [elementId]="'tr-note'"
+                [control]="transferStockInForm.controls.tr_note"
+                [class]="'col-span-3'"
+                [maxLength]="messageMaxChar"
+                [label]="t('tr_note')+' :'" 
+                [rows]="3" 
+                [placeholder]="t('tr_note_placeholder')">
+              </app-input-textarea>
+            </ng-container>
+            <ng-template #noteRead>
+              <app-text-info [elementId]="'tr-note'" [title]="t('tr_note') + ' :'" [class]="'col-span-full'">
+                <span class="text-accent-900"> {{ trStockInDetails.tr_note | isEmpty }}</span>
+              </app-text-info>
+            </ng-template>
+          </div>
+        </app-block-info>
+
+        <section class="block-info bg-white mt-1">
+          <section class="block-content">
+            <div class="flex items-center justify-between">
+              <p class="text-h7 text-blue-900"> {{ t('transfer_request_items') + ' :' }}</p>
+              <app-button [color]="'accent'" [size]="'sm'" (clicked)="openFavouriteModel()">
+                <app-icon [icon]="'star-outline'" [classRoot]="'text-primary-default'" [size]="'sm'"></app-icon>
+                <span>{{ t("favorite") }}</span>
+              </app-button>
+            </div>
+
+            <app-card [classRoot]="'mt-4 card-table generic-table'">
+              <app-generic-form-table 
+                [class]="'max-h-[16rem]'" 
+                [isLoading]="isLoading" 
+                [columns]="columns"
+                [rawData]="formValues" 
+                [formData]="rowsData" 
+                [showPaginator]="false" 
+                [cellTemplate]="{
+                  id: idTemplate,
+                  item_name: itemNameTemplate,
+                  required_qty: reqQtyTemplate,
+                  delete_row: deleteTemplate
+              }">
+              </app-generic-form-table>
+            </app-card>
+
+              <div class="flex justify-end mt-6">
+                <div class="multiple-entry-btn">
+                  <span class="text-accent-400 flex items-center text-body3 border-r border-accent-200 pr-sm">
+                    <app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+                    <span>{{ t("add_more_hint") }}.</span>
+                  </span>
+                  <app-button (clicked)="addRow()" [elementId]="'add-more'" [color]="'accent'" 
+                    [isDisabled]="!transferStockInForm.controls.request_to.value || !transferStockInForm.controls.requested_stock.value">
+                    <app-icon [icon]="'plus'"></app-icon>
+                    <span>{{ t("add_more") }}</span>
+                  </app-button>
+                </div>
+              </div>
+
+              <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+                <span>{{ index + 1 }}</span>
+              </ng-template>
+              
+              <ng-template #itemNameTemplate let-col="colDef" let-index="index" let-row>
+                <div class="flex items-center gap-1">
+                  <app-select
+                    [elementId]="'item-name-'+index"
+                    [size]="'sm'"
+                    [control]="row.controls.item_id"
+                    [isAsyncData]="true"
+                    [isRequired]="true"
+                    [excludeSelectedItems]="true"
+                    [excludeItems]="excludedItems"
+                    [isV2Apis]="true"
+                    [apiCallV2]="itemNameListApi"
+                    [pageConfigV2]="itemNameFilter"
+                    [isSearchable]="true"
+                    [isChipVisible]="false"
+                    [isSetDefaultValue]="false"
+                    [setInitialValueAsDefault]="false"
+                    [label]="t('search_item_id_name')"
+                    [classRoot]="'no-floating-placeholder borderless'"
+                    class="flex-1"
+                    [placeholder]="t('search_item_id_name')"
+                    [isSubscript]="false"
+                    (selectionChanged)="onItemNameValueChanged($event, index)"
+                    >
+                  </app-select>
+                  <app-icon *ngIf="row.controls.selected_item.value?.item_status?.item_status_name" [icon]="'info'"
+                  [popoverTemplateRef]="itemStatusPopover" [mode]="'popover'" [popoverTriggerOn]="'hover'"
+                  [popoverClass]="'popover-radius-xs popover-dark-bg w-full text-white'" class="rounded-full p-1 text-warn-default"
+                  [classRoot]="'warn'"></app-icon>
+                  <ng-template #itemStatusPopover>
+                    <div class="flex items-center justify-center p-1">
+                      <span>{{row.controls.selected_item.value?.item_status?.item_status_name}}</span>
+                    </div>
+                  </ng-template>
+                </div>
+              </ng-template>
+
+              <ng-template #reqQtyTemplate let-col="colDef" let-index="index" let-row>
+                <div>
+                  <app-input-text 
+                    [elementId]="'required-qty'" 
+                    [size]="'sm'"
+                    [class]="'w-full'"
+                    [control]="row.controls.required_qty"
+                    [type]="'number'" 
+                    [classField]="'inc-dec-remover'"
+                    [label]="t('qty')"
+                    [customErrorMessage]="t('not_exceed_remaining_qty')"
+                    [listenValueChange]="true"
+                    [isDisabled]="!row.controls.item_id.value"
+                    (valueChanged)="requiredQuantityChanged($event, index)"
+                    [isSubscript]="true">
+                  </app-input-text>
+                </div>
+              </ng-template>
+
+              <ng-template #deleteTemplate let-col="colDef" let-index="index" let-row>
+                <div *ngIf="index !== 0 || rowsData.controls.length > 1 ">
+                  <app-icon 
+                    (clicked)="removeRow(index, row.controls.id.value)" 
+                    [icon]="'cross'"
+                    [classRoot]="'text-primary-default cursor-pointer'">
+                  </app-icon>
+                </div>
+              </ng-template>
+          </section>
+        </section>
+
+        <section class="w-full flex justify-end mt-4">
+          <app-button [status]="'yellow'" [classRoot]="'!px-8'" 
+            [isLoading]="isSendTRLoading"
+            [isDisabled]="trStockInDetails.tr_status?.name === trStatusEnum.TR_SENT || isSendTRLoading" 
+            (clicked)="submitTR(true)">
+            <app-icon [icon]="'vector'"></app-icon>
+            <span>{{ t("send") }}</span>
+          </app-button>
+        </section>
+      </ng-container>
+
+      <ng-template #loader>
+        <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+      </ng-template>
+    </section>
+
+  </div>
+
+</ng-container>

@@ -1,0 +1,42 @@
+<ng-container>
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>View Patient</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[{ label: 'Patient List', url: ['..'] }, { label: 'View Patient Order Request' }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-sub-header slotPageHeader [classRoot]="'sub-header-profile'">
+				<ng-container *ngIf="!isLoading;else loaderTemplate">
+					<app-patient-banner
+						[visitId]="visitUUID"
+						[patientId]="patientUUID"
+						[admissionId]="admissionId"
+						(patientVisitResponse)="setCurrentVisit($event)"
+						(patientAdmissionResponse)="setCurrentAdmissionDetails($event)" />
+				</ng-container>
+			</app-sub-header>
+
+			<ng-container *ngIf="!isLoading">
+				<div class="grid grid-cols-[auto_1fr] gap-sm h-full overflow-auto">
+					<app-patient-side-menu
+						[patientUUID]="patientUUID"
+						[visitUUID]="visitUUID"
+						[isLoading]="isLoading"
+						[menus]="menus"></app-patient-side-menu>
+
+					<div class="h-full overflow-auto">
+						<router-outlet></router-outlet>
+					</div>
+				</div>
+			</ng-container>
+
+			<ng-template #loaderTemplate>
+				<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+			</ng-template>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

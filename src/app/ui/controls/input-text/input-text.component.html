@@ -1,0 +1,152 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<mat-form-field
+		[appearance]="appearance"
+		class="{{ classField }} size-{{ size }}"
+		[class.without-subscript]="!isSubscript">
+		<mat-label *ngIf="label">{{ label }}</mat-label>
+		<div matPrefix>
+			<ng-content select="[slotPrefix]"></ng-content>
+		</div>
+		<ng-container *ngIf="type === 'number'; else showTextInput">
+			<input
+      #inputElement
+        *ngIf="!maskPattern"
+				(keydown)="handleNumberValueChange($event)"
+				[formControl]="control"
+				[id]="elementId ? elementId + '-inp' : 'inp'"
+				[min]="minLimit"
+				[max]="maxLimit"
+				[placeholder]="placeholder || $any(label) || t('Enter Number')"
+				[readonly]="isReadOnly"
+				matInput
+				(blur)="onBlur()"
+				type="number"
+        testValue
+        class="{{ inputClass }}"
+				(keyup.enter)="onKeyUpEnter()" />
+			<input
+      #inputElement
+				*ngIf="maskPattern"
+        [mask]="maskPattern"
+				(keydown)="handleNumberValueChange($event)"
+				[formControl]="control"
+				[id]="elementId ? elementId + '-inp' : 'inp'"
+				[min]="minLimit"
+				[max]="maxLimit"
+				[placeholder]="placeholder || $any(label) || t('Enter Number')"
+				[readonly]="isReadOnly"
+				matInput
+				(blur)="onBlur()"
+				type="number"
+        testValue
+        class="{{ inputClass }}"
+        [allowNegativeNumbers]="allowNegativeNumbers"
+				(keyup.enter)="onKeyUpEnter()" />
+        <!-- [appInputMask]="maskPattern"
+				(maskedValueChange)="onMaskedValueChange($event)" -->
+		</ng-container>
+		<ng-template #showTextInput>
+			<input
+      #inputElement
+				*ngIf="!inputCustomDirType"
+				[formControl]="control"
+				[id]="elementId ? elementId + '-inp' : 'inp'"
+				[placeholder]="placeholder || $any(label) || t('Enter Text')"
+				[type]="type"
+				[autocomplete]="autoComplete"
+				(focus)="onFocus()"
+				(blur)="onBlur()"
+				(keyup.enter)="onKeyUpEnter()"
+				appInputTrim
+				[maxlength]="maxLength"
+				[minlength]="minLength"
+				[readonly]="isReadOnly"
+        [mask]="maskPattern"
+        [patterns]="maskCustomPatterns"
+        [dropSpecialCharacters]="false"
+        [allowNegativeNumbers]="allowNegativeNumbers"
+        testValue
+        class="{{ inputClass }}"
+				matInput />
+			<input
+      #inputElement
+				*ngIf="inputCustomDirType"
+				[formControl]="control"
+				[id]="elementId ? elementId + '-inp' : 'inp'"
+				[placeholder]="placeholder || $any(label) || t('Enter Text')"
+				[type]="type"
+				[autocomplete]="autoComplete"
+				(focus)="onFocus()"
+				(blur)="onBlur()"
+				(keyup.enter)="onKeyUpEnter()"
+				appInputTrim
+				[maxlength]="maxLength"
+				[minlength]="minLength"
+				[readonly]="isReadOnly"
+				appInputCustom
+				[inputCustomDirType]="inputCustomDirType"
+        [mask]="maskPattern"
+        [patterns]="maskCustomPatterns"
+        [dropSpecialCharacters]="false"
+        [allowNegativeNumbers]="allowNegativeNumbers"
+        testValue
+        class="{{ inputClass }}"
+				matInput />
+		</ng-template>
+		<div class="input-text-sufix" matSuffix *ngIf="!suffixTemplate">
+			<ng-content select="[slotSuffix]"></ng-content>
+		</div>
+		<div class="input-text-sufix" matSuffix *ngIf="suffixTemplate">
+			<ng-container *ngTemplateOutlet="suffixTemplate"></ng-container>
+		</div>
+
+		<div matPrefix *ngIf="!prefixTemplate">
+			<ng-content select="[slotPrefix]"></ng-content>
+		</div>
+		<div matPrefix *ngIf="prefixTemplate">
+			<ng-container *ngTemplateOutlet="prefixTemplate"></ng-container>
+		</div>
+
+		<mat-hint>{{ hint }}</mat-hint>
+		<mat-error *ngIf="control.hasError('required')">{{ errorRequired || t("This field is required") }}</mat-error>
+		<mat-error *ngIf="control.hasError('pattern')">{{ errorPattern || t("Please provide valid value") }}</mat-error>
+		<mat-error
+			*ngIf="
+				!isCustomValidator &&
+				control.hasError('minlength') &&
+				!control.hasError('pattern') &&
+				!control.hasError('required')
+			"
+			>{{ errorMinLength }}</mat-error
+		>
+		<mat-error
+			*ngIf="
+				!isCustomValidator &&
+				control.hasError('maxlength') &&
+				!control.hasError('pattern') &&
+				!control.hasError('required')
+			"
+			>{{ errorMaxLength }}</mat-error
+		>
+		<mat-error *ngIf="isCustomValidator && control.value && control.hasError('minlength')">{{
+			errorMinLength
+		}}</mat-error>
+		<mat-error *ngIf="isCustomValidator && control.hasError('maxlength')">{{ errorMaxLength }}</mat-error>
+
+		<mat-error
+			*ngIf="control.hasError('max')"
+			>{{ errorMaxLength || t("max_value_range_error", { maxLimit }) }}</mat-error
+		>
+		<mat-error
+			*ngIf="control.hasError('min')"
+			>{{ errorMinLength || t("min_value_range_error", { minLimit }) }}</mat-error
+		>
+		<mat-error *ngIf="control.hasError('isDuplicate')">{{ errorDuplicateValue }}</mat-error>
+		<mat-error *ngIf="control.hasError('passwordMisMatch')">{{ errorPasswordMisMatch }}</mat-error>
+		<mat-error *ngIf="control.hasError('syncValidationError')">{{ errorSyncData }}</mat-error>
+		<mat-error *ngIf="control.hasError('inValidRange')">{{ errorInValidRange }}</mat-error>
+		<mat-error *ngIf="control.hasError('invalidExpiration')">{{ errorPattern }}</mat-error>
+		<mat-error *ngIf="control.hasError('custom')">{{ customErrorMessage }}</mat-error>
+		<ng-content></ng-content>
+	</mat-form-field>
+</ng-container>

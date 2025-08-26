@@ -1,0 +1,137 @@
+<ng-container *transloco="let t; read: 'common'">
+	<app-dialog [templateContent]="content" [templateFooter]="footer" [icon]="data.isEdit ? 'edit' : 'appointment'">
+	</app-dialog>
+	<ng-template #content>
+		<div class="flex items-center justify-between mb-1">
+			<h5 class="dialog-title">{{ data.isEdit ? t("Edit holiday") : t("Add new holiday") }}</h5>
+			<ng-container *ngIf="data.isEdit">
+				<div class="flex items-center">
+					<span class="font-semibold text-black text-body3 mr-1">{{ t("Status") }} :</span>
+					<app-input-slide-toggle [control]="holidayForm.controls.status" [size]="'md'"></app-input-slide-toggle>
+				</div>
+			</ng-container>
+		</div>
+		<div class="grid grid-cols-2 gap-3">
+			<app-input-text
+				[isRequired]="true"
+				[control]="holidayForm.controls.holidayName"
+				[label]="t('Holday Name')"
+				[placeholder]="t('Enter holiday name')"></app-input-text>
+
+			<app-input-text
+				[control]="holidayForm.controls.holidayLocalName"
+				[label]="t('Holday Name TH')"
+				[placeholder]="t('Enter holiday name TH')"></app-input-text>
+		</div>
+		<div class="">
+			<div class="flex text-accent-500 cursor-pointer bg-primary-highlight p-1 rounded-xxs">
+				<span
+					class="text-label2 inline-block py-0.5 px-2 rounded-xxs border"
+					[ngClass]="{
+						'font-medium text-primary-default bg-card border-primary-50': !holidayForm.controls.isPeriodDate.value,
+						'border-transparent font-normal': holidayForm.controls.isPeriodDate.value
+					}"
+					(click)="handleHolidayPeriodChange()"
+					rel="tab1"
+				>{{ t("One Day") }}</span
+				>
+				<span
+					class="text-label2 inline-block py-0.5 px-2 rounded-xxs border"
+					[ngClass]="{
+						'font-medium text-primary-default bg-card border-primary-50': holidayForm.controls.isPeriodDate.value,
+						'border-transparent font-normal': !holidayForm.controls.isPeriodDate.value
+					}"
+					(click)="handleHolidayPeriodChange()"
+					rel="tab2"
+				>{{ t("Period") }}</span
+				>
+			</div>
+		</div>
+		<ng-container>
+			<div class="grid grid-cols-6 gap-3">
+				<ng-container *ngIf="!holidayForm.controls.isPeriodDate.value; else groupDate">
+					<div class="col-span-4">
+						<app-input-date
+							[control]="holidayForm.controls.startDate"
+							[label]="t('Hoilday Date')"
+							[errorRequired]="t('Date is required')"
+							[placeholder]="t('Select Date')"></app-input-date>
+					</div>
+				</ng-container>
+				<ng-template #groupDate>
+					<div class="col-span-2">
+						<app-input-date
+							[control]="holidayForm.controls.startDate"
+							[label]="t('Start Date')"
+							[errorRequired]="t('Date is required')"
+							[placeholder]="t('Select start date')"></app-input-date>
+					</div>
+					<div class="col-span-2">
+						<app-input-date
+							[control]="holidayForm.controls.endDate"
+							[label]="t('End Date')"
+							[errorRequired]="t('Date is required')"
+							[placeholder]="t('Select end date')"></app-input-date>
+					</div>
+				</ng-template>
+				<div class="col-span-2">
+					<div class="flex items-center mt-1">
+						<span class="font-semibold text-black text-body3 mr-1">{{ t("Annual Recurring") }}</span>
+						<app-input-slide-toggle
+							[control]="holidayForm.controls.isAnnualRecurring"
+							[size]="'md'"></app-input-slide-toggle>
+					</div>
+				</div>
+				<div class="col-span-full">
+					<app-select
+						[apiCall]="institutesDropdown"
+						[isAsyncData]="true"
+						[isRequired]="true"
+						[label]="'Institution'"
+						[isMultiple]="true"
+						[showInlineChip]="false"
+						[showSubscriptChip]="false"
+						[showHeaderTemplate]="true"
+						[control]="holidayForm.controls.institution"
+						[placeholder]="t('Select institution')"
+						class="w-full"
+						[classRoot]="'w-full'">
+					</app-select>
+				</div>
+				<div class="col-span-full">
+					<app-input-textarea
+						[control]="holidayForm.controls.note"
+						[label]="t('Note')"
+						[placeholder]="'Note'"
+						[rows]="2"
+						[isRequired]="true"></app-input-textarea>
+				</div>
+			</div>
+		</ng-container>
+	</ng-template>
+	<ng-template #footer>
+		<div class="flex items-center justify-between flex-grow px-4">
+			<ng-container *ngIf="data.isEdit; else emptyDiv">
+				<app-button
+					[isDisabled]="data.isEdit && isHolidayActive"
+					(clicked)="onDelete()"
+					[color]="data.isEdit && isHolidayActive ? 'accent' : 'warn'">
+					<app-icon
+						[icon]="'delete'"
+						[classRoot]="data.isEdit && isHolidayActive ? 'text-accent-default' : ''"></app-icon>
+				</app-button>
+			</ng-container>
+			<ng-template #emptyDiv>
+				<div></div>
+			</ng-template>
+			<div class="flex items-center gap-4">
+				<app-button (clicked)="onDialogClose({mode: 'cancel'})" [color]="'accent'">
+					{{ t("Cancel") }}
+				</app-button>
+				<app-button [isDisabled]="isFetchingHolidayDetails || isSaving" [isLoading]="isSaving" (clicked)="onAdd()">
+					{{ t("Save") }}
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,105 @@
+<!-- <ng-container *ngIf="patientAppointments?.length">
+	<ng-container *ngFor="let item of patientAppointments">
+		<div class="flex items-center border rounded-sm justify-center text-accent-200 w-fit mx-auto p-sm mt-xl">
+			<div class="flex flex-col">
+				<span class="text-accent-800"
+					><app-person [nameDisplayType]="'fullNameWithInitialsEn'" [data]="item.patientData"></app-person
+				></span>
+				<span class="text-accent-800">{{ item.patientId | isEmpty }}</span>
+				<span class="text-accent-800">{{ item.dob | commonDate | isEmpty }}</span>
+			</div>
+			<app-barcode [value]="item.visitNumber" [displayValue]="true"></app-barcode>
+		</div>
+	</ng-container>
+</ng-container> -->
+<ng-container *ngIf="patientAppointments?.length">
+	<ng-container *ngFor="let item of patientAppointments">
+		<!DOCTYPE html>
+		<html lang="en">
+			<head>
+				<meta charset="UTF-8" />
+				<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+				<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+				<title></title>
+			</head>
+			<style>
+				@page {
+					margin: 5mm;
+				}
+				@media print {
+					body {
+						margin: 0;
+					}
+					.page-break {
+						page-break-after: always;
+					}
+				}
+			</style>
+			<body style="background-color: #ffff; padding: 10px">
+				<div>
+					<span style="font-family: 'IBM Plex Sans Thai', sans-serif">
+						<table
+							cellpadding="3"
+							style="border-collapse: collapse; width: 100%; padding: 0; table-layout: fixed; page-break-after: always">
+							<tbody>
+								<tr>
+									<td>
+										<div style="width: 583px; margin: auto">
+											<div
+												style="
+													display: flex;
+													align-items: stretch;
+													border: 1px solid #e5e7eb;
+													gap: 8px;
+													border-radius: 4px;
+													padding: 12px;
+													margin: auto;
+												">
+												<div style="display: flex; flex-direction: column; row-gap: 6px; flex-basis: 400px">
+													<app-person [titleStyleClass]="'text-label3'" [data]="item.patientData"></app-person>
+													<h4 style="font-size: 12px; font-weight: 500; margin: 0; line-height: 18px">
+														{{ item.patientId | isEmpty }}
+													</h4>
+													<h4 style="font-size: 12px; font-weight: 500; margin: 0; line-height: 18px">
+														{{ item.dob | commonDate | isEmpty }}
+													</h4>
+													<h4 style="font-size: 12px; font-weight: 500; margin: 0; line-height: 18px">
+														{{ item.gender | isEmpty }}
+													</h4>
+													<h4 style="font-size: 12px; font-weight: 500; margin: 0; line-height: 18px">
+														<app-age-info
+															[dob]="item.dob"
+															[displayFormat]="ageDisplayFormatEnum.FULL"
+															[isTitleVisible]="false"></app-age-info>
+													</h4>
+												</div>
+												<div style="flex-grow: 1">
+													<h3
+														style="
+															font-size: 12px;
+															font-weight: 500;
+															text-align: center;
+															margin: 0;
+															line-height: 18px;
+														"></h3>
+													<div style="text-align: center">
+														<app-barcode
+															[value]="item.visitNumber"
+															[displayValue]="true"
+															[width]="5"
+															[height]="45"
+															[fontSize]="10"></app-barcode>
+													</div>
+												</div>
+											</div>
+										</div>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</span>
+				</div>
+			</body>
+		</html>
+	</ng-container>
+</ng-container>

@@ -1,0 +1,32 @@
+<app-block-info>
+	<div slotBlockTitle>Progress Spinner Default Diameter</div>
+	<div class="demo-block">
+		<app-loader></app-loader>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Progress Spinner Custom Diameter</div>
+	<div class="demo-block">
+		<app-loader [diameter]="24"></app-loader>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Progress Bar Indeterminate Mode</div>
+	<div class="demo-block">
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="true"></app-loader-content>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Progress Bar Determinate Mode</div>
+	<div class="demo-block">
+		<app-loader-content
+			[type]="'bar'"
+			[color]="'primary'"
+			[isLoading]="true"
+			[mode]="'determinate'"
+			[value]="30"></app-loader-content>
+	</div>
+</app-block-info>

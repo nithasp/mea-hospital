@@ -1,0 +1,79 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-input-text
+  [control]="searchFormControl"
+  [prefixTemplate]="searchIcon" [suffixTemplate]="clearTemplate" [placeholder]="t('search')">
+	</app-input-text>
+
+	<ng-template #searchIcon>
+		<app-icon  [icon]="'search'"> </app-icon>
+	</ng-template>
+
+	<ng-template #clearTemplate>
+		<app-icon (clicked)="clearFavoritesSearch()" class="cursor-pointer" [icon]="'cancel'"> </app-icon>
+	</ng-template>
+	<section class="px-4">
+		<span class="text-label2">
+			{{ t("recently_selected") }}
+		</span>
+
+		<app-chip-set
+      (chipItemClicked)="topFavoritesClicked($event)"
+      
+			[list]="catalogChips"
+			[displayedChipCount]="catalogChips.length"
+			[isScrollChip]="true"
+			[isClickable]="true"
+			[variant]="'stroked'"
+			[customClass]="'!border-dashed border !border-primary-default '"
+			[customLabelClass]="'text-primary-default'"
+			[size]="'xxl'"
+			[scrollableChipWidth]="'100%'"
+			[isScrollIconFilled]="true"
+			class="overflow-hidden"></app-chip-set>
+		<hr class="mt-2" />
+    
+    <mat-progress-bar *ngIf="isLoading || unFavoritesLoading" class="card-progress" mode="indeterminate"></mat-progress-bar>
+    <ng-container *ngIf="favoritesData.length > 0 else defaultNoResultTmpl;">
+      <div cdkDropList appOnScrollLoad [scrollEnum]="scrollEnum.DENTAL_FAVORITE_ORDER" class="max-h-40 overflow-auto mt-4">
+        <div
+        cdkDrag
+        cdkDragBoundary=".drag-boundary"
+        *ngFor="let favorite of favoritesData">
+          <section class="mt-4">
+            <span class="flex justify-between">
+              <section class="flex items-center">
+                <app-icon cdkDragHandle [icon]="'drag-horizontal'" [classRoot]="'text-primary-default cursor-move'"></app-icon>
+                <p class="text-label3">{{ favorite.favorite_name }}</p>
+              </section>
+              <section class="flex items-center gap-3">
+                <p class="!text-accent-400 text-label3">
+                  {{ t("order_item_count", { count: favorite.dental_treatment.length }) }}
+                </p>
+                <section class="border border-hr cursor-pointer" (click)="unFavoritesClicked(favorite)">
+                  <app-icon  [icon]="'star-fill'" [classRoot]="'text-yellow-default mt-2 mx-2'"></app-icon>
+                </section>
+                <section class="border border-hr cursor-pointer" (click)="editClicked(favorite)">
+                  <app-icon [icon]="'edit'" [classRoot]="'text-primary-default mt-2  mx-2'"></app-icon>
+                </section>
+              </section>
+            </span>
+          </section>
+        </div>
+      </div>
+    </ng-container>
+    <ng-template #defaultNoResultTmpl>
+      <app-block-empty icon="warning"></app-block-empty>
+    </ng-template>
+		<hr class="mt-2" />
+		<section class="flex flex-col gap-4 mt-2 mb-4">
+			<app-button [color]="'primary'" (clicked)="clickedNewFavorite()" [classRoot]="'!w-full'">
+				<app-icon [icon]="'add-new'"></app-icon>
+				<span>{{ t("create_new_favorite") }}</span>
+			</app-button>
+
+			<app-button (clicked)="clickedAllFavorite()" [color]="'accent'" [classRoot]="'!w-full'">
+				<span>{{ t("go_to_all_favorites") }}</span>
+			</app-button>
+		</section>
+	</section>
+</ng-container>

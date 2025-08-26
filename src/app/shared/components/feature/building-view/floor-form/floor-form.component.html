@@ -1,0 +1,125 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="flex flex-col gap-form">
+		<app-table-base
+			[classRoot]="'max-h-52 table-base-wrapper floor-list-table basic-table'"
+			[elementId]="'flr-list'"
+			[columns]="[t('Floor ID'), t('Floor Name'), t('Description'), t('Note'), '']"
+			[hidden]="!savedFloors.length && !locallyAddedFloors.length"
+			[scrollEnum]="scrollTypeEnum.FLOOR_LIST">
+			<tr *ngFor="let floor of savedFloors; let i = index">
+				<td class="text-left" width="40%">{{ floor.floorId | isEmpty }}</td>
+				<td class="text-left" width="40%">{{ floor.title | isEmpty }}</td>
+				<td class="text-center" width="5%">
+					<app-icon
+						[classRoot]="'text-primary-default mt-[6px]'"
+						[icon]="'note'"
+						[message]="floor.description"
+						[mode]="'popover'"
+						popoverTriggerOn="hover"
+						size="md"></app-icon>
+				</td>
+				<td class="text-center" width="5%">
+					<app-icon
+						[classRoot]="'text-primary-default mt-[6px]'"
+						[icon]="'note'"
+						[message]="floor.note"
+						[mode]="'popover'"
+						popoverTriggerOn="hover"
+						size="md"></app-icon>
+				</td>
+				<td class="text-right align-middle" width="10%">
+					<app-button
+						(clicked)="removeSavedFloor(floor, i)"
+						[color]="'warn'"
+						[size]="'md'"
+						type="submit"
+						variant="icon">
+						<app-icon [icon]="'delete'" [size]="'md'"></app-icon>
+					</app-button>
+				</td>
+			</tr>
+
+			<tr *ngFor="let floor of locallyAddedFloors; let i = index">
+				<td class="text-left" width="40%">{{ floor.floorId | isEmpty }}</td>
+				<td class="text-left" width="40%">{{ floor.floorName | isEmpty }}</td>
+				<td class="text-center" width="5%">
+					<app-icon
+						[classRoot]="'text-primary-default mt-[6px]'"
+						[icon]="'note'"
+						[message]="floor.description"
+						[mode]="'popover'"
+						popoverTriggerOn="hover"
+						size="md"></app-icon>
+				</td>
+				<td class="text-center" width="5%">
+					<app-icon
+						[classRoot]="'text-primary-default mt-[6px]'"
+						[icon]="'note'"
+						[message]="floor.note"
+						[mode]="'popover'"
+						popoverTriggerOn="hover"
+						size="md"></app-icon>
+				</td>
+				<td class="text-right align-middle" width="10%">
+					<app-progress-status-wrapper
+						[errorMessage]="floor.errorMessage"
+						[isSaved]="floor.isSaved"
+						[isSaving]="floor.isSaving">
+						<app-button
+							(clicked)="removeLocallyAddedFloor(floor, i)"
+							[color]="'warn'"
+							[size]="'md'"
+							type="submit"
+							variant="icon">
+							<app-icon [icon]="'delete'" [size]="'md'"></app-icon>
+						</app-button>
+					</app-progress-status-wrapper>
+				</td>
+			</tr>
+		</app-table-base>
+		<ng-container *ngIf="locallyAddedFloors.length || savedFloors.length">
+			<hr class="gap-primary" />
+		</ng-container>
+		<app-form-action-wrapper
+			(formAdded)="addNewForm()"
+			[group]="floorFormGroup"
+			[validatorFnConfig]="floorFormValue"
+			[showAddMoreOption]="showAddMoreOption">
+			<ng-container ngProjectAs="[form]">
+				<form [formGroup]="floorFormGroup">
+					<div class="grid-form grid-cols-3 gap-form">
+						<app-input-text
+							[control]="floorFormGroup.controls.floorId"
+							[elementId]="'flr-id'"
+							[errorDuplicateValue]="t('Floor ID already exists')"
+							[label]="t('Floor ID')"></app-input-text>
+						<app-input-text
+							(blurEvent)="onFloorNameBlur()"
+							[control]="floorFormGroup.controls.floorName"
+							[elementId]="'flr-name'"
+							[label]="t('Floor Name')">
+							<app-button
+								*ngIf="duplicateFloors.length"
+								[variant]="'icon'"
+								[color]="'warn'"
+								[tooltip]="t('Name already exists.')"
+								slotSuffix>
+								<app-icon [icon]="'info'" [color]="'warn'"></app-icon>
+							</app-button>
+						</app-input-text>
+						<app-input-text
+							[control]="floorFormGroup.controls.description"
+							[elementId]="'flr-desc'"
+							[label]="t('Description')"
+							class="col-span-full"></app-input-text>
+						<app-input-textarea
+							[control]="floorFormGroup.controls.note"
+							[elementId]="'flr-note'"
+							[label]="t('Note')"
+							class="col-span-full"></app-input-textarea>
+					</div>
+				</form>
+			</ng-container>
+		</app-form-action-wrapper>
+	</div>
+</ng-container>

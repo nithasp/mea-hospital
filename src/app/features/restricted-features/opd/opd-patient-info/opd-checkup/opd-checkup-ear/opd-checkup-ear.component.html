@@ -1,0 +1,113 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <section class="flex flex-col gap-lg" *ngIf="!isEnumLoading; else loader">
+    <section class="flex flex-row gap-sm">
+
+      <section class="w-1/2 flex flex-col gap-sm">
+        <app-ear-table-form
+          [titleKey]="titleKeyEnum.HEARING_LEVEL" 
+          [checkUpForm]="checkUpForm"
+          [hearingLossOptions]="hearingLossOptions"
+          [frequencyOptions]="frequencyOptions"
+          [summaryOptions]="summaryOptions">
+        </app-ear-table-form>
+
+        <app-ear-table-form
+          [titleKey]="titleKeyEnum.HEARING_LOSS" 
+          [checkUpForm]="checkUpForm"
+          [hearingLossOptions]="hearingLossOptions"
+          [frequencyOptions]="frequencyOptions"
+          [summaryOptions]="summaryOptions">
+        </app-ear-table-form>
+
+        <div>
+          <app-input-textarea 
+            [elementId]="'tr-note'"
+            [control]="earFormGroup.controls.ear_note"
+            [maxLength]="messageMaxChar"
+            [label]="t('note_of_ear')+' :'" 
+            [rows]="3" 
+            [placeholder]="t('note_of_ear')">
+          </app-input-textarea>
+        </div>
+      </section>
+
+      <section class="w-1/2">
+        <div class="flex flex-row items-center gap-sm">
+          <span class="flex-1 border-t border-accent-200 ml-2"></span>
+        </div>
+        <div class="pt-3">
+          <app-card>
+            <app-block-info>
+              <div slotBlockTitle> 
+                 <span class="font-medium text-primary-900">{{ t("hearing_level_chart") }}</span>
+              </div>
+              <div slotBlockCta>
+                <div class="flex items-center space-x-3">
+                  <span class="border-t border-accent-400 w-10"></span>
+                  <span class="font-medium text-primary-900">{{ t("standard_value") }}</span>
+                  <div class="flex items-center">
+                    <span class="border-t border-dashed border-blue-400 w-4"></span>
+                    <span class="text-blue-400 pt-1">X</span>
+                    <span class="border-t border-dashed border-blue-400 w-4"></span>
+                  </div>
+                  <span class="text-blue-600">{{t('left')}}</span>
+                  <div class="flex items-center space-x-1">
+                    <span class="border-t border-warn-400 w-4"></span>
+                    <span class="flex-1 bg-warn-400 rounded-full w-3 h-3"></span>
+                    <span class="border-t border-warn-400 w-4"></span>
+                  </div>
+                  <span class="text-blue-600">{{t('right')}}</span>
+                </div>
+              </div>
+              <div>
+                <div 
+                  [style.width]="'100%'"
+                  [style.height]="'510px'"
+                  id="earChart"
+                  [chart]="chart">
+                </div>
+              </div>
+            </app-block-info>
+          </app-card>
+        </div>
+
+      </section>
+    </section>
+
+    <section class="flex flex-col gap-sm space-y-4">
+      <div class="h-[30px] bg-primary-highlight flex items-center">
+        <app-input-slide-toggle
+          [labelPosition]="'before'"
+          [title]="t('compare_level_of_hearing_loss')"
+          [size]="'sm'"
+          [labelClass]="'font-medium !text-primary-900 text-label2'"
+          [control]="earFormGroup.controls.hearing_loss_comparison">
+        </app-input-slide-toggle>
+      </div>
+      <div class="flex flex-row items-center gap-lg pl-4" 
+          *ngIf="earFormGroup.controls.hearing_loss_comparison.value">
+        <span class="text-primary-900 text-label3">{{t('summary')}}</span>
+        <div>
+          <app-input-radio 
+            [elementId]="'hearing-loss-summary'" 
+            [isGrid]="true" 
+            [isGridCols]="3" 
+            [isTextNormal]="true"
+            [gridGap]="'sm'" 
+            [data]="hearingLossSummaryRadioData" 
+            [isSubscript]="false"
+            [control]="earFormGroup.controls.hearing_loss_summary">
+          </app-input-radio>
+        </div>
+      </div>
+      <div *ngIf="earFormGroup.controls.hearing_loss_comparison.value">
+        <app-hearing-loss-comparison [checkUpDetail]="checkUpDetail">
+        </app-hearing-loss-comparison>
+      </div>
+    </section>
+  </section>
+
+  <ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="true"></app-loader-content>
+	</ng-template>
+</ng-container>

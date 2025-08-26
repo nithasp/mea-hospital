@@ -1,0 +1,3 @@
+<!-- <video [hidden]="!isCameraLoading" #video [ngClass]="spaceBottom ? 'mb-2.5' : 'mb-0'" class="{{ classRoot }}"></video> -->
+<ngx-scanner-qrcode [isBeep]="false" (event)="emitResult($event)" #action="scanner"></ngx-scanner-qrcode>
+<!-- <button (click)="action.isStart ? action.stop() : action.start()">{{action.isStart ? 'Stop' : 'Start'}}</button> -->

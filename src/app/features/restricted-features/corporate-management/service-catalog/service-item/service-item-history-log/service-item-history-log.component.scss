@@ -1,0 +1,20 @@
+::ng-deep {
+	app-service-item-history-log {
+		.timeline-dot {
+			top: 0 !important;
+			margin-top: 0.85rem !important;
+		}
+
+		.mat-expansion-panel {
+			border: none;
+		}
+
+		.mat-expansion-panel-body {
+			border: none;
+		}
+
+		.expansion-trigger {
+			border: none;
+		}
+	}
+}

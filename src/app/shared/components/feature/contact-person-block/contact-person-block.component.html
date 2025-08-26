@@ -1,0 +1,68 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Contact Person Info") }}</div>
+		<div *ngIf="isEditMode" slotBlockCta>
+			<app-button (clicked)="openContactPersonModal(false)" [elementId]="'con-per-info-add'" variant="icon">
+				<app-icon [icon]="'add-new'"></app-icon>
+			</app-button>
+		</div>
+		<div class="flex flex-col gap-sm">
+			<ng-container *ngIf="isEditMode; else showContactPersonForm">
+				<ng-container *ngIf="!isLoading; else loader">
+					<app-card-inner *ngFor="let contactPerson of savedContactPersons; let i = index" class="card-elevated">
+						<div class="inline-flex items-center" slotCardTitle>
+							<strong>{{ contactPerson.contactPersonName | isEmpty }}</strong>
+							<span class="pl-sm ml-sm border-l border-accent-100">{{ contactPerson.role }}</span>
+							<span class="pl-sm ml-sm border-l border-accent-100">{{ contactPerson.employeeId }}</span>
+						</div>
+						<div slotCardCta>
+							<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+								<app-icon [icon]="'more'"></app-icon>
+							</app-button>
+							<mat-menu #menuOptions="matMenu">
+								<app-button
+									(clicked)="openContactPersonModal(true, i, contactPerson)"
+									[variant]="'menuItem'"
+									[isDisabled]="isDeleteLoading">
+									<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+									<span class="text-accent-500">{{ t("Edit") }}</span>
+								</app-button>
+								<app-button
+									(clicked)="onContactPersonDelete(contactPerson.personDetailIdUlid)"
+									[variant]="'menuItem'"
+									[isDisabled]="isDeleteLoading">
+									<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+									<span class="text-accent-500">{{ t("Delete") }}</span>
+								</app-button>
+							</mat-menu>
+						</div>
+						<div class="grid grid-cols-7 gap-sm" slotCardContent>
+							<app-text-info [elementId]="'con-per-email-' + i" [title]="t('Email')" class="col-span-2">{{
+								contactPerson.email | isEmpty
+							}}</app-text-info>
+							<app-text-info [elementId]="'con-per-mobile-' + i" [title]="t('Mobile Number')">
+								{{ contactPerson.mobileNumberWithCountryCode | isEmpty }}
+							</app-text-info>
+							<app-text-info [elementId]="'con-per-phone-' + i" [title]="t('Phone Number')">
+								{{ contactPerson.phoneNumberWithCountryCode | isEmpty }}
+							</app-text-info>
+							<app-text-info [elementId]="'con-per-fax-' + i" [title]="t('Fax')">
+								{{ contactPerson.fax | isEmpty }}
+							</app-text-info>
+							<app-text-info [elementId]="'con-per-social-med-' + i" [title]="t('Social Media ID (Line ID)')">
+								{{ contactPerson.socialMediaId | isEmpty }}
+							</app-text-info>
+						</div>
+					</app-card-inner>
+				</ng-container>
+			</ng-container>
+			<ng-template #showContactPersonForm>
+				<app-contact-person-form [showAddMoreOption]="true"></app-contact-person-form>
+			</ng-template>
+		</div>
+	</app-block-info>
+
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,297 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<ng-container *ngIf="!isOrganizationLoading">
+		<section class="grid-form grid-cols-4 gap-form">
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("VN/AN") }}</span>
+				<p>{{ orReviewsViewModel.visit_no | isEmpty }}</p>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("severity_status") }}</span>
+				<app-chip-set
+					class="ml-2"
+					[iconPrefix]="$any(iconForPriority.get(orReviewsViewModel.priority_status.name)) ?? 'priority-normal'"
+					[list]="orReviewsViewModel.priority_status.name | isEmpty"
+					[size]="'md'"
+					[status]="$any(statusForPriority.get(orReviewsViewModel.priority_status.name)) ?? 'cyan'"></app-chip-set>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("request_no") }}</span>
+				<p>{{ orReviewsViewModel.id | isEmpty }}</p>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("apt_status") }}</span>
+				<p>{{ orReviewsViewModel.or_apt_status | isEmpty }}</p>
+			</section>
+
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("or_request_type") }}</span>
+				<p>{{ orReviewsViewModel.or_request_type?.name | isEmpty }}</p>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("or_status") }}</span>
+				<app-chip-set
+					class="ml-2"
+					[list]="orReviewsViewModel.or_request_status | isEmpty | titlecase"
+					[size]="'md'"
+					[status]="$any(statusForPriority.get(orReviewsViewModel.or_request_status)) ?? 'yellow'"></app-chip-set>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("operation") }}</span>
+				<app-input-text
+					[elementId]="'operation'"
+					[control]="orRequestSingleForm.controls.operation"
+					[label]="''"
+					[placeholder]="''">
+				</app-input-text>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("surgery_category/sub_category") }}</span>
+				<app-group-checkbox
+					#surgeryCategory
+					[mainCheckboxControl]="orRequestSingleForm.controls.surgery_category"
+					[subCheckboxControl]="orRequestSingleForm.controls.surgery_subcategory"
+					[isAsync]="true"
+					[isRequired]="true"
+					[setInitialValueAsDefault]="false"
+					[parentApi]="categoryListApi"
+					[parentFilters]="categoryFilter"
+					[childApi]="subCategoryListApi"
+					[childFilters]="subCategoryFilter"
+					(valueChanged)="onCategoryChanged($event)">
+				</app-group-checkbox>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("request_date") }}</span>
+				<p>{{ orReviewsViewModel.created_at | isEmpty }}</p>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("visit/admission_date") }}</span>
+				<p>{{ orReviewsViewModel.created_at | isEmpty }}</p>
+			</section>
+			<section class="col-span-2 flex">
+				<section>
+					<span class="text-body3 !text-accent-400">{{ t("or_room") }}</span>
+					<p>{{ orReviewsViewModel.room_ids?.[0]?.room_info?.room_name | isEmpty }}</p>
+					<!-- <app-select
+            #roomDropDown
+            [control]="orRequestSingleForm.controls.room_ids"
+            [elementId]="'rooms'"
+            [isDisabled]="true"
+            [isAsyncData]="true"
+            [isV2Apis]="true"
+            class="w-[60%]"
+            [maxLength]="'1'"
+            [errorMaxLength]="t('select_only_upto_rooms', { length: 1 })"
+            [isSearchable]="true"
+            [apiCallV2]="getRoomsAPI"
+            [pageConfigV2]="roomPageConfig"
+            (selectionChanged)="roomSelectionChanged($event)">
+          </app-select> -->
+				</section>
+				<app-input-text
+					[type]="'number'"
+					[minLimit]="0"
+					[maxLimit]="24"
+					[placeholder]="'00'"
+					class="w-[10%] ml-4 mt-2"
+					[classField]="'inc-dec-remover'"
+					[listenValueChange]="true"
+					[control]="hourControl"
+					(valueChanged)="onHourChanged($event)">
+					<span class="ml-1" slotSuffix>h</span>
+				</app-input-text>
+				<app-input-text
+					[type]="'number'"
+					[placeholder]="'00'"
+					class="w-[10%] ml-4 mt-2"
+					[minLimit]="0"
+					[maxLimit]="59"
+					[classField]="'inc-dec-remover'"
+					[listenValueChange]="true"
+					[control]="minuteControl"
+					(valueChanged)="onMinuteChanged($event)"
+					>
+        <span class="ml-1" slotSuffix>m</span></app-input-text>
+				<section class="flex ml-4 justify-between w-[60%]">
+					<section>
+						<span class="text-body3 !text-accent-400">{{ t("operative_date") }} :</span>
+						<p>{{ orReviewsViewModel.preferred_date | isEmpty }}</p>
+					</section>
+					<section>
+						<span class="text-body3 !text-accent-400">{{ t("operative_time") }} :</span>
+						<p>{{ orReviewsViewModel.preferred_time | isEmpty }}</p>
+					</section>
+					<app-button [color]="'accent'" class="cursor-pointer mt-2">
+						<app-icon
+							[icon]="'appointment'"
+							[isDisabled]="!isRescheduleAllow"
+							(clicked)="isRescheduleAllow ? rescheduleClicked.emit() : ''"
+							[classRoot]="'text-primary-default '"></app-icon>
+					</app-button>
+				</section>
+				<!-- <section class="ml-6">
+				<span class="text-body3 !text-accent-400">{{ t("npo") }} :</span>
+				<section class="flex gap-2">
+					<p>{{ orReviewsViewModel.preferred_date | isEmpty }},</p>
+					<p>{{ orReviewsViewModel.preferred_time | isEmpty }}</p>
+					<app-icon [icon]="'appointment'" [classRoot]="'text-primary-default'" [isDisabled]="true"></app-icon>
+				</section>
+			</section> -->
+				<!-- <section class="ml-6">
+				<span class="text-body3 !text-accent-400">{{ t("approx_duration_for_surgery") }} :</span>
+				<p>{{ getApproxTime(orReviewsViewModel) | isEmpty }}</p>
+			</section> -->
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("department") }} :</span>
+				<p>{{ orReviewsViewModel.department_name | isEmpty }}</p>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("station") }} :</span>
+				<p>{{ orReviewsViewModel.nurse_station_name | isEmpty }}</p>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("surgeon_name") }} :</span>
+				<app-select
+					class="w-[25%]"
+					#surgeonSelect
+					[isRequired]="true"
+					[elementId]="'surgeon-list'"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[apiCall]="surgeonListApi"
+					[control]="orRequestSingleForm.controls.surgeon_uuid"
+					(selectionChanged)="surgeonSelectedChanges($event)">
+				</app-select>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("co-surgeon(s)") }} :</span>
+				<app-select
+					#coSurgeonSelect
+					[showCheckbox]="true"
+					[showSubscriptChip]="false"
+					[elementId]="'co-surgeon'"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[control]="orRequestSingleForm.controls.co_surgeons"
+					(selectionChanged)="coSurgeonSelectedChanges($event)"
+					[isMultiple]="true"
+					[apiCall]="surgeonListApi">
+				</app-select>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("hospital_clinic") }} :</span>
+				<p>{{ orReviewsViewModel.hospital_name | isEmpty }}</p>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("organ/position_of_surgery") }} :</span>
+				<p>{{ "-" }}</p>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("type_of_anesthesia") }} :</span>
+				<app-select
+					class="w-[25%]"
+					#anesType
+					[showCheckbox]="true"
+					[showSubscriptChip]="false"
+					[isMultiple]="true"
+					[elementId]="'anes-type'"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[isV2Apis]="true"
+					[apiCallV2]="AnesTypeListApi"
+					[pageConfigV2]="AnesTypeFilter"
+					[control]="orRequestSingleForm.controls.anes_type"
+					(selectionChanged)="anesTypeSelectedChanges($event)">
+				</app-select>
+			</section>
+			<section>
+				<span class="text-body3 !text-accent-400">{{ t("anesthetists") }} :</span>
+				<app-select
+					#anesthetists
+					[showCheckbox]="true"
+					[showSubscriptChip]="false"
+					[elementId]="'anesthetists'"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[control]="orRequestSingleForm.controls.anesthetists"
+					[isMultiple]="true"
+					[apiCall]="surgeonListApi"
+					(selectionChanged)="anesthetistSelectedChanges($event)">
+				</app-select>
+			</section>
+			<section>
+				<!-- It Form -->
+				<!-- <section class="col-span-4">
+			<span class="text-body3 !text-accent-400">{{ t("or_request_note") }} :</span>
+			<p>{{ orReviewsViewModel.appointment_note | isEmpty }}</p>
+      </section> -->
+			</section>
+		</section>
+		<!-- <section class="col-span-4">
+			<label class="text-body3 !text-accent-400">{{ t("or_request_note") }} :</label>
+			<p>{{ orReviewsViewModel.appointment_note | isEmpty }}</p>
+		</section> -->
+
+		<section class="mt-4">
+			<p class="text-label2">{{ t("diagnosis_doctor_note") }} :</p>
+			<section class="mt-6">
+        <app-loader-content *ngIf="isOrrequestDiagnosisLoading" [isLoading]="true"></app-loader-content>
+				<label class="text-body3 !text-accent-400">{{ t("principal_diagnosis") }} :</label>
+				<section class="flex items-center">
+					<app-chip-set
+						[status]="'primary'"
+						[size]="'md'"
+						[displayedChipCount]="1"
+						[list]="orRequestDiagnosisData?.principal_diagnosis">
+					</app-chip-set>
+				</section>
+			</section>
+			<section class="mt-6">
+				<span class="text-body3 !text-accent-400">{{ t("pre_admission_comorbidity") }} :</span>
+				<section class="flex items-center">
+					<app-chip-set [size]="'md'" [status]="'error'"
+          [displayedChipCount]="1"
+          [list]="orRequestDiagnosisData?.pre_admission_comorbiditys">
+					</app-chip-set>
+				</section>
+			</section>
+			<section class="mt-6">
+				<span class="text-body3 !text-accent-400">{{ t("other_diagnosis") }} :</span>
+				<section class="flex items-center">
+					<div class="truncate w-72">
+						<app-chip-set
+							[size]="'md'"
+							[status]="'accent'"
+							[displayedChipCount]="1"
+							[list]="orRequestDiagnosisData?.other_diagnosis">
+						</app-chip-set>
+					</div>
+				</section>
+			</section>
+			<section class="mt-6">
+				<label class="text-body3 !text-accent-400">{{ t("pre-op-problems") }} :</label>
+				<p>{{ orReviewsViewModel?.pre_op_problem | isEmpty }}</p>
+			</section>
+			<section class="mt-6">
+				<label class="text-body3 !text-accent-400">{{ t("pre_op_care_note") }} :</label>
+				<p>{{ orReviewsViewModel.pre_op_care_note | isEmpty }}</p>
+			</section>
+
+			<!-- <div class="w-1/2 relative mt-6">
+		<app-button
+			class="z-[1] right-[10px] mt-4 absolute bg-white"
+			[size]="'xs'"
+			[elementId]="'con-per-add-more'"
+			[variant]="'stroked'">
+			<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+			<span class="text-black"> {{ t("consent_form") }}</span>
+		</app-button>
+		<app-file-upload-v2
+			[acceptedFileTypes]="['application/pdf']"
+			[allowMultiple]="true"
+			[maxFileUploadSize]="'40KB'"
+	</div> -->
+		</section></ng-container
+	></ng-container
+>

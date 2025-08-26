@@ -1,0 +1,28 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Emergency Contact") }}</div>
+		<div *ngIf="isEditMode" slotBlockCta>
+			<app-button (clicked)="openRelativeContactModal(false)" [elementId]="'address-add'" variant="icon">
+				<app-icon [icon]="'add-new'"></app-icon>
+			</app-button>
+		</div>
+
+		<ng-container *ngIf="isEditMode; else showRelativeContactForm">
+			<ng-container *ngIf="!isLoading; else loader">
+				<app-relation-contact-person-card
+					(editClicked)="editClickHandler($event)"
+					[viewData]="savedRelativeContactPerson"
+					[relationEntity]="relationEntityEnum.CONTACT"
+					mode="view"></app-relation-contact-person-card>
+			</ng-container>
+		</ng-container>
+		<ng-template #showRelativeContactForm>
+			<app-relation-contact-person-form
+				[saveRelativeContactPerson]="savedRelativeContactPerson"
+				[showAddMoreOption]="true"></app-relation-contact-person-form>
+		</ng-template>
+	</app-block-info>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

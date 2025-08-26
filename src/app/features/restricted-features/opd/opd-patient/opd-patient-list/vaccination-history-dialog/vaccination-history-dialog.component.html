@@ -1,0 +1,42 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-modal [title]="t('Vaccination History')" [isContentPaddingNone]="true" [isDefaultActionVisible]="false">
+		<div class="p-sm">
+			<app-table-base
+				[columns]="[
+					t('Age'),
+					t('Date of Vaccination'),
+					t('Vaccine Name'),
+					t('Lot/Batch'),
+					t('Dose'),
+					t('Route'),
+					t('Source'),
+					t('Vaccination By'),
+					t('Note')
+				]"
+				[classRoot]="'basic-table'">
+				<ng-container *ngIf="vaccinationHistoryData?.length; else noData">
+					<tr *ngFor="let vaccinationHistory of vaccinationHistoryData">
+						<td width="8%">{{ vaccinationHistory.age | isEmpty }}</td>
+						<td width="13%">{{ vaccinationHistory.vaccinatedAt | commonDate | isEmpty }}</td>
+						<td width="20%">{{ vaccinationHistory.vaccineName | isEmpty }}</td>
+						<td width="10%">{{ vaccinationHistory.batchNum | isEmpty }}</td>
+						<td width="8%">
+							<app-text-badge>{{ vaccinationHistory.dose | isEmpty }}</app-text-badge>
+						</td>
+						<td width="10%">{{ vaccinationHistory.vaccinationRoute | isEmpty }}</td>
+						<td width="10%">{{ vaccinationHistory.vaccinationSource | isEmpty }}</td>
+						<td width="15%">{{ vaccinationHistory.vaccinatedBy | isEmpty }}</td>
+						<td width="20%">{{ vaccinationHistory.note | isEmpty }}</td>
+					</tr>
+				</ng-container>
+				<ng-template #noData>
+					<tr>
+						<td colspan="7" class="text-center">
+							{{ t("No records found") }}
+						</td>
+					</tr>
+				</ng-template>
+			</app-table-base>
+		</div>
+	</app-modal>
+</ng-container>

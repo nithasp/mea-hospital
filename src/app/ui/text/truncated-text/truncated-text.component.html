@@ -1,0 +1,6 @@
+<ng-container>
+	<span [innerHTML]="displayText" [class]="textClass"></span>
+	<span (click)="toggleShowMore()" class="cursor-pointer {{ showMoreClass }}" *ngIf="showMoreButton">{{
+		showMore ? " " + hideText : "..." + showMoreText
+	}}</span>
+</ng-container>

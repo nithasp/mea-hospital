@@ -1,0 +1,184 @@
+<mat-chip-set [disabled]="isDisabled" class="{{ classRoot }}" [ngClass]="{ 'flex-no-wrap': !isWrap }">
+	<ng-container *ngIf="displayedList.length > 0; else showDash">
+		<ng-container *ngIf="!isConcealPatient; else showInfoConcealed">
+			<ng-container *ngIf="isScrollChip">
+				<div class="flex overflow-hidden items-center gap-xs" (wheel)="scrollEvent($event)">
+					<ng-container *ngIf="isScrollIconFilled; else defaultLeftIcon">
+						<app-button
+							[isRounded]="true"
+							[size]="'sm'"
+							(clicked)="scrollLeft()"
+							[classRoot]="'!w-6'"
+							[isDisabled]="leftArrowDisabled">
+							<app-icon [icon]="'arrow-left'"></app-icon>
+						</app-button>
+					</ng-container>
+
+					<ng-template #defaultLeftIcon>
+						<app-button
+							[classRoot]="'button-icon-border'"
+							variant="icon"
+							[size]="'xs'"
+							(clicked)="scrollLeft()"
+							class="inline-flex">
+							<app-icon [icon]="'drop-up'" [classRoot]="'-rotate-90'"></app-icon>
+						</app-button>
+					</ng-template>
+					<div
+						#chipsContent
+						class="flex whitespace-nowrap overflow-hidden gap-xs"
+						[ngStyle]="{ width: scrollableChipWidth }">
+						<mat-chip
+							(click)="onChipItemClicked(item)"
+							(removed)="remove(item)"
+							*ngFor="let item of displayedList | slice : 0 : displayedChipCount"
+							[disableRipple]="!isClickable"
+							class="chip-{{ variant }} size-{{ size }} status-{{ item.status || status }} {{ customClass }}"
+							[ngClass]="{ 'cursor-pointer': isClickable }"
+							[class.with-inverse]="isInverse"
+							[disabled]="item.value === 'Medication' && isDoctorDaignosis">
+							<div class="flex items-center gap-base">
+								<app-icon
+									*ngIf="iconPrefix || (item.iconPrefix ?? '')"
+									[icon]="iconPrefix || (item.iconPrefix ?? '')"
+									[size]="'xs'"
+									class="{{ item?.iconColor || iconColor }}"></app-icon>
+								<span class="chip-label {{ customLabelClass }}" [matTooltip]="showToolTip ? item.value : null">{{
+									item.value | isEmpty
+								}}</span>
+								<app-icon
+									*ngIf="iconSuffix || (item.iconSuffix ?? '')"
+									[icon]="iconSuffix || (item.iconSuffix ?? '')"
+									[message]="iconSuffixMessage"
+									[size]="'xs'"
+									class="{{ item?.iconColor || iconColor }}"></app-icon>
+								<div *ngIf="isRemovable" matChipRemove>
+									<app-icon [icon]="'cancel'" [size]="'xs'"></app-icon>
+								</div>
+							</div>
+						</mat-chip>
+					</div>
+
+					<ng-container *ngIf="isScrollIconFilled; else defaultRightIcon">
+						<app-button
+							[isRounded]="true"
+							[size]="'sm'"
+							(clicked)="scrollRight()"
+							[classRoot]="'!w-6'"
+							[isDisabled]="rightArrowDisabled">
+							<app-icon [icon]="'arrow-right'"></app-icon>
+						</app-button>
+					</ng-container>
+
+					<ng-template #defaultRightIcon>
+						<app-button
+							[classRoot]="'button-icon-border'"
+							variant="icon"
+							[size]="'xs'"
+							(clicked)="scrollRight()"
+							class="inline-flex">
+							<app-icon [icon]="'drop-up'" [classRoot]="'rotate-90'"></app-icon>
+						</app-button>
+					</ng-template>
+				</div>
+			</ng-container>
+			<ng-container *ngIf="!isScrollChip">
+				<ng-container *ngIf="!showOnlyOneIcon; else singleIcon">
+					<mat-chip
+						(click)="onChipItemClicked(item)"
+						(removed)="remove(item)"
+						*ngFor="let item of displayedList | slice : 0 : displayedChipCount"
+						[disableRipple]="!isClickable"
+						class="chip-{{ variant }} size-{{ size }} status-{{ item.status || status }} {{ customClass }}"
+						[ngClass]="{ 'cursor-pointer': isClickable }"
+						[class.with-inverse]="isInverse">
+						<div class="flex items-center gap-base">
+							<app-icon
+								*ngIf="iconPrefix || (item.iconPrefix ?? '')"
+								[icon]="iconPrefix || (item.iconPrefix ?? '')"
+								[matTooltip]="iconToolTip ? iconToolTip : ''"
+								[size]="'xs'"
+								class="{{ item?.iconColor || iconColor }}"></app-icon>
+							<span
+								class="chip-label {{ customLabelClass }}"
+								[matTooltip]="showToolTip ? tooltipText || item.value : null"
+								>{{ item.value | isEmpty }}</span
+							>
+							<app-icon
+								*ngIf="iconSuffix || (item.iconSuffix ?? '')"
+								[icon]="iconSuffix || (item.iconSuffix ?? '')"
+								[matTooltip]="iconToolTip ? iconToolTip : ''"
+								[message]="iconSuffixMessage"
+								[size]="'xs'"
+								class="{{ item?.iconColor || iconColor }}"></app-icon>
+							<div *ngIf="isRemovable" matChipRemove>
+								<app-icon [icon]="'cancel'" [size]="'xs'"></app-icon>
+							</div>
+						</div>
+					</mat-chip>
+				</ng-container>
+			</ng-container>
+			<ng-container *ngIf="displayedChipCount && displayedList.length > displayedChipCount">
+				<mat-chip
+					[matMenuTriggerFor]="chipMenu"
+					[class.with-inverse]="isInverseChipCount"
+					[class.count-chip-base]="isCountChipBase"
+					[class.count-chip-rounded]="isCountChipRounded"
+					class="size-{{ size }} status-{{ status }} {{ classChipNumber }}">
+					<span *ngIf="isIconPlus">+</span> {{ displayedList.length - displayedChipCount }}
+					<span *ngIf="!isIconPlus">+</span>
+				</mat-chip>
+				<mat-menu #chipMenu="matMenu">
+					<ng-container *ngFor="let item of displayedList | slice : displayedChipCount; let index = index">
+						<div class="flex gap-xxs items-center justify-between px-1">
+							<app-button
+								[elementId]="'menu-button-' + index"
+								[size]="'md'"
+								[variant]="'menuItem'"
+								(clicked)="onChipItemClicked(item)">
+								<span class="text-accent-500 {{ customLabelClass }}">{{ item.value }}</span>
+							</app-button>
+							<app-icon
+								(clicked)="remove(item)"
+								*ngIf="isRemovable"
+								[icon]="'cancel'"
+								[size]="'xs'"
+								class="ml-1 cursor-pointer"></app-icon>
+						</div>
+					</ng-container>
+				</mat-menu>
+			</ng-container>
+		</ng-container>
+		<ng-template #singleIcon>
+			<mat-chip
+				(click)="onChipItemClicked(item)"
+				(removed)="remove(item)"
+				*ngFor="let item of displayedList | slice : 0 : displayedChipCount; let isFirst = first"
+				[disableRipple]="!isClickable"
+				class="chip-{{ variant }} size-{{ size }} status-{{ item.status || status }} {{ customClass }}"
+				[ngClass]="{ 'cursor-pointer': isClickable }"
+				[class.with-inverse]="isInverse">
+				<div class="flex items-center gap-base">
+					<app-icon
+						*ngIf="iconPrefix || ((item.iconPrefix ?? '') && isFirst)"
+						[icon]="iconPrefix || (item.iconPrefix ?? '')"
+						[size]="'xs'"
+						class="{{ item?.iconColor || iconColor }}"></app-icon>
+					<span
+						class="chip-label cursor-pointer {{ customLabelClass }}"
+						[matTooltipPosition]="tooltipPosition"
+						[matTooltip]="item.value"
+						[class.chip-label-ellipsis]="isChipsEllipsis">
+						{{ item.value | isEmpty }}</span
+					>
+				</div>
+			</mat-chip>
+		</ng-template>
+		<ng-template #showInfoConcealed>
+			<span>{{ "********" }}</span>
+		</ng-template>
+	</ng-container>
+	<ng-template #showDash>
+		<span *ngIf="!isDashHidden">-</span>
+	</ng-template>
+</mat-chip-set>

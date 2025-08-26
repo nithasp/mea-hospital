@@ -1,0 +1,124 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<section>
+		<app-modal
+			[isLoading]="isLoading"
+			[isDefaultHeaderVisible]="false"
+			[isContentPaddingNone]="true"
+			[templateHeader]="header"
+			[templateFooter]="footer">
+			<ng-template #header>
+				<div [class]="'p-sm flex items-center justify-between border-b border-hr'">
+					<div [class]="'text-h5 font-semibold'">{{ data.title || t("print") }}</div>
+					<app-icon [icon]="'cross'" [size]="'sm'" (clicked)="onClose()" [class]="'cursor-pointer'"></app-icon>
+				</div>
+			</ng-template>
+
+			<ng-template #footer>
+				<div [class]="'flex w-full py-2 mr-4 justify-end gap-md'" *ngIf="!isLoading">
+					<app-button (click)="previewSelectedPDF()" [color]="'accent'">
+						<app-icon [icon]="'sync'"></app-icon>
+						<span>{{ t("generate_preview") }}</span>
+					</app-button>
+
+					<app-button (click)="!pdfUrl ? disableBtn($event) : printPdf()" [isDisabled]="!pdfUrl">
+						<app-icon [icon]="'print'"></app-icon>
+						<span>{{ t("print") }}</span>
+					</app-button>
+				</div>
+			</ng-template>
+
+			<div class="p-4 border-b border-hr">
+				<span class="text-label3 font-semibold text-accent-default">{{ t("language_type") }}&nbsp;:</span>
+				<app-button
+					[isLoading]="false"
+					[isDisabled]="false"
+					[classRoot]="'btn-text'"
+					[matMenuTriggerFor]="languageMenu"
+					[size]="'sm'"
+					[variant]="'basic'"
+					color="accent">
+					{{ selectedLanguage.value }}
+					<app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+				</app-button>
+				<mat-menu #languageMenu="matMenu">
+					<app-button
+						[variant]="'menuItem'"
+						*ngFor="let eachLan of data.languageMenu"
+						(clicked)="selectedLanguage = eachLan">
+						{{ eachLan.value }}
+					</app-button>
+				</mat-menu>
+			</div>
+			<div [class]="'flex flex-row gap-2'">
+				<div [class]="'p-2 bg-accent-200 ' + (selectedMenuIndex.value == PATIENT_ID_INFO_ENUM ? 'w-3/5' : 'w-4/5')">
+					<h2 [class]="'text-body1 p-2 font-semibold'">{{ t("preview") }}</h2>
+
+					<div [class]="'h-[calc(100vh-25rem)] relative'">
+						<ng-container *ngIf="!isLoading; else loader">
+							<pdf-viewer
+								#pdfViewerComp
+								class="w-full"
+								[src]="pdfUrl"
+								[fit-to-page]="true"
+								[show-all]="false"
+								[ngStyle]="{ height: 'inherit' }"
+								[(page)]="currentPage"
+								(after-load-complete)="getTotalPages()"></pdf-viewer>
+
+							<section class="flex items-center absolute bottom-[10px] left-0 w-full justify-center z-[31]">
+								<div class="flex gap-xs items-center justify-end bg-white w-[96%] p-sm">
+									<div>
+										{{ t("page_info", { currentPage, totalPages }) }}
+									</div>
+									<app-button [variant]="'icon'" (clicked)="lastPage()" [isDisabled]="currentPage == 1">
+										<app-icon [classRoot]="'rotate-180'" [icon]="'page-last'"></app-icon>
+									</app-button>
+									<app-button [variant]="'icon'" (clicked)="prevPage()" [isDisabled]="currentPage == 1">
+										<app-icon [classRoot]="'rotate-180'" [icon]="'next'"></app-icon>
+									</app-button>
+									<app-button [variant]="'icon'" (clicked)="nextPage()" [isDisabled]="currentPage == totalPages">
+										<app-icon [icon]="'next'"></app-icon>
+									</app-button>
+									<app-button [variant]="'icon'" (clicked)="firstPage()" [isDisabled]="currentPage == totalPages">
+										<app-icon [icon]="'page-last'"></app-icon>
+									</app-button>
+								</div>
+							</section>
+						</ng-container>
+					</div>
+				</div>
+
+				<div class="w-1/5 border-r border-hr" *ngIf="selectedMenuIndex.value == PATIENT_ID_INFO_ENUM">
+					<div class="text-body2 text-accent-default font-semibold py-2">{{ selectedMenuIndex.value }}</div>
+					<div *ngFor="let eachSubMenu of data.patientInfoMenu">
+						<div class="py-2">
+							<app-input-checkbox
+								[label]="eachSubMenu.value"
+								[classLabel]="'text-body3'"
+								(selectionChanged)="patientInfoChange($event, eachSubMenu.id)">
+							</app-input-checkbox>
+						</div>
+					</div>
+				</div>
+
+				<div class="w-1/5 gap-form">
+					<ul>
+						<li
+							*ngFor="let eachMenu of data.printMenus"
+							[class]="'p-2 m-2 rounded text-accent-default cursor-pointer'"
+							[class.active-item]="eachMenu.id === selectedMenuIndex.id"
+							(click)="printMenuChanged(eachMenu)">
+							{{ eachMenu.value }}
+						</li>
+					</ul>
+				</div>
+			</div>
+		</app-modal>
+	</section>
+
+	<ng-template #loader>
+		<section class="flex items-center justify-center h-full">
+			<app-loader [diameter]="32" [color]="'primary'" [isLoading]="isLoading"></app-loader>
+		</section>
+	</ng-template>
+</ng-container>

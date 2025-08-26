@@ -1,0 +1,99 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Health Reward System") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Health Community'), url: ['..'] },
+						{ label: t('Health Reward Setting') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<app-card [classRoot]="'flex flex-col card-overflow-header'">
+				<app-block-info>
+					<div slotBlockTitle>{{ t("Reward Delivery History") }}</div>
+					<div class="grid-form grid-cols-3 gap-form flex-1">
+						<app-select
+							*ngIf="mode === 'add'"
+							[control]="selectedCounty"
+							[isAsyncData]="false"
+							[label]="t('Ship To')"
+							[options]="rewardCountyOptions"
+							[isRequired]="true"
+							[placeholder]="t('Ship To')">
+						</app-select>
+						<app-text-info *ngIf="mode === 'view'" class="mb-3" [title]="t('Ship To')">
+							{{ countyDetailData?.county | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-3" [title]="t('Ship Address')" class="col-span-2">
+							{{ countyDetailData?.address | isEmpty }}
+						</app-text-info>
+					</div>
+				</app-block-info>
+				<app-block-info>
+					<div slotBlockTitle>{{ t("Reward Delivery List") }}</div>
+					<app-generic-table
+						[cellTemplate]="{
+							index: indexTemplate,
+							status: statusTemplate,
+							action: actionTemplate
+						}"
+						[showPaginator]="false"
+						[elementId]="'delivery-list'"
+						[columns]="columns"
+						[data]="deliveryList"
+						[isLoading]="isLoading"
+						[isRowHover]="true"></app-generic-table>
+				</app-block-info>
+			</app-card>
+
+			<div class="flex justify-between space-x-sm mt-3">
+				<div>
+					<app-button (clicked)="handleClickBack()" type="button" variant="stroked">
+						<app-icon icon="arrow-left"></app-icon>
+						<span>{{ t("Back") }}</span>
+					</app-button>
+				</div>
+				<div slotBlockCta class="demo-block">
+					<app-button *ngIf="mode === 'add'" (clicked)="handleClickCreate()" [isLoading]="isProcessing">
+						<app-icon [icon]="'plus'"></app-icon>
+						<span>{{ t("Create") }}</span>
+					</app-button>
+
+					<app-button *ngIf="mode === 'view'" (clicked)="handleClickPrint()" [isLoading]="isProcessing">
+						<app-icon [icon]="'print'"></app-icon>
+						<span>{{ t("Print Reward Delivery Script") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+
+	<ng-template #indexTemplate let-col="colDef" let-index="index" let-row>
+		{{ index + 1 }}
+	</ng-template>
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="renderStatusName(row.status) || ''"
+			[activeStatus]="
+				row.status === 1
+					? statusEnum.neutral
+					: row.status === 2
+					? statusEnum.yellow
+					: row.status === 3
+					? statusEnum.active
+					: statusEnum.inactive
+			"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta">
+			<app-button (clicked)="handleClickDeleteRow(row)" [size]="'md'" [variant]="'icon'" [color]="'warn'">
+				<app-icon [icon]="'delete'"></app-icon>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

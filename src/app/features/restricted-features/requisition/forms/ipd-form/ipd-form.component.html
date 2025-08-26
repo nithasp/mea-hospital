@@ -1,0 +1,288 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-block-info>
+		<div slotBlockTitle>รายละเอียดเบิกค่ารักษา ผู้ป่วยใน</div>
+		<ng-container>
+			<form [formGroup]="ipdFormControl">
+				<div *ngIf="!isViewMode; else viewMode">
+					<div class="grid-form grid-cols-3 gap-form">
+						<app-input-date
+							[control]="ipdFormControl.controls.doc_receive_date"
+							[minDate]="isInvoice ? null : currentDateLastYear"
+							[label]="'วันที่รับเอกสาร'"
+							[errorRequired]="'Date is required'"
+							[placeholder]="'วันที่รับเอกสาร'"></app-input-date>
+						<app-input-date
+							[control]="ipdFormControl.controls.admitted_date"
+							[maxDate]="
+								ipdFormControl.controls.doc_receive_date.value
+									? formatLocalDate(ipdFormControl.controls.doc_receive_date.value)
+									: null
+							"
+							[label]="'วันที่เข้า รพ.'"
+							[errorRequired]="'Date is required'"
+							[placeholder]="'วันที่เข้า รพ.'"></app-input-date>
+						<app-input-date
+							[control]="ipdFormControl.controls.discharged_date"
+							[label]="'วันที่ออก รพ.'"
+							[errorRequired]="'Date is required'"
+							[placeholder]="'วันที่ออก รพ.'"></app-input-date>
+						<app-select
+							[control]="ipdFormControl.controls.cause_treatment"
+							[isAsyncData]="false"
+							[label]="'สาเหตุการไปรักษา *'"
+							[options]="treatmentOption"
+							[placeholder]="'สาเหตุการไปรักษา *'">
+						</app-select>
+						<app-input-text
+							[control]="ipdFormControl.controls.receipt_no"
+							[label]="'เลขที่ใบเสร็จ'"
+							[placeholder]="'เลขที่ใบเสร็จ'"></app-input-text>
+
+						<app-input-date
+							[minDate]="isInvoice ? null : minReceiptDate"
+							[maxDate]="docReceiveDate"
+							[control]="ipdFormControl.controls.receipt_date"
+							[label]="'วันที่ออกใบเสร็จ'"
+							[errorRequired]="'Date is required'"
+							[errorInvalidDate]="getErrorInvalidDateText(ipdFormControl.controls.receipt_date.getRawValue())"
+							[placeholder]="'วันที่ออกใบเสร็จ'"></app-input-date>
+						<app-select
+							[control]="ipdFormControl.controls.office_hours"
+							[isAsyncData]="false"
+							[label]="'เวลาที่เข้ารับบริการ *'"
+							[options]="officeHoursOption"
+							[placeholder]="'เวลาที่เข้ารับบริการ *'">
+						</app-select>
+						<app-select
+							[control]="ipdFormControl.controls.hospital_id"
+							class="col-span-2"
+							[isAsyncData]="false"
+							[isSearchable]="true"
+							[label]="'รพ.ที่รักษา *'"
+							[options]="searchHospitalOption"
+							[placeholder]="'รพ.ที่รักษา *'">
+						</app-select>
+						<!-- <app-input-text
+							[control]="ipdFormControl.controls.hospital_type"
+							[isDisabled]="true"
+							[label]="'ประเภท รพ.'"
+							[placeholder]="'ประเภท รพ.'"></app-input-text> -->
+						<app-text-info [title]="t('ประเภท รพ.')">{{
+							ipdFormControl.get("hospital_type")?.getRawValue() | isEmpty
+						}}</app-text-info>
+
+						<app-input-radio
+							class="col-span-2"
+							[gridGap]="'sm'"
+							[control]="ipdFormControl.controls.type_medical"
+							[data]="listRadio1"></app-input-radio>
+
+						<app-input-radio
+							*ngIf="ipdFormControl.controls.type_medical.value === 2"
+							[isDisabled]="!isAccidentType"
+							[gridGap]="'sm'"
+							[control]="ipdFormControl.controls.accident_type"
+							[data]="listRadio2"></app-input-radio>
+						<app-input-radio
+							*ngIf="ipdFormControl.controls.type_medical.value === 2"
+							[isDisabled]="!isAccidentType"
+							[gridGap]="'sm'"
+							[control]="ipdFormControl.controls.infringe"
+							[data]="listRadio3"></app-input-radio>
+						<app-input-checkbox
+							*ngIf="ipdFormControl.controls.type_medical.value === 2"
+							[isDisabled]="!isAccidentType"
+							[control]="ipdFormControl.controls.special_accident_boolean"
+							[color]="'primary'"
+							[isChecked]="false"
+							[label]="'อุบัติเหตุพรบ.'"></app-input-checkbox>
+
+						<!-- <div class="grid-form grid-cols-4 gap-form"> -->
+
+						<!-- </div> -->
+
+						<app-input-text
+							[control]="ipdFormControl.controls.expense_fees"
+							[type]="'number'"
+							class="col-start-1"
+							[label]="'ค่าห้อง/อาหาร'"
+							[placeholder]="'ค่าห้อง/อาหาร'"></app-input-text>
+						<app-input-text
+							[control]="ipdFormControl.controls.sleeping_count"
+							[type]="'number'"
+							[label]="'จำนวนวันนอน'"
+							[placeholder]="'จำนวนวันนอน'"></app-input-text>
+						<app-input-text
+							[control]="ipdFormControl.controls.doctor_fees"
+							[type]="'number'"
+							[label]="'ค่าแพทย์ที่ปรึกษา'"
+							[placeholder]="'ค่าแพทย์ที่ปรึกษา'"></app-input-text>
+						<app-input-text
+							[control]="ipdFormControl.controls.expense_icu_fees"
+							[type]="'number'"
+							[label]="'ค่าห้อง/อาหาร ICU'"
+							[placeholder]="'ค่าห้อง/อาหาร ICU'"></app-input-text>
+						<app-input-text
+							[control]="ipdFormControl.controls.sleeping_icu_count"
+							[type]="'number'"
+							[label]="'จำนวนวันนอน ICU'"
+							[placeholder]="'จำนวนวันนอน ICU'"></app-input-text>
+						<app-input-text
+							[control]="ipdFormControl.controls.service_fees"
+							[type]="'number'"
+							[label]="'ค่าบริการ ฝกพ.'"
+							[placeholder]="'ค่าบริการ ฝกพ.'"></app-input-text>
+						<app-input-text
+							[control]="ipdFormControl.controls.sum_amount"
+							[type]="'number'"
+							[label]="'รวมจำนวนเงินทั้งหมด'"
+							[placeholder]="'รวมจำนวนเงินทั้งหมด'"></app-input-text>
+						<app-input-text
+							[control]="ipdFormControl.controls.expense_account"
+							[type]="'number'"
+							[label]="'จำนวนเงินที่เบิกได้'"
+							[placeholder]="'จำนวนเงินที่เบิกได้'"></app-input-text>
+						<app-input-checkbox
+							[control]="ipdFormControl.controls.instalment"
+							[color]="'primary'"
+							[isChecked]="false"
+							[label]="'ผ่อนชำระ'"></app-input-checkbox>
+					</div>
+				</div>
+				<ng-template #viewMode>
+					<div class="grid-form grid-cols-3 gap-form">
+						<app-text-info [title]="t('วันที่รับเอกสาร')">{{
+							ipdFormControl.get("doc_receive_date")?.getRawValue()
+								? formatToThaiDate(ipdFormControl.get("doc_receive_date")?.getRawValue())
+								: (null | isEmpty)
+						}}</app-text-info>
+						<app-text-info [title]="t('วันที่เข้า รพ.')">{{
+							ipdFormControl.get("admitted_date")?.getRawValue()
+								? formatToThaiDate(ipdFormControl.get("admitted_date")?.getRawValue())
+								: (null | isEmpty)
+						}}</app-text-info>
+						<app-text-info [title]="t('วันที่ออก รพ.')">{{
+							ipdFormControl.get("discharged_date")?.getRawValue()
+								? formatToThaiDate(ipdFormControl.get("discharged_date")?.getRawValue())
+								: (null | isEmpty)
+						}}</app-text-info>
+						<app-text-info [title]="t('สาเหตุการไปรักษา')">{{
+							renderTreatmentName(ipdFormControl.get("cause_treatment")?.getRawValue()) | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('เลขที่ใบเสร็จ')">{{
+							ipdFormControl.get("receipt_no")?.getRawValue() | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('วันที่ออกใบเสร็จ')">{{
+							ipdFormControl.get("receipt_date")?.getRawValue()
+								? formatToThaiDate(ipdFormControl.get("receipt_date")?.getRawValue())
+								: (null | isEmpty)
+						}}</app-text-info>
+						<app-text-info [title]="t('เวลาที่เข้ารับบริการ')">{{
+							renderOfficeHoursName(ipdFormControl.get("office_hours")?.getRawValue()) | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('รพ.ที่รักษา')">{{
+							ipdFormControl.get("hospital_name")?.getRawValue() | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('ประเภท รพ.')">{{
+							ipdFormControl.get("hospital_type_name")?.getRawValue() | isEmpty
+						}}</app-text-info>
+					</div>
+					<div class="demo-block">
+						<app-input-radio
+							[isDisabled]="true"
+							[isGrid]="true"
+							[isGridCols]="3"
+							[gridGap]="'sm'"
+							[control]="ipdFormControl.controls.type_medical"
+							[data]="listRadio1"></app-input-radio>
+						<app-input-radio
+							*ngIf="ipdFormControl.controls.type_medical.value === 2"
+							[isDisabled]="true"
+							[isGrid]="true"
+							[isGridCols]="3"
+							[gridGap]="'sm'"
+							[control]="ipdFormControl.controls.accident_type"
+							[data]="listRadio2"></app-input-radio>
+						<app-input-radio
+							*ngIf="ipdFormControl.controls.type_medical.value === 2"
+							[isDisabled]="true"
+							[isGrid]="true"
+							[isGridCols]="3"
+							[gridGap]="'sm'"
+							[control]="ipdFormControl.controls.infringe"
+							[data]="listRadio3"></app-input-radio>
+						<!-- TODO: check map payload of special_accident, should be number not boolean -->
+						<app-input-checkbox
+							*ngIf="ipdFormControl.controls.type_medical.value === 2"
+							[isDisabled]="true"
+							[control]="ipdFormControl.controls.special_accident_boolean"
+							[color]="'primary'"
+							[isChecked]="false"
+							[label]="'อุบัติเหตุพรบ.'"></app-input-checkbox>
+					</div>
+					<div class="grid-form grid-cols-3 gap-form">
+						<app-text-info [title]="t('ค่าห้อง/อาหาร')"
+							>{{
+								ipdFormControl.get("expense_fees")?.getRawValue()
+									? numberToCurrency(ipdFormControl.get("expense_fees")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<app-text-info [title]="t('จำนวนวันนอน')">{{
+							ipdFormControl.get("sleeping_count")?.getRawValue() | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('ค่าแพทย์ที่ปรึกษา')"
+							>{{
+								ipdFormControl.get("doctor_fees")?.getRawValue()
+									? numberToCurrency(ipdFormControl.get("doctor_fees")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<app-text-info [title]="t('ค่าห้อง/อาหาร ICU')"
+							>{{
+								ipdFormControl.get("expense_icu_fees")?.getRawValue()
+									? numberToCurrency(ipdFormControl.get("expense_icu_fees")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<app-text-info [title]="t('จำนวนวันนอน ICU')">{{
+							ipdFormControl.get("sleeping_icu_count")?.getRawValue() | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('ค่าบริการ ฝกพ.')"
+							>{{
+								ipdFormControl.get("service_fees")?.getRawValue()
+									? numberToCurrency(ipdFormControl.get("service_fees")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<app-text-info [title]="t('รวมจำนวนเงินทั้งหมด')"
+							>{{
+								ipdFormControl.get("sum_amount")?.getRawValue()
+									? numberToCurrency(ipdFormControl.get("sum_amount")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<app-text-info [title]="t('จำนวนเงินที่เบิกได้')"
+							>{{
+								ipdFormControl.get("expense_account")?.getRawValue()
+									? numberToCurrency(ipdFormControl.get("expense_account")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<app-input-checkbox
+							[control]="ipdFormControl.controls.instalment"
+							[color]="'primary'"
+							[isChecked]="false"
+							[label]="'ผ่อนชำระ'"></app-input-checkbox>
+					</div>
+				</ng-template>
+			</form>
+		</ng-container>
+	</app-block-info>
+</ng-container>

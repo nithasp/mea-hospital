@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Quiz Test") }}</div>
+		<form [formGroup]="quizTestQuestionForm">
+			<div
+				*ngFor="let item of quizTestItems.controls; let i = index"
+				class="quiz-test-card grid-form grid-cols-4 gap-form flex-1 mb-3">
+				<app-text-info class="col-span-full mb-3" [title]="t('Question')">
+					{{ item.get("question")?.getRawValue() | isEmpty }}
+				</app-text-info>
+				<ng-container *ngFor="let item2 of item.controls.quiz_answer.controls; let i2 = index">
+					<app-text-info class="col-span-3" [title]="t('Choice ' + (i2 + 1))">
+						{{ item2.get("answer")?.getRawValue() | isEmpty }}
+					</app-text-info>
+					<app-text-info [title]="t('Answer')">
+						<app-input-checkbox
+							[isDisabled]="true"
+							[control]="item2.controls.is_correct"
+							[label]="t('This is Correct')"></app-input-checkbox>
+					</app-text-info>
+				</ng-container>
+			</div>
+		</form>
+	</app-block-info>
+</ng-container>

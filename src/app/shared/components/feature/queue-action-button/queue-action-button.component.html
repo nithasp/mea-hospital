@@ -1,0 +1,56 @@
+<ng-container *transloco="let t; read: 'shared'">
+
+  <div *ngIf="rowListData.visitStatus" class="flex items-center gap-base justify-end">
+    <app-button [hidden]="visitQueueData.status === queueStatusEnum.HOLD"
+      [isDisabled]="!visitQueueData.qin_id ||
+              visitQueueData.status === queueStatusEnum.WAIT ||
+              visitQueueData.status === queueStatusEnum.SUCCESS ||
+							(opdStaffType === opdStaffTypeEnum.NURSE && rowListData.visitStatus !== opdVisitStatusEnum.NURSE_CHECKED_IN) ||
+              (opdStaffType === opdStaffTypeEnum.DOCTOR && rowListData.visitStatus === opdVisitStatusEnum.DOCTOR_COMPLETE) ||
+              rowListData.visitStatus == opdVisitStatusEnum.COMPLETED"
+      (clicked)="clickActions('hold')"
+      [variant]="'basic'" [status]="'cyan'" [size]="'sm'">
+      <app-icon [icon]="'play'" [size]="'xs'"></app-icon>
+    </app-button>
+
+    <app-button [hidden]="visitQueueData.status !== queueStatusEnum.HOLD"
+      [isDisabled]="!visitQueueData.qin_id ||
+							(opdStaffType === opdStaffTypeEnum.NURSE && rowListData.visitStatus !== opdVisitStatusEnum.NURSE_CHECKED_IN) ||
+              rowListData.visitStatus == opdVisitStatusEnum.COMPLETED"
+      (clicked)="clickActions('resume')"
+      [variant]="'basic'" [status]="'yellow'" [size]="'sm'">
+      <app-icon [icon]="'hold'" [size]="'xs'"></app-icon>
+    </app-button>
+		<div class="relative">
+			<app-button
+				[isDisabled]="!visitQueueData.qin_id ||
+								visitQueueData.status === queueStatusEnum.HOLD ||
+								visitQueueData.status === queueStatusEnum.SUCCESS ||
+								(opdStaffType === opdStaffTypeEnum.NURSE && rowListData.visitStatus !== opdVisitStatusEnum.NURSE_CHECKED_IN) ||
+								(opdStaffType === opdStaffTypeEnum.DOCTOR && rowListData.visitStatus === opdVisitStatusEnum.DOCTOR_COMPLETE) ||
+								rowListData.visitStatus == opdVisitStatusEnum.COMPLETED"
+				(clicked)="clickActions('call')"
+				[tooltip]="visitQueueData.call_count > 0 ?
+					(t('queue_last_called_info', { user: visitQueueData.qin_user_name, dateTime: visitQueueData.last_called_at })) :
+					''
+				"
+				[tooltipPosition]="'left'"
+				[variant]="'basic'" [status]="visitQueueData.call_count > 0 ? 'errorDark' : 'error'" [size]="'sm'">
+				<app-icon [icon]="'megaphone'" [size]="'xs'"></app-icon>
+			</app-button>
+			<ng-container *ngIf="visitQueueData.call_count >= 1">
+				<div class="absolute -top-[10px] right-[-5px] z-[1]">
+					<app-text-badge
+						[status]="'error'"
+						[isRounded]="true"
+						[isInverse]="true"
+						[size]="'xs'"
+					>
+						<span class="font-bold flex items-center">{{ visitQueueData.call_count }}</span>
+					</app-text-badge>
+				</div>
+			</ng-container>
+		</div>
+  </div>
+
+</ng-container>

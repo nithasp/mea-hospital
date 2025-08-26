@@ -1,0 +1,106 @@
+<section *transloco="let t; read: 'labBloodBank'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'blood'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="data.isEditMode && data.id ? t('edit_blood_stock') : t('add_blood_stock')">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<form class="border-y border-hr pt-3" [formGroup]="bloodStockForm">
+			<div class="grid-form grid-cols-2 gap-form mt-2">
+				<app-input-text
+					[elementId]="'bag-no'"
+					[control]="bloodStockForm.controls.bag_no"
+					[type]="'string'"
+					[placeholder]="t('enter_bag_no')"
+					[label]="t('bag_no') + ' :'">
+				</app-input-text>
+				<app-input-radio
+					[elementId]="'bag-type'"
+					[label]="t('bag_type') + ' :'"
+					[isSubscript]="false"
+					[control]="bloodStockForm.controls.bag_type"
+					(selectionChanged)="calculateExpiryDate()"
+					[data]="bagTypeOptions">
+				</app-input-radio>
+				<app-select
+					[isAsyncData]="true"
+					[isV2Apis]="true"
+					[pageConfigV2]="bloogTypeFilter"
+					[apiCallV2]="bloogTypeFilterAPI"
+					[isSearchable]="true"
+					[isRequired]="true"
+					[control]="bloodStockForm.controls.blood_type"
+					[label]="t('blood_type') + ' :'"
+					class="col-span-full"
+					[placeholder]="t('blood_type') + ' :'">
+				</app-select>
+				<app-select
+					[elementId]="'blood-group'"
+					[options]="bloodGroupOptions"
+					[isAsyncData]="false"
+					[isRequired]="true"
+					[control]="bloodStockForm.controls.blood_group"
+					[label]="t('blood_group') + ' :'"
+					[placeholder]="t('blood_group') + ' :'">
+				</app-select>
+				<app-select
+					[elementId]="'blood-rh'"
+					[options]="bloodRHOptions"
+					[isAsyncData]="false"
+					[isRequired]="true"
+					[control]="bloodStockForm.controls.blood_rh_factor"
+					[label]="t('blood_rh') + ' :'"
+					[placeholder]="t('blood_rh') + ' :'">
+				</app-select>
+				<app-input-date
+					[elementId]="'collected-date'"
+					[control]="bloodStockForm.controls.collected_date"
+					(dateChanged)="calculateExpiryDate()"
+					[maxDate]="todayDate"
+					[label]="t('collected_date') + ' :'">
+				</app-input-date>
+				<app-input-date
+					[elementId]="'expiry-date'"
+					[isDisabled]="true"
+					[isClearHidden]="true"
+					[control]="bloodStockForm.controls.expiry_date"
+					[label]="t('expiry_date') + ' :'">
+				</app-input-date>
+				<app-input-textarea
+					[rows]="4"
+					[maxLength]="noteMaxChar"
+					[elementId]="'note'"
+					[isLength]="false"
+					[label]="t('note') + ' :'"
+					class="col-span-full"
+					[control]="bloodStockForm.controls.stock_note"
+					[placeholder]="t('enter_note')">
+				</app-input-textarea>
+			</div>
+		</form>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex w-full mb-5 mr-4 justify-between">
+			<div>
+				<app-update-at-info-v2 *ngIf="!!data.isEditMode && !!data.id" [updatedAt]="updated_at" [updatedBy]="updated_by">
+				</app-update-at-info-v2>
+			</div>
+			<section class="flex gap-cta">
+				<app-button [mat-dialog-close]="false" [color]="'accent'">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("cancel") }}</span>
+				</app-button>
+				<app-button
+					(clicked)="!!data.isEditMode && !!data.id ? updateBloodStock() : createBloodStock()"
+					[isDisabled]="isLoading">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</section>
+		</div>
+	</ng-template>
+</section>

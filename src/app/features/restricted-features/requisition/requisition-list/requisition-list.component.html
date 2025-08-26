@@ -1,0 +1,173 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Requisition") }}</span>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="fetchDataList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<app-page-filters
+							(filtersChanged)="handleFilters($event)"
+							[filterConfig]="filterConfig"
+							[filterFormData]="sessionFilterData"
+							(filtersEmpty)="isFilterEmpty = $event"
+							[listingTileEnum]="listingTileEnum.CORP_SETUP_CLINIC"></app-page-filters>
+						<div class="card-cta">
+							<app-button
+								(clicked)="openSearchPatient('create', null, requisitionTypeEnum.OPD_IN_WORK)"
+								[color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("เพิ่มใบเบิก OPD") }}</span>
+							</app-button>
+							<app-button
+								(clicked)="openSearchPatient('create', null, requisitionTypeEnum.OPD_OUT_WORK)"
+								[color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("เพิ่มใบเบิก OPD (นอกเวลา)") }}</span>
+							</app-button>
+							<app-button (clicked)="openSearchPatient('create', null, requisitionTypeEnum.IPD)" [color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("เพิ่มใบเบิก IPD") }}</span>
+							</app-button>
+						</div>
+					</div>
+
+					<app-generic-table
+						[cellTemplate]="{
+							patient_forwarding_person: forwardingPersonTemplate,
+							status: statusReferralTemplate,
+							accident_type: accidentTypeTemplate,
+							action: clinicActionTemplate,
+							sum_amount: sumAmountTemplate,
+							expense_account: expenseAccountTemplate,
+							doctor_fees: doctorFeesTemplate,
+							service_fees: serviceFeesTemplate,
+							sum_dialysis: sumDialysisTemplate,
+							dentistry_amount: dentistryAmountTemplate,
+
+							admitted_date: admittedDateTemplate,
+							created_date: createdDateTemplate,
+							discharged_date: dischargedDateTemplate,
+							doc_receive_date: doc_receiveDateTemplate
+						}"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[elementId]="'cli-list'"
+						[data]="dataList"
+						[pageIndex]="pageNumber - 1"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[isFilterEmpty]="isFilterEmpty"
+						[length]="(totalItems$ | async) || totalItems"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+
+	<ng-template #admittedDateTemplate let-col="colDef" let-index="index" let-row>
+		<div>{{ row.admitted_date ? formatToThaiDate(row.admitted_date) : (null | isEmpty) }}</div>
+	</ng-template>
+	<ng-template #createdDateTemplate let-col="colDef" let-index="index" let-row>
+		<div>{{ row.created_date ? formatToThaiDate(row.created_date) : (null | isEmpty) }}</div>
+	</ng-template>
+	<ng-template #dischargedDateTemplate let-col="colDef" let-index="index" let-row>
+		<div>{{ row.discharged_date ? formatToThaiDate(row.discharged_date) : (null | isEmpty) }}</div>
+	</ng-template>
+	<ng-template #doc_receiveDateTemplate let-col="colDef" let-index="index" let-row>
+		<div>{{ row.doc_receive_date ? formatToThaiDate(row.doc_receive_date) : (null | isEmpty) }}</div>
+	</ng-template>
+
+	<ng-template #sumAmountTemplate let-col="colDef" let-index="index" let-row>
+		<div class="text-end">{{ row.sum_amount ? numberToCurrency(row.sum_amount) : "-" }}</div>
+	</ng-template>
+	<ng-template #expenseAccountTemplate let-col="colDef" let-index="index" let-row>
+		<div class="text-end">{{ row.expense_account ? numberToCurrency(row.expense_account) : "-" }}</div>
+	</ng-template>
+	<ng-template #doctorFeesTemplate let-col="colDef" let-index="index" let-row>
+		<div class="text-end">{{ row.doctor_fees ? numberToCurrency(row.doctor_fees) : "-" }}</div>
+	</ng-template>
+	<ng-template #serviceFeesTemplate let-col="colDef" let-index="index" let-row>
+		<div class="text-end">{{ row.service_fees ? numberToCurrency(row.service_fees) : "-" }}</div>
+	</ng-template>
+	<ng-template #sumDialysisTemplate let-col="colDef" let-index="index" let-row>
+		<div class="text-end">{{ row.sum_dialysis ? numberToCurrency(row.sum_dialysis) : "-" }}</div>
+	</ng-template>
+	<ng-template #dentistryAmountTemplate let-col="colDef" let-index="index" let-row>
+		<div class="text-end">{{ row.dentistry_amount ? numberToCurrency(row.dentistry_amount) : "-" }}</div>
+	</ng-template>
+
+	<ng-template #forwardingPersonTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			<app-button
+				*ngIf="!!row.patient_forwarding_person; else forwardingPersonUndefined"
+				[elementId]="'forwarding-person-icon-' + index"
+				[size]="'md'"
+				[variant]="'icon'">
+				<app-icon
+					[icon]="
+						row.patient_forwarding_person === 1
+							? 'employee'
+							: row.patient_forwarding_person === 2
+							? 'family'
+							: 'employee-list'
+					"></app-icon>
+			</app-button>
+			<ng-template #forwardingPersonUndefined>{{ row.patient_forwarding_person }}</ng-template>
+		</div>
+	</ng-template>
+
+	<ng-template #statusReferralTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			*ngIf="row.status === 1 || row.status === 2"
+			[activeStatusText]="row.status === 1 ? t('Active') : t('Inactive')"
+			[activeStatus]="row.status === 1 ? statusEnum.active : statusEnum.inactive"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #accidentTypeTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			{{
+				row.accident_type === "Accident at work"
+					? "อุบัติเหตุในงาน"
+					: row.accident_type === "Accident outside work"
+					? "อุบัติเหตุนอกงาน"
+					: "-"
+			}}
+		</div>
+	</ng-template>
+
+	<ng-template #clinicActionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="table-cta">
+			<app-button
+				(clicked)="openRequisitionRegisterModal('view', row)"
+				[elementId]="'cli-view-' + index"
+				[size]="'md'"
+				[variant]="'icon'">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+
+			<app-button
+				(clicked)="openRequisitionRegisterModal('edit', row)"
+				[elementId]="'cli-edit-' + index"
+				variant="icon">
+				<app-icon icon="edit"></app-icon>
+			</app-button>
+
+			<!-- <app-button
+				[isDisabled]="row.infringe === false"
+				[elementId]="'ref-print-' + index"
+				[size]="'md'"
+				[variant]="'icon'"
+				(click)="openPdfPreview(row)">
+				<app-icon [icon]="'print'"></app-icon>
+			</app-button> -->
+		</div>
+	</ng-template>
+</ng-container>
+
+<ng-container *ngIf="currentPDFUrl" id="for print PDF case 3">
+	<iframe [hidden]="true" [src]="currentPDFUrl" id="print-content"></iframe>
+</ng-container>

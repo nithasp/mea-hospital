@@ -1,0 +1,98 @@
+<ng-container *transloco="let t; read: 'wardSetup'">
+  <form [formGroup]="wardSetupInPatientRoomForm" (ngSubmit)="confirmSave()"
+    *ngIf="wardSetupInPatientRoomForm.controls as control; else loader">
+    <app-dialog [icon]="'ward-patient-room'" [isTitleCenter]="true" [isClose]="true" [isTitleWithIcon]="true"
+      [isLoading]="true" [isDialogFooter]="true" [templateContent]="content" [templateFooter]="footer">
+    </app-dialog>
+
+    <ng-template #content>
+      <section class="header border-b border-hr pt-3 pb-3">
+        <p class="text-h6 font-bold text-accent-500">{{ t("add_view_edit_patient_room") }}</p>
+        <span class="font-light">{{ t("title_view_edit_patient_room_description") }}</span>
+      </section>
+      <section class="content border-b border-hr">
+        <div class="grid-form grid-cols-3 gap-form-sm">
+          <app-select #hospital [elementId]="'select-hospital'" [control]="control.hospitalUuid" [isAsyncData]="true"
+            [isSetDefaultValue]="true" [setInitialValueAsDefault]="true" [isRequired]="true" [apiCall]="hospitalListApi"
+            [label]="'Hospital'" [placeholder]="'Hospital'" (selectionChanged)="hospitalSelectionChanges($event)"
+            (getInitialValueSet)="onHospitalInitialValueSet($event)" class="w-full">
+          </app-select>
+          <app-select [elementId]="'select-building'" [control]="control.buildingUuid" [isAsyncData]="false"
+            [isSetDefaultValue]="true" [setInitialValueAsDefault]="true" [isRequired]="true" [label]="'Building'"
+            [isSearchable]="false" [options]="buildingOption" [placeholder]="'Building Search'" [isReadOnly]="true"
+            [isDisabled]="true" class="w-full">
+          </app-select>
+          <app-select [elementId]="'select-floor'" [control]="control.floorUuid" [isAsyncData]="false"
+            [isSetDefaultValue]="true" [setInitialValueAsDefault]="true" [isRequired]="true" [label]="'Floor'"
+            [isSearchable]="false" [options]="floorOption" [placeholder]="'Floor Search'" [isReadOnly]="true"
+            [isDisabled]="true" class="w-full">
+          </app-select>
+
+          <app-select #department [elementId]="'select-department'" [control]="control.departmentUuid"
+            [isAsyncData]="true" [isSetDefaultValue]="true" [isRequired]="true" [apiCall]="departmentListApi"
+            [label]="'Department'" [isSearchable]="true" [placeholder]="'Department'"
+            (selectionChanged)="departmentSelectionChanges($event)"
+            (getInitialValueSet)="onDepartmentInitialValueSet($event)" class="w-full">
+          </app-select>
+          <app-select #ward [elementId]="'select-ward'" [control]="control.wardId" [isAsyncData]="true"
+            [isSetDefaultValue]="true" [isRequired]="true" [isV2Apis]="true" [apiCallV2]="wardListApi" [label]="'Ward'"
+            [isSearchable]="true" [placeholder]="'Search Ward'" (selectionChanged)="wardSelectionChanges($event)"
+            (getInitialValueSet)="onWardInitialValueSet($event)" class="w-full">
+          </app-select>
+
+          <app-input-text [elementId]="'input-ward-name'" [control]="control.wardName" [label]="'Ward ID'"
+            [placeholder]="'Auto Generate'" class="w-full" [isReadOnly]="true" [isDisabled]="true"> </app-input-text>
+        </div>
+
+        <div class="grid-form grid-cols-3 gap-form-sm mt-2">
+          <app-select #nurseStation [elementId]="'select-nurse-station'" [control]="control.nurseUuid"
+            [isAsyncData]="false" [isSetDefaultValue]="true" [setInitialValueAsDefault]="true" [options]="nurseOption"
+            [isSearchable]="true" [label]="'Nurse Station'" [placeholder]="'Search Nurse Station'" [isReadOnly]="true"
+            [isDisabled]="true" class="w-full">
+          </app-select>
+        </div>
+
+        <section class="outlet mt-2">
+          <p class="font-medium text-primary-900 w-full mb-2">{{ t("Room info") }} :</p>
+          <div class="grid-form grid-cols-3 gap-form-sm">
+            <app-select [elementId]="'select-room-type'" [control]="control.roomTypeId" [isAsyncData]="true"
+              [isRequired]="true" [isV2Apis]="true" [apiCallV2]="roomTypeListApi" [isSearchable]="true" [label]="'Room type'"
+              [placeholder]="'Search Room type'" class="w-full">
+            </app-select>
+            <app-input-text [elementId]="'input-room-no'" [control]="control.roomNo" [label]="'Room No'"
+              [placeholder]="'Room No'" [isRequired]="true" class="w-full">
+            </app-input-text>
+            <app-input-text [elementId]="'input-room-code'" [control]="control.roomId" [label]="'Room ID'"
+              [placeholder]="'{{Auto gen after Room No.}}'" [isReadOnly]="true" [isDisabled]="true" class="w-full">
+            </app-input-text>
+
+            <app-input-text [elementId]="'input-bed-capacity'" [type]="'number'" [control]="control.bedCapacity"
+              [label]="'Bed capacity'" [placeholder]="'Input Bed Capacity'" class="w-full">
+            </app-input-text>
+            <app-input-text [elementId]="'input-note'" [control]="control.note" [label]="'Note'"
+              [placeholder]="'input text'" class="w-full col-span-2"> </app-input-text>
+
+            <app-input-slide-toggle class="mb-4" [control]="control.activeStatus"
+              [title]="t('active_status')"></app-input-slide-toggle>
+          </div>
+        </section>
+      </section>
+    </ng-template>
+    <ng-template #footer>
+      <ng-container class="border-t border-hr pt-3 pb-3">
+        <app-button [color]="'accent'" (clicked)="close()">
+          <span class="text-accent-500">{{ t("cancel") }}</span>
+        </app-button>
+        <app-button [type]="'submit'">
+          <span>{{ t("save") }}</span>
+        </app-button>
+      </ng-container>
+    </ng-template>
+  </form>
+
+  <ng-template #loader>
+    <div class="h-4">
+      <app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="true"></app-loader-content>
+    </div>
+  </ng-template>
+</ng-container>

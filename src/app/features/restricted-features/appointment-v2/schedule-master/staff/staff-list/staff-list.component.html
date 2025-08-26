@@ -1,0 +1,119 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+  <app-error-handler (reloadPage)="loadStaffList()" [errorHandlerConfig]="errorHandlerConfig">
+    <app-card [classRoot]="'card-table'">
+      <div class="p-2">
+        <app-tab-links [appearance]="'block'">
+          <ng-container *ngFor="let item of listingTabList">
+            <app-tab-link [link]="item.path" [icon]="item.icon">
+              <span>{{ t(item.tabName) }}</span>
+            </app-tab-link>
+          </ng-container>
+        </app-tab-links>
+      </div>
+
+      <div class="card-top-bar">
+        <div class="flex items-baseline gap-xs">
+          <app-page-filters
+            [filterConfig]="filterConfig"
+            (filtersChanged)="handleFiltersSearch($event)"
+            (filtersReset)="pageFilterReset($event)"
+						[regexPattern]="alphaNumericRegexp"
+            [filterFormData]="sessionFilterData"></app-page-filters>
+          <div *ngIf="filtersComboList.length">
+            <app-filters-combo
+              [activeFilter]="activeFilter"
+              [filtersConfig]="filtersComboList"
+              [filtersReset]="resetBtnFilter.value"
+              (filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+          </div>
+        </div>
+        <div class="card-cta" *ngIf="selectedTab === pageTabs.otherMedicalStaff">
+          <app-button [color]="'accent'" (clicked)="openAddStaffModal()">
+            <app-icon [icon]="'add-new'"></app-icon>
+            <span>{{ t("add_staff") }}</span>
+          </app-button>
+        </div>
+      </div>
+
+      <app-generic-table
+					[cellTemplate]="{
+						schedule_status: scheduleStatusTemplate,
+						resource_status: resourceStatusTemplate,
+            speciality: specialityTemplate,
+						action: actionTemplate,
+            department_name: departmentNameTemplate
+					}"
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					[length]="totalItems"
+					[data]="stafftListData"
+					[columns]="columns"
+					[isFilterEmpty]="isFilterEmpty"
+					[pageIndex]="pageNumber - 1"
+					[isLoading]="isLoading"
+					[isRowHover]="true"
+					[isResultItemCountVisible]="true">
+			</app-generic-table>
+
+      <ng-template #hospitalNameTemplate let-col="colDef" let-index="index" let-row>
+        <app-chip-set [isClickable]="false" [list]="formatHospitalName(row)" [displayedChipCount]="2"></app-chip-set>
+      </ng-template>
+
+      <ng-template #departmentNameTemplate let-col="colDef" let-index="index" let-row>
+        <app-chip-set [isClickable]="false" [list]="formatDeptName(row)" [displayedChipCount]="2"></app-chip-set>
+      </ng-template>
+
+      <ng-template #specialityTemplate let-col="colDef" let-index="index" let-row>
+        <app-chip-set [isClickable]="false" [list]="formatSpecialityName(row)" [displayedChipCount]="2"></app-chip-set>
+      </ng-template>
+
+      <ng-template #scheduleStatusTemplate let-col="colDef" let-index="index" let-row>
+        <app-chip-status *ngIf="selectedTab ==  this.pageTabs.otherMedicalStaff"
+            [size]="'md'"
+						[activeStatusText]="row.schedule_status.name ===  scheduleStatusEnum.PLANNED ? t('planned') : t('no_plan')"
+						[activeStatus]="row.schedule_status.name === scheduleStatusEnum.PLANNED ? statusEnum.primary : statusEnum.error"
+						[activeStatusIconShow]="true"
+            [activeStatusIcon]="row.schedule_status.name === scheduleStatusEnum.PLANNED ? 'calendar-done' : 'history'"
+						[isClickable]="false"></app-chip-status>
+
+        <app-chip-status *ngIf="selectedTab ==  this.pageTabs.doctorList"
+            [size]="'md'"
+						[activeStatusText]="row.schedule_status ===  scheduleStatusEnum.PLANNED ? t('planned') : t('no_plan')"
+						[activeStatus]="row.schedule_status === scheduleStatusEnum.PLANNED ? statusEnum.primary : statusEnum.error"
+						[activeStatusIconShow]="true"
+            [activeStatusIcon]="row.schedule_status === scheduleStatusEnum.PLANNED ? 'calendar-done' : 'history'"
+						[isClickable]="false"></app-chip-status>
+      </ng-template>
+
+			<ng-template #resourceStatusTemplate let-col="colDef" let-index="index" let-row>
+					<app-chip-status *ngIf="selectedTab ==  this.pageTabs.otherMedicalStaff"
+            [size]="'md'"
+						[activeStatusText]="row.is_active  ? t('active') : t('in_active')"
+						[activeStatus]="row.is_active ? statusEnum.active : statusEnum.none"
+						[activeStatusIconShow]="true"
+						[isClickable]="false"></app-chip-status>
+
+          <app-chip-status *ngIf="selectedTab ==  this.pageTabs.doctorList"
+            [size]="'md'"
+						[activeStatusText]="row.resource_status ===  resourceStatusEnum.ACTIVE  ? t('active') : t('in_active')"
+						[activeStatus]="row.resource_status ===  resourceStatusEnum.ACTIVE ? statusEnum.active : statusEnum.none"
+						[activeStatusIconShow]="true"
+						[isClickable]="false"></app-chip-status>
+      </ng-template>
+
+      <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+        <div class="flex gap-sm">
+          <app-button [size]="'sm'" [color]="'primary'" (clicked)="routeToDetail(row)">
+            <app-icon [icon]="'appt-history'"></app-icon>
+            <span>{{ t("view") }}</span>
+          </app-button>
+
+          <ng-container *ngIf="selectedTab === pageTabs.otherMedicalStaff && row.schedule_status.name != scheduleStatusEnum.PLANNED">
+            <app-icon [icon]="'remove-user'" [classRoot]="'text-warn-default cursor-pointer'" (clicked)="deleteOtherStaff(row)"></app-icon>
+          </ng-container>
+        </div>
+      </ng-template>
+
+    </app-card>
+  </app-error-handler>
+</ng-container>

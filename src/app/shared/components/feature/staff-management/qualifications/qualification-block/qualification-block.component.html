@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Educational Qualifications") }}</div>
+		<div *ngIf="isEditMode" slotBlockCta>
+			<app-button (clicked)="openQualificationModal(true)" variant="icon">
+				<app-icon [icon]="'add-new'"></app-icon>
+			</app-button>
+		</div>
+		<div class="flex flex-col gap-sm">
+			<ng-container *ngIf="isEditMode; else showQualificationForm">
+				<app-qualification-card
+					(deleteClicked)="deleteClickHandler($event)"
+					(editClicked)="editClickHandler($event)"
+					[viewData]="savedQualifications"
+					mode="view"></app-qualification-card>
+			</ng-container>
+			<ng-template #showQualificationForm>
+				<app-qualification-form
+					[companyId]="organizationId"
+					[showAddMoreOption]="true"
+					[staffId]="staffId"></app-qualification-form>
+			</ng-template>
+		</div>
+	</app-block-info>
+</ng-container>

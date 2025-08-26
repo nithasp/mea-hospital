@@ -1,0 +1,73 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-error-handler [errorHandlerConfig]="errorHandlerConfig" (reloadPage)="onPageReload()">
+    <section class="flex flex-col gap-4 min-h-[220px] {{ isLoading() ? 'bg-white' : '' }}">
+      <ng-container *ngIf="!isLoading() ; else loaderTemplate">
+        <app-button [routerLink]="['../../']" [variant]="'stroked'" [status]="'white'">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-accent-default">{{ t("back") }}</span>
+        </app-button>
+
+        <app-card [classRoot]="'card-table'">
+          <app-block-info [classRoot]="'w-full'" [isCustomContent]="true">
+            <div slotBlockTitle>
+              <span>{{ t("create_a_new_custom_invoice") }}</span>
+            </div>
+
+            <div class="grid grid-cols-5 gap-2 p-4">
+              <app-page-filters-compact [filterConfig]="filterConfig()" [isManageSize]="true"
+                (filtersChanged)="handleFilters($event)"></app-page-filters-compact>
+
+              <app-input-date-range [elementId]="'filter-date-range'" [label]="t('invoice_date') + ' : '"
+                [isClearable]="false" [control]="filterDateRangeFormControl"
+                [isSubscript]="false"></app-input-date-range>
+
+              <app-select [control]="companyControl" [isAsyncData]="true" [apiCallV2]="companyNameFromApi"
+                [isV2Apis]="true" [elementId]="'company-name'" [isSearchable]="true"
+                [placeholder]="t('company') + ' : '" [isSubscript]="false" [isMultiple]="true">
+              </app-select>
+
+              <app-select [control]="companyPlanControl" [isAsyncData]="true" [apiCallV2]="companyPlanApi"
+                [isV2Apis]="true" [elementId]="'plan-name'" [isSearchable]="true"
+                [placeholder]="t('payor_plan') + ' : '" [isSubscript]="false" [isMultiple]="true"
+                [isReset]="companyPlanResetFlag()">
+              </app-select>
+
+              <div class="inline-flex items-center justify-end">
+                <app-button [size]="'md'" (clicked)="applyFilters()">
+                  <span>{{ t("apply") }}</span>
+                </app-button>
+              </div>
+            </div>
+
+            <div class="inline-flex items-center gap-4 p-4 pt-0">
+              <app-button [size]="'md'" [isDisabled]="!selectedInvoices().length"
+                (clicked)="openMedicalInvoiceFormDialog()">
+                <span>{{ t("create_custom_invoice_count", { count: selectedInvoices().length }) }}</span>
+              </app-button>
+
+              <app-flag [icon]="'info'" [status]="'info'" [size]="'lg'" [isBold]="false"
+                [title]="t('select_the_checkboxes_below_in_order_to_merge_invoice_for_organization')"></app-flag>
+            </div>
+
+            <hr>
+
+            <app-generic-table class="pt-4" [columns]="columns()" [data]="invoiceList()" [length]="totalItems()"
+              [isLoading]="isInvoiceListLoading()" [pageIndex]="pageNumber - 1" [isResultItemCountVisible]="true"
+              [isRowSelectable]="true" [isRowClickDisabled]="true" [rowSelectionFormatter]="rowSelectionFormatter"
+              [cellTemplate]="{ invoice_amount: invoiceAmountTemplate }" (sortChanged)="sortChanged($event)"
+              (pageChanged)="pageChanged($event)" (rowSelectionChanged)="onRowSelectionChanged($event)">
+            </app-generic-table>
+
+            <ng-template #invoiceAmountTemplate let-col="colDef" let-index="index" let-row>
+              {{ row.invoice_amount | formatPrice }}-
+            </ng-template>
+          </app-block-info>
+        </app-card>
+      </ng-container>
+    </section>
+  </app-error-handler>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" [color]="'primary'" [classRoot]="'h-40'"></app-loader-content>
+  </ng-template>
+</ng-container>

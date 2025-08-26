@@ -1,0 +1,35 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("drug_group") }}:</span>
+
+		<section>
+			<span class="font-medium mx-2">{{ t("drug_category") }}&nbsp;:</span>
+			<span>{{ viewModalData.category_obj.category_name | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"> {{ t("drug_sub_category") }}&nbsp;: </span>
+			<span>{{ viewModalData.sub_category_obj.category_name | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"> {{ t("drug_family") }}&nbsp;: </span>
+			<span>{{ viewModalData.drug_family_obj.drug_family_name | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"> {{ t("drug_type") }}&nbsp;: </span>
+			<span>{{ viewModalData.drug_type_obj.drug_name | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"> {{ t("drug_account") }}&nbsp;: </span>
+			<span>{{ viewModalData.formulary_system_obj.name | isEmpty }}</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2"> {{ t("drug_control_type") }}&nbsp;: </span>
+			<span>{{ viewModalData.drug_control_type_obj.type | isEmpty }}</span>
+		</section>
+	</div>
+</ng-container>

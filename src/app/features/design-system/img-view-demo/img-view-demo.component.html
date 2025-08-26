@@ -1,0 +1,17 @@
+<app-block-info>
+	<div slotBlockTitle>Image Viewer</div>
+	<div class="demo-block">
+		<app-attachment-view [attachments]="images" [swiperOptions]="swiperOptions"></app-attachment-view>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Image multiple Viewer</div>
+	<div class="demo-block">
+		<app-attachment-view
+			[attachments]="images"
+			[swiperOptions]="swiperOptions"
+			[showPrint]="true"
+			[showMultiple]="true"></app-attachment-view>
+	</div>
+</app-block-info>

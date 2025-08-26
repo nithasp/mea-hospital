@@ -1,0 +1,106 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="border border-accent-200 rounded-sm py-2">
+		<div class="flex justify-between items-center px-2">
+			<div class="flex gap-x-sm items-center">
+				<app-button [classRoot]="'!px-0 ' + buttonColor" [variant]="'basic'" [status]="'info'" [size]="'sm'">
+					<app-icon [icon]="titleIcon" [size]="titleIconSize" [classRoot]="'mx-0.5 ' + iconColor"></app-icon>
+				</app-button>
+				<ng-container *ngIf="showCount; else titleTemplate">
+					<span class="font-semibold">
+						{{ t(title) + " (" + itemsCount + ")" }}
+					</span>
+				</ng-container>
+				<ng-template #titleTemplate>
+					<span class="font-semibold">
+						{{ t(title) }}
+					</span>
+				</ng-template>
+				<ng-container *ngIf="!isMasterPackage && !isReorder && componentFrom !== patientOrderTpeEnum.ORDER_SHEET">
+					<ng-container *ngIf="title === 'medication' && mode === 'add'">
+						<app-input-radio
+							[data]="listRadio"
+							[isBlock]="false"
+							[isSubscript]="false"
+							(selectionChanged)="usageTypeChangeHandler($event)"></app-input-radio>
+					</ng-container>
+				</ng-container>
+			</div>
+			<ng-container *ngIf="!isReorder">
+				<div class="flex gap-x-sm justify-end items-center w-[40%]">
+					<ng-container *ngIf="requestPrint && mode !== 'add' && !isMasterPackage" class="print-button">
+						<app-button
+							[size]="'sm'"
+							variant="flat"
+							[color]="'accent'"
+							(clicked)="print()"
+							[isLoading]="isPrintLoading">
+							<app-icon [icon]="'print'"></app-icon>
+							<span>{{ t("Print") }}</span>
+						</app-button>
+					</ng-container>
+					<ng-container *ngIf=" !isMasterPackage && requestStickerPrint && mode !== 'add'" class="print-button">
+						<app-button
+							[size]="'sm'"
+							variant="flat"
+							[color]="'accent'"
+							(clicked)="printStickers()"
+							[isLoading]="isStickerPrintLoading">
+							<app-icon [icon]="'print'"></app-icon>
+							<span>{{ t("Print Sticker") }}</span>
+						</app-button>
+					</ng-container>
+
+          <ng-container *ngIf="showPrint && mode !== 'add' && !isMasterPackage">
+            <app-button [size]="'sm'" variant="flat" [color]="'accent'" (clicked)="printClicked.emit()">
+							<app-icon [icon]="'print'"></app-icon>
+							<span>{{ t("Print") }}</span>
+						</app-button>
+          </ng-container>
+
+					<ng-container *ngIf="!isMasterPackage && componentFrom !== patientOrderTpeEnum.ORDER_SHEET">
+						<app-patient-order-note [mode]="mode" [module]="title"></app-patient-order-note>
+					</ng-container>
+					<div *ngIf="componentFrom === patientOrderTpeEnum.ORDER_SHEET" class="w-full">
+						<app-patient-order-doctor
+							[mode]="mode"
+							[behalf_data]="on_behalf"
+							[module]="title"
+							[componentFrom]="componentFrom"></app-patient-order-doctor>
+					</div>
+					<ng-container *ngIf="mode === 'add' || isMasterPackage">
+						<span class="border-l-2 border-accent-200 h-6"></span>
+
+						<app-button [variant]="'icon'" [size]="'sm'" (clicked)="removeCatalog()">
+							<app-icon [icon]="'cross'"></app-icon>
+						</app-button>
+					</ng-container>
+				</div>
+			</ng-container>
+		</div>
+
+		<ng-content
+			select="[slotTable]"
+			[ngTemplateOutletContext]="{
+				deleteRow: deleteRow
+			}"></ng-content>
+	</div>
+
+	<div class="flex mt-4 items-center gap-x-sm" *ngIf="mode === 'add' || isMasterPackage">
+		<hr class="flex-1" />
+		<div class="flex items-center gap-x-sm">
+			<span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px] text-primary-default'" [icon]="'info'"></app-icon>
+				<span>{{ t("add_more_" + title + "_order") }}</span>
+			</span>
+			<app-button
+				[variant]="'dashed'"
+				(clicked)="addRow()"
+				[elementId]="'radiology-add-more'"
+				[color]="'accent'"
+				[classRoot]="'!border-primary-default'">
+				<app-icon [icon]="'plus'" [classRoot]="'text-primary-default'"></app-icon>
+				<span>{{ t("add_more") }}</span>
+			</app-button>
+		</div>
+	</div>
+</ng-container>

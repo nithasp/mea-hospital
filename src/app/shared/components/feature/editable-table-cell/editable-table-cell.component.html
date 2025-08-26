@@ -1,0 +1,49 @@
+<ng-container *ngIf="isEditable; else valueTemplate">
+	<app-input-text
+		[control]="control"
+		[placeholder]="placeholder"
+		[size]="size"
+		[classRoot]="inputClass"
+		[classField]="inputClassField + (inputType === 'number' ? ' inc-dec-remover ' : '')"
+		[listenValueChange]="true"
+		(valueChanged)="inputValueChanged()"
+		(keyupEnterEvent)="changeAndToggle()"
+		(blurEvent)="changeAndToggle()"
+		[type]="inputType"
+		[minLimit]="minValue"
+		[maxLimit]="maxValue"
+		[suffixTemplate]="inputSuffixTemplate"
+		[prefixTemplate]="inputPrefixTemplate"
+    [isSubscript]="isSubscript">
+	</app-input-text>
+</ng-container>
+
+<ng-template #valueTemplate>
+	<div class="flex flex-row justify-between items-center {{ valueClass }}">
+		<div class="flex-1 flex flex-row gap-xs items-center">
+			<div *ngIf="inputPrefixTemplate">
+				<ng-container *ngTemplateOutlet="inputPrefixTemplate"></ng-container>
+			</div>
+
+			<div class="flex-1">
+				<ng-container [ngSwitch]="valueType">
+					<ng-container *ngSwitchCase="'price'">
+						{{ control?.value | formatPrice }}
+					</ng-container>
+
+					<ng-container *ngSwitchDefault>
+						{{ control?.value | isEmpty }}
+					</ng-container>
+				</ng-container>
+			</div>
+
+			<div *ngIf="inputSuffixTemplate">
+				<ng-container *ngTemplateOutlet="inputSuffixTemplate"></ng-container>
+			</div>
+		</div>
+
+		<app-button [variant]="'icon'" (clicked)="toggleEditable()">
+			<app-icon [icon]="inputToggleIcon" [classRoot]="'text-primary-default'"></app-icon>
+		</app-button>
+	</div>
+</ng-template>

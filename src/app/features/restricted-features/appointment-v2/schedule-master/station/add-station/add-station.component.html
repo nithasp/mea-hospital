@@ -1,0 +1,132 @@
+<section *transloco="let t; read: 'scheduleMaster'">
+  <app-dialog
+    [isLoading]="isLoading"
+    [icon]="'placeholder'"
+    [templateContent]="content"
+    [templateFooter]="footer"
+    [title]="t('add_station')">
+  </app-dialog>
+
+  <ng-template class="max-h-none" #content>
+    <div class="flex w-full mt-6">
+      <div class="w-[45%] h-full border border-accent-100 rounded-xxs">
+        <div class="flex items-center justify-between p-xs">
+          <app-input-checkbox
+            [color]="'primary'"
+            [class]="'flex-1'"
+            [classLabel]="'text-label3'"
+            [control]="resourceAllControl"
+            [isIndeterminate]="isResourceIndeterminate"
+            (selectionChanged)="selectAllResourceChange($event)"
+            label="{{ selectedStaffsCount }} / {{ totalItems }} {{ t('items') }} ">
+          </app-input-checkbox>
+          <span class="text-label3"> {{ t("resource") }} </span>
+        </div>
+        <hr/>
+        <div class="p-xs">
+          <app-input-text [control]="searchResourceString" [placeholder]="t('search_by_name')" [isSubscript]="false">
+            <app-icon [color]="'accent'" slotPrefix [icon]="'search'" [size]="'lg'"></app-icon>
+          </app-input-text>
+        </div>
+
+        <app-generic-table
+          class="h-[300px]"
+          [cellTemplate]="{}"
+          [isLoading]="isLoading"
+          [pageIndex]="pageNumber - 1"
+          [length]="(totalItems$ | async) || totalItems"
+          [columns]="columns"
+          [checkboxPosition]="'start'"
+          [data]="nurseStationData"
+          [isMultiSelectable]="true"
+          [isRowHover]="true"
+          [isRowSelectable]="true"
+          [isRowClickDisabled]="false"
+          [hasSelectedRows]="true"
+          [rowSelectionFormatter]="rowSelectionFormatter"
+          [rowSelected]="rowResourceSelection.selected"
+          (pageChanged)="pageChanged($event)"
+          (sortChanged)="sortChanged($event)"
+          (rowSelectionChanged)="rowResourceSelectionChanged($event)"
+          >
+        </app-generic-table>
+      </div>
+
+      <div class="flex justify-center w-[10%]">
+        <div class="flex flex-col items-center h-full justify-center p-xs">
+          <app-button 
+            [isLoading]="selectAllLoading"
+            [isDisabled]="selectedResourceList.length === 0 || selectAllLoading || (totalItems$ | async) === resourceData.length || isSaving"
+            (clicked)="moveResources()">
+            <ng-container *ngIf="!selectAllLoading">
+              <app-icon [icon]="'arrow-right'"> </app-icon>
+            </ng-container>
+          </app-button>
+          <app-button
+            [isDisabled]="!selectedUserList.length || isSaving"
+            type="button"
+            color="accent"
+            [classRoot]="'mt-2'"
+            (clicked)="moveUser()">
+            <app-icon [icon]="'arrow-left'"></app-icon>
+          </app-button>
+        </div>
+      </div>
+
+      <div class="w-[45%] h-full border border-accent-100 rounded-xxs">
+        <div class="flex items-center justify-between p-xs">
+          <app-input-checkbox
+            [color]="'primary'"
+            [class]="'flex-1'"
+            [classLabel]="'text-label3'"
+            [control]="userAllControl"
+            [isIndeterminate]="isUserIndeterminate"
+            (selectionChanged)="selectAllUserChange($event)"
+            label="{{ selectedUserList.length }} / {{ resourceData.length }} {{ t('items') }} ">
+          </app-input-checkbox>
+          <span class="text-label3"> {{ t("selected") }} </span>
+        </div>
+        <hr/>
+
+        <div class="p-xs">
+          <app-input-text [control]="searchUserString" [placeholder]="t('search_by_name')" [isSubscript]="false">
+            <app-icon [color]="'accent'" slotPrefix [icon]="'search'" [size]="'lg'"></app-icon>
+          </app-input-text>
+        </div>
+
+        <app-generic-table
+          class="h-[300px]"
+          [cellTemplate]="{}"
+          [isLoading]="isUserLoading"
+          [pageIndex]="userPageNumber - 1"
+          [length]="resourceData.length"
+          [columns]="columns"
+          [checkboxPosition]="'start'"
+          [data]="searchResourceData"
+          [isPaginationOnFrontEnd]="true"
+          [isRowHover]="true"
+          [isRowSelectable]="true"
+          [isMultiSelectable]="true"
+          [isRowClickDisabled]="false"
+          [hasSelectedRows]="true"
+          [rowSelected]="rowUserSelection.selected"
+          (rowSelectionChanged)="rowUserSelectionChanged($event)">
+        </app-generic-table>
+      </div>
+    </div>
+
+  </ng-template>
+
+  <ng-template #footer>
+      <div class="flex mb-2 justify-between">
+          <div class="flex gap-cta">
+              <app-button [mat-dialog-close]="false" type="button" color="accent">
+                <span>{{ t("cancel") }}</span>
+              </app-button>
+              <app-button [isDisabled]="!resourceData.length" [isLoading]="isSaving" (clicked)="onCreateUser()">
+                <span>{{ t("Confirm") }}</span>
+              </app-button>
+          </div>
+      </div>
+  </ng-template>
+</section>

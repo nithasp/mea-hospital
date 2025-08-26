@@ -1,0 +1,100 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <div>
+    <div class="flex items-center gap-sm">
+      <app-button [color]="'accent'" (clicked)="getPerviousWeek()">
+        <app-icon [icon]="'arrow-left'"></app-icon>
+      </app-button>
+
+      <div>
+        <h3>
+          {{startDate | formatDateTime: 'DD-MM-YYYY'}} {{t('to')}} {{endDate | formatDateTime: 'DD-MM-YYYY'}}
+        </h3>
+      </div>
+
+      <app-button [color]="'accent'" (clicked)="getNextWeek()">
+        <app-icon [icon]="'arrow-right'"></app-icon>
+      </app-button>
+    </div>
+  </div>
+
+  <section class="flex items-center justify-center mr-6 mt-4 sticky top-2 z-[2] bg-white border-x border-t border-accent-100">
+    <section class=" h-28 flex w-full">
+      <section class="border-r-[1px] border-r-primary-400 flex flex-col w-[168px]">
+        <div class="text-primary-900 text-label3 w-full bg-primary-highlight flex items-center justify-center h-[45px]">
+          <span class="text-primary-900 text-label2">
+            {{t('date')}}
+          </span>
+        </div>
+        <div class="flex border-b border-primary-400">
+          <div class="w-2/5  text-primary-900 text-label3 flex justify-center text-center mt-[7px]">
+            {{t('day_after')}}
+          </div>
+          <div class="w-3/5 border-l border-primary-400">
+            <span
+              class=" border-b border-primary-400 text-primary-900 text-label3 w-full flex justify-center items-center h-[22px]">
+              {{t('admission')}}
+            </span>
+            <span class="text-primary-900 text-label3 w-full flex justify-center items-center h-[22px]">
+              {{t('operation')}}
+            </span>
+          </div>
+        </div>
+				<div class="flex gap-xxs border-b border-primary-400 items-center justify-center h-[22px]">
+					<app-icon [icon]="'status'" [classRoot]="'!text-warn-default'"></app-icon>
+					<span>{{ t("pulse") }}</span>
+					<app-icon [icon]="'status'" [classRoot]="'!text-primary-default'"></app-icon>
+					<span>{{ t("temp") }}</span>
+				</div>
+      </section>
+      <section class="grid grid-cols-7 w-full border-b border-primary-400">
+        <ng-container
+          *ngFor="let vitalSignIpdFormFormatted of vitalSignIpdFormArray.controls.item.controls; let pi = index">
+          <section class="border-r-[1px] border-r-primary-400 flex flex-col">
+            <span
+              class="text-primary-900 text-label2 w-full bg-primary-highlight flex items-center justify-center h-[45px] border-b-[1px] border-b-primary-400">
+              <span>
+                {{ (vitalSignIpdFormFormatted.controls.date.value ?? "").length > 10 ? (vitalSignIpdFormFormatted.controls.date.value | formatDateTime: 'DD-MM-YYYY') : vitalSignIpdFormFormatted.controls.date.value }}
+              </span>
+            </span>
+            <span class="flex items-center justify-center bg-white border-b-[1px] border-b-primary-400">
+              <span class="text-accent-default">
+                {{ calculateDaysDifference(vitalSignIpdFormFormatted.controls.date.value ?? '') }}
+              </span>
+            </span>
+            <span class="flex items-center justify-center bg-white border-b-[1px] border-b-primary-400">
+              <span class="text-accent-default">
+                {{getOperationDateCount(vitalSignIpdFormFormatted.controls.date.value ?? '') | isEmpty}}
+              </span>
+            </span>
+            <span class="grid-cols-6 grid text-center">
+              <ng-container
+                *ngFor="let vitalSignIpdForm of vitalSignIpdFormFormatted.controls.vital_sign_ipd_requests.controls; let ci = index">
+                <ng-container *ngIf="!vitalSignIpdForm.controls.isDisabledData.value else disabledDate">
+                  <span class="cursor-pointer" (click)="triggerAction(pi,ci)"
+                    [matMenuTriggerFor]="menuOptions">
+                    {{ vitalSignIpdForm.controls.time.value ? vitalSignIpdForm.controls.time.value.split(':')[0] : '' }}
+                  </span>
+                </ng-container>
+                <ng-template #disabledDate>
+                  <span class="cursor-pointer bg-accent-100">
+                  {{ vitalSignIpdForm.controls.time.value ? vitalSignIpdForm.controls.time.value.split(':')[0] : '' }}
+                </span>
+                </ng-template>
+              </ng-container>
+            </span>
+          </section>
+        </ng-container>
+      </section>
+    </section>
+  </section>
+  <div class="border-l border-accent-100" [style.width]="'100%'" [style.height]="'400px'" id="chartContainer" [chart]="chart"></div>
+
+  <mat-menu #menuOptions="matMenu">
+    <app-button [variant]="'menuItem'" (clicked)="openVitalSingsDialog(true)">
+      <span class="text-accent-500 hover:text-primary-default">{{ t("add_edit_vital_sign") }}</span>
+    </app-button>
+    <app-button [variant]="'menuItem'" (clicked)="openEventDialog('', true)">
+      <span class="text-accent-500 hover:text-primary-default">{{ t("add_edit_event") }}</span>
+    </app-button>
+  </mat-menu>
+</ng-container>

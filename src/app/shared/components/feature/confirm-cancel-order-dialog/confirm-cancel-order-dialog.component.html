@@ -1,0 +1,20 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <app-dialog [title]="t('cancel_order')" [description]="t('are_you_sure_you_want_to_cancel')" [icon]="'decline-status'"
+    [status]="'error'" [templateContent]="content" [templateFooter]="footer"
+    [dialogContentClass]="'border border-accent-200'" [descriptionClass]="'text-body2 text-accent-default'">
+  </app-dialog>
+
+  <ng-template #content>
+    <app-input-textarea [isRequired]="true" [control]="reasonControl" [label]="t('reason')"
+      [placeholder]="t('input_text')"></app-input-textarea>
+  </ng-template>
+
+  <ng-template #footer>
+    <app-button [isDisabled]="reasonControl.invalid" (clicked)="confirm()">
+      <span>{{ t("confirm") }}</span>
+    </app-button>
+    <app-button [color]="'accent'" (clicked)="onClose()">
+      <span>{{ t("close") }}</span>
+    </app-button>
+  </ng-template>
+</ng-container>

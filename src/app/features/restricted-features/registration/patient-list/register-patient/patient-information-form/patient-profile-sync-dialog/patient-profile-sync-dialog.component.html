@@ -1,0 +1,67 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-dialog
+		[status]="'danger'"
+		[icon]="'sync'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('Profile Sync')"
+		[description]="
+			!isSuccess
+				? t('Sync the patient\'s profile and medical records via scanning QR code on the app')
+				: t('The profile and medical records are now synced')
+		"
+		(closeDialogEmitter)="onDialogWrapperClose($event)"
+		[isDescriptionCenter]="true"
+		[isTitleCenter]="true"
+		[descriptionClass]="'font-normal text-accent-default px-6 leading-5'"
+		[isDialogFooter]="!isSuccess">
+	</app-dialog>
+
+	<ng-template #content>
+		<!--	<div class="text-center">-->
+		<!--		<div class="mt-xs mb-md">Scan or click to fill patient information to search.</div>-->
+		<!--		<div><img [attr.loading]="'lazy'" src="/assets/images/scan-patient.svg" class="mx-auto" /></div>-->
+		<!--	</div>-->
+		<div class="h-full w-full rounded bg-accent-lighter overflow-hidden" *ngIf="!isSuccess">
+			<div class="profile-sync-qr-wrapper">
+				<app-qr-scanner
+					[stopCameraScanning]="stopCameraScanning"
+					(cameraTrigger)="scannedData($event)"
+					(isCameraLoaded)="cameraStatus($event)"
+					[spaceBottom]="false"
+					class="relative z-10"
+					[classRoot]="'profile-sync-qr'"></app-qr-scanner>
+			</div>
+			<div class="bg-primary-50 py-1">
+				<h3 class="text-body3 font-normal text-center text-accent-default">
+					{{ t("Place the QR code within the provided area") }}
+				</h3>
+			</div>
+		</div>
+		<div *ngIf="isSuccess" class="min-h-[200px]">
+			<img src="/assets/images/profile-sync-success.png" alt="Patient Data Sync Success" class="mx-auto" />
+		</div>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex flex-col flex-auto gap-y-3" *ngIf="!isSuccess">
+			<app-input-text
+				[control]="profileIdControl"
+				[elementId]="'profile-pId'"
+				aria-readonly="true"
+				[isReadOnly]="true"
+				(keyupEnterEvent)="onSearchClick()"
+				[placeholder]="t('Profile ID')"
+				[errorSyncData]="profileControlError">
+			</app-input-text>
+			<app-button
+				[isDisabled]="!profileIdControl.value || !isCameraLoaded || profileIdControl.invalid"
+				(clicked)="onSearchClick()"
+				[isBlock]="true"
+				[isLoading]="isSyncing"
+				class="flex-auto w-full mt-xs">
+				<span>{{ "Sync" }} </span>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

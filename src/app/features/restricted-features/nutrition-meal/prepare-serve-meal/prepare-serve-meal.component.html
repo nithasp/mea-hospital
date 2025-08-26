@@ -1,0 +1,280 @@
+<ng-container *transloco="let t; read: 'nutritionMeal'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>
+				{{ t("Nutrition Meal") }}
+			</span>
+			<div slotHeaderRight>
+				<app-button [variant]="'stroked'" (clicked)="openMedicalRecordRequestDialog()">
+					<app-icon icon="medical-record"></app-icon>
+					<span class="text-accent-500">
+						{{ t("MR Request") }}
+					</span>
+				</app-button>
+			</div>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: 'Nutrition Meal / Prepare Serve Meal' }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-card [classRoot]="'card-table'">
+				<app-block-info [isBlockContent]="false">
+					<div slotBlockTitle>
+						{{ t("Prepare & Serve Meal") }}
+					</div>
+					<div class="'card-table'">
+						<div class="custom-card-top-bar">
+							<div class="flex items-center">
+								<app-page-filters
+									[filterConfig]="filterConfig"
+									[filterFormData]="sessionFilterData"
+									(filtersChanged)="handleFilters($event)">
+								</app-page-filters>
+
+								<div *ngIf="filtersComboList.length">
+									<app-filters-combo
+										class="mx-2 block"
+										[activeFilter]="activeFilter"
+										[filtersConfig]="filtersComboList"
+										(filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+								</div>
+
+								<app-input-slide-toggle
+									[control]="showActiveItems"
+									[title]="'Pending items only'"
+									(toggleChange)="showActiveItemToggle()">
+								</app-input-slide-toggle>
+							</div>
+
+							<div class="card-cta">
+								<!--								<app-button (clicked)="onExcelPdfExport()" [variant]="'stroked'" [size]="'md'">-->
+								<!--									<app-icon [icon]="'excel'"></app-icon>-->
+								<!--								</app-button>-->
+								<app-button (clicked)="onPrintSummary()" [variant]="'stroked'" [size]="'md'">
+									<app-icon [icon]="'print'"></app-icon>
+									<span class="text-accent-500">
+										{{ t("Summary") }}
+									</span>
+								</app-button>
+								<!--								<app-input-date-->
+								<!--									(dateChanged)="onVisitDateChange($event)"-->
+								<!--									(dateReset)="onVisitDateReset()"-->
+								<!--									[isSubscript]="false"-->
+								<!--									[placeholder]="'Select Date'"></app-input-date>-->
+							</div>
+						</div>
+					</div>
+
+					<div class="check-in-box">
+						<app-button [type]="'button'" (clicked)="acceptOrder()" [isDisabled]="selectedRows.selected.length === 0 || isAcceptLoading" [isLoading]="isAcceptLoading">
+							<span>{{ t("Accept Order") }} ({{ selectedRows.selected.length }})</span>
+						</app-button>
+					</div>
+				</app-block-info>
+
+				<app-generic-table
+					[cellTemplate]="{
+						note: noteTemplate,
+						action: actionTemplate,
+						patient_name: patientNameTemplate,
+						npo: npoTemplate,
+						food_allergy: anesthetistsTemplate,
+						past_history: anesthetists2Template,
+						visit_status: visitStatusTemplate,
+						or_request_status: status,
+            diagnosis : diagnosisTemplate,
+					}"
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					(columnChange)="onTableColumnChanges($event)"
+					[length]="totalItems"
+					[data]="data"
+					[columns]="columns"
+					[isRowSelectable]="true"
+					[checkboxPosition]="'start'"
+					[isRowClickDisabled]="true"
+					[isFilterEmpty]="isFilterEmpty"
+					[pageIndex]="pageNumber - 1"
+					[showToolbar]="true"
+					[isResultItemCountVisible]="true"
+					[showToolbar]="true"
+					[columnHideable]="true"
+					[columnSortable]="true"
+					[columnPinnable]="false"
+					[showColumnMenuHeader]="true"
+					[columnChangeType]="'submit'"
+					[columnMenuHeaderText]="'Customize Table'"
+					[headerTemplateCloseIcon]="'cross'"
+					[headerTemplateCloseIconColor]="'accent'"
+					[showColumnMenuFooter]="true"
+					[isLoading]="isLoading"
+          [isMultiSelectable]="true"
+          [hasSelectedRows]="true"
+          [rowSelectionFormatter]="rowSelectionFormatter"
+          [rowSelected]="selectedRows.selected"
+					(rowSelectionChanged)="rowSelectionChanged($event)"
+					[isRowHover]="true">
+				</app-generic-table>
+
+				<ng-template #visitStatusTemplate let-col="colDef" let-index="index" let-row>
+					<ng-container *ngIf="row.visit_status; else noVisitStatusBlock">
+						<app-chip [size]="'md'" [status]="'none'">
+							<span class="colorCode" [ngClass]="getColor(row.visit_status)"> • </span>
+							{{ getVisitStatus(row.visit_status) }}
+						</app-chip>
+					</ng-container>
+
+					<ng-template #noVisitStatusBlock><span class="text-label3">-</span></ng-template>
+				</ng-template>
+
+				<ng-template #anesthetistsTemplate let-col="colDef" let-index="index" let-row>
+					<ng-container *ngIf="row.food_allergy && row.food_allergy.length > 0; else noSpecialtiesBlock">
+						<section class="flex items-center justify-between w-full">
+							<!-- <ng-container *ngFor="let item of row.food_allergy.slice(0, 1)">
+								<span>{{ item.food_allergy }}</span>
+								&nbsp;
+							</ng-container> -->
+							<app-chip-set
+								[list]="getFoodAllergyNames(row)" [size]="'md'" [displayedChipCount]="2"></app-chip-set>
+						</section>
+					</ng-container>
+					<ng-template #noSpecialtiesBlock><span class="text-label3">-</span></ng-template>
+				</ng-template>
+
+				<ng-template #anesthetists2Template let-col="colDef" let-index="index" let-row>
+					<ng-container *ngIf="row.past_history && row.past_history.length > 0; else noPastHistoryBlock">
+						<app-chip-set [displayedChipCount]="2" [list]="getAnesthetistsNames(row)" [size]="'md'"></app-chip-set>
+					</ng-container>
+
+					<ng-template #noPastHistoryBlock><span class="text-label3">-</span></ng-template>
+				</ng-template>
+
+				<ng-template #npoTemplate let-col="colDef" let-index="index" let-row>
+					<section class="flex items-center justify-between w-full">
+						<span>{{ t("NPO") }}</span>
+						<app-icon [classRoot]="'text-primary-default'" [icon]="'info'" [size]="'md'"></app-icon>
+					</section>
+				</ng-template>
+
+				<ng-template #patientNameTemplate let-col="colDef" let-index="index" let-row>
+					<ng-container *ngIf="row.patient_name; else noPatientNameBlock">
+						<section class="flex items-center justify-between w-full">
+							<span class="truncate">
+								{{ row.patient_name | isEmpty }}
+
+								<!-- <app-chip [size]="'sm'" [status]="'active'">
+									<span class="capitalize"> {{ t("New") }} </span>
+								</app-chip> -->
+							</span>
+						</section>
+					</ng-container>
+
+					<ng-template #noPatientNameBlock><span class="text-label3">-</span></ng-template>
+				</ng-template>
+
+				<ng-template #status let-col="colDef" let-index="index" let-row>
+					<app-meal-preparation-status
+						[status]="row.meal_preparation_status"
+						[cancel_request_note]="row.note"></app-meal-preparation-status>
+				</ng-template>
+
+				<!-- <ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+					<app-button [variant]="'dashed'" [color]="'primary'" [size]="'md'">
+						<app-icon class="mt-1 mb-1" [icon]="'form-management'"></app-icon>
+						<span class="text-accent-500">{{ t("Add Note") }}</span>
+					</app-button>
+				</ng-template> -->
+
+				<ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+					<app-button
+						[color]="'primary'"
+						[variant]="'dashed'"
+						[size]="'md'"
+						[popoverTriggerFor]="popover3"
+						popoverTriggerOn="click"
+						(clicked)="openNote(row)">
+						<ng-container *ngIf="!row.note; else noteBlock1">
+							<app-icon [icon]="'note'" [color]="'primary'"></app-icon>
+							<span>{{ t("Add Note") }}</span>
+						</ng-container>
+						<ng-template #noteBlock1>
+							<app-icon [icon]="'form-checked'" [color]="'primary'"></app-icon>
+							<span>{{ t("View Note") }}</span>
+						</ng-template>
+					</app-button>
+
+					<app-popover
+						#popover3="popover"
+						[fixedWidth]="350"
+						[isCustomHTML]="true"
+						[isPopoverVisible]="isPopoverOpen"
+						[closeOnBackdropClick]="false"
+						[position]="['below', 'center']"
+						[classList]="'popover-radius-md'">
+						<div class="m-0 py-xs px-md border-b border-hr">
+							<div class="flex justify-between items-center">
+								<div class="flex justify-start items-center gap-3">
+									<span>{{ t("Note") }} :</span>
+								</div>
+							</div>
+						</div>
+
+						<div class="py-xs px-md" *ngIf="!row.note; else showRead">
+							<app-input-textarea [label]="'Label'" [placeholder]="'Input Text'"></app-input-textarea>
+						</div>
+						<ng-template #showRead>
+							<div class="py-xs px-md">
+								<span>
+									{{ row.note | isEmpty }}
+								</span>
+							</div>
+						</ng-template>
+						<div class="flex justify-end items-center" *ngIf="isEdit">
+							<app-button [size]="'sm'" *ngIf="!row.note">
+								<span>{{ t("Save") }}</span>
+							</app-button>
+							&nbsp;
+							<app-button [size]="'sm'" class="pr-4" (clicked)="closeNote(row)">
+								<span>{{ t("Cancel") }}</span>
+							</app-button>
+						</div>
+						<br />
+					</app-popover>
+				</ng-template>
+        <ng-template #diagnosisTemplate let-col="colDef" let-index="index" let-row>
+        	<app-appointment-diagnosis-template [diagnosis_list]="row?.diagnosis_list"></app-appointment-diagnosis-template>
+				</ng-template>
+
+				<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+					<app-button [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+						<app-icon [icon]="'more'"></app-icon>
+					</app-button>
+					<mat-menu #menuOptions="matMenu">
+						<app-button
+							[variant]="'menuItem'"
+							*ngIf="row.meal_preparation_status !== statusEnum.cancelled"
+							(click)="OnCancelReason(row.integration_id, row.order_no)">
+							<app-icon [icon]="'cancel'" [classRoot]="'!text-warn-default'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("Cancel") }}</span>
+						</app-button>
+						<app-button
+							*ngIf="row.meal_preparation_status === statusEnum.confirmed"
+							[variant]="'menuItem'"
+							(clicked)="openMealStickerSingle(row)">
+							<app-icon [icon]="'print'" [classRoot]="'!text-primary-default'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("Print Sticker") }}</span>
+						</app-button>
+						<app-button
+							*ngIf="row.meal_preparation_status === statusEnum.cancelled"
+							(click)="onUndoCancel(row.integration_id)"
+							[variant]="'menuItem'">
+							<app-icon [icon]="'undo'" [classRoot]="'!text-yellow-default'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("Undo cancel") }}</span>
+						</app-button>
+					</mat-menu>
+				</ng-template>
+			</app-card>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

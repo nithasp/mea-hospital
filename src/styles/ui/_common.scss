@@ -1,0 +1,256 @@
+.container-fluid {
+	padding: var(--container-fluid-padding);
+}
+
+.multiple-entry {
+	@apply grid auto-rows-auto gap-sm;
+}
+
+.multiple-entry-btn {
+	@apply grid grid-cols-[1fr_auto_auto] gap-sm items-center;
+
+	&::before {
+		@apply content-blank h-px bg-hr;
+	}
+}
+
+.multiple-entry-btn-darker-hr {
+  @apply grid grid-cols-[1fr_auto_auto] gap-sm items-center;
+ 
+  &::before {
+    @apply content-blank h-px bg-hr-darker;
+  }
+}
+
+.upload-box {
+	@apply p-md flex justify-center items-center gap-sm cursor-pointer;
+	@apply rounded border border-dashed border-accent-200;
+	background-color: var(--highlight);
+}
+
+.image-preview {
+	@apply relative p-md flex flex-col items-center gap-xs;
+	@apply rounded border border-accent-200;
+	background-color: var(--highlight);
+
+	.image-preview-close {
+		@apply absolute -top-2 -right-2 flex rounded-full bg-card cursor-pointer;
+	}
+}
+
+// [img-placeholder]
+.img-placeholder {
+	@apply inline-flex justify-center items-center py-base px-xs rounded-md text-body3;
+	@apply bg-accent-100 text-accent-400;
+	@apply select-none;
+}
+
+// [stepper step ui]
+.stepper-wrapper {
+	@apply flex space-x-sm;
+
+	& > div {
+		&:last-child {
+			hr {
+				@apply hidden;
+			}
+		}
+	}
+
+	.step-number {
+		@apply border border-accent-500 rounded-full h-5 w-5 text-center text-accent-500 text-label4 leading-[18px];
+	}
+
+	.step-label {
+		@apply text-accent-500 text-body3 whitespace-nowrap;
+	}
+
+	.stepper-selected {
+		&.step-number {
+			@apply bg-primary-default text-white font-bold border-primary-default;
+		}
+	}
+
+	.stepper-selected {
+		&.step-label {
+			@apply text-accent-900;
+		}
+	}
+
+	.stepper-completed {
+		&.step-number {
+			@apply bg-cyan-default text-white font-bold border-green-default flex items-center justify-center;
+		}
+	}
+
+	.stepper-completed {
+		&.step-label {
+			@apply text-cyan-500;
+		}
+	}
+}
+
+//[stepper step ui]//
+.stepper-wrapper {
+	@apply flex space-x-sm;
+	> div {
+		&:last-child {
+			hr {
+				@apply hidden;
+			}
+		}
+	}
+
+	.step-number {
+		@apply border border-accent-500 rounded-full h-5 w-5 text-center text-accent-500 text-label4 leading-[18px];
+	}
+
+	.step-label {
+		@apply text-accent-500 text-body3 whitespace-nowrap;
+	}
+
+	.stepper-selected {
+		&.step-number {
+			@apply bg-primary-default text-white font-bold border-primary-default;
+		}
+	}
+
+	.stepper-selected {
+		&.step-label {
+			@apply text-accent-900;
+		}
+	}
+}
+
+.ngx-ic-source-image {
+	margin: 0 auto;
+}
+
+// TODO: Temp placed here. Need to move with text-component styles
+.grid-form {
+	.text-info-root,
+	.radio-form-root {
+		@apply -mt-[9px];
+		&.grid-form-reset {
+			@apply -mt-0;
+			min-height: auto;
+		}
+	}
+
+	.radio-form-root {
+		min-height: var(--radio-form-height);
+	}
+}
+
+// [shadow-box-action]
+.shadow-inner-action {
+	box-shadow: var(--shadow-inner);
+}
+
+// [Overlay]
+.app-overlay-container {
+	@apply fixed inset-0;
+	@apply pointer-events-none;
+	// [z-index is little more then material overlay (that is 1000) to work on dialogs]
+	@apply z-[1010];
+
+	.app-overlay-backdrop {
+		@apply absolute inset-0 bg-muted;
+		@apply invisible opacity-0;
+	}
+
+	.app-overlay-box {
+		@apply relative hidden;
+
+		&:not(:empty) {
+			@apply block;
+			@apply pointer-events-auto;
+
+			& + .app-overlay-backdrop {
+				@apply pointer-events-auto visible;
+				// @apply opacity-30;
+			}
+		}
+	}
+}
+
+// [img view]
+.img-view-root {
+	@apply cursor-pointer;
+
+	img {
+		@apply rounded border-accent-200;
+	}
+}
+
+.img-view-detail {
+	img {
+		@apply w-[54px] h-[54px] object-cover;
+	}
+}
+
+//[badge number]//
+.badge-series {
+	@apply border-2 border-primary-default rounded-full text-label4 text-center block py-0 px-[5px];
+	line-height: normal;
+}
+
+// [Drag and Drop]
+.cdk-drag-preview {
+	@apply box-border;
+	border-radius: var(--card-radius);
+	box-shadow: var(--drag-shadow);
+}
+
+.cdk-drag-placeholder {
+	@apply opacity-0;
+}
+
+.cdk-drag-animating {
+	transition: var(--drag-transition);
+}
+
+.cdk-drop-list {
+	&.cdk-drop-list-dragging {
+		.cdk-drag:not(.cdk-drag-placeholder) {
+			transition: var(--drag-transition);
+		}
+	}
+}
+
+.drag-boundary {
+	background-color: var(--drag-area-bg);
+	border-color: var(--drag-area-border);
+}
+
+.active-menu{
+  border-radius: var(--radius-xs);
+	font-weight: 700;
+	background-color: var(--primary-default);
+	color: var(--primary-contrast);
+}
+
+.multiline-tooltip {
+  white-space: pre-line;
+}
+
+.form-point-count {
+	@apply h-6 w-6 inline-block rounded-full overflow-hidden bg-accent-100 text-primary-default font-medium text-center leading-6;
+}
+
+// Self pay Card
+.self-pay-card {
+	@apply border border-primary-default bg-primary-highlight rounded-xxs overflow-hidden;
+	.card-header {
+		@apply py-xs px-md border-b border-hr;
+	}
+	.card-body {
+		@apply p-md;
+	}
+}
+
+@each $status in $alert-status {
+  .border-status-#{$status} {
+    border-left: 3px solid var(--status-#{$status}-fg-default);
+    }
+  }

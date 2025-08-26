@@ -1,0 +1,76 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<app-block-info [classRoot]="'w-full'">
+		<div slotBlockTitle>
+			<span>{{ t("consults_list") }}:</span>
+		</div>
+
+		<app-generic-table
+			[noResultTemplate]="noResultTemplate"
+			[cellTemplate]="{
+				action: actionTemplate,
+				status: statusTemplate
+			}"
+			(pageChanged)="pageChanged($event)"
+			(sortChanged)="sortChanged($event)"
+			[data]="consultsListData"
+			[columns]="columns"
+			[length]="totalItems"
+			[isFilterEmpty]="true"
+			[pageIndex]="pageNumber - 1"
+			[showToolbar]="false"
+			[isResultItemCountVisible]="true"
+			[showColumnMenuFooter]="true"
+			[checkboxPosition]="'end'"
+			[isLoading]="isLoading || isEnumLoading"
+			[isRowHover]="true">
+		</app-generic-table>
+		<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+			<app-chip-status
+				[activeStatusText]="getSeverityStatusText(row.status.name)"
+				[activeStatus]="getSeverityStatusValue(row.status.name)"
+				[isClickable]="false"></app-chip-status>
+		</ng-template>
+
+		<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+			<div class="flex items-center gap-sm">
+				<app-button
+					[size]="'sm'"
+					[color]="'accent'"
+					(click)="row.isEdit && row.status.name === consultStatusEnum.REQUESTED ? onEdit(row) : onView(row,false)">
+					<app-icon
+						[icon]="row.isEdit && row.status.name === consultStatusEnum.REQUESTED ? 'edit' : 'eye-open'"></app-icon>
+					<span>{{ row.isEdit && row.status.name === consultStatusEnum.REQUESTED ? t("Edit") : t("View") }}</span>
+				</app-button>
+
+				<ng-container *ngIf="row.isEdit && row.status.name === consultStatusEnum.REQUESTED">
+					<div class="table-cta">
+						<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+							<app-icon [icon]="'more'"></app-icon>
+						</app-button>
+						<mat-menu #menuOptions="matMenu">
+							<app-button [variant]="'menuItem'" (click)="onDelete(row)">
+								<app-icon [classRoot]="'text-red-c-default'" [icon]="'delete'" [size]="'sm'"></app-icon>
+								<span>{{ t("Delete") }}</span>
+							</app-button>
+              <app-button
+              [size]="'sm'"
+              [variant]="'menuItem'" 
+              [color]="'accent'"
+              (click)="onView(row,true)">
+              <app-icon
+                [icon]="'eye-open'"></app-icon>
+              <span>{{t("View") }}</span>
+            </app-button>
+						</mat-menu>
+					</div>
+				</ng-container>
+			</div>
+		</ng-template>
+		<ng-template #noResultTemplate>
+			<app-block-empty
+				[title]="t('Empty consultation')"
+				[description]="t('Once you create the consult above, all the patient`s consultations will be displayed here.')"
+				[isDefault]="false"></app-block-empty>
+		</ng-template>
+	</app-block-info>
+</ng-container>

@@ -1,0 +1,43 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-block-info>
+    <div slotBlockTitle>{{ t("news_view_title") }}</div>
+    <div class="grid-form grid-cols-4 gap-form flex-1">
+      <app-text-info class="col-span-3 mb-3" [title]="t('Title')">
+        {{ formGroupNews.get("title")?.getRawValue() | isEmpty }}
+      </app-text-info>
+      <app-text-info class="mb-3" [title]="t('Status')">
+        {{ renderStatusName(formGroupNews.get("status")?.getRawValue()) | isEmpty }}
+      </app-text-info>
+      <app-text-info class="col-span-3 mb-3" [title]="t('Description')">
+        {{ formGroupNews.get("description")?.getRawValue() | isEmpty }}
+      </app-text-info>
+      <app-text-info class="mb-3" [title]="t('MEA Coin Amount')">
+        {{ formGroupNews.get("mea_coin")?.getRawValue() | isEmpty }}
+      </app-text-info>
+    </div>
+    <div class="grid-form grid-cols-5 gap-form flex-1 mt-2">
+      <app-text-info class="mb-3" [title]="t('Start Publish Date')">
+        {{ convertDateTimeToBuddhistFormat(formGroupNews.get("start_date")?.getRawValue()) | isEmpty }}
+      </app-text-info>
+      <app-text-info class="mb-3" [title]="t('Start Publish Time')">
+        {{ formGroupNews.get("start_publish_time")?.getRawValue() | isEmpty }}
+      </app-text-info>
+      <app-text-info class="mb-3" [title]="t('End Publish Date')">
+        {{ convertDateTimeToBuddhistFormat(formGroupNews.get("end_date")?.getRawValue()) | isEmpty }}
+      </app-text-info>
+      <app-text-info class="mb-3" [title]="t('End Publish Time')">
+        {{ formGroupNews.get("end_publish_time")?.getRawValue() | isEmpty }}
+      </app-text-info>
+      <app-text-info class="mb-3" [title]="t('Publishing Schedule')">
+        <app-input-checkbox [control]="formGroupNews.controls.flag" [isDisabled]="true" [color]="'primary'"
+          [isChecked]="false" [label]="t('Never Expires')"></app-input-checkbox>
+      </app-text-info>
+      <app-text-info class="col-span-full mb-3" [title]="t('Attach a Picture')">
+        <app-upload-image [isViewMode]="true" [imageValueList]="pictureImages"> </app-upload-image>
+      </app-text-info>
+      <app-text-info class="col-span-full mt-4" [title]="t('Detail')">
+        <div [innerHtml]="formGroupNews.controls.detail.value"></div>
+      </app-text-info>
+    </div>
+  </app-block-info>
+</ng-container>

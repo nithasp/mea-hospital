@@ -1,0 +1,44 @@
+<ng-container *ngIf="displayType === 'image'; else showName">
+	<app-avatar
+		[classRoot]="'border border-accent-200'"
+		class="{{ styleClass }}"
+		[initials]="
+			data
+				| nameTranslation : 'imageInitials' : forceChange
+				| concealPatientInfo : { isConcealPatient: isConceal }
+				| isEmpty
+		"
+		[isConcealPatient]="isConceal"
+		[size]="avatarSize"
+		[src]="data?.avatarSrc || data?.profilePicPath"
+		[isRounded]="isRounded"
+    [deceasedOn]="showDeceasedOn ? data?.deceasedOn : undefined"
+    [matTooltipClass]="'tooltip-mw-none'">
+	</app-avatar>
+</ng-container>
+<ng-template #showName>
+	<ng-container *ngIf="!showTooltip; else toolTipContent">
+		<span class="{{ titleStyleClass }}">
+			{{
+				data
+					| nameTranslation : nameDisplayType : forceChange
+					| concealPatientInfo : { isConcealPatient: isConceal }
+					| isEmpty
+			}}
+		</span>
+	</ng-container>
+
+	<ng-template #toolTipContent>
+		<span
+			class="{{ titleStyleClass }}"
+			matTooltip="{{ data | nameTranslation : nameDisplayType : forceChange }} "
+			[matTooltipPosition]="'left'">
+			{{
+				data
+					| nameTranslation : nameDisplayType : forceChange
+					| concealPatientInfo : { isConcealPatient: isConceal }
+					| isEmpty
+			}}
+		</span>
+	</ng-template>
+</ng-template>

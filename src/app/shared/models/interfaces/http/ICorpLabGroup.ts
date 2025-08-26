@@ -1,0 +1,85 @@
+import { IConcurrencyRequestV2 } from "../base/IConcurrencyV2";
+import { ISubCategory } from "./ICategory";
+import { CropLabClass } from "./ICorpLabClass";
+import { CorpLabCatalogUnit } from "./ICorpLabItem";
+import { IPricing } from "./ICorpPharmacyItem";
+import { ICropSpecimen } from "./ICorpSpecimen";
+import { ILabCategory } from "./ILabCategory";
+import { ITmt } from "./ITmt";
+
+interface ICommonObject {
+	id: number;
+	name: string;
+}
+
+export interface ICorpLabGroup extends IConcurrencyRequestV2 {
+	id: number;
+	item_id: string;
+	item_name_english: string;
+	unit_english_obj: CorpLabCatalogUnit;
+	unit_local_obj: CorpLabCatalogUnit;
+	item_name_local: string;
+	search_keyword: string[];
+	unit_english: number;
+	unit_english_name: string;
+	unit_local_name: string;
+	unit_local: number;
+	lab_class: CropLabClass | any;
+	specimen: ICropSpecimen | any;
+	lab_category: ILabCategory;
+	lab_sub_category: number;
+	lab_sub_category_obj: ISubCategory;
+	lab_class_id: {};
+	specimen_id: {};
+	order_confirm_text: string;
+	order_confirm_text_status: string | boolean;
+	instruction_english: string;
+	instruction_local: string;
+	description_english: string;
+	description_local: string;
+	turnaround_time: number;
+	turnaround_time_name: string;
+	time_unit_obj: ICommonObject;
+	income_type: {} | any;
+	slp_code: {} | any;
+	account_code: {} | any;
+	start_date: string;
+	end_date: string;
+	active_status: string | boolean;
+	time_unit: number;
+	check_history: string | boolean;
+	check_history_time_unit: number;
+	check_history_time_name: string;
+	check_history_time_unit_obj: ICommonObject;
+	check_history_day: number;
+	doctor_fee: string | boolean;
+	commission: string | boolean;
+	lis_code: string;
+	reference_code: string;
+	govt_name: string;
+	tmt: number[];
+	ahfs: string;
+	ucef_code: string;
+	required_forms: number[];
+	created_at: string;
+	updated_at: string;
+	created_by: string;
+	updated_by: string;
+	updated_by_name: string;
+	deleted_at: string;
+	deleted_by: string;
+	is_active: number;
+	lab_result: any[];
+	lab_type: string;
+	permission_control: string | boolean;
+	conceal_result: string | boolean;
+	required_form_status: string;
+	no_expiry: {} | any;
+	lab_items: number[];
+	result_type: string;
+	result_unit: number;
+	tmt_obj: ITmt;
+	required_forms_obj: {} | any;
+	lab_group_items_obj: {} | any;
+	pricing:IPricing
+}

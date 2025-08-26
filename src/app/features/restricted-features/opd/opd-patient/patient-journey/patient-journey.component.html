@@ -1,0 +1,21 @@
+<ng-container *ngIf="!isPatientJourneyLoading; else loader">
+	<div [scrollEnum]="scrollEnum.PATIENT_JOURNEY" appOnScrollLoad class="journey-timeline-wrapper">
+		<div
+			*ngFor="let item of patientJourney; let i = index"
+			class="journey-step"
+			[class.step-done]="patientJourney.length - 1 !== i">
+			<div class="step-indicator">
+				<span class="step-count">{{ i + 1 }}</span>
+				<app-icon [icon]="'check'" [size]="'sm'" class="step-icon"></app-icon>
+			</div>
+			<div class="step-content">
+				<h3>{{ item.journeyState }}</h3>
+				<h3>{{ item.journeyTime }}</h3>
+			</div>
+		</div>
+	</div>
+</ng-container>
+
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[175px]"></app-loader-content>
+</ng-template>

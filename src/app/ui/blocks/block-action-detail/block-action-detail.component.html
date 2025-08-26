@@ -1,0 +1,18 @@
+<div class="{{ classRoot }}">
+	<div class="px-sm py-xs space-y-[5px] bg-{{ bgColor }}  {{ borderColor }}" [ngClass]="{ 'border-l-[5px]': isBorder }">
+		<div class="space-y-[5px]">
+			<div class="flex justify-between items-center gap-x-xxs">
+				<ng-content select="[slotCardDetail]"></ng-content>
+				<div>
+					<ng-content select="[slotCardAction]"></ng-content>
+				</div>
+			</div>
+			<div>
+				<ng-content></ng-content>
+			</div>
+		</div>
+		<div class="flex justify-end" *ngIf="footerAction">
+			<ng-content select="[slotFooterAction]"></ng-content>
+		</div>
+	</div>
+</div>

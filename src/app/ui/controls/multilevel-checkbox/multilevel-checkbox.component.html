@@ -1,0 +1,89 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<div
+		[class.group-disabled]="isDisabled"
+		class="group-control-root cursor-pointer size-{{ size }} {{ classRoot }} h-10"
+		[ngClass]="{ '!border-warn-default': !isValid }"
+		[popoverTriggerFor]="checkboxPopover"
+		popoverTriggerOn="click"
+		(click)="isPopoverOpen = true; isTouched = true">
+		<div class="px-md flex w-full justify-between items-center gap-xxs">
+			<div class="overflow-clip">
+				<ng-container *ngIf="displayChip.length > 0; else placeholderTemp">
+					<div class="flex gap-xxs items-center">
+						<app-chip-set
+							[list]="displayChip"
+							[isRemovable]="displayChipIsRemovable"
+							[isClickable]="true"
+							[isWrap]="false"
+							[status]="displayChipStatus"
+							[displayedChipCount]="1"
+							(click)="overallClick($event)"
+							(removedChip)="itemRemoved($event)"></app-chip-set>
+					</div>
+				</ng-container>
+				<ng-template #placeholderTemp>
+					{{ headerText }}
+				</ng-template>
+			</div>
+
+
+      <div class="flex gap-xxs items-center">
+        <ng-container *ngIf="isLoading">
+          <app-loader></app-loader>
+        </ng-container>
+        <app-icon [icon]="'drop-down'" [classRoot]="'text-accent-400'"></app-icon>
+      </div>
+		</div>
+	</div>
+
+	<ng-container *ngIf="isSubscript && !isValid">
+		<span class="text-warn-default pt-1">
+			{{ t("This field is required") }}
+		</span>
+	</ng-container>
+
+	<app-popover
+		#checkboxPopover="popover"
+		[isCustomHTML]="true"
+		[classList]="'popover-radius-xs overflow-hidden'"
+		[fixedWidth]="400"
+		[isPopoverVisible]="isPopoverOpen">
+		<ng-container *ngIf="!isLoading; else loaderTemplate">
+			<ng-container *ngIf="displayList.length === 0; else listTemplate">
+				<app-block-empty [isDefault]="false" [description]="t('no_data_found')"></app-block-empty>
+			</ng-container>
+
+			<ng-template #listTemplate>
+				<div class="my-2 px-2">
+					<app-input-text
+						[control]="searchTextControl"
+						[placeholder]="t('search')"
+						[isSubscript]="false"
+						class="w-[30%]">
+						<div slotPrefix>
+							<app-icon class="text-primary-default mx-1" [icon]="'search'"></app-icon>
+						</div>
+						<div slotSuffix>
+							<app-icon
+								class="text-accent-300 mx-1 cursor-pointer"
+								(clicked)="resetSearch()"
+								[icon]="'cross'"
+								[size]="'sm'"></app-icon>
+						</div>
+					</app-input-text>
+				</div>
+				<ng-container *ngFor="let item of displayList | filter : searchTextValue : 'value'; let index = index">
+					<app-multilevel-checkbox-item
+						[data]="item"
+						(valueChanged)="itemValueChange()"
+						[parentLabelTemplateRef]="parentLabelTemplateRef"
+						[childLabelTemplateRef]="childLabelTemplateRef"></app-multilevel-checkbox-item>
+				</ng-container>
+			</ng-template>
+		</ng-container>
+	</app-popover>
+
+	<ng-template #loaderTemplate>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

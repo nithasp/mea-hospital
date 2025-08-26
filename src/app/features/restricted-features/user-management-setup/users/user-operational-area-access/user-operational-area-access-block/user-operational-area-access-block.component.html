@@ -1,0 +1,36 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-text-info *ngIf="userDetails">
+		<div class="flex gap-xxl px-md py-xs">
+			<app-text-info [title]="t('Staff Name')">
+				<app-person [data]="userDetails"></app-person>
+			</app-text-info>
+			<app-text-info [title]="t('Staff ID')">
+				{{ userDetails.staffId | isEmpty }}
+			</app-text-info>
+		</div>
+	</app-text-info>
+
+	<ng-container *ngIf="!isLoading; else loaderTemplate">
+		<ng-container *ngIf="attachedOaToUserList.length">
+			<section class="flex flex-col gap-sm m-sm">
+				<ng-container *ngFor="let attachedOaToUserData of attachedOaToUserList; let i = index">
+					<app-user-operational-area-access-view
+						[attachedOaToUserData]="attachedOaToUserData"
+						[totalItems]="attachedOaToUserData.count ?? 0"
+						[userIdUlid]="userIdUlid"
+						[isViewMode]="isViewMode"
+						[disableCheckbox]="disableCheckbox">
+					</app-user-operational-area-access-view>
+				</ng-container>
+			</section>
+		</ng-container>
+	</ng-container>
+
+	<ng-template #noInstitutionTemp>
+		<app-block-empty [isDefault]="false" [description]="t('no_institution_added')"></app-block-empty>
+	</ng-template>
+
+	<ng-template #loaderTemplate>
+		<app-loader-content class="!h-64" [isLoading]="isLoading"></app-loader-content>
+	</ng-template>
+</ng-container>

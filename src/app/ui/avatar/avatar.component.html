@@ -1,0 +1,58 @@
+<ng-container *transloco="let t; read: 'shared'">
+  <div class="relative w-fit">
+    <ng-container *ngIf="hasImage" >
+      <img
+        *ngIf="!isImageV2"
+        [alt]="alt"
+        [attr.loading]="isLazy ? 'lazy' : 'eager'"
+        [height]="size"
+        [ngStyle]="{ 'width.px': size, 'height.px': size, }"
+        [src]="src"
+        [width]="size"
+        class="avatar avatar-image {{ classRoot }} size-{{ size }} {{ isRounded ? 'rounded-full' : 'rounded-none' }}" />
+        <app-image-preview *ngIf="isImageV2 && !noLargeImg" [imageId]="src_V2.id" [altText]="src_V2.file_name"
+        [width]="size"
+        [height]="size"
+        (imageLoadingError)="hasImage = false"
+        [imageClass]="'avatar avatar-image border border-accent-200 size-sm rounded-full'"></app-image-preview>
+        <app-image-preview *ngIf="noLargeImg" [imageId]="src_V2.id" [altText]="src_V2.file_name"
+        (imageLoadingError)="hasImage = false"
+        [width]="'7rem'"
+        [height]="'7rem'"
+        [imageClass]="'avatar avatar-image border border-accent-200 size-sm rounded-full'"></app-image-preview>
+    </ng-container>
+
+    <!--  -->
+
+    <ng-container *ngIf="!hasImage && !isConcealPatient">
+      <div
+        [ngStyle]="{ 'width.px': size, 'height.px': size }"
+        class="avatar avatar-initials {{ classRoot }} size-{{ size }}">
+        {{ initials }}
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!hasImage && isConcealPatient">
+      <div *ngIf="!noLargeImg"
+        [ngStyle]="{ 'width.px': size, 'height.px': size }"
+        class="avatar avatar-initials {{ classRoot }} size-{{ size }}">
+        {{ "*" }}
+      </div>
+      <div *ngIf="noLargeImg"
+        class="avatar avatar-initials {{ classRoot }} size-{{ size }}">
+        {{ "*" }}
+      </div>
+    </ng-container>
+
+    <div *ngIf="deceasedOn" class="absolute bottom-[-8px] right-0">
+      <app-text-badge [status]="'error'" [isRounded]="true" [size]="'xs'">
+        <app-icon
+          [icon]="'dead'"
+          [size]="'xxs'"
+          [message]="t('dead_recorded_date') + ' : ' + (deceasedOn | formatDateTime) + ', ' + (deceasedOn | formatDateTime : 'HH:mm')"
+          [matTooltipClass]="matTooltipClass">
+        </app-icon>
+      </app-text-badge>
+    </div>
+  </div>
+</ng-container>

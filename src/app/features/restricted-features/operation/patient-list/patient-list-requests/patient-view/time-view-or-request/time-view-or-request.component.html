@@ -1,0 +1,240 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<div class="bg-white mt-4" *ngIf="!isLoading; else loader">
+		<app-block-info>
+			<div slotBlockTitle class="py-sm">{{ t("Time") }} :</div>
+			<div slotBlockCta>
+				<app-button [color]="'accent'" [size]="'sm'" class="px-2" (clicked)="onSave()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+
+			<section class="grid-form grid-cols-4 gap-form">
+				<section class="pt-2 mx-2 col-span-4">
+					<span class="text-primary-900"> {{ t("Waiting Room") }} : </span>
+				</section>
+				<section>
+					<app-input-date
+						(dateChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.waiting_start_date"
+						[label]="'Start Date'"
+						[placeholder]="'DD-MM-YY'"
+						[errorRequired]="'Date is required'"
+						[isSubscript]="false"></app-input-date>
+				</section>
+				<section>
+					<app-input-time
+						(timeChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.waiting_start_time"
+						[label]="'Start Time'"
+            [format]="24"
+						[placeholder]="'--:--'"
+						[errorRequired]="'Time is required'"></app-input-time>
+				</section>
+				<section class="'col-span-2'"></section>
+			</section>
+
+			<section class="grid-form grid-cols-6 gap-form">
+				<section class="pt-2 mx-2 col-span-2">
+					<span class="text-primary-900"> {{ t("OR Room") }} : </span>
+				</section>
+				<section class="pt-2 mx-2 col-span-2">
+					<span class="text-primary-900"> {{ t("Anesthesia") }} : </span>
+				</section>
+				<section class="pt-2 mx-2 col-span-2">
+					<span class="text-primary-900"> {{ t("Operation") }} : </span>
+				</section>
+				<section>
+					<app-input-date
+						(dateChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.or_room_start_date"
+						[label]="'Start Date'"
+						[placeholder]="'DD-MM-YY'"
+						[errorRequired]="'Date is required'"
+						[isSubscript]="false"></app-input-date>
+				</section>
+				<section>
+					<app-input-time
+						(timeChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.or_room_in_time"
+						[label]="'Start Time'"
+            [format]="24"
+						[placeholder]="'--:--'"
+						[errorRequired]="'Time is required'"></app-input-time>
+				</section>
+				<section>
+					<app-input-date
+						(dateChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.anesthesia_start_date"
+						[label]="'Start Date'"
+						[placeholder]="'DD-MM-YY'"
+						[errorRequired]="'Date is required'"
+						[isSubscript]="false"></app-input-date>
+				</section>
+				<section>
+					<app-input-time
+						(timeChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.anesthesia_in_time"
+						[label]="'Start Time'"
+            [format]="24"
+						[placeholder]="'--:--'"
+						[errorRequired]="'Time is required'"></app-input-time>
+				</section>
+				<section>
+					<app-input-date
+						(dateChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.operation_start_date"
+						[label]="'Start Date'"
+						[placeholder]="'DD-MM-YY'"
+						[errorRequired]="'Date is required'"
+						[isSubscript]="false"></app-input-date>
+				</section>
+				<section>
+					<app-input-time
+						(timeChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.operation_in_time"
+						[label]="'Start Time'"
+            [format]="24"
+						[placeholder]="'--:--'"
+						[errorRequired]="'Time is required'"></app-input-time>
+				</section>
+				<section>
+					<app-input-date
+						(dateChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.or_room_end_date"
+						[label]="'End Date'"
+						[placeholder]="'DD-MM-YY'"
+						[errorRequired]="'Date is required'"
+						[isSubscript]="false"></app-input-date>
+				</section>
+				<section>
+					<app-input-time
+						(timeChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.or_room_out_time"
+						[label]="'End Time'"
+            [format]="24"
+						[placeholder]="'--:--'"
+						[errorRequired]="'Time is required'"></app-input-time>
+				</section>
+				<section>
+					<app-input-date
+						(dateChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.anesthesia_end_date"
+						[label]="'End Date'"
+						[placeholder]="'DD-MM-YY'"
+						[errorRequired]="'Date is required'"
+						[isSubscript]="false"></app-input-date>
+				</section>
+				<section>
+					<app-input-time
+						(timeChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.anesthesia_out_time"
+						[label]="'End Time'"
+            [format]="24"
+						[placeholder]="'--:--'"
+						[errorRequired]="'Time is required'"></app-input-time>
+				</section>
+				<section>
+					<app-input-date
+						(dateChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.operation_end_date"
+						[label]="'End Date'"
+						[placeholder]="'DD-MM-YY'"
+						[errorRequired]="'Date is required'"
+						[isSubscript]="false"></app-input-date>
+				</section>
+				<section>
+					<app-input-time
+						(timeChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.operation_out_time"
+						[label]="'End Time'"
+            [format]="24"
+						[placeholder]="'--:--'"
+						[errorRequired]="'Time is required'"></app-input-time>
+				</section>
+			</section>
+
+			<section class="grid-form grid-cols-6 gap-form">
+				<section class="pt-2 mx-2 col-span-2">
+					<span class="text-primary-900 bg-primary-highlight"> {{ t("Total Time In OR Room") }} : &nbsp;&nbsp;</span>
+					<span class="text-primary-900 bg-primary-highlight">{{ culORRoomHors }} </span>
+					<span class="text-primary-900 bg-primary-highlight">&nbsp; {{ t("hr") }} &nbsp;</span>
+					<span class="text-primary-900 bg-primary-highlight">{{ culORRoomMin }} </span>
+					<span class="text-primary-900 bg-primary-highlight">&nbsp; {{ t("min") }}</span>
+				</section>
+				<section class="pt-2 mx-2 col-span-2">
+					<span class="text-primary-900 bg-primary-highlight"> {{ t("Total Time Of Anesthesia") }} : &nbsp;&nbsp;</span>
+					<span class="text-primary-900 bg-primary-highlight">{{ culAnesthesiaHors }} </span>
+					<span class="text-primary-900 bg-primary-highlight">&nbsp; {{ t("hr") }} &nbsp;</span>
+					<span class="text-primary-900 bg-primary-highlight">{{ culAnesthesiaMin }} </span>
+					<span class="text-primary-900 bg-primary-highlight">&nbsp; {{ t("min") }}</span>
+				</section>
+				<section class="pt-2 mx-2 col-span-2">
+					<span class="text-primary-900 bg-primary-highlight"> {{ t("Total Time Of Operation") }} : &nbsp;&nbsp; </span>
+					<span class="text-primary-900 bg-primary-highlight">{{ culOperationHors }} </span>
+					<span class="text-primary-900 bg-primary-highlight">&nbsp; {{ t("hr") }} &nbsp;</span>
+					<span class="text-primary-900 bg-primary-highlight">{{ culOperationMin }}</span>
+					<span class="text-primary-900 bg-primary-highlight">&nbsp; {{ t("min") }}</span>
+				</section>
+			</section>
+
+			<section class="grid-form grid-cols-4 gap-form">
+				<section class="pt-8 mx-2 col-span-4">
+					<span class="text-primary-900"> {{ t("RR Room") }} : </span>
+				</section>
+				<section>
+					<app-input-date
+						(dateChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.rr_start_date"
+						[label]="'Start Date'"
+						[placeholder]="'DD-MM-YY'"
+						[errorRequired]="'Date is required'"
+						[isSubscript]="false"></app-input-date>
+				</section>
+				<section>
+					<app-input-time
+						(timeChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.rr_start_time"
+						[label]="'Start Time'"
+            [format]="24"
+						[placeholder]="'--:--'"
+						[errorRequired]="'Time is required'"></app-input-time>
+				</section>
+				<section>
+					<app-input-date
+						(dateChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.rr_end_date"
+						[label]="'End Date'"
+						[placeholder]="'DD-MM-YY'"
+						[errorRequired]="'Date is required'"
+						[isSubscript]="false"></app-input-date>
+				</section>
+				<section>
+					<app-input-time
+						(timeChanged)="setCulForm($event)"
+						[control]="timeFormControl.controls.rr_end_time"
+						[label]="'End Time'"
+            [format]="24"
+						[placeholder]="'--:--'"
+						[errorRequired]="'Time is required'"></app-input-time>
+				</section>
+				<section class="pb-4 mx-2 col-span-4">
+					<span class="text-primary-900 bg-primary-highlight">
+						{{ t("Total Time of Recovery Room") }} : &nbsp;&nbsp;
+					</span>
+					<span class="text-primary-900 bg-primary-highlight">{{ culRRHors }} </span>
+					<span class="text-primary-900 bg-primary-highlight">&nbsp; {{ t("hr") }} &nbsp;</span>
+					<span class="text-primary-900 bg-primary-highlight">{{ culRRMin }} </span>
+					<span class="text-primary-900 bg-primary-highlight">&nbsp; {{ t("min") }}</span>
+				</section>
+			</section>
+
+			<hr />
+			<app-update-at-info-v2 *ngIf="updateAt" [updatedAt]="updateAt" [updatedBy]="updatedByName"> </app-update-at-info-v2>
+		</app-block-info>
+	</div>
+</ng-container>
+
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+</ng-template>

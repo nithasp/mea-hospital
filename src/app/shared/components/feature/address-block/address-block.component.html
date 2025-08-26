@@ -1,0 +1,39 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Address") }}</div>
+		<div *ngIf="isEditMode" slotBlockCta>
+			<app-button (clicked)="openAddressModal(false)" [elementId]="'address-add'" variant="icon">
+				<app-icon [icon]="'add-new'"></app-icon>
+			</app-button>
+		</div>
+
+		<ng-container *ngIf="isEditMode; else showAddressForm">
+			<ng-container *ngIf="!isLoading; else loader">
+				<app-address-card
+					(editClicked)="editClickHandler($event)"
+					(deleteClicked)="deleteClickHandler($event)"
+					[isDeleting]="isDeleting"
+					[viewData]="savedAddresses"
+					[showAddressType]="showAddressType"
+					mode="view"></app-address-card>
+			</ng-container>
+		</ng-container>
+		<ng-template #showAddressForm>
+			<app-address-form
+				(deleteClicked)="deleteClickHandler($event)"
+				(addressUpdatedLocally)="addressUpdated($event)"
+				[entityName]="entityName"
+				[savedAddresses]="savedAddresses"
+				[addressEntity]="addressEntity"
+				[addressData]="patchAddressData"
+				[showAddressType]="showAddressType"
+				[isSetDefaultValue]="isSetDefaultValue"
+				[showPrimaryOption]="showPrimaryOption"
+				[setFirstValueDefault]="setFirstValueDefault"
+				[showAddMoreOption]="showAddMoreOption"></app-address-form>
+		</ng-template>
+	</app-block-info>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

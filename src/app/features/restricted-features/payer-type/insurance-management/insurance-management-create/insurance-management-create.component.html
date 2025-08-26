@@ -1,0 +1,45 @@
+<ng-container *transloco="let t; read: 'payerInsuranceManagement'">
+	<div>
+		<section class="flex justify-between">
+			<section class="w-fit bg-white mb-4">
+				<app-button [routerLink]="'/payer-type/insurance-management'" [variant]="'stroked'">
+					<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-black">{{ t("back") }}</span>
+				</app-button>
+			</section>
+			<section>
+				<app-button *ngIf="this.isEdit; else addButton" (clicked)="onSubmitInsuranceItem()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+				<ng-template #addButton>
+					<app-button (clicked)="onSubmitInsuranceItem()">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("add") }}</span>
+					</app-button>
+				</ng-template>
+			</section>
+		</section>
+		<section class="bg-white">
+			<ng-container *ngIf="!isLoading; else loader">
+				<app-basic-info-form [baseInfoFormControl]="insuranceItemFormGroup"> </app-basic-info-form>
+				<hr />
+				<app-address-form-v2
+					[addressFormGroup]="insuranceItemFormGroup.controls.head_quarters"
+					[tittle]="t('headQuarters_address')"></app-address-form-v2>
+				<hr />
+				<app-address-form-v2
+					[addressFormGroup]="insuranceItemFormGroup.controls.business_office"
+					[tittle]="t('business_office_label')"></app-address-form-v2>
+				<hr />
+				<app-address-form-v2
+					[addressFormGroup]="insuranceItemFormGroup.controls.invoice_address"
+					[tittle]="t('invoice_address')"></app-address-form-v2>
+			</ng-container>
+		</section>
+
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+		</ng-template>
+	</div>
+</ng-container>

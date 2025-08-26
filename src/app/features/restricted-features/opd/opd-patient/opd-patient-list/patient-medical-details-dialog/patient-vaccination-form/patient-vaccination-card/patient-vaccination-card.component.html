@@ -1,0 +1,110 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-container *ngIf="formData?.length">
+		<ng-container *ngIf="mode === 'view'; else showLocalData">
+			<div class="space-y-sm">
+				<div class="border border-accent-200 rounded-sm p-sm" *ngFor="let patientVaccinationData of formData">
+					<div class="border-b border-background pb-xs flex justify-between items-center">
+						<div class="flex space-x-sm items-center">
+							<span class="text-label3 text-accent-500">{{ patientVaccinationData.vaccineName | isEmpty }}</span>
+							<span>{{ patientVaccinationData.batchNum | isEmpty }}</span>
+							<app-text-badge> {{ patientVaccinationData.dose | isEmpty }}</app-text-badge>
+						</div>
+					</div>
+
+					<div class="pt-xs">
+						<div class="grid grid-cols-5 gap-sm">
+							<app-text-info [title]="t('Age')">
+								<span class="text-body3 text-accent-500">{{ patientVaccinationData.age | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Date of Vaccination')">
+								<span class="text-body3 text-accent-500">{{
+									patientVaccinationData.vaccinatedAt | commonDate | isEmpty
+								}}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Route')">
+								<span class="text-body3 text-accent-500">{{ patientVaccinationData.vaccinationRoute | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Source')">
+								<span class="text-body3 text-accent-500">{{ patientVaccinationData.vaccinationSource | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Vaccination By')">
+								<span class="text-body3 text-accent-500">{{ patientVaccinationData.vaccinatedBy | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Note')" class="col-span-full">
+								<span class="text-body3 text-accent-500">{{ patientVaccinationData.note | isEmpty }}</span>
+							</app-text-info>
+						</div>
+					</div>
+				</div>
+			</div>
+		</ng-container>
+
+		<ng-template #showLocalData>
+			<div class="space-y-sm">
+				<div
+					class="border border-accent-200 rounded-sm p-sm"
+					*ngFor="let patientVaccinationData of formData; let index = index">
+					<div class="border-b border-background pb-xs flex justify-between items-center">
+						<div class="flex space-x-sm items-center">
+							<span class="text-label3 text-accent-500">{{ patientVaccinationData.vaccineName | isEmpty }}</span>
+							<span>{{ patientVaccinationData.batchNum | isEmpty }}</span>
+							<app-text-badge>{{ patientVaccinationData.dose | isEmpty }}</app-text-badge>
+						</div>
+
+						<div class="flex justify-between gap-xs items-center">
+							<app-button [color]="'accent'" [variant]="'icon'" [matMenuTriggerFor]="menuOptions" [size]="'sm'">
+								<app-icon [icon]="'more'"></app-icon>
+							</app-button>
+							<mat-menu #menuOptions="matMenu">
+								<app-button
+									[variant]="'menuItem'"
+									[size]="'sm'"
+									(clicked)="onEditClicked(index, patientVaccinationData)">
+									<app-icon [icon]="'edit'" [size]="'sm'" class="text-primary-default"></app-icon>
+									<span class="text-accent-500 font-medium">{{ t("Edit") }}</span>
+								</app-button>
+								<app-button [variant]="'menuItem'" [color]="'warn'" [size]="'md'" (clicked)="onDeleteClicked(index)">
+									<app-icon [icon]="'delete'" [size]="'sm'" class="text-primary-default"></app-icon>
+									<span class="text-accent-500 font-medium">{{ t("Delete") }}</span>
+								</app-button>
+							</mat-menu>
+						</div>
+					</div>
+
+					<div class="pt-xs">
+						<div class="grid grid-cols-5 gap-sm">
+							<app-text-info [title]="t('Age')">
+								<span class="text-body3 text-accent-500">{{ patientVaccinationData.age | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Date of Vaccination')">
+								<span class="text-body3 text-accent-500">{{
+									patientVaccinationData.vaccinatedAt | commonDate | isEmpty
+								}}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Route')">
+								<span class="text-body3 text-accent-500">{{ patientVaccinationData.vaccinationRoute | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Source')">
+								<span class="text-body3 text-accent-500">{{ patientVaccinationData.vaccinationSource | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Vaccination By')">
+								<span class="text-body3 text-accent-500">{{ patientVaccinationData.vaccinatedBy | isEmpty }}</span>
+							</app-text-info>
+							<app-text-info [title]="t('Note')" class="col-span-full">
+								<span class="text-body3 text-accent-500">{{ patientVaccinationData.note | isEmpty }}</span>
+							</app-text-info>
+						</div>
+						<app-entity-updated-at-info
+							class="block mt-xs"
+							[borderColor]="'border-transparent'"
+							[isHorizontalSmall]="true"
+							[isVerticalSmall]="true"
+							[updatedAt]="patientVaccinationData.updatedAt"
+							[updatedBy]="patientVaccinationData.updatedBy"></app-entity-updated-at-info>
+					</div>
+				</div>
+			</div>
+		</ng-template>
+		<hr class="gap-primary" />
+	</ng-container>
+</ng-container>

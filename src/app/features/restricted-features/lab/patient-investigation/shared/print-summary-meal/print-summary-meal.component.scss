@@ -1,0 +1,94 @@
+#printable-area-all{
+	display: none;
+}
+
+.print-wrapper {
+	height: -webkit-fill-available;
+	height: 100%;
+	align-items: center;
+
+	.header-content {
+		border-bottom: 1px solid #ebebeb;
+		padding-bottom: 0.25rem;
+	}
+
+	.wrapper-container {
+		background-color: #ebebeb;
+		height: 490px;
+	}
+}
+
+.text-bold {
+	font-weight: 600;
+}
+.printable {
+	background: #fff;
+	border-radius: 8px;
+	padding: 0 !important;
+}
+
+.control-wrapper {
+	background: #fff;
+	height: 489px;
+	ul {
+		li {
+			padding: 0.5rem;
+			color: #252525;
+			margin: 1rem;
+			border-radius: 5px;
+			cursor: pointer;
+		}
+	}
+}
+
+#printable-area {
+	height: 489px;
+  width: 100%;
+	overflow-y: scroll;
+	background-color: #fff;
+	margin: 0 1rem;
+	padding: 0;
+}
+
+@media print {
+	body * {
+		visibility: hidden;
+	}
+	#printable-area .sticker-pain {
+		visibility: visible;
+	}
+	#printable-area {
+		position: absolute;
+		left: 0;
+		top: 0;
+
+    height: 489px;
+		overflow-y: scroll;
+		background-color: #fff;
+		margin: 0 1rem;
+		padding: 0;
+	}
+}
+
+.sticker-pai {
+	align-items: center;
+	height: 120px;
+}
+
+.dialog-actions {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.dialog-actions .align-start {
+  position: absolute;
+  left: 0;
+	padding-left: 1rem;
+}
+
+.dialog-actions .align-end {
+  position: absolute;
+  right: 0;
+	padding-right: 1rem;
+}

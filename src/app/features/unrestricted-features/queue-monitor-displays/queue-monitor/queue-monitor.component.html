@@ -1,0 +1,154 @@
+<ng-container *transloco="let t; read: 'queue'">
+	<div
+		#layoutContainer
+		class="layoutContainer h-auto grid gap-0"
+		[ngClass]="{ 'grid-cols-2': getGridColumnCount() === 2, 'grid-cols-1': getGridColumnCount() === 1 }">
+		<!-- Nurse Section -->
+		<div *ngIf="layoutConfig[layout]?.showNurse" class="bg-beige-100 rounded-lg overflow-hidden">
+			<div class="flex flex-inline justify-between px-6">
+				<h1 class="text-h1 font-semibold text-beige-600">{{ leftMonitor.monitorData.textTitleLeft }}</h1>
+				<img
+					*ngIf="layoutConfig[layout]?.showLogo"
+					src="../../../../../assets/images/register-logo.png"
+					alt="Logo"
+					style="max-width: 200px" />
+			</div>
+			<!-- Current Numbers -->
+			<div
+				[ngClass]="
+					layoutConfig[layout]?.showLogo ? 'grid grid-cols-4 gap-8 mb-6 pl-6' : 'grid grid-cols-2 gap-8 mb-6 pl-6'
+				">
+				<div>
+					<h3 class="text-h3 font-semibold">{{ leftMonitor.monitorData.textNumLeft | isEmpty }}</h3>
+					<span class="text-h1 font-bold text-beige-600">{{ leftMonitor.monitorCall[0]?.qin_num | isEmpty }}</span>
+				</div>
+				<div *ngIf="layoutConfig[layout]?.showServicePoint">
+					<h3 class="text-h3 font-semibold">{{ leftMonitor.monitorData.textCounterLeft | isEmpty }}</h3>
+					<span class="text-h1 font-normal text-beige-600">{{
+						(isCurrentLangEN
+							? leftMonitor.monitorCall[0]?.qus_counter_eng_name
+							: leftMonitor.monitorCall[0]?.qus_counter_thai_name
+						) | isEmpty
+					}}</span>
+				</div>
+			</div>
+			<div [ngClass]="layoutConfig[layout]?.showLogo ? 'grid grid-cols-2 sticky top-[100vh]' : 'sticky top-[100vh]'">
+				<!-- Queue Display -->
+				<div class="grid grid-cols-2 gap-8 pl-6" *ngIf="layoutConfig[layout]?.showQueue">
+					<div class="space-y-3">
+						<div *ngFor="let item of displayedLeftMonitorCall" class="text-h4 text-beige-600">
+							{{ item.qin_num | isEmpty }}
+						</div>
+					</div>
+					<div class="space-y-3" *ngIf="layoutConfig[layout]?.showServicePoint">
+						<div *ngFor="let item of displayedLeftMonitorCall" class="text-h4 text-beige-600 font-normal">
+							{{ (isCurrentLangEN ? item.qus_counter_eng_name : item.qus_counter_thai_name) | isEmpty }}
+						</div>
+					</div>
+				</div>
+
+				<!-- Waiting and On Hold -->
+				<div class="grid grid-cols-2 bg-beige-500 p-4 sticky top-[100vh] h-[50vh]">
+					<div class="overflow-hidden">
+						<h5 class="text-white text-h5">{{ t("Waiting") + "..." }}</h5>
+						<div class="waiting-container" #nurseWaitingContainer>
+							<div
+								class="flex transition-transform duration-500"
+								[style.transform]="'translateX(' + nurseScrollPosition + 'px)'">
+								<div *ngFor="let col of leftWaitColumns; let setIndex = index" class="flex-none min-w-[200px] mr-sm">
+									<div *ngFor="let item of col; let i = index" class="mb-3 text-white text-h5">
+										<span class="text-white">{{ setIndex * itemsPerSet + i + 1 }}.</span>
+										<span class="bg-white rounded px-4 text-h5 text-beige-400 ml-2">{{ item }}</span>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div>
+						<h5 class="text-white text-h5">{{ t("On Hold") + "..." }}.</h5>
+						<div class="grid grid-cols-2 gap-8">
+							<div *ngFor="let col of leftOnHoldColumns">
+								<span *ngFor="let item of col" class="block text-h5 text-white">{{ item }}</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Doctor Section -->
+		<div *ngIf="layoutConfig[layout]?.showDoctor" class="bg-beige-200 rounded-lg overflow-hidden">
+			<!-- <h1 class="text-h1 font-semibold text-beige-600">{{ t("Doctor") }}</h1> -->
+			<div class="flex flex-inline justify-between px-6">
+				<h1 class="text-h1 font-semibold text-beige-600">{{ rightMonitor.monitorData.textTitleRight }}</h1>
+				<img
+					*ngIf="layoutConfig[layout]?.showLogo"
+					src="../../../../../assets/images/register-logo.png"
+					alt="Logo"
+					style="max-width: 200px" />
+			</div>
+			<!-- Current Numbers -->
+			<div
+				[ngClass]="
+					layoutConfig[layout]?.showLogo ? 'grid grid-cols-4 gap-8 mb-6 pl-6' : 'grid grid-cols-2 gap-8 mb-6 pl-6'
+				">
+				<div>
+					<h3 class="text-h3 font-semibold">{{ rightMonitor.monitorData.textNumRight | isEmpty }}</h3>
+					<span class="text-h1 font-bold text-beige-600">{{ rightMonitor.monitorCall[0]?.qin_num | isEmpty }}</span>
+				</div>
+				<div *ngIf="layoutConfig[layout]?.showServicePoint">
+					<h3 class="text-h3 font-semibold">{{ rightMonitor.monitorData.textCounterRight | isEmpty }}</h3>
+					<span class="text-h1 font-normal text-beige-600">{{
+						(isCurrentLangEN
+							? rightMonitor.monitorCall[0]?.qus_counter_eng_name
+							: rightMonitor.monitorCall[0]?.qus_counter_thai_name
+						) | isEmpty
+					}}</span>
+				</div>
+			</div>
+
+			<div [ngClass]="layoutConfig[layout]?.showLogo ? 'grid grid-cols-2 sticky top-[100vh]' : 'sticky top-[100vh]'">
+				<!-- Queue Display -->
+				<div class="grid grid-cols-2 gap-8 pl-6" *ngIf="layoutConfig[layout]?.showQueue">
+					<div class="space-y-3">
+						<div *ngFor="let item of displayedRightMonitorCall" class="text-h4 text-beige-600">
+							{{ item.qin_num | isEmpty }}
+						</div>
+					</div>
+					<div class="space-y-3" *ngIf="layoutConfig[layout]?.showServicePoint">
+						<div *ngFor="let item of displayedRightMonitorCall" class="text-h4 text-beige-600 font-normal">
+							{{ (isCurrentLangEN ? item.qus_counter_eng_name : item.qus_counter_thai_name) | isEmpty }}
+						</div>
+					</div>
+				</div>
+
+				<!-- Waiting and On Hold -->
+				<div class="grid grid-cols-2 bg-beige-600 p-4 h-[50vh]">
+					<div class="overflow-hidden">
+						<h5 class="text-white text-h5">{{ t("Waiting") + "..." }}</h5>
+						<div class="waiting-container" #doctorWaitingContainer>
+							<div
+								class="flex transition-transform duration-500"
+								[style.transform]="'translateX(' + doctorScrollPosition + 'px)'">
+								<div *ngFor="let col of rightWaitColumns; let setIndex = index" class="flex-none min-w-[200px] mr-sm">
+									<div *ngFor="let item of col; let i = index" class="mb-3 text-h5 text-white">
+										<span>{{ setIndex * itemsPerSet + i + 1 }}.</span>
+										<span class="bg-white rounded px-4 text-h5 text-beige-400 ml-2">{{ item }}</span>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div>
+						<h5 class="text-white text-h5">{{ t("On Hold") + "..." }}</h5>
+						<div class="grid grid-cols-2 gap-8">
+							<div *ngFor="let col of rightOnHoldColumns">
+								<span *ngFor="let item of col" class="block text-h5 text-white">{{ item }}</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</ng-container>

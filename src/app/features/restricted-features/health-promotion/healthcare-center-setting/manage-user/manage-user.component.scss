@@ -1,0 +1,11 @@
+::ng-deep {
+	app-manage-user {
+		.td-county,
+    .td-employee-code,
+    .td-employee-name {
+			span[title] {
+				@apply text-ellipsis w-full inline-block overflow-hidden whitespace-nowrap max-w-[440px];
+			}
+		}
+	}
+}

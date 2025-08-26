@@ -1,0 +1,50 @@
+<ng-container *transloco="let t; read: 'checkupProjectSetup'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+    <section class="flex justify-between">
+      <section class="w-fit bg-white mb-4">
+        <app-button [variant]="'stroked'" (clicked)="backToProjectInfo()">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+    </section>
+
+    <section class="overflow-auto" >
+      <section *ngIf="!isLoading; else loader">
+        <section>
+          <app-add-employee [projectId]="projectId"
+            [departmentList]="departmentList"
+            [departmentFilters]="departmentFilters"
+            [positionList]="positionList"
+            [positionFilters]="positionFilters"
+            [cLevelList]="cLevelList"
+            [cLevelFilters]="cLevelFilters"
+            [genderList]="genderList"
+            [medicalPackageId]="medicalPackageId"
+            (packageAdded)="packageAdded()"
+            [medicalPackageDetail]="medicalPackageDetail"
+            [projectDetail]="projectDetail"></app-add-employee>
+        </section>
+      </section>
+
+      <section class="mt-2">
+        <app-list-employee [departmentList]="departmentList"
+        [departmentFilters]="departmentFilters"
+        [positionList]="positionList"
+        [positionFilters]="positionFilters"
+        [cLevelList]="cLevelList"
+        [cLevelFilters]="cLevelFilters"
+        [genderList]="genderList"
+        [reloadListemployees]="reloadListemployees"
+        [medicalPackageId]="medicalPackageId"
+        [projectId]="projectId"
+        [medicalPackageDetail]="medicalPackageDetail" [projectDetail]="projectDetail"></app-list-employee>
+      </section>
+    </section>
+
+    <ng-template #loader>
+      <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+    </ng-template>
+
+  </div>
+</ng-container>

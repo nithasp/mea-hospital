@@ -1,0 +1,167 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-drawer [isDrawerHeader]="false" [classRoot]="'!w-[50%]'" #appointmentItemDrawer [isAutoFocus]="false">
+		<ng-container *ngIf="viewModalData">
+			<div class="col-span-10">
+				<div class="drawer-header">
+					<div class="drawer-title">
+						<div class="flex items-center gap-xs">
+							<p class="text-h5">{{ t("view_details") }}</p>
+						</div>
+					</div>
+          <app-button [classRoot]="'btn-close'" [color]="'warn'" [size]="'sm'" [variant]="'icon'" (clicked)="toggleDrawer()">
+            <app-icon [icon]="'close'" [size]="'xxs'"></app-icon>
+          </app-button>
+				</div>
+				<div class="form-view-drawer">
+					<section class="col-span-2 mt-4">
+						<span class="font-medium mx-2">{{ t("appointment_id") }}&nbsp;:</span>
+						<span>{{ viewModalData.id | isEmpty }}</span>
+					</section>
+					<section>
+						<span class="font-medium mx-2">{{ t("Date :") }}</span>
+						<span>{{ viewModalData.appointment_date | isEmpty }}</span>
+					</section>
+					<section>
+						<span class="font-medium mx-2">{{ t("time") }}&nbsp;:</span>
+						<span
+							>{{ viewModalData.appointment_start_time | isEmpty }} -
+							{{ viewModalData.appointment_end_time | isEmpty }}</span
+						>
+					</section>
+					<section>
+						<span class="font-medium mx-2">{{ t("hospital_clinic") }}&nbsp;:</span>
+						<span>{{ viewModalData.hospital_name | isEmpty }}</span>
+					</section>
+					<section>
+						<span class="font-medium mx-2">{{ t("department") }}&nbsp;:</span>
+						<span>{{ viewModalData.department_name | isEmpty }}</span>
+					</section>
+					<section>
+						<span class="font-medium mx-2">{{ t("nurse_station") }}&nbsp;:</span>
+						<span>{{ viewModalData.station_name | isEmpty }}</span>
+					</section>
+					<section>
+						<span class="font-medium mx-2">{{ t("doctor") }}&nbsp;:</span>
+						<span>{{ viewModalData.doctor_name | isEmpty }}</span>
+					</section>
+					<section class="flex items-center">
+						<span class="font-medium mx-2">{{ t("appointment_type") }}&nbsp;:</span>
+						<app-chip-set
+							[isClickable]="false"
+							[size]="'md'"
+							[status]="'cyan'"
+							[list]="viewModalData.appointment_type.name"
+							[displayedChipCount]="1">
+						</app-chip-set>
+					</section>
+					<section>
+						<span class="font-medium mx-2">{{ t("Source") }}&nbsp;:</span>
+						<span>{{ viewModalData.appointment_source.name | isEmpty }}</span>
+					</section>
+					<section>
+						<span class="font-medium mx-2">{{ t("apt_note") }}&nbsp;:</span>
+						<span>{{ viewModalData.appointment_note | isEmpty }}</span>
+					</section>
+					<section></section>
+					<section>
+						<span class="font-medium mx-2">{{ t("station_contact_number") }}&nbsp;:</span>
+						<span>{{ viewModalData.station_contact_number | isEmpty }}</span>
+					</section>
+					<section>
+						<span class="font-medium mx-2">{{ t("lead_source") }}&nbsp;:</span>
+						<span>{{ viewModalData.lead_source.name | isEmpty }}</span>
+					</section>
+				</div>
+        <hr class="mt-4"/>
+				<div class="drawer-header">
+					<div class="drawer-title">
+						<div class="flex items-center gap-xs">
+							<p class="text-h6 text-primary-default">{{ t("pre_orders") }}:</p>
+						</div>
+					</div>
+				</div>
+        <ng-container *ngIf="!isPatientOrderLoading else placedOrderLoading;">
+        <ng-container *ngIf="isShowPerOrder else showEmptyBlock;">
+        <div class="flex flex-col gap-y-lg  overflow-scroll" >
+          <div class="px-2">
+            <app-radiology-reorder
+
+              *ngIf="!!placedPatientOrderForm.controls.radiology.controls.items.length"
+              [radiologyForm]="placedPatientOrderForm.controls.radiology"
+              [isPreOrder]="true"
+              [mode]="'edit'"
+              [severityList]="severityList"
+              ></app-radiology-reorder>
+          </div>
+
+          <div class="px-2 ">
+            <app-lab-reorder
+              *ngIf="!!placedPatientOrderForm.controls.lab.controls.items.length"
+              [labForm]="placedPatientOrderForm.controls.lab"
+              [mode]="'edit'"
+              [severityList]="severityList"
+              [isPreOrder]="true"
+              [outletsList]="outletsList"
+            ></app-lab-reorder>
+          </div>
+
+          <div class="px-2 ">
+            <app-nutrition-meal-reorder
+              *ngIf="!!placedPatientOrderForm.controls.nutrition.controls.items.length"
+              [nutrionForm]="placedPatientOrderForm.controls.nutrition"
+              [mode]="'edit'"
+              [isPreOrder]="true"
+            ></app-nutrition-meal-reorder>
+          </div>
+
+          <div class="px-2">
+            <app-procedure-reorder
+              *ngIf="!!placedPatientOrderForm.controls.procedure.controls.items.length"
+              [procedureForm]="placedPatientOrderForm.controls.procedure"
+              [mode]="'edit'"
+              [severityList]="severityList"
+              [masterTypes]="masterTypes"
+              [isPreOrder]="true"
+              [staffTypes]="staffTypes"></app-procedure-reorder>
+          </div>
+
+          <div class="px-2 ">
+            <app-supply-reorder
+              *ngIf="!!placedPatientOrderForm.controls.supply.controls.items.length"
+              [supplyForm]="placedPatientOrderForm.controls.supply"
+              [mode]="'edit'"
+              [isPreOrder]="true"
+              [outletsList]="outletsList"
+           ></app-supply-reorder>
+          </div>
+
+          <div class="px-2 ">
+            <app-medication-reorder
+              *ngIf="!!placedPatientOrderForm.controls.medication.controls.items.length"
+              [medicationForm]="placedPatientOrderForm.controls.medication"
+              [mode]="'edit'"
+              [isPreOrder]="true"
+              [outletsList]="outletsList"
+            ></app-medication-reorder>
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #showEmptyBlock>
+        <app-block-empty
+        [isDefault]="false"
+        [description]="
+          t('no_orders_placed')
+        "></app-block-empty>
+      </ng-template>
+      </ng-container>
+        <ng-template #placedOrderLoading>
+          <app-loader-content [isLoading]="true" class="min-h-[270px]"></app-loader-content>
+        </ng-template>
+				<app-update-at-info-v2
+					[updatedAt]="viewModalData.updated_at"
+					[updatedBy]="viewModalData.updated_by_name"
+					[border]="'border-t'"></app-update-at-info-v2>
+			</div>
+		</ng-container>
+	</app-drawer>
+</ng-container>

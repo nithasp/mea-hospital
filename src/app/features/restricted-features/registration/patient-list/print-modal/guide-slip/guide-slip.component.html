@@ -1,0 +1,477 @@
+<ng-container *ngFor="let visit of patientAppointments">
+	<!DOCTYPE html>
+	<html lang="en" *transloco="let t; read: 'registration'">
+		<head>
+			<meta charset="UTF-8" />
+			<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+			<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+			<title>{{ t("Document") }}</title>
+		</head>
+		<style>
+			@page {
+				margin: 2mm;
+			}
+
+			@media screen {
+				body {
+					width: 417px;
+					max-width: 417px;
+					margin: 0 auto;
+				}
+
+				.page-footer {
+					/* position: fixed; */
+					bottom: 90px;
+					width: 400px;
+				}
+			}
+
+			html,
+			body {
+				height: 100%;
+				padding-bottom: 5px;
+			}
+
+			@media print {
+				body {
+					margin: 0 auto;
+				}
+
+				.page-footer {
+					/* position: fixed; */
+					bottom: 0;
+					width: 100%;
+					background: #fff;
+					bottom: 0;
+					width: 400px;
+					max-width: 400px;
+				}
+
+				.display-table-header-group {
+					display: table-header-group;
+				}
+
+				.page-break {
+					page-break-after: always;
+				}
+			}
+		</style>
+		<body style="background-color: #ffff; color: #000">
+			<div style="height: 100%">
+				<span
+					style="
+						font-family: 'IBM Plex Sans Thai', sans-serif;
+						display: grid;
+						grid-template-rows: 1fr auto;
+						height: 100%;
+					">
+					<!-- Content Block -->
+					<div class="page-content">
+						<table cellpadding="3" style="border-collapse: collapse; width: 100%; padding: 0; table-layout: fixed">
+							<tbody>
+								<tr>
+									<td>
+										<div class="">
+											<div style="padding: 0 10px; align-items: center; justify-content: space-between; display: flex">
+												<div class="">
+													<!--												<app-qr-code [qrData]="patientInfo.patientId"></app-qr-code>-->
+													<img alt="logo" src="/assets/images/pat-rangsit-hospital.png" style="width: 83px" />
+													<div style="font-size: 15px; font-weight: 700">{{ t("Patient Guide Slip") }}</div>
+													<div style="font-weight: 400; font-size: 9px">{{ t("OPD of MEA") }}</div>
+												</div>
+												<div style="display: flex; gap: 25px">
+													<div style="text-align: center">
+														<app-qr-code [width]="58" [qrData]="visit.patientId"></app-qr-code>
+														<div style="font-size: 7px; margin-top: 3px">{{ t("HN") }} {{ visit.patientId }}</div>
+													</div>
+													<div style="text-align: center">
+														<app-qr-code [width]="58" [qrData]="visit.visitNumber"></app-qr-code>
+														<div style="font-size: 7px; margin-top: 3px">{{ t("VN") }} {{ visit.visitNumber }}</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</td>
+								</tr>
+								<tr>
+									<td>
+										<div style="overflow: hidden; margin-top: 5px">
+											<table
+												cellpadding="1"
+												style="border-collapse: collapse; width: 100%; padding: 0; table-layout: fixed">
+												<tbody class="" style="border-bottom: 0.5px solid #bdbdbd; border-top: 0.5px solid #bdbdbd">
+													<tr>
+														<td colspan="5">
+															<table style="width: 100%">
+																<tbody>
+																	<tr>
+																		<td style="padding: 6px 0px">
+																			<div class="" style="align-items: start; display: flex">
+																				<div>
+																					<div
+																						class="profile-pic-wrapper"
+																						style="
+																							height: 72px;
+																							width: 58px;
+																							overflow: hidden;
+																							border: 2px solid #c3c3c3;
+																						">
+																						<app-person
+																							*ngIf="!visit.patientData?.avatarSrc"
+																							[displayType]="'image'"
+																							[avatarSize]="'xxl'"
+																							[isRounded]="false"
+																							[data]="visit.patientData"></app-person>
+																						<img
+																							*ngIf="visit.patientData?.avatarSrc"
+																							[src]="visit.patientData.avatarSrc"
+																							alt="user-profile"
+																							style="height: 100%; width: 100%" />
+																					</div>
+																				</div>
+																				<div style="display: flex; flex-grow: 1; flex-direction: column; gap: 10px">
+																					<div class="" style="padding: 0 10px">
+																						<div
+																							class=""
+																							style="justify-content: space-between; font-size: 11px; display: flex">
+																							<span class="" style="font-weight: 700; flex-basis: 100%">
+																								<app-person
+																									[nameDisplayType]="'firstLastName'"
+																									[data]="visit?.patientData"></app-person
+																							></span>
+																						</div>
+																					</div>
+																					<div style="display: flex">
+																						<div class="" style="flex-grow: 1; flex-basis: 50%">
+																							<div class="" style="padding: 0 10px; font-size: 7px">
+																								<div
+																									class=""
+																									style="padding: 0px 0; justify-content: space-between; display: flex">
+																									<span class="" style="flex-basis: 25%">{{ t("HN") }}</span>
+																									<span
+																										class=""
+																										style="text-align: right; font-weight: 500; flex-basis: 75%">
+																										{{ visit.patientId }}</span
+																									>
+																								</div>
+																							</div>
+																							<div class="" style="padding: 0 10px; font-size: 7px">
+																								<div
+																									class=""
+																									style="padding: 0px 0; justify-content: space-between; display: flex">
+																									<span class="" style="flex-basis: 25%">{{ t("VN") }} </span>
+																									<span
+																										class=""
+																										style="text-align: right; font-weight: 500; flex-basis: 75%">
+																										<span style="display: flex; justify-content: end; gap: 5px">
+																											{{ visit.visitNumber }}
+																										</span>
+																									</span>
+																								</div>
+																							</div>
+																							<div class="" style="padding: 0 10px; font-size: 7px">
+																								<div
+																									class=""
+																									style="padding: 0px 0; justify-content: space-between; display: flex">
+																									<span class="" style="flex-basis: 25%">{{ t("Payer Type") }}</span>
+																									<span
+																										class=""
+																										style="text-align: right; font-weight: 500; flex-basis: 75%">
+																										<ng-container *ngIf="visit.paymentMethods && visit.paymentMethods.length === 1">
+																											{{ t("Self Pay") }}
+																										</ng-container>
+																										{{ visit.plansList?.join(",") }}</span
+																									>
+																								</div>
+																							</div>
+																						</div>
+																						<div
+																							class=""
+																							style="border-left: 1px solid #bdbdbd; padding: 0 10px; flex-basis: 50%">
+																							<div
+																								class=""
+																								style="
+																									padding: 0px 0;
+																									justify-content: space-between;
+																									display: flex;
+																									font-size: 7px;
+																								">
+																								<span class="" style="flex-basis: 50%">{{
+																									t("Appointment Date")
+																								}}</span>
+																								<span
+																									class=""
+																									style="text-align: right; font-weight: 500; flex-basis: 50%"
+																									>{{ visit.bookedDatetime | commonDate : "dd-MM-yyyy" }}</span
+																								>
+																							</div>
+																							<div
+																								class=""
+																								style="
+																									padding: 0px 0;
+																									justify-content: space-between;
+																									display: flex;
+																									font-size: 7px;
+																								">
+																								<span class="" style="flex-basis: 50%">{{
+																									t("Appointment Time")
+																								}}</span>
+																								<span
+																									class=""
+																									style="text-align: right; font-weight: 500; flex-basis: 50%"
+																									>{{ visit.bookedDatetime | commonDate : "HH:mm:ss" }}</span
+																								>
+																							</div>
+																							<div
+																								class=""
+																								style="
+																									padding: 0px 0;
+																									justify-content: space-between;
+																									display: flex;
+																									font-size: 7px;
+																								">
+																								<span class="" style="flex-basis: 50%; white-space: nowrap">{{
+																									t("Medical Record Location")
+																								}}</span>
+																								<span
+																									class=""
+																									style="text-align: right; font-weight: 500; flex-basis: 50%"
+																									>{{ visit.nurseStationValue }}</span
+																								>
+																							</div>
+																						</div>
+																					</div>
+																				</div>
+																			</div>
+																		</td>
+																	</tr>
+																</tbody>
+															</table>
+														</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+									</td>
+								</tr>
+
+								<tr>
+									<td>
+										<div style="overflow: hidden; margin-top: 5px">
+											<table
+												cellpadding="1"
+												style="border-collapse: collapse; width: 100%; padding: 0; table-layout: fixed">
+												<tbody class="">
+													<tr>
+														<td colspan="5">
+															<table style="width: 100%">
+																<tbody>
+																	<!--<tr>
+																		<td
+																			style="
+																				padding: 3px 10px;
+																				font-size: 7px;
+																				font-weight: 500;
+																				background-color: #ebebeb;
+																			">
+																			<div style="display: flex; gap: 6px">
+																				&lt;!&ndash;<span
+																					style="
+																						border-right: 0.5px solid #bdbdbd;
+																						padding-right: 5px;
+																						font-weight: 600;
+																					"
+																					>Visit &nbsp; &nbsp;#1
+																				</span>&ndash;&gt;
+																				<span>VN &nbsp; &nbsp; 660426085727</span>
+																			</div>
+																		</td>
+																	</tr>-->
+
+																	<tr>
+																		<td style="padding: 6px 7px">
+																			<div style="font-weight: 700; font-size: 7px">{{ t("To-do List") }}</div>
+																			<div
+																				style="
+																					border-radius: 4px;
+																					padding: 2px 6px;
+																					border: 1px solid #bdbdbd;
+																					margin-top: 6px;
+																				">
+																				<div style="display: flex; justify-content: space-between; align-items: center">
+																					<div>
+																						<span
+																							style="
+																								font-size: 9px;
+																								font-weight: 700;
+																								border-right: 0.5px solid #bdbdbd;
+																								padding-right: 7px;
+																							"
+																							>#1</span
+																						>
+																					</div>
+																					<div
+																						style="
+																							font-size: 7px;
+																							display: flex;
+																							flex-basis: 290px;
+																							justify-content: space-between;
+																						">
+																						<div style="display: flex; flex-direction: column">
+																							<span>{{ t("Department") }}</span>
+																							<span style="font-weight: 600">{{ visit.deptName }}</span>
+																						</div>
+																						<div style="display: flex; flex-direction: column">
+																							<span>{{ t("Station") }}</span>
+																							<span style="font-weight: 600">{{ visit.nurseStationValue }}</span>
+																						</div>
+																						<div style="display: flex; flex-direction: column">
+																							<span>{{ t("Doctor") }}</span>
+																							<span style="font-weight: 600">
+																								<app-person [data]="visit.doctor"> </app-person>
+																							</span>
+																						</div>
+																					</div>
+																					<div
+																						style="
+																							border: 0.5px solid #bdbdbd;
+																							height: 18px;
+																							width: 36px;
+																							border-radius: 4px;
+																						">
+																						<span></span>
+																					</div>
+																				</div>
+																			</div>
+																		</td>
+																	</tr>
+																</tbody>
+															</table>
+														</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<!-- Footer Block -->
+					<div class="page-footer">
+						<table cellpadding="1" style="border-collapse: collapse; width: 100%; padding: 0; table-layout: fixed">
+							<tbody class="" style="border-top: 0.5px dotted #bdbdbd">
+								<tr>
+									<td colspan="5">
+										<table style="width: 100%">
+											<tbody>
+												<tr>
+													<td style="padding: 6px 0px">
+														<div class="" style="align-items: start; display: flex">
+															<div style="border-right: 0.5px solid #bdbdbd; padding-right: 6px">
+																<div style="text-align: center">
+																	<!--																<app-qr-code [qrData]="patientInfo.patientId"></app-qr-code>-->
+																	<app-qr-code [width]="58" [qrData]="visit.visitNumber"></app-qr-code>
+																	<div style="font-size: 7px; margin-top: 3px">
+																		{{ t("VN") }} {{ visit.visitNumber }}
+																	</div>
+																</div>
+															</div>
+															<div style="display: flex; flex-grow: 1; flex-direction: column; gap: 10px">
+																<div class="" style="padding: 0 10px">
+																	<div class="" style="justify-content: space-between; font-size: 11px; display: flex">
+																		<span class="" style="font-weight: 700; flex-basis: 100%">
+																			<app-person
+																				[nameDisplayType]="'firstLastName'"
+																				[data]="visit?.patientData"></app-person
+																		></span>
+																	</div>
+																</div>
+																<div style="display: flex">
+																	<div class="" style="flex-grow: 1">
+																		<div class="" style="padding: 0 10px; font-size: 7px">
+																			<div
+																				class=""
+																				style="padding: 0px 0; justify-content: space-between; display: flex">
+																				<span class="" style="flex-basis: 50%">{{ t("HN") }}</span>
+																				<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%">
+																					{{ visit.patientId }}</span
+																				>
+																			</div>
+																		</div>
+																		<div class="" style="padding: 0 10px; font-size: 7px">
+																			<div
+																				class=""
+																				style="padding: 0px 0; justify-content: space-between; display: flex">
+																				<span class="" style="flex-basis: 50%">{{ t("VN") }} </span>
+																				<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%">
+																					<span style="display: flex; justify-content: end; gap: 5px">
+																						{{ visit.visitNumber }}
+																					</span>
+																				</span>
+																			</div>
+																		</div>
+																	</div>
+																	<div
+																		class=""
+																		style="border-left: 1px solid #bdbdbd; padding: 0 10px; flex-basis: 50%">
+																		<div
+																			class=""
+																			style="
+																				padding: 0px 0;
+																				justify-content: space-between;
+																				display: flex;
+																				font-size: 7px;
+																			">
+																			<span class="" style="flex-basis: 50%">{{ t("Appointment Date") }}</span>
+																			<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%">{{
+																				visit.bookedDatetime | commonDate : "dd-MM-yyyy"
+																			}}</span>
+																		</div>
+																		<div
+																			class=""
+																			style="
+																				padding: 0px 0;
+																				justify-content: space-between;
+																				display: flex;
+																				font-size: 7px;
+																			">
+																			<span class="" style="flex-basis: 50%">{{ t("Payer Type") }}</span>
+																			<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%"
+																				><ng-container *ngIf="visit.paymentMethods && visit.paymentMethods.length === 1">
+																					{{ t("Self Pay") }}
+																				</ng-container>
+																				{{ visit.plansList?.join(",") }}</span
+																			>
+																		</div>
+																	</div>
+																</div>
+																<div class="" style="padding: 0 10px">
+																	<div class="" style="text-align: right; font-size: 7px; display: flex">
+																		<span
+																			class=""
+																			style="flex-basis: 100%; display: flex; font-weight: 400; justify-content: end">
+																			{{ t("Latest Update") }}
+																			<span style="font-weight: 500">
+																				&nbsp; {{ visit.updatedAt | commonDate : "dd-MM-yyyy" }}
+																			</span></span
+																		>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</td>
+												</tr>
+											</tbody>
+										</table>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</span>
+			</div>
+		</body>
+	</html>
+</ng-container>

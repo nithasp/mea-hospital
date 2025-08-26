@@ -1,0 +1,136 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Requisition Report") }}</span>
+		</app-header>
+
+		<app-page>
+			<app-error-handler>
+				<app-card [classRoot]="'card-table'">
+					<div class="report-content">
+						<div class="layout">
+							<div class="flex items-baseline justify-center mb-3 mt-3">
+								<strong class="text-accent-500">ออกรายงานสรุปรายการเบิก</strong>
+							</div>
+							<form [formGroup]="formGroup">
+								<div class="grid grid-cols-2 gap-sm">
+									<app-select
+										[control]="formGroup.controls.format"
+										[isAsyncData]="false"
+										[isSearchable]="true"
+										[label]="'ประเภทรายงาน *'"
+										[options]="reportFormatOptions"
+										[placeholder]="'ประเภทรายงาน *'"
+										class="col-span-2">
+									</app-select>
+
+									<app-input-date
+										[maxDate]="formGroup.controls.end_date.value"
+										[control]="formGroup.controls.start_date"
+										[label]="'ตั้งแต่วันที่'"
+										[errorRequired]="'Date is required'"
+										[placeholder]="'ตั้งแต่วันที่'"></app-input-date>
+									<app-input-date
+										[minDate]="formGroup.controls.start_date.value"
+										[control]="formGroup.controls.end_date"
+										[label]="'ถึงวันที่'"
+										[errorRequired]="'Date is required'"
+										[placeholder]="'ถึงวันที่'"></app-input-date>
+
+									<!-- // NOTE: BE need to hide this option but it's required, so sent all as mock -->
+									<!-- <app-input-checkbox
+										[control]="formGroup.controls.all_division"
+										[color]="'primary'"
+										(selectionChanged)="updateAllDivisionValue($event)"
+										[label]="'เลือกฝ่าย/สังกัดทั้งหมด'"></app-input-checkbox>
+									<app-select
+										[control]="formGroup.controls.division"
+										[chipData]="formGroup.controls.divisionChips.value"
+										(selectionChanged)="setChipDivision($event)"
+										[isAsyncData]="false"
+										[isSearchable]="true"
+										[isRequired]="true"
+										[label]="'ฝ่าย/สังกัด'"
+										[options]="divisionOptions"
+										[isChipVisible]="true"
+										[placeholder]="'ฝ่าย/สังกัด'"
+										[isMultiple]="true"
+										class="col-span-2">
+									</app-select> -->
+
+									<!-- // NOTE: BE need to hide this option -->
+									<!-- <app-select
+										[control]="formGroup.controls.referralTypes"
+										[isDisabled]="disableTypeOptions"
+										[isAsyncData]="false"
+										[label]="'ประเภทผู้ป่วย'"
+										[isMultiple]="true"
+										[isChipVisible]="true"
+										(selectionChanged)="setChipReferralTypes($event)"
+										[chipData]="referralTypesChip"
+										[options]="referralTypeOptions"
+										class="w-full"
+										[placeholder]="'ประเภทผู้ป่วย'"></app-select> -->
+
+									<!-- // NOTE: BE need to hide this option but it's required, so sent all as mock -->
+									<!-- <app-select
+										[control]="formGroup.controls.permissionTypes"
+										[isDisabled]="disableTypeOptions"
+										[isAsyncData]="false"
+										[label]="'ประเภทสิทธิ'"
+										[isMultiple]="true"
+										[isChipVisible]="true"
+										(selectionChanged)="setChipPermissionTypes($event)"
+										[chipData]="permissionTypesChip"
+										[options]="permissionTypeOptions"
+										class="w-full"
+										[placeholder]="'ประเภทสิทธิ'"></app-select> -->
+
+									<!-- // NOTE: BE need to hide this option -->
+									<!-- <app-select
+										[control]="formGroup.controls.referralTypes"
+										[isDisabled]="disableTypeOptions"
+										[isAsyncData]="false"
+										[label]="'ประเภทสถานพยาบาล'"
+										[isMultiple]="true"
+										[isChipVisible]="true"
+										(selectionChanged)="setChipReferralTypes($event)"
+										[chipData]="referralTypesChip"
+										[options]="referralTypeOptions"
+										class="w-full"
+										[placeholder]="'ประเภทสถานพยาบาล'"></app-select>
+									<app-select
+										[control]="formGroup.controls.permissionTypes"
+										[isDisabled]="disableTypeOptions"
+										[isAsyncData]="false"
+										[label]="'สาเหตุการไปรักษา'"
+										[isMultiple]="true"
+										[isChipVisible]="true"
+										(selectionChanged)="setChipPermissionTypes($event)"
+										[chipData]="permissionTypesChip"
+										[options]="permissionTypeOptions"
+										class="w-full"
+										[placeholder]="'สาเหตุการไปรักษา'"></app-select>
+									<app-input-checkbox
+										[control]="formGroup.controls.permissionTypes"
+										[color]="'primary'"
+										[isChecked]="false"
+										class="col-span-2"
+										[label]="'เรียกข้อมูลตามรหัสโรค'"></app-input-checkbox> -->
+								</div>
+								<div class="flex justify-end gap-cta">
+									<app-button [color]="'accent'" (clicked)="cancelHandler()">
+										<span>{{ t("Cancel") }}</span>
+									</app-button>
+									<app-button (clicked)="submitHandler()">
+										<span>{{ t("Print Report") }}</span>
+									</app-button>
+								</div>
+							</form>
+						</div>
+					</div>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

@@ -1,0 +1,95 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-dialog [templateContent]="content" [title]="t('transaction_History')" [isTitleWithIcon]="true"
+    [showTitleIcon]="false">
+  </app-dialog>
+
+  <ng-template #content>
+    <app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+      <ng-container *ngIf="!isLoading(); else loading">
+        <div class="w-full">
+          <app-table-base
+            [columns]="['', t('transaction_date'), t('cashier_name_header'), t('payment_area'), t('transaction_type'), t('reference_no'), t('status'), t('action')]"
+            [elementId]="'transaction-history-table'" [classRoot]="'basic-table'" [isBorder]="true">
+            <ng-container *ngFor="let item of transactionHistoryList()">
+              <tr class="hover:!bg-transparent">
+                <td
+                  class="!p-0 w-6 {{ item.outstandingStatus === OutstandingStatusEnum.MERGEBILL ? 'bg-accent-100' : ''}}"
+                  [attr.rowspan]="item.transactionType.length">
+                  <ng-container *ngIf="item.outstandingStatus === OutstandingStatusEnum.MERGEBILL">
+                    <div class="bg-accent-100 p-1 rotate-180 text-label4"
+                      style="writing-mode: vertical-lr; text-orientation: mixed;">
+                      {{ t("merge_bill") }}
+                    </div>
+                  </ng-container>
+                </td>
+                <td [attr.rowspan]="item.transactionType.length">
+                  {{ item.transactionDate | isEmpty }}
+                </td>
+                <td [attr.rowspan]="item.transactionType.length">
+                  {{ item.cashierName | isEmpty }}
+                </td>
+                <td [attr.rowspan]="item.transactionType.length">
+                  {{ item.paymentArea | isEmpty }}
+                </td>
+                <td>
+                  {{ item.transactionType[0] | isEmpty }}
+                </td>
+                <td>
+                  {{ item.referenceNo[0] | isEmpty }}
+                </td>
+                <td [attr.rowspan]="item.transactionType.length">
+                  <ng-container [ngSwitch]="item.status">
+                    <ng-container *ngSwitchCase="'Reconcile'">
+                      <app-chip-set [list]="item.status" [size]="'md'" [status]="'error'" [iconSuffix]="'info'"
+                        [popoverTriggerFor]="popoverReconceileReason"></app-chip-set>
+                      <app-popover #popoverReconceileReason="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'"
+                        [customClass]="'w-max'">
+                        <div class="bg-accent-600 px-2 py-1.5 rounded-xxs flex flex-col text-white text-label3">
+                          <span class="whitespace-nowrap">
+                            {{ t("reconcile_by") + " " + item.reconcileReason?.reconcileBy + " " + t("on") + " " +
+                            item.reconcileReason?.reconcileDate }}
+                          </span>
+                          <span class="whitespace-nowrap">
+                            {{ t("reason") + " : " + item.reconcileReason?.reconcileReason }}
+                          </span>
+                        </div>
+                      </app-popover>
+                    </ng-container>
+                    <ng-container *ngSwitchDefault>
+                      <app-chip-set [list]="item.status" [size]="'md'" [status]="'success'"></app-chip-set>
+                    </ng-container>
+                  </ng-container>
+
+                  <!-- <app-text-badge [status]="item.status === 'Reconcile' ? 'error' : 'success'"
+                    [tooltip]="item.status === 'Reconcile' ? (item.reconcileReason | isEmpty) : ''">
+                    <span class="text-label3"> {{ item.status }} </span>
+                  </app-text-badge> -->
+                </td>
+                <td [attr.rowspan]="item.transactionType.length">
+                  <app-button *ngIf="item.status !== 'Reconcile'" [size]="'sm'" (clicked)="openBilPaymentPage(item)">
+                    <span>{{ t("view") }}</span>
+                    <app-icon [icon]="'arrow-outward'" [size]="'xs'"></app-icon>
+                  </app-button>
+                </td>
+              </tr>
+
+              <ng-container *ngFor="let data of [].constructor(item.transactionType.length - 1); let index = index">
+                <tr class="hover:!bg-transparent">
+                  <td class="hidden"></td>
+                  <td>{{ item.transactionType[index + 1] | isEmpty }} </td>
+                  <td>{{ item.referenceNo[index + 1] | isEmpty }}</td>
+                </tr>
+              </ng-container>
+            </ng-container>
+          </app-table-base>
+        </div>
+      </ng-container>
+    </app-error-handler>
+  </ng-template>
+
+  <ng-template #loading>
+    <div class="min-h-[220px] w-full flex items-center">
+      <app-loader-content [isLoading]="true"></app-loader-content>
+    </div>
+  </ng-template>
+</ng-container>

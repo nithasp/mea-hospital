@@ -1,0 +1,7 @@
+mat-tab-group {
+	background-color: white;
+}
+
+.no-padding-body ::ng-deep .mat-mdc-tab-body-content {
+	padding: 0 !important;
+}

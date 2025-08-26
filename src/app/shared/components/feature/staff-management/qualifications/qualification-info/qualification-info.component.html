@@ -1,0 +1,41 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-staff-wrapper>
+		<div class="flex flex-col gap-md">
+			<ng-container *ngIf="!isLoading; else loader">
+				<app-card [classRoot]="'flex flex-col card-overflow-header'">
+					<app-qualification-block
+						[savedQualifications]="staffQualificationData?.qualifications || []"
+						[organizationId]="companyDetails.idUlid"
+						[staffId]="staffId"></app-qualification-block>
+				</app-card>
+
+				<app-card [classRoot]="'flex flex-col card-overflow-header'">
+					<app-certificate-block
+						[organizationId]="companyDetails.idUlid"
+						[savedCertificates]="staffQualificationData?.certificates || []"
+						[staffId]="staffId"></app-certificate-block>
+				</app-card>
+
+				<div class="flex justify-end space-x-sm">
+					<app-button [variant]="'basic'" routerLink="../doctor">
+						<app-icon [icon]="'cancel'"></app-icon>
+						<span>{{ t("Cancel") }}</span>
+					</app-button>
+					<app-button [variant]="'stroked'" routerLink="../identification">
+						<app-icon [icon]="'arrow-left'"></app-icon>
+						<span>{{ t("Back") }}</span>
+					</app-button>
+					<app-button (clicked)="saveData()" [isDisabled]="isSubmitting" [isLoading]="isSubmitting" [variant]="'flat'">
+						<span>{{ t("Next") }}</span>
+						<app-icon [icon]="'arrow-right'"></app-icon>
+					</app-button>
+				</div>
+			</ng-container>
+		</div>
+		<ng-template #loader>
+			<app-card [classRoot]="'flex flex-col card-overflow-header'">
+				<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+			</app-card>
+		</ng-template>
+	</app-staff-wrapper>
+</ng-container>

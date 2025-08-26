@@ -1,0 +1,279 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+	<app-error-handler (reloadPage)="loadAdmitRequestList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<!-- <div class="p-2">
+        <app-tab-links [appearance]="'block'">
+          <ng-container *ngFor="let item of listingTabList">
+            <app-tab-link [link]="item.path" [icon]="item.icon">
+              <span>{{ t(item.tabName) }}</span>
+            </app-tab-link>
+          </ng-container>
+        </app-tab-links>
+      </div> -->
+
+			<div class="card-top-bar">
+				<div class="flex items-center gap-xs">
+					<app-page-filters-compact
+						[refreshPage]="true"
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						(filtersChanged)="handleFilters($event)"
+						(filtersEmpty)="isFilterEmpty = $event"
+						(resetted)="pageFilterReset($event)"
+						[listingTileEnum]="listingTileEnum.ADMISSION_CENTER_PENDING_ADMIT_REQUEST"></app-page-filters-compact>
+
+					<app-select
+						#nurseStation
+						class="w-40 ml-2"
+						[isSubscript]="false"
+						[isAsyncData]="true"
+						[isMultiple]="false"
+						[control]="filterNurseStationControl"
+						[apiCall]="nurseStationListApi"
+						(selectionChanged)="selectStationChange($event)"
+						[label]="t('station')"
+						[placeholder]="t('station')">
+					</app-select>
+				</div>
+				<div class="card-cta">
+					<app-button [classRoot]="'btn-icon'" [color]="'accent'" [size]="'md'" (clicked)="openScanPatientDialog()">
+						<app-icon [icon]="'barcode-scanner'"></app-icon>
+					</app-button>
+
+					<app-button [color]="'accent'" (clicked)="openAddUpdateAdmitRequestDialog()">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("add_new") }}</span>
+					</app-button>
+				</div>
+			</div>
+
+			<app-generic-table
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[length]="totalItems"
+				[data]="admitRequestListData"
+				[columns]="columns"
+				[isFilterEmpty]="isFilterEmpty"
+				[pageIndex]="pageNumber - 1"
+				[showToolbar]="true"
+				[isResultItemCountVisible]="true"
+				[showToolbar]="true"
+				[columnHideable]="true"
+				[columnSortable]="true"
+				[columnPinnable]="false"
+				[showColumnMenuHeader]="true"
+				[columnChangeType]="'submit'"
+				[columnMenuHeaderText]="t('customize_table')"
+				[headerTemplateCloseIcon]="'cross'"
+				[headerTemplateCloseIconColor]="'accent'"
+				[showColumnMenuFooter]="true"
+				[checkboxPosition]="'end'"
+				[isLoading]="isLoading || isEnumLoading"
+				[isRowHover]="true">
+			</app-generic-table>
+
+			<ng-template #profilePicTemplate let-col="colDef" let-index="index" let-row>
+				<app-avatar
+					[classRoot]="'border border-accent-200'"
+					[initials]="row.patient_name?.charAt(0)"
+					[size]="'md'"
+					[src]="row.patient_details.profilePicPath"
+					[isRounded]="true">
+				</app-avatar>
+			</ng-template>
+
+			<ng-template #pendingStatus let-label="label" let-isChecked="isChecked">
+				<div class="flex mb-2" *ngIf="isChecked">
+					<app-select
+						*ngIf="label === admitRequestStatusEnum.PENDING"
+						class="w-full ml-2"
+						[isSubscript]="false"
+						[isAsyncData]="true"
+						[isMultiple]="true"
+						[isV2Apis]="true"
+						[isSearchable]="true"
+						(selectionChanged)="selectingPreferredWard($event)"
+						[pageConfigV2]="wardSelectedPageConfig"
+						[apiCallV2]="wardListApi"
+						[label]="t('preferred_ward')"
+						[placeholder]="t('preferred_ward')">
+					</app-select>
+					<app-select
+						*ngIf="[admitRequestStatusEnum.BOOKED_BED, admitRequestStatusEnum.COMPLETED].includes(label)"
+						class="w-full ml-2"
+						[isSubscript]="false"
+						[isAsyncData]="true"
+						[isMultiple]="true"
+						[isV2Apis]="true"
+						[isSearchable]="true"
+						(selectionChanged)="selectingWard($event)"
+						[pageConfigV2]="wardSelectedPageConfig"
+						[apiCallV2]="wardListApi"
+						[label]="t('ward')"
+						[placeholder]="t('ward')">
+					</app-select>
+					<app-select
+						*ngIf="[admitRequestStatusEnum.CANCELLED].includes(label)"
+						class="w-full ml-2"
+						[isSubscript]="false"
+						[isAsyncData]="true"
+						[isMultiple]="true"
+						[isV2Apis]="true"
+						[isSearchable]="true"
+						(selectionChanged)="selectingWardCancel($event)"
+						[pageConfigV2]="wardSelectedPageConfig"
+						[apiCallV2]="wardListApi"
+						[label]="t('preferred_ward') + ' / ' + t('ward')"
+						[placeholder]="t('preferred_ward') + ' / ' + t('ward')">
+					</app-select>
+				</div>
+			</ng-template>
+
+			<ng-template #ward let-col="colDef" let-index="index" let-row>
+				<!-- ?assume roomType same as interface of chipset -->
+				<app-chip-set
+					[list]="getWardListByStatus(row)"
+					[size]="'md'"
+					[variant]="'basic'"
+					[isClickable]="false"></app-chip-set>
+
+			</ng-template>
+
+			<ng-template #admitTypeTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-set
+					[size]="'md'"
+					[list]="row.admit_type.name"
+					[status]="
+						row.admit_type.name == admitRequestTypeEnum.DIRECT_ADMISSION ? statusEnum.primary : statusEnum.purple
+					"
+					[isClickable]="false">
+				</app-chip-set>
+			</ng-template>
+
+			<ng-template #severityTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-set
+					[size]="'md'"
+					[iconPrefix]="row.severity_status.name == admitRequestSeverityEnum.NORMAL ? 'priority-normal' : 'drop-up'"
+					[list]="row.severity_status.name"
+					[status]="
+						row.severity_status.name == admitRequestSeverityEnum.NORMAL ? statusEnum.success : statusEnum.yellow
+					"
+					[isClickable]="false">
+				</app-chip-set>
+			</ng-template>
+
+			<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip
+					[size]="'md'"
+					[status]="statusForAdmitStatus.get(row.admit_status.name) ?? 'primary'"
+					[iconSuffix]="row.admit_status.name === admitRequestStatusEnum.CANCELLED ? 'info' : ''"
+					[iconSuffixMessage]="generateSuffixMessage(row)"
+					[isClickable]="false">
+					<span>
+						{{ row.admit_status.name }}
+					</span>
+				</app-chip>
+			</ng-template>
+
+			<ng-template #patientNameTemplate let-col="colDef" let-index="index" let-row>
+				<app-person [data]="row.patient_details" ></app-person>
+			</ng-template>
+
+			<ng-template #pendingActionTemplate let-col="colDef" let-index="index" let-row>
+				<div class="table-cta items-center">
+					<app-button
+						[variant]="'icon'"
+						[color]="'primary'"
+						[size]="'sm'"
+						[classRoot]="'w-1/5'"
+						(clicked)="routeToDetailPage(row)">
+						<app-icon [icon]="'eye-open'"></app-icon>
+					</app-button>
+					<div class="flex gap-xs w-4/5" *ngIf="!row.patient_status; else verifiedPatientBtnTemp">
+						<app-button
+							[color]="'accent'"
+							[size]="'sm'"
+							[classRoot]="'!w-full'"
+							class="w-[60%]"
+							(clicked)="verifyPatient(row)">
+							<app-icon [icon]="'patient-verify'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("verify_patient") }}</span>
+						</app-button>
+						<app-button
+							[color]="'accent'"
+							(clicked)="editBookBedClicked(row)"
+							[size]="'sm'"
+							[isDisabled]="true"
+							[classRoot]="'!w-full'"
+							class="w-[40%]">
+							<app-icon [icon]="'book-bed'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("book_bed") }}</span>
+						</app-button>
+					</div>
+					<ng-template #verifiedPatientBtnTemp>
+						<div class="flex gap-xs w-4/5">
+							<app-button
+								[size]="'sm'"
+								[variant]="'dashed'"
+								[status]="statusEnum.success"
+								[classRoot]="'!w-full'"
+								class="w-[60%]">
+								<app-icon [icon]="'verified'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("patient_verified") }}</span>
+							</app-button>
+							<app-button
+								[color]="'accent'"
+								[size]="'sm'"
+								*ngIf="row.admit_status.name == admitRequestStatusEnum.PENDING"
+								[classRoot]="'!w-full'"
+								class="w-[40%]"
+								(clicked)="editBookBedClicked(row)">
+								<app-icon [icon]="'book-bed'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("book_bed") }}</span>
+							</app-button>
+							<app-button
+								[color]="'accent'"
+								(clicked)="editBookBedClicked(row)"
+								[size]="'sm'"
+								*ngIf="row.admit_status.name == admitRequestStatusEnum.BOOKED_BED"
+								[classRoot]="'!w-full'"
+								class="w-[40%]">
+								<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+								<span class="text-accent-500">{{ t("edit") }}</span>
+							</app-button>
+						</div>
+					</ng-template>
+					<app-button [color]="'primary'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+						<app-icon [icon]="'more'"></app-icon>
+					</app-button>
+					<mat-menu #menuOptions="matMenu">
+						<app-button [variant]="'menuItem'" (clicked)="openCancelModal(row)">
+							<app-icon [icon]="'cancel'" [classRoot]="'!text-warn-default'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("cancel") }}</span>
+						</app-button>
+						<app-button
+							[variant]="'menuItem'"
+							*ngIf="row?.admit_status?.name !== admitRequestStatusEnum.PENDING"
+							(clicked)="openPrintModal(row)">
+							<app-icon [icon]="'print'" [classRoot]="'!text-primary-default'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("print_sticker") }}</span>
+						</app-button>
+					</mat-menu>
+				</div>
+			</ng-template>
+
+			<ng-template #completeActionTemplate let-col="colDef" let-index="index" let-row>
+				<div class="items-center">
+					<app-button
+						[variant]="'icon'"
+						[color]="'primary'"
+						[size]="'sm'"
+						[classRoot]="'w-1/5'"
+						(clicked)="routeToDetailPage(row)">
+						<app-icon [icon]="'eye-open'"></app-icon>
+					</app-button>
+				</div>
+			</ng-template>
+		</app-card>
+	</app-error-handler>
+</ng-container>

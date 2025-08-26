@@ -1,0 +1,93 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-text-title>{{ t("Phone") }}</app-text-title>
+	<app-staff-contact-info-card
+		(deleteClicked)="deleteContact($event)"
+		(editClicked)="editContact($event)"
+		[contactInformationType]="contactInformationTypeEnum.CONTACT"
+		[data]="locallyAddedContacts"
+		[editIndex]="editContactIndex"
+		[isEditMode]="isPopupView"
+		[isEditing]="isEditingContact">
+	</app-staff-contact-info-card>
+	<app-form-action-wrapper
+		(formAdded)="addContact($event)"
+		(formReset)="resetContactForm()"
+		[editIndex]="editContactIndex"
+		[group]="staffContactFormGroup.controls.contactNumber"
+		[validatorFnConfig]="contactFormValue"
+		[showAddMoreOption]="true"
+		[isMultiple]="isPopupView">
+		<div class="grid-form grid-cols-3 gap-form grow-[0.65]" form>
+			<app-master-select
+				(selectionChanged)="selectedPhoneTypeHandler($event)"
+				[control]="staffContactFormGroup.controls.contactNumber.controls.phoneTypeId"
+				[elementId]="'staff-phn-type'"
+				[label]="t('Phone Type')"
+				[placeholder]="t('Phone Type')"
+				[type]="masterDataEnum.PHONE_TYPES"
+				class="w-full">
+			</app-master-select>
+			<app-input-tel
+				(countryChanged)="setCountryCodeForPhoneNumber($event)"
+				[control]="staffContactFormGroup.controls.contactNumber.controls.phoneNumberWithCountryCode"
+				[elementId]="'staff-phn-num'"
+				[isReset]="resetContactFlag"
+				[label]="t('Phone Number')"></app-input-tel>
+			<app-input-text
+				[control]="staffContactFormGroup.controls.contactNumber.controls.phoneNumberExtension"
+				[elementId]="'staff-phn-ext'"
+				[errorPattern]="t(phoneNumberError)"
+				[label]="t('Phone Extension')"
+				[placeholder]="t('Phone Extension')"></app-input-text>
+		</div>
+	</app-form-action-wrapper>
+
+	<app-text-title>{{ t("Email") }}</app-text-title>
+	<div class="grid-form grid-cols-4 gap-form">
+		<app-input-text
+			[control]="staffContactFormGroup.controls.email"
+			[elementId]="'staff-email'"
+			[errorPattern]="t(emailErrorMessage)"
+			[isRequired]="true"
+			[label]="t('Email')"
+			[placeholder]="t('Email')"></app-input-text>
+	</div>
+
+	<app-text-title>{{ t("Social Media") }}</app-text-title>
+	<div class="flex space-x-sm">
+		<app-staff-contact-info-card
+			(deleteClicked)="deleteSocial($event)"
+			(editClicked)="editSocial($event)"
+			[contactInformationType]="contactInformationTypeEnum.SOCIAL_MEDIA"
+			[data]="locallyAddedSocialMedia"
+			[isEditMode]="isPopupView"
+			[isEditing]="isEditingSocialMedia">
+		</app-staff-contact-info-card>
+	</div>
+	<app-form-action-wrapper
+		(formAdded)="addSocialMedia($event)"
+		(formReset)="resetSocialMediaForm()"
+		[editIndex]="editSocialIndex"
+		[group]="staffContactFormGroup.controls.personalSocialMedia"
+		[validatorFnConfig]="socialMediaFormValue"
+		[showAddMoreOption]="true"
+		[isMultiple]="isPopupView">
+		<div class="grid-form grid-cols-2 grow-[0.35] gap-form" form>
+			<app-master-select
+				(selectionChanged)="setSocialMediaTypeHandler($event)"
+				[control]="staffContactFormGroup.controls.personalSocialMedia.controls.socialMediaTypeId"
+				[elementId]="'staff-sclmed-type'"
+				[isAsyncData]="true"
+				[label]="t('Social Media Type')"
+				[placeholder]="t('Social Media Type')"
+				[type]="masterDataEnum.SOCIAL_MEDIA_TYPES"
+				class="w-full">
+			</app-master-select>
+			<app-input-text
+				[control]="staffContactFormGroup.controls.personalSocialMedia.controls.id"
+				[elementId]="'staff-sclmed-title'"
+				[label]="t('Social Media Name')"
+				[placeholder]="t('Social Media Name')"></app-input-text>
+		</div>
+	</app-form-action-wrapper>
+</ng-container>

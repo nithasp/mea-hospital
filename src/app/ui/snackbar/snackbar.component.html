@@ -1,0 +1,44 @@
+<div
+	[ngClass]="{
+		'with-action-row': data.actionLayout === 'row',
+		'with-status': data.status !== 'none'
+	}"
+	class="snackbar-root {{ classRoot }} status-{{ data.status }}">
+	<div class="snackbar-info">
+		<div *ngIf="data.status !== 'none'" class="snackbar-icon">
+			<app-icon [icon]="data.icon ?? 'info'" [size]="'lg'"></app-icon>
+		</div>
+		<div class="snackbar-content">
+			<ng-container *ngIf="data.message$; else showMessage">
+				{{ data.message$ | async }}
+			</ng-container>
+			<ng-template #showMessage>{{ data.message }}</ng-template>
+		</div>
+		<div *ngIf="data.actionLayout === 'inline'" class="snackbar-action">
+			<ng-container *ngTemplateOutlet="action"></ng-container>
+		</div>
+
+		<app-button (clicked)="dismissSnackbar()" [color]="'warn'" [size]="'md'" [variant]="'icon'" *ngIf="!hideXClose">
+			<app-icon [icon]="'close'" [size]="'xxs'"></app-icon>
+		</app-button>
+	</div>
+
+	<div *ngIf="data.actionLayout === 'row'" class="snackbar-action">
+		<ng-container *ngTemplateOutlet="action"></ng-container>
+	</div>
+</div>
+
+<ng-template #action>
+	<ng-container *ngFor="let action of data.actions">
+		<ng-container *ngIf="!data.isAlert; else snackbarAlertAction">
+			<app-button class="{{ action.btnClass }}" (clicked)="clickHandler(action)" [size]="'md'" [variant]="'basic'">{{
+				action.title$ | async
+			}}</app-button>
+		</ng-container>
+		<ng-template #snackbarAlertAction>
+			<app-button (clicked)="clickHandler(action)" [size]="'lg'" [strokedInverse]="true" [variant]="'stroked'">{{
+				action.title$ | async
+			}}</app-button>
+		</ng-template>
+	</ng-container>
+</ng-template>

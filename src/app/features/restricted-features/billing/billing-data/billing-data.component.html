@@ -1,0 +1,30 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-page-layout-base>
+    <app-header slotMainHeader>
+      <breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+    </app-header>
+    <app-page>
+      <app-sub-header slotPageHeader [classRoot]="'sub-header-profile'">
+        <app-patient-banner [isBilling]="true" [resetOutstanding]="resetOutstanding" [isViewMode]="false"
+          [patientId]="patientUuid" [visitId]="visitUlid" [admissionId]="admissionId"
+          (patientVisitResponse)="setVisitResponse($event)" (patientDetailResponse)="triggerViewRefresh()"
+          (patientAdmissionResponse)="setCurrentAdmissionDetails($event)"
+          (patientDetailResponse)="setPatientDetail($event)" />
+      </app-sub-header>
+
+      <ng-container *ngIf="!isLoading(); else loading">
+        <ng-container *ngIf="currentVisit$ | async; else loading">
+          <ng-container *ngIf="admissionId ? (admissionData$ | async) : true; else loading">
+            <router-outlet></router-outlet>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+    </app-page>
+  </app-page-layout-base>
+
+  <ng-template #loading>
+    <div class="min-h-[220px] bg-white w-full flex items-center">
+      <app-loader-content [isLoading]="true"></app-loader-content>
+    </div>
+  </ng-template>
+</ng-container>

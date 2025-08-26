@@ -1,0 +1,188 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-staff-assign-table
+		(editClicked)="editClickHandler($event)"
+		[editIndex]="editIndex"
+		[elementId]="'staff-assign-tbl'"
+		[formData]="locallyAddedStaffAssign"
+		mode="edit"></app-staff-assign-table>
+	<hr *ngIf="locallyAddedStaffAssign.length" class="mb-md" />
+
+	<app-form-action-wrapper
+		(formAdded)="addNewForm($event)"
+		(formReset)="resetForm()"
+		[group]="staffAssignFormGroup"
+		[validatorFnConfig]="staffAssignFormValue"
+		[editIndex]="editIndex"
+		[showAddMoreOption]="showAddMoreOption">
+		<ng-container ngProjectAs="[form]">
+			<form [formGroup]="staffAssignFormGroup">
+				<div
+					[ngClass]="{
+						'grid-cols-3': isPopupView,
+						'grid-cols-4': !isPopupView
+					}"
+					class="grid-form gap-form">
+					<app-input-radio
+						(selectionChanged)="parentMsoTypeChanged($event)"
+						[control]="staffAssignFormGroup.controls.parentMsoTypeId"
+						[data]="radioMSOType"
+						[elementId]="'staff-entity-type'"
+						[isDisabled]="isEditMode"
+						class="mt-sm">
+					</app-input-radio>
+					<app-select
+            [isDisabled]="isCompanySelected"
+						(selectionChanged)="setInstitution($event)"
+						*ngIf="!isEditMode"
+						[apiCall]="
+							staffAssignFormGroup.controls.parentMsoTypeValue.value === msoTypeEnum.HOSPITAL
+								? hospitalsDropdown
+								: clinicDropdown
+						"
+						[appearance]="'outline'"
+						[excludeItems]="excludedSelectedInstitution"
+						[excludeSelectedItems]="true"
+						[control]="staffAssignFormGroup.controls.institution"
+						[elementId]="'staff-institution-name'"
+						[isAsyncData]="true"
+						[isRequired]="true"
+						[isSearchable]="true"
+						[isReset]="institutionResetFlag"
+						[isEdit]="institutionEditFlag"
+						[label]="staffAssignFormGroup.controls.parentMsoTypeValue.value"
+						[placeholder]="t('Institution')"
+						class="w-full">
+					</app-select>
+					<app-text-info *ngIf="isEditMode" [elementId]="'staff-institution-name'" [title]="t('Institution')">
+						<span>{{ staffAssignFormGroup.controls.institutionValue.value }}</span>
+					</app-text-info>
+
+					<app-select *ngIf="!isCompanySelected"
+						(selectionChanged)="setAffiliation($event)"
+						[apiCall]="affiliationDropdown"
+						[chipData]="staffAssignFormGroup.controls.affiliationChip.value"
+						[control]="staffAssignFormGroup.controls.affiliation"
+						[elementId]="'staff-assign-aff'"
+						[isAsyncData]="true"
+						[isMultiple]="true"
+						[label]="t('Affiliation')"
+						[placeholder]="t('Affiliation')"
+						class="w-full">
+					</app-select>
+
+          <app-input-text *ngIf="isCompanySelected"
+						[control]="staffAssignFormGroup.controls.affiliationText"
+						[elementId]="'staff-assign-aff'"
+            [label]="t('Affiliation')"
+						[placeholder]="t('Affiliation')"
+						class="w-full">
+          </app-input-text>
+
+					<app-select
+						(selectionChanged)="setDepartment($event)"
+						(selectionChipRemoved)="removedDepartmentChip($event)"
+						[apiCall]="loadDepartmentDetails"
+						[chipData]="staffAssignFormGroup.controls.departmentsChip.value"
+						[control]="staffAssignFormGroup.controls.departments"
+						[elementId]="'staff-assi-dept'"
+						[isAsyncData]="true"
+						[isMultiple]="true"
+						[isRequired]="true"
+						[isReset]="departmentResetFlag"
+						[isEdit]="departmentEditFlag"
+						[label]="t('Department')"
+						[placeholder]="t('Department')"
+						[showMultiLabelName]="true"
+						class="w-full">
+					</app-select>
+
+					<!--	<app-text-info *ngIf="isEditMode" [elementId]="'staff-assi-dept'" [title]="t('Department')">
+						<app-chip-set
+							[displayedChipCount]="staffAssignFormGroup.controls.departmentsChip.value.length"
+							[list]="staffAssignFormGroup.controls.departmentsChip.value"></app-chip-set>
+					</app-text-info>-->
+
+					<app-select *ngIf="!isCompanySelected"
+						(selectionChanged)="setPosition($event)"
+						[apiCall]="positionDropdown"
+						[chipData]="staffAssignFormGroup.controls.positionChip.value"
+						[control]="staffAssignFormGroup.controls.position"
+						[elementId]="'staff-assi-postin'"
+						[isAsyncData]="true"
+						[isMultiple]="true"
+						[label]="t('Position')"
+						[placeholder]="t('Position')"
+						class="w-full">
+					</app-select>
+
+          <app-input-text *ngIf="isCompanySelected"
+						[control]="staffAssignFormGroup.controls.positionText"
+            [elementId]="'staff-assi-postin'"
+            [label]="t('Position')"
+						[placeholder]="t('Position')"
+						class="w-full">
+          </app-input-text>
+
+					<app-select
+						(selectionChanged)="setSpecialization($event)"
+						[apiCall]="specializationDropdown"
+						[chipData]="staffAssignFormGroup.controls.specializationsChip.value"
+						[control]="staffAssignFormGroup.controls.specializations"
+						[elementId]="'staff-assi-spec'"
+						[isAsyncData]="true"
+						[isMultiple]="true"
+						[label]="t('Specialization')"
+						[placeholder]="t('Specialization')"
+						class="w-full">
+					</app-select>
+
+					<app-select *ngIf="!isCompanySelected"
+						(selectionChanged)="setLevel($event)"
+						[apiCall]="levelsDropdown"
+						[chipData]="staffAssignFormGroup.controls.levelChip.value"
+						[control]="staffAssignFormGroup.controls.level"
+						[elementId]="'staff-assi-lvl'"
+						[isAsyncData]="true"
+						[isMultiple]="true"
+						[label]="t('Level')"
+						[placeholder]="t('Level')"
+						class="w-full">
+					</app-select>
+
+          <app-input-text *ngIf="isCompanySelected"
+            [control]="staffAssignFormGroup.controls.levelText"
+            [elementId]="'staff-assi-lvl'"
+            [label]="t('Level')"
+						[placeholder]="t('Level')"
+            class="w-full">
+          </app-input-text>
+
+					<div>
+						<app-input-radio
+							(selectionChanged)="employmentMsoTypeChanged($event)"
+							[control]="staffAssignFormGroup.controls.employmentMsoTypeId"
+							[data]="employmentRadioMSOType"
+							[elementId]="'staff-emp-type'"
+							[isRequired]="true"
+							[label]="t('Employment type')"
+							class="mt-sm">
+						</app-input-radio>
+					</div>
+
+					<app-input-date
+						[control]="staffAssignFormGroup.controls.workStartDate"
+						[elementId]="'staff-assi-wsd'"
+						[label]="t('Work start date')"
+						[placeholder]="t('Work start date')"></app-input-date>
+					<div class="col-span-full">
+						<app-input-textarea
+							[control]="staffAssignFormGroup.controls.note"
+							[elementId]="'staff-assi-note'"
+							[label]="t('Note')"
+							[placeholder]="t('Input Text')"></app-input-textarea>
+					</div>
+				</div>
+			</form>
+		</ng-container>
+	</app-form-action-wrapper>
+</ng-container>

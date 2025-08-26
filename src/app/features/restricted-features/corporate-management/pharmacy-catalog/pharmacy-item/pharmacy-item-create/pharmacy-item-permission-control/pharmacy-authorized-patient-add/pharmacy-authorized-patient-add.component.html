@@ -1,0 +1,180 @@
+<section *transloco="let t; read: 'corpPharmacyCatalog'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'placeholder'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('add_patient')">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+    <div class="flex w-full mt-6">
+      <div class="w-[45%] h-full border border-accent-100 rounded-xxs">
+        <div class="flex items-center justify-between p-xs">
+					<app-input-checkbox
+						[color]="'primary'"
+            [class]="'flex-1'"
+            [classLabel]="'text-label3'"
+						(selectionChanged)="selectAllResourceChange($event)"
+						label="{{ selectedResourceList.length }} / {{ totalItems }} {{ t('items') }} ">
+					</app-input-checkbox>
+					<span class="text-label3"> {{ t("resource") }} </span>
+				</div>
+        <hr/>
+        <div class="p-xs">
+          <app-input-text [control]="searchPatientResourceControl" [placeholder]="t('search_by_name')">
+            <app-icon [color]="'accent'" slotPrefix [icon]="'search'" [size]="'lg'"></app-icon>
+          </app-input-text>
+        </div>
+
+				<app-generic-table
+					class="h-[300px]"
+					[cellTemplate]="{
+						patientFullName: this.patientNameTemplate,
+						patientId: this.patientIdTemplate
+					}"
+					[isLoading]="isLoading"
+					[pageIndex]="pageNumber - 1"
+					[length]="totalItems"
+					[columns]="columns"
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					[checkboxPosition]="'start'"
+					[data]="patientData"
+					[isRowSelectable]="true"
+					[isMultiSelectable]="true"
+					[isRowClickDisabled]="true"
+					[isRowHover]="true"
+					(rowSelectionChanged)="rowResourceSelectionChanged($event)">
+				</app-generic-table>
+			</div>
+
+			<div class="flex justify-center w-[10%]">
+				<div class="flex flex-col items-center h-full justify-center p-xs">
+					<app-button [isDisabled]="!selectedResourceList.length" (click)="moveResources()">
+						<app-icon [icon]="'arrow-right'"> </app-icon>
+					</app-button>
+					<app-button
+						[isDisabled]="!selectedPatientList.length"
+						type="button"
+						color="accent"
+						[classRoot]="'mt-2'"
+						(click)="movePatient()">
+						<app-icon [icon]="'arrow-left'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+
+			<div class="w-[45%] h-full border border-accent-100 rounded-xxs">
+				<div class="flex items-center justify-between p-xs">
+					<app-input-checkbox
+						[color]="'primary'"
+						[class]="'flex-1'"
+            [classLabel]="'text-label3'"
+						label="{{ selectedPatientList.length }} / {{ resourceData.length }} {{ t('items') }} ">
+					</app-input-checkbox>
+					<span class="text-label3"> {{ t("permission_control") }} </span>
+				</div>
+        <hr/>
+
+        <div class="p-xs">
+          <app-input-text [control]="searchPatientControl" [placeholder]="t('search_by_name')">
+            <app-icon [color]="'accent'" slotPrefix [icon]="'search'" [size]="'lg'"></app-icon>
+          </app-input-text>
+        </div>
+
+				<app-generic-table
+					class="h-[300px]"
+					[isLoading]="isPatientLoading"
+					[pageIndex]="patientPageNumber - 1"
+					[length]="selectedResourceList.length"
+					[columns]="columns"
+					[checkboxPosition]="'start'"
+					[data]="resourceData"
+					[isRowHover]="true"
+					[isRowSelectable]="true"
+					[isMultiSelectable]="true"
+					[isRowClickDisabled]="true"
+					[isPaginationOnFrontEnd]="true"
+					(rowSelectionChanged)="rowUserSelectionChanged($event)">
+				</app-generic-table>
+			</div>
+		</div>
+
+		<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+			<div slotCardTitle class="flex justify-between w-full">
+				<span>{{ t("active_status") }}</span>
+				<div>
+					<app-input-slide-toggle
+						[isChecked]="false"
+						[control]="patientStatusConditionsFormControl"
+						[isToggleGray]="true"
+						[size]="'sm'"
+						[elementId]="'active_status_toggle'">
+					</app-input-slide-toggle>
+				</div>
+			</div>
+			<div slotCardContent class="mt-4">
+				<div class="flex">
+					<app-input-radio
+						[isSubscript]="false"
+						[cssClass]="'!bg-white'"
+						[isGrid]="true"
+						[isGridCols]="2"
+						[gridGap]="'sm'"
+						[isRadioChip]="true"
+						[control]="isExpiryControl"
+						[data]="listRadio"
+						(selectionChanged)="onActiveStatusPlanChange()">
+					</app-input-radio>
+				</div>
+				<section class="flex gap-x-sm mt-4">
+					<app-input-date
+						[classRoot]="'w-full'"
+						class="!bg-white"
+						[isClearHidden]="true"
+						[control]="startDateControl"
+						[elementId]="'start-dt'"
+						[isSubscript]="startDateControl.errors ? true : false"
+						[label]="t('start_date') + ':'"
+						[placeholder]="t('start_date')"
+						[maxDate]="endDateControl.value">
+					</app-input-date>
+					<app-input-date
+						*ngIf="isExpiryControl.value === 'Y'"
+						[elementId]="'end-dt'"
+						class="!bg-white"
+						[isSubscript]="endDateControl.errors ? true : false"
+						[control]="endDateControl"
+						[minDate]="startDateControl.value || todayDate"
+						[placeholder]="t('end_date')"
+						[label]="t('end_date') + ':'">
+					</app-input-date>
+				</section>
+			</div>
+		</app-card-inner>
+	</ng-template>
+
+	<ng-template #patientNameTemplate let-col="colDef" let-index="index" let-row>
+		<span *ngIf="row.patientFullName"> {{ row.patientFullName }} </span>
+		<span *ngIf="!row.patientFullName"> - </span>
+	</ng-template>
+
+	<ng-template #patientIdTemplate let-col="colDef" let-index="index" let-row>
+		<span *ngIf="row.patientId"> {{ row.patientId }} </span>
+		<span *ngIf="!row.patientId"> - </span>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex mb-2 justify-between">
+			<div class="flex gap-cta">
+				<app-button [mat-dialog-close]="false" type="button" color="accent">
+					<span>{{ t("cancel") }}</span>
+				</app-button>
+				<app-button [isDisabled]="!resourceData.length" (click)="onCreatePatient()">
+					<span>{{ t("confirm") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</section>

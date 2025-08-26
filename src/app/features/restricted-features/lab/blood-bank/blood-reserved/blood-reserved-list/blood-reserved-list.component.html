@@ -1,0 +1,137 @@
+<ng-container *transloco="let t; read: 'labBloodBank'">
+	<app-error-handler (reloadPage)="loadBloodReservedList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<div class="card-top-bar">
+				<div class="flex items-center">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						(filtersEmpty)="isFilterEmpty = $event"
+						(filtersReset)="pageFilterReset($event)"
+						[listingTileEnum]="listingTileEnum.LAB_BLOOD_BANK_RESERVED_LIST">
+					</app-page-filters>
+
+					<div *ngIf="filtersComboList.length">
+						<app-filters-combo
+							[activeFilter]="activeFilter"
+							[filtersConfig]="filtersComboList"
+							[filtersReset]="resetBtnFilter.value"
+							(filtersChanged)="handleComboFilters($event)">
+						</app-filters-combo>
+					</div>
+				</div>
+			</div>
+
+			<div *ngIf="dispatchedList.length > 0" class="reserve-in-box">
+				<app-button [type]="'button'" (click)="onMultipleDispatch()">
+					<span>{{ t("btn_dispatch") }} </span>
+				</app-button>
+				<app-flag
+					[icon]="'info'"
+					[status]="'info'"
+					title="{{ t('multiple_bag_dispatch_flag') }}"
+					[isBold]="false"
+					size="lg"></app-flag>
+			</div>
+			<app-generic-table
+				[cellTemplate]="{
+					patient_name: patientNameTemplate,
+					reserved_note: bloodNoteTemplate,
+					action: bloodReservedActionTemplate,
+					menuAction: bloodReservedMenuActionTemplate
+				}"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[length]="totalItems"
+				[data]="bloodReservedListData"
+				[columns]="columns"
+				[isFilterEmpty]="isFilterEmpty"
+				[pageIndex]="pageNumber - 1"
+				[isResultItemCountVisible]="true"
+				[isRowSelectable]="true"
+				[rowSelectionFormatter]="rowSelectionFormatter"
+				[isRowClickDisabled]="true"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[rowSelected]="rowSelected"
+				[hasSelectedRows]="true"
+				[isRowClickDisabled]="true"
+				[checkboxPosition]="'start'"
+				(rowSelectionChanged)="rowSelectionChanged($event)">
+			</app-generic-table>
+		</app-card>
+	</app-error-handler>
+
+	<ng-template #patientNameTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex justify-between">
+			<span>
+				{{ row.patient_name }}
+			</span>
+			<app-icon [classRoot]="'text-primary-default'" [icon]="'eye-open'"> </app-icon>
+		</div>
+	</ng-template>
+
+	<ng-template #bloodNoteTemplate let-col="colDef" let-index="index" let-row>
+		<div *ngIf="row.reserved_note || row.blood_stock.stock_status == bloodBankStatusEnum.DISPOSED">
+			<app-notes-dialog [itemIndex]="index" [notesFrom]="bloodBankStatusEnum.RESERVED" [notesData]="row">
+			</app-notes-dialog>
+		</div>
+		<app-button
+			[variant]="'icon'"
+			[size]="'md'"
+			[isDisabled]="true"
+			*ngIf="!row.reserved_note && row.blood_stock.stock_status != bloodBankStatusEnum.DISPOSED">
+			<app-icon [icon]="'note'" [size]="'sm'"></app-icon>
+		</app-button>
+	</ng-template>
+
+	<ng-template #bloodReservedActionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex">
+			<app-button
+				[color]="'primary'"
+				[size]="'sm'"
+				[elementId]="'blood-dispatch-' + index"
+				(click)="onSingleDispatch(row)"
+				[isDisabled]="isRowDisabled(row)">
+				<span class="text-white"> {{ t("btn_dispatch") }} </span>
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #bloodReservedMenuActionTemplate let-col="colDef" let-index="index" let-row>
+		<div>
+			<app-button
+				[color]="'primary'"
+				[matMenuTriggerFor]="menuOptions"
+				[variant]="'icon'"
+				[ngClass]="{ 'pointer-events-none': row.reserved_status == bloodBankStatusEnum.DISPOSED }"
+				[isDisabled]="row.reserved_status == bloodBankStatusEnum.DISPOSED">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+
+			<mat-menu #menuOptions="matMenu">
+				<app-button
+					(clicked)="onCancel(row.id)"
+					[elementId]="'cancel-reserve-' + index"
+					[size]="'md'"
+					[variant]="'menuItem'">
+					<app-icon [icon]="'undo'"></app-icon>
+					<span class="text-accent-500">{{ t("cancel_reservation") }}</span>
+				</app-button>
+				<app-button [variant]="'menuItem'" (clicked)="openReserveReport(row)">
+					<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("print") }}</span>
+				</app-button>
+				<app-button (clicked)="onViewReport()" [variant]="'menuItem'">
+					<app-icon [icon]="'report-details'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("view_report") }}</span>
+				</app-button>
+				<app-button (clicked)="openBloodDispose(row.id)" [variant]="'menuItem'">
+					<app-icon [icon]="'brush'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("disposed") }}</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,44 @@
+{
+	"Social Work": "ทะเบียนงานสังคมสงเคราะห์",
+	"Social Work Report": "รายงาน",
+	"Social Work Consulting": "บริการให้คำปรึกษางานสังคมสงเคราะห์",
+	"Social Work Consulting Report": "รายงานบริการให้คำปรึกษางานสังคมสงเคราะห์",
+	"Register": "ลงทะเบียน",
+	"Print Report": "พิมพ์รายงาน",
+
+	"Requisition": "ทะเบียนใบเบิกค่ารักษา รพ. ภายนอก",
+	"Requisition Report": "รายงาน",
+
+	"----------TABLE----------": "",
+	"Registered Date": "วันที่ลงทะเบียน",
+	"Employee ID": "รหัสพนักงาน",
+	"ID Card Number": "เลขที่บัตรประชาชน",
+	"Accident Date": "วันที่เกิดเหตุ",
+	"Accident Type": "ประเภทอุบัติเหตุ",
+	"Active": "ใช้งาน",
+	"Inactive": "ยกเลิก",
+	"No records found": "ไม่พบข้อมูล",
+
+	"----------MODAL----------": "",
+	"Cancel": "ยกเลิก",
+	"Delete": "ลบ",
+	"Save": "บันทึก",
+	"Void": "ยกเลิกการใช้งาน",
+	"Renew": "เปิดการใช้งาน",
+	"Select": "เลือก",
+
+	"----------REGISTER MODAL----------": "",
+	"Edit Social Work": "บันทึกงานสังคมสงเคราะห์",
+	"Add Social Work": "ลงทะเบียนงานสังคมสงเคราะห์",
+
+	"----------PERSONNEL INFORMATION SEARCH MODAL----------": "",
+	"Personnel Information Search": "ค้นหาข้อมูลบุคคลากร",
+
+	"----------RECORD OF EXPENSE MODAL----------": "",
+	"Record Of Expense": "บันทึกรายการค่าใช้จ่าย",
+	"record_of_expense_delete_description": "เมื่อลบแล้ว บันทึกค่าใช้จ่ายจะถูกลบในฐานข้อมูล คุณแน่ใจหรือไม่ว่าต้องการลบบันทึกค่าใช้จ่ายนี้",
+	"record_of_expense_delete_title": "ลบบันทึกค่าใช้จ่าย",
+	"record_of_expense_delete_success": "ลบบันทึกค่าใช้จ่ายเรียบร้อยแล้ว",
+
+  "employee_information": "ข้อมูลพนักงาน"
+}

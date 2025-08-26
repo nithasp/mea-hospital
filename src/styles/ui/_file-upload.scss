@@ -1,0 +1,195 @@
+:root {
+	.filepond--drop-label {
+		@apply bg-transparent;
+
+		label {
+			@apply flex flex-col items-center gap-base leading-tight;
+		}
+	}
+
+	.filepond--panel-root {
+		@apply bg-transparent;
+	}
+
+	.file-upload {
+		&.filepond--root {
+			@apply m-0 rounded border border-dashed w-full;
+			@apply antialiased tracking-normal;
+			font-family: var(--font-default);
+			font-size: var(--file-upload-font-size);
+			background-color: var(--highlight);
+			border-color: var(--accent-200);
+			min-width: var(--file-upload-width);
+
+			.filepond--drop-label {
+				min-height: var(--file-upload-height);
+			}
+
+			&[data-style-panel-layout~="circle"] {
+				@apply rounded-full;
+				width: var(--file-upload-circle-height);
+			}
+		}
+	}
+
+	.filepond--file {
+		.filepond--file-status,
+		.filepond--file-info {
+			transform: none !important;
+		}
+
+		.filepond--file-status {
+			@apply invisible;
+			@apply mr-7;
+		}
+
+		.filepond--file-info {
+			@apply mr-xl max-w-[75%];
+		}
+
+		.filepond--file-info-main,
+		.filepond--file-info-sub,
+		.filepond--file-status-main,
+		.filepond--file-status-sub {
+			font-size: inherit;
+		}
+
+		.filepond--file-action-button {
+			&.filepond--action-retry-item-processing {
+				bottom: 0.4em;
+			}
+		}
+	}
+
+	.filepond--image-preview-overlay {
+		@apply max-h-none;
+		// @apply h-[120%];
+
+		svg {
+			@apply h-full;
+		}
+
+		&.filepond--image-preview-overlay-success {
+			color: rgba(0, 0, 0, 0.5);
+		}
+
+		&.filepond--image-preview-overlay-failure {
+			// @apply h-[250%];
+			color: rgba(196, 78, 71, 0.5);
+		}
+	}
+
+	.filepond--item {
+		& > .filepond--panel {
+			.filepond--panel-top,
+			.filepond--panel-center,
+			.filepond--panel-bottom {
+				@apply shadow-none;
+			}
+		}
+
+		// [When file upload in process]
+		// &[data-filepond-item-state="busy processing"] {}
+
+		// [When file upload validation error]
+		&[data-filepond-item-state="load-invalid"] {
+			.filepond--file-status {
+				@apply visible;
+			}
+		}
+
+		// [When file uploading error with preview]
+		&[data-filepond-item-state="processing-error"] {
+			.filepond--file-status {
+				@apply visible;
+			}
+		}
+
+		// [When file upload completes]
+		[data-filepond-item-state="processing-complete"] {
+			.filepond--item-panel {
+				background-color: #6b7280;
+			}
+		}
+	}
+
+	.file-pond-wrapper {
+		&.with-multiple {
+			.filepond--list {
+				@apply relative inset-0 flex flex-wrap gap-base justify-center;
+
+				.filepond--item {
+					@apply relative max-w-full m-0;
+					min-height: var(--file-upload-multiple-height);
+					width: var(--file-preview-width);
+					transform: none !important;
+				}
+
+				.filepond--file {
+					@apply flex-col;
+
+					.filepond--file-status {
+						@apply m-0 items-start;
+					}
+				}
+			}
+		}
+
+		.filepond--root {
+			&[data-style-panel-layout~="circle"] {
+				.filepond--item-panel {
+					@apply flex;
+				}
+
+				.filepond--file-status {
+					@apply flex items-center w-full m-0 p-base;
+					@apply self-center text-center;
+
+					.filepond--file-status-sub {
+						@apply whitespace-normal;
+					}
+				}
+			}
+		}
+	}
+
+	.filepond--file-poster-wrapper {
+		@apply w-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2;
+		// @apply pt-base;
+		height: 100%;
+		@apply overflow-hidden;
+		border-radius: 0.45em;
+
+		.filepond--file-poster {
+			@apply h-full;
+
+			img {
+				@apply h-full m-auto;
+			}
+		}
+
+		.filepond--file-poster-overlay {
+			@apply hidden;
+		}
+	}
+
+	.upload-icon {
+		@apply block w-8 h-8 rounded-full bg-primary-50 mb-1;
+		@apply bg-no-repeat bg-center bg-auto;
+		background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M15.0043 8.66621C14.5414 6.31736 12.4785 4.55402 10.0002 4.55402C8.03266 4.55402 6.32378 5.67057 5.47275 7.30456C3.42346 7.52242 1.83032 9.25853 1.83032 11.3623C1.83032 12.4457 2.2607 13.4847 3.02678 14.2508C3.79286 15.0169 4.83188 15.4472 5.91528 15.4472H14.766C15.2131 15.4472 15.6557 15.3592 16.0687 15.1881C16.4817 15.017 16.857 14.7663 17.1731 14.4502C17.4892 14.1341 17.74 13.7588 17.911 13.3458C18.0821 12.9328 18.1702 12.4901 18.1702 12.0431C18.1702 10.2457 16.7745 8.78876 15.0043 8.66621ZM14.766 14.0856H5.91528C5.19302 14.0856 4.50033 13.7987 3.98961 13.288C3.4789 12.7772 3.19198 12.0845 3.19198 11.3623C3.19198 9.96659 4.23364 8.80237 5.61572 8.6594L6.3442 8.58451L6.68462 7.93773C7.3314 6.69181 8.59774 5.91567 10.0002 5.91567C11.784 5.91567 13.3227 7.18201 13.6699 8.93173L13.8742 9.95297L14.9158 10.0279C15.9779 10.0959 16.8085 10.9878 16.8085 12.0431C16.8085 12.5848 16.5933 13.1043 16.2103 13.4874C15.8272 13.8704 15.3077 14.0856 14.766 14.0856ZM7.27694 10.6815H9.01305V12.7239H10.9874V10.6815H12.7236L10.0002 7.95815L7.27694 10.6815Z' fill='%2300A8FF'/%3E%3C/svg%3E%0A");
+	}
+
+	// [file upload full width]
+	app-file-upload {
+		@apply w-full;
+	}
+
+	// for error
+	.file-upload-error {
+		.file-upload {
+			&.filepond--root {
+				border-color: var(--warn-500);
+			}
+		}
+	}
+}

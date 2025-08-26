@@ -1,0 +1,41 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Quiz Test") }}</div>
+		<div class="grid-form grid-cols-4 gap-form flex-1">
+			<app-text-info class="col-span-3 mb-3" [title]="t('Article Title')">
+				{{ quizTestDetailForm.get("title")?.getRawValue() | isEmpty }}
+			</app-text-info>
+			<app-text-info class="mb-3" [title]="t('Status')">
+				{{ renderStatusName(quizTestDetailForm.get("status")?.getRawValue()) | isEmpty }}
+			</app-text-info>
+			<app-text-info class="col-span-3 mb-3" [title]="t('Description')">
+				{{ quizTestDetailForm.get("description")?.getRawValue() | isEmpty }}
+			</app-text-info>
+			<app-text-info class="mb-3" [title]="t('MEA Coin Amount')">
+				{{ quizTestDetailForm.get("mea_coin")?.getRawValue() | isEmpty }}
+			</app-text-info>
+		</div>
+		<div class="grid-form grid-cols-5 gap-form flex-1 mt-2">
+			<app-text-info class="mb-3" [title]="t('Start Publish Date')">
+				{{ convertDateTimeToBuddhistFormat(quizTestDetailForm.get("start_date")?.getRawValue()) | isEmpty }}
+			</app-text-info>
+			<app-text-info class="mb-3" [title]="t('Start Publish Time')">
+				{{ quizTestDetailForm.get("start_publish_time")?.getRawValue() | isEmpty }}
+			</app-text-info>
+			<app-text-info class="mb-3" [title]="t('End Publish Date')">
+				{{ convertDateTimeToBuddhistFormat(quizTestDetailForm.get("end_date")?.getRawValue()) | isEmpty }}
+			</app-text-info>
+			<app-text-info class="mb-3" [title]="t('End Publish Time')">
+				{{ quizTestDetailForm.get("end_publish_time")?.getRawValue() | isEmpty }}
+			</app-text-info>
+			<app-text-info class="mb-3" [title]="t('Publishing Schedule')">
+				<app-input-checkbox
+					[control]="quizTestDetailForm.controls.flag"
+					[isDisabled]="true"
+					[color]="'primary'"
+					[isChecked]="false"
+					[label]="t('Never Expires')"></app-input-checkbox>
+			</app-text-info>
+		</div>
+	</app-block-info>
+</ng-container>

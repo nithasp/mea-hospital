@@ -1,0 +1,399 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+  <app-drawer #drawerCreateSchedule [classRoot]="'!w-[40%]'" [contentClass]="'grid'" (closed)="onCreateDrawerClose()" [isDrawerHeader]="false" [isAutoFocus]="false">
+    <div class="flex justify-between items-center h-10 gap-xs py-2 px-4">
+      <div>
+        <p class="text-h6">{{ !isEdit ? t("create_new_schedule") : t("edit_schedule") }}</p>
+      </div>
+      <div>
+        <app-button [variant]="'icon'" [color]="'primary'" [size]="'md'" (clicked)="toggleDrawer()">
+          <app-icon [icon]="'cancel'"></app-icon>
+        </app-button>
+      </div>
+    </div>
+    <hr class="w-full" />
+
+    <div class="p-4 overflow-auto">
+      <section class="grid-form grid-cols-2 gap-sm">
+        <app-input-text
+          [elementId]="'schedule-name'"
+          [class]="'col-span-full'"
+          [isRequired]="true"
+          [control]="createScheduleForm.controls.scheduler_name"
+          [placeholder]="t('schedule')"
+          [label]="t('schedule')"> </app-input-text>
+        <!-- <app-select
+          #hospital
+          [elementId]="'hospital'"
+          [isRequired]="true"
+          [apiCall]="hospitalListApi"
+          [isAsyncData]="true"
+          [isSearchable]="true"
+          [isSetDefaultValue]="true"
+          [control]="createScheduleForm.controls.hospital_uuid"
+          (selectionChanged)="hospitalSelectionChanges($event)"
+          [label]="t('hospital_clinic')"
+          [placeholder]="t('hospital_clinic')">
+        </app-select>   -->
+        <ng-container *ngIf="!isStation;else hospitalViewTemp">
+          <app-select
+          [elementId]="'hospital'"
+          [options]="hospitalClinicOptions"
+          [isAsyncData]="false"
+          [isRequired]="true"
+          [control]="createScheduleForm.controls.hospital_uuid"
+          [label]="t('hospital_clinic')"
+          [placeholder]="t('hospital_clinic')"
+          (selectionChanged)="hospitalSelectionChanges($event)">
+        </app-select>
+        </ng-container>
+
+        <ng-template #hospitalViewTemp>
+          <app-text-info [title]="t('hospital_clinic')">
+            {{ createScheduleForm.controls.hospital_name.value }}
+          </app-text-info>
+        </ng-template>
+
+        <app-select
+          [elementId]="'visit-type'"
+          [options]="visitTypeOptions"
+          [isAsyncData]="false"
+          [isRequired]="true"
+          [control]="createScheduleForm.controls.plan_type"
+          [label]="t('visit_type')"
+          [placeholder]="t('visit_type')">
+        </app-select>
+
+        <ng-container *ngIf="!isStation;else deptViewTemp">
+          <app-select
+            #department
+            [elementId]="'department'"
+            [isRequired]="true"
+            [isAsyncData]="false"
+            [isSearchable]="true"
+            [isSetDefaultValue]="true"
+            [control]="createScheduleForm.controls.department_uuid"
+            [options]="departmentOptions"
+            [isReset]="departmentReset"
+            (selectionChanged)="departmentSelectionChanges($event)"
+            [label]="t('department')"
+            [placeholder]="t('department')">
+          </app-select>
+        </ng-container>
+
+        <ng-template #deptViewTemp>
+          <app-text-info [title]="t('department')">
+            {{ createScheduleForm.controls.department_name.value }}
+          </app-text-info>
+        </ng-template>
+
+        <ng-container *ngIf="!isStation;else nurseViewTemp">
+          <app-select
+            #nurseStation
+            [elementId]="'nurse-station'"
+            [isRequired]="true"
+            [isAsyncData]="true"
+            [isSearchable]="true"
+            [isSetDefaultValue]="true"
+            [apiCall]="nurseStationListApi"
+            (getInitialValueSet)="setNurseStationInitialValue($event)"
+            [control]="createScheduleForm.controls.station_uuid"
+            (selectionChanged)="nurseStationSelectionChanges($event)"
+            [label]="t('station')"
+            [isReset]="stationReset"
+            [placeholder]="t('station')">
+          </app-select>
+        </ng-container>
+
+        <ng-template #nurseViewTemp>
+          <app-text-info [title]="t('station')">
+            {{ createScheduleForm.controls.station_name.value }}
+          </app-text-info>
+        </ng-template>
+
+				<app-select
+					class="col-span-full"
+					[isRequired]="false"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[control]="createScheduleForm.controls.room_uuid"
+					[apiCall]="hospitalRoomListApi"
+					[label]="t('room')"
+					[isReset]="roomReset"
+					[isReload]="roomApiReload"
+					[placeholder]="t('room')"
+				></app-select>
+
+
+       <app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'" [class]="'col-span-full'" [cardContentClass]="!createScheduleForm.controls.frequency_repeats.value ? '!p-0' : ''">
+        <div slotCardTitle class="flex justify-between w-full py-1.5">
+          <span>{{ t('frequency_repeats') }}</span>
+          <div>
+            <app-input-slide-toggle
+              [isChecked]="false"
+              [isDisable]="true"
+              [isToggleGray]="true"
+              [isChecked]="!!createScheduleForm.controls.frequency_repeats.value"
+              [control]="createScheduleForm.controls.frequency_repeats"
+              [size]="'sm'"
+              [elementId]="'toggle-frequency-repeats'"
+              (toggleChange)="onFrequencyRepeatChanged()">
+            </app-input-slide-toggle>
+          </div>
+        </div>
+        <div [ngClass]="{ 'hidden': !createScheduleForm.controls.frequency_repeats.value }" slotCardContent>
+          <app-input-radio
+            [isGrid]="true"
+            [isDisabled]="!createScheduleForm.controls.frequency_repeats.value"
+            [isGridCols]="3"
+            [isTextNormal]="true"
+            [gridGap]="'sm'"
+            [isRadioChip]="true"
+            [cssClass]="'radio-light !bg-white'"
+            [control]="createScheduleForm.controls.frequency_type"
+            [data]="frequencyTypeRadioData"
+            [contentTemplateRef]="contentTemplate">
+          </app-input-radio>
+
+          <ng-container *ngIf="selectedFrequencyType?.value === 'Monthly'">
+            <div class="text-label4 text-accent-400 flex gap-sm" >
+              <ng-container *ngFor="let each of weekListBtn; let ind=index">
+                <app-button
+                  class="bg-white"
+                  [variant]="(scheduleWeeksValues.indexOf(ind+1) < 0) ? 'stroked' : 'flat'"
+                  (clicked)="selectScheduleWeeks(ind+1)"
+                >
+                  <span [class]="(scheduleWeeksValues.indexOf(ind+1) < 0) ? 'text-accent-500' : 'text-white'">{{t('week')}}{{ind+1}}</span>
+                </app-button>
+              </ng-container>
+            </div>
+          </ng-container>
+        </div>
+        <ng-template #contentTemplate let-item="item">
+          <span
+            class="cursor-pointer {{
+              item.value !== createScheduleForm.controls.frequency_type.value && 'text-accent-400'
+            }} font-medium"
+            >{{ t(item.description) }}</span
+          >
+        </ng-template>
+      </app-card-inner>
+
+      <div class="col-span-full pt-4">
+        <span class="text-body2">{{t('services_day')}}&nbsp;:</span>
+        <div class="max-h-[24rem] overflow-auto" *ngIf="schedulePlanFormArray.length" #serviceDatesContainer>
+          <app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100 mt-2'" *ngFor="let eachFormGroup of schedulePlanFormArray?.controls; let ind=index">
+            <div slotCardContent>
+              <div class="flex gap-sm items-center">
+                <app-select *ngIf="!!createScheduleForm.controls.frequency_repeats.value"
+                  [class]="'w-[95%] bg-white'"
+                  [elementId]="'service-day'"
+                  [options]="serviceDayOptions"
+                  [isAsyncData]="false"
+                  [isRequired]="true"
+                  [isSubscript]="false"
+                  [control]="eachFormGroup.controls.service_day"
+                  [labelTemplateRef]="serviceDayLabelTemplateRef"
+                  [label]="t('day')"
+                  [placeholder]="t('day')"
+                  (selectionChanged)="weekDayChanged($event, ind)">
+                </app-select>
+                <ng-template #serviceDayLabelTemplateRef ng-optgroup-tmp let-index="index" let-item="data" let-search="search">
+                  <div class="relative bottom-1">
+                    <app-chip-set
+                      [list]="item.value"
+                      [status]="serviceDayColor.get(item.value) ?? 'primary'"
+                      [isClickable]="false"></app-chip-set>
+                  </div>
+                </ng-template>
+                <app-input-date *ngIf="!createScheduleForm.controls.frequency_repeats.value"
+                  [elementId]="'service-date'"
+                  [class]="'w-[95%] bg-white'"
+                  [control]="eachFormGroup.controls.service_date"
+                  [minDate]="todayDate"
+                  [isRequired]="true"
+                  [isSubscript]="(!eachFormGroup.controls.service_date.pristine || eachFormGroup.controls.service_date.touched) && eachFormGroup.controls.service_date.invalid"
+                  [dateLabelClass]="getDayClass(eachFormGroup.controls.service_date.value) + ' !font-medium !rounded !ps-2 !w-fit'"
+                  [customDisplayFormat]="'dddd DD/MM/YYYY'"
+                  (dateChanged)="setWeekDay($event, ind);autoFillStartEndDates()"
+									(dateReset)="autoFillStartEndDates()"
+                  [label]="t('day')"
+                  [dateClass]="disableOtherSelectedDays(ind)"
+                  [placeholder]="t('day')">
+                </app-input-date>
+                <app-button
+									*ngIf="schedulePlanFormArray.length>1"
+									[color]="'warn'"
+									[size]="'xs'"
+									[variant]="'icon'"
+									(clicked)="removeServiceDay(ind);autoFillStartEndDates();">
+                  <app-icon [icon]="'delete'"></app-icon>
+                </app-button>
+              </div>
+              <section class="flex flex-col gap-xs" *ngFor="let eachTimeReq of eachFormGroup.controls.time_request.controls; let i=index">
+                <div class="flex gap-sm items-center pt-4">
+                  <span class="text-body3">#{{i+1}}</span>
+                  <app-input-time
+                    [class]="'w-[40%] bg-white'"
+                    [minTime]="currentTime"
+                    [format]="24"
+										[isDisabled]="eachFormGroup.controls.is_full_day.value ?? false"
+                    [isRequired]="true"
+                    [label]="t('service_start')"
+                    [placeholder]="t('service_start')"
+                    [isSubscript]="false"
+                    [minutesGap]="selectedSlotDuration ?? 5"
+                    [hoursOnly]="selectedSlotDuration === 60"
+                    [control]="eachTimeReq.controls.start_time"></app-input-time>
+                  <app-input-time
+                    [class]="'w-[40%] bg-white'"
+                    [isRequired]="true"
+                    [label]="t('service_end')"
+                    [minTime]="eachTimeReq.controls.start_time.value"
+                    [format]="24"
+										[isDisabled]="eachFormGroup.controls.is_full_day.value ?? false"
+                    [placeholder]="t('service_end')"
+                    [isSubscript]="false"
+                    [minutesGap]="selectedSlotDuration ?? 5"
+                    [hoursOnly]="selectedSlotDuration === 60"
+                    [control]="eachTimeReq.controls.end_time"></app-input-time>
+
+                    <app-button
+                      *ngIf="eachFormGroup.controls.time_request.controls.length>1"
+                      [size]="'xs'"
+                      [variant]="'icon'"
+                      (clicked)="removeTimeOnServiceDay(ind,i)"
+                    >
+                      <app-icon [icon]="'cross'"></app-icon>
+                    </app-button>
+
+										<app-input-slide-toggle
+											[labelPosition]="'before'"
+											[title]="t('all_day')"
+											[isToggleGray]="true"
+											[size]="'sm'"
+											[classRoot]="'text-body4'"
+											[control]="eachFormGroup.controls.is_full_day"
+											(toggleChange)="showItemToggle($event, ind)">
+										</app-input-slide-toggle>
+                </div>
+                <div class="text-warn-default text-label4 ps-8" *ngIf="eachTimeReq.hasError('startEndTimeEqual')">
+                  {{ t("both_time_equal") }}
+                </div>
+
+                <div class="text-warn-default text-label4 ps-8" *ngIf="eachTimeReq.hasError('minSlotNotMet')">
+                  {{ t("slot_min_error") }}
+                </div>
+
+                <div class="text-warn-default text-label4 ps-8" *ngIf="eachTimeReq.hasError('overlappingSlot')">
+                  {{ t("overlapping_slots", { slots: eachTimeReq.controls.overlapping_index.value?.sort()?.join(", ") }) }}
+                </div>
+              </section>
+              <div class="multiple-entry-btn-darker-hr pt-4">
+                <span class="border-r border-accent-200 pr-sm">
+                </span>
+								<ng-container *ngIf="!eachFormGroup.controls.is_full_day.value">
+									<app-button [color]="'accent'" [variant]="'dashed'" [size]="'sm'" (clicked)="addTimeOnServiceDay(ind)">
+										<app-icon [icon]="'plus'"></app-icon>
+										<span>{{ t("add_time") }}</span>
+									</app-button>
+								</ng-container>
+              </div>
+            </div>
+          </app-card-inner>
+        </div>
+        <div class="multiple-entry-btn-darker-hr pt-2">
+          <span></span>
+          <app-button [color]="'accent'" (clicked)="addSchedulePlanFormGroup()">
+            <app-icon [icon]="'plus'"></app-icon>
+            <span>{{ t("add_service") }}</span>
+          </app-button>
+        </div>
+      </div>
+
+			<ng-container *ngIf="!isStation">
+				<app-select
+							[elementId]="'slot-duration'"
+							[options]="slotDurationOptions"
+							[isAsyncData]="false"
+							[isRequired]="true"
+							[control]="createScheduleForm.controls.slot_duration"
+							[label]="t('slot_duration')"
+							[placeholder]="t('slot_duration')"
+							(selectionChanged)="setSelectedSlot($event)">
+				</app-select>
+
+				<app-input-text
+							[elementId]="'allowed-patients'"
+							[type]="'number'"
+							[classField]="'inc-dec-remover'"
+							[control]="createScheduleForm.controls.allowed_patients"
+							[placeholder]="t('allowed_patients')"
+							[label]="t('allowed_patients')">
+				</app-input-text>
+
+				<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'" [class]="'col-span-full pb-2'">
+					<div slotCardTitle class="flex justify-between w-full py-1.5">
+						<span>{{ t('allow_overbook') }}</span>
+						<app-input-slide-toggle
+									[isChecked]="false"
+									[isDisable]="true"
+									[isToggleGray]="true"
+									[isChecked]="!!createScheduleForm.controls.allow_over_book.value"
+									[control]="createScheduleForm.controls.allow_over_book"
+									[size]="'sm'"
+									(toggleChange)="overBookToggle()"
+									[elementId]="'toggle-allow-over-book'">
+						</app-input-slide-toggle>
+					</div>
+				</app-card-inner>
+			</ng-container>
+
+      <app-input-date
+				[elementId]="'stat-date'"
+				[minDate]="todayDate"
+				[isRequired]="true"
+				[isDisabled]="!createScheduleForm.controls.frequency_repeats.value"
+				[control]="createScheduleForm.controls.schedule_start_date"
+				[label]="t('start_date')"
+				[isSubscript]="true">
+      </app-input-date>
+
+      <app-input-date
+				[elementId]="'end-date'"
+				[minDate]="todayDate"
+				[isRequired]="true"
+				[isDisabled]="!createScheduleForm.controls.frequency_repeats.value"
+				[control]="createScheduleForm.controls.schedule_end_date"
+				[label]="t('end_date')"
+				[isSubscript]="true">
+      </app-input-date>
+
+      <app-input-textarea
+            [control]="createScheduleForm.controls.note"
+            [maxLength]="300"
+            [label]="t('note')"
+            [rows]="3"
+            [class]="'col-span-full'"
+            [isSubscript]="false"
+            [placeholder]="t('note')"></app-input-textarea>
+      </section>
+    </div>
+
+    <section>
+      <div class="w-full flex px-6 py-2 justify-end ">
+        <span class="text-lable-4">{{t('create_schedule_info')}}&nbsp;"<span class="font-semibold">{{t('save')}}</span>"</span>
+      </div>
+
+      <div [class]="'flex w-full px-6 py-2 justify-end gap-md'">
+        <app-button [color]="'accent'" [variant]="'flat'" (clicked)="toggleDrawer()" [isDisabled]="isSubmitting">
+          <span class="text-accent-500">{{ t("cancel") }}</span>
+        </app-button>
+        <app-button [variant]="'flat'" (clicked)="submitCreateSchedule()" [isLoading]="isSubmitting">
+          <span>{{ t("save") }}</span>
+        </app-button>
+      </div>
+    </section>
+
+
+  </app-drawer>
+</ng-container>

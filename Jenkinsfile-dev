@@ -1,0 +1,183 @@
+pipeline {
+    agent any
+
+    environment {
+        PROJECT_ID = credentials('PROJECT_ID')
+        REGION = credentials('REGION')
+        REPOSITORY_NAME = credentials('REPOSITORY_NAME')
+        BITBUCKET_REPO_SLUG = credentials('angular-repo')
+        IMAGE_NAME = "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY_NAME}/${BITBUCKET_REPO_SLUG}"
+        CLUSTER_NAME = credentials('CLUSTER_NAME_DEV')
+        ZONE = credentials('ZONE')
+        DEPLOYMENT_NAME = 'angular-app'
+        CONTAINER_NAME = 'angular-app'
+    }
+
+    stages {
+        
+        stage('Set Commit ID As Docker Tag ENV') {
+            steps {
+                dir('/var/jenkins_home/workspace/Angular-webapp/alyssa-dev-web-ui'){
+                script {
+                    def latestCommit = sh(script: 'git rev-parse --short=10 HEAD', returnStdout: true).trim()
+                    env.BITBUCKET_COMMIT = latestCommit
+                }
+            }
+        }
+        }
+
+          
+        stage('Authenticate with Google Cloud') {
+            steps {
+                withCredentials([file(credentialsId: 'GCLOUD_SERVICE_KEY', variable: 'service_key')]){
+                // sh 'echo $GCLOUD_SERVICE_KEY > gcloud-service-key.json'
+                sh 'gcloud auth activate-service-account --key-file="$service_key"'
+                sh 'gcloud config set project $PROJECT_ID'
+                sh 'gcloud auth configure-docker asia-southeast1-docker.pkg.dev'
+                      
+                
+                }
+            }
+        }
+        
+        stage('Copy the Environment Variables') {
+            steps {
+                dir('/var/jenkins_home/workspace/Angular-webapp/alyssa-dev-web-ui'){
+                sh 'cp /var/jenkins_home/env/angular/.env /var/jenkins_home/workspace/Angular-webapp/alyssa-dev-web-ui/proxy-server/'
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                dir('/var/jenkins_home/workspace/Angular-webapp/alyssa-dev-web-ui'){
+                withCredentials([file(credentialsId: 'GCLOUD_SERVICE_KEY', variable: 'service_key')]){
+                
+                sh 'docker build -t ${IMAGE_NAME}:${BITBUCKET_COMMIT} .' 
+                
+                }
+                }
+            }
+        }
+
+        stage('Push Docker Image To Artifact Registry') {
+            steps {
+                dir('/var/jenkins_home/workspace/Angular-webapp/alyssa-dev-web-ui'){
+                withCredentials([file(credentialsId: 'GCLOUD_SERVICE_KEY', variable: 'service_key')]){
+                
+                sh 'docker push ${IMAGE_NAME}:${BITBUCKET_COMMIT}'
+                
+                }
+                }
+            }
+        }
+
+        stage('Set kubeconfig context') {
+            steps {
+                
+                sh "gcloud container clusters get-credentials $CLUSTER_NAME --project $PROJECT_ID --zone $ZONE"
+                 
+            }
+        }
+        
+        stage('Remove Docker Image') {
+            steps {
+                sh 'docker rmi ${IMAGE_NAME}:${BITBUCKET_COMMIT}'
+            }
+        }
+
+        stage('Checkout Helm Repo') {
+            steps {
+                dir('/var/jenkins_home/workspace/Helm-charts-repo/helm-repo-pipeline'){
+                checkout scmGit(branches: [[name: '*/main']], extensions: [], userRemoteConfigs: [[credentialsId: 'alyssa-bitbucket-token', url: 'https://alyssa-bharath@bitbucket.org/alyssa-global/alyssa-v2-helm.git']])
+                withCredentials([gitUsernamePassword(credentialsId: 'alyssa-bitbucket-token', gitToolName: 'Default')]) {
+                    sh 'git pull origin main'
+            }
+            }
+            }
+        }
+
+        stage('Update the Image tag') {
+          
+            steps {
+                dir('/var/jenkins_home/workspace/Helm-charts-repo/helm-repo-pipeline/Angular'){
+                script {
+                    sh """
+                     sed -i 's/tag:.*/tag: ${BITBUCKET_COMMIT}/' angular-app/values-dev.yaml
+                     """
+                }
+                }
+            }
+        }
+
+        stage('Commit Changes') {
+          
+            steps {
+                dir('/var/jenkins_home/workspace/Helm-charts-repo/helm-repo-pipeline/Angular'){
+                   script {
+                         sh 'git checkout main'
+                         sh 'git add angular-app/values-dev.yaml'
+                          // Check if there are any staged changes
+                         def changes = sh(script: 'git diff --staged --quiet || echo "changes"', returnStdout: true).trim()
+
+                         if (changes == 'changes') {
+                         sh 'git commit -m "Updated the image tag to ${BITBUCKET_COMMIT}"'
+                         echo "Changes have been committed."
+                          } else {
+                               // No changes to commit
+                               echo "No changes detected, skipping commit."
+                              }
+                    }
+                }
+            }
+        }
+
+         stage('Push Changes to Bitbucket') {
+          
+            steps {
+                dir('/var/jenkins_home/workspace/Helm-charts-repo/helm-repo-pipeline/Angular'){
+                   script {
+                            // Check if there are any new commits to push
+                           def localCommit = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                           def remoteCommit = sh(script: 'git ls-remote origin main | grep refs/heads/main | cut -f 1', returnStdout: true).trim()
+                
+                if (localCommit != remoteCommit) {
+                withCredentials([gitUsernamePassword(credentialsId: 'alyssa-bitbucket-token', gitToolName: 'Default')]) {
+                    sh 'git push origin main'
+                }
+                currentBuild.description = "Pushed changes to Bitbucket"
+                } else {
+                    // No changes to push
+                    echo "No new commits to push"
+                    currentBuild.description = "No new commits, skipping push"
+                }
+                }
+            }
+        }
+        }
+
+         stage('ArgoCD App Sync') {
+              steps {
+                   sh 'argocd app sync angular-app'
+                   }
+             }
+
+         stage('ArgoCD App Status') {
+
+                   steps {
+                        sh ' argocd app wait angular-app --sync --health'
+                     }
+                  }        
+
+
+        
+
+         stage('Pod List') {
+             steps {
+                  sh 'kubectl get pods -n dev -l app=$DEPLOYMENT_NAME '
+             }
+          }
+       
+ 
+}
+}

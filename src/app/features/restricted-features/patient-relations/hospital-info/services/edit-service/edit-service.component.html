@@ -1,0 +1,141 @@
+<ng-container *transloco="let t; read: 'cms'">
+	<form [formGroup]="serviceForm" (ngSubmit)="onSubmit()">
+		<div class="header flex">
+			<span class="fw-500 m-0 flex items-center">
+				<a class="flex items-center" (click)="goBack()">
+					<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path
+							d="M6.00033 11.3333L6.95033 10.4L3.217 6.66666H11.3337V5.33332H3.217L6.95033 1.59999L6.00033 0.666656L0.666997 5.99999L6.00033 11.3333Z"
+							fill="#00A8FF" />
+					</svg>
+					<span class="ml-1">{{ t("Back") }}</span>
+				</a>
+				<span class="m-0 text-md flex items-center">
+					<span class="custom-icon ic-lg m-0 ms-2">
+						<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<path
+								d="M8.00004 13.3335C10.9334 13.3335 13.3334 10.9335 13.3334 8.00016C13.3334 5.06683 10.9334 2.66683 8.00004 2.66683C5.06671 2.66683 2.66671 5.06683 2.66671 8.00016C2.66671 10.9335 5.06671 13.3335 8.00004 13.3335ZM8.00004 1.3335C11.6667 1.3335 14.6667 4.3335 14.6667 8.00016C14.6667 11.6668 11.6667 14.6668 8.00004 14.6668C4.33337 14.6668 1.33337 11.6668 1.33337 8.00016C1.33337 4.3335 4.33337 1.3335 8.00004 1.3335ZM11.3334 9.26683L10.8667 10.1335L7.33337 8.20016V4.66683H8.33337V7.60016L11.3334 9.26683Z"
+								fill="#00A8FF" />
+						</svg>
+					</span>
+					<span class="ml-1"> {{ t("Latest Auto-save (Draft)") }}: {{ lastUpdatedDate }} </span>
+				</span>
+			</span>
+
+			<div>
+				<app-button (clicked)="goBack()" [variant]="'basic'" [color]="'primary'">
+					<span>{{ t("Cancel") }}</span>
+					<app-icon [icon]="'cancel'"></app-icon>
+				</app-button>
+				<app-button (clicked)="onSubmit()" [elementId]="'service-save'" type="button">
+					<span>{{ t("Save") }}</span>
+					<app-icon [icon]="'check'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+		<div class="block-container">
+			<div class="column-lg">
+				<div class="card-detail">
+					<div class="card-detail-title">{{ t("Basic Information") }}</div>
+					<div class="card-detail-box">
+						<div class="flex mb-5">
+							<div class="icon-upload" (drop)="onFileDropped($event)" (dragover)="onDragOver($event)">
+								<input hidden type="file" accept="image/*" (change)="onFileSelected($event)" id="fileInput" />
+
+								<label for="fileInput" class="upload-area" *ngIf="!filePreview">
+									<div class="upload-icon">
+										<i class="fas fa-cloud-upload-alt"></i>
+									</div>
+									<span>Click or drag image here</span>
+								</label>
+								<div class="preview" *ngIf="filePreview">
+									<img class="sources" [src]="filePreview" alt="icon Preview" />
+									<button class="remove-button" (click)="removeFile()"></button>
+								</div>
+							</div>
+
+							<div class="info-upload">
+								<p>icon:</p>
+								<p>Ratio: 1:1</p>
+								<p>File type: JPG or PNG</p>
+								<p>Maximum File Upload Size: 1 mb</p>
+							</div>
+						</div>
+						<ng-container *ngIf="avatarSizeError">
+							<p class="text-warn-default text-label4 mb-3">{{ t("fileSizeError", { size: 1 }) }}</p>
+						</ng-container>
+						<div class="w-50">
+							<app-input-text
+								[control]="$any(serviceForm).get('title')"
+								[label]="'Department Title'"
+								[maxLength]="50"></app-input-text>
+						</div>
+						<div class="w-50"></div>
+					</div>
+
+					<div class="card-detail-title">{{ t("Content Body") }}</div>
+					<div class="card-detail-box">
+						<app-text-editor-cms
+							#editor
+							formControlName="content"
+							[content]="richTextContent"
+							(contentChange)="onRichTextChange($event)"></app-text-editor-cms>
+					</div>
+				</div>
+			</div>
+			<div class="column-md">
+				<div class="card-detail">
+					<div class="card-detail-title">{{ t("Contact Information") }}</div>
+					<div class="card-detail-box">
+						<div class="card-detail-box">
+							<div class="flex items-center justify-between">
+								<app-input-text
+									class="col-6"
+									[elementId]="'primaryphone-id'"
+									[control]="$any(serviceForm).get('primaryPhoneNo')"
+									[label]="'Phone Number 1'"
+									[maxLength]="10"></app-input-text>
+							</div>
+							<mat-error
+								class="custom-mat-error"
+								*ngIf="$any(serviceForm.get('primaryPhoneNo')).hasError('phoneNumber')">
+								{{ t("errPhoneFormat") }}
+							</mat-error>
+							<div class="flex items-center justify-between mt-2">
+								<app-input-text
+									class="col-6"
+									[elementId]="'optionalPhoneNo-id'"
+									[control]="$any(serviceForm).get('optionalPhoneNo')"
+									[label]="'Phone Number 2'"
+									onlyNumbers
+									[maxLength]="10"></app-input-text>
+							</div>
+							<mat-error
+								class="custom-mat-error"
+								*ngIf="$any(serviceForm.get('optionalPhoneNo')).hasError('phoneNumber')">
+								{{ t("errPhoneFormat") }}
+							</mat-error>
+						</div>
+					</div>
+
+					<div class="card-detail-title">{{ t("Working Hours") }}</div>
+					<div class="card-detail-box">
+						<div class="input-field-area">
+							<mat-form-field appearance="outline">
+								<mat-label>{{ t("Working Hours") }}</mat-label>
+								<textarea formControlName="workingHour" matInput [placeholder]="t('workingHourplaceholder')"></textarea>
+							</mat-form-field>
+						</div>
+
+						<div class="input-field-area">
+							<mat-form-field appearance="outline">
+								<mat-label>{{ t("Note") }}</mat-label>
+								<textarea formControlName="noted" matInput [placeholder]="t('notedplaceholder')"></textarea>
+							</mat-form-field>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</form>
+</ng-container>

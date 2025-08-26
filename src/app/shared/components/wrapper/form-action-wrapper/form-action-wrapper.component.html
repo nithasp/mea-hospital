@@ -1,0 +1,42 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-flag
+		*ngIf="isEditMode && showAddMoreOption"
+		[classRoot]="'mb-[20px] mt-[10px]'"
+		[title]="t('Edit Details')"></app-flag>
+
+	<div [ngClass]="{ 'flex items-start': isMultiple }">
+		<ng-content select="[form]"></ng-content>
+		<div
+			*ngIf="showAddMoreOption"
+			class="multiple-entry-btn"
+			[ngClass]="{ 'gap-secondary': !isMultiple, 'mt-[3px]': isMultiple }">
+			<span
+				*ngIf="!isEditMode && !isMultiple"
+				class="text-accent-300 flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px]'" [icon]="'info'"></app-icon>
+				<span>{{ t('Before saving, you must add details by clicking the "Add" button') }}.</span>
+			</span>
+			<app-button (clicked)="resetForm()" *ngIf="isEditMode" [elementId]="'con-per-can-edit'" variant="basic">
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>{{ t("Cancel") }}</span>
+			</app-button>
+			<app-button
+				(clicked)="addNewForm()"
+				[isDisabled]="group?.invalid || isDisabled"
+				[elementId]="'con-per-add-more'"
+				[color]="'accent'">
+				<app-icon [icon]="isEditMode ? 'check' : 'plus'"></app-icon>
+				<span>{{ isEditMode ? t("Save") : t("Add") }}</span>
+			</app-button>
+		</div>
+		<div class="mt-6" *ngIf="!isEditMode && !isMultiple && !isDisabled && showAddMoreOption && !hideValidation">
+			<app-flag
+				[title]="t('The entered data is not saved! First click the Add button to add the details')"
+				[icon]="'info'"
+				[status]="'error'"
+				[size]="'lg'"
+				[classTitle]="'text-foreground'"
+				[isBold]="false"></app-flag>
+		</div>
+	</div>
+</ng-container>

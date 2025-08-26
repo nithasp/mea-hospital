@@ -1,0 +1,522 @@
+<app-drawer #drawerDefault [isAutoFocus]="false" [classRoot]="'manage-forms-drawer'" [isDrawerHeader]="false">
+	<div class="p-md">
+		<div class="flex flex-col space-y-sm">
+			<div class="flex justify-between">
+				<app-button
+					[classRoot]="'btn-text'"
+					[matMenuTriggerFor]="menuLanguage"
+					[size]="'sm'"
+					[variant]="'basic'"
+					color="accent">
+					English
+					<app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+				</app-button>
+				<mat-menu #menuLanguage="matMenu">
+					<app-button [variant]="'menuItem'">English (UK)</app-button>
+					<app-button [variant]="'menuItem'">Thai</app-button>
+				</mat-menu>
+				<div class="flex justify-between space-x-sm">
+					<app-input-text [placeholder]="'Search here'" [isSubscript]="false">
+						<app-button [variant]="'icon'" slotPrefix>
+							<app-icon [icon]="'search'" [classRoot]="'text-accent-300'"></app-icon>
+						</app-button>
+					</app-input-text>
+					<app-button (clicked)="toggleDrawer(drawerForms)">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>New</span></app-button
+					>
+				</div>
+			</div>
+
+			<app-table-base [columns]="['Order ', 'Title Name', 'Action']" [classRoot]="'basic-table'" [isBorder]="true">
+				<ng-container>
+					<tr>
+						<td width="5%">
+							<app-text-badge [size]="'sm'">
+								<app-icon [icon]="'hamburger'" [size]="'xs'"></app-icon>
+							</app-text-badge>
+						</td>
+						<td width="30%">
+							<div class="p-xs w-full rounded-xxs text-label3 text-accent-500">Medical Certificate</div>
+						</td>
+						<td width="10%">
+							<div class="flex gap-xs">
+								<app-button [size]="'md'" [variant]="'flat'" [color]="'accent'" [size]="'sm'">
+									<app-icon [icon]="'edit'" [size]="'xs'"></app-icon>
+								</app-button>
+								<app-button [size]="'md'" [variant]="'flat'" [color]="'accent'" [size]="'sm'">
+									<app-icon [icon]="'delete'" [size]="'xs'"></app-icon>
+								</app-button>
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<td width="5%">
+							<app-text-badge [size]="'sm'">
+								<app-icon [icon]="'hamburger'" [size]="'xs'"></app-icon>
+							</app-text-badge>
+						</td>
+						<td width="30%">
+							<div class="p-xs w-full rounded-xxs text-label3 text-accent-500">Insurance form</div>
+						</td>
+						<td width="10%">
+							<div class="flex gap-xs">
+								<app-button [size]="'md'" [variant]="'flat'" [color]="'accent'" [size]="'sm'">
+									<app-icon [icon]="'edit'" [size]="'xs'"></app-icon>
+								</app-button>
+								<app-button [size]="'md'" [variant]="'flat'" [color]="'accent'" [size]="'sm'">
+									<app-icon [icon]="'delete'" [size]="'xs'"></app-icon>
+								</app-button>
+							</div>
+						</td>
+					</tr>
+				</ng-container>
+			</app-table-base>
+		</div>
+	</div>
+</app-drawer>
+
+<app-drawer #drawerForms [isAutoFocus]="false" [classRoot]="'manage-forms-drawer'">
+	<div slotDrawerHeader class="flex items-center gap-xs">
+		<span>New Form</span>
+	</div>
+	<div class="h-full overflow-hidden">
+		<div class="grid grid-rows-[1fr_auto] gap-xs h-full">
+			<div class="h-full overflow-auto p-sm">
+				<div class="flex justify-between items-center">
+					<app-button
+						[classRoot]="'btn-text'"
+						[matMenuTriggerFor]="menuLanguage"
+						[size]="'sm'"
+						[variant]="'basic'"
+						color="accent">
+						English
+						<app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+					</app-button>
+					<mat-menu #menuLanguage="matMenu">
+						<app-button [variant]="'menuItem'">English (UK)</app-button>
+						<app-button [variant]="'menuItem'">Thai</app-button>
+					</mat-menu>
+					<div class="flex justify-between space-x-sm">
+						<app-button [color]="'accent'">
+							<app-icon [icon]="'multi-add'"></app-icon>
+							<span>Add Section</span></app-button
+						>
+						<app-button [color]="'accent'">
+							<app-icon [icon]="'copy'"></app-icon>
+							<span>Make a copy to TH</span></app-button
+						>
+					</div>
+				</div>
+				<div class="grid grid-cols-2 gap-sm mt-sm">
+					<app-input-text [label]="'Title Name :'" [placeholder]="'Title Name'" [isSubscript]="false"></app-input-text>
+					<div class="flex flex-col space-y-sm col-span-full">
+						<h5 class="text-label2 text-black">Action :</h5>
+
+						<div class="grid grid-cols-[1fr_200px] gap-xs">
+							<div class="bg-accent-100 flex rounded-xxs p-xxs">
+								<h5 class="text-accent-500 text-label2">Logo :</h5>
+								<div>image</div>
+							</div>
+							<div class="flex gap-xs item-center">
+								<app-button-toggle
+									[toggleList]="data"
+									[isIcon]="true"
+									[isMultiple]="false"
+									[iconSize]="'md'"></app-button-toggle>
+								<app-button [status]="'neutral'" [size]="'sm'" [color]="'accent'">
+									<app-icon [icon]="'arrow-up'" [classRoot]="'text-accent-400'"></app-icon>
+								</app-button>
+								<app-button [status]="'neutral'" [size]="'sm'" [color]="'accent'">
+									<app-icon [icon]="'arrow-down'" [classRoot]="'text-accent-400'"></app-icon>
+								</app-button>
+								<app-button [status]="'neutral'" [size]="'sm'" [color]="'accent'">
+									<app-icon [icon]="'delete'" [classRoot]="'text-accent-400'"></app-icon>
+								</app-button>
+							</div>
+							<div class="bg-accent-100 flex rounded-xxs p-xxs">
+								<h5 class="text-accent-500 text-label2">Text :</h5>
+								<div>Medical Certificate</div>
+							</div>
+							<div class="flex gap-xs item-center">
+								<app-button-toggle
+									[toggleList]="data"
+									[isIcon]="true"
+									[isMultiple]="false"
+									[iconSize]="'md'"></app-button-toggle>
+								<app-button [status]="'neutral'" [size]="'sm'" [color]="'accent'">
+									<app-icon [icon]="'arrow-up'" [classRoot]="'text-accent-400'"></app-icon>
+								</app-button>
+								<app-button [status]="'neutral'" [size]="'sm'" [color]="'accent'">
+									<app-icon [icon]="'arrow-down'" [classRoot]="'text-accent-400'"></app-icon>
+								</app-button>
+								<app-button [status]="'neutral'" [size]="'sm'" [color]="'accent'">
+									<app-icon [icon]="'delete'" [classRoot]="'text-accent-400'"></app-icon>
+								</app-button>
+							</div>
+
+							<div class="bg-accent-100 flex rounded-xxs p-xxs">
+								<h5 class="text-accent-500 text-label2">Input>Auto fill :</h5>
+								<div>Diagnosis</div>
+							</div>
+							<div class="flex gap-xs item-center">
+								<app-button-toggle
+									[toggleList]="data"
+									[isIcon]="true"
+									[isMultiple]="false"
+									[iconSize]="'md'"></app-button-toggle>
+								<app-button [status]="'neutral'" [size]="'sm'" [color]="'accent'">
+									<app-icon [icon]="'arrow-up'" [classRoot]="'text-accent-400'"></app-icon>
+								</app-button>
+								<app-button [status]="'neutral'" [size]="'sm'" [color]="'accent'">
+									<app-icon [icon]="'arrow-down'" [classRoot]="'text-accent-400'"></app-icon>
+								</app-button>
+								<app-button [status]="'neutral'" [size]="'sm'" [color]="'accent'">
+									<app-icon [icon]="'delete'" [classRoot]="'text-accent-400'"></app-icon>
+								</app-button>
+							</div>
+						</div>
+
+						<!-- [TODO:Action Flag] -->
+						<!-- <app-flag
+							[size]="'md'"
+							[isBold]="false"
+							[icon]="'info'"
+							[status]="'info'"
+							[title]="'Your doesnt perform any actions yet. Add some actions from below.'"></app-flag> -->
+					</div>
+
+					<div class="flex flex-col space-y-sm col-span-full">
+						<h5 class="text-label2 text-black">Select an Action :</h5>
+						<div class="flex gap-xs flex-wrap">
+							<app-button [variant]="'dashed'" [status]="'neutral'" [size]="'md'">
+								<app-icon [icon]="'text'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+								<span class="text-accent-500">Text</span>
+							</app-button>
+							<app-button [variant]="'dashed'" [status]="'neutral'" [size]="'md'">
+								<app-icon [icon]="'field'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+								<span class="text-accent-500">Input</span>
+							</app-button>
+							<app-button [variant]="'dashed'" [status]="'neutral'" [size]="'md'">
+								<app-icon [icon]="'calendar-add-on'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+								<span class="text-accent-500">Date</span>
+							</app-button>
+							<app-button [variant]="'dashed'" [status]="'neutral'" [size]="'md'">
+								<app-icon [icon]="'calendar-add-on'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+								<span class="text-accent-500">Image</span>
+							</app-button>
+							<app-button [variant]="'dashed'" [status]="'neutral'" [size]="'md'">
+								<app-icon [icon]="'form-checked'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+								<span class="text-accent-500">Checklist</span>
+							</app-button>
+							<app-button [variant]="'dashed'" [status]="'neutral'" [size]="'md'">
+								<app-icon [icon]="'signature'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+								<span class="text-accent-500">signature</span>
+							</app-button>
+							<app-button [variant]="'dashed'" [status]="'neutral'" [size]="'md'">
+								<app-icon [icon]="'merge'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+								<span class="text-accent-500">Section</span>
+							</app-button>
+							<app-button [variant]="'dashed'" [status]="'neutral'" [size]="'md'">
+								<app-icon [icon]="'logo'" [size]="'md'" [classRoot]="'text-primary-default'"></app-icon>
+								<span class="text-accent-500">Logo</span>
+							</app-button>
+						</div>
+					</div>
+					<div class="flex flex-col space-y-sm col-span-full">
+						<h5 class="text-label2 text-black">Condition :</h5>
+						<div class="flex items-start gap-sm">
+							<div class="bg-accent-100 p-sm rounded-xxs flex items-start gap-sm">
+								<div class="text-label2 mt-xs whitespace-nowrap">Checklist :</div>
+								<div class="grid grid-cols-2 gap-xs">
+									<app-input-text
+										class="col-span-full"
+										[placeholder]="'Label Checklist Name'"
+										[classField]="'bg-white rounded-xxs'"
+										[isSubscript]="false"></app-input-text>
+									<app-input-text
+										[placeholder]="'Checklist Name #1'"
+										[classField]="'bg-white rounded-xxs'"
+										[isSubscript]="false"></app-input-text>
+									<app-input-text
+										[placeholder]="'Checklist Name #2'"
+										[classField]="'bg-white rounded-xxs'"
+										[isSubscript]="false"></app-input-text>
+									<app-button
+										[variant]="'dashed'"
+										[status]="'transparent'"
+										[size]="'md'"
+										class="col-start-1"
+										[classRoot]="'w-full'">
+										<app-icon [icon]="'add-new'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+										<span class="text-accent-500">Add </span>
+									</app-button>
+
+									<app-button
+										[variant]="'dashed'"
+										[status]="'neutral'"
+										[size]="'sm'"
+										[matMenuTriggerFor]="addOn"
+										class="col-span-full"
+										[classRoot]="'w-full'">
+										<app-icon [icon]="'add-new'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+										<span class="text-accent-500">Add On</span>
+										<app-icon [icon]="'drop-down'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+									</app-button>
+
+									<mat-menu #addOn="matMenu">
+										<app-button [variant]="'menuItem'">Basic Field</app-button>
+										<app-button [variant]="'menuItem'">Text Area</app-button>
+										<app-button [variant]="'menuItem'">Date</app-button>
+										<app-button [variant]="'menuItem'">Checklist</app-button>
+										<app-button [variant]="'menuItem'">Auto Fill</app-button>
+									</mat-menu>
+								</div>
+							</div>
+							<app-button [variant]="'flat'" [color]="'accent'" [size]="'md'">
+								<app-icon [icon]="'plus'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+							</app-button>
+						</div>
+						<div class="flex items-start gap-sm">
+							<div class="bg-accent-100 p-sm rounded-xxs flex items-start gap-sm grow">
+								<div class="text-label2 mt-xs whitespace-nowrap">Auto fill :</div>
+								<div class="grid grid-cols-2 gap-xs grow">
+									<app-select
+										[classRoot]="'bg-white rounded-xxs'"
+										[isAsyncData]="false"
+										[options]="options"
+										[isSubscript]="false"
+										[placeholder]="'--Selector Data--'"
+										class="w-full">
+									</app-select>
+									<div class="flex items-center gap-xs">
+										<span class="text-black text-body3">But can be fixed :</span>
+										<app-input-slide-toggle [size]="'sm'" [isToggleGray]="true"></app-input-slide-toggle>
+									</div>
+								</div>
+							</div>
+							<app-button [variant]="'flat'" [color]="'accent'" [size]="'md'">
+								<app-icon [icon]="'plus'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+							</app-button>
+						</div>
+						<div class="flex items-start gap-sm">
+							<div class="bg-accent-100 p-sm rounded-xxs flex items-start gap-sm grow">
+								<div class="text-label2 mt-xs whitespace-nowrap">Number :</div>
+								<div class="grid grid-cols-6 gap-xs grow">
+									<app-input-text
+										class="col-span-4"
+										[placeholder]="'Field name'"
+										[classField]="'bg-white rounded-xxs'"
+										[isSubscript]="false"></app-input-text>
+									<app-input-text
+										class="col-span-2"
+										[placeholder]="'Unit'"
+										[classField]="'bg-white rounded-xxs'"
+										[isSubscript]="false"></app-input-text>
+									<app-button
+										[variant]="'dashed'"
+										[status]="'neutral'"
+										[size]="'sm'"
+										[matMenuTriggerFor]="addOn"
+										class="col-span-full"
+										[classRoot]="'w-full'">
+										<app-icon [icon]="'add-new'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+										<span class="text-accent-500">Add On</span>
+										<app-icon [icon]="'drop-down'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+									</app-button>
+
+									<mat-menu #addOn="matMenu">
+										<app-button [variant]="'menuItem'">Basic Field</app-button>
+										<app-button [variant]="'menuItem'">Text Area</app-button>
+										<app-button [variant]="'menuItem'">Date</app-button>
+										<app-button [variant]="'menuItem'">Checklist</app-button>
+										<app-button [variant]="'menuItem'">Auto Fill</app-button>
+									</mat-menu>
+									<!-- <div class="flex items-center gap-xs">
+								<span class="text-black text-body3">But can be fixed :</span>
+								<app-input-slide-toggle [size]="'sm'" [isToggleGray]="true"></app-input-slide-toggle>
+							</div> -->
+								</div>
+							</div>
+							<app-button [variant]="'flat'" [color]="'accent'" [size]="'md'">
+								<app-icon [icon]="'plus'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+							</app-button>
+						</div>
+
+						<div class="flex items-start gap-sm">
+							<div class="bg-accent-100 p-sm rounded-xxs flex items-start gap-sm grow">
+								<div class="text-label2 mt-xs whitespace-nowrap">Text Area :</div>
+								<div class="grid grid-cols-6 gap-xs grow">
+									<app-input-text
+										class="col-span-4"
+										[placeholder]="'Field name'"
+										[classField]="'bg-white rounded-xxs'"
+										[isSubscript]="false"></app-input-text>
+									<div class="flex items-center gap-xs col-span-2">
+										<span class="text-black text-body3">Shrotcut :</span>
+										<app-input-slide-toggle [size]="'sm'" [isToggleGray]="true"></app-input-slide-toggle>
+									</div>
+
+									<app-button
+										[variant]="'dashed'"
+										[status]="'neutral'"
+										[size]="'sm'"
+										[matMenuTriggerFor]="addOn"
+										class="col-span-full"
+										[classRoot]="'w-full'">
+										<app-icon [icon]="'add-new'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+										<span class="text-accent-500">Add On</span>
+										<app-icon [icon]="'drop-down'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+									</app-button>
+
+									<mat-menu #addOn="matMenu">
+										<app-button [variant]="'menuItem'">Basic Field</app-button>
+										<app-button [variant]="'menuItem'">Text Area</app-button>
+										<app-button [variant]="'menuItem'">Date</app-button>
+										<app-button [variant]="'menuItem'">Checklist</app-button>
+										<app-button [variant]="'menuItem'">Auto Fill</app-button>
+									</mat-menu>
+								</div>
+							</div>
+							<app-button [variant]="'flat'" [color]="'accent'" [size]="'md'">
+								<app-icon [icon]="'plus'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+							</app-button>
+						</div>
+
+						<!-- [TODO:Image area] -->
+						<div class="flex items-start gap-sm">
+							<div class="bg-accent-100 p-sm rounded-xxs flex items-start gap-sm grow">
+								<div class="text-label2 mt-xs whitespace-nowrap">Select :</div>
+								<div class="grid grid-cols-4 gap-xs grow">
+									<!-- [TODO: image height width given in static div use as per classes in div] -->
+									<div class="bg-white rounded-xxs p-xs w-[100px] h-[30px] flex items-center">Image 1</div>
+									<div class="bg-white rounded-xxs p-xs w-[100px] h-[30px] flex items-center">Image 2</div>
+									<div class="bg-white rounded-xxs p-xs w-[100px] h-[30px] flex items-center">Image 3</div>
+								</div>
+							</div>
+							<app-button [variant]="'flat'" [color]="'accent'" [size]="'md'">
+								<app-icon [icon]="'plus'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+							</app-button>
+						</div>
+
+						<div class="flex items-start gap-sm">
+							<div class="bg-accent-100 p-sm rounded-xxs flex items-start gap-sm grow">
+								<div class="text-label2 mt-xs whitespace-nowrap">Upload :</div>
+								<div class="grow">
+									<app-file-upload [uploadDocuments]="'JPG, PNG (Max file size - 2 MB)'"></app-file-upload>
+								</div>
+							</div>
+							<app-button [variant]="'flat'" [color]="'accent'" [size]="'md'">
+								<app-icon [icon]="'plus'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+							</app-button>
+						</div>
+
+						<!-- [TODO:Section area] -->
+
+						<div class="bg-accent-100 p-sm rounded-xxs">
+							<app-input-text
+								class="w-full"
+								[placeholder]="'Search here'"
+								[classField]="'bg-white rounded-xxs'"
+								[isSubscript]="false">
+								<app-button [variant]="'icon'" slotPrefix>
+									<app-icon [icon]="'search'"></app-icon>
+								</app-button>
+							</app-input-text>
+						</div>
+
+						<div class="flex items-start gap-sm">
+							<div class="bg-accent-100 p-sm rounded-xxs flex item-center justify-between grow">
+								<h5 class="text-label2">Patient insurance</h5>
+								<div class="flex justify-between gap-xs">
+									<app-button [variant]="'flat'" [status]="'white'" [size]="'sm'">
+										<app-icon [icon]="'eye-open'" [classRoot]="'text-primary-default'"></app-icon>
+									</app-button>
+									<app-button [variant]="'flat'" [status]="'white'" [size]="'sm'">
+										<app-icon [icon]="'more'" [classRoot]="'text-primary-default'"></app-icon>
+									</app-button>
+								</div>
+							</div>
+
+							<app-button [variant]="'flat'" [color]="'accent'" [size]="'md'">
+								<app-icon [icon]="'plus'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+							</app-button>
+						</div>
+
+						<div class="flex items-start gap-sm">
+							<div class="bg-accent-100 p-sm rounded-xxs flex item-center justify-between grow">
+								<h5 class="text-label2">Consent letter</h5>
+								<div class="flex justify-between gap-xs">
+									<app-button [variant]="'flat'" [status]="'white'" [size]="'sm'">
+										<app-icon [icon]="'eye-open'" [classRoot]="'text-primary-default'"></app-icon>
+									</app-button>
+									<app-button [variant]="'flat'" [status]="'white'" [size]="'sm'">
+										<app-icon [icon]="'more'" [classRoot]="'text-primary-default'"></app-icon>
+									</app-button>
+								</div>
+							</div>
+
+							<app-button [variant]="'flat'" [color]="'accent'" [size]="'md'">
+								<app-icon [icon]="'plus'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+							</app-button>
+						</div>
+						<div class="flex items-start gap-sm">
+							<div class="bg-accent-100 p-sm rounded-xxs flex item-center justify-between grow">
+								<h5 class="text-label2">Letter Header</h5>
+								<div class="flex justify-between gap-xs">
+									<app-button [variant]="'flat'" [status]="'white'" [size]="'sm'">
+										<app-icon [icon]="'eye-open'" [classRoot]="'text-primary-default'"></app-icon>
+									</app-button>
+									<app-button [variant]="'flat'" [status]="'white'" [size]="'sm'">
+										<app-icon [icon]="'more'" [classRoot]="'text-primary-default'"></app-icon>
+									</app-button>
+								</div>
+							</div>
+
+							<app-button [variant]="'flat'" [color]="'accent'" [size]="'md'">
+								<app-icon [icon]="'plus'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+							</app-button>
+						</div>
+
+						<div class="flex items-start gap-sm">
+							<div class="bg-accent-100 p-sm rounded-xxs flex item-center justify-between grow">
+								<h5 class="text-label2">Footer Form</h5>
+								<div class="flex justify-between gap-xs">
+									<app-button [variant]="'flat'" [status]="'white'" [size]="'sm'">
+										<app-icon [icon]="'eye-open'" [classRoot]="'text-primary-default'"></app-icon>
+									</app-button>
+									<app-button [variant]="'flat'" [status]="'white'" [size]="'sm'">
+										<app-icon [icon]="'more'" [classRoot]="'text-primary-default'"></app-icon>
+									</app-button>
+								</div>
+							</div>
+
+							<app-button [variant]="'flat'" [color]="'accent'" [size]="'md'">
+								<app-icon [icon]="'plus'" [size]="'xs'" [classRoot]="'text-primary-default'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+
+					<div class="flex flex-col space-y-sm col-span-full">
+						<h5 class="text-label2 text-black">Patient insurance :</h5>
+						<!-- [TODo: Preview box] -->
+						<div class="bg-white w-[500px] h-[310px] border-[15px] border-hr flex justify-center items-center">
+							<span>Preview </span>
+						</div>
+						<app-button [size]="'md'" [variant]="'flat'" [color]="'accent'">
+							<span>Back</span>
+						</app-button>
+					</div>
+				</div>
+			</div>
+			<div class="flex justify-end p-sm gap-xs border-t border-hr">
+				<app-button [size]="'md'" [variant]="'stroked'">
+					<span>Cancel</span>
+				</app-button>
+				<app-button [size]="'md'" [variant]="'flat'">
+					<span>Save</span>
+				</app-button>
+			</div>
+		</div>
+	</div>
+</app-drawer>

@@ -1,0 +1,93 @@
+<ng-container *transloco="let t; read: 'inventoryPurchaseOrderReceive'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-10rem)]">
+    <section class="flex justify-between mb-4">
+      <section>
+        <app-button (clicked)="routeToBack()" [status]="'white'">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+
+      <section class="w-full flex justify-end gap-md">
+        <app-button [status]="'white'">
+          <app-icon icon="print" [classRoot]="'text-primary-default'"></app-icon>
+          <span>{{ t("print_po") }}</span>
+        </app-button>
+      </section>
+    </section>
+    <section>
+      <ng-container *ngIf="!isLoading; else loader">
+        <app-purchase-order-receive-item-info *ngIf="viewModelData" [viewModelData]="viewModelData" [listingType]="listingType"></app-purchase-order-receive-item-info>
+      </ng-container>
+    </section>
+    <section class="block-info bg-white mt-1">
+      <ng-container *ngIf="!isLoading; else loader">
+        <section class="block-content">
+          <div class="flex items-center justify-between">
+            <p class="text-h7 text-blue-900"> {{ t('item_list') + ' :' }}</p>
+          </div>
+          <div>
+            <app-generic-table [cellTemplate]="{
+              id: idTemplate
+              }" 
+              [class]="'max-h-[18rem]'" 
+              [data]="itemList" 
+              [columns]="columns" 
+              [isLoading]="isLoading"
+              [showPaginator]="false">
+            </app-generic-table>
+           <div class="flex flex-row-reverse bg-accent-200 py-2">
+              <div>
+                <div class="flex flex-col bg-accent-200">
+                  <div class="mt-2 grid items-center content-center grid-cols-3 gap-4">
+                    <div class="w-120 ">
+                      <app-text-title [classRoot]="'!py-0'">{{ t('sub_total')}}</app-text-title>
+                    </div>
+                    <div class="w-120"> </div>
+                    <div class="w-120"> {{ viewModelData?.sub_total ?? 0.00 | formatPrice }} </div>
+                  </div>   
+                  <div class="mt-2 grid items-center content-center grid-cols-3 gap-4">
+                    <div class="w-120"> 
+                      <app-text-title [classRoot]="'!py-0'">{{ t('discount_per_bills') }} </app-text-title>
+                    </div>
+                    <div class="w-120"> </div>
+                    <div class="w-120"> {{ viewModelData?.discount ?? 0.00 | formatPrice }}</div>
+                  </div> 
+                  <div class="mt-2 grid items-center content-center grid-cols-3 gap-4">
+                    <div class="w-120"> 
+                      <app-text-title [classRoot]="'!py-0'">{{ t('net_total') }}</app-text-title>
+                    </div>
+                    <div class="w-120"> </div>
+                    <div class="w-120"> {{ viewModelData?.net_total ?? 0.00 | formatPrice }}</div>
+                  </div> 
+                  <div class="mt-2 grid items-center content-center grid-cols-3 gap-4">                   
+                      <div class="w-120"> 
+                        <app-text-title [classRoot]="'!py-0'">{{ t('vat') }} </app-text-title>
+                      </div>
+                      <div class="w-120 content-center">7% </div>
+                      <div class="w-120">{{ viewModelData?.vat_price ?? 0.00 | formatPrice }}</div>
+                  </div>   
+                  <div class="mt-2 grid items-center content-center grid-cols-3 gap-4">
+                    <div class="w-120"> 
+                      <app-text-title [classRoot]="'!py-0'">{{ t('grand_total') }}</app-text-title>
+                    </div>
+                    <div class="w-120"> </div>
+                    <div class="w-120">
+                      <app-text-title [classRoot]="'!py-0'">{{ viewModelData?.grand_total ?? 0.00 | formatPrice }}</app-text-title> 
+                    </div>
+                  </div>           
+                </div>
+              </div>
+           </div>
+          </div>
+          <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+            <span>{{ index + 1 }}</span>
+          </ng-template>
+        </section>
+      </ng-container>
+    </section>
+  </div>
+  <ng-template #loader>
+    <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+  </ng-template>
+</ng-container>

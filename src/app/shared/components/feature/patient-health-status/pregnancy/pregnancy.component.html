@@ -1,0 +1,58 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="popover-header padding-h-sm">
+		<div class="flex items-center gap-2" *ngIf="showHeader">
+			<span class="inline-flex items-center justify-center h-[26px] w-[26px] rounded-full bg-purple-100">
+				<app-icon [icon]="'human-pregnant'" [size]="'sm'" class="text-purple-900"></app-icon>
+			</span>
+			<span class="text-purple-500">{{ t("Pregnancy") }}</span>
+		</div>
+		<ng-content select="[popoverCloseAction]"></ng-content>
+	</div>
+	<ng-container *ngIf="!isLoading; else loader">
+    <ng-container *ngIf="pregnancyData.length; else noRecordFound">
+      <ng-container *ngFor="let item of pregnancyData; index as i ">
+        <div class="popover-body border border-accent-200 rounded-sm p-sm mb-3">
+          <div class="flex flex-col gap-y-sm">
+            <div class="flex items-center gap-x-sm">
+              <app-chip-set
+                [displayedChipCount]="pregnantChipsetList[i].length"
+                [list]="pregnantChipsetList[i]"
+                [status]="'primary'"></app-chip-set>
+  
+                <div class="flex flex-row gap-xs justify-between">
+                  <app-button variant="icon" [size]="'sm'" (clicked)="onEditPregnancyIndividual(i, item)">
+                    <app-icon icon="edit" [size]="'sm'"></app-icon>
+                  </app-button>
+                  <app-button variant="icon" [size]="'sm'" (clicked)="openDeleteModal(item.idInt)">
+                    <app-icon icon="delete" [size]="'sm'" [classRoot]="'text-warn-default'"></app-icon>
+                  </app-button>
+                </div>
+            </div>
+            <div>
+              <app-text-info [title]="t('Gestational Age')">
+                {{ item?.gestationalAgeInWeeks | isEmpty }} {{item?.gestationalAgeInWeeks ? t("Weeks") : ""}}
+              </app-text-info>
+            </div>
+            <div>
+              <app-text-info [title]="t('The youngest child\'s age')">
+                {{ item?.youngestChildAge | isEmpty }} {{item?.youngestChildAge ? t(item.youngestChildAgeUnitLabel) : ""}}
+              </app-text-info>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+    
+		
+	</ng-container>
+
+  <ng-template #noRecordFound>
+    <span class="flex justify-center h-full items-center"> {{ t('No records available') }} </span>
+  </ng-template>
+</ng-container>
+
+
+
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+</ng-template>

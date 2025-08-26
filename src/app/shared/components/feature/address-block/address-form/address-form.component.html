@@ -1,0 +1,285 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-address-card
+		(deleteClicked)="deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[formData]="locallyAddedAddresses"
+		[showAddressType]="showAddressType"
+		[editIndex]="editIndex"
+		mode="edit"></app-address-card>
+
+	<hr *ngIf="locallyAddedAddresses.length" class="gap-primary" />
+
+	<app-form-action-wrapper
+		(formAdded)="addNewForm($event)"
+		(formReset)="resetForm()"
+		[editIndex]="editIndex"
+		[group]="addressFormGroup"
+		[validatorFnConfig]="addressFormValue"
+		[showAddMoreOption]="showAddMoreOption">
+		<ng-container ngProjectAs="[form]">
+			<form [formGroup]="addressFormGroup">
+				<div
+					class="grid-form grid-cols-2 gap-form"
+					[ngClass]="{
+						'grid-cols-3': addressEntity !== addressEntityEnum.PATIENT,
+						'grid-cols-2': addressEntity === addressEntityEnum.PATIENT
+					}">
+					<ng-container *ngIf="addressEntity !== addressEntityEnum.PATIENT">
+						<ng-container *ngIf="addressEntity !== addressEntityEnum.STAFF; else staff">
+							<app-input-radio
+								(selectionChanged)="onAddressTypeChange($event)"
+								[control]="addressFormGroup.controls.addressType"
+								[data]="radioAddressTypes"
+								[elementId]="'adrs-type'"
+								[isSubscript]="true"
+								[label]="t('Address Type')"
+								class="col-span-2"></app-input-radio>
+
+							<app-input-text
+								*ngIf="addressFormGroup.controls.addressTypeValue.value === addressTypeEnum.OTHER"
+								[control]="addressFormGroup.controls.otherAddressType"
+								[elementId]="'adrs-other-type'"
+								[label]="t('Other Address Type')"></app-input-text>
+						</ng-container>
+						<ng-template #staff>
+							<app-master-select
+								[control]="addressFormGroup.controls.otherAddressType"
+								[elementId]="'adrs-type'"
+								[isAsyncData]="false"
+								[isPaginatedData]="false"
+								[options]="staffAddressType"
+								[placeholder]="t('Address Type')"
+								class="w-full"></app-master-select>
+						</ng-template>
+
+						<div>
+							<app-button
+								[elementId]="'adrs-copy'"
+								[popoverTriggerFor]="popover"
+								popoverTriggerOn="click"
+								type="button"
+								variant="basic">
+								<app-icon [icon]="'copy'"></app-icon>
+								<span>{{ t("Copy Address From") }}</span>
+							</app-button>
+						</div>
+					</ng-container>
+
+					<hr class="col-span-full gap-form-field" *ngIf="!showContactFrom" />
+					<div *ngIf="showContactFrom" class="col-span-full text-label2 mb-sm">
+						{{ t("Emergency Contact Address") }}
+					</div>
+					<div *ngIf="showContactFrom" class="col-span-full mb-md">
+						<app-button
+							[elementId]="'adrs-copy'"
+							[popoverTriggerFor]="popover"
+							popoverTriggerOn="click"
+							type="button"
+							variant="basic">
+							<app-icon [icon]="'copy'"></app-icon>
+							<span>{{ t("Copy Address From") }}</span>
+						</app-button>
+					</div>
+
+					<app-select
+						(selectionChanged)="countryChanged($event)"
+						(initialValueSet)="toggleEditFlag()"
+						[apiCall]="countries"
+						[control]="addressFormGroup.controls.countryId"
+						[elementId]="'adrs-country'"
+						[isAsyncData]="true"
+						[isPaginatedData]="false"
+						[isSetDefaultValue]="isSetDefaultValue"
+						[setInitialValueAsDefault]="setFirstValueDefault"
+						[isSearchable]="true"
+						[placeholder]="t('Country')"></app-select>
+					<app-select
+						#selectPostalCode
+						*ngIf="setFirstValueDefault"
+						(selectionChanged)="onPostalCodeSelected($event)"
+						[apiCall]="subDistrictsForPostalCode"
+						[control]="addressFormGroup.controls.postalCode"
+						[isClearable]="!!addressFormGroup.controls.postalCode.value"
+						[isEdit]="postalCodeEditFlag"
+						[optionTemplateRef]="subDistrictTemplateRef"
+						[elementId]="addressId + 'adrs-p-code'"
+						[placeholder]="t('Postal Code')"
+						[isSearchable]="true"
+						[appendTo]="false"
+						[classRoot]="'highlight-select-dropdown'">
+					</app-select>
+					<!--					<app-input-text-->
+					<!--						*ngIf="!setFirstValueDefault"-->
+					<!--						(blurEvent)="onPostalCodeBlur()"-->
+					<!--						[control]="addressFormGroup.controls.postalCodeValue"-->
+					<!--						[elementId]="addressId + 'adrs-p-code'"-->
+					<!--						[label]="t('Postal Code')"></app-input-text>-->
+
+					<app-input-text
+						[control]="addressFormGroup.controls.addressLine1"
+						[elementId]="addressId + 'adrs-l1'"
+						[label]="t('Address Line 1')"
+						class="col-span-2"></app-input-text>
+
+					<app-input-text
+						[control]="addressFormGroup.controls.addressLine2"
+						[elementId]="addressId + 'adrs-l2'"
+						[label]="t('Address Line 2')"
+						class="col-span-2"></app-input-text>
+
+					<app-select
+						#selectProvince
+						[apiCall]="provinces"
+						(selectionChanged)="provinceChanged()"
+						[control]="addressFormGroup.controls.provinceId"
+						[elementId]="addressId + 'adrs-province'"
+						[isAsyncData]="true"
+						[isSearchable]="true"
+						[placeholder]="t('Province(City)')"></app-select>
+
+					<app-select
+						#selectDistrict
+						[apiCall]="districts"
+						(selectionChanged)="districtChanged()"
+						[control]="addressFormGroup.controls.districtId"
+						[elementId]="addressId + 'adrs-district'"
+						[isAsyncData]="true"
+						[isSearchable]="true"
+						[placeholder]="t('District (Amphoe)')"></app-select>
+
+					<app-select
+						#selectSubDistrict
+						[appendTo]="false"
+						[apiCall]="subDistricts"
+						(selectionChanged)="setPostalCodeValue($event)"
+						[control]="addressFormGroup.controls.subDistrictId"
+						[elementId]="addressId + 'adrs-sub-district'"
+						[isAsyncData]="true"
+						[isSearchable]="true"
+						[placeholder]="t('Sub-district (Tambon)')"></app-select>
+				</div>
+
+				<ng-container *ngIf="showPrimaryOption">
+					<app-input-slide-toggle
+						[isChecked]="!!addressFormGroup.controls.isPrimaryAddress.value"
+						[size]="'sm'"
+						[elementId]="'phone-primary-address'"
+						[control]="addressFormGroup.controls.isPrimaryAddress"
+						[title]="t('Primary Address')"></app-input-slide-toggle>
+				</ng-container>
+
+				<app-popover
+					#popover="popover"
+					[closeOnPanelClick]="true"
+					[fixedWidth]="400"
+					[focusTrapAutoCaptureEnabled]="false"
+					[isCustomHTML]="true"
+					[position]="['below', 'after']">
+					<div>
+						<div class="sticky top-0 z-10 px-md py-xs text-body3 border-b border-hr bg-card">
+							<ng-container
+								*ngIf="
+									(savedAddresses && savedAddresses.length > 0) || locallyAddedAddresses.length > 0;
+									else emptyAddress
+								">
+								<span class="text-accent-900 font-bold">{{ t("Select Address") }}</span>
+							</ng-container>
+							<ng-template #emptyAddress>
+								<span class="text-muted">{{ t("No Address available to copy") }}</span>
+							</ng-template>
+						</div>
+						<mat-nav-list [id]="'adrs-copy'" class="list-multiline">
+							<mat-list-item
+								(click)="copyAddress(address)"
+								*ngFor="let address of savedAddresses"
+								class="border-t border-hr">
+								<span class="flex-col gap-base">
+									<span class="flex items-center gap-xs">
+										<ng-container *ngIf="showAddressType">
+											<app-chip-set
+												[isClickable]="false"
+												[list]="
+													address.addressTypeValue === addressTypeEnum.OTHER
+														? address.otherAddressType
+														: address.addressTypeValue
+												"
+												[size]="'md'">
+											</app-chip-set>
+										</ng-container>
+										<strong *ngIf="entityName" class="text-accent-darker">{{ entityName }}</strong>
+									</span>
+									<span class="text-accent-900 font-normal text-body3 m-0">{{
+										address | addressTranslation | isEmpty
+									}}</span>
+								</span>
+							</mat-list-item>
+							<mat-list-item
+								(click)="copyAddress(address)"
+								*ngFor="let address of locallyAddedAddresses"
+								class="border-t border-hr">
+								<span class="flex-col gap-base">
+									<span class="flex items-center gap-xs">
+										<ng-container *ngIf="showAddressType">
+											<app-chip-set
+												[isClickable]="false"
+												[list]="
+													address.addressTypeValue === addressTypeEnum.OTHER
+														? address.otherAddressType
+														: address.addressTypeValue
+												"
+												[size]="'md'">
+											</app-chip-set>
+										</ng-container>
+										<strong class="text-accent-darker">{{ entityName }}</strong>
+									</span>
+									<span class="text-accent-900 font-normal text-body3 m-0">{{
+										address | addressTranslation | isEmpty
+									}}</span>
+								</span>
+							</mat-list-item>
+						</mat-nav-list>
+					</div>
+				</app-popover>
+			</form>
+		</ng-container>
+	</app-form-action-wrapper>
+	<ng-template #subDistrictTemplateRef let-data="data" let-i="index" let-lang="language">
+		<ng-container
+			*ngIf="
+				data?.data?.zipcode && data?.data?.province?.title && data?.data?.district?.title && data?.data?.title;
+				else noData
+			">
+			<ng-container *ngIf="lang === languageEnum.ENGLISH; else thaiOption">
+				<div
+					class="block truncate px-sm"
+					matTooltip="{{ data?.data?.zipcode }}/{{ data?.data?.province?.title }}/{{ data?.data?.district?.title }}/{{
+						data?.data?.title
+					}}"
+					[matTooltipPosition]="'right'">
+					<span class="text-body3"
+						>{{ data?.data?.zipcode }} <span class="text-accent-300">/</span> {{ data?.data?.province?.title
+						}}<span class="text-accent-300">/</span> {{ data?.data?.district?.title }}
+						<span class="text-accent-300">/</span> {{ data?.data?.title }}</span
+					>
+				</div>
+			</ng-container>
+			<ng-template #thaiOption>
+				<div
+					class="block truncate px-sm"
+					matTooltip="{{ data?.data?.zipcode }}/{{ data?.data?.province?.thaiTitle }}/{{
+						data?.data?.district?.thaiTitle
+					}}/{{ data?.data?.thaiTitle }}"
+					[matTooltipPosition]="'right'">
+					<span class="text-body3"
+						>{{ data?.data?.zipcode }} <span class="text-accent-300">/</span> {{ data?.data?.province?.thaiTitle
+						}}<span class="text-accent-300">/</span> {{ data?.data?.district?.thaiTitle }}
+						<span class="text-accent-300">/</span> {{ data?.data?.thaiTitle }}</span
+					>
+				</div>
+			</ng-template>
+		</ng-container>
+	</ng-template>
+	<ng-template #noData>
+		<span class="block pl-[12px]">{{ addressFormGroup.controls.postalCodeValue.value }}</span>
+	</ng-template>
+</ng-container>

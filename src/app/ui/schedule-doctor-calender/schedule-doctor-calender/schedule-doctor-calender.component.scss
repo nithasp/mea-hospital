@@ -1,0 +1,174 @@
+/* calendar.component.css */
+
+:host {
+	::ng-deep {
+		.cal-week-view .cal-starts-within-day .cal-event {
+			border-top-left-radius: 0px;
+			border-top-right-radius: 0px;
+		}
+		.cal-week-view .cal-ends-within-day .cal-event {
+			border-bottom-left-radius: 0px;
+			border-bottom-right-radius: 0px;
+		}
+
+		.cal-week-view .cal-event {
+			background-color: #bfe4ff;
+			border: 1px solid #a5d9ff;
+			color: var(--primary-default);
+		}
+
+		.day-view:not(:first-child) {
+			.cal-day-view .cal-events-container {
+				margin-left: 0px !important;
+			}
+
+			.cal-time {
+				display: none;
+			}
+		}
+
+		.disabled-month-week-tab {
+			.mdc-tab:not(:last-child) {
+				pointer-events: none !important;
+
+				.mdc-tab__content {
+					pointer-events: none !important;
+
+					.mdc-tab__text-label {
+						@apply text-accent-300;
+					}
+				}
+			}
+		}
+
+    .scroll-container {
+      height: calc(100vh - 320px);
+      overflow-y: auto;
+      width: 100%;
+    }
+    .current-time-marker {
+      position: absolute;
+      top: calc(((100% / 24) * currentHour) + ((100% / 1440) * currentMinutes)); /* Adjust this calculation based on your calendar's hourly division */
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: red; /* Use your theme color or any color that stands out */
+      z-index: 1000; /* Ensure it is above other elements */
+    }
+	}
+}
+
+.cal-container {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	max-height: 75vh;
+	overflow: hidden;
+}
+
+/* schedule-doctor-calender.component.scss */
+.calendar-container {
+	display: flex;
+	flex-direction: row;
+	overflow-x: auto; /* Enables horizontal scrolling if there are many doctors */
+	width: 100%;
+}
+
+.doctor-column {
+	flex: 1; /* Each column takes equal width */
+	min-width: 250px; /* Minimum width for each column */
+	border-left: 1px solid #ccc;
+	padding: 10px;
+	overflow-y: auto; /* Allows vertical scrolling within each column */
+}
+
+.cal-header {
+	display: flex;
+	justify-content: space-between;
+	width: 100%;
+	max-width: 100%;
+	margin-bottom: 10px;
+}
+
+.cal-header div {
+	display: flex;
+}
+
+.cal-header button {
+	margin: 0 5px;
+}
+
+.cal-view {
+	width: 100%;
+	max-width: 100%;
+	height: auto;
+	overflow: scroll;
+}
+
+/* schedule-doctor-calender.component.css */
+.custom-event {
+	background-color: #bfe4ff;
+	border: 1px solid #a5d9ff;
+	padding: 5px;
+	margin: 2px 0;
+	z-index: 1;
+}
+
+.custom-event-title {
+	font-weight: bold;
+}
+
+.custom-event-note {
+	font-style: italic;
+}
+
+.cal-day-view {
+	display: flex;
+	.time-column {
+		width: 50px; /* Adjust width accordingly */
+		border-right: 1px solid #ccc;
+	}
+	.doctor-columns {
+		display: flex;
+		flex-grow: 1;
+		overflow-x: auto;
+	}
+	.doctor-column {
+		min-width: 150px; /* Adjust minimum width accordingly */
+		border-left: 1px solid #ccc;
+	}
+	.doctor-event {
+		padding: 5px;
+	}
+}
+
+.calendar-view {
+	display: flex;
+}
+
+.time-column,
+.doctor-column {
+	flex-grow: 1;
+}
+
+.time-slot,
+.appointment-slot {
+	height: 50px; /* Fixed height for each time slot */
+}
+
+.doctor-columns {
+	display: flex;
+}
+
+.doctor-column {
+	border-left: 1px solid #ccc;
+}
+.header-event-info {
+  align-items: center;
+  display: flex;
+  text-align: left;
+  justify-content: left;
+  border: 1px solid #ebebeb;
+  padding: 0.5em;
+  width: 100%;
+}

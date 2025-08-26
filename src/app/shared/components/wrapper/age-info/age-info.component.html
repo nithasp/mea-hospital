@@ -1,0 +1,14 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-text-info [title]="isTitleVisible ? t('Age') : ''">
+		<div [ngClass]="{ 'whitespace-nowrap': isNowrap }">
+			<span
+				[matTooltipDisabled]="!dob || isTooltipDisabled"
+				[matTooltip]="dob | age : ageOnDate : tooltipDisplayFormat">
+				{{
+					(dob ? (dob | age : ageOnDate : displayFormat | isEmpty) : (ageInYears | number | isEmpty))
+						| concealPatientInfo : { isConcealPatient: isConceal }
+				}}</span
+			>
+		</div>
+	</app-text-info>
+</ng-container>

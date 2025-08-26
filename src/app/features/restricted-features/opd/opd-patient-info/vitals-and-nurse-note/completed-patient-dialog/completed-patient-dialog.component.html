@@ -1,0 +1,30 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-dialog
+		[status]="'success'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="'Completed patient successfully'"
+		[icon]="'verify-check'"
+		[isClose]="false">
+	</app-dialog>
+
+	<!-- [Content template] -->
+	<ng-template #content>
+		<div class="space-y-md">
+			<div class="font-normal">
+				{{ t("After completing this, all OPD processes will be fully concluded and done for this visit.") }}
+			</div>
+		</div>
+	</ng-template>
+
+	<!-- [Footer template] -->
+	<ng-template #footer>
+		<app-button [mat-dialog-close]="false" type="button">
+			<app-icon [icon]="'check'"></app-icon>
+			<span>{{ t("Complete") }}</span>
+		</app-button>
+		<app-button [color]="'accent'" [classRoot]="'w-24'">
+			<span>{{ t("Skip") }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

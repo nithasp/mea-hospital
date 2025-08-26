@@ -1,0 +1,32 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-page-layout-base>
+    <app-header slotMainHeader>
+      <breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+      <div slotHeaderRight>
+				<app-button [variant]="'stroked'" (clicked)="openMedicalRecordRequestDialog()">
+					<app-icon icon="medical-record"></app-icon>
+					<span class="text-accent-500">
+						{{ t("MR Request") }}
+					</span>
+				</app-button>
+			</div>
+    </app-header>
+
+    <app-page *ngIf="toggleListUrl.includes(router.url); else noTabLayout">
+      <div slotPageSubHeader class="mb-sm">
+        <app-tab-links [appearance]="'block'">
+          <ng-container *ngFor="let item of listingTabList">
+            <app-tab-link [link]="item.path" [icon]="item.icon">
+              <span>{{ t(item.tabName) }}</span>
+            </app-tab-link>
+          </ng-container>
+        </app-tab-links>
+      </div>
+      <router-outlet></router-outlet>
+    </app-page>
+
+    <ng-template #noTabLayout>
+      <router-outlet></router-outlet>
+    </ng-template>
+  </app-page-layout-base>
+</ng-container>

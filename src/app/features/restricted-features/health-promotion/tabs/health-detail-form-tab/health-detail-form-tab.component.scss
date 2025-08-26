@@ -1,0 +1,7 @@
+::ng-deep {
+  app-select.department.department-disabled {
+    ng-select {
+      @apply opacity-50 pointer-events-none;
+    }
+  }
+}

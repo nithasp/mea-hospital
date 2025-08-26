@@ -1,0 +1,111 @@
+<app-block-info>
+	<div slotBlockTitle>Variants</div>
+	<div class="demo-block">
+		<app-chip-set [list]="'Chip - flat'"></app-chip-set>
+		<app-chip-set [list]="'Chip - stroked'" [variant]="'stroked'"></app-chip-set>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Size: sm / default</div>
+	<div class="demo-block">
+		<app-chip-set [list]="'Chip'"></app-chip-set>
+		<app-chip-set [isClickable]="false" [list]="'Chip - non-clickable'"></app-chip-set>
+		<app-chip-set [isRemovable]="true" [list]="'Chip - removable'"></app-chip-set>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Size: md</div>
+	<div class="demo-block">
+		<app-chip-set [list]="'Chip'" [size]="'md'"></app-chip-set>
+		<app-chip-set [isClickable]="false" [list]="'Chip - non-clickable'" [size]="'md'"></app-chip-set>
+		<app-chip-set [isRemovable]="true" [list]="'Chip - removable'" [size]="'md'"></app-chip-set>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>With icons: sm</div>
+	<div class="demo-block">
+		<app-chip-set [iconPrefix]="'add-new'" [list]="'Chip - prefix icon'"></app-chip-set>
+		<app-chip-set [iconSuffix]="'add-new'" [list]="'Chip - suffix icon'"></app-chip-set>
+		<app-chip-set [iconPrefix]="'add-new'" [iconSuffix]="'add-new'" [list]="'Chip - both icon'"></app-chip-set>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>With icons: md</div>
+	<div class="demo-block">
+		<app-chip-set [iconPrefix]="'add-new'" [list]="'Chip - prefix icon'" [size]="'md'"></app-chip-set>
+		<app-chip-set [iconSuffix]="'add-new'" [list]="'Chip - suffix icon'" [size]="'md'"></app-chip-set>
+		<app-chip-set
+			[iconPrefix]="'add-new'"
+			[iconSuffix]="'add-new'"
+			[list]="'Chip - both icon'"
+			[size]="'md'"></app-chip-set>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>List</div>
+	<div class="demo-block">
+		<app-chip-set [list]="chipList" [size]="'md'" [status]="'error'" [iconPrefix]="'add-new'"></app-chip-set>
+		<app-chip-set [list]="chipList" [size]="'md'" [variant]="'basic'"></app-chip-set>
+		<app-chip-set [list]="chipList" [size]="'md'" [variant]="'basic'" [isClickable]="false"></app-chip-set>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>List with removable</div>
+	<div class="demo-block">
+		<app-chip-set [isRemovable]="true" [list]="chipList" [size]="'md'"></app-chip-set>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Status colors: flat</div>
+	<div class="demo-block">
+		<app-chip-set [list]="'status - primary'" [size]="'md'" [status]="'primary'"></app-chip-set>
+		<app-chip-set [list]="'status - neutral'" [size]="'md'" [status]="'neutral'"></app-chip-set>
+		<app-chip-set [list]="'status - info'" [size]="'md'" [status]="'info'"></app-chip-set>
+		<app-chip-set [list]="'status - error'" [size]="'md'" [status]="'error'"></app-chip-set>
+		<app-chip-set [list]="'status - danger'" [size]="'md'" [status]="'danger'"></app-chip-set>
+		<app-chip-set [list]="'status - success'" [size]="'md'" [status]="'success'"></app-chip-set>
+		<app-chip-set [list]="'status - purple'" [size]="'md'" [status]="'purple'"></app-chip-set>
+		<app-chip-set [list]="'status - cyan'" [size]="'md'" [status]="'cyan'"></app-chip-set>
+		<app-chip-set [list]="'status - blue'" [size]="'md'" [status]="'blue'"></app-chip-set>
+		<app-chip-set [list]="'status - yellow'" [size]="'md'" [status]="'yellow'"></app-chip-set>
+		<app-chip-set [list]="'status - Missed'" [size]="'md'" [status]="'missed'"></app-chip-set>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Status colors: stroked</div>
+	<div class="demo-block">
+		<app-chip-set [list]="'status - primary'" [size]="'md'" [status]="'primary'" [variant]="'stroked'"></app-chip-set>
+		<app-chip-set [list]="'status - neutral'" [size]="'md'" [status]="'neutral'" [variant]="'stroked'"></app-chip-set>
+		<app-chip-set [list]="'status - info'" [size]="'md'" [status]="'info'" [variant]="'stroked'"></app-chip-set>
+		<app-chip-set [list]="'status - error'" [size]="'md'" [status]="'error'" [variant]="'stroked'"></app-chip-set>
+		<app-chip-set [list]="'status - danger'" [size]="'md'" [status]="'danger'" [variant]="'stroked'"></app-chip-set>
+		<app-chip-set [list]="'status - success'" [size]="'md'" [status]="'success'" [variant]="'stroked'"></app-chip-set>
+		<app-chip-set [list]="'status - purple'" [size]="'md'" [status]="'purple'" [variant]="'stroked'"></app-chip-set>
+		<app-chip-set [list]="'status - cyan'" [size]="'md'" [status]="'cyan'" [variant]="'stroked'"></app-chip-set>
+		<app-chip-set
+			[list]="'status - blue'"
+			[size]="'md'"
+			[status]="'blue'"
+			[isInverse]="true"
+			[variant]="'stroked'"></app-chip-set>
+		<app-chip-set [list]="'status - yellow'" [size]="'md'" [status]="'yellow'" [variant]="'stroked'"></app-chip-set>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Status colors</div>
+	<div class="demo-block">
+		<app-chip-status [activeStatusText]="chipStatus[0].value" [activeStatus]="'active'" [list]="chipStatus">
+		</app-chip-status>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Text longer With Tooltip</div>
+	<div class="demo-block">
+		<app-chip-tag
+			[chipText]="
+				'JohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohnJohn'
+			">
+		</app-chip-tag>
+	</div>
+</app-block-info>

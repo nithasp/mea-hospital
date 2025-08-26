@@ -1,0 +1,116 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="flex flex-col gap-form">
+		<app-card-inner
+			*ngFor="let contactPerson of locallyAddedContactPersons; let i = index"
+			[classRoot]="i === editIndex ? 'card-highlighted' : ''">
+			<div class="inline-flex items-center" slotCardTitle>
+				<strong>{{ contactPerson.contactPersonName | isEmpty }}</strong>
+				<span class="pl-sm ml-sm border-l border-accent-100">{{ contactPerson.role | isEmpty }}</span>
+				<span class="pl-sm ml-sm border-l border-accent-100">{{ contactPerson.employeeId | isEmpty }}</span>
+			</div>
+			<div slotCardCta>
+				<app-progress-status-wrapper
+					[errorMessage]="contactPerson.errorMessage"
+					[isSaved]="contactPerson.isSaved"
+					[isSaving]="contactPerson.isSaving">
+					<app-button (clicked)="editContactPerson(contactPerson, i)" [isDisabled]="i === editIndex" [variant]="'icon'">
+						<app-icon [icon]="'edit'"></app-icon>
+					</app-button>
+					<app-button (clicked)="removeContactPerson(contactPerson, i)" [color]="'warn'" [variant]="'icon'">
+						<app-icon [icon]="'delete'"></app-icon>
+					</app-button>
+				</app-progress-status-wrapper>
+			</div>
+			<div class="grid grid-cols-7 gap-sm" slotCardContent>
+				<app-text-info [title]="t('Email')" class="grid-span-2">{{ contactPerson.email | isEmpty }}</app-text-info>
+				<app-text-info [title]="t('Mobile Number')">
+					{{ contactPerson.mobileNumberWithCountryCode | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('Phone Number')">
+					{{ contactPerson.phoneNumberWithCountryCode | isEmpty }}
+				</app-text-info>
+				<app-text-info [title]="t('Fax')">{{ contactPerson.fax | isEmpty }}</app-text-info>
+				<app-text-info [title]="t('Social Media ID (Line ID)')">
+					{{ contactPerson.socialMediaId | isEmpty }}
+				</app-text-info>
+			</div>
+		</app-card-inner>
+
+		<hr *ngIf="locallyAddedContactPersons.length" />
+	</div>
+	<app-form-action-wrapper
+		(formAdded)="addNewForm($event)"
+		(formReset)="resetForm()"
+		[editIndex]="editIndex"
+		[group]="contactPersonForm"
+		[validatorFnConfig]="contactPersonFormValue"
+		[showAddMoreOption]="showAddMoreOption">
+		<ng-container ngProjectAs="[form]">
+			<form [formGroup]="contactPersonForm">
+				<div class="grid-form grid-cols-3 gap-form">
+					<app-master-select
+						(selectionChanged)="onInitialsChanged($event)"
+						[control]="contactPersonForm.controls.initial"
+						[elementId]="'con-per-initials'"
+						[isPaginatedData]="false"
+						[isRequired]="false"
+						[isSearchable]="true"
+						[placeholder]="t('Initials')"
+						[type]="masterDataEnum.INITIALS"></app-master-select>
+
+					<app-input-text
+						[control]="contactPersonForm.controls.firstName"
+						[elementId]="'con-per-fname'"
+						[label]="t('First Name')"></app-input-text>
+
+					<app-input-text
+						[control]="contactPersonForm.controls.lastName"
+						[elementId]="'con-per-lname'"
+						[label]="t('Last Name')"></app-input-text>
+
+					<app-input-text
+						[control]="contactPersonForm.controls.role"
+						[elementId]="'con-per-role'"
+						[label]="t('Role / Position')"></app-input-text>
+
+					<app-input-text
+						[control]="contactPersonForm.controls.employeeId"
+						[elementId]="'con-per-empId'"
+						[label]="t('Employee ID')"></app-input-text>
+
+					<hr class="col-span-full gap-form-field" />
+
+					<app-input-tel
+						(countryChanged)="setCountryCodeForMobileNumber($event)"
+						[control]="contactPersonForm.controls.mobileNumberWithCountryCode"
+						[id]="'con-per-mobile'"
+						[isReset]="resetContactFlag"
+						[label]="t('Mobile Number')"></app-input-tel>
+
+					<app-input-tel
+						(countryChanged)="setCountryCodeForPhoneNumber($event)"
+						[control]="contactPersonForm.controls.phoneNumberWithCountryCode"
+						[id]="'con-per-phone'"
+						[isReset]="resetContactFlag"
+						[label]="t('Phone Number')"></app-input-tel>
+
+					<app-input-text
+						[control]="contactPersonForm.controls.email"
+						[elementId]="'con-per-email'"
+						[errorPattern]="t(emailErrorMessage)"
+						[label]="t('Email')"></app-input-text>
+
+					<app-input-text
+						[control]="contactPersonForm.controls.socialMediaId"
+						[elementId]="'con-per-social-med'"
+						[label]="t('Social Media ID (Line ID)')"></app-input-text>
+
+					<app-input-text
+						[control]="contactPersonForm.controls.fax"
+						[elementId]="'con-per-fax'"
+						[label]="t('Fax')"></app-input-text>
+				</div>
+			</form>
+		</ng-container>
+	</app-form-action-wrapper>
+</ng-container>

@@ -1,0 +1,72 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<app-dialog
+		[icon]="'settings'"
+		[templateFooter]="footer"
+		[title]="t('Order Note Shortcut')"
+		[descriptionClass]="'border-b-2 border-accent-200 pb-2'"
+		[description]="t('Manage all your Shortcut of your contents here')"
+		[templateContent]="noteTemplate"
+		[isLoading]="isLoading">
+	</app-dialog>
+
+	<ng-template #footer>
+		<div class="border-t-2 border-accent-200 w-full pt-2">
+			<ng-container *ngIf="pageView === 'list'; else formPage">
+				<app-button class="w-full text-center" [classRoot]="'w-full'" (clicked)="createShortcutForm('form', false)">
+					<app-icon [icon]="'add-new'"></app-icon>
+					<span>{{ t("Create Shortcut") }}</span>
+				</app-button>
+			</ng-container>
+
+			<ng-template #formPage>
+				<div class="flex flex-row justify-end gap-1">
+					<app-button (clicked)="submitNoteSummary()">
+						{{ t("Save") }}
+					</app-button>
+				</div>
+			</ng-template>
+		</div>
+	</ng-template>
+
+	<ng-template #noteTemplate>
+		<ng-container *ngIf="pageView === 'list'; else formPage">
+			<div class="text-body3">Shortcut :</div>
+			<div mt-4>
+				<ul class="max-h-40 overflow-auto">
+					<li class="w-full flex flex-row items-center justify-between gap-2" *ngFor="let note of notes">
+						<app-icon [icon]="'drag-horizontal'"></app-icon>
+						<span
+							class="px-2 py-1 my-1 bg-accent-100 flex-1 font-bold hover:bg-primary-50 hover:text-primary-default cursor-pointer text-ellipsis overflow-hidden">
+							{{ note.note }}
+						</span>
+						<app-button [variant]="'stroked'" [size]="'md'" [classRoot]="'mr-1'">
+							<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+						</app-button>
+						<app-button [variant]="'stroked'" [size]="'md'" [classRoot]="'mr-2'">
+							<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+						</app-button>
+					</li>
+				</ul>
+			</div>
+		</ng-container>
+
+		<ng-template #formPage>
+			<div class="flex flex-row items-center font-bold">
+				<app-icon
+					[icon]="'arrow-left'"
+					(clicked)="createShortcutForm('list', false)"
+					[classRoot]="'cursor-pointer mr-2'"></app-icon>
+				<span>{{ t("Create Shortcut") }}</span>
+			</div>
+			<div>
+				<div class="w-full h-36">
+					<app-input-textarea
+						[control]="patientOrderNoteFormGroup.controls.note"
+						[label]="'Note'"
+						[rows]="7"
+						[placeholder]="'Enter your note here'"></app-input-textarea>
+				</div>
+			</div>
+		</ng-template>
+	</ng-template>
+</ng-container>

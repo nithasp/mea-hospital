@@ -1,0 +1,13 @@
+:host {
+	::ng-deep {
+		.mat-expansion-panel-body {
+			@apply p-0 #{!important};
+		}
+
+    app-search-shortcut {
+      .py-xs {
+        @apply p-0 #{!important};
+      }
+    }
+	}
+}

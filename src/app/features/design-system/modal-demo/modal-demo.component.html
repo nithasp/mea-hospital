@@ -1,0 +1,16 @@
+<app-block-info>
+	<div slotBlockTitle>Modal</div>
+	<div class="demo-block">
+		<app-button (clicked)="openWrapperModal()">Basic</app-button>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Dialog</div>
+	<div class="demo-block">
+		<app-button (clicked)="openBasicDialog()">Basic</app-button>
+		<app-button (clicked)="openCustomDialog()">Custom Content</app-button>
+		<app-button (clicked)="openActionDialog()">Block Action</app-button>
+		<app-button (clicked)="openInputDialog()">Input Content</app-button>
+		<app-button (clicked)="openConfirmDialog()">Confirmation</app-button>
+	</div>
+</app-block-info>

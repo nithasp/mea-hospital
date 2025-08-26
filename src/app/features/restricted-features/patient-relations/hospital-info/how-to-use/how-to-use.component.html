@@ -1,0 +1,163 @@
+<hospital-info-layout [isLoading]="isLoading" [lastUpdatedDate]="lastUpdatedDate" (onSave)="saveAll()">
+	<ng-container *transloco="let t; read: 'cms'">
+		<div class="card-detail">
+			<div class="card-detail-title">
+				<span> {{ t("Uploaded PDF") }}</span>
+				<app-btns-primary-defualt
+					btnClass="btns btns-default text-md"
+					[label]="t('Add How to Use')"
+					iconClass="custom-icon ic-blue"
+					(click)="addHowToForm()"></app-btns-primary-defualt>
+			</div>
+			<div class="card-detail-box">
+				<div class="upload-list-card" *ngFor="let form of howtoForms; let i = index" [formGroup]="form">
+					<div class="upload-box-pdf">
+						<div class="howto-header">
+							<p class="text-md">{{ t("How to use") }} #{{ i + 1 }}</p>
+							<app-button [variant]="'icon'" (click)="removeHowToForm(i)">
+								<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+							</app-button>
+						</div>
+						<div class="input">
+							<app-input-text
+								[control]="$any(form).get('title')"
+								[label]="t('Title')"
+								[isRequired]="true"
+								[maxLength]="50"></app-input-text>
+						</div>
+						<div class="upload-pdf-wrapper">
+							<!-- upload areas? -->
+							<div
+								id="dropzone"
+								(drop)="handleFileDrop($event, i)"
+								(dragover)="preventDefault($event)"
+								(dragenter)="preventDefault($event)"
+								(dragleave)="preventDefault($event)">
+								<div class="icon-drop">
+									<svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" viewBox="0 0 21 20" fill="none">
+										<path
+											d="M15.5041 8.66639C15.0411 6.31754 12.9782 4.5542 10.5 4.5542C8.53241 4.5542 6.82354 5.67076 5.9725 7.30474C3.92321 7.5226 2.33008 9.25871 2.33008 11.3625C2.33008 12.4459 2.76046 13.4849 3.52654 14.251C4.29261 15.017 5.33164 15.4474 6.41504 15.4474H15.2658C15.7128 15.4474 16.1555 15.3594 16.5685 15.1883C16.9815 15.0172 17.3568 14.7665 17.6729 14.4504C17.989 14.1343 18.2397 13.759 18.4108 13.346C18.5819 12.933 18.6699 12.4903 18.6699 12.0433C18.6699 10.2459 17.2742 8.78894 15.5041 8.66639ZM15.2658 14.0858H6.41504C5.69277 14.0858 5.00009 13.7989 4.48937 13.2881C3.97865 12.7774 3.69173 12.0847 3.69173 11.3625C3.69173 9.96677 4.7334 8.80256 6.11548 8.65958L6.84396 8.58469L7.18437 7.93791C7.83116 6.692 9.0975 5.91585 10.5 5.91585C12.2838 5.91585 13.8224 7.18219 14.1697 8.93192L14.3739 9.95316L15.4156 10.028C16.4777 10.0961 17.3083 10.988 17.3083 12.0433C17.3083 12.585 17.0931 13.1045 16.71 13.4875C16.327 13.8706 15.8075 14.0858 15.2658 14.0858ZM7.77669 10.6816H9.5128V12.7241H11.4872V10.6816H13.2233L10.5 7.95833L7.77669 10.6816Z"
+											fill="#00A8FF" />
+									</svg>
+								</div>
+								<span class="text-md">
+									<span class="caption-zone" (click)="clickToUpload(fileInput)"> {{ t("Click to upload") }}</span>
+									{{ t("or drag and drop your file(s)") }}</span
+								>
+								<input
+									type="file"
+									#fileInput
+									id="file"
+									(change)="handleFileInput($event, i)"
+									multiple
+									style="display: none" />
+							</div>
+              <ng-container *ngIf="hasFileSizeError && i == errorIndex">
+                <p class="text-warn-default text-label4">{{t('fileSizeError', {size: 5})}}</p>
+              </ng-container>
+							<p class="text-md">{{ t("pdfWarning") }}</p>
+
+							<!-- List of completed uploads path_file / url_path -->
+							<div class="uploaded-list">
+								<div *ngIf="completeditems[i]?.length > 0">
+									<div class="upload-list-card" *ngFor="let fileItem of completeditems[i]; let n = index">
+										<a class="w-100 preview-box" href="{{ fileItem.path_file }}" target="_blank">
+											<img class="preview-pdf" src="./assets/images/pdf.png" alt="" />
+											<p class="preview-captions text-md">{{ fileItem.title }}</p>
+										</a>
+
+										<app-button [variant]="'icon'" (click)="removeFile(i, fileItem)">
+											<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+										</app-button>
+									</div>
+								</div>
+								<div *ngIf="uploadError || nonPdfError" class="error-message">
+									<div
+										class="upload-list-card upload-errors-stage"
+										*ngFor="let uploadItem of form.uploads?.uploadingItems; let j = index">
+										<div class="w-100 preview-errors-box flex">
+											<div class="preview-errors-upload">
+												<div class="icon-drop flex ml-2">
+													<svg
+														width="48"
+														height="48"
+														viewBox="0 0 48 48"
+														fill="none"
+														xmlns="http://www.w3.org/2000/svg">
+														<rect width="48" height="48" rx="24" fill="#FEF2F2" />
+														<path
+															d="M27.2 14.4004H20.8C19.92 14.4004 19.2 15.1204 19.2 16.0004V28.8004C19.2 29.6804 19.92 30.4004 20.8 30.4004H30.4C31.28 30.4004 32 29.6804 32 28.8004V19.2004L27.2 14.4004ZM30.4 28.8004H20.8V16.0004H26.4V20.0004H30.4V28.8004ZM17.6 17.6004V32.0004H30.4V33.6004H17.6C16.72 33.6004 16 32.8804 16 32.0004V17.6004H17.6ZM22.4 22.4004V24.0004H28.8V22.4004H22.4ZM22.4 25.6004V27.2004H26.4V25.6004H22.4Z"
+															fill="#EF4444" />
+													</svg>
+													<div class="ml-3">
+														<span class="error-captions text-md w-100"> {{ uploadItem.file.name }}</span>
+														<span class="text-md error-massage">{{ errorMassge }}</span>
+													</div>
+												</div>
+												<button class="mr-4" (click)="cancelUpload(i, j)">
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														width="16"
+														height="16"
+														viewBox="0 0 16 16"
+														fill="none">
+														<path
+															fill-rule="evenodd"
+															clip-rule="evenodd"
+															d="M8.99698 8.00013L12.6663 11.6771L11.6594 12.6668L7.99967 8.99951L4.33994 12.6668L3.33301 11.6771L7.00237 8.00013L3.33307 4.32323L4.33999 3.3335L7.99967 7.00076L11.6594 3.3335L12.6663 4.32323L8.99698 8.00013Z"
+															fill="#ef4444" />
+													</svg>
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+								<!-- List of uploading files with progress and cancel button -->
+								<div *ngIf="!(uploadError || nonPdfError)">
+									<div
+										class="upload-list-card upload-stage"
+										*ngFor="let uploadItem of form.uploads?.uploadingItems; let j = index">
+										<div class="w-100 preview-box">
+											<div class="preview-upload">
+												<div class="icon-drop">
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														width="21"
+														height="20"
+														viewBox="0 0 21 20"
+														fill="none">
+														<path
+															d="M15.5041 8.66639C15.0411 6.31754 12.9782 4.5542 10.5 4.5542C8.53241 4.5542 6.82354 5.67076 5.9725 7.30474C3.92321 7.5226 2.33008 9.25871 2.33008 11.3625C2.33008 12.4459 2.76046 13.4849 3.52654 14.251C4.29261 15.017 5.33164 15.4474 6.41504 15.4474H15.2658C15.7128 15.4474 16.1555 15.3594 16.5685 15.1883C16.9815 15.0172 17.3568 14.7665 17.6729 14.4504C17.989 14.1343 18.2397 13.759 18.4108 13.346C18.5819 12.933 18.6699 12.4903 18.6699 12.0433C18.6699 10.2459 17.2742 8.78894 15.5041 8.66639ZM15.2658 14.0858H6.41504C5.69277 14.0858 5.00009 13.7989 4.48937 13.2881C3.97865 12.7774 3.69173 12.0847 3.69173 11.3625C3.69173 9.96677 4.7334 8.80256 6.11548 8.65958L6.84396 8.58469L7.18437 7.93791C7.83116 6.692 9.0975 5.91585 10.5 5.91585C12.2838 5.91585 13.8224 7.18219 14.1697 8.93192L14.3739 9.95316L15.4156 10.028C16.4777 10.0961 17.3083 10.988 17.3083 12.0433C17.3083 12.585 17.0931 13.1045 16.71 13.4875C16.327 13.8706 15.8075 14.0858 15.2658 14.0858ZM7.77669 10.6816H9.5128V12.7241H11.4872V10.6816H13.2233L10.5 7.95833L7.77669 10.6816Z"
+															fill="#00A8FF" />
+													</svg>
+												</div>
+												<div class="preview-upload">
+													<span class="preview-captions text-md"> {{ uploadItem.file.name }}</span>
+													<span class="text-md">{{ uploadItem.progress }}%</span>
+												</div>
+												<button (click)="cancelUpload(i, j)">
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														width="16"
+														height="16"
+														viewBox="0 0 16 16"
+														fill="none">
+														<path
+															fill-rule="evenodd"
+															clip-rule="evenodd"
+															d="M8.99698 8.00013L12.6663 11.6771L11.6594 12.6668L7.99967 8.99951L4.33994 12.6668L3.33301 11.6771L7.00237 8.00013L3.33307 4.32323L4.33999 3.3335L7.99967 7.00076L11.6594 3.3335L12.6663 4.32323L8.99698 8.00013Z"
+															fill="#00A8FF" />
+													</svg>
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</ng-container>
+</hospital-info-layout>

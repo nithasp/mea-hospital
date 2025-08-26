@@ -1,0 +1,9 @@
+<ng-container *transloco="let t; read: 'inventoryStockBalance'">
+  <app-input-date-range  (dateChanged)="selectedChanges($event)"
+  [control]="inputDateRange" class="w-64 block" [placeholder]="'Date range'"></app-input-date-range>
+
+    <app-generic-table [data]="itemList" [columns]="columns" [elementId]="'item-list'" [isResultItemCountVisible]="true"
+    [length]="totalItems" [pageIndex]="pageNumber - 1" [showColumnMenuFooter]="true" [isLoading]="isLoading"
+    (pageChanged)="pageChanged($event)">
+  </app-generic-table>
+</ng-container>

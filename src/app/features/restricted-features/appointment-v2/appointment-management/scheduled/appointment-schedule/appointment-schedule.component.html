@@ -1,0 +1,20 @@
+<div>
+	<button (click)="view = 'day'">Day</button>
+	<button (click)="view = 'week'">Week</button>
+	<button (click)="view = 'month'">Month</button>
+</div>
+
+<div [ngSwitch]="view">
+	<ng-container *ngSwitchCase="'day'">
+		<!-- Day View -->
+		<app-days-view-template [date]="viewDate"></app-days-view-template>
+	</ng-container>
+	<ng-container *ngSwitchCase="'week'">
+		<!-- Week View -->
+		<app-weeks-view-template [date]="viewDate"></app-weeks-view-template>
+	</ng-container>
+	<ng-container *ngSwitchCase="'month'">
+		<!-- Month View -->
+		<app-months-view-template [date]="viewDate"></app-months-view-template>
+	</ng-container>
+</div>

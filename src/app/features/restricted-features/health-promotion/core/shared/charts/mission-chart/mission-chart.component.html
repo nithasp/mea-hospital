@@ -1,0 +1,43 @@
+<div class="mission-chart p-6 bg-white rounded-[27px] h-full">
+  <div class="mission-chart-header">
+    <app-text-info class="mission-title text-[#9291A5] text-h4">ภารกิจ</app-text-info>
+    <app-text-info class="text-[#23272E] text-h5">ซีซั่นที่ถูกเข้าร่วมมากที่สุด 5 อันดับ</app-text-info>
+  </div>
+
+  <div class="mission-chart-content mt-7" *ngIf="missionData.length > 0">
+    <ng-container *ngFor="let item of missionData; index as i">
+      <div class="mission-chart-info grid grid-cols-[200px_1fr] gap-6 mb-[2.2rem]">
+        <div class="mission-chart-name">
+          <app-text-info class="text-[#615E83] text-[14px]">{{item?.title}}</app-text-info>
+        </div>
+        <div class="mission-chart-value flex items-center">
+          <div class="line h-full rounded-[5.5px] max-h-[21px]"
+          matTooltip="{{item?.total}}%"
+          [style.width.%]="item?.total"
+          [style.background]="i === 0 ? '#048EF1'
+          : i === 1
+          ? '#45B0FC'
+          : i === 2
+          ? '#90D0FD'
+          : i === 3
+          ? '#A6D9FE'
+          : i === 4
+          ? '#CCE9FE'
+          : '#000'
+          "
+          ></div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="mission-chart-footer grid grid-cols-[200px_1fr] gap-6">
+    <div></div>
+    <div class="total-percent flex justify-between items-center">
+      <span class="text-[#615E83]">0%</span>
+      <span class="text-[#615E83]">50%</span>
+      <span class="text-[#615E83]">75%</span>
+      <span class="text-[#615E83]">100%</span>
+    </div>
+  </div>
+</div>

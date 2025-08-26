@@ -1,0 +1,56 @@
+<ng-container *transloco="let t; read: 'appointmentManagement'">
+	<app-dialog
+		[icon]="'calendar-add-on'"
+		[status]="'info'"
+		[templateContent]="content"
+		[templateSubHeader]="SubHeader"
+		[isDialogFooter]="false">
+	</app-dialog>
+
+	<ng-template #SubHeader>
+		<p class="text-accent-500 text-h5">{{ t("appointment_patient_list") }}</p>
+	</ng-template>
+
+	<ng-template #content>
+		<app-generic-table
+			[cellTemplate]="{
+				action: this.actionTemplate,
+				status: this.statusTemplate,
+				doctor_name: doctorNameTemplate
+			}"
+			(pageChanged)="pageChanged($event)"
+			(sortChanged)="sortChanged($event)"
+			[columns]="columns"
+			[data]="patientList"
+			[isFilterEmpty]="isFilterEmpty"
+			[isResultItemCountVisible]="true"
+			[isLoading]="isLoading"
+			[isRowHover]="true"
+			[length]="totalItems"
+			[pageIndex]="pageNumber - 1"
+			[class]="'h-[330px]'">
+		</app-generic-table>
+
+		<ng-template #doctorNameTemplate let-col="colDef" let-index="index" let-row>
+			{{ row.doctorName | isEmpty: t("unspecified") }}
+		</ng-template>
+
+		<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+			<app-chip [size]="'md'" [status]="statusColor.get(row.status) ?? StatusEnum.primary" [isClickable]="false">
+				<span class="inline-flex gap-1">
+					{{ row.status | titlecase }}
+				</span>
+			</app-chip>
+		</ng-template>
+
+		<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+			<app-button
+				[variant]="row.isConfirmed ? 'stroked' : 'flat'"
+				size="sm"
+				[status]="row.isConfirmed ? 'primary' : 'none'"
+				[customClass]="row.isConfirmed ? 'w-[22px] !border-cyan-500 !bg-cyan-100' : 'w-[22px]'">
+				<app-icon [icon]="'check'" [size]="'lg'" [class.text-cyan-600]="row.isConfirmed"></app-icon>
+			</app-button>
+		</ng-template>
+	</ng-template>
+</ng-container>

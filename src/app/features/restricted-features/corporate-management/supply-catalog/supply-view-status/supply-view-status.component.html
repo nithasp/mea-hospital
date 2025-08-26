@@ -1,0 +1,81 @@
+<ng-container *transloco="let t; read: 'corpSupplyCatalog'">
+	<div class="form-view-drawer">
+		<section class="border-hr border-r py-4">
+			<span class="font-medium text-primary-900 text-label1 mx-2">{{ t("status") }}:</span>
+			<app-chip-status
+				[classRoot]="'mx-2'"
+				[size]="'md'"
+				[activeStatusIcon]="'status'"
+				[activeStatusIconShow]="true"
+				[activeStatusText]="statusModel.is_active ? t('active') : t('inactive')"
+				[activeStatus]="statusModel.is_active ? statusEnum.active : statusEnum.inactive"
+				[isClickable]="false"></app-chip-status>
+
+			<section class="my-2">
+				<span class="font-medium mx-2">{{ t("start_date") }}&nbsp;:</span>
+				<span>{{ statusModel.start_date | isEmpty }}</span>
+			</section>
+
+			<section class="mt-4">
+				<span class="font-medium text-primary-900 text-label1 mx-2 mt-2">{{ t("billing_details") }}:</span>
+				<div class="mt-2">
+					<span class="font-medium mx-2">{{ t("account_code") }}&nbsp;:</span>
+					<span>{{ statusModel.account_code.account_code | isEmpty }}</span>
+				</div>
+			</section>
+		</section>
+
+		<section class="py-4">
+			<span class="font-medium text-primary-900 text-label1 mx-2 col-span-2">{{ t("permission_item") }}:</span>
+
+<!--			<div class="mt-2 flex items-center w-6/12">-->
+<!--				<span class="font-medium mx-2 flex-1">{{ t("permission_control") }}&nbsp;:</span>-->
+<!--				<app-chip-status-->
+<!--					[size]="'md'"-->
+<!--					[activeStatusIcon]="'status'"-->
+<!--					[activeStatusIconShow]="true"-->
+<!--					[activeStatusText]="statusModel.permission_control ? t('on') : t('off')"-->
+<!--					[activeStatus]="statusModel.permission_control ? statusEnum.active : statusEnum.inactive"-->
+<!--					[isClickable]="false"></app-chip-status>-->
+<!--			</div>-->
+
+			<div class="mt-2 flex items-center">
+				<div class="flex items-center w-8/12">
+					<span class="font-medium mx-2 flex-1">{{ t("check_history") }}&nbsp;:</span>
+					<app-chip-status
+						[size]="'md'"
+						[activeStatusIcon]="'status'"
+						[activeStatusIconShow]="true"
+						[activeStatusText]="(statusModel?.check_history != 'N') ? t('on') : t('off')"
+						[activeStatus]="(statusModel?.check_history != 'N') ? statusEnum.active : statusEnum.inactive"
+						[isClickable]="false"></app-chip-status>
+					<span class="font-medium mx-2">{{ t("check_day") }}&nbsp;:</span>
+					<span
+						>{{ statusModel.check_history_day | isEmpty }} &nbsp;
+						{{ statusModel.check_history_time_unit_obj.name }}</span
+					>
+				</div>
+			</div>
+
+			<div class="mt-4">
+				<span class="font-medium text-primary-900 text-label1 mx-2 col-span-2">{{ t("reference_item") }}:</span>
+				<section class="mt-2 flex items-center">
+					<span class="font-medium mx-2">{{ t("tmt") }}&nbsp;:</span>
+					<span>
+						<app-chip-set
+							[isClickable]="false"
+							[size]="'md'"
+							[list]="formatTmt(statusModel)"
+							[displayedChipCount]="getChipDisplayCount(statusModel.tmt)">
+						</app-chip-set>
+					</span>
+				</section>
+
+				<section class="mt-2">
+					<span class="font-medium mx-2">{{ t("ahfs") }}&nbsp;:</span>
+					<span>{{ statusModel.ahfs | isEmpty }}</span>
+				</section>
+			</div>
+		</section>
+	</div>
+</ng-container>

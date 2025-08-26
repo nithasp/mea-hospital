@@ -1,0 +1,35 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div class="space-y-2">
+    <div>
+      <app-table-base [columns]="['Time', 'Remark', '']" [elementId]="'opd-basic-table'"
+        [classRoot]="'basic-table opd-basic-table'">
+        <ng-container *ngFor="let control of basicFormArray.controls; let i = index">
+          <tr>
+            <td class="min-w-[200px]">
+              <app-input-time [control]="control.controls.vitals.controls.time.controls.value" [isLabel]="false"
+                [classField]="'borderless input-w-tiny inc-dec-remover'" [isSubscript]="false" placeholder="Select Time"
+                [format]="24"></app-input-time>
+            </td>
+            <td [width]="'100%'">
+              <app-input-text [type]="'text'" [control]="control.controls.vitals.controls.remark.controls.value"
+                [placeholder]="t('Remark') + (i + 1)" [isSubscript]="false"
+                [classField]="'input-w-tiny inc-dec-remover'"></app-input-text>
+            </td>
+            <td>
+              <app-button (clicked)="onControlRemoved(control, i)" [size]="'sm'" [variant]="'flat'" [status]="'neutral'"
+                classRoot="square-action-button">
+                <app-icon [icon]="'cross'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+              </app-button>
+            </td>
+          </tr>
+        </ng-container>
+      </app-table-base>
+    </div>
+  </div>
+  <div>
+    <app-button [variant]="'dashed'" class="w-full" classRoot="w-full background-white" (clicked)="onAddItem()">
+      <app-icon [icon]="'add-new'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+      <span class="text-accent-default">{{ t("Add item") }}</span>
+    </app-button>
+  </div>
+</ng-container>

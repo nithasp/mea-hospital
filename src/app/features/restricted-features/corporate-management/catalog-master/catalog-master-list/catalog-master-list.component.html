@@ -1,0 +1,57 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="loadCatalogMasterList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar bg-primary-highlight mb-2">
+						<span class="col-span-full font-medium text-primary-darker">{{ t("catalogs") }}</span>
+					</div>
+
+					<app-generic-table
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[length]="totalItems"
+						[data]="catalogMasterListData"
+						[columns]="columns"
+						[pageIndex]="pageNumber - 1"
+						[isResultItemCountVisible]="true"
+						[columnSortable]="true"
+						[isLoading]="isLoading"
+						[isRowHover]="true">
+					</app-generic-table>
+
+					<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+						<div class="table-cta items-center">
+							<app-button [variant]="'icon'" [color]="'primary'" [size]="'sm'" (clicked)="onViewActionClick(row)">
+								<app-icon [icon]="'eye-open'"></app-icon>
+							</app-button>
+							<app-button
+								*ngIf="row.is_active != -1"
+								[color]="'primary'"
+								[matMenuTriggerFor]="menuOptions"
+								[variant]="'icon'">
+								<app-icon [icon]="'more'"></app-icon>
+							</app-button>
+							<mat-menu #menuOptions="matMenu">
+								<app-button (clicked)="onEditClicked(row)" [variant]="'menuItem'">
+									<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+									<span class="text-accent-500">{{ t("edit") }}</span>
+								</app-button>
+							</mat-menu>
+						</div>
+					</ng-template>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+
+	<div>
+		<app-view-drawer
+			#viewDrawerComponent
+			(drawerActionButtons)="catalogMasterViewActionEvent($event)"></app-view-drawer>
+	</div>
+</ng-container>

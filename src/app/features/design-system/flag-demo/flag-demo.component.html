@@ -1,0 +1,24 @@
+<app-block-info>
+	<div slotBlockTitle>Default</div>
+	<div class="demo-form">
+		<app-flag [title]="'Edit Details'"></app-flag>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>With Icon</div>
+	<div class="demo-form">
+		<app-flag [icon]="'info'" [status]="'error'" [title]="'Error Flag'"></app-flag>
+		<app-flag [icon]="'info'" [status]="'info'" [title]="'Info Flag'"></app-flag>
+		<app-flag [icon]="'info'" [status]="'danger'" [title]="'Danger Flag'"></app-flag>
+	</div>
+</app-block-info>
+<app-block-info>
+	<div slotBlockTitle>Stacked Flag</div>
+	<div>
+		<app-stacked-flag
+			[title]="'Stacked Flag Title'"
+			[icon]="'info'"
+			[status]="'danger'"
+			[flagData]="flagItems"></app-stacked-flag>
+	</div>
+</app-block-info>

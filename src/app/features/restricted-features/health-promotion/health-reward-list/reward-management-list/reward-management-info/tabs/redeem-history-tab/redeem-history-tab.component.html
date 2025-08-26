@@ -1,0 +1,33 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-card [classRoot]="'flex flex-col card-overflow-header'">
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Reward Redeem History") }}</div>
+			<app-generic-table
+				[cellTemplate]="{
+					status: statusTemplate
+				}"
+				[showPaginator]="false"
+				[isResultItemCountVisible]="true"
+				[elementId]="'history-list'"
+				[columns]="columns"
+				[data]="historyList"
+				[isLoading]="isLoading"
+				[isRowHover]="true"></app-generic-table>
+
+			<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-status
+					[activeStatusText]="renderStatusName(row.status) || ''"
+					[activeStatus]="
+						row.status === 1
+							? statusEnum.neutral
+							: row.status === 2
+							? statusEnum.yellow
+							: row.status === 3
+							? statusEnum.active
+							: statusEnum.inactive
+					"
+					[isClickable]="false"></app-chip-status>
+			</ng-template>
+		</app-block-info>
+	</app-card>
+</ng-container>

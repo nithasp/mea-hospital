@@ -1,0 +1,61 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<ng-container *ngIf="noteAlertLogs?.length; else noRecordFound">
+		<ng-container *ngFor="let historyData of noteAlertLogs">
+			<ng-container *ngIf="historyData?.changedData?.length">
+				<div class="timeline-root">
+					<div class="timeline-line"></div>
+					<div class="timeline-list">
+						<div class="timeline-item">
+							<div class="flex items-center gap-sm relative">
+								<span class="timeline-dot"></span>
+								<app-avatar [src]="historyData.avatarSrc" [initials]="historyData.initials" [size]="'md'"></app-avatar>
+								<div class="flex flex-col font-medium text-accent-500">
+									<span class="font-semibold text-accent-900">{{ t(historyData.name) | isEmpty }}</span>
+									<span>{{ t(historyData.relativeTimeFromNow) | isEmpty }}</span>
+								</div>
+							</div>
+							<div>
+								<ul class="list-disc list-inside" *ngFor="let data of historyData.changedData; let i = index">
+									<li
+										*ngIf="
+											data.fieldName === alertNoteFieldsEnum.START_DATE ||
+												data.fieldName === alertNoteFieldsEnum.END_DATE;
+											else showLog
+										">
+										{{ t("Change the date from") }} {{ data.oldValue | commonDate : "dd/MM" | isEmpty }} {{ t("to") }}
+										{{ data.newValue | commonDate : "dd/MM" | isEmpty }}
+									</li>
+									<ng-template #showLog>
+										<li *ngIf="data.fieldName === alertNoteFieldsEnum.DOB">
+											{{ t("Change the DOB to") }} <span class="whitespace-nowrap">{{ data.newValue }}</span>
+										</li>
+										<li *ngIf="data.fieldName === alertNoteFieldsEnum.PROFILE_PIC_DOC">
+											{{ t("Change the profile picture to") }}
+											<span class="inline-flex align-middle ml-base">
+												<img class="avatar size-sm rounded-full" *ngIf="data.newValue" [src]="data.newValue" alt="" />
+												<app-person
+													*ngIf="!data.newValue"
+													[data]="historyData.patient"
+													[displayType]="'image'"></app-person>
+											</span>
+										</li>
+										<li
+											*ngIf="
+												data.fieldName !== alertNoteFieldsEnum.DOB &&
+												data.fieldName !== alertNoteFieldsEnum.PROFILE_PIC_DOC
+											">
+											{{ data.changedInfo }}
+										</li>
+									</ng-template>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</ng-container>
+		</ng-container>
+	</ng-container>
+	<ng-template #noRecordFound>
+		<span class="flex justify-center items-center h-full p-sm"> {{ t("No records available") }} </span>
+	</ng-template>
+</ng-container>

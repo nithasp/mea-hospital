@@ -1,0 +1,124 @@
+<ng-container *transloco="let t; read: 'appointment'">
+	<app-page>
+		<div slotPageSubHeader class="mb-sm">
+			<app-tab-links [appearance]="'block'">
+				<ng-container *ngFor="let item of listingTabs">
+					<app-tab-link [link]="item.path" [icon]="item.icon">
+						<div class="tab-content-multiline">
+							<span>{{ item.tabName }}</span>
+						</div>
+					</app-tab-link>
+				</ng-container>
+			</app-tab-links>
+		</div>
+		<router-outlet (activate)="activateRouteHandler($event)"></router-outlet>
+		<app-error-handler (reloadPage)="loadList()" [errorHandlerConfig]="errorHandlerConfig">
+			<app-card [classRoot]="'card-table'">
+				<div class="card-top-bar">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						(filtersEmpty)="isFilterEmpty = $event"
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						[listingTileEnum]="listingTileEnum.APPOINTMENT_SCHEDULE_STAFF_LIST">
+					</app-page-filters>
+
+					<app-filter-dropdown
+						filterName="stationFilter"
+						[title]="'Station'"
+						[supTitle]="'Station'"
+						[optionTitle]="'Department'"
+						[optionTitle2]="'Station'"
+						[filterItems]="filterStationItems"
+						[filterItems2]="filterStationItems2"
+						[isFilterOpen]="currentOpenFilter === 'stationFilter'"
+						(filterToggled)="onFilterToggled($event)"
+						class="mx-1"></app-filter-dropdown>
+
+					<app-filter-checkbox
+						filterName="staffFilter"
+						[filterItems]="filterStaffItems"
+						[title]="'Staff type'"
+						[supTitle]="'Status'"
+						[isFilterOpen]="currentOpenFilter === 'staffFilter'"
+						(filterToggled)="onFilterToggled($event)"
+						class="mx-1">
+					</app-filter-checkbox>
+
+					<app-filter-checkbox
+						filterName="scheduleFilter"
+						[filterItems]="filterScheduleItems"
+						[title]="'Schedule Status'"
+						[supTitle]="'Status'"
+						[isFilterOpen]="currentOpenFilter === 'scheduleFilter'"
+						(filterToggled)="onFilterToggled($event)"
+						class="mx-1">
+					</app-filter-checkbox>
+
+					<app-filter-checkbox
+						filterName="resourceFilter"
+						[filterItems]="filterResourceItems"
+						[title]="'Resource Status'"
+						[supTitle]="'Status'"
+						[isFilterOpen]="currentOpenFilter === 'resourceFilter'"
+						(filterToggled)="onFilterToggled($event)"
+						class="mx-1">
+					</app-filter-checkbox>
+				</div>
+
+				<app-generic-table
+					[cellTemplate]="{ action: action }"
+					(pageChanged)="pageChanged($event)"
+					(sortChanged)="sortChanged($event)"
+					[columns]="columns"
+					[data]="data"
+					[elementId]="'hos-room-list'"
+					[isFilterEmpty]="isFilterEmpty"
+					[isLoading]="isLoading"
+					[isRowHover]="true"
+					[isResultItemCountVisible]="true"
+					[length]="(totalItems$ | async) || totalItems"
+					[pageIndex]="pageNumber - 1"
+					(onColumnChange)="openTableSettings()"></app-generic-table>
+			</app-card>
+		</app-error-handler>
+	</app-page>
+
+	<!-- Templates -->
+	<ng-template #scheduleStatusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusIcon]="'calendar-add-on'"
+			[activeStatusText]="!!row.resource_status ? 'Scheduled' : 'Unscheduled'"
+			[activeStatus]="!!row.resource_status ? statusEnum.primary : statusEnum.inactive"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #specialtyTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="row.specialty.length > 0; else noSpecialtiesBlock">
+			<div class="flex">
+				<ng-container *ngFor="let item of row.specialty.slice(0, 3)">
+					<app-chip-set [list]="item"></app-chip-set>&nbsp;
+				</ng-container>
+				<app-chip-set
+					*ngIf="row.specialty.length > 3"
+					[list]="'+' + (row.specialty.length - 3)"
+					[matTooltip]="getTooltipText(row.specialty, 3)"></app-chip-set>
+			</div>
+		</ng-container>
+		<ng-template #noSpecialtiesBlock><span class="text-label3">-</span></ng-template>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[activeStatusText]="!!row.resource_status ? 'Active' : 'Inactive'"
+			[activeStatus]="!!row.resource_status ? statusEnum.active : statusEnum.none"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #action let-col="colDef" let-index="index" let-row>
+		<app-button [color]="'primary'" [size]="'sm'" (click)="CreateNewPlan()">
+			<app-icon [icon]="'calendar-add-on'"></app-icon>
+			<span class="text-white">Schedule Plan</span>
+		</app-button>
+	</ng-template>
+</ng-container>

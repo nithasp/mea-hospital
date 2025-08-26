@@ -1,0 +1,70 @@
+<ng-container *transloco="let t; read: 'cms'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Hospital Information") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: 'Hospital Information' }]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<div class="info-wrapper">
+			<div class="block-container">
+				<div class="tabs-navigation">
+					<div class="card-detail side-tabs-menu mt-0">
+						<p class="fw-500 header-title p-2 mb-0">{{ t("Menu") }}</p>
+						<hr />
+						<div class="card-detail-box">
+							<div class="tabs-nav-menu">
+								<div
+									class="tab"
+									routerLink="./aboutus"
+									routerLinkActive="active"
+									[routerLinkActiveOptions]="{ exact: true }">
+									{{ t("About Us") }}
+								</div>
+								<div
+									class="tab"
+									routerLink="./service"
+									routerLinkActive="active"
+									[routerLinkActiveOptions]="{ exact: false }">
+									{{ t("Services") }}
+								</div>
+								<div
+									class="tab"
+									routerLink="./emergency-number"
+									routerLinkActive="active"
+									[routerLinkActiveOptions]="{ exact: false }">
+									{{ t("Emergency Number") }}
+								</div>
+								<div
+									class="tab"
+									routerLink="./contact-us"
+									routerLinkActive="active"
+									[routerLinkActiveOptions]="{ exact: false }">
+									{{ t("Contact Us") }}
+								</div>
+								<div
+									class="tab"
+									routerLink="./faq"
+									routerLinkActive="active"
+									[routerLinkActiveOptions]="{ exact: false }">
+									{{ t("FAQ") }}
+								</div>
+								<div
+									class="tab"
+									routerLink="./how-to-use"
+									routerLinkActive="active"
+									[routerLinkActiveOptions]="{ exact: false }">
+									{{ t("How to use") }}
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="block-content">
+				<router-outlet></router-outlet>
+			</div>
+		</div>
+	</app-page-layout-base>
+</ng-container>

@@ -1,0 +1,79 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-card [classRoot]="'card-table grid grid-rows-[auto_1fr]'">
+		<div class="h-full overflow-auto grid grid-rows-1">
+			<div class="h-full overflow-auto grid grid-rows-[auto_1fr]">
+				<app-block-info>
+					<div slotBlockTitle>{{ t("Map Access For Role") }}</div>
+					<ng-container *ngIf="roleDetails">
+						<strong>{{ roleDetails.roleName | isEmpty }}</strong>
+						{{ roleDetails.roleId | isEmpty }}
+					</ng-container>
+				</app-block-info>
+				<div class="h-full overflow-auto">
+					<app-generic-table
+						[columns]="mapAccessColumns"
+						[data]="oaList"
+						[elementId]="'oa-acs-oa-list'"
+						[expansionTemplate]="subTileExpandableTemplate"
+						[headerTemplate]="headerCellTemplate"
+						[isExpandable]="true"
+						[isLoading]="isMapAccessLoading"
+						[showPaginator]="true"
+						[isRowSelectable]="false"
+            [isRowSelectionCheckboxHidden]="true"
+            [length]="(totalItems$ | async) || totalItems"
+            (pageChanged)="pageChanged($event)"></app-generic-table>
+				</div>
+			</div>
+		</div>
+	</app-card>
+
+	<ng-template #mapAccessHeaderTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex space-x-xs items-center">
+			<span>{{ t("Map Access for Role") }}</span>
+			<app-text-badge *ngIf="roleDetails" [status]="'primary'">
+				{{ roleAccessCount || 0 | number }}
+			</app-text-badge>
+		</div>
+	</ng-template>
+
+	<ng-template #readAccessTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-checkbox
+			(click)="$event.stopPropagation()"
+			(selectionChanged)="updateOAReadAccessState($event, row)"
+			[isChecked]="row.isReadAccess"
+			[isDisabled]="isCheckboxDisabled"
+			[isIndeterminate]="row.isReadAccessIndeterminate"></app-input-checkbox>
+	</ng-template>
+
+	<ng-template #writeAccessTemplate let-col="colDef" let-index="index" let-row>
+		<app-input-checkbox
+			(click)="$event.stopPropagation()"
+			(selectionChanged)="updateOAWriteAccessState($event, row)"
+			[isChecked]="row.isWriteAccess"
+			[isDisabled]="isCheckboxDisabled"
+			[isIndeterminate]="row.isWriteAccessIndeterminate"></app-input-checkbox>
+	</ng-template>
+	<ng-template #subTileExpandableTemplate let-col="colDef" let-index="index" let-row>
+		<table class="w-full bg-accent-100">
+			<tbody>
+				<tr *ngFor="let tile of row.tiles">
+					<td class="w-[35px]"></td>
+					<td class="w-[188px]">{{ tile.title | isEmpty }}</td>
+					<td class="text-right w-[190px]">
+						<app-input-checkbox
+							(selectionChanged)="updateTileReadAccessState($event, tile, row)"
+							[isChecked]="tile.isReadAccess"
+							[isDisabled]="isCheckboxDisabled"></app-input-checkbox>
+					</td>
+					<td class="text-right w-[160px]">
+						<app-input-checkbox
+							(selectionChanged)="updateTileWriteAccessState($event, tile, row)"
+							[isChecked]="tile.isWriteAccess"
+							[isDisabled]="isCheckboxDisabled"></app-input-checkbox>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</ng-template>
+</ng-container>

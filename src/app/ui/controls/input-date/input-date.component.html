@@ -1,0 +1,76 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<ng-container *ngIf="headerText">
+		<app-text-title spacingBottom="10px" classRoot="text-accent-500">{{ headerText }}</app-text-title>
+	</ng-container>
+	<mat-form-field
+		[appearance]="appearance"
+		class="{{ classField }} size-{{ size }} calendar-form-field"
+		[class.without-subscript]="!isSubscript"
+		color="primary">
+		<mat-label *ngIf="isLabel">
+			{{ label }}
+			<ng-content select="[label-suffix]"></ng-content>
+		</mat-label>
+		<div matPrefix>
+			<ng-content select="[slotPrefix]"></ng-content>
+		</div>
+		<input
+			(dateChange)="dateChangeHandler($event)"
+			[formControl]="control"
+			[id]="elementId ? elementId + '-date' : 'date'"
+			[matDatepicker]="picker"
+			[datePickerCustomFormat]="customDisplayFormat"
+			[class]="dateLabelClass"
+			[matDatepickerFilter]="dateFilterFn"
+			[max]="$any(maxDate)"
+			[min]="$any(minDate)"
+			[placeholder]="placeholder || $any(label) || t('Select Date')"
+			matInput />
+
+		<mat-hint *ngIf="hint">{{ hint }}</mat-hint>
+		<app-button
+			(click)="clearPicker($event)"
+			*ngIf="control.value && !isClearHidden && !isDisabled"
+			[classRoot]="'relative top-[-4px] right-[5px]'"
+			[color]="'accent'"
+			[size]="'sm'"
+			[variant]="'icon'"
+			matSuffix>
+			<span class="text-body2">x</span>
+		</app-button>
+		<mat-datepicker-toggle *ngIf="!isPickerHidden" [for]="picker" matIconSuffix>
+			<app-icon
+				[icon]="suffixIcon"
+				[size]="'sm'"
+				classRoot="{{ suffixIconClass }}"
+				matDatepickerToggleIcon
+				matIconSuffix></app-icon>
+		</mat-datepicker-toggle>
+		<mat-datepicker
+			#picker
+			[disabled]="isDisabled"
+			[dateClass]="dateClass"
+			[startAt]="startAt"
+			[calendarHeaderComponent]="$any(isCustomHeader ? customHeaderComponent : null)"
+			(opened)="appendComponent()">
+			<ng-container *ngIf="footerTemplate">
+				<mat-datepicker-actions>
+					<ng-container [ngTemplateOutlet]="footerTemplate"></ng-container>
+				</mat-datepicker-actions>
+			</ng-container>
+		</mat-datepicker>
+		<mat-error *ngIf="control.hasError('required') && !control.hasError('matDatepickerParse')"
+			>{{ errorRequired || t("This field is required") }}
+		</mat-error>
+		<mat-error *ngIf="control.hasError('matDatepickerMin')"
+			>{{ errorInvalidDate || t("Please select valid date") }}
+		</mat-error>
+		<mat-error *ngIf="control.hasError('matDatepickerMax')"
+			>{{ errorInvalidDate || t("Please select valid date") }}
+		</mat-error>
+		<mat-error *ngIf="control.hasError('matDatepickerParse')">{{ t("Please Enter valid date") }}</mat-error>
+		<mat-error *ngIf="control.hasError('matDatepickerFilter')"
+			>{{ filterInvalidDate || t("date_unavailable") }}
+		</mat-error>
+	</mat-form-field>
+</ng-container>

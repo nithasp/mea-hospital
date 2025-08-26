@@ -1,0 +1,11 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+  <ng-container *ngIf="scheduleData?.length; else emptyContentTemplate">
+    <ng-container *ngFor="let event of dayWiseData | keyvalue">
+      <app-individual-plan-day [date]="$any(event.key)" [eventData]="event.value" (aptCountClicked)="aptCountClicked.emit($event)"></app-individual-plan-day>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #emptyContentTemplate>
+    <app-block-empty icon="warning"></app-block-empty>
+  </ng-template>
+</ng-container>

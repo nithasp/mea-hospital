@@ -1,0 +1,102 @@
+<ng-container *transloco="let t; read: 'layout'">
+	<div [ngClass]="{ 'app-header-detail': isDetailHeader }" class="app-header {{ classGridSize }}">
+		<div class="flex flex-col">
+			<div class="my-0 font-semibold">
+				<div class="flex flex-col">
+					<ng-container *ngIf="isDetailHeader; else header">
+						<div class="flex space-x-md items-start mb-xs">
+							<div class="flex space-x-md items-center">
+								<div class="header-placeholder-img">
+									<ng-content select="[slotHeaderPlaceholderImg]"></ng-content>
+								</div>
+								<div class="flex flex-col">
+									<ng-content select="[slotHeaderDetailTitle]"></ng-content>
+									<ng-content select="[slotHeaderDetailDescription]"></ng-content>
+								</div>
+							</div>
+							<ng-content select="[slotHeaderChipList]"></ng-content>
+						</div>
+					</ng-container>
+					<ng-template #header>
+						<ng-content select="[slotHeaderTitle]"></ng-content>
+					</ng-template>
+					<ng-content select="[slotHeaderBreadcrumb]"></ng-content>
+				</div>
+			</div>
+		</div>
+		<div *ngIf="!isDetailHeader" class="flex justify-center">
+			<ng-content select="[slotHeaderCenter]"></ng-content>
+		</div>
+		<div class="flex justify-end items-center gap-md">
+			<ng-content select="[slotHeaderRight]"></ng-content>
+			<ul class="header-nav">
+				<li class="dropdown-menu">
+					<app-button
+						[isLoading]="isUpdatingLanguage"
+						[isDisabled]="isUpdatingLanguage"
+						[classRoot]="'btn-text'"
+						[matMenuTriggerFor]="menuLanguage"
+						[size]="'sm'"
+						[variant]="'basic'"
+						color="accent">
+						{{ activeLanguage }}
+						<app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+					</app-button>
+					<mat-menu #menuLanguage="matMenu">
+						<app-button (clicked)="onLangChange($event, translationLanguageEnum.ENGLISH)" [variant]="'menuItem'"
+							>English (UK)
+						</app-button>
+						<app-button (clicked)="onLangChange($event, translationLanguageEnum.THAI)" [variant]="'menuItem'"
+							>Thai
+						</app-button>
+					</mat-menu>
+				</li>
+				<li>
+					<app-button
+						[size]="'sm'"
+						[tooltip]="t('Announcement')"
+						[status]="'error'"
+						[variant]="'icon'"
+						[popoverTriggerFor]="announcementPopover"
+						popoverTriggerOn="click">
+						<app-icon [icon]="'notification'" [size]="'sm'"></app-icon>
+					</app-button>
+					<div class="absolute -top-[10px] right-[-5px] z-[1]">
+						<app-text-badge
+							[status]="'error'"
+							[isRounded]="true"
+							[isInverse]="true"
+							[size]="'xs'"
+							[popoverTriggerFor]="announcementPopover"
+							popoverTriggerOn="click">
+							<span class="font-bold flex items-center">{{ userAnnouncementCount }}</span>
+						</app-text-badge>
+					</div>
+					<app-popover
+						#announcementPopover
+						[fixedWidth]="580"
+						[position]="['below', 'center']"
+						[classList]="'popover-radius-md p-3'">
+						<div class="p-3">
+							<app-announcement-view></app-announcement-view>
+						</div>
+					</app-popover>
+				</li>
+				<li>
+					<app-button [size]="'sm'" [status]="'danger'" [tooltip]="t('Help')" [variant]="'icon'">
+						<app-icon [icon]="'help'" [size]="'sm'"></app-icon>
+					</app-button>
+				</li>
+				<li>
+					<app-button [size]="'sm'" [status]="'primary'" [tooltip]="t('Settings')" [variant]="'icon'">
+						<app-icon [icon]="'settings'" [size]="'sm'"></app-icon>
+					</app-button>
+				</li>
+			</ul>
+			<div class="flex items-center gap-xs text-label4">
+				<span>{{ t("Powered By") }}:</span>
+				<img class="h-sm object-contain" [attr.loading]="'lazy'" src="assets/images/logo-alyssa.svg" />
+			</div>
+		</div>
+	</div>
+</ng-container>

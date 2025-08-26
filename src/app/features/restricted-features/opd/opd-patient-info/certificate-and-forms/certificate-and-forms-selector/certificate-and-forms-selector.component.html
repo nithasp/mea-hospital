@@ -1,0 +1,68 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="grid grid-cols-12 pb-md border-b border-dashed border-accent-300">
+		<div class="col-span-7">
+			<div class="flex items-center justify-between gap-x-md">
+				<div class="grow">
+					<div class="group-control-root">
+						<app-select
+							(selectionChanged)="onCertAndFormLangChange($event)"
+							[isAsyncData]="false"
+							[options]="languageOptions"
+							[control]="langAndCertSelectorForm.controls.languageId"
+							class="basis-28"
+							[isClearable]="false"></app-select>
+						<span class="group-separator"></span>
+						<app-select
+							(selectionChanged)="onCertificateChange($event)"
+							[isAsyncData]="false"
+							[options]="certFormsOptions"
+              [isDisabled]="isViewOnly"
+							class="w-full"
+							[labelTemplateRef]="certificateLabelTemp"
+							[optionTemplateRef]="certificateOptTemp"
+							[control]="selectedCert"
+							[isReadOnly]="isUpdate"
+							[isClearable]="false"
+							[classRoot]="isUpdate ? 'opacity-50 pointer-events-none select-none' : ''">
+						</app-select>
+
+						<ng-template #certificateLabelTemp let-index="index" let-item="data" let-search="search">
+							{{ t(item.value) }}
+						</ng-template>
+						<ng-template #certificateOptTemp let-index="index" let-item="data" let-search="search">
+							{{ t(item.value) }}
+						</ng-template>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-span-5 flex items-center justify-end gap-xs">
+			<ng-container *ngIf="certAndFormGroup.controls.certAndForm.controls['id']?.value">
+				<app-button
+					[size]="'md'"
+					*ngIf="langAndCertSelectorForm.controls.certAndFormMode.value === formModeTypes.view"
+					(clicked)="openPrintModal()"
+					[isDisabled]="isLoading">
+					<app-icon [icon]="'print'"></app-icon>
+					<span>{{ t("Print") }}</span>
+				</app-button>
+				<app-button
+					[size]="'md'"
+					[color]="'accent'"
+					(clicked)="onCancelCertificate()"
+					*ngIf="langAndCertSelectorForm.controls.certAndFormMode.value === formModeTypes.edit"
+					[isDisabled]="isLoading">
+					<span>{{ t("cancel") }}</span>
+				</app-button>
+				<app-button
+					[size]="'md'"
+					*ngIf="langAndCertSelectorForm.controls.certAndFormMode.value === formModeTypes.edit"
+					(clicked)="certificateUpdate()"
+					[isDisabled]="isLoading"
+					[isLoading]="isLoading">
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</ng-container>
+		</div>
+	</div>
+</ng-container>

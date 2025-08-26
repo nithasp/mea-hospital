@@ -1,0 +1,35 @@
+<ng-container *transloco="let t; read: 'ui'">
+  <div class="input-range-root flex flex-col gap-xs {{ classRoot }}">
+    <app-text-title *ngIf="showTitle"
+      classRoot="gap-x-base"
+      [spacingBottom]="'0'">
+      {{ title }}
+    </app-text-title>
+
+    <div class="flex justify-start items-center gap-xs">
+      <div class="w-[48%]">
+        <app-input-text (blurEvent)="onInputBlur('MIN_VALUE')"
+          [type]="'number'"
+          [maskPattern]="maskPattern"
+          [minLimit]="0"
+          [classField]="'inc-dec-remover'"
+          [label]="minInputBoxTitle"
+          [control]="minValueControl" />
+      </div>
+
+      <div class="w-[4%] mb-4 text-label1 text-center">
+        <span>{{ middleText }}</span>
+      </div>
+
+      <div class="w-[48%]">
+        <app-input-text (blurEvent)="onInputBlur('MAX_VALUE')"
+          [type]="'number'"
+          [maskPattern]="maskPattern"
+          [minLimit]="0"
+          [classField]="'inc-dec-remover'"
+          [label]="maxInputBoxTitle"
+          [control]="maxValueControl" />
+      </div>
+    </div>
+  </div>
+</ng-container>

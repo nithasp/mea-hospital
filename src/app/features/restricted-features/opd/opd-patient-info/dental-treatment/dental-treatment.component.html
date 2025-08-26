@@ -1,0 +1,91 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-info-layout
+		[addMultipleCard]="true"
+		[showMedicalRecords]="true"
+		[showCompleteVisit]="true"
+		[showMedProfile]="true"
+		[isLoading]="isSaving"
+		(saveAll)="onSaveAll()"
+		[isCompleteVisitLoading]="isCompleteVisitLoading"
+		[completeButtonText]="
+			(currentPatientVisit.visitStatusValue === opdVisitStatusEnum.DOCTOR_COMPLETE &&
+				currentStaffType === opdStaffTypeEnum.DOCTOR) ||
+        currentPatientVisit.visitStatusValue === opdVisitStatusEnum.COMPLETED
+				? t('Completed')
+				: t('Complete')
+		">
+		<div class="flex flex-col space-y-md">
+			<div class="bg-card">
+				<app-block-info>
+					<div slotBlockTitle class="py-sm">{{ t("dental_treatment") + " : " }}</div>
+					<section class="flex flex-col gap-md" >
+						<div class="flex justify-between">
+							<ng-container *ngIf="filtersComboList.length">
+								<app-filters-combo
+									[checkBoxStatus]="'checkbox-group combo-custom-checkbox'"
+									[activeFilter]="activeFilter"
+									[filtersConfig]="filtersComboList"
+									[filtersReset]="resetBtnFilter.value"
+									(filtersChanged)="handleComboFilters($event)"
+								></app-filters-combo>
+							</ng-container>
+
+							<div class="flex gap-sm" *ngIf="!isViewOnly">
+								<app-button [variant]="'stroked'" [status]="'white'" [size]="'md'" (click)="onReAddTreatment()">
+									<app-icon [icon]="'history'" [classRoot]="'text-primary-default'"></app-icon>
+									<span class="text-accent-default">{{ t("re_order_treatment") }}</span>
+								</app-button>
+								<app-button
+									[popoverTriggerFor]="favoritePopOver"
+									popoverTriggerOn="click"
+									(clicked)="showFavorites()"
+									[variant]="'stroked'"
+									[status]="'white'"
+									[size]="'md'">
+									<app-icon [icon]="'star-fill'" [classRoot]="'text-yellow-default'"></app-icon>
+									<span class="text-accent-default">{{ t("favorites") }}</span>
+								</app-button>
+								<app-popover
+									#favoritePopOver="popover"
+									[fixedWidth]="450"
+									[isCustomHTML]="true"
+									[isPopoverVisible]="isFavoritePopoverOpen"
+									[focusTrapAutoCaptureEnabled]="false"
+									[position]="['below', 'center']"
+									[classList]="'popover-radius-md'">
+									<app-favorite-orders
+										#favoritesOrder
+										(topFavoriteClicked)="topFavoritesClicked($event)"
+										(closingEvent)="closeFavorites()"
+										(editFavorite)="editFavoritesFromOrders($event)"
+										(gotoAllFavorite)="openFavoritesList()"
+										(createNewEvent)="createNewFavorite()"></app-favorite-orders>
+								</app-popover>
+							</div>
+						</div>
+						<div class="flex flex-col space-y-md">
+							<ng-container *ngIf="dentalTreatmentOrdersList.length === 0 && !isListVisible && !isLoading; else newOrdersList">
+								<div
+									class="bg-gradient-to-r from-[#EDF9FF] via-[#DDF3FF] to-[#EDF9FF] h-52 w-full flex flex-col space-y-md items-center justify-center rounded-sm select-none">
+									<img src="assets/icons/tooth_shadow.svg" alt="select_patient_order"/>
+									<span class="text-primary-darker font-medium text-body1">{{ t("no_treatment_added") }}</span>
+									<app-button *ngIf="!isViewOnly" [variant]="'basic'" [status]="'white'" (clicked)="addNewRecord()">
+										<app-icon [icon]="'add-new'" [classRoot]="'text-primary-default'"></app-icon>
+										<span>{{ t("add_treatment") }}</span>
+									</app-button>
+								</div>
+							</ng-container>
+						</div>
+						<ng-template #newOrdersList>
+							<app-dental-treatment-list
+								[isLoading]="isLoading"
+								#dentalTreatmentList
+                [isFavoriteOrReOrder]="isFavoriteOrReOrder"
+								[dentalTreatmentOrders]="dentalTreatmentOrdersList"></app-dental-treatment-list>
+						</ng-template>
+					</section>
+				</app-block-info>
+			</div>
+		</div>
+	</app-patient-info-layout>
+</ng-container>

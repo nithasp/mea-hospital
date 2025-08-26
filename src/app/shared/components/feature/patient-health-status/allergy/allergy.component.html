@@ -1,0 +1,236 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="flex flex-col h-full">
+		<div class="popover-header flex-shrink-0" *ngIf="showHeader">
+			<div class="flex items-center gap-2">
+				<span class="inline-flex items-center justify-center h-[26px] w-[26px] rounded-full bg-warn-100">
+					<app-icon [icon]="'allergy'" [size]="'sm'" class="text-warn-500"></app-icon>
+				</span>
+				<span class="text-warn-500">{{ t("Allergy") }}</span>
+			</div>
+			<ng-content select="[popoverCloseAction]"></ng-content>
+		</div>
+		<div class="flex-grow overflow-y-auto">
+			<ng-container *ngIf="!allergyLoading; else loader">
+				<div class="popover-body no-content-padding">
+					<app-tab [tabs]="allergyTabs"></app-tab>
+				</div>
+			</ng-container>
+			<div>
+				<ng-template #drug>
+					<ng-container *ngIf="drugData?.length; else noRecordFound">
+						<div class="space-y-md">
+							<ng-container *ngFor="let item of drugData">
+								<div class="border border-accent-200 rounded-sm p-sm">
+									<div class="flex justify-between items-end mb-md border-b border-background pb-xs">
+										<div class="w-full">
+											<div class="flex justify-between items-center w-full">
+                        <span class="text-label3 truncate">
+                            {{ item?.masGenericName?.generic_name | titlecase | isEmpty }}
+                        </span>
+                        <div class="flex flex-row gap-xs justify-between">
+                          <app-button variant="icon" (clicked)="onEditAllergyIndividual()" [size]="'sm'">
+                            <app-icon icon="edit" [size]="'sm'"></app-icon>
+                          </app-button>
+                          <app-button variant="icon" [size]="'sm'" (clicked)="openDeleteModal(item, 'drug')">
+                            <app-icon icon="delete" [size]="'sm'" [classRoot]="'text-warn-default'"></app-icon>
+                          </app-button>
+                        </div>
+                      </div>
+											<div class="flex justify-between text-label3 text-accent-400 mt-2 w-full">
+                        <div class="">
+                          {{ t("Duration") }}
+                          <span class="text-accent-500">
+                            {{ item.durationValue }} {{ t("days") }}
+                          </span>
+                        </div>
+                        <div>
+                          <ng-container *ngIf="item?.allergySeverityLevel?.severity_type">
+                            <app-chip-set
+                              [size]="'md'"
+                              [iconPrefix]="'status'"
+                              [list]="item.allergySeverityLevel?.severity_type ?? ''"
+                              [isClickable]="false"
+                              [status]="item.severityColor"></app-chip-set>
+                          </ng-container>
+                        </div>
+											</div>
+
+										</div>
+									</div>
+									<div class="flex flex-col space-y-xs mb-md">
+										<span class="text-label3 text-accent-400">{{ t("Symptoms") }}</span>
+										<p>{{ item.symptoms | isEmpty }}</p>
+									</div>
+									<div class="flex flex-col space-y-xs mb-md">
+										<span class="text-label3 text-accent-400">{{ t("Note") }}</span>
+										<p>{{ item?.note | isEmpty }}</p>
+									</div>
+
+                  <app-entity-updated-at-info
+                    [updatedAt]="item?.updatedAt"
+                    [updatedBy]="item?.updatedBy"></app-entity-updated-at-info>
+								</div>
+							</ng-container>
+						</div>
+					</ng-container>
+				</ng-template>
+				<ng-template #food>
+					<ng-container *ngIf="foodData?.length; else noRecordFound">
+						<div class="space-y-md">
+							<ng-container *ngFor="let item of foodData">
+								<div class="border border-accent-200 rounded-sm p-sm">
+									<div class="flex justify-between items-end mb-md border-b border-background pb-xs">
+                    <div class="w-full">
+											<div class="flex justify-between w-full">
+                        <span class="text-label3 ">
+                          {{ item?.title | isEmpty }}
+                        </span>
+                        <div class="">
+                          <app-button
+                            variant="icon"
+                            (clicked)="onEditAllergyIndividual()"
+                            [size]="'sm'">
+                            <app-icon icon="edit" [size]="'sm'"></app-icon>
+                          </app-button>
+                          <app-button
+                            variant="icon"
+                            (clicked)="openDeleteModal(item, 'food')"
+                            [size]="'sm'">
+                            <app-icon icon="delete" [size]="'sm'" [classRoot]="'text-warn-default'"></app-icon>
+                          </app-button>
+                        </div>
+                      </div>
+                      <div class="flex justify-between text-label3 text-accent-400 mt-2 w-full">
+                        <div class="">
+                          {{ t("Duration") }}
+                          <span class="text-accent-500">
+                            {{ item.durationInYears | isEmpty }} {{ t("years") }} {{ item.durationInMonths | isEmpty }}
+                            {{ t("months") }}
+                          </span>
+                        </div>
+                        <div>
+                          <ng-container *ngIf="item?.allergySeverityLevel?.severity_type">
+                            <app-chip-set
+                              [size]="'md'"
+                              [iconPrefix]="'status'"
+                              [list]="item.allergySeverityLevel?.severity_type ?? ''"
+                              [isClickable]="false"
+                              [status]="item.severityColor"></app-chip-set>
+                          </ng-container>
+                        </div>
+											</div>
+										</div>
+
+									</div>
+									<div class="flex flex-col space-y-xs mb-md">
+										<span class="text-label3 text-accent-400">{{ t("Symptoms") }}</span>
+										<p>{{ item.symptoms | isEmpty }}</p>
+									</div>
+									<div class="flex flex-col space-y-xs mb-md">
+										<span class="text-label3 text-accent-400">{{ t("Note") }}</span>
+										<p>{{ item?.note | isEmpty }}</p>
+									</div>
+                  <app-entity-updated-at-info
+                    [updatedAt]="item?.updatedAt"
+                    [updatedBy]="item?.updatedBy">
+                  </app-entity-updated-at-info>
+								</div>
+							</ng-container>
+						</div>
+					</ng-container>
+				</ng-template>
+				<ng-template #substance>
+					<ng-container *ngIf="substanceData?.length; else noRecordFound">
+						<div class="space-y-md">
+							<ng-container *ngFor="let item of substanceData">
+								<div class="border border-accent-200 rounded-sm p-sm">
+									<div class="flex justify-between items-end mb-md border-b border-background pb-xs">
+                    <div class="w-full">
+											<div class="flex justify-between w-full">
+                        <span class="text-label3 ">
+                          {{ item?.title | isEmpty }}
+                        </span>
+                        <div class="">
+                          <app-button
+                            variant="icon"
+                            (clicked)="onEditAllergyIndividual()"
+                            [size]="'sm'">
+                            <app-icon icon="edit" [size]="'sm'"></app-icon>
+                          </app-button>
+                          <app-button
+                            variant="icon"
+                            (clicked)="openDeleteModal(item, 'substance')"
+                            [size]="'sm'">
+                            <app-icon icon="delete" [size]="'sm'" [classRoot]="'text-warn-default'"></app-icon>
+                          </app-button>
+                        </div>
+                      </div>
+                      <div class="flex justify-between text-label3 text-accent-400 mt-2 w-full">
+                        <div class="">
+                          {{ t("Duration") }}
+                          <span class="text-accent-500">
+                            {{ item.durationInYears | isEmpty }} {{ t("years") }} {{ item.durationInMonths | isEmpty }}
+                            {{ t("months") }}
+                          </span>
+                        </div>
+                        <div>
+                          <ng-container *ngIf="item?.allergySeverityLevel?.severity_type">
+                            <app-chip-set
+                              [size]="'md'"
+                              [iconPrefix]="'status'"
+                              [list]="item.allergySeverityLevel?.severity_type ?? ''"
+                              [isClickable]="false"
+                              [status]="item.severityColor"></app-chip-set>
+                          </ng-container>
+                        </div>
+											</div>
+										</div>
+									</div>
+									<div class="flex flex-col space-y-xs mb-md">
+										<span class="text-label3 text-accent-400">{{ t("Symptoms") }}</span>
+										<p>{{ item.symptoms | isEmpty }}</p>
+									</div>
+									<div class="flex flex-col space-y-xs mb-md">
+										<span class="text-label3 text-accent-400">{{ t("Note") }}</span>
+										<p>{{ item?.note | isEmpty }}</p>
+									</div>
+                  <app-entity-updated-at-info
+                    [updatedAt]="item?.updatedAt"
+                    [updatedBy]="item?.updatedBy">
+                  </app-entity-updated-at-info>
+								</div>
+							</ng-container>
+						</div>
+					</ng-container>
+				</ng-template>
+			</div>
+			<ng-template #noRecordFound>
+				<span class="flex justify-center h-full items-center"> {{ t("No records available") }} </span>
+			</ng-template>
+			<ng-template #drugLabelTemplate>
+				<div class="flex items-center space-x-xs">
+					<span>{{ t("Drug") }} </span>
+					<app-text-badge [status]="'primary'" *ngIf="drugData?.length">{{ drugData?.length || "" }}</app-text-badge>
+				</div>
+			</ng-template>
+			<ng-template #foodLabelTemplate>
+				<div class="flex items-center space-x-xs">
+					<span>{{ t("Food") }} </span>
+					<app-text-badge [status]="'primary'" *ngIf="foodData?.length">{{ foodData?.length || "" }}</app-text-badge>
+				</div>
+			</ng-template>
+			<ng-template #substanceLabelTemplate>
+				<div class="flex items-center space-x-xs">
+					<span>{{ t("Substance") }} </span>
+					<app-text-badge [status]="'primary'" *ngIf="substanceData?.length">
+						{{ substanceData?.length || "" }}</app-text-badge
+					>
+				</div>
+			</ng-template>
+		</div>
+	</div>
+</ng-container>
+
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+</ng-template>

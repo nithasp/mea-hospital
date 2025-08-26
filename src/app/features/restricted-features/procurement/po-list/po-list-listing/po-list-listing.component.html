@@ -1,0 +1,177 @@
+<ng-container *transloco="let t; read: 'procurementPoList'">
+	<app-card [classRoot]="'card-table'">
+		<app-block-info [isBlockContent]="false">
+			<span slotBlockTitle>{{ t("purchase_order") }}</span>
+		</app-block-info>
+
+		<div class="card-top-bar !pm-4">
+			<div class="flex items-center gap-xs">
+				<app-page-filters [filterConfig]="filterConfig" (filtersChanged)="handleFiltersSearch($event)">
+				</app-page-filters>
+				<ng-container *ngIf="filtersComboList.length">
+					<app-filters-combo [filtersConfig]="filtersComboList" (filtersChanged)="handleComboFilters($event)">
+					</app-filters-combo>
+				</ng-container>
+			</div>
+			<div class="card-cta">
+				<div class="inline-flex gap-2 items-center">
+					<app-button elementId="export" [color]="'accent'" [size]="'md'">
+						<app-icon [icon]="'excel'" [size]="'sm'"></app-icon>
+					</app-button>
+					<!-- <app-button [color]="'accent'" [size]="'md'">
+            <app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+          </app-button> -->
+					<app-button elementId="add-new" [color]="'accent'" [size]="'md'" (clicked)="onCreateNewPo()">
+						<app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500">{{ t("create_new_po") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</div>
+
+		<app-generic-table
+			[data]="poPendingList"
+			[columns]="dataColumns"
+			(pageChanged)="pageChanged($event)"
+			[cellTemplate]="{
+				id: idTemplate,
+				purchase_request_no: purchaseRequestNoTemplate,
+				purchase_order_no: purchaseOrderNoTemplate,
+				po_status: purchaseOrderStatusTemplate,
+				expect_date: expectDateTemplate,
+				payment_type: paymentTypeTemplate,
+				po_note: purchaseOrderNoteTemplate,
+				action: actionTemplate
+			}"
+			[isFilterEmpty]="isFilterEmpty"
+			[pageIndex]="pageNumber - 1"
+			[showToolbar]="true"
+			[showToolbar]="true"
+			[columnHideable]="true"
+			[columnSortable]="true"
+			[columnPinnable]="false"
+			[showColumnMenuHeader]="true"
+			[columnChangeType]="'submit'"
+			[columnMenuHeaderText]="t('customize_table')"
+			[headerTemplateCloseIcon]="'cross'"
+			[headerTemplateCloseIconColor]="'accent'"
+			[showColumnMenuFooter]="true"
+			[checkboxPosition]="'end'"
+			[isLoading]="isLoading"
+			[isRowHover]="true"
+			[isResultItemCountVisible]="true"
+			[length]="totalItems">
+		</app-generic-table>
+	</app-card>
+
+	<ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+		<span>{{ index + 1 }}</span>
+	</ng-template>
+
+	<ng-template #purchaseOrderNoTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[popoverTriggerFor]="itemPopover"
+			[popoverTriggerOn]="'hover'"
+			[activeStatusText]="row.po_no"
+			[activeStatus]="row.priority === 'Urgent' ? statusEnum.yellow : statusEnum.accent"
+			[isClickable]="false"
+			[size]="'md'">
+		</app-chip-status>
+		<app-popover #itemPopover="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+			<div class="bg-accent-600 px-2 py-1.5 rounded-xxs">
+				<ul class="marker:text-green list-outside list-disc ml-6 marker:text-primary-default text-white">
+					<li *ngFor="let item of row.purchase_order_items">
+						{{ item.item_name | isEmpty }} X {{ item.du_qty | isEmpty }}
+					</li>
+				</ul>
+			</div>
+		</app-popover>
+	</ng-template>
+
+	<ng-template #purchaseRequestNoTemplate let-col="colDef" let-index="index" let-row>
+		<!-- <div *ngFor="let item of row.purchase_request_items">
+			{{ item.pr_no | isEmpty }}
+		</div> -->
+		<app-chip-set [list]="getPrList(row.purchase_request_items)" [size]="'md'" [variant]="'basic'"></app-chip-set>
+	</ng-template>
+
+	<ng-template #expectDateTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[popoverTriggerFor]="datePopover"
+			[popoverTriggerOn]="'hover'"
+			[list]="row.expect_date"
+			[iconSuffix]="row.isDelayed ? 'time' : ''"
+			[status]="row.isDelayed ? statusEnum.error : statusEnum.primary"
+			[isClickable]="false"
+			[size]="'md'">
+		</app-chip-set>
+
+		<app-popover #datePopover="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+			<div class="bg-accent-600 px-2 py-1.5 rounded-xxs" *ngIf="row.isDelayed">
+				<span class="text-white">{{ t("days_of_delay") }} : 10</span>
+			</div>
+		</app-popover>
+	</ng-template>
+
+	<ng-template #purchaseOrderNoteTemplate let-col="colDef" let-index="index" let-row>
+		<app-note-popover
+			[btnText]="t('view')"
+			[isOnlyView]="true"
+			[notes]="row.po_note"
+			[isShortcutRequired]="false"
+			[noteBtnVariant]="'dashed'"
+			[btnTextClass]="'!text-primary-default'"
+			[noteDefaultClass]="''"
+			[showIcon]="false">
+		</app-note-popover>
+	</ng-template>
+
+	<ng-template #purchaseOrderStatusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			*ngIf="row.po_status.name === poStatusEnum.PO_CREATED"
+			[status]="'accent'"
+			[isClickable]="false"
+			[list]="t('po_created')"
+			size="md">
+		</app-chip-set>
+		<app-chip-set
+			*ngIf="row.po_status.name === poStatusEnum.SENT_TO_VENDOR"
+			[status]="'yellow'"
+			[isClickable]="false"
+			[list]="t('sent_to_vendor')"
+			size="md">
+		</app-chip-set>
+		<app-chip-set
+			*ngIf="row.po_status.name === poStatusEnum.PARTIAL_RECEIVE"
+			[status]="'purple'"
+			[isClickable]="false"
+			[list]="t('partial_receive')"
+			size="md">
+		</app-chip-set>
+		<app-chip-set
+			*ngIf="row.po_status.name === poStatusEnum.COMPLETE"
+			[status]="'cyan'"
+			[isClickable]="false"
+			[list]="t('complete')"
+			size="md">
+		</app-chip-set>
+		<app-chip-set
+			*ngIf="row.po_status.name === poStatusEnum.CANCELLED"
+			[status]="'error'"
+			[isClickable]="false"
+			[list]="t('canceled')"
+			[iconSuffix]="'document'"
+			size="md">
+		</app-chip-set>
+	</ng-template>
+	<ng-template #paymentTypeTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set [list]="getPaymentList(row.payment_type)" [displayedChipCount]="1" [size]="'md'"></app-chip-set>
+	</ng-template>
+	<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="inline-flex gap-1 items-center">
+			<app-button [variant]="'flat'" [color]="'primary'" [size]="'md'" (clicked)="routeToPOListView(row.id)">
+				<span>{{ t("view") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

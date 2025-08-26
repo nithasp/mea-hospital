@@ -1,0 +1,25 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<ng-container *ngIf="!isLoading; else loader">
+		<form>
+			<app-card [classRoot]="'card-table mt-4 p-4'">
+				<app-tab-links>
+					<ng-container *ngFor="let item of listingTabs">
+						<app-tab-link [link]="item.path" [queryParams]="item.queryParams">
+							<div class="tab-content-multiline">
+								<span>{{ t(item.tabName) }}</span>
+							</div>
+						</app-tab-link>
+					</ng-container>
+				</app-tab-links>
+
+				<section class="mt-4 px-2">
+					<router-outlet></router-outlet>
+				</section>
+			</app-card>
+		</form>
+	</ng-container>
+
+	<ng-template #loader>
+		<app-loader-content [isLoading]="isLoading" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

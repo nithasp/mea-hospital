@@ -1,0 +1,26 @@
+<app-block-info>
+	<div slotBlockTitle>Icons with color</div>
+	<div class="demo-block">
+		<ng-container *ngFor="let item of data">
+			<app-icon [icon]="item.icon" [classRoot]="'text-primary-default'"></app-icon>
+		</ng-container>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Icons size: lg</div>
+	<div class="demo-block">
+		<ng-container *ngFor="let item of data">
+			<app-icon [icon]="item.icon" [size]="'lg'"></app-icon>
+		</ng-container>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Icons size: sm</div>
+	<div class="demo-block">
+		<ng-container *ngFor="let item of data">
+			<app-icon [icon]="item.icon" [size]="'sm'"></app-icon>
+		</ng-container>
+	</div>
+</app-block-info>

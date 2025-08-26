@@ -1,0 +1,47 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-block-info parentClass="h-full" contentClass="h-[130px] overflow-y-auto" [isBlockContent]="false">
+    <div slotBlockTitle>{{ t('operation') }}</div>
+    <div class="p-4 pe-0 bg-white min-h-full">
+      <ng-container *ngIf="orReviews$ | async as orReviews; else loaderTemplate">
+        <div *ngIf="orReviews.length; else noResultTemplate" class="overflow-y-auto flex flex-col gap-2 h-[98px]" appOnScrollLoad
+          [scrollEnum]="ScrollTypeEnum.IPD_DISCHARGE_SUMMARY_OPERATION">
+          <div *ngFor="let surgeon of orReviews; let surgeonIndex = index" class="grid grid-cols-2 gap-x-1">
+            <div class="flex flex-col">
+              <p class="text-body3 text-accent-400">
+                {{ t('surgery_name') }} #{{ (surgeonIndex + 1) + ' : ' }}
+              </p>
+              <p class="text-body3 text-accent-500">
+                {{ surgeon.operationName }}
+              </p>
+            </div>
+            <div class="flex flex-col">
+              <p class="text-body3 text-accent-400">
+                {{ t('surgeon') + ' : ' }}
+              </p>
+              <div class="inline-flex gap-2">
+                <app-avatar [classRoot]="'border border-accent-200'" [initials]="
+                surgeon.personDetail
+				| nameTranslation : 'imageInitials'
+				| concealPatientInfo : { isConcealPatient: false }
+				| isEmpty
+		" [isConcealPatient]="false" [size]="'xs'">
+                </app-avatar>
+                <p class="text-body3 text-accent-500">
+                  {{ surgeon.surgeon }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </app-block-info>
+
+  <ng-template #noResultTemplate>
+    <app-block-empty heightClass="h-full" [isShowDescription]="false"></app-block-empty>
+  </ng-template>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" [color]="'primary'" [classRoot]="'h-24'"></app-loader-content>
+  </ng-template>
+</ng-container>

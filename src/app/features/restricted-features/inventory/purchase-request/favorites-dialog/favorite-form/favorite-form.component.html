@@ -1,0 +1,59 @@
+<ng-container *transloco="let t; read: 'inventoryPurchaseRequest'">
+  <ng-container *ngIf="prFavoriteForm.controls as controls">
+    <app-input-text [isRequired]="true" [control]="controls.name" [placeholder]="t('input_text')"></app-input-text>
+
+    <hr class="border-hr-darker">
+
+    <h1 class="text-label1 text-accent-default pt-2">
+      {{ t("purchase_request_items") + " : " }}
+    </h1>
+
+    <app-generic-form-table [isLoading]="isLoading()" [columns]="columns()" [formData]="controls.items"
+      [showPaginator]="false" [noResultTemplate]="noResultTemplate"
+      [cellTemplate]="{ index: indexTemplate, item_id_item_name: itemTemplate, required_qty_du: qtyTemplate, action: actionTemplate }">
+    </app-generic-form-table>
+
+    <ng-template #indexTemplate let-col="colDef" let-index="index" let-row>
+      {{ index + 1 }}
+    </ng-template>
+
+    <ng-template #itemTemplate let-col="colDef" let-index="index" let-row>
+      <app-select [control]="row.controls.item_id" [isAsyncData]="true" [isSearchable]="true"
+        [pageConfigV2]="inventoryItemInfoFilter" [apiCallV2]="itemInfoApi" [isV2Apis]="true" [isRequired]="true"
+        [elementId]="'inventory-item'" [labelTemplateRef]="labelTemplateRef"
+        (selectionChanged)="inventoryItemChanges(index, $event)">
+        <ng-template let-index="index" let-item="data" let-search="search" ng-label-tmp #labelTemplateRef>
+          {{ item?.data?.item_id | isEmpty }}/{{ item?.data?.item_name | isEmpty }}
+        </ng-template>
+      </app-select>
+    </ng-template>
+
+    <ng-template #qtyTemplate let-col="colDef" let-index="index" let-row>
+      <app-input-text [isRequired]="true" [control]="row.controls.qty" [maskPattern]="'999999.99'"
+        [placeholder]="' '"></app-input-text>
+    </ng-template>
+
+    <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+      <app-button [variant]="'basic'" [size]="'sm'" [status]="'error'" (clicked)="deleteItem(index)">
+        <app-icon [icon]="'cross'" [size]="'xs'"></app-icon>
+      </app-button>
+    </ng-template>
+
+    <section class="inline-flex items-center justify-end text-accent-400 gap-3 col-span-full">
+      <span class="inline-flex items-center gap-1">
+        <app-icon [icon]="'info'" [classRoot]="'text-primary-default'"></app-icon>
+        {{ t("click_add_or_press_enter_to_another_inventory") }}
+      </span>
+      <div class="h-4 w-[1px] bg-hr-darker"></div>
+      <app-button [elementId]="'add-promotion-btn'" [color]="'accent'" [size]="'md'" [customClass]="'w-full'"
+        (clicked)="addNewItem()">
+        <app-icon [icon]="'add-new'"></app-icon>
+        {{ t("add_more") }}
+      </app-button>
+    </section>
+  </ng-container>
+
+  <ng-template #noResultTemplate>
+    <app-block-empty></app-block-empty>
+  </ng-template>
+</ng-container>

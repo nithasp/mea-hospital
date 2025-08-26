@@ -1,0 +1,29 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-dialog [templateContent]="content" [templateFooter]="footer"
+    [title]="t('please_confirm_payment_for_invoice', { invoiceNumber: data.invoiceNumber })"
+    [description]="t('the_bill_will_be_automatically_complete')" [dialogContentClass]="'border border-accent-200'"
+    [descriptionClass]="'text-body2 text-accent-default'" [icon]="'info'" [status]="'danger'">
+  </app-dialog>
+
+  <ng-template #content>
+    <div class="w-full flex flex-col gap-4">
+      <p class="text-h6 text-accent-default">
+        {{ t("invoice_payment") + " : " }} {{ data.invoiceAmount | formatPrice }}
+      </p>
+
+      <app-select [control]="paymentByControl" [isAsyncData]="true" [apiCall]="paymentByApi" [elementId]="'payment-by'"
+        [placeholder]="t('payment_by') + ' : '" [isSetDefaultValue]="true" [isClearable]="false"
+        [setInitialValueAsDefault]="true" [isRequired]="true">
+      </app-select>
+    </div>
+  </ng-template>
+
+  <ng-template #footer>
+    <app-button [color]="'accent'" (clicked)="onClose()">
+      <span>{{ t("dismiss") }}</span>
+    </app-button>
+    <app-button [isDisabled]="paymentByControl.invalid" (clicked)="confirm()">
+      <span>{{ t("confirm") }}</span>
+    </app-button>
+  </ng-template>
+</ng-container>

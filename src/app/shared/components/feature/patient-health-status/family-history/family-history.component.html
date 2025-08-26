@@ -1,0 +1,44 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="!isLoading; else loader">
+		<div class="flex flex-col gap-y-sm">
+			<app-text-info [title]="t('Disease of Father')">
+				<div class="flex flex-wrap item-center gap-xs">
+					<app-chip *ngFor="let item of diseaseOfFather">{{ item }}</app-chip>
+					<ng-container *ngIf="!diseaseOfFather?.length">
+						<app-chip>{{ t("N/A") }}</app-chip>
+					</ng-container>
+				</div>
+			</app-text-info>
+			<app-text-info [title]="t('Disease of Mother')">
+				<div class="flex flex-wrap item-center gap-xs">
+					<app-chip *ngFor="let item of diseaseOfMother">{{ item }}</app-chip>
+					<ng-container *ngIf="!diseaseOfMother?.length">
+						<app-chip>{{ t("N/A") }}</app-chip>
+					</ng-container>
+				</div>
+			</app-text-info>
+			<app-text-info [title]="t('Disease of Siblings')">
+				<div class="flex flex-wrap item-center gap-xs">
+					<app-chip *ngFor="let item of diseaseOfSibling">{{ item }}</app-chip>
+					<ng-container *ngIf="!diseaseOfSibling?.length">
+						<app-chip>{{ t("N/A") }}</app-chip>
+					</ng-container>
+				</div>
+			</app-text-info>
+			<app-text-info [title]="t('Disease of Other')">
+				<div class="flex flex-wrap item-center gap-xs">
+					<app-chip *ngFor="let item of diseaseOfOther">{{ item }}</app-chip>
+					<ng-container *ngIf="!diseaseOfOther?.length">
+						<app-chip>{{ t("N/A") }}</app-chip>
+					</ng-container>
+				</div>
+			</app-text-info>
+			<app-text-info [title]="t('Note')">
+				<p class="text-body3">{{ note | isEmpty }}</p>
+			</app-text-info>
+		</div>
+	</ng-container>
+</ng-container>
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+</ng-template>

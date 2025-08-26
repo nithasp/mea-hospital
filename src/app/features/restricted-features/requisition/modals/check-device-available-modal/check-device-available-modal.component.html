@@ -1,0 +1,26 @@
+<app-dialog
+	[status]="'error'"
+	[templateContent]="contentCheckDevice"
+	[templateFooter]="footerCheckDevice"
+	[title]="'ข้อมูลการเบิก'">
+</app-dialog>
+
+<ng-template #contentCheckDevice>
+	<div class="space-y-md">
+		<h2 class="text-center">
+			{{ employeeName || "ชื่อ" }} ได้ทำการเบิกอุปกรณ์ {{ deviceName || "รหัส ชื่อ" }} ไปเมื่อวันที่
+			{{ deviceLast || "แสดงวันที่เบิกล่าสุด" }} เบิกได้อีกครั้งวันที่ {{ deviceNext || "วันที่ได้" }}
+		</h2>
+	</div>
+</ng-template>
+
+<ng-template #footerCheckDevice>
+	<app-button [mat-dialog-close]="false" type="button" variant="stroked">
+		<app-icon [icon]="'cancel'"></app-icon>
+		<span>Cancel</span>
+	</app-button>
+	<!-- <app-button (clicked)="handleConfirmContinue()">
+		<app-icon [icon]="'check'"></app-icon>
+		<span>Confirm Discharge</span>
+	</app-button> -->
+</ng-template>

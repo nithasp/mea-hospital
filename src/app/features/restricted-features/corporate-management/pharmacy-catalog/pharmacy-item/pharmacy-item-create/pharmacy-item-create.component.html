@@ -1,0 +1,71 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+  <div class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto h-[calc(100vh-5rem)]">
+    <section class="flex justify-between">
+      <section class="w-fit bg-white mb-4">
+        <app-button [routerLink]="'/corporate-management/pharmacy-catalog/pharmacy-item'" [variant]="'stroked'">
+          <app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </section>
+      <section class="w-full flex justify-end">
+        <ng-container *ngIf="isEdit">
+          <section class="w-fit bg-white mb-4 mr-2">
+            <app-button class="" (clicked)="openDuplicateItemModal()" [variant]="'stroked'">
+              <app-icon icon="copy" [classRoot]="'text-primary-default'"></app-icon>
+              <span class="text-black">{{ t("duplicate_item") }}</span>
+            </app-button>
+          </section>
+        </ng-container>
+        <app-button (clicked)="onSubmitPharmacyItem()">
+          <app-icon [icon]="'save'"></app-icon>
+          <span>{{ pharmacyId ? t("save") : t("add_pricing") }}</span>
+        </app-button>
+      </section>
+    </section>
+
+    <section class="overflow-auto">
+      <ng-container *ngIf="!isLoading; else loader">
+        <app-basic-info
+          [isEdit]="isEdit"
+          [isDuplicateCreate]="isDuplicateCreate"
+          [baseInfoFormControl]="pharmacyItemFromGroup"></app-basic-info>
+    
+        <app-prescription-template
+          [prescriptionFormControl]="pharmacyItemFromGroup"
+          [opdValue]="opdTemplateObjItems"
+          [ipdValue]="ipdTemplateObjItems"></app-prescription-template>
+    
+        <app-drug-group [drugGroupFromControl]="pharmacyItemFromGroup"></app-drug-group>
+        <app-drug-control
+          [isDuplicateCreate]="isDuplicateCreate"
+          [dueFormName]="dueFormName"
+          [showHadFields]="showHadFields"
+          [showDueFields]="showDueFields"
+          [drugControlFormControl]="pharmacyItemFromGroup"></app-drug-control>
+    
+        <app-maximum-dosage [isEdit]="isEdit" [maximumDosageFormControl]="pharmacyItemFromGroup">
+        </app-maximum-dosage>
+    
+        <app-medical-condition
+          [isEdit]="isEdit"
+          [medicalConditionFormControl]="pharmacyItemFromGroup"
+          [disableChild]="disableChild"
+          [disablePregnancyAlertMessage]="disablePregnancyAlertMessage"
+          [disableSexRadio]="disableSexRadio"
+          [sexRadioData]="sexRadioData"></app-medical-condition>
+    
+        <app-reference-item [referenceItemFormControl]="pharmacyItemFromGroup"> </app-reference-item>
+      </ng-container>
+    
+      <ng-template #loader>
+        <app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+      </ng-template>
+    </section>
+
+    <ng-container *ngIf="isEdit">
+      <app-card>
+        <app-update-at-info-v2 [updatedAt]="updatedAt" [updatedBy]="updatedByName"> </app-update-at-info-v2>
+      </app-card>
+    </ng-container>
+  </div>
+</ng-container>

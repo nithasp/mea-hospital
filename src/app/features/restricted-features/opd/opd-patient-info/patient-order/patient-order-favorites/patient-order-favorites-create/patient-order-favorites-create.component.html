@@ -1,0 +1,71 @@
+<section *transloco="let t; read: 'opd'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[status]="'danger'"
+		[icon]="'star-fill'"
+    [dialogContentClass]="'!max-h-none'"
+		[templateHeader]="header"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('favorites')"
+		[isTitleWithIcon]="true">
+	</app-dialog>
+
+	<ng-template #header>
+		<div>
+			{{ t("favorites_description") }}
+		</div>
+	</ng-template>
+
+	<ng-template #content>
+		<section class="flex flex-col gap-sm">
+			<span class="text-h6 text-accent-default">
+				{{ (!isEdit ? t("create_new_favorite") : t("edit_favorite")) + " :" }}
+			</span>
+
+			<app-card [classRoot]="' p-4'">
+				<section>
+					<app-input-text
+						[control]="patientOrderFavoriteForm.controls.favorite_name"
+						[classRoot]="'borderless'"
+						[isRequired]="true"
+						[placeholder]="t('enter_title_here')"></app-input-text>
+
+          <div class="h-[calc(100vh-25rem)] overflow-auto">
+            <ng-container *ngIf="isLoading">
+              <app-loader-content [isLoading]="isLoading" [isBackdrop]="true" class="!absolute top-0 left-0 z-[1000]"></app-loader-content>
+            </ng-container>
+
+            <app-patient-order-create
+              #patientOrderCreateComp
+              [patientOrderForm]="patientOrderFavoriteForm"
+              [reset]="resetCreateOrder"
+              [severityList]="severityList"
+              [outletsList]="outletsList"
+              [masterTypes]="masterTypes"
+              [staffTypes]="staffTypes"
+              [isFavoriteOrder]="true"
+              [shouldCheckHistory]="false"></app-patient-order-create>
+          </div>
+				</section>
+			</app-card>
+		</section>
+	</ng-template>
+
+	<ng-template #footer>
+		<hr />
+		<section class="space-x-2">
+			<app-button [color]="'accent'" (clicked)="goBack()">
+				<app-icon [icon]="'arrow-left'"></app-icon>
+				<span>{{ t("back_to_favorites") }}</span>
+			</app-button>
+			<app-button
+				(clicked)="saveFavoriteOrder()"
+				[isDisabled]="!(totalOrderCount > 0) || isLoading || isSaving"
+				[isLoading]="isSaving">
+				<app-icon [icon]="'save'"></app-icon>
+				<span>{{ t("save_change") }}</span>
+			</app-button>
+		</section>
+	</ng-template>
+</section>

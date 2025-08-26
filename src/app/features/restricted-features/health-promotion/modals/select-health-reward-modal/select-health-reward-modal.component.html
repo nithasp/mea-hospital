@@ -1,0 +1,131 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-modal [templateFooter]="footer" [title]="t('Select Health Reward')">
+		<form [formGroup]="formGroupSelectReward">
+			<ng-container>
+				<div class="grid-form grid-cols-3 gap-form">
+					<app-select
+						[control]="formGroupSelectReward.controls.reward_condition_id"
+						class="col-start-1"
+						[isAsyncData]="false"
+						[label]="t('Reward Conditions')"
+						[options]="rewardConditionOptions"
+						[placeholder]="t('Reward Conditions')">
+					</app-select>
+					<app-input-text
+						*ngIf="rewardConditionValue === rewardConditionEnum.ONLY_THIS_RANK"
+						[type]="'number'"
+						[minLimit]="0"
+						[control]="formGroupSelectReward.controls.unique_index"
+						[label]="t('Reward Winning Rank')"
+						[placeholder]="t('Reward Winning Rank')">
+					</app-input-text>
+					<app-input-text
+						*ngIf="rewardConditionValue === rewardConditionEnum.RANK_RANGE"
+						[type]="'number'"
+						[minLimit]="0"
+						[control]="formGroupSelectReward.controls.start_index"
+						[label]="t('Starting Rank')"
+						[placeholder]="t('Starting Rank')">
+					</app-input-text>
+					<app-input-text
+						*ngIf="rewardConditionValue === rewardConditionEnum.RANK_RANGE"
+						[type]="'number'"
+						[minLimit]="0"
+						[control]="formGroupSelectReward.controls.end_index"
+						[label]="t('Up To Rank')"
+						[placeholder]="t('Up To Rank')"
+            [errorPattern]="t('end_rank_error')"
+            >
+					</app-input-text>
+					<app-input-text
+						*ngIf="rewardConditionValue === rewardConditionEnum.THIS_RANK_AND_BELOW"
+						[type]="'number'"
+						[minLimit]="0"
+						[control]="formGroupSelectReward.controls.reward_index"
+						[label]="t('Reward Winning Rank')"
+						[placeholder]="t('Reward Winning Rank')">
+					</app-input-text>
+					<app-input-text
+						*ngIf="rewardConditionValue === rewardConditionEnum.HEALTHY_SCORE_RANGE"
+						[type]="'number'"
+						[minLimit]="0"
+						[control]="formGroupSelectReward.controls.healthy_score_start"
+						[label]="t('Healthy Score Default')"
+						[placeholder]="t('Healthy Score Default')">
+					</app-input-text>
+					<app-input-text
+						*ngIf="rewardConditionValue === rewardConditionEnum.HEALTHY_SCORE_RANGE"
+						[type]="'number'"
+						[minLimit]="0"
+						[control]="formGroupSelectReward.controls.healthy_score_end"
+						[label]="t('Until Healthy Score')"
+						[placeholder]="t('Until Healthy Score')"
+            >
+					</app-input-text>
+					<app-select
+						[control]="formGroupSelectReward.controls.reward_id"
+						class="col-span-3"
+						[isAsyncData]="false"
+						[label]="t('Health Rewards')"
+						[options]="rewardDeliveryOptions"
+						[isSearchable]="true"
+						(selectionChanged)="onChangeSelectedReward($event)"
+						[placeholder]="t('Health Rewards')">
+					</app-select>
+				</div>
+				<app-block-info>
+					<div slotBlockTitle>{{ t("Selected Health Mission") }}</div>
+					<div class="flex gap-form">
+						<div class="profile-layout border-r border-r-hr pr-sm space-y-md">
+							<app-avatar [src]="pictureMission" [size]="'xxxl'" slotProfileImage
+              *ngIf="pictureMission"
+              >
+              </app-avatar>
+						</div>
+						<div class="grid-form grid-cols-2 gap-form flex-1">
+							<app-text-info class="mb-7" [title]="t('Reward Code')">
+								{{ formGroupSelectReward.get("running_no")?.getRawValue() | isEmpty }}
+							</app-text-info>
+							<app-text-info class="mb-7" [title]="t('Reward Name')">
+								{{ formGroupSelectReward.get("name")?.getRawValue() | isEmpty }}
+							</app-text-info>
+							<app-text-info class="mb-7" [title]="t('Description')">
+								{{ formGroupSelectReward.get("description_th")?.getRawValue() | isEmpty }}
+							</app-text-info>
+							<app-text-info class="mb-7" [title]="t('Remaining')">
+								{{ formGroupSelectReward.get("amount_stock")?.getRawValue() | isEmpty }}
+							</app-text-info>
+						</div>
+					</div>
+					<div class="grid-form grid-cols-3 gap-form flex-1 mt-7">
+						<app-text-info class="mb-7" [title]="t('Reward Status')">
+							{{ formGroupSelectReward.get("reward_status")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-7" [title]="t('Reward Type')">
+							{{ formGroupSelectReward.get("reward_type_name")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-7" [title]="t('Reward Value')">
+							{{ formGroupSelectReward.get("amount")?.getRawValue() | isEmpty }}
+						</app-text-info>
+					</div>
+				</app-block-info>
+			</ng-container>
+		</form>
+	</app-modal>
+	<ng-template #footer>
+		<div class="width-100 flex justify-between">
+			<div>
+				<app-button [mat-dialog-close]="false" type="button" variant="stroked">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button>
+			</div>
+			<div slotBlockCta class="demo-block">
+				<app-button (clicked)="handleAddHealthReward()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-template></ng-container
+>

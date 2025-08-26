@@ -1,0 +1,12 @@
+.signature-pad-wrapper {
+	.signature-pad-content {
+		@apply grid grid-rows-[auto_auto];
+		.signature-pad-toolbar {
+			@apply flex items-center gap-base p-xs bg-card-light;
+		}
+
+		.signature-draw-pad {
+			@apply border border-[#ccc];
+		}
+	}
+}

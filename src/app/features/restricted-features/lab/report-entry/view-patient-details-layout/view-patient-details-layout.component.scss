@@ -1,0 +1,129 @@
+.header-title {
+	font-size: 14px;
+	font-weight: bold;
+
+	p {
+		float: left;
+	}
+}
+
+.card-detail-box {
+	padding: 8px;
+}
+
+h4,
+p {
+	margin: 0;
+}
+
+.info-wrapper {
+	display: flex;
+	padding: 16px;
+	gap: 16px;
+}
+
+.block-content {
+	flex: 1;
+}
+
+.block-container {
+	font-size: 12px;
+
+	hr {
+		color: #bbbbbb;
+		margin: 0;
+	}
+}
+
+.menu-side {
+	border-right: 1px solid #f3f4f6;
+}
+
+.custom-card-top-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0;
+}
+
+.btn-view-noted {
+	border-radius: 4px;
+	border: 1px dashed var(--primary-primary, #00a8ff);
+	background: var(--primary-selected-bg-light, #f5fcff);
+	box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.05);
+	width: fit-content;
+}
+
+.tabs-nav-menu {
+	.tab {
+		padding: 0.5rem;
+		margin: 0.5rem 0.25rem;
+		border-radius: 5px;
+		font-size: 12px;
+		cursor: pointer;
+
+		&.active {
+			background-color: #00a8ff;
+			color: #fff;
+		}
+	}
+}
+
+table {
+	width: 100%;
+}
+
+.mat-cell div {
+	margin-bottom: 1rem;
+}
+
+td {
+	width: 100px;
+
+	&.first {
+		border-left: 1px solid #f3f4f6;
+	}
+}
+
+.sm-child,
+.md-child,
+.ele-child,
+.long-child {
+	padding: 0.5rem;
+	border-top: 1px solid #f3f4f6;
+	height: 40px !important;
+}
+
+.sm-child {
+	width: 70px !important;
+}
+
+.md-child {
+	width: 100px !important;
+}
+
+.long-child {
+	width: 200px !important;
+}
+
+.ele-child.first-child {
+	border-top: none;
+	width: 150px !important;
+}
+
+.custom-mat-cell-fr {
+	padding-right: 0 !important;
+
+	.main-child {
+		display: flex;
+	}
+}
+
+.custom-mat-cell {
+	width: 100px;
+	padding: 0 !important;
+}
+
+.ic-reprocess {
+	filter: invert(46%) sepia(28%) saturate(5928%) hue-rotate(239deg) brightness(94%) contrast(88%);
+}

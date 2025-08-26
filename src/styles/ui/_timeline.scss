@@ -1,0 +1,110 @@
+.journey-timeline-wrapper {
+	@apply flex flex-col items-start gap-y-[30px];
+	.journey-step {
+		@apply flex items-start gap-x-xs relative;
+		.step-indicator {
+			@apply h-4 w-4 rounded-full inline-flex items-center justify-center bg-primary-default flex-shrink-0;
+			.step-count {
+				@apply text-white text-body4 inline-flex;
+			}
+
+			.step-icon {
+				@apply hidden;
+			}
+		}
+
+		.step-content {
+			@apply text-body3 flex items-start gap-x-xs;
+		}
+
+		&.step-done {
+			.step-indicator {
+				@apply bg-cyan-500;
+				.step-count {
+					@apply hidden;
+				}
+
+				.step-icon {
+					@apply inline-flex text-white;
+				}
+			}
+
+			.step-content {
+				@apply text-cyan-500;
+			}
+
+			&::before {
+				@apply absolute content-blank w-[1px] bg-accent-300 left-2 top-6;
+				@apply last-of-type:hidden;
+				height: calc(100% - 2px);
+			}
+		}
+	}
+}
+
+.patient-review-timeline {
+	@apply overflow-auto px-2 space-y-2 pb-4 hidden;
+	.patient-review-item {
+		@apply p-2 bg-primary-highlight gap-xs rounded-xxs cursor-pointer relative;
+		.review-icon-wrapper {
+			@apply h-5 w-5 rounded-full inline-flex font-semibold items-center justify-center;
+			font-size: 8.5px;
+
+			&.review-opd {
+				@apply bg-primary-100 text-primary-default;
+			}
+
+			&.review-ipd {
+				@apply bg-warn-100 text-warn-default;
+			}
+		}
+
+		.review-item-self {
+			@apply text-primary-default;
+		}
+
+		&.active {
+			@apply bg-primary-default;
+			.content-text {
+				@apply text-white flex-shrink-0;
+			}
+
+			.content-icon {
+				@apply text-white;
+			}
+
+			.review-item-self {
+				@apply text-white;
+			}
+		}
+
+		.apt-badge {
+			@apply py-[1px] px-1 rounded-bl-xxs bg-cyan-default text-white;
+			@apply absolute top-0 right-0 shadow-sm hidden;
+			font-size: 10px;
+		}
+
+		&.item-disabled {
+			@apply bg-accent-100 text-accent-300;
+			.review-icon-wrapper {
+				@apply bg-accent-100 text-accent-300;
+			}
+
+			.apt-badge {
+				@apply bg-accent-200;
+			}
+
+			.review-item-self {
+				@apply text-accent-300;
+			}
+		}
+	}
+
+	&.appointment-timeline {
+		.patient-review-item {
+			.apt-badge {
+				@apply inline-block;
+			}
+		}
+	}
+}

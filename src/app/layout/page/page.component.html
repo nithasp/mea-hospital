@@ -1,0 +1,13 @@
+<div class="grid grid-rows-[auto_1fr] h-full overflow-auto">
+	<div class="page-header-wrapper">
+		<ng-content select="[slotPageHeader]"></ng-content>
+	</div>
+	<div [ngClass]="{ 'container-fluid': spacing }" class="page-content-wrapper grid grid-rows-[auto_1fr] overflow-auto {{containerClass}}">
+		<div>
+			<ng-content select="[slotPageSubHeader]"></ng-content>
+		</div>
+		<div class="overflow-auto">
+			<ng-content></ng-content>
+		</div>
+	</div>
+</div>

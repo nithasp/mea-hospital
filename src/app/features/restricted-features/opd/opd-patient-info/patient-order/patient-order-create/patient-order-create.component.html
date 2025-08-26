@@ -1,0 +1,222 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="flex flex-row gap-x-sm items-center" *ngIf="!placedOrderEdit">
+		<app-cascade-select
+			[placeholder]="t('search_order')"
+			[heightClass]="'max-h-[50vh] h-[50vh]'"
+			class="w-[40%]"
+			[fixedWidth]="700"
+			[fixedHeight]="500"
+			[showCascade]="showCatalogSearch"
+			[parentTemp]="searchCatalogType"
+			(showCascadeClickAction)="catalogSearchClicked()"
+			[childTemp]="individualCatalogList">
+			<ng-template #searchCatalogType>
+				<div class="w-1/2 p-4">
+					<p class="text-body2">{{ t("order_type") }}</p>
+					<ng-container *ngFor="let catalog of catalogSearchParent; let i = index">
+						<section
+							(click)="onSelectSearchCatalog(i)"
+							class="cursor-pointer mt-2 flex w-full"
+							[ngClass]="{ 'catalog-selected': catalog.selected }">
+							<section class="flex items-center w-full ml-4">
+								<app-icon [icon]="catalog?.iconPrefix ?? ''" [size]="'lg'" class="text-primary-default"></app-icon>
+								<section class="flex w-full justify-between">
+									<span class="text-label1 ml-2 w-full" [ngClass]="{ 'catalog-name': catalog.selected }">
+										{{ catalog.value }}
+									</span>
+									<section class="flex items-center">
+										<span>{{ catalog.count }}</span>
+										<span class="ml-2">{{ t("item") }}</span>
+										<app-icon [icon]="'next'" [size]="'lg'"></app-icon>
+									</section>
+								</section>
+							</section>
+						</section>
+					</ng-container>
+				</div>
+			</ng-template>
+
+			<ng-template #individualCatalogList>
+				<div class="w-1/2 p-2">
+					<p class="text-body2">{{ t("order_item") }}</p>
+					<app-search-list
+						(selectionElement)="onSearchOrderSelected($event)"
+						[selectedParent]="selectedCatalogType"></app-search-list>
+				</div>
+			</ng-template>
+		</app-cascade-select>
+
+		<span>&nbsp;:&nbsp;</span>
+		<!-- It will include in app-chip-set component in future
+	 [isDoctorDaignosis]="isDoctorDaignosis" -->
+		<app-chip-set
+			[list]="catalogChips"
+			[displayedChipCount]="catalogChips.length"
+			[isScrollChip]="true"
+			[isClickable]="true"
+			[iconColor]="'text-primary-default'"
+			[size]="'xxl'"
+			[scrollableChipWidth]="'100%'"
+			[isScrollIconFilled]="true"
+			(chipItemClicked)="catalogClicked($event)"
+			class="overflow-hidden"></app-chip-set>
+	</div>
+
+	<ng-container *ngIf="displayPreviousVisitMedicationAlert">
+		<section class="my-sm w-full">
+			<app-flag [icon]="'info'" [status]="'danger'" [title]="t('previous_visit_medication_alert')" />
+		</section>
+	</ng-container>
+
+	<ng-container *ngIf="selectedCatalogs.length == 0; else newOrdersList">
+		<app-create-order-info></app-create-order-info>
+	</ng-container>
+
+	<ng-template #newOrdersList>
+		<div class="flex flex-col gap-y-lg">
+			<ng-container *ngFor="let catalog of selectedCatalogs" [ngSwitch]="catalog.value">
+				<div class="px-2">
+					<ng-container *ngSwitchCase="'Radiology'">
+						<app-radiology-orders
+							[isMasterPackage]="isMasterPackage"
+							[previousOrders]="previousOrdersRadiology"
+							[orderOrigin]="patientOrderForm.value.orderType"
+							[radiologyForm]="patientOrderForm.controls.radiology"
+							[severityList]="severityList"
+							[shouldCheckHistory]="shouldCheckHistory"
+							[visitOrderType]="visitOrderType"
+							[mode]="mode"
+							[orderTypeList]="orderTypeList"
+							[orderTypeColor]="orderTypeColor"
+							[componentFrom]="componentFrom"
+							[medicalPackage]="medicalPackage"
+							[isFavoriteOrder]="isFavoriteOrder"
+							(rowDeleted)="deleteInitiated($event)"
+							(deleteCatalogClicked)="removeCatalog($event)"></app-radiology-orders>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="'Lab'">
+						<app-lab-orders
+							[isMasterPackage]="isMasterPackage"
+							[previousOrders]="previousOrdersLab"
+							[orderOrigin]="patientOrderForm.value.orderType"
+							[labForm]="patientOrderForm.controls.lab"
+							[severityList]="severityList"
+							[outletsList]="outletsList"
+							[visitOrderType]="visitOrderType"
+							[shouldCheckHistory]="shouldCheckHistory"
+							[mode]="mode"
+							[isFavoriteOrder]="isFavoriteOrder"
+							[orderTypeList]="orderTypeList"
+							[orderTypeColor]="orderTypeColor"
+							[componentFrom]="componentFrom"
+							[medicalPackage]="medicalPackage"
+							[medicalPackage]="medicalPackage"
+							(rowDeleted)="deleteInitiated($event)"
+							(deleteCatalogClicked)="removeCatalog($event)"></app-lab-orders>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="'Nutrition'">
+						<app-nutrion-meal-orders
+							[isMasterPackage]="isMasterPackage"
+							[previousOrders]="previousOrdersNutrition"
+							[orderOrigin]="patientOrderForm.value.orderType"
+							[nutrionForm]="patientOrderForm.controls.nutrition"
+							[visitOrderType]="visitOrderType"
+							[mode]="mode"
+							[orderTypeList]="orderTypeList"
+							[isFavoriteOrder]="isFavoriteOrder"
+							[orderTypeColor]="orderTypeColor"
+							[componentFrom]="componentFrom"
+							[medicalPackage]="medicalPackage"
+							(rowDeleted)="deleteInitiated($event)"
+							(deleteCatalogClicked)="removeCatalog($event)"></app-nutrion-meal-orders>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="'Procedure & Service'">
+						<app-procedure-order
+							[isMasterPackage]="isMasterPackage"
+							[previousOrders]="previousOrdersService"
+							[orderOrigin]="patientOrderForm.value.orderType"
+							[procedureForm]="patientOrderForm.controls.procedure"
+							[severityList]="severityList"
+							[visitOrderType]="visitOrderType"
+							[masterTypes]="masterTypes"
+							[staffTypes]="staffTypes"
+							[isFavoriteOrder]="isFavoriteOrder"
+							[shouldCheckHistory]="shouldCheckHistory"
+							[mode]="mode"
+							[orderTypeList]="orderTypeList"
+							[orderTypeColor]="orderTypeColor"
+							[componentFrom]="componentFrom"
+							[medicalPackage]="medicalPackage"
+							(rowDeleted)="deleteInitiated($event)"
+							(deleteCatalogClicked)="removeCatalog($event)"></app-procedure-order>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="'Supply'">
+						<app-supply-order
+							[isMasterPackage]="isMasterPackage"
+							[previousOrders]="previousOrdersSupply"
+							[orderOrigin]="patientOrderForm.value.orderType"
+							[supplyForm]="patientOrderForm.controls.supply"
+							[outletsList]="outletsList"
+							[visitOrderType]="visitOrderType"
+							[isFavoriteOrder]="isFavoriteOrder"
+							[shouldCheckHistory]="shouldCheckHistory"
+							[mode]="mode"
+							[medicalPackage]="medicalPackage"
+							[orderTypeList]="orderTypeList"
+							[orderTypeColor]="orderTypeColor"
+							[componentFrom]="componentFrom"
+							(rowDeleted)="deleteInitiated($event)"
+							(deleteCatalogClicked)="removeCatalog($event)"></app-supply-order>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="'Medication'">
+						<app-medication-orders
+							[isMasterPackage]="isMasterPackage"
+							(blockOrder)="blockingOrder.emit($event)"
+							(orderNotificationListAdding)="medicationOrderConfirmation.emit($event)"
+							[previousOrders]="ordersMedication"
+							[orderOrigin]="patientOrderForm.value.orderType"
+							[visitOrderType]="visitOrderType"
+							[medicationForm]="patientOrderForm.controls.medication"
+							[outletsList]="outletsList"
+							[isFavoriteOrder]="isFavoriteOrder"
+							[shouldCheckHistory]="shouldCheckHistory"
+							[mode]="mode"
+							[orderTypeList]="orderTypeListWithHomeMed"
+							[orderTypeColor]="orderTypeColor"
+							[componentFrom]="componentFrom"
+							[medicalPackage]="medicalPackage"
+							(rowDeleted)="deleteInitiated($event)"
+							(deleteCatalogClicked)="removeCatalog($event)"></app-medication-orders>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="'Custom'">
+						<app-custom-order
+							[isMasterPackage]="isMasterPackage"
+							[previousOrders]="previousOrdersSupply"
+							[customForm]="patientOrderForm.controls.custom"
+							[severityList]="severityList"
+							[shouldCheckHistory]="shouldCheckHistory"
+							[mode]="mode"
+							[masterTypes]="masterTypes"
+							[staffTypes]="staffTypes"
+							[componentFrom]="componentFrom"
+							[orderTypeList]="orderTypeList"
+							[orderTypeColor]="orderTypeColor"
+							(deleteCatalogClicked)="removeCatalog($event)"></app-custom-order>
+					</ng-container>
+
+					<ng-container *ngSwitchDefault>
+						<span>
+							{{ catalog.value }}
+						</span>
+					</ng-container>
+				</div>
+			</ng-container>
+		</div>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,29 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<app-individual-order-tables
+		[catalogId]="'auto_charge'"
+		[title]="t('Auto Charge')"
+		[iconColor]="'text-primary-500'"
+		[buttonColor]="'!bg-primary-100'"
+		[isReorder]="true"
+		[showCount]="false"
+		[mode]="'edit'"
+		[titleIcon]="'admission'">
+		<ng-container slotTable>
+			<app-generic-table
+				[cellTemplate]="{}"
+				[isLoading]="isLoading"
+				[isPaginatorVisible]="false"
+				[columns]="columns"
+				[data]="workAutoChargeOrder"
+				[checkboxPosition]="'start'"
+				[isMultiSelectable]="true"
+				[isRowHover]="true"
+				[isRowSelectable]="false"
+				[isRowClickDisabled]="false"
+				[hasSelectedRows]="false"
+				[showPaginator]="false"
+        [message]="message">
+			</app-generic-table>
+		</ng-container>
+	</app-individual-order-tables>
+</ng-container>

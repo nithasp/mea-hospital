@@ -1,0 +1,64 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+
+  <app-dialog [icon]="'help'" [templateContent]="content" [isDialogFooter]="true"
+    [icon]="'appointment'"
+    [title]="t('appointment_patient_list')">
+  </app-dialog>
+
+  <ng-template class="max-h-none" #content>
+    <div class="w-full flex items-center justify-end">
+      <app-button [color]="'accent'" (clicked)="goToAptMgmt()">
+        <span>{{ t("go_to_apt_mgmt") }}</span>
+        <app-icon [icon]="'arrow-outward'"></app-icon>
+      </app-button>
+    </div>
+
+    <app-generic-table
+      (pageChanged)="pageChanged($event)"
+      (sortChanged)="sortChanged($event)"
+      [columns]="columns"
+      [data]="aptList"
+      [isResultItemCountVisible]="true"
+      [isLoading]="isLoading"
+      [isRowHover]="true"
+      [length]="totalItems"
+      [pageIndex]="pageNumber - 1"
+      [pageSize]="5"
+      [pageSizeOptions]="[5, 10, 15]"
+      [class]="'h-[330px]'"
+      [cellTemplate]="{
+        status: statusTemplate,
+        action: actionTemplate,
+				doctor_name: doctorNameTemplate
+      }">
+    </app-generic-table>
+
+    <ng-template #doctorNameTemplate let-col="colDef" let-index="index" let-row>
+			{{ row.doctorName | isEmpty: t("unspecified") }}
+		</ng-template>
+
+    <ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+      <app-chip [size]="'md'" [iconPrefix]="'status'"
+        [status]="statusColor.get(row.appointmentStatus.name) ?? StatusEnum.primary" [isClickable]="false">
+        <span class="inline-flex gap-1">
+          {{ row.appointmentStatus.name | titlecase }}
+          <app-icon [icon]="'warning-rounded'" [size]="'sm'" [message]="row.rescheduledNote ?? '-'"
+            *ngIf="row.appointmentStatus.name === PatientAppointmentStatusEnum.RESCHEDULED">
+          </app-icon>
+        </span>
+      </app-chip>
+    </ng-template>
+
+    <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+      <app-button
+        [variant]="row.isConfirmed ? 'stroked' : 'flat'"
+        size="sm"
+        [status]="row.isConfirmed ? 'primary' : 'none'"
+        [customClass]="row.isConfirmed ? 'w-[22px] !border-cyan-500 !bg-cyan-100' : 'w-[22px]'"
+      >
+        <app-icon [icon]="'check'" [size]="'lg'" [class.text-cyan-600]="row.isConfirmed"
+          [message]="row.confirmedDateTime ? t('confirmed_date_and_time') + ' : ' + (row.confirmedDateTime ?? '-') : undefined"></app-icon>
+      </app-button>
+    </ng-template>
+  </ng-template>
+</ng-container>

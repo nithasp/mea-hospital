@@ -1,0 +1,36 @@
+<ng-container *transloco="let t; read: 'appointmentManagement'">
+	<app-error-handler (reloadPage)="onReloadPage()" [errorHandlerConfig]="errorHandlerConfig">
+		<div class="py-2">
+			<app-page-filters
+				[filterConfig]="filterConfig"
+				(filtersChanged)="handleFilters($event)"
+				(filtersEmpty)="isFilterEmpty = $event"
+				[filterFormData]="sessionFilterData"
+				(filtersReset)="pageFilterReset($event)"
+				[listingTileEnum]="listingTileEnum.APPOINTMENT_PATIENT_LIST_PATIENTS"></app-page-filters>
+		</div>
+		<app-generic-table
+			[cellTemplate]="{
+				action: this.actionTemplate
+			}"
+			(pageChanged)="pageChanged($event)"
+			(sortChanged)="sortChanged($event)"
+			[columns]="columns"
+			[data]="patientData"
+			[isFilterEmpty]="isFilterEmpty"
+			[isResultItemCountVisible]="false"
+			[isLoading]="isLoading"
+			[isRowHover]="true"
+			[length]="totalItems"
+			[pageIndex]="pageNumber - 1"
+      [pageSize]="pageConfig.q.pageSize ?? 5"
+      [pageSizeOptions]="[5, 10, 15]">
+		</app-generic-table>
+
+		<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+			<app-button [color]="'primary'" [size]="'sm'" (clicked)="selectPatient(row)">
+				<span>{{ t("Select") }}</span>
+			</app-button>
+		</ng-template>
+	</app-error-handler>
+</ng-container>

@@ -1,0 +1,78 @@
+<section *transloco="let t; read: 'opd'">
+	<app-dialog
+		[isLoading]="isLoading"
+    [status]="'danger'"
+		[icon]="'star-fill'"
+    [dialogContentClass]="'!max-h-none'"
+		[templateHeader]="header"
+		[templateContent]="content"
+		[title]="t('favorites')"
+		[isTitleWithIcon]="true">
+	</app-dialog>
+
+	<ng-template #header>
+		<div>
+			{{ t("favorites_description") }}
+		</div>
+	</ng-template>
+
+	<ng-template #content>
+    <hr />
+		<section class="flex flex-col gap-sm">
+			<div class="flex justify-between">
+				<app-input-text
+					[control]="searchControl"
+					[placeholder]="t('search_here')"
+					[isSubscript]="false"
+					class="w-[30%]">
+					<div slotPrefix>
+						<app-icon class="text-primary-default mx-1" [icon]="'search'"></app-icon>
+					</div>
+				</app-input-text>
+
+				<app-button (clicked)="createEditFavorite()">
+					<app-icon [icon]="'add-new'"></app-icon>
+					<span>{{ t("create_new") }}</span>
+				</app-button>
+			</div>
+
+			<app-generic-table
+        class="h-[calc(100vh-21rem)]"
+				[columns]="columns"
+				[data]="data"
+				[elementId]="'patient-order-fav'"
+				[isLoading]="isLoading"
+				[isResultItemCountVisible]="true"
+				[length]="totalItems"
+				[pageIndex]="pageNumber - 1"
+        [cellTemplate]="{ 
+          action: actionTemplate,
+          item_names: itemsTemplate
+        }"
+        (pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)">
+			</app-generic-table>
+
+      <ng-template #itemsTemplate let-col="colDef" let-index="index" let-row>
+        <app-chip-set [list]="formatChipSetInput(row.item_names)"></app-chip-set>
+      </ng-template>
+
+      <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+        <div class="flex items-center gap-xxs">
+          <app-button [size]="'sm'" (clicked)="placeFavOrder(row)">
+            <span>{{ t("add_to_place_order") }}</span>
+          </app-button>
+          <app-button [size]="'sm'" [variant]="'stroked'" (clicked)="createEditFavorite(row.order_no)">
+            <app-icon [size]="'sm'" [icon]="'edit'"></app-icon>
+          </app-button>
+          <app-button [size]="'sm'" [variant]="'stroked'" (clicked)="deleteFavorite(row.order_no, index)" [isLoading]="deleteLoaderStatus?.[index] ?? false">
+            <ng-container *ngIf="!deleteLoaderStatus?.[index]">
+              <app-icon [size]="'sm'" [icon]="'delete'" [classRoot]="'text-warn-default'"></app-icon>
+            </ng-container>
+          </app-button>
+        </div>
+      </ng-template>
+		</section>
+	</ng-template>
+
+</section>

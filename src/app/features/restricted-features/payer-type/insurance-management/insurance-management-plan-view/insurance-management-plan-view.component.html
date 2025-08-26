@@ -1,0 +1,156 @@
+<ng-container *transloco="let t; read: 'payerInsuranceManagement'">
+	<app-drawer [isDrawerHeader]="false" [classRoot]="'!w-[50%]'" #insurancePlanViewDrawer [isAutoFocus]="false">
+		<!-- <div class="flex h-screen flex-col justify-between"> -->
+		<div class="flex h-screen flex-col justify-between" *ngIf="viewModalData">
+			<div>
+				<div class="drawer-header">
+					<div class="drawer-title">
+						<div class="flex items-center gap-xs">
+							<p class="text-h5">{{ t("view_insurance_plan") }}</p>
+						</div>
+					</div>
+					<div class="flex items-center">
+						<app-button
+							(clicked)="openDuplicateItemModal()"
+							[classRoot]="'mx-2'"
+							type="button"
+							color="accent"
+							[size]="'md'">
+							<app-icon [icon]="'copy'"></app-icon>
+							<span>{{ t("Duplicate plan") }}</span>
+						</app-button>
+						<app-button
+							*ngIf="showEdit"
+							[classRoot]="'mx-2'"
+							type="button"
+							color="accent"
+							[size]="'md'"
+							(clicked)="actionButtonEvent('edit')">
+							<app-icon [icon]="'edit'"></app-icon>
+							<span>{{ t("edit") }}</span>
+						</app-button>
+						<app-button
+							*ngIf="showDelete"
+							[status]="'error'"
+							[size]="'md'"
+							(clicked)="actionButtonEvent('delete')"
+							color="accent">
+							<app-icon [icon]="'delete'" [size]="'xl'"></app-icon>
+						</app-button>
+						<app-button (clicked)="toggleDrawer()" color="accent" [variant]="'icon'">
+							<app-icon class="text-muted" [icon]="'cross'" color="accent" [size]="'xl'"></app-icon>
+						</app-button>
+					</div>
+				</div>
+				<div class="border-y border-hr pt-3 pb-3 px-4">
+					<section class="basic-info-plan">
+						<span class="col-span-2 font-medium text-primary-900 text-label1">{{ t("basic_info") }}:</span>
+						<div class="col-span-2 py-2">
+							<span class="font-medium">{{ t("plan_code") }}:&nbsp;</span>
+							<span>{{ viewModalData.plan_code | isEmpty }}</span>
+						</div>
+
+						<div class="grid grid-cols-2 gap-2 pb-3">
+							<div>
+								<span class="font-medium">{{ t("plan_name") }}:&nbsp;</span>
+								<span>{{ viewModalData.plan_name | isEmpty }}</span>
+							</div>
+							<div>
+								<span class="font-medium">{{ t("payment_by") }}:&nbsp;</span>
+								<span>{{ viewModalData.payment_by?.name | isEmpty }}</span>
+							</div>
+						</div>
+						<div class="grid grid-cols-2 gap-2 pb-3">
+							<div>
+								<span class="font-medium">{{ t("price_parameter") }}:&nbsp;</span>
+								<span>{{ viewModalData.price_parameter?.name | isEmpty }}</span>
+							</div>
+							<div>
+								<span class="font-medium">{{ t("reimbursement_model") }}:&nbsp;</span>
+								<span>{{ viewModalData.reimbursement_model?.name | isEmpty }}</span>
+							</div>
+						</div>
+            <div class="grid grid-cols-2 gap-2 pb-3">
+              <div>
+								<span class="font-medium">{{ t("account_code") }}:&nbsp;</span>
+								<span>{{ viewModalData.account_code?.name | isEmpty }}</span>
+							</div>
+            </div>
+
+						<div class="pb-2">
+							<span class="font-medium">{{ t("note") }}:&nbsp;</span>
+							<span>{{ viewModalData.note | isEmpty }}</span>
+						</div>
+					</section>
+					<section class="active-info-plan py-2">
+						<span class="font-medium text-primary-900 text-label1">{{ t("active_plan_status") }}:</span>
+						<div class="flex items-center pt-2">
+							<app-chip-status
+								[size]="'md'"
+								[activeStatusIcon]="'status'"
+								[activeStatusIconShow]="true"
+								[activeStatusText]="viewModalData.is_active === 1 ? t(statusEnum.active) : t(statusEnum.inactive)"
+								[activeStatus]="viewModalData.is_active === 1 ? statusEnum.cyan : statusEnum.inactive"
+								[isClickable]="false"></app-chip-status>
+							<div class="mx-2">
+								<ng-container *ngIf="viewModalData.is_expiry === 'Y'; else startDateTemp">
+									<span class="font-medium">{{ t("start_end_date") }}:&nbsp;</span>
+									<span>{{
+										(formatStartEndDate(viewModalData.start_date, "start") || "") +
+											" - " +
+											(formatStartEndDate(viewModalData.end_date, "end") || "")
+									}}</span>
+								</ng-container>
+								<ng-template #startDateTemp>
+									<span class="font-medium">{{ t("start_date") }}:&nbsp;</span>
+									<span>{{ viewModalData.start_date | isEmpty }}</span>
+								</ng-template>
+							</div>
+						</div>
+					</section>
+				</div>
+
+				<div class="border-y border-hr pt-3 pb-3 px-4">
+					<section class="discount-info-plan">
+						<span class="font-medium text-primary-900 text-label1">{{ t("discount_factor") }}:</span>
+						<div class="pt-2 pb-3">
+							<span class="font-medium">{{ t("Discount Type") }}:&nbsp;</span>
+							<span>{{ viewModalData.discount_factor_type ? t("payer") : t("payer_and_patient") }}</span>
+						</div>
+						<div class="flex items-center justify-between mb-4">
+							<app-page-filters
+								[filterConfig]="filterConfigSearch"
+								[filterFormData]="sessionFilterData"
+								(filtersChanged)="handleFiltersSearch($event)"
+								(filtersEmpty)="isFilterEmpty = $event">
+							</app-page-filters>
+						</div>
+						<app-generic-table
+							[cellTemplate]="{
+								seq_order: seq_order
+							}"
+							(pageChanged)="pageChanged($event)"
+							(sortChanged)="sortChanged($event)"
+							[columns]="columns"
+							[elementId]="'insurance-discount-list'"
+							[data]="viewModalData.income_type_details"
+							[pageIndex]="pageNumber - 1"
+							[pageSize]="defaultPageSize"
+							[isLoading]="isLoading"
+							[isRowHover]="true"
+							[length]="(totalItems$ | async) || totalItems"
+							[pageSizeOptions]="[5, 10, 15]"></app-generic-table>
+
+						<ng-template #seq_order let-col="colDef" let-index="index" let-row>
+							{{ (pageNumber - 1) * (pageConfig.page_size ?? defaultPageSize) + (index + 1) }}
+						</ng-template>
+					</section>
+				</div>
+			</div>
+			<app-update-at-info-v2
+				[updatedAt]="viewModalData.updated_at"
+				[updatedBy]="viewModalData.updated_by_name"
+				[border]="'border-t'"></app-update-at-info-v2>
+		</div>
+	</app-drawer>
+</ng-container>

@@ -1,0 +1,51 @@
+<app-block-info>
+	<div slotBlockTitle>Event Scheduler - View selection dropdown</div>
+	<div class="demo-block w-full">
+		<app-schedule-calendar
+			class="w-full"
+			[events]="eventData"
+			[rooms]="rooms"
+			[statusMapping]="statusMapping"
+			(eventAdded)="eventAdded($event)"></app-schedule-calendar>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Event Scheduler - View selection tab</div>
+	<div class="demo-block w-full">
+		<app-schedule-calendar
+			class="w-full"
+			[viewSelectionMode]="'tab'"
+			[events]="eventData"
+			[rooms]="rooms"
+			[statusMapping]="statusMapping"
+			(eventAdded)="eventAdded($event)"></app-schedule-calendar>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Event Scheduler - List tab</div>
+	<div class="demo-block w-full">
+		<app-schedule-calendar
+			class="w-full"
+			[viewSelectionMode]="'tab'"
+			[events]="eventData"
+			[statusMapping]="statusMapping"
+			[isLoading]="isLoading"
+			[allowMultiplePerDay]="false"
+			[showThreeDaysView]="false"
+			[showListView]="true"
+			[dateSelectionOnLeft]="true"
+			[listViewTemplate]="listViewTemplate"
+			[eventsViewTemplateRef]="eventsViewTemp"
+			[monthCellTemplateRef]="monthCellTemp"
+			(dateChanges)="handleDateChange($event)"
+			(eventAdded)="eventAdded($event)"></app-schedule-calendar>
+	</div>
+
+	<ng-template #listViewTemplate> List template </ng-template>
+
+	<ng-template #eventsViewTemp> Events template </ng-template>
+
+	<ng-template #monthCellTemp> Month summary template </ng-template>
+</app-block-info>

@@ -1,0 +1,108 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-dialog [icon]="'note'" [isTitleAction]="true" [templateAction]="templateAction" [templateContent]="content"
+    [templateFooter]="footer" [title]="t('receipt_billed_to_the_organization')"
+    [dialogContentClass]="'border border-accent-200'">
+  </app-dialog>
+
+  <ng-template #templateAction>
+    <div class="inline-flex items-center">
+      <span class="text-label3 font-semibold text-accent-default">{{ t("language_type") }}&nbsp;:</span>
+      <app-button [classRoot]="'btn-text'" [isLoading]="isUpdatingLanguage()" [isDisabled]="isUpdatingLanguage()"
+        [matMenuTriggerFor]="languageMenu" [size]="'sm'" [variant]="'basic'" color="accent">
+        <app-icon [icon]="selectedLanguage() === TranslationLanguageEnum.ENGLISH ? 'flags-en' : 'flags-th'"
+          [size]="'sm'"></app-icon>
+        {{ selectedLanguage() }}
+        <app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+      </app-button>
+      <mat-menu #languageMenu="matMenu">
+        <app-button [variant]="'menuItem'"
+          (clicked)="languageSelectionChanged($event, TranslationLanguageEnum.ENGLISH)">
+          <app-icon [icon]="'flags-en'" [size]="'sm'"></app-icon>
+          {{ 'English (UK)' }}
+        </app-button>
+        <app-button [variant]="'menuItem'" (clicked)="languageSelectionChanged($event, TranslationLanguageEnum.THAI)">
+          <app-icon [icon]="'flags-th'" [size]="'sm'"></app-icon>
+          {{ 'ภาษาไทย' }}
+        </app-button>
+      </mat-menu>
+
+      <div class="inline-flex items-center gap-3">
+        <ng-container *ngIf="isViewMode()">
+          <app-button [color]="'accent'" (clicked)="onEdit()">
+            <app-icon [icon]="'edit'" [color]="'primary'" [size]="'md'"></app-icon>
+            {{ t("edit") }}
+          </app-button>
+
+          <app-button (clicked)="onPrint()">
+            <app-icon [icon]="'print'" [size]="'md'"></app-icon>
+            {{ t("print") }}
+          </app-button>
+        </ng-container>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #content>
+    <div class="min-h-[220px] flex flex-col gap-4">
+      <ng-container *ngIf="!isLoading(); else loaderTemplate">
+        <ng-container *ngIf="billingInvoiceManagementCustomReceiptForm.controls as controls">
+          <div class="grid grid-cols-4 gap-4">
+            <app-input-text elementId="receipt-no" [control]="controls.receiptNo" [placeholder]="t('input_text')"
+              [label]="t('receipt_no') + ' : '" [isSubscript]="false" [isDisabled]="controls.receiptNo.disabled"
+              [classField]="'borderless pointer-events-none'">
+            </app-input-text>
+
+            <app-input-text elementId="receipt-date" [control]="controls.receiptDate" [placeholder]="t('input_text')"
+              [label]="t('receipt_date') + ' : '" [isSubscript]="false" [isDisabled]="controls.receiptDate.disabled"
+              [classField]="'borderless pointer-events-none'">
+            </app-input-text>
+
+            <app-input-text class="col-start-1 col-span-4" elementId="received-from" [control]="controls.receivedFrom"
+              [placeholder]="t('input_text')" [label]="t('received_from') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.receivedFrom.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-text>
+
+            <app-input-text class="col-start-1 col-span-4" elementId="address" [control]="controls.address"
+              [placeholder]="t('input_text')" [label]="t('address') + ' : '" [isSubscript]="false"
+              [isDisabled]="controls.address.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''">
+            </app-input-text>
+
+            <app-input-textarea class="col-start-1 col-span-4" [control]="controls.description"
+              [label]="t('description')" [placeholder]="t('input_text')" [isSubscript]="false"
+              [isDisabled]="controls.description.disabled"
+              [classField]="isViewMode() ? 'borderless pointer-events-none' : ''"></app-input-textarea>
+
+            <div class="col-start-1 col-span-4 flex flex-col">
+              <label for="total-amount" class="text-body3 text-accent-400"> {{ t("total_amount_baht") + " : " }} </label>
+              <div id="total-amount" class="inline-flex gap-2 items-center text-body2 text-accent-default">
+                {{ controls.totalAmount.value }}
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+    </div>
+  </ng-template>
+
+  <ng-template #footer>
+    <app-update-at-info-v2 class="flex-grow" [updatedAt]="'-'" [updatedBy]="'-'"></app-update-at-info-v2>
+
+    <ng-container *ngIf="!isViewMode()">
+      <app-button [color]="'accent'" (clicked)="onClose()">
+        <app-icon [icon]="'cancel'" [color]="'primary'" [size]="'md'"></app-icon>
+        {{ t("cancel") }}
+      </app-button>
+
+      <app-button [isDisabled]="false" (clicked)="onEdit()">
+        <app-icon [icon]="'save'" [size]="'md'"></app-icon>
+        {{ t("save") }}
+      </app-button>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" [color]="'primary'" [classRoot]="'h-40'"></app-loader-content>
+  </ng-template>
+</ng-container>

@@ -1,0 +1,51 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<div
+		(focusin)="onFocusIn($event)"
+		(focusout)="onFocusOut($event)"
+		[attr.aria-labelledby]="_formField.getLabelId()"
+		[formGroup]="group"
+		class="fi-container fi-padding"
+		role="group">
+		<div class="fi-item">
+			<input
+				(keydown)="handleNumberValueChange($event)"
+				#year
+				[min]="0"
+				[attr.aria-label]="config.year.AriaLabel$ | async"
+				class="fi-input"
+				formControlName="year"
+				type="number" />
+			<span class="fi-unit">{{ config.year.Placeholder$ | async }}</span>
+		</div>
+		<div class="fi-separator"></div>
+		<div class="fi-item">
+			<input
+				#month
+				[min]="0"
+				(keydown)="handleNumberValueChange($event)"
+				(keyup.backspace)="autoFocusPrev(group.controls.month, year)"
+				[attr.aria-label]="config.month.AriaLabel$ | async"
+				class="fi-input"
+				type="number"
+				formControlName="month" />
+			<span class="fi-unit">{{ config.month.Placeholder$ | async }}</span>
+		</div>
+		<div class="fi-separator"></div>
+		<div class="fi-item">
+			<input
+				#days
+				[min]="0"
+				(keydown)="handleNumberValueChange($event)"
+				(keyup.backspace)="autoFocusPrev(group.controls.days, month)"
+				[attr.aria-label]="config.days.AriaLabel$ | async"
+				class="fi-input"
+				type="number"
+				formControlName="days" />
+			<span class="fi-unit">{{ config.days.Placeholder$ | async }}</span>
+		</div>
+	</div>
+	<div class="absolute flex gap-base">
+		<mat-error *ngIf="group.controls.month.errors">{{ t("Please input month between 0 to 11") }}</mat-error>
+		<mat-error *ngIf="group.controls.days.errors">{{ t("Please input days between 0 to 30") }}</mat-error>
+	</div>
+</ng-container>

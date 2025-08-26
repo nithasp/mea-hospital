@@ -1,0 +1,168 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'star-fill'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[templateHeader]="header"
+		[isTitleWithIcon]="true"
+		[title]="t('favorites')"
+		[status]="'danger'">
+	</app-dialog>
+
+	<ng-template #header>
+		<div>
+			{{ t("favorites_description") }}
+		</div>
+	</ng-template>
+
+	<ng-template #content>
+		<ng-container *ngIf="!isGetByIdLoading">
+			<app-input-text
+				[isLoading]="isGetByIdLoading"
+				[control]="dentalTreatmentForm.controls.favorite_name"
+				[classField]="'borderless'"
+				[elementId]="'favorites-tittle'"
+				[placeholder]="t('add_tittle_name')"
+				[isRequired]="true"
+				[isInitiallyFocused]="true">
+			</app-input-text>
+		</ng-container>
+		<ng-container *ngIf="!isTreatmentAdded; else createTable">
+			<div
+				class="bg-gradient-to-r from-[#EDF9FF] via-[#DDF3FF] to-[#EDF9FF] h-52 w-full flex flex-col space-y-md items-center justify-center rounded-sm select-none">
+				<img src="assets/icons/tooth_shadow.svg" alt="select_patient_order" />
+				<span class="text-primary-darker font-medium text-body1">{{ t("no_treatment_added") }}</span>
+				<app-button (clicked)="clickedAddNewTreatment()" [variant]="'basic'" [status]="'white'">
+					<app-icon [icon]="'add-new'" [classRoot]="'text-primary-default'"></app-icon>
+					<span>{{ t("add_treatment") }}</span>
+				</app-button>
+			</div>
+		</ng-container>
+		<ng-template #createTable>
+			<div>
+				<ng-container *ngIf="hasDuplicate">
+					<app-flag
+						*ngIf="hasDuplicate"
+						[status]="'yellow'"
+						[icon]="'info'"
+						[title]="t('duplication_order', {duplicateItems})"
+						[classTitle]="'text-accent-default'"
+						[isBold]="false"
+						[isClosable]="true"
+						(closeClicked)="hasDuplicate = false"></app-flag>
+				</ng-container>
+			</div>
+			<app-generic-form-table
+				class="mt-2 catalog-form-table"
+				[isLoading]="isGetByIdLoading"
+				[columns]="columns"
+				[rawData]="formValues"
+				[formData]="rowsData"
+				[showPaginator]="false"
+				[isFullBorder]="true"
+				[cellTemplate]="{
+					service_id: dentalTreatmentListTemplate,
+					tooth_and_area: toothAreaTemplate,
+					delete: deleteTemplate
+				}">
+			</app-generic-form-table>
+			<div class="flex mt-4 items-center gap-x-sm">
+				<div class="flex-1"></div>
+				<div class="flex items-center gap-x-sm">
+					<span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+						<app-icon [classRoot]="'mr-[4px] text-primary-default'" [icon]="'info'"></app-icon>
+						<span>{{ t("add_more_dental_treatment") }}</span>
+					</span>
+					<app-button (clicked)="addRow()" [elementId]="'treatment-add-more'" [color]="'accent'">
+						<app-icon [icon]="'plus'" [classRoot]="'text-primary-default'"></app-icon>
+						<span>{{ t("add_more") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</ng-template>
+		<hr />
+	</ng-template>
+
+	<ng-template #dentalTreatmentListTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-row justify-between items-center">
+			<div class="h-6">
+				<ng-container *ngIf="showDuplicationInfo[index]">
+					<app-icon
+						[icon]="'info'"
+						class="rounded-full p-1 bg-yellow-100"
+						[popoverPrefixIcon]="'status'"
+						[popoverTriggerOn]="'hover'"
+						[popoverClass]="'popover-radius-sm popover-dark-bg'"
+						[popoverPrefixIconClass]="'text-yellow-default'"
+						[mode]="'popover'"
+						[message]="t('duplicate_order_tt')"
+						[classRoot]="'text-yellow-default'"></app-icon>
+				</ng-container>
+			</div>
+			<app-select
+				class=""
+				[isAsyncData]="true"
+				[control]="row.controls.service_id"
+				[excludeSelectedItems]="true"
+				[isV2Apis]="true"
+				[apiCallV2]="procedureItemApi"
+				[pageConfigV2]="procedureItemFilter"
+				[isSearchable]="true"
+				[label]="t('drug_control')"
+				[classRoot]="'no-floating-placeholder borderless custom-label-auto-height mt-4'"
+				[showSideChecked]="true"
+				[placeholder]="t('search_dental_treatment')"
+				[isClearable]="!!row.controls.id.value"
+				(selectionChanged)="onDentalValueSelect($event, index)"
+				class="flex-1">
+			</app-select>
+		</div>
+	</ng-template>
+
+	<ng-template #deleteTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="formValues.length > 1">
+			<app-icon
+				(clicked)="deleteRow(index)"
+				[icon]="'cross'"
+				[classRoot]="'text-primary-default cursor-pointer'"></app-icon>
+		</ng-container>
+	</ng-template>
+
+	<ng-template #toothAreaTemplate let-col="colDef" let-index="index" let-row>
+		<app-multilevel-checkbox
+			[isRequired]="true"
+			[inputList]="toothAndArea"
+			[inputFormGroup]="row.controls.tooth_and_areas"
+			[displayChipStatus]="'none'"
+			[displayChipIsRemovable]="true"
+			[childLabelTemplateRef]="childLabelTemplate"
+			(valueChanged)="toothAreaChanged($event, index)"></app-multilevel-checkbox>
+		<ng-template #childLabelTemplate let-item="item" let-data="data">
+			<div class="text-body3 whitespace-nowrap">
+				{{ item.data.surface_name + (item.data.surface_no ? " : (" + item.data.surface_no + ")" : +"") }}
+			</div>
+		</ng-template>
+	</ng-template>
+
+	<ng-template #diagnosisTemplate> </ng-template>
+
+	<ng-template #footer>
+		<section class="flex gap-cta">
+			<app-button (clicked)="backToFavoritesClicked()" type="button" color="accent">
+				<app-icon [icon]="'arrow-left'"></app-icon>
+				<span>{{ t("back_to_favorites") }}</span>
+			</app-button>
+			<app-button (clicked)="createNewFavorites()" [isLoading]="isSubmitLoading">
+				<ng-container *ngIf="!data.editData; else editButton">
+					<app-icon [icon]="'add-new'"></app-icon>
+					<span>{{ t("create_new") }}</span>
+				</ng-container>
+				<ng-template #editButton>
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save_change") }}</span>
+				</ng-template>
+			</app-button>
+		</section>
+	</ng-template>
+</ng-container>

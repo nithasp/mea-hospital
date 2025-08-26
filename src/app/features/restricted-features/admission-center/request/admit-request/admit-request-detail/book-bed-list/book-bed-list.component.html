@@ -1,0 +1,116 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+  <section class="bg-white">
+    <app-block-info>
+      <div slotBlockTitle>
+        {{t('book_bed_list')}}
+      </div>
+      <app-error-handler (reloadPage)="loadBedList()" [errorHandlerConfig]="errorHandlerConfig">
+          <div class="booked-bed-card-top-bar">
+            <div class="card-filter flex items-center gap-xs">
+              <app-page-filters
+								(filtersChanged)="handleFilters($event)"
+								[filterConfig]="filterConfig"
+								[filterFormData]="sessionFilterData"
+								(filtersEmpty)="isFilterEmpty = $event"
+                (filtersReset)="pageFilterReset($event)"
+								[listingTileEnum]="listingTileEnum.ADMISSION_CENTER_PENDING_ADMIT_REQUEST">
+              </app-page-filters>
+              <div class="mx-2 flex flex-row gap-xxs w-full items-center">
+                <app-select
+									class="w-1/2"
+									[isSubscript]="false"
+									[isAsyncData]="true"
+									[isMultiple]="true"
+									[isV2Apis]="true"
+									[control]="wardControl"
+									(selectionChanged)="selectingWard($event) "
+									[pageConfigV2]="wardSelectedPageConfig"
+									[apiCallV2]="wardListApi"
+									[label]="t('ward')"
+									[placeholder]="t('select_ward')">
+								</app-select>
+								<app-select
+									class="w-1/2"
+									[elementId]="'select-room-type'"
+									[control]="roomTypeControl"
+									[isAsyncData]="true"
+									[isV2Apis]="true"
+									[apiCallV2]="roomTypeListApi"
+									[isSubscript]="false"
+									[isMultiple]="true"
+									(selectionChanged)="selectingRooms($event)"
+									[label]="t('room_type')"
+									[placeholder]="t('room_type')">
+								</app-select>
+
+              </div>
+            </div>
+            <div class="card-cta">
+              <section class="flex gap-xs items-center">
+                  <span>{{t('bed_occupancy_status')}}:</span>
+                  <!-- <app-chip-set [list]="t('vacant')" [size]="'md'" [status]="'primary'"></app-chip-set>
+                  <app-chip-set [list]="t('hold')" [size]="'md'" [status]="'purple'"></app-chip-set>
+                  <app-chip-set [list]="t('occupied')" [size]="'md'" [status]="'danger'"></app-chip-set>
+                  <app-chip-set [list]="t('discharge_process')" [size]="'md'" [status]="'cyan'"></app-chip-set> -->
+                  <app-chip-set [classRoot]="'mr-2'" [list]="catalogChips" [displayedChipCount]="catalogChips.length"
+                  [isClickable]="true" (chipItemClicked)="selectingStatus($event)"
+                  [isScrollChip]="true" [size]="'md'"
+                  [size]="'xxl'"
+                  [scrollableChipWidth]="'100%'"></app-chip-set>
+              </section>
+            </div>
+          </div>
+
+          <app-generic-table
+          [cellTemplate]="{
+            bed_occupancy_status: this.bedOccupancyStatusTemplate,
+            action: this.actionTemplate
+
+          }"
+          (pageChanged)="pageChanged($event)"
+          (sortChanged)="sortChanged($event)"
+          [columns]="columns"
+          [data]="bedList"
+          [isFilterEmpty]="isFilterEmpty"
+          [isResultItemCountVisible]="true"
+          [isLoading]="isLoading"
+          [isRowHover]="true"
+          [length]="totalItems"
+          [pageIndex]="pageNumber - 1">
+          </app-generic-table>
+          <ng-template #bedOccupancyStatusTemplate let-col="colDef" let-index="index" let-row>
+            <app-chip-set [list]="row.bed_status.name" [size]="'md'" [status]="$any(bedStatus.get(row.bed_status.name))"></app-chip-set>
+          </ng-template>
+          <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+            <ng-container *ngIf="!isEdit;else changeButtonTemplate">
+              <app-button
+              [color]="'primary'"
+              [size]="'md'"
+              (clicked)="onSelectBed(row)"
+              [isDisabled]="row.bed_status.name !== 'Vacant'">
+                <span>{{ t("select") }}</span>
+              </app-button>
+            </ng-container>
+            <ng-template #changeButtonTemplate>
+              <ng-container *ngIf="!bookedBedIds.includes(row.id); else bookedButton">
+                <app-button
+                [color]="'primary'"
+                [size]="'md'"
+                (clicked)="onSelectBed(row)"
+                [isDisabled]="row.bed_status.name !== 'Vacant'">
+                  <span>{{ t("change") }}</span>
+                </app-button>
+              </ng-container>
+              <ng-template #bookedButton>
+                <app-button [size]="'sm'" [variant]="'dashed'" [status]="statusEnum.success" [classRoot]="'!w-full'"
+                  class="w-[60%]">
+                  <app-icon [icon]="'verified'" [size]="'sm'"></app-icon>
+                  <span class="text-accent-500">{{ t("booked") }}</span>
+                </app-button>
+              </ng-template>
+            </ng-template>
+          </ng-template>
+      </app-error-handler>
+    </app-block-info>
+  </section>
+</ng-container>

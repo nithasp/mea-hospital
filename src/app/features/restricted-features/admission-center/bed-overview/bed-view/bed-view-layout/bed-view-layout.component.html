@@ -1,0 +1,16 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+		</app-header>
+
+      <app-page [spacing]="false">
+        <div class="grid gap-sm" >
+          <div>
+            <router-outlet></router-outlet>
+          </div>
+        </div>
+      </app-page>
+  
+    </app-page-layout-base>
+  </ng-container>

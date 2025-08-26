@@ -1,0 +1,97 @@
+<section *transloco="let t; read: 'admissionCenter'">
+	<app-dialog [isLoading]="isLoading" [icon]="'book-bed'" [templateContent]="content" [title]="t('transfer_bed')">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<app-error-handler (reloadPage)="loadBedList()" [errorHandlerConfig]="errorHandlerConfig">
+			<div class="gap-xs">
+				<div class="flex items-center gap-xs">
+					<app-page-filters
+						(filtersEmpty)="isFilterEmpty = $event"
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						[listingTileEnum]="listingTileEnum.ADMISSION_CENTER_TRANSFER_BED_LIST">
+					</app-page-filters>
+
+					<div class="mx-2 flex w-full items-center">
+						<app-select
+							class="w-1/2"
+							[isSubscript]="false"
+							[isAsyncData]="true"
+							[isMultiple]="true"
+							[isV2Apis]="true"
+							[control]="wardControl"
+							(selectionChanged)="selectingWard($event)"
+							[pageConfigV2]="wardSelectedPageConfig"
+							[apiCallV2]="wardListApi"
+							[label]="t('ward')"
+							[placeholder]="t('select_ward')">
+						</app-select>
+						<app-select
+							[elementId]="'select-room-type'"
+							[control]="roomTypeControl"
+							[isAsyncData]="true"
+							[isV2Apis]="true"
+              [apiCallV2]="roomTypeListApi" 
+							[isSubscript]="false"
+							[isMultiple]="true"
+							(selectionChanged)="selectingRooms($event)"
+							[label]="t('room_type')"
+							[placeholder]="t('room_type')"
+							[class]="'w-1/2 ml-2'">
+						</app-select>
+					</div>
+				</div>
+			</div>
+
+			<div class="py-4">
+				<section class="flex gap-xs items-center">
+					<span>{{ t("bed_occupancy_status") }}:</span>
+					<app-chip-set
+						[classRoot]="'mr-2'"
+						[list]="catalogChips"
+						[displayedChipCount]="catalogChips.length"
+						[isClickable]="true"
+						(chipItemClicked)="selectingStatus($event)"
+						[size]="'md'"
+						[scrollableChipWidth]="'100%'"></app-chip-set>
+				</section>
+			</div>
+
+			<app-generic-table
+				[cellTemplate]="{
+					bed_occupancy_status: bedOccupancyStatusTemplate,
+					action: actionTemplate
+				}"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[columns]="columns"
+				[data]="bedList"
+				[isFilterEmpty]="isFilterEmpty"
+				[isResultItemCountVisible]="true"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[length]="totalItems"
+				[pageIndex]="pageNumber - 1"
+				[class]="'h-[330px]'">
+			</app-generic-table>
+
+			<ng-template #bedOccupancyStatusTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-set
+					[list]="row.bed_status.name"
+					[size]="'md'"
+					[status]="$any(bedStatus.get(row.bed_status.name))"></app-chip-set>
+			</ng-template>
+			<ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+				<app-button
+					[color]="'primary'"
+					[size]="'sm'"
+					(clicked)="transferConfirmData(row)"
+					[isDisabled]="row.bed_status.name !== bedOccupancyEnum.VACANT">
+					<span>{{ t("transfer") }}</span>
+				</app-button>
+			</ng-template>
+		</app-error-handler>
+	</ng-template>
+</section>

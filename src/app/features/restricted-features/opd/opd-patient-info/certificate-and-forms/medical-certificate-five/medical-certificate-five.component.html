@@ -1,0 +1,399 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="space-y-sm">
+		<section>
+			<div class="flex flex-row items-center first-letter mt-3">
+				<span class="text-h5">{{ t("medical_certificate_title_1") }}</span>
+			</div>
+		</section>
+		<section>
+			<div class="grid grid-cols-3 gap-lg pt-md">
+				<div>
+					<app-input-text
+						[label]="t('patient_name')"
+						[elementId]="'med-cert-trtmnt-rcvr-day'"
+						[control]="medicalCertificateFiveRequestForm.controls.patient_name"
+						[isDisabled]="isViewMode"
+						[isReadOnly]="true"></app-input-text>
+				</div>
+				<div>
+					<app-input-text
+						[label]="t('identification_card_number')"
+						[control]="medicalCertificateFiveRequestForm.controls.identification_card_number"
+						[elementId]="'med-cert-trtmnt-rcvr-day'"
+						[isReadOnly]="true"
+						[isDisabled]="isViewMode">
+					</app-input-text>
+				</div>
+				<div></div>
+				<div class="col-span-2">
+					<app-input-text
+						[label]="t('address_caontable')"
+						[control]="medicalCertificateFiveRequestForm.controls.address"
+						[elementId]="'med-cert-trtmnt-rcvr-day'"
+						[isDisabled]="isViewMode"></app-input-text>
+				</div>
+			</div>
+		</section>
+		<section class="flex flex-col">
+			<div class="flex flex-row items-center">
+				<span class="text">{{ t("health_history_note_1") }}</span>
+			</div>
+			<div>
+				<div class="flex flex-row px-12 py-4">
+					<div class="flex flex-row w-1/2">
+						<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">1</div>
+						<span class="ml-8">{{ t("health_history_note_2") }}</span>
+					</div>
+
+					<div class="flex flex-row items-baseline">
+						<app-input-radio
+							[isDisabled]="isViewMode"
+							[control]="medicalCertificateFiveRequestForm.controls.chronic_disease"
+							[data]="healthHistoryStatus"
+							(selectionChanged)="handleCheckbox($event, 'chronic')">
+						</app-input-radio>
+						<div class="ml-3 w-full">
+							<app-input-text
+								[isDisabled]="!!!medicalCertificateFiveRequestForm.controls.chronic_disease.value || isViewMode"
+								[label]="t('indicate')"
+								[placeholder]="t('Free Text')"
+								[control]="chronicDetailsformcontrol"
+								[elementId]="'med-cert-trtmnt-rcvr-day'">
+							</app-input-text>
+						</div>
+					</div>
+				</div>
+				<div class="flex flex-row px-12 py-4">
+					<div class="flex flex-row w-1/2">
+						<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">2</div>
+						<span class="ml-8">{{ t("health_history_note_3") }}</span>
+					</div>
+
+					<div class="flex flex-row items-baseline">
+						<app-input-radio
+							[isDisabled]="isViewMode"
+							[control]="medicalCertificateFiveRequestForm.controls.accident_and_surgery"
+							[data]="healthHistoryStatus"
+							(selectionChanged)="handleCheckbox($event, 'accident')">
+						</app-input-radio>
+						<div class="ml-3 w-full">
+							<app-input-text
+								[isDisabled]="!!!medicalCertificateFiveRequestForm.controls.accident_and_surgery.value || isViewMode"
+								[label]="t('indicate')"
+								[placeholder]="t('Free Text')"
+								[control]="accidentSurgeryformcontrol"
+								[elementId]="'med-cert-trtmnt-rcvr-day'">
+							</app-input-text>
+						</div>
+					</div>
+				</div>
+				<div class="flex flex-row px-12 py-4">
+					<div class="flex flex-row w-1/2">
+						<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">3</div>
+						<span class="ml-8">{{ t("health_history_note_4") }}</span>
+					</div>
+
+					<div class="flex flex-row items-baseline">
+						<app-input-radio
+							[isDisabled]="isViewMode"
+							[control]="medicalCertificateFiveRequestForm.controls.hospitalization"
+							[data]="healthHistoryStatus"
+							(selectionChanged)="handleCheckbox($event, 'medic_treatment')">
+						</app-input-radio>
+						<div class="ml-3 w-full">
+							<app-input-text
+								[isDisabled]="!!!medicalCertificateFiveRequestForm.controls.hospitalization.value || isViewMode"
+								[label]="t('indicate')"
+								[placeholder]="t('Free Text')"
+								[control]="medicTreatmentformcontrol"
+								[elementId]="'med-cert-trtmnt-rcvr-day'">
+							</app-input-text>
+						</div>
+					</div>
+				</div>
+				<div class="flex flex-row px-12 py-4">
+					<div class="flex flex-row w-1/2">
+						<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">4</div>
+						<span class="ml-8">{{ t("health_history_note_5") }}</span>
+					</div>
+
+					<div class="flex flex-row items-baseline">
+						<app-input-radio
+							[isDisabled]="isViewMode"
+							[control]="medicalCertificateFiveRequestForm.controls.other_medical_history"
+							[data]="healthHistoryStatus"
+							(selectionChanged)="handleCheckbox($event, 'others')">
+						</app-input-radio>
+						<div class="ml-3 w-full">
+							<app-input-text
+								[isDisabled]="!!!medicalCertificateFiveRequestForm.controls.other_medical_history.value || isViewMode"
+								[label]="t('indicate')"
+								[placeholder]="t('Free Text')"
+								[control]="otherformcontrol"
+								[elementId]="'med-cert-trtmnt-rcvr-day'">
+							</app-input-text>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="flex flex-row items-center">
+				<div class="w-1/4 mr-4">
+					<div>
+						<app-input-date
+							[control]="medicalCertificateFiveRequestForm.controls.on_patient_date"
+							[label]="t('on_date')"
+							[placeholder]="t('on_date')"
+							[isSubscript]="false"
+							[isDisabled]="isViewMode"
+							[size]="'sm'"
+							class="w-full"></app-input-date>
+					</div>
+				</div>
+				<span class="tracking-wide text-accent-400 mt-2">{{ t("health_history_note_6") }}</span>
+			</div>
+		</section>
+		<section>
+			<div>
+				<span class="text-h6">{{ t("medical_certificate_title_2") }}</span>
+			</div>
+			<div class="grid grid-cols-3 gap-lg pt-md">
+				<div class="w-full">
+					<app-input-text
+						[label]="t('examination_location')"
+						[control]="examinationformcontrol"
+						[placeholder]="t('free_text')"
+						[isDisabled]="isViewMode"></app-input-text>
+				</div>
+				<div>
+					<app-input-date
+						[placeholder]="t('on_date')"
+						[label]="t('on_date')"
+						[isSubscript]="false"
+						[size]="'sm'"
+						class="w-full"
+						[control]="medicalCertificateFiveRequestForm.controls.on_doctor_date2"
+						[isDisabled]="isViewMode"></app-input-date>
+				</div>
+				<div></div>
+				<div>
+					<app-select
+						(selectionChanged)="onDoctorSelection($event)"
+						[apiCall]="doctorList"
+						[control]="medicalCertificateFiveRequestForm.controls.doctor_uuid"
+						[elementId]="'patient-doctor'"
+						[isAsyncData]="true"
+						*ngIf="!isViewMode"
+						[isDependent]="true"
+						[isSearchable]="true"
+						[isDropdownPanel]="true"
+						[isPaginatedData]="true"
+						[optionTemplateRef]="doctorOptionTemplate"
+						[placeholder]="t('I_doctor_name')"></app-select>
+					<ng-template #doctorOptionTemplate let-data="data" let-i="index">
+						<div class="flex items-center gap-x-sm">
+							<div>
+								<div class="h-[9px] w-[9px] bg-warn-500 rounded-full"></div>
+							</div>
+							<div class="flex items-center gap-x-xs">
+								<app-person [displayType]="'image'" [data]="data.data" [avatarSize]="'sm'"></app-person>
+								<app-person
+									class="whitespace-nowrap text-ellipsis overflow-hidden block w-24"
+									[data]="data.data"
+									[showTooltip]="true"></app-person>
+							</div>
+						</div>
+					</ng-template>
+
+					<app-text-info *ngIf="isViewMode && languageValue === 'EN'" [title]="t('Doctor Name :')">
+						{{ medicalCertificateFiveRequestForm.controls.doctor_name.value | isEmpty }}
+					</app-text-info>
+					<app-text-info *ngIf="isViewMode && languageValue === 'TH'" [title]="t('Doctor Name :')">
+						{{ medicalCertificateFiveRequestForm.controls.doctor_name_local.value | isEmpty }}
+					</app-text-info>
+				</div>
+				<div>
+					<app-input-text
+						[label]="t('Medical License No. :')"
+						[control]="medicalCertificateFiveRequestForm.controls.professional_number"
+						[isDisabled]="isViewMode"></app-input-text>
+				</div>
+				<div class="mt-2">
+					<span>{{ t("had_a_physical_examination") }}</span>
+				</div>
+				<div>
+					<app-input-text
+						[label]="t('patient_name')"
+						[elementId]="'med-cert-trtmnt-rcvr-day'"
+						[control]="patientNameformcontrol"
+						[isDisabled]="isViewMode"
+						[isReadOnly]="true"></app-input-text>
+				</div>
+				<div>
+					<app-input-date
+						[label]="t('on_date')"
+						[placeholder]="t('on_date')"
+						[isSubscript]="false"
+						[control]="medicalCertificateFiveRequestForm.controls.on_doctor_date"
+						[isDisabled]="isViewMode"
+						[size]="'sm'"
+						class="w-full"></app-input-date>
+				</div>
+				<div></div>
+			</div>
+		</section>
+		<section>
+			<div>
+				<span>{{ t("following_details") }}</span>
+			</div>
+			<div class="flex flex-row items-center mt-4">
+				<div class="mr-3">
+					<app-input-text
+						[label]="t('weight_label')"
+						[type]="'number'"
+						[classField]="'inc-dec-remover'"
+						[control]="medicalCertificateFiveRequestForm.controls.lasted_weight"
+						[isDisabled]="isViewMode"
+						[elementId]="'med-cert-trtmnt-rcvr-day'">
+						<div slotSuffix>
+							{{ t("kg") + "." }}
+						</div>
+					</app-input-text>
+				</div>
+				<div class="mr-3">
+					<app-input-text
+						[label]="t('height_label')"
+						[type]="'number'"
+						[classField]="'inc-dec-remover'"
+						[placeholder]="t('Lasted Height')"
+						[control]="medicalCertificateFiveRequestForm.controls.lasted_height"
+						[isDisabled]="isViewMode"
+						[elementId]="'med-cert-trtmnt-rcvr-day'">
+						<div slotSuffix>
+							{{ t("cm.") }}
+						</div>
+					</app-input-text>
+				</div>
+				<div class="mr-3">
+					<app-input-text
+						[placeholder]="t('latest_blood_pressure')"
+						[type]="'number'"
+						[classField]="'inc-dec-remover'"
+						[control]="medicalCertificateFiveRequestForm.controls.lasted_blood_pressure_systolic"
+						[isDisabled]="isViewMode"
+						[label]="t('blood_pressure')"
+						[elementId]="'med-cert-trtmnt-rcvr-day'">
+					</app-input-text>
+				</div>
+				<div class="mr-3 mb-4">
+					<span>/</span>
+				</div>
+				<div class="mr-3">
+					<app-input-text
+						[placeholder]="t('latest_blood_pressure')"
+						[type]="'number'"
+						[classField]="'inc-dec-remover'"
+						[control]="medicalCertificateFiveRequestForm.controls.lasted_blood_pressure_diastolic"
+						[isDisabled]="isViewMode"
+						[elementId]="'med-cert-trtmnt-rcvr-day'">
+					</app-input-text>
+				</div>
+				<div class="mr-3 mb-4">
+					<span>{{ t("mm Hg") }}</span>
+				</div>
+				<div class="mr-3">
+					<app-input-text
+						[label]="t('pulse')"
+						[type]="'number'"
+						[classField]="'inc-dec-remover'"
+						[control]="medicalCertificateFiveRequestForm.controls.lasted_heart_rate"
+						[isDisabled]="isViewMode"
+						[elementId]="'med-cert-trtmnt-rcvr-day'">
+						<div slotSuffix>
+							{{ t("time_per_sec") }}
+						</div>
+					</app-input-text>
+				</div>
+			</div>
+		</section>
+		<section>
+			<div class="flex flex-row w-full items-center">
+				<div class="w-1/4">
+					<span>{{ t("health_history_note_7") }}</span>
+				</div>
+
+				<app-input-radio
+					class="mt-4"
+					[isDisabled]="isViewMode"
+					[control]="medicalCertificateFiveRequestForm.controls.general_physical_condition"
+					[data]="healthHistoryStatus"
+					(selectionChanged)="handleCheckbox($event, 'abnormal')">
+				</app-input-radio>
+				<div class="mt-4 ml-4">
+					<app-input-text
+						[label]="t('indicate')"
+						[isDisabled]="!medicalCertificateFiveRequestForm.controls.general_physical_condition.value || isViewMode"
+						[control]="generalConditionformcontrol"
+						[elementId]="'med-cert-trtmnt-rcvr-day'"></app-input-text>
+				</div>
+			</div>
+			<div>
+				<span class="ml-30 text-label1 text-accent-500 font-normal tracking-wide"> {{ t("med_cert_5_certify") }} </span>
+			</div>
+			<div class="px-12 py-8">
+				<div class="flex flex-row my-6">
+					<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">1</div>
+					<span class="ml-8">{{ t("following_details_4") }}</span>
+				</div>
+				<div class="flex flex-row my-6">
+					<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">2</div>
+					<span class="ml-8">{{ t("following_details_5") }}</span>
+				</div>
+				<div class="flex flex-row my-6">
+					<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">3</div>
+					<span class="ml-8">{{ t("following_details_6") }}</span>
+				</div>
+				<div class="flex flex-row mt-2 items-center h-6">
+					<div class="w-6 p-1 text-center rounded-full text-primary-400 bg-accent-100">4</div>
+					<span class="ml-8">{{ t("following_details_7") }}</span>
+					<div class="w-1/3 mt-4 ml-4">
+						<app-input-text
+							[label]="t('if_any')"
+							[control]="otherRemarkformcontrol"
+							[elementId]="'med-cert-trtmnt-rcvr-day'"
+							[isDisabled]="isViewMode"></app-input-text>
+					</div>
+				</div>
+			</div>
+		</section>
+		<section>
+			<div class="grid gap-lg pt-md">
+				<div class="w-full">
+					<app-input-textarea
+						[label]="t('summary_of_doctors_opinions_and_recommendations')"
+						[control]="opinionsformcontrol"
+						[isDisabled]="isViewMode"
+						[placeholder]="t('free_text')"
+						[rows]="4"></app-input-textarea>
+				</div>
+				<div class="w-full mt-3">
+					<div class="bg-accent-100 rounded p-6">
+						<div class="flex flex-row items-center mb-6">
+							<span class="ml-8">{{ t("note") }}</span>
+							<div class="w-6 h-6 p-1 mx-5 text-center rounded-full text-primary-400 bg-white">1</div>
+							<span class="ml-2">{{ t("note_1") }}</span>
+						</div>
+						<div class="flex flex-row ml-20">
+							<div class="w-6 h-6 p-1 text-center rounded-full text-primary-400 bg-white">2</div>
+							<span class="ml-8">{{ t("note_2") }}</span>
+						</div>
+					</div>
+				</div>
+				<div class="w-full mt-3 p-4">
+					<span class="text-label1 font-normal text-accent-400">{{ t("note_3") }}</span>
+					<br />
+					<span class="text-label1 font-normal text-accent-400">{{ t("note_4") }}</span>
+				</div>
+			</div>
+		</section>
+	</div>
+</ng-container>

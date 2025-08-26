@@ -1,0 +1,76 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-block-info class="flex-1">
+    <div slotBlockTitle>{{ t('employee_information') }}</div>
+    <!-- <ng-template #formGroupEmpViewMode> -->
+    <div class="field-wrapper pt-2 -mb-2.5">
+      <div class="border-r border-r-hr pr-sm space-y-md absolute">
+        <app-avatar [src]="formGroupEmp.get('picture')?.getRawValue()" [size]="'xxxl'" slotProfileImage></app-avatar>
+      </div>
+  
+      <div class="grid grid-cols-[repeat(4,_220px)] justify-between gap-y-md gap-x-md mb-5">
+        <div></div>
+        <app-text-info [title]="t('name_surname')">{{
+          formGroupEmp.get("name_th")?.getRawValue() | isEmpty
+          }}</app-text-info>
+        <app-text-info [title]="t('age')">{{ formGroupEmp.get("age")?.getRawValue() | isEmpty }}</app-text-info>
+        <app-text-info [title]="t('marital_status')">{{
+          formGroupEmp.get("marital_status_th")?.getRawValue() | isEmpty
+          }}</app-text-info>
+      </div>
+  
+      <div class="grid grid-cols-[repeat(4,_220px)] justify-between gap-y-md gap-x-md">
+        <div></div>
+        <app-text-info [title]="t('citizen_id')">{{
+          formGroupEmp.get("citizen_id")?.getRawValue()
+          ? formatThaiCitizenID(formGroupEmp.get("citizen_id")?.getRawValue())
+          : (null | isEmpty)
+          }}</app-text-info>
+        <app-text-info [title]="t('birthday')">{{
+          formGroupEmp.get("birthday")?.getRawValue() | isEmpty
+          }}</app-text-info>
+        <app-text-info [title]="t('gender')">{{ formGroupEmp.get("sex_th")?.getRawValue() | isEmpty }}</app-text-info>
+      </div>
+  
+      <div class="grid grid-cols-[repeat(4,_220px)] justify-between gap-y-md gap-x-md mt-8">
+        <app-text-info [title]="t('nationality')">{{
+          formGroupEmp.get("nationality_th")?.getRawValue() | isEmpty
+          }}</app-text-info>
+        <app-text-info [title]="t('ethnicity')">{{
+          formGroupEmp.get("ethnicity_th")?.getRawValue() | isEmpty
+          }}</app-text-info>
+        <app-text-info [title]="t('religion')">{{ formGroupEmp.get("religion_th")?.getRawValue() | isEmpty }}</app-text-info>
+        <app-text-info [title]="t('working_status')">{{
+          formGroupEmp.get("working_status_th")?.getRawValue() | isEmpty
+          }}</app-text-info>
+        <app-text-info [title]="t('government_identification_number')">{{
+          formGroupEmp.get("identification_number")?.getRawValue() | isEmpty
+          }}</app-text-info>
+        <app-text-info [title]="t('work_period')">{{
+          formGroupEmp.get("work_period")?.getRawValue() | isEmpty
+          }}</app-text-info>
+        <app-text-info [title]="t('discipline')">{{ formGroupEmp.get("discipline_th")?.getRawValue() | isEmpty }}</app-text-info>
+        <app-text-info [title]="t('division')">{{ formGroupEmp.get("division_th")?.getRawValue() | isEmpty }}</app-text-info>
+        <app-text-info [title]="t('section')">{{ formGroupEmp.get("section_th")?.getRawValue() | isEmpty }}</app-text-info>
+        <app-text-info [title]="t('department')">{{ formGroupEmp.get("department_th")?.getRawValue() | isEmpty
+          }}</app-text-info>
+        <app-text-info [title]="t('position')">{{ formGroupEmp.get("position_th")?.getRawValue() | isEmpty
+          }}</app-text-info>
+        <app-text-info [title]="t('cost_center')">{{
+          formGroupEmp.get("branch_th")?.getRawValue() | isEmpty
+          }}</app-text-info>
+        <app-text-info [title]="t('phone_number')">{{
+            formGroupEmp.get("mobile")?.getRawValue()
+            ? formatPhoneNumber(formGroupEmp.get("mobile")?.getRawValue())
+            : (null | isEmpty)
+            }}</app-text-info>
+        <app-text-info [title]="t('address')">{{
+            formGroupEmp.get("address_th")?.getRawValue() | isEmpty
+            }}</app-text-info>
+        <app-text-info [title]="t('mea_coin')">{{
+            formGroupEmp.get("mea_coin")?.getRawValue() | isEmpty
+            }}</app-text-info>
+      </div> 
+    </div>
+    <!-- </ng-template> -->
+  </app-block-info>
+</ng-container>

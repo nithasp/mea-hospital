@@ -1,0 +1,14 @@
+<ng-container *transloco="let t; read: 'corpServiceCatalog'">
+  <app-page-layout-base>
+		
+		<app-page *ngIf="toggleListUrl.includes(router.url); else menuLayout">
+      <router-outlet></router-outlet>
+		</app-page>
+  
+		<ng-template #menuLayout>
+			<app-page>
+        <router-outlet></router-outlet>
+			</app-page>
+		</ng-template>
+	</app-page-layout-base>
+</ng-container>

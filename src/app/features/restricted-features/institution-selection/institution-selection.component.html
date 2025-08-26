@@ -1,0 +1,181 @@
+<ng-container *transloco="let t; read: 'userLogin'">
+	<div class="h-full grid grid-cols-3">
+		<ng-container *ngIf="isLoading">
+			<app-loader-content
+				[isLoading]="isLoading"
+				[isBackdrop]="true"
+				class="!absolute top-0 left-0 z-[1000]"></app-loader-content>
+		</ng-container>
+		<div class="col-span-2 justify-center items-center gap-xl bg-card">
+			<div class="grid grid-rows-[auto_1fr] h-full">
+				<div class="flex justify-between">
+					<div class="p-xl">
+						<img [attr.loading]="'lazy'" alt="Alyssa" class="logo h-6" src="assets/images/logo-alyssa-lg.svg" />
+					</div>
+					<div class="p-xl">
+						<app-button
+							(clicked)="onLogout()"
+							[isDisabled]="isLoggingOut"
+							[isLoading]="isLoggingOut"
+							[variant]="'stroked'">
+							{{ t("Logout") }}
+						</app-button>
+					</div>
+				</div>
+				<div class="m-auto flex flex-col justify-start w-[500px]">
+					<app-tab
+						[tabs]="tabs"
+						[classRoot]="'tab-boxed'"
+						class="w-full"
+						[tabIndex]="selectedTabIndex"
+						[getActiveTab]="true"
+						(currentActiveTab)="tabChanged($event)">
+					</app-tab>
+				</div>
+			</div>
+		</div>
+		<div class="login-bg">
+			<!-- <div class="flex flex-col text-h1 leading-tight text-white text-center py-[100px]"></div> -->
+		</div>
+	</div>
+
+	<ng-template #InstitutionLabelTemplate>
+		<span class="inline-flex items-center gap-1 text-sm">
+			{{ t("institution") }}
+		</span>
+	</ng-template>
+
+	<ng-template #CompanyLabelTemplate>
+		<span class="inline-flex items-center gap-1 text-sm">
+			{{ t("company") }}
+		</span>
+	</ng-template>
+
+	<ng-template #InstitutionListTemplate>
+		<ng-container *ngIf="institutions.length; else noInstitutionsAssigned">
+			<div class="mb-md">
+				<h4 class="font-bold text-h4 text-accent-600">{{ t("Select Institution") }}</h4>
+			</div>
+			<div>
+				<app-input-radio
+					[isGrid]="true"
+					[isGridCols]="2"
+					[gridGap]="'sm'"
+					[isRadioChip]="true"
+					[contentTemplateRef]="radioInstitutionsTemplate"
+					[radioGroupClass]="'max-h-52 overflow-auto'"
+					(selectionChanged)="onInstitutionSelected()"
+					[control]="institutionSelectionForm.controls.institution"
+					[data]="institutions"></app-input-radio>
+				<ng-template #radioInstitutionsTemplate let-item="item">
+					<div class="flex space-x-xxs items-center">
+						<app-avatar [initials]="item.labelInitials" [src]="item.profilePicPath" [size]="'sm'"></app-avatar>
+						<span>{{ item.description }}</span>
+					</div>
+				</ng-template>
+			</div>
+		</ng-container>
+
+		<ng-container *ngIf="institutionSelectionForm.controls.institution.value">
+			<div *ngIf="departments?.length && !isDeptLoading">
+				<div class="mb-md">
+					<h4 class="font-bold text-h4 text-accent-600">{{ t("Select Department") }}</h4>
+				</div>
+				<div>
+					<app-input-radio
+						[isGrid]="true"
+						[isGridCols]="2"
+						[gridGap]="'sm'"
+						[isRadioChip]="true"
+						[radioGroupClass]="'max-h-52 overflow-auto'"
+						[contentTemplateRef]="radioDepartmentsTemplate"
+						(selectionChanged)="onDepartmentSelected()"
+						[control]="institutionSelectionForm.controls.department"
+						[data]="departments"></app-input-radio>
+					<ng-template #radioDepartmentsTemplate let-item="item">
+						<div class="flex space-x-xxs items-center">
+							<span *ngIf="true">{{ item.description }}</span>
+						</div>
+					</ng-template>
+				</div>
+			</div>
+			<div *ngIf="!departments?.length && !isDeptLoading">
+				{{ t("no_dept_assigned_contact_admin") }}
+			</div>
+			<div *ngIf="isDeptLoading">
+				<app-loader-content
+					class="min-h-[200px]"
+					[isLoading]="isDeptLoading"
+					[diameter]="30"
+					[strokeWidth]="2"></app-loader-content>
+			</div>
+		</ng-container>
+
+		<ng-container *ngIf="institutionSelectionForm.controls.department.value">
+			<div *ngIf="nurseStations?.length && !isStationLoading">
+				<div class="mb-md">
+					<h4 class="font-bold text-h4 text-accent-600">{{ t("Select Station") }}</h4>
+				</div>
+				<div>
+					<app-input-radio
+						(selectionChanged)="onStationSelected($event)"
+						[isGrid]="true"
+						[isGridCols]="2"
+						[gridGap]="'sm'"
+						[isRadioChip]="true"
+						[radioGroupClass]="'max-h-52 overflow-auto'"
+						[contentTemplateRef]="radioNurseStationsTemplate"
+						[control]="institutionSelectionForm.controls.nurseStation"
+						[data]="nurseStations"></app-input-radio>
+					<ng-template #radioNurseStationsTemplate let-item="item">
+						<div class="flex space-x-xxs items-center">
+							<span *ngIf="true">{{ item.description }}</span>
+						</div>
+					</ng-template>
+				</div>
+			</div>
+			<div *ngIf="!nurseStations?.length && !isStationLoading && !selectedTabIndex">
+				{{ t("no_dept_assigned_contact_admin") }}
+			</div>
+			<div *ngIf="isStationLoading">
+				<app-loader-content
+					class="min-h-[200px]"
+					[isLoading]="isStationLoading"
+					[diameter]="30"
+					[strokeWidth]="2"></app-loader-content>
+			</div>
+		</ng-container>
+
+		<ng-container *ngIf="institutionSelectionForm.controls.nurseStation.value">
+			<app-select
+				[isAsyncData]="false"
+				[control]="institutionSelectionForm.controls.queueSlot"
+				[placeholder]="t('select_service_point')"
+				[options]="queueCounterOptions"
+				(selectionChanged)="onServicePointSelected($event)"></app-select>
+		</ng-container>
+
+		<ng-container *ngIf="noPermissionFlag">
+			<app-flag [icon]="'info'" [status]="'error'" [title]="t('no_roles_assigned_for_institution')"></app-flag>
+		</ng-container>
+
+		<div
+			class="text-right my-2"
+			*ngIf="
+				institutionSelectionForm.controls.department.value &&
+				institutionSelectionForm.controls.institution.value &&
+				(institutionSelectionForm.controls.nurseStation.value || selectedTabIndex)
+			">
+			<app-button [isLoading]="isSubmitting" [isDisabled]="isSubmitting" (clicked)="onSubmit()" [variant]="'flat'">
+				<app-icon [icon]="'add-new'"></app-icon>
+				{{ t("Continue") }}
+			</app-button>
+		</div>
+	</ng-template>
+
+	<ng-template #noInstitutionsAssigned>
+		<div>
+			{{ t("No Institution Assigned.! Please contact your administrator.") }}
+		</div>
+	</ng-template>
+</ng-container>

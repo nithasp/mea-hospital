@@ -1,0 +1,158 @@
+<ng-container *transloco="let t; read: 'checkupProjectSetup'">
+	<app-block-info [classRoot]="'w-full'" [contentClass]="'bg-white flex flex-col gap-4'">
+		<div slotBlockTitle>{{ t("project_details") }}</div>
+
+		<app-tab
+			[tabs]="tabs"
+			class="w-full"
+			[tabIndex]="selectedTabIndex"
+			[getActiveTab]="true"
+			(currentActiveTab)="tabChanged($event)" />
+
+		<ng-template #checkUpListLabelTemplate>
+			<div class="inline-flex items-center gap-1">
+				<app-icon [icon]="'employee-list'"></app-icon>
+				<span>{{ t("check_up_list") }}</span>
+			</div>
+		</ng-template>
+
+		<ng-template #checkUpListContentTemplate>
+			<div *ngIf="projectId" class="flex justify-between items-center mb-4">
+				<div class="flex gap-xs items-center">
+					<app-select
+						[control]="medicalPackageFormControl"
+						[apiCallV2]="medicalPackageListApi"
+						[isV2Apis]="true"
+						[showCheckbox]="true"
+						[isMultiple]="true"
+						[isChipVisible]="true"
+						[isAsyncData]="true"
+						[isSearchable]="true"
+						[label]="t('medical_package')"
+						[placeholder]="t('medical_package')"
+						[isSubscript]="false"
+						(selectionChanged)="medicalPackageSelectionChanges($event)" />
+
+					<app-select
+						[control]="departmentFormControl"
+						[apiCallV2]="departmentListApi"
+						[isV2Apis]="true"
+						[showCheckbox]="true"
+						[isMultiple]="true"
+						[isChipVisible]="true"
+						[isAsyncData]="true"
+						[isSearchable]="true"
+						[label]="t('department')"
+						[placeholder]="t('department')"
+						[isSubscript]="false"
+						(selectionChanged)="departmentSelectionChanges($event)" />
+
+					<app-button [size]="'md'" (clicked)="handleApply()" [isDisabled]="isLoading" [isLoading]="isLoading">
+						<span>{{ t("apply") }}</span>
+					</app-button>
+				</div>
+
+				<div class="flex gap-xs items-center">
+					<app-button
+						[color]="'accent'"
+						(clicked)="downloadResultTemplate()"
+						[isDisabled]="isTemplateLoading"
+						[isLoading]="isTemplateLoading">
+						<app-icon [icon]="'excel'" />
+						<span>{{ t("employee_result_template") }}</span>
+					</app-button>
+					<app-button [color]="'accent'" (clicked)="openImportResultDialog()">
+						<app-icon [icon]="'export'" />
+						<span>{{ t("import_result") }}</span>
+					</app-button>
+				</div>
+			</div>
+
+			<app-generic-table
+				[columns]="columns"
+				[data]="checkUpListData"
+				[length]="totalItems"
+				[isLoading]="isLoading"
+				[pageIndex]="pageNumber - 1"
+				[isResultItemCountVisible]="true"
+				[isCustomHeaderReverse]="false"
+				(pageChanged)="pageChanged($event)"
+				[cellTemplate]="{
+          department_name: departmentNameTemplate,
+        }">
+				<tr customTopHeaderRow mat-header-row *matHeaderRowDef="customHeaderRowColumns"></tr>
+
+				<ng-container customColumns>
+					<ng-container matColumnDef="total">
+						<th mat-header-cell *matHeaderCellDef [class]="'!bg-highlight'">
+							{{ t("total") }}
+						</th>
+					</ng-container>
+
+					<ng-container matColumnDef="employee_total">
+						<th mat-header-cell *matHeaderCellDef [class]="'!bg-highlight'">
+							{{ employeeTotal | isEmpty }}
+						</th>
+					</ng-container>
+
+					<ng-container matColumnDef="visit_total">
+						<th mat-header-cell *matHeaderCellDef [class]="'!bg-highlight'">
+							{{ visitTotal | isEmpty }}
+						</th>
+					</ng-container>
+
+					<ng-container matColumnDef="lab_total">
+						<th mat-header-cell *matHeaderCellDef [class]="'!bg-highlight'">
+							{{ labTotal | isEmpty }}
+						</th>
+					</ng-container>
+
+					<ng-container matColumnDef="x_ray_total">
+						<th mat-header-cell *matHeaderCellDef [class]="'!bg-highlight'">
+							{{ xRayTotal | isEmpty }}
+						</th>
+					</ng-container>
+				</ng-container>
+			</app-generic-table>
+
+			<ng-template #departmentNameTemplate let-col="colDef" let-index="index" let-row>
+				{{
+					row.department_details?.department_name_eng
+						| translateData : row.department_details?.department_name
+						| isEmpty
+				}}
+			</ng-template>
+		</ng-template>
+
+		<ng-template #resultLabelTemplate>
+			<div class="inline-flex items-center gap-1">
+				<app-icon [icon]="'result-upload'"></app-icon>
+				<span>{{ t("result") }}</span>
+			</div>
+		</ng-template>
+
+		<ng-template #resultContentTemplate>
+			<span>{{ t("result") }}</span>
+		</ng-template>
+
+		<ng-template #statisticResultLabelTemplate>
+			<div class="inline-flex items-center gap-1">
+				<app-icon [icon]="'statistic-chart'"></app-icon>
+				<span>{{ t("statistic_result") }}</span>
+			</div>
+		</ng-template>
+
+		<ng-template #statisticResultContentTemplate>
+			<!-- <span>{{ t("statistic_result") }}</span> -->
+			<app-statistic-result></app-statistic-result>
+		</ng-template>
+
+		<ng-template #findingCellTemplate let-col="colDef" let-index="index" let-row>
+			<ul class="list-disc pl-4">
+				<li *ngFor="let findingNote of row.finding">
+					{{ findingNote }}
+				</li>
+			</ul>
+		</ng-template>
+	</app-block-info>
+</ng-container>

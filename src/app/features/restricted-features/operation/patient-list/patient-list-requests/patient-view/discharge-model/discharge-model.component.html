@@ -1,0 +1,150 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<app-modal
+		[title]="'Modal sample'"
+		[isDefaultHeaderVisible]="false"
+		[isContentPaddingNone]="true"
+		[isDefaultActionVisible]="false"
+		[templateHeader]="header"
+		[classRoot]="'app-dialog-extend'">
+		<form class="w-full pt-lg" [formGroup]="modelForm">
+			<app-block-info>
+				<div slotBlockTitle class="py-sm">Referral data for transfer :</div>
+
+				<div class="w-full">
+					<section class="transfer-block grid-form grid-cols-2 gap-form">
+						<div class="transfer-2">
+							<p>Transfer to</p>
+							<div class="input-choice flex items-start pt-2">
+								<app-input-radio
+									[control]="modelForm.controls.transferred_to"
+									(selectionChanged)="transferredSelectedChanges($event)"
+									[data]="transferData"
+									[isGrid]="true"
+									[classRoot]="'radio-input-box'"
+									[cssClass]="'py-2'"
+									[isSubscript]="false"
+									[isGridCols]="1"></app-input-radio>
+								<div class="input-area w-40">
+									<app-input-text [placeholder]="t('Input Text')"></app-input-text>
+									<app-input-text [placeholder]="t('Input Text')"></app-input-text>
+								</div>
+							</div>
+						</div>
+						<div class="O2-transfer">
+							<div class="flex">
+								<p class="w-1/3">O2 transfer</p>
+								<section class="grid grid-flow-col gap-x-4 justify-stretch">
+									<div class="flex">
+										<div class="w-32">
+											<app-input-text
+												[control]="modelForm.controls.o2_transfer_details"
+												[placeholder]="t('Input Text')"></app-input-text>
+										</div>
+									</div>
+									<div>
+										<app-input-radio
+											[control]="modelForm.controls.o2_transfer"
+											[data]="booleanData1"
+											[isGrid]="true"
+											[cssClass]="'mx-3 pt-3'"
+											[classRoot]="'radio-input-box'"
+											[isSubscript]="false"
+											[isGridCols]="2"></app-input-radio>
+									</div>
+								</section>
+							</div>
+
+							<div class="flex">
+								<p class="w-1/3">O2 therapy at ward</p>
+								<section class="grid grid-flow-col gap-x-4 justify-stretch">
+									<div class="flex">
+										<div class="w-32">
+											<app-input-text
+												[control]="modelForm.controls.o2_transfer_therapy_details"
+												[placeholder]="t('Input Text')"></app-input-text>
+										</div>
+									</div>
+									<div>
+										<app-input-radio
+											[control]="modelForm.controls.o2_transfer_therapy"
+											[data]="booleanData2"
+											[isGrid]="true"
+											[cssClass]="'mx-3 pt-3'"
+											[classRoot]="'radio-input-box'"
+											[isSubscript]="false"
+											[isGridCols]="2"></app-input-radio>
+									</div>
+								</section>
+							</div>
+						</div>
+					</section>
+
+					<section class="grid-form grid-cols-4 gap-form mt-4">
+						<app-select
+							[apiCall]="useStaffApi"
+							[control]="modelForm.controls.discharged_staff_uuid"
+							(selectionChanged)="dischargedSelectedChanges($event)"
+							[isAsyncData]="true"
+							[label]="'Discharged by'"
+							[placeholder]="'Discharged by'"
+							[isRequired]="true"
+							[isSearchable]="true"
+							class="w-full"></app-select>
+
+						<app-select
+							[control]="modelForm.controls.transfer_staff_uuid"
+							(selectionChanged)="transferSelectedChanges($event)"
+							[apiCall]="useStaffApi"
+							[isAsyncData]="true"
+							[label]="'Transfer by'"
+							[placeholder]="'Transfer by'"
+							[isRequired]="true"
+							[isSearchable]="true"
+							class="w-full"></app-select>
+
+						<app-select
+							[control]="modelForm.controls.attender_staff_uuid"
+							(selectionChanged)="attenderSelectedChanges($event)"
+							[apiCall]="useStaffApi"
+							[isAsyncData]="true"
+							[label]="'Attending staff'"
+							[placeholder]="'Attending staff'"
+							[isRequired]="true"
+							[isSearchable]="true"
+							class="w-full"></app-select>
+
+						<app-input-time
+							[control]="modelForm.controls.end_time"
+							[label]="'End Date'"
+							[placeholder]="'Select Time'"></app-input-time>
+					</section>
+
+					<section class="col-span-4" style="display: flex; justify-content: flex-end">
+						<app-button (clicked)="onSave()">
+							<span>{{ t("confirm") }}</span>
+						</app-button>
+					</section>
+				</div>
+			</app-block-info>
+		</form>
+
+		<ng-template #header>
+			<div class="flex items-start justify-between px-lg pt-lg">
+				<div class="flex items-center space-x-sm">
+					<div class="w-14 h-14 bg-[--status-blue-bg-light-50] rounded-full flex justify-center items-center">
+						<span class="w-10 h-10 bg-blue-100 rounded-full flex justify-center items-center">
+							<app-icon [icon]="'check'" [size]="'xl'" [classRoot]="'text-primary-default'"></app-icon>
+						</span>
+					</div>
+					<div>
+						<h5 class="text-h5 text-accent-800">Discharge</h5>
+						<p>Would you like to confirm the discharge?</p>
+					</div>
+				</div>
+				<app-button [color]="'accent'" [mat-dialog-close]="false" [size]="'md'" [variant]="'icon'">
+					<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+				</app-button>
+			</div>
+		</ng-template>
+	</app-modal>
+</ng-container>

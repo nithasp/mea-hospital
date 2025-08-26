@@ -1,0 +1,105 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'chart'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="isEdit ? t('edit_vital_sign'): t('add_vital_sign')"
+  >
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<form class="border-y border-hr pt-3 w-[400px]" [formGroup]="vitalSingsFormGroup">
+      <div class="flex">
+        <div class="flex-col flex">
+          <span class="text-accent-400 text-body3">{{t('date')}}</span>
+          <span class="text-bold text-accent-500">{{vitalSingsFormGroup.controls.date.value | formatDateTime: 'DD-MM-YYYY'}}</span>
+        </div>
+        <div class="ml-2 flex-col flex ">
+          <span class="text-accent-400 text-body3">{{t('time')}}</span>
+          <span class="text-bold text-accent-500">{{vitalSingsFormGroup.controls.time.value}}</span>
+        </div>
+      </div>
+      <div class="grid-form grid-cols-4 gap-form mt-2">
+        <app-input-text
+        [maskPattern]="'B{5}'"
+        [maskCustomPatterns]="maskPattern"
+        [classField]="'inc-dec-remover'"
+        [control]="vitalSingsFormGroup.controls.temp"
+        [label]="t('temp_degree')"
+        [placeholder]="t('temp_degree')"
+        ></app-input-text>
+			  <app-input-text
+        [maskPattern]="'B{3}'"
+        [maskCustomPatterns]="maskPattern"
+        [classField]="'inc-dec-remover'"
+        [control]="vitalSingsFormGroup.controls.pr"
+        [label]="t('pr_bpm')"
+        [placeholder]="t('pr_bpm')"
+        ></app-input-text>
+        <app-input-text
+        [classField]="'inc-dec-remover'"
+        [maskPattern]="'B{3}'"
+        [maskCustomPatterns]="maskPattern"
+        [control]="vitalSingsFormGroup.controls.rr"
+        [label]="t('rr_per_min')"
+        [placeholder]="t('rr_per_min')"
+        ></app-input-text>
+        <app-input-text
+        [classField]="'inc-dec-remover'"
+        [control]="vitalSingsFormGroup.controls.sp_o2"
+        [maskPattern]="'B{5}'"
+        [maskCustomPatterns]="maskPattern"
+        [label]="t('sp_o2_percent')"
+        [placeholder]="t('sp_o2_percent')"
+        ></app-input-text>
+        <app-input-text
+        [classField]="'inc-dec-remover'"
+        [maskPattern]="'B{5}'"
+        [maskCustomPatterns]="maskPattern"
+        [control]="vitalSingsFormGroup.controls.systolic"
+        [label]="t('systolic')"
+        [placeholder]="t('systolic')"
+        ></app-input-text>
+        <app-input-text
+        [classField]="'inc-dec-remover'"
+        [maskPattern]="'B{5}'"
+        [maskCustomPatterns]="maskPattern"
+        [control]="vitalSingsFormGroup.controls.diastolic"
+        [label]="t('diastolic')"
+        [placeholder]="t('diastolic')"
+        ></app-input-text>
+        <app-input-text
+        [maskPattern]="'B{2}'"
+        [maskCustomPatterns]="maskPattern"
+        [classField]="'inc-dec-remover'"
+        [control]="vitalSingsFormGroup.controls.pain_scale"
+        [label]="t('pain_scale')"
+        [placeholder]="t('pain_scale')"
+        ></app-input-text>
+			</div>
+		</form>
+	</ng-template>
+
+	<ng-template #footer>
+			<div class="flex gap-cta">
+        <ng-container *ngIf="isEdit else cancelButton;">
+          <app-button [isDisabled]="!data.isEditMode" (clicked)="deleteVitalSign()" color="warn">
+            <app-icon [icon]="'delete'"></app-icon>
+            <span>{{ t("delete") }}</span>
+          </app-button>
+        </ng-container>
+        <ng-template #cancelButton>
+          <app-button [mat-dialog-close]="false" type="button" color="accent">
+            <app-icon [icon]="'cancel'"></app-icon>
+            <span>{{ t("cancel") }}</span>
+          </app-button>
+        </ng-template>
+
+				<app-button [isDisabled]="!data.isEditMode" (clicked)="addVitalSigns()">
+					<app-icon [icon]="'save'"></app-icon>
+					<span>{{ t("save") }}</span>
+				</app-button>
+			</div>
+	</ng-template>
+</ng-container>

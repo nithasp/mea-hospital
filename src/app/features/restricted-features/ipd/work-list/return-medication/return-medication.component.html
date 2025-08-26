@@ -1,0 +1,64 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+    <div class="px-3 py-2 w-full flex flex-col gap-4 bg-white">
+      <div class="inline-flex items-center justify-between">
+        <app-page-filters [filterConfig]="filterConfigSearch" (filtersChanged)="handleFiltersSearch($event)"
+          (filtersReset)="pageFilterReset($event)"></app-page-filters>
+        <app-button elementId="print" [variant]="'stroked'" [size]="'md'" (clicked)="openPrintReturnMedication()">
+          <app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+          <span class="text-accent-500">{{ t('print') }}</span>
+        </app-button>
+      </div>
+
+      <app-card classRoot="card-table">
+        <app-generic-table [data]="returnMedicationList" [columns]="columns" [cellTemplate]="{action: actionTemplate}"
+          [elementId]="'return-medication-list'" [isResultItemCountVisible]="true" [length]="totalItems"
+          [pageIndex]="pageNumber - 1" [showColumnMenuFooter]="true" [isLoading]="isLoading"
+          [expansionTemplate]="returnedListTemplate" [isExpandable]="!isViewOnly" (pageChanged)="pageChanged($event)"
+          (expansionChanged)="onExpansionChange($event)">
+        </app-generic-table>
+
+        <ng-template #returnedListTemplate let-col="colDef" let-index="index" let-row>
+          <ng-container *ngIf="row.isViewed">
+            <app-generic-table
+              [cellTemplate]="{ returnedStatus: returnedStatusTemplate, action: returnedActionTemplate }"
+              [data]="row.returnedList" [columns]="subReturnMedicationColumns" [elementId]="'returned-medication-list'"
+              [isResultItemCountVisible]="true" [length]="row.returnedList.length" [isPaginationOnFrontEnd]="true"
+              [metaData]="row" (pageChanged)="returnedTablePageChanged($event, row)">
+            </app-generic-table>
+          </ng-container>
+        </ng-template>
+
+        <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+          <app-button customClass="w-20" [size]="'sm'"
+            *ngIf="!isViewOnly"
+            [isDisabled]="!row.dispensed || row.returned === row.dispensed || row.dispensed === 0"
+            (clicked)="onReturnMedicine(row)">
+            <app-icon [icon]="'pharmacy-return'" [size]="'sm'"></app-icon>
+            <span>{{ t("return") }}</span>
+          </app-button>
+        </ng-template>
+
+        <ng-template #returnedStatusTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip [size]="'md'" [status]="statusColor.get(row.returnedStatus)!"
+            [iconSuffix]="(row.returnedStatus === ReturnMedicationStatusEnum.REJECT || row.returnedStatus === ReturnMedicationStatusEnum.CANCELLED) ? 'info' : ''"
+            [iconSuffixMessage]="row.returnNotes ?? undefined" [isClickable]="false">
+            {{ row.returnedStatus }}
+          </app-chip>
+        </ng-template>
+
+        <ng-template #returnedActionTemplate let-col="colDef" let-index="index" let-row let-metaData="metaData">
+          <div *ngIf="row.returnedStatus === ReturnMedicationStatusEnum.PENDING" class="inline-flex items-center gap-1">
+            <app-button [size]="'sm'" [variant]="'stroked'" (clicked)="onReturnMedicine(metaData, row)">
+              <app-icon [icon]="'edit'"></app-icon>
+            </app-button>
+            <app-button [size]="'sm'" [variant]="'stroked'" [color]="'warn'"
+              (clicked)="cancelReturnMedicine(metaData, row)">
+              <app-icon [icon]="'cross'"></app-icon>
+            </app-button>
+          </div>
+        </ng-template>
+      </app-card>
+    </div>
+  </app-error-handler>
+</ng-container>

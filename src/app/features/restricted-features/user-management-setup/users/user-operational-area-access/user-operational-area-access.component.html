@@ -1,0 +1,77 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ userIdUlid ? t("View User") : t("Add User") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Users'), url: userIdUlid ? ['../..'] : ['..'] },
+						{ label: userIdUlid ? t('View User') : t('Add User') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<div class="mb-sm" slotPageSubHeader>
+				<ng-container *ngIf="userIdUlid && isViewMode; else stepper">
+					<app-tab-links [appearance]="'boxed'" [elementId]="'dep'" class="inline-flex">
+						<app-tab-link [link]="'../info'">
+							<span>{{ t("User Account Details") }}</span>
+						</app-tab-link>
+						<app-tab-link [link]="'../map-user-access'">
+							<span>{{ t("View Access For User") }}</span>
+						</app-tab-link>
+					</app-tab-links>
+				</ng-container>
+
+				<ng-template #stepper>
+					<div class="flex justify-center">
+						<app-stepper [steps]="stepperSteps"></app-stepper>
+					</div>
+				</ng-template>
+			</div>
+			<div class="flex flex-col gap-md">
+				<app-card [classRoot]="'flex flex-col'">
+					<app-block-info [isBlockContent]="false">
+						<div slotBlockTitle>{{ t("View Access For User") }}</div>
+						<div slotBlockCta *ngIf="isViewMode">
+							<!-- NOTE: Hiding for AV-3378 -->
+							<!-- <app-button (clicked)="openEditModal()" [variant]="'icon'">
+								<app-icon [icon]="'edit'"></app-icon>
+							</app-button> -->
+						</div>
+						<app-user-operational-area-access-block
+							[userIdUlid]="this.userIdUlid"
+							[isViewMode]="true"
+							[disableCheckbox]="disableCheckbox" />
+					</app-block-info>
+				</app-card>
+
+				<div class="actions flex justify-end gap-cta">
+					<ng-container *ngIf="!isViewMode">
+						<app-button [isDisabled]="isSaveInProcess" [routerLink]="['../..']" type="button" variant="basic">
+							<app-icon [icon]="'cancel'"></app-icon>
+							<span>{{ t("Cancel") }}</span>
+						</app-button>
+					</ng-container>
+					<ng-container *ngIf="isViewMode">
+						<app-button [routerLink]="['../info']" type="button">
+							<app-icon [icon]="'arrow-left'"></app-icon>
+							<span>{{ t("Back to Main Page") }}</span>
+						</app-button>
+					</ng-container>
+					<ng-container *ngIf="!isViewMode">
+						<app-button
+							(clicked)="attachOaAccessToUser()"
+							[isLoading]="isSaveInProcess"
+							[isDisabled]="isSaveInProcess"
+							type="button">
+							<span>{{ t("Save") }}</span>
+							<app-icon [icon]="'arrow-right'"></app-icon>
+						</app-button>
+					</ng-container>
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

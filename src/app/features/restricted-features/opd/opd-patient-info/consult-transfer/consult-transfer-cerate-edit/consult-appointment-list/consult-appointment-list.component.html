@@ -1,0 +1,60 @@
+<app-accordion [isMulti]="false">
+	<app-expansion-panel [expanded]="false" [styleClass]="'appoint-list'">
+		<div slotTitle>Patient's Appointment</div>
+		<div slotCta>
+			<div class="cta-group">
+				<app-tab-links [appearance]="'boxed'">
+					<app-tab-link [isActive]="true" link="link-1">
+						<span>List</span>
+					</app-tab-link>
+					<app-tab-link link="link-2">
+						<span>Celendar</span>
+					</app-tab-link>
+				</app-tab-links>
+			</div>
+		</div>
+		<div class="flex justify-between content-center mb-2">
+			<div class="flex items-center">
+				<app-page-filters
+					(filtersChanged)="handleFilters($event)"
+					[filterConfig]="filterConfig"
+					[filterFormData]="sessionFilterData"
+					(filtersEmpty)="isFilterEmpty = $event">
+				</app-page-filters>
+			</div>
+			<div class="card-cta">
+				<!-- ? download -->
+				<app-button [variant]="'stroked'" [size]="'sm'" [classRoot]="'mb-3 !bg-white'">
+					<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">Print All</span>
+				</app-button>
+			</div>
+		</div>
+		<!-- list ? -->
+		<app-generic-table
+			[cellTemplate]="{ action: viewActionTemplate }"
+			(pageChanged)="pageChanged($event)"
+			(sortChanged)="sortChanged($event)"
+			[columns]="columns"
+			[data]="AppointmentItemList"
+			[isFilterEmpty]="isFilterEmpty"
+			[isResultItemCountVisible]="true"
+			[isLoading]="isLoading"
+			[isRowHover]="true"
+			[length]="totalItems"
+			[pageIndex]="pageNumber - 1">
+		</app-generic-table>
+
+		<!-- list ? -->
+		<ng-template #viewActionTemplate let-col="colDef" let-index="index" let-row>
+			<div class="flex gap-2 items-center">
+				<app-button [color]="'primary'" [size]="'sm'">
+					<app-icon [icon]="'check-light'"></app-icon>
+				</app-button>
+				<app-button [color]="'accent'" [size]="'sm'">
+					<app-icon [icon]="'edit'"></app-icon>
+				</app-button>
+			</div>
+		</ng-template>
+	</app-expansion-panel>
+</app-accordion>

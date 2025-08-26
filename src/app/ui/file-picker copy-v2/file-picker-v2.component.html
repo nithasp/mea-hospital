@@ -1,0 +1,23 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<div [ngClass]="{ 'with-multiple': allowMultiple }" class="file-pond-wrapper">
+		<span
+			*ngIf="label"
+			class="block text-muted mb-xxs"
+			[ngClass]="{ 'text-warn-500': control.hasError('required') && control.touched }"
+			>{{ isRequired ? label + "*" : label }}</span
+		>
+		<file-pond
+			#fileUpload
+			(onaddfile)="onAddFile($event)"
+			(onprocessfile)="onFileProcessed($event)"
+			(onremovefile)="removeFileHandler($event)"
+			[files]="files"
+			[options]="pondOptions"
+			name="file"
+			[ngClass]="{ 'file-upload-error': control.hasError('required') && control.touched }">
+		</file-pond>
+		<mat-error *ngIf="control.hasError('required') && control.touched">{{
+			requiredFileErrorMessage || t("Requested document upload is required")
+		}}</mat-error>
+	</div>
+</ng-container>

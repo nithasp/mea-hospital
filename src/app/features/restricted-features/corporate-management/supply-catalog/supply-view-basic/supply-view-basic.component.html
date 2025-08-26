@@ -1,0 +1,60 @@
+<ng-container *transloco="let t; read: 'corpSupplyCatalog'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("basic_info") }}:</span>
+
+		<section class="col-span-2">
+			<span class="font-medium mx-2">{{ t("item_id") }}&nbsp;:</span>
+			<span>{{ basicViewModel.item_id }}</span>
+		</section>
+
+		<section class="flex">
+			<span class="font-medium mx-2 w-1/4">{{ t("item_name") }}&nbsp;:</span>
+			<span>{{ basicViewModel.item_name_english }}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("unit") }}&nbsp;:</span>
+			<span>{{ basicViewModel.dispensing_unit_english_obj.unit_english }}</span>
+		</section>
+
+		<section class="flex">
+			<span class="font-medium mx-2 w-1/4">{{ t("item_name_th") }}&nbsp;:</span>
+			<span>{{ basicViewModel.item_name_local | isEmpty }}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("unit_th") }}&nbsp;:</span>
+			<span>{{ basicViewModel.dispensing_unit_local_obj.unit_local | isEmpty }}</span>
+		</section>
+
+		<section class="flex">
+			<span class="font-medium mx-2">{{ t("default_quantity") }}&nbsp;:</span>
+			<span>{{ basicViewModel.default_quantity | isEmpty }}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("max_quantity") }}&nbsp;:</span>
+			<span>{{ basicViewModel.maximum_quantity | isEmpty }}</span>
+		</section>
+
+		<section class="col-span-2 flex items-center">
+			<span class="font-medium mx-2">{{ t("keyword") }}:</span>
+			<span>
+				<app-chip-set
+					[isClickable]="false"
+					[size]="'md'"
+					[list]="formatKeyWords(basicViewModel)"
+					[displayedChipCount]="getChipDisplayCount(basicViewModel.search_keyword)">
+				</app-chip-set>
+			</span>
+		</section>
+
+		<section>
+			<span class="font-medium mx-2 w-1/4">{{ t("instruction") }}&nbsp;:</span>
+			<span>{{ basicViewModel.instruction | isEmpty }}</span>
+		</section>
+		<section>
+			<span class="font-medium mx-2">{{ t("instruction_th") }}&nbsp;:</span>
+			<span>{{ basicViewModel.instruction_local | isEmpty }}</span>
+		</section>
+	</div>
+
+	<hr class="col-span-full gap-primary" />
+</ng-container>

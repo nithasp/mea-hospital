@@ -1,0 +1,136 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-block-info *ngIf="activeLanguage$ | async as activeLanguage" [isBlockContent]="false">
+    <div slotBlockTitle>{{ t('home_medication_order') }}</div>
+    <div class="px-2 py-4 bg-white">
+      <app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+        <div class="border rounded-xs border-accent-200 flex flex-col">
+          <div class="inline-flex items-center gap-2 px-2 py-1.5">
+            <app-button [classRoot]="'!px-0'" [variant]="'basic'" [status]="'danger'" [size]="'sm'">
+              <app-icon [icon]="'capsule-pill'" [size]="'xl'" [classRoot]="'mx-0.5'"></app-icon>
+            </app-button>
+            <span class="text-label2 text-accent-600">
+              {{ t('home_med') }}
+            </span>
+          </div>
+          <app-generic-table [noResultTemplate]="noResultTemplate" [data]="homeMedicationList" [columns]="columns"
+            [cellTemplate]="{
+          medicationName: medicationNameTemplate,
+          note: noteTemplate,
+          price: priceTemplate,
+          usageTemplate: prescriptionTemplate,
+          qty: qtyTemplate,
+          dur: durTemplate
+
+      }" [isFullBorder]="true" [elementId]="'home-medication-list'" [isResultItemCountVisible]="true"
+            [length]="totalItems" [pageIndex]="pageNumber - 1" [showColumnMenuFooter]="true" [isLoading]="isLoading"
+            [isRowHover]="true" [isPaginationOnFrontEnd]="true" (pageChanged)="pageChanged($event)">
+          </app-generic-table>
+
+          <ng-template #medicationNameTemplate let-col="colDef" let-index="index" let-row>
+            <div class="flex flex-col">
+              <p class="text-label3 text-accent-500">
+                {{ activeLanguage === TranslationLanguageEnum.ENGLISH ? row.drug_item_id?.item_name :
+                row.drug_item_id?.item_name_local }}
+              </p>
+              <p class="text-label4 text-primary-500">
+                {{ row.drug_item_id?.item_id }}
+              </p>
+            </div>
+          </ng-template>
+
+          <ng-template #prescriptionTemplate let-col="colDef" let-index="index" let-row>
+            <ng-container *ngFor="let prescription of row.prescription_item ?? []; let isLast = last">
+              <div class="inline-flex gap-2 items-center justify-between w-full px-2.5 h-9">
+                <app-chip-set [classRoot]="'mr-2'"
+                  [list]="(activeLanguage === TranslationLanguageEnum.ENGLISH ? [prescription.route_action_id?.action_name, (prescription.prescription_quantity + ' ' + prescription.prescription_code_id?.dispensing_unit_obj?.unit_english), prescription.frequency_id?.frequency_name, prescription.intake_text] :
+                  [prescription.route_action_id?.action_name_local, (prescription.prescription_quantity + ' ' + prescription.prescription_code_id?.dispensing_unit_obj?.unit_local), prescription.frequency_id?.frequency_name_local, prescription.intake_text_local]) | usageTemplateIconChips"
+                  [displayedChipCount]="4" [isClickable]="false" [size]="'md'" [isScrollChip]="true"
+                  scrollableChipWidth="300px"></app-chip-set>
+                <app-button [variant]="'icon'" [popoverTriggerFor]="popover" [popoverTriggerOn]="'hover'">
+                  <app-icon [icon]="'info'" [classRoot]="'text-primary-default'"></app-icon>
+                </app-button>
+              </div>
+              <hr class="w-full my-2" [class.hidden]="isLast">
+            </ng-container>
+            <app-popover #popover="popover" [classList]="'popover-radius-sm popover-dark-bg'">
+              <div class="flex flex-col gap-sm p-1">
+                <div class="flex gap-xxs">
+                  <app-icon [icon]="'status'" [classRoot]="'text-primary-default'"></app-icon>
+                  {{ t("indication") + " : " }}
+                </div>
+                <span class="ml-2">{{ (activeLanguage === TranslationLanguageEnum.ENGLISH ?
+                  row.drug_item_id?.indication : row.drug_item_id?.indication_local) | isEmpty }}</span>
+              </div>
+              <div class="flex flex-col gap-sm p-1">
+                <div class="flex gap-xxs">
+                  <app-icon [icon]="'status'" [classRoot]="'text-primary-default'"></app-icon>
+                  {{ t("special_note") + " : " }}
+                </div>
+                <span class="ml-2">{{ (activeLanguage === TranslationLanguageEnum.ENGLISH ?
+                  row.drug_item_id?.special_note : row.drug_item_id?.special_note_local) | isEmpty }}</span>
+              </div>
+            </app-popover>
+          </ng-template>
+
+          <ng-template #qtyTemplate let-col="colDef" let-index="index" let-row>
+            <ng-container *ngFor="let prescription of row.prescription_item ?? []; let isLast = last">
+              <div class="flex items-center h-9 px-2.5">
+                {{ prescription.medication_item_quantity | isEmpty }} {{ activeLanguage ===
+                TranslationLanguageEnum.ENGLISH ? prescription.prescription_code_id?.dispensing_unit_obj?.unit_english :
+                prescription.prescription_code_id?.dispensing_unit_obj?.unit_local }}
+              </div>
+              <hr class="w-full my-2" [class.hidden]="isLast">
+            </ng-container>
+          </ng-template>
+
+          <ng-template #durTemplate let-col="colDef" let-index="index" let-row>
+            <ng-container *ngFor="let prescription of row.prescription_item ?? []; let isLast = last">
+              <div class="flex items-center h-9 px-2.5">
+                {{ prescription.medication_item_duration | isEmpty }} {{ t('days') }}
+              </div>
+              <hr class="w-full my-2" [class.hidden]="isLast">
+            </ng-container>
+          </ng-template>
+
+          <ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+            <div class="flex items-center justify-center">
+              <app-note-popover [isOnlyView]="true" [notes]="row.note ?? ' '" [isShortcutRequired]="false"
+                [noteBtnVariant]="'basic'" [btnTextClass]="'hidden'" [noteDefaultClass]="''"
+                [isDisabled]="!(row.note ?? '').length" noteFilledIcon="note">
+              </app-note-popover>
+            </div>
+          </ng-template>
+
+          <ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+            <div class="inline-flex items-center justify-between w-full">
+              {{ row.price | formatPrice: undefined: true }}
+              <ng-container [ngSwitch]="row.pharmacy_status.name">
+                <ng-container *ngSwitchCase="OPDPharmacyStatusEnum.DISPENSE">
+                  <app-icon [classRoot]="'text-cyan-default'"
+                    [icon]="'check-circle'"></app-icon>
+                </ng-container>
+                <ng-container *ngSwitchCase="OPDPharmacyStatusEnum.CANCELED">
+                  <app-icon [classRoot]="'text-warn-default'"
+                    [icon]="'decline-status'"></app-icon>
+                </ng-container>
+                <ng-container *ngSwitchCase="OPDPharmacyStatusEnum.RETURN">
+                  <app-icon [classRoot]="'text-warn-default'"
+                    [icon]="'decline-status'"></app-icon>
+                </ng-container>
+                <ng-container *ngSwitchDefault>
+                  <app-icon [classRoot]="'text-yellow-default'"
+                    [icon]="'order-pending'"></app-icon>
+                </ng-container>
+              </ng-container>
+            </div>
+          </ng-template>
+        </div>
+      </app-error-handler>
+    </div>
+  </app-block-info>
+
+  <ng-template #noResultTemplate>
+    <app-block-empty [isDefault]="false" [title]="t('no_order_placed_for_this_visit')" [description]="' '">
+    </app-block-empty>
+  </ng-template>
+</ng-container>

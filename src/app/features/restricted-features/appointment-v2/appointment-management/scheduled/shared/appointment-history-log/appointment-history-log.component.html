@@ -1,0 +1,77 @@
+<ng-container *transloco="let t; read: 'appointmentManagement'">
+	<app-drawer #appointmentHistoryLog [classRoot]="'!w-[40%]'" [isDrawerHeader]="false" [isAutoFocus]="false">
+		<div class="flex justify-between items-center h-10 gap-xs py-2 px-4 bg-primary-highlight">
+			<div>
+				<div class="flex items-center gap-xs">
+					<app-button [variant]="'icon'" [color]="'primary'" [size]="'md'">
+						<app-icon [icon]="'history'"></app-icon>
+					</app-button>
+					<p class="text-h7 text-primary-default">{{ t("history_log") }}</p>
+				</div>
+			</div>
+			<div>
+				<app-button [variant]="'icon'" [color]="'primary'" [size]="'md'" (clicked)="toggleDrawer()">
+					<app-icon [icon]="'cross'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+
+    
+      <div class="px-2 !h-[95vh] overflow-scroll">
+        <ng-container *ngIf="!isLoading; else loaderTemplate">
+          <div class="timeline-root" *ngIf="historyLogList?.length; else defaultNoResultTpl">
+            <div class="timeline-line"></div>
+            <div class="timeline-list">
+              <div class="timeline-item" *ngFor="let eachList of historyLogList">
+                <div class="flex items-start gap-xs relative">
+                  <span class="timeline-dot"></span>
+                  <app-accordion class="w-full">
+                    <app-expansion-panel
+                      [classRoot]="'border-none'"
+                      [toggleButtonVariant]="'basic'"
+                      [toggleButtonColor]="'primary'"
+                      [toggleButtonSize]="'sm'"
+                      [expanded]="false"
+                      (opened)="eachList.panelExpanded = $event">
+                      <div slotTitle>
+                        <p class="text-label3" [ngClass]="eachList.panelExpanded ? 'text-primary-900' : 'text-accent-500'">
+                          {{ eachList.title }}
+                        </p>
+                      </div>
+                      <div class="rounded-xs border-dashed border border-accent-300 py-3 px-2">
+                        <div class="grid grid-row-2 gap-2">
+                          <div class="grid grid-cols-2 gap-2">
+                            <span class="text-label3 text-primary-900">{{t('reschedule_from')}}</span>
+                            <div class="text-label3 flex gap-2">
+                              <span>{{eachList.columns[0].value.previous_schedule_date}} {{eachList.columns[0].value.previous_start_time}}</span>
+                              <span class="text-muted"> to </span>
+                              <span>{{eachList.columns[0].value.current_schedule_date}} {{eachList.columns[0].value.current_start_time}} </span>
+                            </div>
+                          </div>
+                          <div class="grid grid-cols-2 gap-2">
+                            <span class="text-label3 text-primary-900">{{t('reason')}}</span>
+                            <span class="text-label3">{{eachList.columns[0].value.reason}}</span>
+                          </div>
+                        </div>
+                      
+                    </div>
+                    </app-expansion-panel>
+                  </app-accordion>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <ng-template #defaultNoResultTpl>
+          <ng-container>
+            <app-block-empty icon="warning"></app-block-empty>
+          </ng-container>
+        </ng-template>
+  
+      </div>
+		
+    <ng-template #loaderTemplate>
+      <app-loader-content [isLoading]="true"></app-loader-content>
+    </ng-template>
+	</app-drawer>
+</ng-container>

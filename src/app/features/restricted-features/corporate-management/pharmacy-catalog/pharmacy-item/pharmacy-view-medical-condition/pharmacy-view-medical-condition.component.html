@@ -1,0 +1,70 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<div class="form-view-drawer">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("medical_condition") }}:</span>
+
+		<section class="col-span-2 flex items-center">
+			<div class="flex items-center w-1/2">
+				<span class="font-medium mx-2">{{ t("child") }}&nbsp;:</span>
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusIcon]="'status'"
+					[activeStatusIconShow]="true"
+					[activeStatusText]="viewModalData.child_status === 'Y' ? t('on') : t('off')"
+					[activeStatus]="viewModalData.child_status === 'Y' ? statusEnum.active : statusEnum.inactive"
+					[isClickable]="false">
+				</app-chip-status>
+
+				&nbsp;
+				<span
+					>{{
+						viewModalData.child_min_age ? viewModalData.child_min_age +' '+ viewModalData.child_min_age_unit_obj.name +" - " + viewModalData.child_max_age : "-"
+					}}
+					&nbsp; {{ viewModalData.child_max_age_unit_obj ? viewModalData.child_max_age_unit_obj.name : "-" }}</span
+				>
+			</div>
+
+			<div class="flex items-center w-1/2">
+				<span class="font-medium mx-2">{{ t("sex") }}&nbsp;:</span>
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusIcon]="'status'"
+					[activeStatusIconShow]="true"
+					[activeStatusText]="viewModalData.sex_status === 'Y' ? t('on') : t('off')"
+					[activeStatus]="viewModalData.sex_status === 'Y' ? statusEnum.active : statusEnum.inactive"
+					[isClickable]="false">
+				</app-chip-status>
+
+				&nbsp;
+				<span>{{ viewModalData.sex === 1 ? t("female") : t("male") }}</span>
+			</div>
+		</section>
+
+		<section class="col-span-2 flex items-center">
+			<div class="flex items-center w-1/2">
+				<span class="font-medium mx-2">{{ t("pregnancy_and_lactation") }}&nbsp;:</span>
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusIcon]="'status'"
+					[activeStatusIconShow]="true"
+					[activeStatusText]="viewModalData.pregnancy_and_lactation_status === 'Y' ? t('on') : t('off')"
+					[activeStatus]="
+						viewModalData.pregnancy_and_lactation_status === 'Y' ? statusEnum.active : statusEnum.inactive
+					"
+					[isClickable]="false">
+				</app-chip-status>
+			</div>
+
+			<div class="flex items-center w-1/2">
+				<span class="font-medium mx-2">{{ t("g6pd") }}&nbsp;:</span>
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusIcon]="'status'"
+					[activeStatusIconShow]="true"
+					[activeStatusText]="viewModalData.g6pd_status === 'Y' ? t('on') : t('off')"
+					[activeStatus]="viewModalData.g6pd_status === 'Y' ? statusEnum.active : statusEnum.inactive"
+					[isClickable]="false">
+				</app-chip-status>
+			</div>
+		</section>
+	</div>
+</ng-container>

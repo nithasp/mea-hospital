@@ -1,0 +1,45 @@
+<div class="py-2 px-4 flex items-center justify-between bg-card" *transloco="let t; read: 'opd'">
+	<div class="flex items-center gap-x-base">
+		<span class="text-body3 font-medium">
+			{{ isConsultationTransfer ? t("Consult Note") : t("Appointment Note") }} :
+		</span>
+		<div class="basis-1/5">
+			<div
+				class="text-ellipsis line-clamp-1"
+				[innerHTML]="visitDetail?.visitNote | isEmpty"
+				[popoverTriggerFor]="visitNotePopover"
+				popoverTriggerOn="hover"></div>
+			<app-popover
+				#visitNotePopover="popover"
+				[focusTrapAutoCaptureEnabled]="false"
+				[fixedWidth]="250"
+				[position]="['below', 'center']">
+				<div [innerHTML]="visitDetail?.visitNote | isEmpty"></div>
+			</app-popover>
+		</div>
+		<app-button [size]="'sm'" [variant]="'stroked'" [strokedInverse]="true" (clicked)="openAppointmentNoteDialog()">
+			<app-icon [icon]="'note'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+			<span class="text-primary-default">{{ t("Show All") }}</span>
+		</app-button>
+	</div>
+	<div>
+		<app-button
+			[size]="'sm'"
+			[status]="'cyan'"
+			[matMenuTriggerFor]="menu"
+			*ngIf="
+				currentStaffType === opdStaffTypeEnum.NURSE &&
+				visitDetail.visitStatusValue !== opdVisitStatusEnum.DOCTOR_CHECKED_IN
+			">
+			<span>{{ t("Send to Doctor") }}</span>
+		</app-button>
+
+		<mat-menu #menu="matMenu" class="queue-select-menu text-accent-800">
+			<app-forward-to-doctor
+				[selectedDoctor]="visitDetail?.doctor?.idUlid"
+				[visitId]="visitId"
+				[organizationId]="organizationId"
+				(doctorSelected)="onDoctorSelected($event)"></app-forward-to-doctor>
+		</mat-menu>
+	</div>
+</div>

@@ -1,0 +1,62 @@
+.app-layout {
+	@apply grid grid-cols-[auto_1fr];
+	height: var(--layout-height);
+}
+
+.app-main {
+	@apply grid grid-rows-[1fr_auto] overflow-auto;
+}
+
+.app-content {
+	@apply overflow-auto;
+}
+
+.app-footer {
+	@apply flex justify-between items-center px-md border-t;
+	@apply bg-card border-hr;
+	height: var(--footer-height);
+}
+
+.header-nav {
+	@apply flex items-center gap-xxs;
+
+	li {
+		@apply relative inline-flex;
+
+		app-button {
+			@apply inline-flex;
+		}
+
+		// &::before {
+		// 	@apply content-blank w-px h-4 absolute left-0 top-base bg-hr;
+		// }
+
+		// &:first-of-type {
+		// 	@apply pl-0;
+
+		// 	&::before {
+		// 		@apply hidden;
+		// 	}
+		// }
+	}
+}
+
+// [route loader]
+.route-loader {
+	@apply h-full;
+	@apply bg-background;
+
+	.loader-text {
+		@apply m-0;
+	}
+}
+
+.custom-calendar-footer {
+	@apply hidden;
+}
+
+.mat-datepicker-content {
+	.custom-calendar-footer {
+		@apply block;
+	}
+}

@@ -1,0 +1,30 @@
+.report-items-list {
+	width: 65vw;
+}
+
+.header-items {
+	font-size: 12px;
+
+	.items {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+}
+
+.data-block-items {
+	height: 480px;
+	overflow-y: auto;
+}
+
+table {
+	width: 100%;
+}
+
+.table-data-row {
+	height: 32px !important;
+}
+
+.mat-column-Result {
+	border-left: 1px solid #4b4b4b;
+}

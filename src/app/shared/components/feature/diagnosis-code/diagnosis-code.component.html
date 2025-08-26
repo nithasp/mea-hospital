@@ -1,0 +1,63 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<div class="mt-4">
+		<div class="group-control-root--mass-add">
+			<div class="flex gap-form">
+				<app-select
+					class="w-1/2"
+					[isSetDefaultValue]="true"
+					(selectionChanged)="parentSelectedChanges($event)"
+					[isAsyncData]="true"
+					[defaultSelectionValue]="medicalCode.medicalCodeParentId ?? ''"
+					[isV2Apis]="true"
+					[excludeSelectedItems]="true"
+					[excludeItems]="medicalCode.excludeItems"
+					[pageConfigV2]="medicalCodeParent"
+					[apiCallV2]="medicalCodeParentApi"
+					[label]="t('medical_code_list')"
+					[placeholder]="t('medical_code_list')"
+					[isSearchable]="true"
+					[optionTemplateRef]="optionTemplateRef">
+					<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+						<div class="flex flex-col my-1">
+							<span class="text-body3">{{ item.value }}</span>
+							<span class="text-primary-500 text-bold text-body4">{{ item?.data.code_name }}</span>
+						</div>
+					</ng-template>
+				</app-select>
+				<app-select
+					#medicalCodeChildTemp
+					class="w-1/2"
+					[isSetDefaultValue]="true"
+					[defaultSelectionValue]="medicalCode.medicalCodeChildId ?? []"
+					[isDisabled]="medicalCode.medicalCodeParentId === null"
+					[isAsyncData]="true"
+					[isV2Apis]="true"
+					(selectionChanged)="childSelectedChanges($event)"
+					[pageConfigV2]="medicalCode.medicalCodeChild"
+					[apiCallV2]="medicalCodeChildApi"
+					[isMultiple]="true"
+					[showInlineChip]="true"
+					[showMultiLabelName]="false"
+					[showSubscriptChip]="false"
+					[label]="t('medical_code_list_child')"
+					[placeholder]="t('medical_code_list_child')"
+					[isSearchable]="true"
+					[optionTemplateRef]="childOptionTemplateRef">
+					<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #childOptionTemplateRef>
+						<div class="flex flex-col my-1">
+							<span class="text-body3">{{ item?.data.code_id }}</span>
+							<span class="text-primary-500 text-bold text-body4">{{ item?.data.english_name }}</span>
+						</div>
+					</ng-template>
+				</app-select>
+				<ng-container *ngIf="isShowRemove">
+					<app-button [variant]="'icon'" [size]="'sm'" (clicked)="removeMedcialCode()">
+						<app-icon [icon]="'cross'" [size]="'sm'"></app-icon>
+					</app-button>
+				</ng-container>
+
+				<ng-template> </ng-template>
+			</div>
+		</div>
+	</div>
+</ng-container>

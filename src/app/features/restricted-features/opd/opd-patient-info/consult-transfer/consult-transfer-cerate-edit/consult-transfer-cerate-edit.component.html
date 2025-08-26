@@ -1,0 +1,56 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-container>
+		<app-card class="ml-2">
+			<app-block-info>
+				<div slotBlockTitle class="flex w-full justify-between items-center">
+					<span *ngIf="!isEdit; else editTemplate">{{ t("consult_transfer_admit") }}</span>
+					<ng-template #editTemplate>
+						<span>{{ t("consultation_details") }}</span>
+					</ng-template>
+				</div>
+				<section class="grid grid-cols-3 gap-form">
+					<app-input-radio
+						[control]="consultSameVisitForm.controls.consult_transfer_admit_type"
+						(selectionChanged)="typeChanges($event)"
+						[isDisabled]="isEdit && typeStr === 'Transfer'"
+						[label]="t('type')"
+						[data]="typeData"></app-input-radio>
+					<!-- <section class="col-span-2">
+						<app-input-radio
+							*ngIf="typeStr === 'Consult'"
+							[label]="t('consultation_type')"
+							(selectionChanged)="consultationTypeChanges($event)"
+							[control]="consultSameVisitForm.controls.consultation_type"
+							[data]="consultationType"></app-input-radio>
+					</section> -->
+				</section>
+				<app-consult-same-visit-create-edit
+					*ngIf="typeStr === 'Consult'"
+					[facilityResourceType]="facilityResourceType"
+					[stationType]="stationType"
+					[priorityData]="priorityData"
+					[consultSameVisitForm]="consultSameVisitForm"
+					[consultType]="typeStr.toLowerCase()"
+					[consultTypeEnum]="consultationType"
+					[consultationTypeName]="consultationTypeName"
+					[organizationId]="organizationId"
+					[physicalTherapistReason]="physicalTherapistReason"
+					(addMoreEmitting)="addMoreInConsultForm()"
+					(updateClicking)="updateInConsultForm()"></app-consult-same-visit-create-edit>
+				<app-consult-transfer-type-create-edit
+					*ngIf="typeStr === 'Transfer'"
+					[facilityResourceType]="facilityResourceType"
+					[stationType]="stationType"
+					[priorityData]="priorityData"
+					[consultSameVisitForm]="consultTransferTypeForm"
+					[consultationTypeName]="consultationTypeName"
+					[consultType]="typeStr.toLowerCase()"
+					[organizationId]="organizationId"
+					[physicalTherapistReason]="physicalTherapistReason"
+					(addMoreEmitting)="addMoreInTransferForm()"
+					(updateClicking)="updateInTransferForm()"></app-consult-transfer-type-create-edit>
+				<!-- <app-update-at-info-v2 [updatedAt]="updatedAt" [updatedBy]="updatedByName"> </app-update-at-info-v2> -->
+			</app-block-info>
+		</app-card>
+	</ng-container>
+</ng-container>

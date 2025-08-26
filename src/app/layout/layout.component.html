@@ -1,0 +1,20 @@
+<div class="app-layout">
+	<app-sidenav class="overflow-auto"></app-sidenav>
+	<main class="app-main">
+		<!-- <app-header>Header</app-header> -->
+		<section class="app-content">
+			<router-outlet *ngIf="!loadingRouteConfig && !isDefaultURLLoading; else loader"></router-outlet>
+		</section>
+		<!-- <app-footer></app-footer> -->
+	</main>
+</div>
+<app-manage-forms-drawer></app-manage-forms-drawer>
+<app-patient-drawer></app-patient-drawer>
+
+<ng-template #loader>
+	<div class="loader-wrapper route-loader">
+		<div class="loader-text">
+			Loading <span class="d">.</span><span class="d d-2">.</span><span class="d d-3">.</span>
+		</div>
+	</div>
+</ng-template>

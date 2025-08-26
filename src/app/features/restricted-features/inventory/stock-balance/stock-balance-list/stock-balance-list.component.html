@@ -1,0 +1,129 @@
+<ng-container *transloco="let t; read: 'inventoryStockBalance'">
+  <app-error-handler (reloadPage)="onPageReload()" [errorHandlerConfig]="errorHandlerConfig">
+    <app-block-info [classRoot]="'w-full'" [contentClass]="'bg-white flex flex-col gap-4'">
+      <div slotBlockTitle>
+        <span>{{ tabSentence | async }}</span>
+      </div>
+
+      <div class="inline-flex items-center justify-between w-full">
+        <div class="inline-flex gap-2 items-center">
+          <app-page-filters [filterConfig]="filterConfigSearch" (filtersChanged)="handleFiltersSearch($event)"
+            (filtersReset)="pageFilterReset($event)"></app-page-filters>
+          <ng-container *ngIf="filtersComboList$ | async as filtersComboList">
+            <app-filters-combo [filtersConfig]="filtersComboList" [filtersReset]="resetBtnFilter.value"
+              (filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+          </ng-container>
+          <app-input-slide-toggle [size]="'md'" [control]="showActiveItemsControl"
+            (toggleChange)="showActiveItemToggle()" [title]="t('active_status_only')">
+          </app-input-slide-toggle>
+        </div>
+        <div class="inline-flex gap-2 items-center">
+          <app-button [color]="'accent'" [size]="'md'" (clicked)="onExcelExport()" [isDisabled]="isDataExporting || !isEnumDataLoaded || !stockOverviewLoaded || isLoading"
+          [isLoading]="isDataExporting">
+            <app-icon [icon]="'excel'" [size]="'sm'"></app-icon>
+          </app-button>
+          <app-button elementId="add-new" [color]="'accent'" [size]="'md'" (clicked)="onAdd()">
+            <app-icon [icon]="'add-new'" [size]="'sm'"></app-icon>
+            <span class="text-accent-500">{{ t('add_item') }}</span>
+          </app-button>
+        </div>
+      </div>
+      
+      <div class="inline-flex gap-2 items-center" *ngIf="selectedRows.length">
+        <app-button [color]="'primary'" *ngIf="stockTypeName !== stockTypeEnumData.MAIN" [size]="'sm'">
+          <span class="text-label3">{{ t('create_tr') }}</span>
+        </app-button>
+        <app-button [status]="'cyan'"
+          *ngIf="stockTypeName === stockTypeEnumData.MAIN || (stockTypeName === stockTypeEnumData.SUB && stockDetail?.purchase_request)"
+          [size]="'sm'">
+          <span class="text-label3">{{ t('create_pr') }}</span>
+        </app-button>
+        <app-flag [icon]="'info'" [isBold]="false" [status]="'info'" [title]="t('create_pr_tr_flag')"></app-flag>
+      
+      </div>
+
+      <app-card classRoot="card-table">
+        <app-generic-table 
+          [data]="stockBalanceItemList"
+          [columns]="modifiedColumns"
+          [elementId]="'stock-balance-list'"
+          [isResultItemCountVisible]="true"
+          [length]="totalItems" 
+          [pageIndex]="pageNumber - 1"
+          [showColumnMenuFooter]="true"
+          [isRowSelectable]="true"
+          [isRowClickDisabled]="true"
+          (rowSelectionChanged)="getAllRowsSelected($event)"
+          [columnHideable]="true"
+				  [showColumnMenuHeader]="true"
+          [columnMenuHeaderText]="t('customize_table')"
+          [showToolbar]="true"
+				  [columnPinnable]="false"
+				  [columnChangeType]="'submit'"
+          [isLoading]="isLoading" 
+          (pageChanged)="pageChanged($event)">
+        </app-generic-table>
+
+        <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+          <div class="inline-flex items-center">
+            <app-button [variant]="'flat'" [color]="'primary'" [size]="'sm'" (clicked)="viewStockBalance(row.id)">
+					      <span>{{ t("view") }}</span>
+				    </app-button>
+            <app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+              <app-icon [icon]="'more'"></app-icon>
+            </app-button>
+            <mat-menu #menuOptions="matMenu">
+              <app-button [variant]="'menuItem'" (clicked)="editStockBalance(row.id)">
+                <app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+                <span class="text-accent-500 text-label3">{{ t('edit') }}</span>
+              </app-button>
+            </mat-menu>
+          </div>
+        </ng-template>
+
+        <ng-template #batchNumberTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip-set 
+            [popoverTriggerFor]="batchPopover" 
+            [popoverTriggerDisabled]="!row.batch_no_details?.length"
+            [popoverTriggerOn]="'hover'" 
+            [list]="formatBatchChipSet(row.batch_no_details)"
+            [displayedChipCount]="2">
+          </app-chip-set>
+
+          <app-popover #batchPopover="popover" [isCustomHTML]="true" [panelClass]="'hide-arrow'">
+            <div class="bg-accent-600 px-2 py-1.5 rounded-xxs">
+              <ul class='marker:text-green list-outside list-disc ml-6 marker:text-primary-default text-white'>
+                <li *ngFor="let batch of row.batch_no_details">
+                  {{ batch.batch_no }} : {{t('expire_date')}} {{ batch.expiry_date }} / {{t('remain_qty')}} {{ batch.remaining_qty }}
+                </li>
+              </ul>
+            </div>
+          </app-popover>
+        
+        </ng-template>
+
+        <ng-template #minMaxTemplate let-col="colDef" let-index="index" let-row>
+          <div>
+            <span [ngClass]="{'text-warn-default': row.stock_remaining_quantity < row.min_stock_level}">{{row.min_stock_level}}</span> /
+            <span [ngClass]="{'text-warn-default': row.stock_remaining_quantity > row.max_stock_level}">{{row.max_stock_level}}</span>
+          </div>
+        </ng-template>
+
+        <ng-template #reorderTemplate let-col="colDef" let-index="index" let-row>
+          <div>
+            <span [ngClass]="{'text-warn-default': row.stock_remaining_quantity < row.reorder_stock_level}">{{row.reorder_stock_level}}</span>
+          </div>
+        </ng-template>
+
+        <ng-template #activeStatusTemplate let-col="colDef" let-index="index" let-row>
+          <app-chip-status [activeStatusText]="row.is_active ? 'Active' : 'Inactive'"
+            [activeStatus]="row.is_active ? statusEnum.active : statusEnum.inactive" [isClickable]="false"></app-chip-status>
+        </ng-template>
+
+        
+      </app-card>
+    </app-block-info>
+  </app-error-handler>
+
+</ng-container>
+

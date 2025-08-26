@@ -1,0 +1,55 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <app-modal [isLoading]="isLoading" [title]="t('view_note')" [templateFooter]="footer">
+    <app-card [classRoot]="'min-h-[220px]'">
+      <mat-tab-group *ngIf="!isLoading else loaderTemplate" appearance="box" animationDuration="0">
+        <mat-tab *ngFor="let tab of tabs" [label]="t(tab.label)">
+          <div class="grid grid-cols-3 gap-2">
+            <div class="flex flex-col gap-2">
+              <div class="bg-accent-100 px-4 py-1">
+                <h3 class="text-h7 text-primary-900">{{ t(OpdOrRequestOperationEnum.PRE_OP) + ' : ' }}</h3>
+              </div>
+              <div *ngIf="tab.stage.get(OpdOrRequestOperationEnum.PRE_OP) as stageValue; else nonFileUploaderTemplate"
+                class="image-preview-container">
+                <app-file-upload-pdf-image [isShowFileUploader]="false" [imageFiles]="stageValue ?? []"
+                  [nonFileUploaderTemp]="nonFileUploaderTemplate"></app-file-upload-pdf-image>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <div class="bg-accent-100 px-4 py-1">
+                <h3 class="text-h7 text-primary-900">{{ t(OpdOrRequestOperationEnum.INTRA_OP) + ' : ' }}</h3>
+              </div>
+              <div *ngIf="tab.stage.get(OpdOrRequestOperationEnum.INTRA_OP) as stageValue; else nonFileUploaderTemplate"
+                class="image-preview-container">
+                <app-file-upload-pdf-image [isShowFileUploader]="false" [imageFiles]="stageValue ?? []"
+                  [nonFileUploaderTemp]="nonFileUploaderTemplate"></app-file-upload-pdf-image>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2" *ngIf="tab.label !== TabLabelEnum.NURSE_NOTE">
+              <div class="bg-accent-100 px-4 py-1">
+                <h3 class="text-h7 text-primary-900">{{ t(OpdOrRequestOperationEnum.POST_OP) + ' : ' }}</h3>
+              </div>
+              <div *ngIf="tab.stage.get(OpdOrRequestOperationEnum.POST_OP) as stageValue; else nonFileUploaderTemplate"
+                class="image-preview-container">
+                <app-file-upload-pdf-image [isShowFileUploader]="false" [imageFiles]="stageValue ?? []"
+                  [nonFileUploaderTemp]="nonFileUploaderTemplate"></app-file-upload-pdf-image>
+              </div>
+            </div>
+          </div>
+
+        </mat-tab>
+      </mat-tab-group>
+    </app-card>
+  </app-modal>
+  <ng-template #footer>
+    <app-update-at-info-v2 [updatedAt]="updatedAt" [updatedBy]="updatedBy">
+    </app-update-at-info-v2>
+  </ng-template>
+
+  <ng-template #nonFileUploaderTemplate>
+    <p>{{ t('no_uploaded_file') }}</p>
+  </ng-template>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" [color]="'primary'" [classRoot]="'h-40'"></app-loader-content>
+  </ng-template>
+</ng-container>

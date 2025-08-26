@@ -1,0 +1,1353 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<app-block-info class="intra-operation-form" *ngIf="baseDetailIntraFormControl?.controls as control">
+		<div slotBlockTitle class="py-sm">Intra-Operation:</div>
+		<div slotBlockCta>
+			<!-- <app-button class="pt-1" [color]="'accent'" [size]="'sm'">
+      <app-icon [icon]="'print'"></app-icon>
+      <span>{{ t("print") }}</span>
+    </app-button> -->
+		</div>
+		<section class="pb-2">
+			<div class="flex">
+				<span class="text-primary-900 pt-2">{{ t("Pre-induction assessment") }} :</span>
+				<div class="px-2">
+					<app-input-radio
+						[data]="booleanData"
+						[control]="baseDetailIntraFormControl.controls.pre_induction_assignment"
+						[classRoot]="'radio-input-box'"
+						[isSubscript]="false"></app-input-radio>
+				</div>
+			</div>
+		</section>
+		<section class="pb-2">
+			<div class="flex">
+				<app-input-checkbox
+					[control]="baseDetailIntraFormControl.controls.sim_pre_induction_bp"
+					[classRoot]="'radio-checkbox pr-2 pt-1'"
+					[color]="'primary'"
+					[isChecked]="false"
+					[label]="'BP'"></app-input-checkbox>
+				<app-input-checkbox
+					[control]="baseDetailIntraFormControl.controls.sim_pre_induction_pr"
+					[classRoot]="'radio-checkbox pr-2 pt-1'"
+					[color]="'primary'"
+					[isChecked]="false"
+					[label]="'PR'"></app-input-checkbox>
+				<app-input-checkbox
+					[control]="baseDetailIntraFormControl.controls.sim_pre_induction_gcs"
+					[classRoot]="'radio-checkbox pr-2 pt-1'"
+					[color]="'primary'"
+					[isChecked]="false"
+					[label]="'GCS'"></app-input-checkbox>
+				<app-input-checkbox
+					[control]="baseDetailIntraFormControl.controls.sim_pre_induction_labs"
+					[classRoot]="'radio-checkbox pr-2 pt-1'"
+					[color]="'primary'"
+					[isChecked]="false"
+					[label]="'Labs'"></app-input-checkbox>
+				<app-input-checkbox
+					[control]="baseDetailIntraFormControl.controls.sim_pre_induction_other"
+					[classRoot]="'radio-checkbox pr-2 pt-1'"
+					[color]="'primary'"
+					[isChecked]="false"
+					[label]="'Other'"></app-input-checkbox>
+				<app-input-text
+					[control]="baseDetailIntraFormControl.controls.pre_induction_assignment_changes_description"
+					[label]="t('Other')"
+					[placeholder]="t('Input Other')"></app-input-text>
+			</div>
+		</section>
+		<section class="pb-2">
+			<app-input-text
+				[control]="baseDetailIntraFormControl.controls.last_oral_intake"
+				[label]="t('Last oral intake')"
+				[placeholder]="t('Input Last oral intake')"></app-input-text>
+		</section>
+		<section class="pb-2">
+			<app-input-textarea
+				[control]="baseDetailIntraFormControl.controls.problems"
+				[label]="'Problems'"
+				[placeholder]="'Input Problems '"></app-input-textarea>
+		</section>
+		<section class="pt-2">
+			<app-accordion>
+				<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+					<div slotTitle class="text-blue-900 font-semibold">Pre-Medication</div>
+					<div class="pt-2">
+						<app-input-textarea
+							[control]="baseDetailIntraFormControl.controls.pre_medication"
+							[label]="'Pre-Medication'"
+							[placeholder]="'Input Text '"></app-input-textarea>
+					</div>
+					<hr />
+					<div class="pt-2">
+						<span class="text-primary-900">{{ t("Effect :") }}</span>
+					</div>
+					<div>
+						<app-input-radio
+							[control]="baseDetailIntraFormControl.controls.effect"
+							[data]="effectData"
+							[classRoot]="'radio-input-box'"
+							[isSubscript]="false"></app-input-radio>
+					</div>
+				</app-expansion-panel>
+			</app-accordion>
+		</section>
+
+		<section class="pt-2">
+			<app-accordion>
+				<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+					<div slotTitle class="text-blue-900 font-semibold">Agents</div>
+					<div class="pt-2">
+						<app-input-textarea
+							[control]="baseDetailIntraFormControl.controls.agents"
+							[label]="'Agent'"
+							[placeholder]="'Input agent'"></app-input-textarea>
+					</div>
+				</app-expansion-panel>
+			</app-accordion>
+		</section>
+
+		<section class="pt-2">
+			<app-accordion>
+				<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+					<div slotTitle class="text-blue-900 font-semibold">Vital Sign : Input</div>
+					<div class="pt-2">
+						<app-vital-sign-input-table
+							[data]="
+								baseDetailIntraFormControl.controls.vital_sign.value | mapVitalSignDataToInputTable
+							"></app-vital-sign-input-table>
+					</div>
+				</app-expansion-panel>
+			</app-accordion>
+		</section>
+
+		<section class="pt-2">
+			<app-accordion>
+				<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+					<div slotTitle class="flex flex-row justify-between w-full items-center">
+						<span class="text-blue-900 font-semibold text-base">Monitoring</span>
+						<app-button [size]="'md'" [status]="'white'" (clicked)="addMonitoringTableTimeSlot()">
+							<app-icon class="text-primary-default" [icon]="'add-new'"></app-icon>
+							<span>Add Time slot</span>
+						</app-button>
+					</div>
+					<div class="pt-2">
+						<app-intake-and-output-input-table
+							[data]="
+								control.intake_monitoring.value
+									| mapMonitoringDataToIntakeAndOutputInputTable : control.output_monitoring.value
+							"></app-intake-and-output-input-table>
+					</div>
+				</app-expansion-panel>
+			</app-accordion>
+		</section>
+
+		<section class="pt-2">
+			<app-accordion>
+				<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+					<div slotTitle class="text-blue-900 font-semibold">Medication</div>
+					<div class="pt-2">
+						<app-input-textarea
+							[control]="baseDetailIntraFormControl.controls.medication"
+							[label]="'Medication'"
+							[placeholder]="'Input medication'"></app-input-textarea>
+					</div>
+				</app-expansion-panel>
+			</app-accordion>
+		</section>
+
+		<section class="pt-2">
+			<app-accordion>
+				<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+					<div slotTitle class="text-blue-900 font-semibold">Technique</div>
+					<div class="pt-2">
+						<span class="text-primary-900 pt-2">{{ t("Type of anesthesia") }} :</span>
+						<section class="grid-form grid-cols-4 gap-form">
+							<section class="col-span-4 pt-4">
+								<app-input-radio
+									[control]="baseDetailIntraFormControl.controls.type_of_anesthesia"
+									[isGrid]="true"
+									[isGridCols]="2"
+									[data]="anesthesiaTypeData"
+									[classRoot]="'radio-input-box'"
+									[radioGroupClass]="'!gap-y-2'"
+									[isSubscript]="false"
+									class="type-of-anesthesia-radio"
+									[contentTemplateRef]="typeOfAnesthesiaTemplate">
+									<ng-template #typeOfAnesthesiaTemplate let-item="item">
+										<ng-container [ngSwitch]="true">
+											<ng-container *ngSwitchCase="item.label === 'GA'">
+												<section class="col-span-2 pl-8">
+													<app-input-checkbox
+														[control]="baseDetailIntraFormControl.controls.ga_inhalation"
+														[classRoot]="'radio-checkbox'"
+														[color]="'primary'"
+														[isChecked]="false"
+														[label]="'Inhalation'"></app-input-checkbox>
+												</section>
+
+												<section class="col-span-2 pl-12">
+													<div class="flex">
+														<app-input-checkbox
+															[control]="baseDetailIntraFormControl.controls.ga_inhalation_under_mask"
+															[classRoot]="'radio-checkbox pr-2'"
+															[color]="'primary'"
+															[isChecked]="false"
+															[label]="'Undermask'"></app-input-checkbox>
+														<app-input-checkbox
+															[control]="baseDetailIntraFormControl.controls.ga_inhalation_lma"
+															[classRoot]="'radio-checkbox pr-2'"
+															[color]="'primary'"
+															[isChecked]="false"
+															[label]="'LMA'"></app-input-checkbox>
+														<app-input-checkbox
+															[control]="baseDetailIntraFormControl.controls.ga_inhalation_endotracheal"
+															[classRoot]="'radio-checkbox'"
+															[color]="'primary'"
+															[isChecked]="false"
+															[label]="'Endotracheal'"></app-input-checkbox>
+													</div>
+												</section>
+
+												<section class="col-span-2 pl-8">
+													<app-input-checkbox
+														[control]="baseDetailIntraFormControl.controls.ga_tiva"
+														[classRoot]="'radio-checkbox'"
+														[color]="'primary'"
+														[isChecked]="false"
+														[label]="'TIVA'"></app-input-checkbox>
+												</section>
+
+												<section class="col-span-2 pl-8">
+													<app-input-checkbox
+														[control]="baseDetailIntraFormControl.controls.ga_intramuscular"
+														[classRoot]="'radio-checkbox'"
+														[color]="'primary'"
+														[isChecked]="false"
+														[label]="'Intramuscular'"></app-input-checkbox>
+												</section>
+											</ng-container>
+											<ng-container *ngSwitchCase="item.label === 'RA'">
+												<section class="col-span-2 pl-8">
+													<app-input-checkbox
+														[control]="baseDetailIntraFormControl.controls.ra_spinal_block"
+														[classRoot]="'radio-checkbox'"
+														[color]="'primary'"
+														[isChecked]="false"
+														[label]="'Spinal block'"></app-input-checkbox>
+												</section>
+
+												<section class="col-span-2 pl-8">
+													<app-input-checkbox
+														[control]="baseDetailIntraFormControl.controls.ra_epidural_block"
+														[classRoot]="'radio-checkbox'"
+														[color]="'primary'"
+														[isChecked]="false"
+														[label]="'Epidural block'"></app-input-checkbox>
+												</section>
+
+												<section class="col-span-2 pl-12 pr-12">
+													<section class="grid-form grid-cols-3 gap-form">
+														<section>
+															<app-input-checkbox
+																[control]="baseDetailIntraFormControl.controls.ra_epidural_block_t_thoracic"
+																[classRoot]="'radio-checkbox pr-2'"
+																[color]="'primary'"
+																[isChecked]="false"
+																[label]="'T : Thoracic'"></app-input-checkbox>
+														</section>
+														<section>
+															<app-input-checkbox
+																[control]="baseDetailIntraFormControl.controls.ra_epidural_block_l_lumbar"
+																[classRoot]="'radio-checkbox pr-2'"
+																[color]="'primary'"
+																[isChecked]="false"
+																[label]="'L : Lumbar'"></app-input-checkbox>
+														</section>
+														<section>
+															<app-input-checkbox
+																[control]="baseDetailIntraFormControl.controls.ra_epidural_block_c_cervical"
+																[classRoot]="'radio-checkbox'"
+																[color]="'primary'"
+																[isChecked]="false"
+																[label]="'C : Cervical'"></app-input-checkbox>
+														</section>
+													</section>
+												</section>
+
+												<section class="col-span-2 pl-8">
+													<app-input-checkbox
+														[control]="baseDetailIntraFormControl.controls.ra_brachial_plexus_block"
+														[classRoot]="'radio-checkbox'"
+														[color]="'primary'"
+														[isChecked]="false"
+														[label]="'Brachial plexus block'"></app-input-checkbox>
+												</section>
+												<section class="col-span-2 pl-8"></section>
+												<section class="col-span-2 pl-8">
+													<app-input-checkbox
+														[control]="baseDetailIntraFormControl.controls.ra_intravenouse_regional_block"
+														[classRoot]="'radio-checkbox'"
+														[color]="'primary'"
+														[isChecked]="false"
+														[label]="'Intravenous regional block'"></app-input-checkbox>
+												</section>
+											</ng-container>
+											<ng-container *ngSwitchCase="item.label === 'RA-template-detail'">
+												<span class="text-primary-900 pt-2">{{ t("RA") }}</span>
+												<section (click)="$event.stopPropagation()" class="grid-form grid-cols-3 gap-form">
+													<section class="pt-4">
+														<app-input-text
+															[control]="baseDetailIntraFormControl.controls.ra_approach"
+															[label]="t('Approach')"
+															[placeholder]="t('Input text')"></app-input-text>
+													</section>
+													<section class="pt-4">
+														<app-input-text
+															[control]="baseDetailIntraFormControl.controls.ra_site"
+															[label]="t('Site')"
+															[placeholder]="t('Input text')"></app-input-text>
+													</section>
+													<section class="pt-4">
+														<app-input-text
+															[control]="baseDetailIntraFormControl.controls.ra_agent"
+															[label]="t('Agent / Conc. / Amount')"
+															[placeholder]="t('Input text')"></app-input-text>
+													</section>
+													<section class="col-span-3">
+														<span class="text-primary-900 pt-2">{{ t("Needle") }}</span>
+													</section>
+													<section class="pt-2">
+														<app-input-text
+															[control]="baseDetailIntraFormControl.controls.ra_needle_size"
+															[label]="t('Size')"
+															[placeholder]="t('Input text')"></app-input-text>
+													</section>
+													<section class="pt-2">
+														<app-input-text
+															[control]="baseDetailIntraFormControl.controls.ra_needle_bevel"
+															[label]="t('Bevel')"
+															[placeholder]="t('Input text')"></app-input-text>
+													</section>
+													<section class="pt-2">
+														<app-input-text
+															[control]="baseDetailIntraFormControl.controls.ra_needle_depth"
+															[label]="t('Depth')"
+															[placeholder]="t('Input text')"></app-input-text>
+													</section>
+													<section class="col-span-3">
+														<span class="text-primary-900 pt-2">{{ t("Catheter") }}</span>
+													</section>
+													<section class="pt-2">
+														<app-input-text
+															[control]="baseDetailIntraFormControl.controls.ra_catheter_size"
+															[label]="t('Size')"
+															[placeholder]="t('Input text')"></app-input-text>
+													</section>
+													<section class="pt-2">
+														<app-input-text
+															[control]="baseDetailIntraFormControl.controls.ra_catheter_type"
+															[label]="t('Type')"
+															[placeholder]="t('Input text')"></app-input-text>
+													</section>
+													<section class="pt-2">
+														<app-input-text
+															[control]="baseDetailIntraFormControl.controls.ra_catheter_depth"
+															[label]="t('Depth')"
+															[placeholder]="t('Input text')"></app-input-text>
+													</section>
+													<section>
+														<span class="text-primary-900 pt-2">{{ t("Attempt") }}</span>
+													</section>
+													<section class="col-span-2">
+														<span class="text-primary-900 pt-2">{{ t("CSF") }}</span>
+													</section>
+													<section>
+														<app-input-text
+															[control]="baseDetailIntraFormControl.controls.ra_attempt"
+															[label]="t('Attempt')"
+															[placeholder]="t('Input text')"></app-input-text>
+													</section>
+													<section class="col-span-2">
+														<app-input-text
+															[control]="baseDetailIntraFormControl.controls.ra_cfs"
+															[label]="t('CSF')"
+															[placeholder]="t('Input text')"></app-input-text>
+													</section>
+													<section class="col-span-3">
+														<span class="text-primary-900 pt-2">{{ t("Analgesic") }}</span>
+													</section>
+													<section class="col-span-3">
+														<app-input-text
+															[control]="baseDetailIntraFormControl.controls.ra_analgesic"
+															[label]="t('Level')"
+															[placeholder]="t('Input text')"></app-input-text>
+													</section>
+												</section>
+											</ng-container>
+											<ng-container *ngSwitchCase="item.value === 'Other'">
+												<app-input-text
+													[control]="baseDetailIntraFormControl.controls.type_of_anesthesia_other_description"
+													[label]="t('Other')"
+													[placeholder]="t('Input Other')"></app-input-text>
+											</ng-container>
+										</ng-container>
+									</ng-template>
+								</app-input-radio>
+							</section>
+						</section>
+					</div>
+				</app-expansion-panel>
+			</app-accordion>
+		</section>
+
+    <section class="pt-2">
+			<app-accordion>
+				<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+					<div slotTitle class="text-blue-900 font-semibold">Intubation Technique :</div>
+					<div class="pt-2">
+						<section class="grid-form grid-cols-2 gap-form">
+							<section class="col-span-2">
+								<app-input-radio
+									[control]="baseDetailIntraFormControl.controls.intubation_technique"
+									[isGrid]="true"
+									[isGridCols]="5"
+									[data]="intubationTypeData"
+									[classRoot]="'radio-input-box pt-2'"
+									[isSubscript]="false"></app-input-radio>
+							</section>
+						</section>
+					</div>
+				</app-expansion-panel>
+			</app-accordion>
+		</section>
+
+
+		<section class="pt-2">
+			<app-accordion>
+				<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+					<div slotTitle class="text-blue-900 font-semibold">Intubation :</div>
+					<section class="grid grid-cols-4 gap-form">
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_blind"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Blind'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.type_of_anesthesia_other_description"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Direct laryngoscopy'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_fiberopic"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Fiberopic'"></app-input-checkbox>
+						</section>
+						<section>
+							<div class="flex">
+								<app-input-checkbox
+									[control]="baseDetailIntraFormControl.controls.intubation_other"
+									[classRoot]="'radio-checkbox'"
+									[color]="'primary'"
+									[isChecked]="false"
+									[label]="'Other'"></app-input-checkbox>
+								<div class="flex-grow pl-2">
+									<app-input-text
+										[control]="baseDetailIntraFormControl.controls.intubation_description"
+										[label]="t('Other')"
+										[placeholder]="t('Input Other')"></app-input-text>
+								</div>
+							</div>
+						</section>
+
+						<span class="text-primary-900 pt-2 col-span-4">{{ t("Blade") }} :</span>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_blade_straight"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Straight'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-text
+								[control]="baseDetailIntraFormControl.controls.intubation_blade_straight_description"
+								[label]="t('No')"
+								[placeholder]="t('0')"></app-input-text>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_curved"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Curved'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-text
+								[control]="baseDetailIntraFormControl.controls.intubation_curved_description"
+								[label]="t('No')"
+								[placeholder]="t('0')"></app-input-text>
+						</section>
+
+						<section>
+							<p class="text-primary-900 pt-2">{{ t("Laryngoscopic view") }} :</p>
+						</section>
+						<section class="col-span-3">
+							<app-input-text
+								[control]="baseDetailIntraFormControl.controls.intubation_laryngoscopic_view"
+								[label]="t('Laryngoscopic view')"
+								[placeholder]="t('Input Laryngoscopic view')"></app-input-text>
+						</section>
+
+						<section>
+							<p class="text-primary-900 pt-2">{{ t("Adjunct") }}</p>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_adjunct_stylet"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Stylet'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_adjunct_magills_forceps"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Magill’s forceps'"></app-input-checkbox>
+						</section>
+						<section>
+							<div class="flex">
+								<app-input-checkbox
+									[control]="baseDetailIntraFormControl.controls.intubation_adjunct_magills_other"
+									[classRoot]="'radio-checkbox'"
+									[color]="'primary'"
+									[isChecked]="false"
+									[label]="'Other'"></app-input-checkbox>
+								<div class="flex-grow pl-2">
+									<app-input-text
+										[control]="baseDetailIntraFormControl.controls.intubation_adjunct_magills_other_description"
+										[label]="t('Other')"
+										[placeholder]="t('Input Other')"></app-input-text>
+								</div>
+							</div>
+						</section>
+
+						<span class="text-primary-900 pt-2 col-span-4">{{ "Intubation" }}</span>
+						<section class="col-span-2">
+							<app-input-text
+								[control]="baseDetailIntraFormControl.controls.intubation_attempts"
+								[label]="t('Attempt')"
+								[placeholder]="t('0')"
+								[suffixTemplate]="intubatUnitTemplate">
+								<ng-template #intubatUnitTemplate>
+									<span class="mr-2"> intubat </span>
+								</ng-template>
+							</app-input-text>
+						</section>
+						<section>
+							<app-input-text
+								[control]="baseDetailIntraFormControl.controls.sim_minutes"
+								[label]="t('Time')"
+								[placeholder]="t('--')"
+								[suffixTemplate]="minUnitTemplate">
+								<ng-template #minUnitTemplate>
+									<span class="mr-2"> min </span>
+								</ng-template>
+							</app-input-text>
+						</section>
+						<section>
+							<app-input-text
+								[control]="baseDetailIntraFormControl.controls.sim_seconds"
+								[placeholder]="t('--')"
+								[suffixTemplate]="secUnitTemplate">
+								<ng-template #secUnitTemplate>
+									<span class="mr-2"> sec </span>
+								</ng-template>
+							</app-input-text>
+						</section>
+						<section class="col-span-4 flex flex-row items-center gap-2">
+							<p class="text-primary-900">{{ t("Diffculty") }}</p>
+							<app-input-radio
+								[control]="baseDetailIntraFormControl.controls.intubation_difficulty"
+								[isGrid]="true"
+								[isGridCols]="2"
+								[gridGap]="'md'"
+								[data]="booleanData"
+								[classRoot]="'radio-input-box'"
+								[isSubscript]="false"></app-input-radio>
+						</section>
+
+						<span class="text-primary-900 pt-2 col-span-4">{{ "Airway" }}:</span>
+						<section class="pt-2 col-span-4">
+							<app-input-radio
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_type"
+								[isGrid]="true"
+								[isGridCols]="1"
+								[data]="airwayData"
+								[classRoot]="'radio-input-box'"
+								[isSubscript]="false"
+								class="intubation-airway-radio"
+								[contentTemplateRef]="intubationAirwayTemplate">
+								<ng-template #intubationAirwayTemplate let-item="item">
+									<ng-container [ngSwitch]="true">
+										<ng-container *ngSwitchCase="item.label === 'Oral airway'">
+											<div class="flex flex-col">
+												<div class="flex flex-row gap-2.5 pl-10 items-center pt-2">
+													<app-input-checkbox
+														[control]="baseDetailIntraFormControl.controls.intubation_airway_oral_airway"
+														[classRoot]="'radio-checkbox'"
+														[color]="'primary'"
+														[isChecked]="false"
+														[label]="'Oral airway'"></app-input-checkbox>
+													<app-input-text
+														[control]="baseDetailIntraFormControl.controls.intubation_airway_oral_airway_no"
+														[label]="t('No')"
+														[placeholder]="t('Input Text')"
+														[isSubscript]="false"></app-input-text>
+													<app-input-checkbox
+														[control]="baseDetailIntraFormControl.controls.intubation_airway_oral_airway_nasal_airway"
+														[classRoot]="'radio-checkbox'"
+														[color]="'primary'"
+														[isChecked]="false"
+														[label]="'Nasal airway'"></app-input-checkbox>
+													<app-input-text
+														[control]="
+															baseDetailIntraFormControl.controls.intubation_airway_oral_airway_nasal_airway_no
+														"
+														[label]="t('No')"
+														[placeholder]="t('Input Text')"
+														[isSubscript]="false"></app-input-text>
+												</div>
+
+												<div class="flex flex-row pl-2 pt-4">
+													<app-input-radio
+														[control]="baseDetailIntraFormControl.controls.intubation_airway_oral_airway_type"
+														[isGrid]="true"
+														[isGridCols]="1"
+														[gridGap]="'sm'"
+														[data]="trachData"
+														[classRoot]="'radio-input-box'"
+														[isSubscript]="false"
+														class="intubation-airway-sub-radio"
+														[labelTemplateRef]="intubationAirwaySubTemplate">
+														<ng-template #intubationAirwaySubTemplate let-subItem="item">
+															<ng-container [ngSwitch]="true">
+																<ng-container *ngSwitchCase="subItem.label === 'Trach. tube'">
+																	<div class="grid grid-cols-2 items-center">
+																		<label>
+																			{{ subItem.label }}
+																		</label>
+																		<app-input-text
+																			[control]="
+																				baseDetailIntraFormControl.controls
+																					.intubation_airway_oral_airway_trach_tube_detail
+																			"
+																			[label]="t('Details')"
+																			[placeholder]="t('Input Text')"
+																			[isSubscript]="false"></app-input-text>
+																	</div>
+																</ng-container>
+																<ng-container *ngSwitchCase="subItem.label === 'LMA'">
+																	<div class="grid grid-cols-2 items-center">
+																		<label>
+																			{{ subItem.label }}
+																		</label>
+																		<app-input-text
+																			[control]="
+																				baseDetailIntraFormControl.controls.intubation_airway_oral_airway_lma_no
+																			"
+																			[label]="t('No')"
+																			[placeholder]="t('Input Text')"
+																			[isSubscript]="false"></app-input-text>
+																	</div>
+																</ng-container>
+															</ng-container>
+														</ng-template>
+													</app-input-radio>
+												</div>
+											</div>
+										</ng-container>
+										<ng-container *ngSwitchCase="item.label === 'ET tube'">
+											<div class="pl-10 grid grid-cols-7 gap-2.5 items-center">
+												<app-input-checkbox
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_et_tube_cuff"
+													[classRoot]="'radio-checkbox'"
+													[color]="'primary'"
+													[isChecked]="false"
+													[label]="'Cuff'"></app-input-checkbox>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_et_tube_cuff_size"
+													[label]="t('Size')"
+													[placeholder]="t('Input Text')"
+													[isSubscript]="false"></app-input-text>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_et_tube_cuff_depth"
+													[label]="t('Depth')"
+													[placeholder]="t('0')"
+													[suffixTemplate]="durationUnitTemplate"
+													[isSubscript]="false">
+												</app-input-text>
+												<app-input-checkbox
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_et_tube_uncuff"
+													[classRoot]="'radio-checkbox'"
+													[color]="'primary'"
+													[isChecked]="false"
+													[label]="'Uncuff'"></app-input-checkbox>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_et_tube_uncuff_size"
+													[label]="t('Size')"
+													[placeholder]="t('Input Text')"
+													[isSubscript]="false"></app-input-text>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_et_tube_uncuff_depth"
+													[label]="t('Depth')"
+													[placeholder]="t('0')"
+													[suffixTemplate]="durationUnitTemplate"
+													[isSubscript]="false">
+												</app-input-text>
+											</div>
+										</ng-container>
+										<ng-container *ngSwitchCase="item.label === 'Other'">
+											<div class="pl-10 grid grid-cols-7 gap-2.5 items-center">
+												<app-input-checkbox
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_rae"
+													[classRoot]="'radio-checkbox'"
+													[color]="'primary'"
+													[isChecked]="false"
+													[label]="'RAE'"></app-input-checkbox>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_rae_size"
+													[label]="t('Size')"
+													[placeholder]="t('Input Text')"
+													[isSubscript]="false"></app-input-text>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_rae_depth"
+													[label]="t('Depth')"
+													[placeholder]="t('0')"
+													[isSubscript]="false"
+													[suffixTemplate]="durationUnitTemplate">
+												</app-input-text>
+												<app-input-checkbox
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_mlt"
+													[classRoot]="'radio-checkbox'"
+													[color]="'primary'"
+													[isChecked]="false"
+													[label]="'MLT'"></app-input-checkbox>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_mlt_size"
+													[label]="t('Size')"
+													[placeholder]="t('Input Text')"
+													[isSubscript]="false"></app-input-text>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_mlt_depth"
+													[label]="t('Depth')"
+													[placeholder]="t('0')"
+													[isSubscript]="false"
+													[suffixTemplate]="durationUnitTemplate">
+												</app-input-text>
+												<app-input-checkbox
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_reinforced"
+													[classRoot]="'radio-checkbox'"
+													[color]="'primary'"
+													[isChecked]="false"
+													[label]="'Reinforced'"></app-input-checkbox>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_reinforced_size"
+													[label]="t('Size')"
+													[placeholder]="t('Input Text')"
+													[isSubscript]="false"></app-input-text>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_reinforced_depth"
+													[label]="t('Depth')"
+													[placeholder]="t('0')"
+													[isSubscript]="false"
+													[suffixTemplate]="durationUnitTemplate">
+												</app-input-text>
+												<app-input-checkbox
+													class="col-span-7"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_dtl"
+													[classRoot]="'radio-checkbox'"
+													[color]="'primary'"
+													[isChecked]="false"
+													[label]="'DLT : Double lumen tube'"></app-input-checkbox>
+												<app-input-checkbox
+													class="pl-20"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_dtl_right"
+													[classRoot]="'radio-checkbox'"
+													[color]="'primary'"
+													[isChecked]="false"
+													[label]="'Right'"></app-input-checkbox>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_dtl_right_size"
+													[label]="t('Size')"
+													[placeholder]="t('Input Text')"
+													[isSubscript]="false"></app-input-text>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_dtl_right_depth"
+													[label]="t('Depth')"
+													[placeholder]="t('0')"
+													[isSubscript]="false"
+													[suffixTemplate]="durationUnitTemplate">
+												</app-input-text>
+												<app-input-checkbox
+													class="pl-20"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_dtl_left"
+													[classRoot]="'radio-checkbox'"
+													[color]="'primary'"
+													[isChecked]="false"
+													[label]="'Left'"></app-input-checkbox>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_dtl_left_size"
+													[label]="t('Size')"
+													[placeholder]="t('Input Text')"
+													[isSubscript]="false"></app-input-text>
+												<app-input-text
+													class="col-span-3"
+													[control]="baseDetailIntraFormControl.controls.intubation_airway_other_dtl_left_depth"
+													[label]="t('Depth')"
+													[placeholder]="t('0')"
+													[isSubscript]="false"
+													[suffixTemplate]="durationUnitTemplate">
+												</app-input-text>
+											</div>
+										</ng-container>
+									</ng-container> </ng-template
+							></app-input-radio>
+						</section>
+
+						<span class="text-primary-900 pt-2 col-span-4">{{ "Breathing system" }}:</span>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_breathing_system_circle"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Circle'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_breathing_system_bain"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Bain'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_breathing_system_jackson_rees"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Jackson Rees'"></app-input-checkbox>
+						</section>
+						<section>
+							<div class="flex">
+								<app-input-checkbox
+									[control]="baseDetailIntraFormControl.controls.intubation_airway_breathing_system_other"
+									[classRoot]="'radio-checkbox'"
+									[color]="'primary'"
+									[isChecked]="false"
+									[label]="'Other'"></app-input-checkbox>
+								<div class="flex-grow pl-2">
+									<app-input-text
+										[control]="baseDetailIntraFormControl.controls.intubation_airway_breathing_system_other_description"
+										[label]="t('Other')"
+										[placeholder]="t('Input Other')"></app-input-text>
+								</div>
+							</div>
+						</section>
+						<span class="text-primary-900 pt-2 col-span-4">{{ "Ventilation" }}:</span>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_ventilation_spontanerous"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Spontanerous'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_ventilation_assisted"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Assisted'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_ventilation_controlled"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Controlled'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_ventilation_jet"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Jet'"></app-input-checkbox>
+						</section>
+						<span class="text-primary-900 pt-2 col-span-4">{{ "Monitoring" }}:</span>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_ecg"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'ECG'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_nibp"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'NIBP'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_spo2"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'SpO2'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_etco2"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'ETCO2'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_temp"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Temp'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_precode_steth"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Precode. steth'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_esop_steth"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Esop. steth.'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_urine"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Urine'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_pip"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'PIP'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_ibp"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'IBP'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_cvp"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'CVP'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_pcwp"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'PCWP'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_lap"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'LAP'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_pns"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'PNS'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_tee"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'TEE'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_ssep_mep"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'SSEP/MEP'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_bis"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'BIS'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_fo"
+								[classRoot]="'radio-checkbox pr-2'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'F O'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-checkbox
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_other"
+								[classRoot]="'radio-checkbox'"
+								[color]="'primary'"
+								[isChecked]="false"
+								[label]="'Other'"></app-input-checkbox>
+						</section>
+						<section>
+							<app-input-text
+								[control]="baseDetailIntraFormControl.controls.intubation_airway_monitoring_other_description"
+								[label]="t('Other')"
+								[placeholder]="t('Input Other')"></app-input-text>
+						</section>
+					</section>
+				</app-expansion-panel>
+			</app-accordion>
+		</section>
+
+		
+		<section class="pt-2">
+			<app-accordion>
+				<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+					<div slotTitle class="text-blue-900 font-semibold">Events :</div>
+					<div class="pt-2">
+						<app-input-textarea
+							[control]="baseDetailIntraFormControl.controls.event"
+							[label]="'Events'"
+							[placeholder]="'Input Events '"></app-input-textarea>
+					</div>
+				</app-expansion-panel>
+			</app-accordion>
+		</section>
+
+		<section class="pt-2">
+			<app-accordion>
+				<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+					<div slotTitle class="text-blue-900 font-semibold">Complication :</div>
+					<div class="pt-2">
+						<app-cascade-select
+							[placeholder]="'--search complications--'"
+							[parentTitle]="'Medical Code List'"
+							[parentApi]="intakeFilterApi"
+							[parentFilters]="intakeFilter"
+							[childApi]="intakeOptionFilterApi"
+							[isChildSearchable]="true"
+							[childFilters]="intakeOptionFilter"
+							[isChildSelectionMultiple]="true"
+							[parentFilters]="intakeFilter"
+							(selectionChanged)="selectionChangedEvent($event)"
+							[childOptionTemplateRef]="childOptionTemplate">
+							<ng-template let-item="data" #childOptionTemplate>
+								<div class="flex flex-col gap-xxs">
+									<span>{{ item.id }}</span>
+									<app-text-badge [status]="'primary'">{{ item.value }}</app-text-badge>
+								</div>
+							</ng-template>
+						</app-cascade-select>
+					</div>
+				</app-expansion-panel>
+			</app-accordion>
+		</section>
+
+		<section class="pt-2">
+			<app-accordion>
+				<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+					<div slotTitle class="text-blue-900 font-semibold">Extubation :</div>
+					<div class="pt-2">
+						<span class="text-primary-900 pt-2">{{ t("Airway") }} :</span>
+						<section class="grid-form grid-cols-8 gap-form">
+							<section class="row-span-2">
+								<app-input-radio
+									[control]="baseDetailIntraFormControl.controls.extubation_airway"
+									[isGrid]="true"
+									[isGridCols]="1"
+									[data]="airwayTypeData"
+									[classRoot]="'radio-input-box pt-2'"
+									[isSubscript]="false"></app-input-radio>
+							</section>
+							<section>
+								<app-input-checkbox
+									[control]="baseDetailIntraFormControl.controls.extubation_airway_extubation"
+									[classRoot]="'radio-checkbox pr-2'"
+									[color]="'primary'"
+									[isChecked]="false"
+									[label]="'Extubation'"></app-input-checkbox>
+							</section>
+							<section>
+								<app-input-checkbox
+									[control]="baseDetailIntraFormControl.controls.extubation_airway_extubation_retained_et_tube"
+									[classRoot]="'radio-checkbox pr-2'"
+									[color]="'primary'"
+									[isChecked]="false"
+									[label]="'Retained ET tube'"></app-input-checkbox>
+							</section>
+							<section class="col-span-5">
+								<app-input-checkbox
+									[control]="baseDetailIntraFormControl.controls.extubation_airway_extubation_reintubation"
+									[classRoot]="'radio-checkbox'"
+									[color]="'primary'"
+									[isChecked]="false"
+									[label]="'Reintubation'"></app-input-checkbox>
+							</section>
+							<section>
+								<app-input-checkbox
+									[control]="baseDetailIntraFormControl.controls.extubation_airway_transfer_to_pacu"
+									[classRoot]="'radio-checkbox'"
+									[color]="'primary'"
+									[isChecked]="false"
+									[label]="'to PACU'"></app-input-checkbox>
+							</section>
+							<section>
+								<app-input-time
+									[control]="baseDetailIntraFormControl.controls.extubation_airway_transfer_to_pacu_time"
+									[ngClass]="'mr-2 mt-2'"
+									[label]="'Time'"
+									[placeholder]="'--:--'"></app-input-time>
+							</section>
+							<section>
+								<app-input-checkbox
+									[control]="baseDetailIntraFormControl.controls.extubation_airway_transfer_to_icu"
+									[classRoot]="'radio-checkbox'"
+									[color]="'primary'"
+									[isChecked]="false"
+									[label]="'ICU'"></app-input-checkbox>
+							</section>
+							<section>
+								<app-input-time
+									[control]="baseDetailIntraFormControl.controls.extubation_airway_transfer_to_icu_time"
+									[ngClass]="'mr-2 mt-2'"
+									[label]="'Time'"
+									[placeholder]="'--:--'"></app-input-time>
+							</section>
+						</section>
+					</div>
+				</app-expansion-panel>
+			</app-accordion>
+		</section>
+
+		<section class="grid-form grid-cols-2 gap-form pt-2">
+			<section>
+				<app-accordion>
+					<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+						<div slotTitle class="text-blue-900 font-semibold">Before Extubation</div>
+						<div class="pt-2">
+							<section class="grid-form grid-cols-2 gap-form">
+								<section>
+									<span class="text-primary-900 pt-2">{{ t("Response to verbal command") }} :</span>
+								</section>
+								<section>
+									<app-input-radio
+										[control]="baseDetailIntraFormControl.controls.before_extubation_response_to_verbal_command"
+										[data]="booleanData"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"></app-input-radio>
+								</section>
+							</section>
+							<section class="grid-form grid-cols-2 gap-form">
+								<section>
+									<span class="text-primary-900 pt-2">{{ t("Adequate spontaneous ventilation") }} :</span>
+								</section>
+								<section>
+									<app-input-radio
+										[control]="baseDetailIntraFormControl.controls.before_extubation_adequate_spontaneous_ventilation"
+										[data]="booleanData"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"></app-input-radio>
+								</section>
+							</section>
+							<section class="grid-form grid-cols-2 gap-form">
+								<section>
+									<span class="text-primary-900 pt-2">{{ t("Cough on suction") }} :</span>
+								</section>
+								<section>
+									<app-input-radio
+										[control]="baseDetailIntraFormControl.controls.before_extubation_cough_on_suction"
+										[data]="booleanData"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"></app-input-radio>
+								</section>
+							</section>
+							<section class="grid-form grid-cols-2 gap-form">
+								<section>
+									<span class="text-primary-900 pt-2">{{ t("Swallowing , gag") }} :</span>
+								</section>
+								<section>
+									<app-input-radio
+										[control]="baseDetailIntraFormControl.controls.before_extubation_swallowing_gag"
+										[data]="booleanData"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"></app-input-radio>
+								</section>
+							</section>
+							<section class="grid-form grid-cols-2 gap-form">
+								<section>
+									<span class="text-primary-900 pt-2">{{ t("Hand grip / Head lift") }} :</span>
+								</section>
+								<section>
+									<app-input-radio
+										[control]="baseDetailIntraFormControl.controls.before_extubation_hand_grip_head_lift"
+										[data]="booleanData"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"></app-input-radio>
+								</section>
+							</section>
+						</div>
+					</app-expansion-panel>
+				</app-accordion>
+			</section>
+			<section>
+				<app-accordion>
+					<app-expansion-panel classRoot="border-none" headerClass="!bg-accent-100">
+						<div slotTitle class="text-blue-900 font-semibold">After Extubation</div>
+						<div class="pt-2">
+							<section class="grid-form grid-cols-2 gap-form">
+								<section>
+									<span class="text-primary-900 pt-2">{{ t("Dyspnea") }} :</span>
+								</section>
+								<section>
+									<app-input-radio
+										[control]="baseDetailIntraFormControl.controls.after_extubation_dyspnea"
+										[data]="booleanData"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"></app-input-radio>
+								</section>
+							</section>
+							<section class="grid-form grid-cols-2 gap-form">
+								<section>
+									<span class="text-primary-900 pt-2">{{ t("UAO") }} :</span>
+								</section>
+								<section>
+									<app-input-radio
+										[control]="baseDetailIntraFormControl.controls.after_extubation_uao"
+										[data]="booleanData"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"></app-input-radio>
+								</section>
+							</section>
+							<section class="grid-form grid-cols-2 gap-form">
+								<section>
+									<span class="text-primary-900 pt-2">{{ t("Wheezing") }} :</span>
+								</section>
+								<section>
+									<app-input-radio
+										[control]="baseDetailIntraFormControl.controls.after_extubation_wheezing"
+										[data]="booleanData"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"></app-input-radio>
+								</section>
+							</section>
+							<section class="grid-form grid-cols-2 gap-form">
+								<section>
+									<span class="text-primary-900 pt-2">{{ t("Cyancosis") }} :</span>
+								</section>
+								<section>
+									<app-input-radio
+										[control]="baseDetailIntraFormControl.controls.after_extubation_cyancosis"
+										[data]="booleanData"
+										[classRoot]="'radio-input-box'"
+										[isSubscript]="false"></app-input-radio>
+								</section>
+							</section>
+							<section class="grid-form grid-cols-2 gap-form">
+								<section>
+									<span class="text-primary-900 pt-2">{{ t("Other") }} :</span>
+								</section>
+								<section>
+									<app-input-text
+										[control]="baseDetailIntraFormControl.controls.after_extubation_other"
+										[label]="t('Other')"
+										[placeholder]="t('Input Other')"></app-input-text>
+								</section>
+							</section>
+						</div>
+					</app-expansion-panel>
+				</app-accordion>
+			</section>
+		</section>
+		<hr />
+
+		<app-update-at-info-v2
+			*ngIf="intraUpdateAt"
+			[updatedAt]="intraUpdateAt"
+			[updatedBy]="intraUpdatedByName"></app-update-at-info-v2>
+	</app-block-info>
+
+	<ng-template #durationUnitTemplate>
+		<span class="mr-2"> cm </span>
+	</ng-template>
+</ng-container>

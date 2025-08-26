@@ -1,0 +1,63 @@
+<ng-container *transloco="let t; read: 'inventoryStockBalance'">
+  <section>
+    <app-select [elementId]="'stock_name'"
+      class="w-64 block"
+      [placeholder]="t('stock_name')"
+      [label]="t('stock_name')"
+      (selectionChanged)="stockNameSelectedChanges($event)"
+      [setInitialValueAsDefault]="true"
+      [isSetDefaultValue]="true"
+      [isSearchable]="false"
+      [isAsyncData]="false"
+      [isMultiple]="false"
+      [options]="stockCategoryOptions">
+    </app-select>
+
+    <app-generic-table 
+      [data]="balanceAllStockList"
+      [columns]="columns"
+      [elementId]="'balance-all-stock'"
+      [isResultItemCountVisible]="true"
+      [cellTemplate]="{ batch_no: batchTemplate }"
+      [isExpandable]="true"
+      [expansionTemplate]="balanceExpandableTemplate"
+      [length]="totalItems"
+      [pageIndex]="pageNumber - 1"
+      [pageSize]="DEFAULT_PAGE_SIZE"
+      [pageSizeOptions]="DEFAULT_PAGE_OPTIONS"
+      [isLoading]="isLoading"
+      (pageChanged)="pageChanged($event)">
+    </app-generic-table>
+
+    <ng-template #batchTemplate  let-col="colDef"  let-index="index"  let-row>
+        <app-chip-set 
+          [isClickable]="false"
+          [isWrap]="false"
+          [list]="formatBatchChipSet(row.batch_no)"
+          [displayedChipCount]="2">
+        </app-chip-set>
+    </ng-template>
+
+    <ng-template #balanceExpandableTemplate  let-col="colDef"  let-index="index" let-row>
+      <app-generic-table 
+        [data]="row.batch_no"
+        [cellTemplate]="{ 
+          batch_no: batchNoTemplate,
+          expiry_date: expiryTemplate 
+        }"
+        [columns]="balanceTableColumns"
+        [showPaginator]="false"
+        [elementId]="'balance-list'"
+        [length]="row.batch_no.length">
+      </app-generic-table>
+    </ng-template>
+
+    <ng-template #batchNoTemplate let-col="colDef" let-index="index" let-row>
+      <span [ngClass]="row.is_alert ? 'text-warn-default' : ''">{{row?.batch_no}}</span>
+    </ng-template>
+
+    <ng-template #expiryTemplate let-col="colDef"  let-index="index"  let-row>
+      <span [ngClass]="row.is_alert ? 'text-warn-default' : ''">{{row?.expiry_date}}</span>
+    </ng-template>
+  </section>
+</ng-container>

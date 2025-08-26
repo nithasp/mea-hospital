@@ -1,0 +1,29 @@
+.image__preview {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  background: #f4f4f4;
+}
+
+.image__container__box {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  background: #f4f4f4;
+}
+
+/* image-gallery.component.css */
+.image-gallery {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 20px;
+}
+.image__container img {
+  width: 100px;
+  height: auto;
+}
+.navigation button {
+  margin: 10px;
+  padding: 5px 10px;
+}

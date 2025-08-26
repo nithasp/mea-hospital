@@ -1,0 +1,200 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Health Reward System") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Health Community'), url: ['..'] },
+						{ label: t('Health Reward Setting') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<div *ngIf="isViewMode" class="mb-sm" slotPageSubHeader>
+				<app-tab-links [appearance]="'boxed'" class="inline-flex">
+					<app-tab-link-v2
+						*ngFor="let item of listTab"
+						[isActive]="activeTab === item.key"
+						(clicked)="handleClickTab(item.key)">
+						<span>{{ t(item.name) }}</span>
+					</app-tab-link-v2>
+				</app-tab-links>
+			</div>
+			<app-reward-detail-tab
+				*ngIf="activeTab === healthRewardTabEnum.INFO && isViewMode"
+				[statusOptions]="statusOptions"
+				[formGroup]="formGroupRewardDetail"
+				[rewardTypeOptions]="rewardTypeOptions"
+				[rewardExchangeOptions]="rewardExchangeOptions"
+				[imageUrl]="imageUrl"
+				[columns]="columns"
+				[rewardStockList]="rewardStockList"
+				[isLoading]="isLoading"></app-reward-detail-tab>
+			<app-redeem-history-tab
+				*ngIf="activeTab === healthRewardTabEnum.HISTORY && isViewMode"
+				[rewardId]="rewardId"></app-redeem-history-tab>
+
+			<app-card *ngIf="isCreateMode || isEditMode" [classRoot]="'flex flex-col card-overflow-header'">
+				<form [formGroup]="formGroupRewardDetail">
+					<app-block-info>
+						<div slotBlockTitle>{{ t("Add new reward") }}</div>
+						<div class="flex gap-form mb-5">
+							<div class="border-r border-r-hr pr-sm space-y-md">
+								<app-file-upload-health-promotion
+									(fileAdded)="fileAddedHandler($event)"
+									(fileRemoved)="fileRemoveHandler($event)"
+									[isEdit]="isEditMode"
+									[isReset]="true"
+									[isRequired]="true"
+									[pondOptions]="pondOptions"
+									[imageUrl]="imageUrl">
+								</app-file-upload-health-promotion>
+							</div>
+							<div class="grid-form grid-cols-2 gap-form flex-1">
+								<app-input-text
+									[control]="formGroupRewardDetail.controls.product_code"
+									[label]="t('Reward Code')"></app-input-text>
+								<app-input-text
+									[control]="formGroupRewardDetail.controls.product_name"
+									[label]="t('Reward Name')"></app-input-text>
+								<app-input-text
+									[control]="formGroupRewardDetail.controls.detail"
+									class="col-span-2"
+									[label]="t('Description')"
+									[placeholder]="t('Description')"></app-input-text>
+							</div>
+						</div>
+						<div class="flex gap-form">
+							<div class="grid-form grid-cols-6 gap-form flex-1">
+								<app-select
+									[control]="formGroupRewardDetail.controls.status"
+									class="col-span-2"
+									[isAsyncData]="false"
+									[label]="t('Status')"
+									[options]="statusOptions"
+									[placeholder]="t('Status')">
+								</app-select>
+								<app-select
+									[control]="formGroupRewardDetail.controls.reward_type_id"
+									class="col-span-2"
+									[isAsyncData]="false"
+									[label]="t('Reward Type')"
+									[options]="rewardTypeOptions"
+									[placeholder]="t('Reward Type')">
+								</app-select>
+								<app-input-text
+									*ngIf="true"
+									[control]="formGroupRewardDetail.controls.amount"
+									[isDisabled]="
+										!formGroupRewardDetail.controls.reward_type_id.value ||
+										formGroupRewardDetail.controls.reward_type_id.value === healthRewardTypeEnum.OBJECT
+									"
+									class="col-span-2"
+									[type]="'number'"
+									[label]="t('Reward Value')"
+									[placeholder]="t('Reward Value')">
+									<div slotSuffix>{{ t("Bath") }}</div>
+								</app-input-text>
+								<!-- <app-select
+									*ngIf="true"
+									[control]="formGroupRewardDetail.controls.reward_exchange_id"
+									class="col-span-2"
+									[isAsyncData]="false"
+									[isSearchable]="true"
+									[isMultiple]="true"
+									[label]="t('Reward Exchange')"
+									[options]="rewardExchangeOptions"
+									[placeholder]="t('Reward Exchange')">
+								</app-select> -->
+								<app-select
+									*ngIf="true"
+									[control]="formGroupRewardDetail.controls.reward_exchange_id"
+									class="col-span-2"
+									[isAsyncData]="false"
+									[isSearchable]="true"
+									[label]="t('Reward Exchange')"
+									[options]="rewardExchangeOptions"
+									[placeholder]="t('Reward Exchange')">
+								</app-select>
+								<app-input-text
+									*ngIf="true"
+									[control]="formGroupRewardDetail.controls.mea_coin"
+									class="col-span-2"
+									[type]="'number'"
+									[label]="t('Number of MEA Coin')"
+									[placeholder]="t('Number of MEA Coin')">
+									<div slotSuffix>{{ t("MEA Coin") }}</div>
+								</app-input-text>
+								<app-text-info [title]="t('Set Exchange')">
+									<app-input-checkbox
+										*ngIf="true"
+										[control]="formGroupRewardDetail.controls.limited_exchange"
+										[color]="'primary'"
+										[isChecked]="false"
+										[label]="t('Limited Exchange')"></app-input-checkbox>
+								</app-text-info>
+								<app-input-text
+									*ngIf="true"
+									[control]="formGroupRewardDetail.controls.count_limited_exchange"
+									[isDisabled]="!formGroupRewardDetail.controls.limited_exchange.value"
+									[type]="'number'"
+									[label]="t('Limited Exchange Count')"
+									[placeholder]="t('Limited Exchange Count')">
+									<div slotSuffix>
+										<span class="whitespace-nowrap">{{ t("Time/People") }}</span>
+									</div>
+								</app-input-text>
+							</div>
+						</div>
+					</app-block-info>
+					<app-block-info>
+						<div slotBlockTitle>{{ t("Rewards in stock") }}</div>
+						<app-card [classRoot]="'flex flex-col card-overflow-header'">
+							<app-generic-table
+								[cellTemplate]="{ action: action }"
+								[showPaginator]="false"
+								[isResultItemCountVisible]="true"
+								[elementId]="'reward-list'"
+								[columns]="columns"
+								[data]="rewardStockList"
+								[isLoading]="isLoading"
+								[isRowHover]="true"
+								(onColumnChange)="openSelectHealthReward()"></app-generic-table>
+						</app-card>
+						<ng-template #action class="w-24" let-index="index" let-row>
+							<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+								<app-icon [icon]="'more'"></app-icon>
+							</app-button>
+							<mat-menu #menuOptions="matMenu">
+								<app-button (clicked)="openSelectHealthReward(index, row)" [variant]="'menuItem'">
+									<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+									<span class="text-accent-500 font-semibold">แก้ไข</span>
+								</app-button>
+								<app-button (clicked)="handleDeleteReward(index)" [variant]="'menuItem'">
+									<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+									<span class="text-accent-500 font-semibold">ลบ</span>
+								</app-button>
+							</mat-menu>
+						</ng-template>
+					</app-block-info>
+				</form>
+			</app-card>
+
+			<div class="flex justify-between space-x-sm mt-3">
+				<div>
+					<app-button (clicked)="handleClickBack()" type="button" variant="stroked">
+						<app-icon icon="arrow-left"></app-icon>
+						<span>{{ t("Back") }}</span>
+					</app-button>
+				</div>
+				<div *ngIf="!isViewMode" slotBlockCta class="demo-block">
+					<app-button (clicked)="handleClickSaveHealthReward()" [isLoading]="isProcessing">
+						<app-icon [icon]="'check'"></app-icon>
+						<span>{{ t("Save") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

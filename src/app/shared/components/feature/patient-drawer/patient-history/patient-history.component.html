@@ -1,0 +1,19 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="bg-white px-lg py-xs shadow-sm">
+		<app-input-text
+			[control]="searchControl"
+			[placeholder]="t('Search')"
+			[isSubscript]="false"
+			[classField]="'input-w-sm'">
+			<app-button [variant]="'icon'" slotPrefix>
+				<app-icon [icon]="'search'" [classRoot]="'text-accent-300'"></app-icon>
+			</app-button>
+		</app-input-text>
+	</div>
+	<ng-container *ngIf="!isHistoryLoading; else loader">
+		<app-block-timeline [noteAlertLogs]="noteAlertLogs"></app-block-timeline>
+	</ng-container>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+</ng-container>

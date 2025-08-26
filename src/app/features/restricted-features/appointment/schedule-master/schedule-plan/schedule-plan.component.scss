@@ -1,0 +1,28 @@
+.status-block {
+	@apply flex flex-wrap gap-sm;
+}
+
+.custom-card-status {
+	padding: 0.35rem 0.5rem !important;
+	display: flex;
+	align-items: center;
+	border: 0 !important;
+
+	div {
+		margin: 0 0.25rem;
+	}
+
+	.tab-text-title {
+		font-weight: 500;
+		font-size: 12px;
+	}
+}
+
+.mat-mdc-card {
+	border-color: transparent !important;
+}
+
+.bg-white-button {
+	width: fit-content;
+	background-color: #ffffff;
+}

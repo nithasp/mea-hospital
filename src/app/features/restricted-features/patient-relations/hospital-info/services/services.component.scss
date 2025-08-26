@@ -1,0 +1,104 @@
+.card-detail-title {
+	align-items: center;
+	justify-content: space-between;
+}
+
+.card-list {
+	display: flex;
+	flex-wrap: wrap;
+
+	.card {
+		// flex-grow: 1;
+		width: auto;
+		min-width: 32.33%;
+		max-width: 32.33%;
+		flex-direction: initial;
+		margin: 8px 4px;
+		position: relative;
+		padding: 1rem;
+		border: 1px solid #e8e8e8;
+		border-radius: 8px;
+
+		p {
+			margin: 0;
+		}
+
+		.card-icon {
+			padding-right: 0.5rem;
+		}
+
+		.card-titles {
+			padding-top: 0.5rem;
+			font-weight: bold;
+			font-size: 14px;
+			line-height: 22px;
+		}
+
+		.card-captons {
+			font-size: var(--font-size-small);
+		}
+
+		.card-actions {
+			position: absolute;
+			top: 8px;
+			right: 8px;
+		}
+	}
+}
+
+// TODO: Combine
+.toolbar-control {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.header-title {
+	font-size: 14px;
+	font-weight: bold;
+}
+
+.vw-40 {
+	width: 40%;
+}
+
+.card-detail {
+	transition: margin-left 0.4s ease-in-out;
+	width: auto;
+	background-color: #ffffff;
+	box-shadow: inset 0px -1px 0px rgba(0, 0, 0, 0.05);
+	border-radius: 8px;
+	min-height: 82.25vh;
+	height: auto;
+
+	.card-detail-title {
+		background-color: #f5fcff;
+		color: #0061b7;
+		font-weight: bold;
+		padding: 4px 16px;
+		border-top-left-radius: 8px;
+		border-top-right-radius: 8px;
+	}
+
+	.card-detail-box {
+		padding: 8px 16px;
+
+		.warning-info {
+			background-color: #ffffff;
+			padding: 4px;
+			border-radius: 4px;
+			margin-top: 16px;
+			border-left: 2px solid #02a8ff;
+
+			p {
+				display: flex;
+				justify-content: flex-start;
+				margin: 0;
+
+				i {
+					background-size: contain;
+				}
+			}
+		}
+	}
+}

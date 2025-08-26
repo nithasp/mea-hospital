@@ -1,0 +1,42 @@
+<ng-container *transloco="let t; read: 'patientLogin'">
+  <div class="h-full grid grid-cols-3">
+    <div class="text-center col-span-2 justify-center items-center gap-xl bg-card">
+      <div class="grid h-full">
+        <ng-container *ngIf="isConsentView; else defaultLayout">
+          <div class="flex flex-col">
+            <div>
+              <img [attr.loading]="'lazy'" alt="patRangsit Hospital logo" class="h-12 m-4"
+                src="assets/images/pat-rangsit-hospital.png" />
+              <hr class="w-full" />
+            </div>
+
+            <div class="flex-grow">
+              <router-outlet></router-outlet>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #defaultLayout>
+          <div class="w-80 m-auto flex flex-col justify-center">
+            <div class="mb-lg">
+              <img [attr.loading]="'lazy'" alt="patRangsit Hospital logo" class="h-16 m-auto mb-md"
+                src="assets/images/pat-rangsit-hospital.png" />
+              <ng-container *ngIf="isLoginForm">
+                <h2 class="font-bold text-h2 text-accent-600">{{ t("scan_qr") }}</h2>
+                <span class="text-accent-400 text-label1">{{ t("please_present_visit_slip") }}</span>
+              </ng-container>
+
+              <ng-container *ngIf="isLoginView">
+                <h2 class="font-bold text-h2 text-accent-600">{{ t("login") }}</h2>
+                <span class="text-accent-400 text-label1">{{ t("please_check_your_info") }}</span>
+              </ng-container>
+            </div>
+
+            <router-outlet></router-outlet>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+    <div class="login-bg"></div>
+  </div>
+</ng-container>

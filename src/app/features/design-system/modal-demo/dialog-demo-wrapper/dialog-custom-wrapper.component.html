@@ -1,0 +1,26 @@
+<app-dialog
+	[status]="'success'"
+	[templateContent]="content"
+	[templateFooter]="footer"
+	[title]="'Discharge Confirmation'">
+</app-dialog>
+
+<!-- [Content template] -->
+<ng-template #content>
+	<div class="space-y-md">
+		<div>Once forcefully discharged, all the allocated resources with this patient will be released.</div>
+		<div>Are you sure you still want to forcefully discharge this patient ?</div>
+	</div>
+</ng-template>
+
+<!-- [Footer template] -->
+<ng-template #footer>
+	<app-button [mat-dialog-close]="false" type="button" variant="stroked">
+		<app-icon [icon]="'cancel'"></app-icon>
+		<span>Cancel</span>
+	</app-button>
+	<app-button>
+		<app-icon [icon]="'check'"></app-icon>
+		<span>Confirm Discharge</span>
+	</app-button>
+</ng-template>

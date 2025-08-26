@@ -1,0 +1,40 @@
+<app-dialog
+	class="cancel-dialog"
+	[description]="viewreason ? 'Cancel Note' : 'Are you sure you want to Cancel  this order ' + data.orderId + ' ?'"
+	[icon]="'cancel'"
+	[status]="'error'"
+	[templateContent]="content"
+	[templateFooter]="footer"
+	[title]="viewreason ? 'Reason:' : 'Cancel Order'">
+</app-dialog>
+
+<!-- [Content template] -->
+<ng-template #content>
+	<ng-container *ngIf="!viewreason">
+		<form [formGroup]="CancelForm" (ngSubmit)="onSubmit()">
+			<div class="input-field-area">
+				<mat-form-field appearance="outline">
+					<mat-label>Reason</mat-label>
+					<textarea formControlName="reason" matInput [placeholder]="'Enter reason text'" [required]="true"></textarea>
+					<mat-error *ngIf="CancelForm.get('reason')?.hasError('required')">
+						This slot needs to be canceled due to important reason.
+					</mat-error>
+				</mat-form-field>
+			</div>
+		</form>
+	</ng-container>
+	<ng-container *ngIf="viewreason"> {{ cancelReason || "N/a" }} </ng-container>
+</ng-template>
+
+<!-- [Footer template] -->
+<ng-template #footer>
+	<ng-container *ngIf="!viewreason">
+		<app-button [mat-dialog-close]="false" type="button" variant="stroked" (click)="closeDialog()">
+			<span>Close</span>
+		</app-button>
+		<app-button [color]="'warn'" (click)="onSubmit()">
+			<app-icon [icon]="'cancel'" [size]="'sm'"></app-icon>
+			<span>Cancel</span>
+		</app-button>
+	</ng-container>
+</ng-template>

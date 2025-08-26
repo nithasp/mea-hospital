@@ -1,0 +1,22 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<div class="form-view-drawer">
+		<span class="col-span-full font-medium text-primary-900 text-label1 mt-2">{{ t("lab_item") }}:</span>
+
+		<section class="col-span-full">
+			<app-generic-table
+				[columns]="labItemsColumns"
+				[data]="viewModalData.lab_group_items_obj"
+				[elementId]="'lab-result'"
+				[showPaginator]="false"
+				[isFullBorder]="true"
+				[cellTemplate]="{
+        sequence: sequenceCellTemplate,
+      }">
+			</app-generic-table>
+
+			<ng-template #sequenceCellTemplate let-col="colDef" let-index="index" let-row>
+				{{ "#" + row.sequence }}
+			</ng-template>
+		</section>
+	</div>
+</ng-container>

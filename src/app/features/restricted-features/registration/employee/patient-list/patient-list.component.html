@@ -1,0 +1,30 @@
+<ng-container *transloco="let t; read: 'registration'">
+  <app-error-handler [errorHandlerConfig]="errorHandlerConfig" (reloadPage)="onPageReload()">
+    <div class="h-full overflow-auto">
+      <app-card [classRoot]="'card-table'">
+        <div class="card-top-bar !inline-flex gap-2">
+          <app-page-filters-compact [filterConfig]="filterConfig()" [listingTileEnum]="ListingTileEnum.EMPLOYEE_LIST"
+            [filterFormData]="sessionFilterData()" (filtersChanged)="handleFilters($event)"
+            (filtersEmpty)="handleIsFilterEmpty($event)"></app-page-filters-compact>
+
+          <ng-container *ngIf="filtersComboList$ | async as filtersComboList">
+            <app-filters-combo [filtersConfig]="filtersComboList"
+              (filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+          </ng-container>
+        </div>
+
+        <app-generic-table [columns]="columns()" [data]="patientList()" [isFilterEmpty]="isFilterEmpty()"
+          [length]="totalItems()" [isLoading]="isLoading()" [pageIndex]="pageNumber - 1"
+          (sortChanged)="sortChanged($event)" (pageChanged)="pageChanged($event)"
+          [cellTemplate]="{ action: actionTemplate }">
+        </app-generic-table>
+
+        <ng-template #actionTemplate let-col="colDef" let-index="index" let-row>
+          <app-button [color]="'accent'" [size]="'sm'" (clicked)="navigateToPatientDetail(row.employee_id)">
+            <app-icon [icon]="'eye-open'" [classRoot]="'text-primary-default'" [size]="'xs'"></app-icon>
+          </app-button>
+        </ng-template>
+      </app-card>
+    </div>
+  </app-error-handler>
+</ng-container>

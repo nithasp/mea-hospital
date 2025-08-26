@@ -1,0 +1,92 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <form [formGroup]="returnMedicationForm" (ngSubmit)="submit()" *ngIf="returnMedicationForm.controls as controls">
+    <app-dialog [templateContent]="content" [templateFooter]="footer" [isLoading]="isLoading" [icon]="'pharmacy-return'"
+      [title]="t('return_medicines')" [status]="'purple'" [dialogContentClass]="'border border-accent-200'">
+    </app-dialog>
+
+    <ng-template #content>
+      <div class="grid grid-cols-2 gap-3">
+        <app-flag *ngIf="(controls.returnedQuantity.value ?? 0) > (controls.dispensedQuantity.value ?? 1)"
+          class="col-span-full" [icon]="'info'" [status]="'error'"
+          [title]="t('the_return_quantity_cannot_exceed_the_dispensed_quantity')" [size]="'lg'"></app-flag>
+
+        <div class="flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('medication_name') }}
+          </p>
+          <p class="text-body2 text-accent-500">
+            {{ controls.medicationName.value | isEmpty }}
+          </p>
+        </div>
+        <div class="flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('dispensed_quantity') + ' : ' }}
+          </p>
+          <span class="inline-flex w-full items-center justify-between text-body2 text-accent-500">
+            <p>
+              {{ controls.notCompletedCount.value | isEmpty }}
+            </p>
+            <p>
+              {{ controls.unit.value | isEmpty }}
+            </p>
+          </span>
+        </div>
+
+        <app-input-text class="relative" elementId="returned_quantity" [control]="controls.returnedQuantity"
+          [label]="t('returned_quantity') + ' : '" [placeholder]="t('input_returned_quantity')"
+          [suffixTemplate]="returnedQuantitySuffixTemplate" [type]="'number'"
+          [maxLimit]="controls.dispensedQuantity.value ?? 1">
+          <ng-template #returnedQuantitySuffixTemplate>
+            <p class="text-accent-500 whitespace-nowrap pr-2">
+              {{ controls.unit.value | isEmpty }}
+            </p>
+          </ng-template>
+        </app-input-text>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="flex flex-col">
+            <p class="text-body3 text-accent-400">
+              {{ t('batch_no')}}
+            </p>
+            <p class="text-body2 text-accent-500">
+              {{ controls.batchNo.value | isEmpty }}
+            </p>
+          </div>
+          <div class="flex flex-col">
+            <p class="text-body3 text-accent-400">
+              {{ t('outlet')}}
+            </p>
+            <p class="text-body2 text-accent-500">
+              {{ controls.outlet.value | isEmpty }}
+            </p>
+          </div>
+        </div>
+
+        <div class="col-span-full flex flex-col">
+          <p class="text-body3 text-accent-400">
+            {{ t('return_by') + ' : ' }}
+          </p>
+          <p class="text-body2 text-accent-500">
+            {{ controls.returnBy.value | isEmpty }}
+          </p>
+        </div>
+
+        <hr class="col-span-full">
+
+        <app-input-textarea class="col-span-full " elementId="return-note" [control]="controls.returnNote"
+          [label]="t('return_note')" [placeholder]="t('input_return_note')" [maxLength]="100"
+          [isSubscript]="false"></app-input-textarea>
+      </div>
+    </ng-template>
+
+    <ng-template #footer>
+      <app-button type="button" variant="stroked" (clicked)="onClose()">
+        <span>{{ t("cancel") }}</span>
+      </app-button>
+      <app-button [color]="'primary'" [type]="'submit'" [isDisabled]="isLoading" [isLoading]="isLoading"
+        [isDisabled]="isLoading || returnMedicationForm.invalid">
+        <app-icon [icon]="'pharmacy-return'" [size]="'sm'"></app-icon>
+        <span>{{ t("return") }}</span>
+      </app-button>
+    </ng-template>
+  </form>
+</ng-container>

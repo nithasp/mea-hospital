@@ -1,0 +1,239 @@
+<ng-container *transloco="let t; read: 'patientReferral'">
+	<app-modal
+		[isLoading]="isProcessing"
+		[templateFooter]="footer"
+		[title]="
+			isReferralWork
+				? t('Save Referral Form')
+				: isKidneyDialysisWork
+				? 'บันทึกงานล้างไต'
+				: isAccidentWork
+				? 'บันทึกงานใบส่งตัวอุบัติเหตุ'
+				: ''
+		">
+		<form [formGroup]="formGroup">
+			<!-- old example use text instead of disable input -->
+			<app-block-info class="flex-1">
+				<div slotBlockTitle>บุคคลที่ส่งต่อ</div>
+				<div class="grid-form grid-cols-2 gap-form" *ngIf="!isViewMode; else forwardingViewMode">
+					<app-select
+						[control]="formGroup.controls.forwarding_person"
+						[isDisabled]="true"
+						[isAsyncData]="false"
+						[label]="'บุคคลที่ส่งต่อ'"
+						[placeholder]="'บุคคลที่ส่งต่อ'"
+						[options]="typeRightsOption">
+					</app-select>
+					<app-select
+						[control]="formGroup.controls.relationships"
+						[isDisabled]="true"
+						[isAsyncData]="false"
+						[label]="'ความสัมพันธ์'"
+						[placeholder]="'ความสัมพันธ์'"
+						[options]="ralationshipOption">
+					</app-select>
+					<app-input-checkbox
+						[control]="formGroup.controls.actual_paid"
+						[color]="'primary'"
+						[label]="'เท่าที่จ่ายจริง'"></app-input-checkbox>
+					<app-input-text
+						*ngIf="isReferralWork || isAccidentWork"
+						[control]="formGroup.controls.amount"
+						[label]="'ค่าห้อง-ค่าอาหาร'"
+						[placeholder]="'ค่าห้อง-ค่าอาหาร'"
+						type="number"></app-input-text>
+					<app-input-text
+						*ngIf="isKidneyDialysisWork"
+						[isDisabled]="true"
+						[control]="formGroup.controls.amount"
+						[label]="'ค่าล้างไต'"
+						[placeholder]="'ค่าล้างไต'"></app-input-text>
+				</div>
+
+				<ng-template #forwardingViewMode>
+					<div class="grid grid-cols-2 gap-y-md gap-x-md">
+						<app-text-info [title]="t('บุคคลที่ส่งต่อ')">{{ forwarding_person_text | isEmpty }}</app-text-info>
+						<app-text-info [title]="t('ความสัมพันธ์')">{{ relationships_text | isEmpty }}</app-text-info>
+						<app-input-checkbox
+							[control]="formGroup.controls.actual_paid"
+							[color]="'primary'"
+							[isDisabled]="true"
+							[label]="'เท่าที่จ่ายจริง'"></app-input-checkbox>
+						<app-text-info [title]="t('ค่าห้อง-ค่าอาหาร')" *ngIf="isReferralWork || isAccidentWork"
+							>{{
+								formGroup.get("amount")?.getRawValue()
+									? numberToCurrency(formGroup.get("amount")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+						<app-text-info [title]="t('ค่าล้างไต')" *ngIf="isKidneyDialysisWork"
+							>{{
+								formGroup.get("amount")?.getRawValue()
+									? numberToCurrency(formGroup.get("amount")?.getRawValue())
+									: (null | isEmpty)
+							}}
+							บาท</app-text-info
+						>
+					</div>
+				</ng-template>
+			</app-block-info>
+
+			<app-block-info class="flex-1">
+				<div slotBlockTitle>รายละเอียดใบส่งตัว</div>
+				<div class="grid-form grid-cols-2 gap-form" *ngIf="!isViewMode; else detailViewMode">
+					<app-input-text
+						[isDisabled]="true"
+						[control]="formGroup.controls.forwarding_number"
+						[label]="'เลขที่ส่งต่อ'"
+						[placeholder]="'เลขที่ส่งต่อ'"></app-input-text>
+					<app-input-date
+						[isReadOnly]="isViewOnly"
+						[maxDate]="isKidneyDialysisWork ? null : currentDate"
+						[control]="formGroup.controls.issue_date"
+						[label]="'วันที่ออกหนังสือ'"
+						[placeholder]="'Select Date'"></app-input-date>
+
+					<app-input-date
+						[isReadOnly]="isViewOnly"
+						[maxDate]="formGroup.controls.discharged_date.value"
+						[control]="formGroup.controls.admitted_date"
+						[label]="isReferralWork || isAccidentWork ? 'วันที่เข้ารพ.' : isKidneyDialysisWork ? 'ตั้งแต่วันที่' : ''"
+						[isRequired]="true"
+						[errorRequired]="'Date is required'"
+						[placeholder]="'เลือกวัน'"></app-input-date>
+					<app-input-date
+						[isReadOnly]="isViewOnly"
+						[minDate]="formGroup.controls.admitted_date.value"
+						[control]="formGroup.controls.discharged_date"
+						[label]="isReferralWork || isAccidentWork ? 'วันที่ออกรพ.' : isKidneyDialysisWork ? 'ถึงวันที่' : ''"
+						[placeholder]="'เลือกวัน'"></app-input-date>
+
+					<app-select
+						[isReadOnly]="isViewOnly"
+						[control]="formGroup.controls.patient_type"
+						[isAsyncData]="false"
+						[label]="'ประเภทผู้ป่วย *'"
+						[placeholder]="'ประเภทผู้ป่วย *'"
+						[options]="patientTypeOption">
+					</app-select>
+					<app-select
+						[isReadOnly]="isViewOnly"
+						[control]="formGroup.controls.hospital_id"
+						[isAsyncData]="false"
+						[isSearchable]="true"
+						[label]="'รพ.ที่ส่งต่อ *'"
+						[placeholder]="'รพ.ที่ส่งต่อ *'"
+						[options]="searchHospitalOption">
+					</app-select>
+
+					<app-text-info [title]="t('ประเภท รพ.')">{{
+						formGroup.controls.hospital_type_text.getRawValue() | isEmpty
+					}}</app-text-info>
+
+					<app-input-textarea
+						[isReadOnly]="isViewOnly"
+						[control]="formGroup.controls.reason"
+						[label]="'สาเหตุการส่งต่อ'"
+						class="col-span-full"></app-input-textarea>
+				</div>
+
+				<ng-template #detailViewMode>
+					<div class="grid grid-cols-2 gap-y-md gap-x-md">
+						<app-text-info [title]="t('เลขที่ส่งต่อ')">{{
+							formGroup.get("forwarding_number")?.getRawValue() | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('วันที่ออกหนังสือ')">{{
+							formGroup.get("issue_date")?.getRawValue()
+								? formatToThaiDate(formGroup.get("issue_date")?.getRawValue())
+								: (null | isEmpty)
+						}}</app-text-info>
+						<app-text-info
+							[title]="
+								t(
+									isReferralWork || isAccidentWork
+										? 'วันที่เข้ารพ - วันที่ออกรพ.'
+										: isKidneyDialysisWork
+										? 'ตั้งแต่วันที่ - ถึงวันที่'
+										: ''
+								)
+							"
+							>{{
+								formGroup.get("admitted_date")?.getRawValue()
+									? formatToThaiDate(formGroup.get("admitted_date")?.getRawValue())
+									: "ไม่ระบุ"
+							}}
+							-
+							{{
+								formGroup.get("discharged_date")?.getRawValue()
+									? formatToThaiDate(formGroup.get("discharged_date")?.getRawValue())
+									: "ไม่ระบุ"
+							}}
+						</app-text-info>
+						<app-text-info [title]="t('ประเภทผู้ป่วย')">{{ patient_type_text | isEmpty }}</app-text-info>
+						<app-text-info [title]="t('รพ.ที่ส่งต่อ')">{{ hospital_text | isEmpty }}</app-text-info>
+						<app-text-info [title]="t('ประเภท รพ.')">{{
+							formGroup.get("hospital_type_text")?.getRawValue() | isEmpty
+						}}</app-text-info>
+						<app-text-info [title]="t('สาเหตุการส่งต่อ')" class="col-span-full">{{
+							formGroup.get("reason")?.getRawValue() | isEmpty
+						}}</app-text-info>
+					</div>
+				</ng-template>
+			</app-block-info>
+
+			<app-block-info class="flex-1">
+				<div slotBlockTitle>การผ่อนชำระค่ารักษา</div>
+				<div class="grid-form grid-cols-2 gap-form" *ngIf="!isViewMode; else installmentViewMode">
+					<app-input-checkbox
+						[control]="formGroup.controls.installments"
+						[color]="'primary'"
+						[isChecked]="false"
+						[isDisabled]="this.data.isEditMode"
+						[label]="'ผ่อนชำระค่ารักษาพยาบาล'"></app-input-checkbox>
+					<app-input-textarea
+						[isReadOnly]="isViewOnly"
+						[control]="formGroup.controls.reason_installment"
+						[label]="'หมายเหตุการผ่อนชำระ'"
+						class="col-span-full"></app-input-textarea>
+				</div>
+
+				<ng-template #installmentViewMode>
+					<div class="grid grid-cols-2 gap-y-md gap-x-md">
+						<app-input-checkbox
+							[control]="formGroup.controls.installments"
+							[color]="'primary'"
+							[isDisabled]="true"
+							[label]="'ผ่อนชำระค่ารักษาพยาบาล'"></app-input-checkbox>
+						<app-text-info [title]="t('หมายเหตุการผ่อนชำระ')" class="col-span-full">{{
+							formGroup.get("reason_installment")?.getRawValue() | isEmpty
+						}}</app-text-info>
+					</div>
+				</ng-template>
+			</app-block-info>
+		</form>
+	</app-modal>
+	<ng-template #footer>
+		<div *ngIf="!isViewOnly && !isViewMode" class="width-100 flex justify-between">
+			<div>
+				<app-button
+					*ngIf="isCancelStatus"
+					type="button"
+					(clicked)="openConfirmCancelStatusReferralDialog()"
+					[color]="'warn'">
+					<span>{{ t("Void") }}</span>
+				</app-button>
+			</div>
+			<div slotBlockCta class="demo-block">
+				<!-- <app-button (clicked)="cancelHandler()" [mat-dialog-close]="false" type="button" variant="stroked">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("Cancel") }}</span>
+				</app-button> -->
+				<app-button (clicked)="submitHandler()">
+					<app-icon [icon]="'check'"></app-icon>
+					<span>{{ t("Save") }}</span>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+</ng-container>

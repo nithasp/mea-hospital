@@ -1,0 +1,112 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-block-info [isBlockContent]="false">
+    <div slotBlockTitle>{{ t('patient_status') }}</div>
+    <form *ngIf="form.controls as controls" [formGroup]="form" class="flex flex-col gap-4 p-4 bg-white">
+      <div class="grid grid-cols-2 gap-5 relative">
+        <app-select class="w-full {{ (controls.dischargeType.invalid && form.touched) ? 'pb-1' : '' }}"
+          elementId="discharge-type-select" [apiCall]="dischargeTypeApi" [control]="controls.dischargeType"
+          [isAsyncData]="true" [isSearchable]="false" [label]="t('discharge_type')" [placeholder]="t('discharge_type')"
+          [isSubscript]="true" [isSelectedHidden]="true" [isRequired]="true"
+          [isDisabled]="isViewOnly"
+          [classRoot]="controls.dischargeDate.disabled ? 'borderless pointer-events-none' : ''"
+          [hideArrow]="controls.dischargeDate.disabled" [isClearable]="controls.dischargeDate.enabled"
+          (selectionChanged)="dischargeTypeChanges($event)">
+        </app-select>
+
+        <app-select #patientStatusOnDischargeSelect
+          class="w-full {{ (controls.patientStatusOnDischarge.invalid && form.touched) ? 'pb-1' : '' }}"
+          elementId="patient-status-on-discharge-select" [apiCall]="patientStatusOnDischargeApi"
+          [control]="controls.patientStatusOnDischarge" [isAsyncData]="true" [isSearchable]="false"
+          [label]="t('patient_status_on_discharge')" [placeholder]="t('patient_status_on_discharge')"
+          [isSubscript]="true" [isSelectedHidden]="true" [isRequired]="true"
+          [isDisabled]="isViewOnly"
+          [classRoot]="controls.dischargeDate.disabled ? 'borderless pointer-events-none' : ''"
+          [hideArrow]="controls.dischargeDate.disabled" [isClearable]="controls.dischargeDate.enabled">
+        </app-select>
+
+        <ng-container [ngSwitch]="controls.dischargeDate.disabled">
+          <ng-container *ngSwitchCase="false">
+            <app-input-date class="w-full relative {{ (controls.dischargeDate.invalid && form.touched) ? 'pb-1' : '' }}"
+              elementId="discharge-date" suffixIcon="calendar-add-on" suffixIconClass="text-primary-default"
+              [control]="controls.dischargeDate" [label]="t('discharge_date')" [minDate]="admissionDate"
+              [maxDate]="todayDate" [isSubscript]="true" [isRequired]="true"
+              [isDisabled]="controls.dischargeDate.disabled || isViewOnly" (dateChanged)="dischargeDateChanges()"
+              (dateReset)="dischargeDateChanges()">
+            </app-input-date>
+
+            <app-input-time class="w-full relative {{ (controls.dischargeTime.invalid && form.touched) ? 'pb-1' : '' }}"
+              elementId="discharge-time" [label]="t('discharge_time')" [placeholder]="t('discharge_time')"
+              [control]="controls.dischargeTime" [format]="24"
+              [minTime]="(controls.dischargeDate.value | formatDateTime) === (admissionDate | formatDateTime) ? admissionTime : undefined"
+              [isSubscript]="true" [isRequired]="true"
+              [isDisabled]="!controls.dischargeDate.value || controls.dischargeDate.disabled || isViewOnly"></app-input-time>
+
+            <app-input-date class="w-full relative {{ (controls.deadDate.invalid && form.touched) ? 'pb-1' : '' }}"
+              elementId="dead-date" suffixIcon="calendar-add-on" suffixIconClass="text-primary-default"
+              [control]="controls.deadDate" [label]="t('dead_date')" [minDate]="admissionDate" [maxDate]="todayDate"
+              [isSubscript]="true" [isRequired]="true" [isDisabled]="controls.deadDate.disabled"
+              (dateChanged)="deadDateChanges()" (dateReset)="deadDateChanges()">
+            </app-input-date>
+
+            <app-input-time class="w-full relative {{ (controls.deadTime.invalid && form.touched) ? 'pb-1' : '' }}"
+              elementId="dead-time" [label]="t('dead_time')" [placeholder]="t('dead_time')"
+              [control]="controls.deadTime" [format]="24"
+              [minTime]="(controls.deadDate.value | formatDateTime) === (admissionDate | formatDateTime) ? admissionTime : undefined"
+              [isSubscript]="true" [isRequired]="true"
+              [isDisabled]="(controls.deadTime.disabled && controls.deadDate.disabled) || !controls.deadDate.value"></app-input-time>
+
+            <app-input-text class="w-full col-span-full" elementId="name-of-the-hospital-to-transfer"
+              [control]="controls.nameOfTheHospitalToTransfer" [placeholder]="t('input_text')"
+              [label]="t('name_of_the_hospital_to_transfer')" [isSubscript]="false"
+              [isDisabled]="controls.nameOfTheHospitalToTransfer.disabled">
+            </app-input-text>
+          </ng-container>
+          <ng-container *ngSwitchDefault>
+            <div class="flex flex-col">
+              <p class="text-body3 text-accent-400">
+                {{ t('discharge_date') }}
+              </p>
+              <p class="text-body2 text-accent-500">
+                {{ controls.dischargeDate.value | formatDateTime }}
+              </p>
+            </div>
+            <div class="flex flex-col">
+              <p class="text-body3 text-accent-400">
+                {{ t('discharge_time') }}
+              </p>
+              <p class="text-body2 text-accent-500">
+                {{ controls.dischargeTime.value | formatDateTime : 'hh:mm' }}
+              </p>
+            </div>
+            <ng-container *ngIf="controls.deadDate.value">
+              <div class="flex flex-col">
+                <p class="text-body3 text-accent-400">
+                  {{ t('dead_date') }}
+                </p>
+                <p class="text-body2 text-accent-500">
+                  {{ controls.deadDate.value | formatDateTime }}
+                </p>
+              </div>
+              <div class="flex flex-col">
+                <p class="text-body3 text-accent-400">
+                  {{ t('dead_time') }}
+                </p>
+                <p class="text-body2 text-accent-500">
+                  {{ controls.deadTime.value | formatDateTime : 'hh:mm' }}
+                </p>
+              </div>
+            </ng-container>
+            <div class="flex flex-col">
+              <p class="text-body3 text-accent-400">
+                {{ t('name_of_the_hospital_to_transfer') }}
+              </p>
+              <p class="text-body2 text-accent-500">
+                {{ controls.nameOfTheHospitalToTransfer.value | isEmpty }}
+              </p>
+            </div>
+          </ng-container>
+        </ng-container>
+      </div>
+    </form>
+  </app-block-info>
+</ng-container>

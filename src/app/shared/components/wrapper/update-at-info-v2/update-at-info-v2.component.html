@@ -1,0 +1,11 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div
+		class="text-body3 px-md {{ classRoot }} {{ border }} {{ borderColor }} flex items-center gap-xxs text-muted {{
+			isVerticalSmall ? 'py-0' : 'py-xs'
+		}}">
+		<app-icon [size]="'md'" [icon]="'history'"></app-icon>
+		<span class="{{ textClass }}">
+			{{ t(type + "_at_info", { updatedAt: updatedAt, updatedBy: (updatedBy ?? "N/A" | titlecase) }) }}
+		</span>
+	</div>
+</ng-container>

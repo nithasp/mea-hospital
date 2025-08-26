@@ -1,0 +1,15 @@
+.preview-youtube {
+  border: 1px dashed #ebebeb;
+	border-radius: 4px;
+	background: var(--highlight);;
+	text-align: center;
+	max-width: 100%;
+	height: 200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  .youtube-img {
+    width: auto;
+    height: 150px;
+  }
+}

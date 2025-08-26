@@ -1,0 +1,16 @@
+<app-file-picker
+	(controlValueChange)="onControlChanges($event)"
+	(fileAdded)="fileAddedHandler($event)"
+	(fileProcessed)="fileProcessedHandler($event)"
+	(fileRemoved)="fileRemovedHandler($event)"
+	[acceptedFileTypes]="acceptedFileTypes"
+	[allowMultiple]="allowMultiple"
+	[control]="control"
+	[isEdit]="isEdit"
+	[isReset]="isReset"
+	[pondOptions]="pondOptions"
+	[type]="type"
+	[isRequired]="isRequired"
+	[uploadDocuments]="uploadDocuments"
+	[label]="label">
+</app-file-picker>

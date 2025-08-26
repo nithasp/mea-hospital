@@ -1,0 +1,81 @@
+<ng-container *transloco="let t; read: 'userManagementSetup'">
+	<app-card [classRoot]="'card-table grid grid-rows-[auto_1fr]'" class="h-full overflow-auto col-span-4">
+		<div class="h-full grid grid-rows-1">
+			<div class="h-full overflow-auto grid grid-rows-[auto_auto_1fr]">
+				<div class="px-4 py-2 bg-highlight font-semibold text-primary-900">
+					{{ (isEditMode && teamDetails) || !teamDetails ? t("Add Users to Team") : t("Team Users") }}
+				</div>
+				<ng-container *ngIf="(isEditMode && teamDetails) || !teamDetails">
+					<div class="grid grid-cols-4 p-4">
+						<div class="grid grid-cols-3 col-span-3 gap-md items-center">
+							<div class="col-span-2">
+								<app-select
+									#addUser
+									(selectionChanged)="onUserSelect($event)"
+									[apiCall]="usersAutocompleteList"
+									[control]="userNameControl"
+									[elementId]="'dep-spe'"
+									[excludeItems]="excludedSelectedUser"
+									[excludeSelectedItems]="true"
+									[isAsyncData]="true"
+									[isChipVisible]="false"
+									[isMultiple]="true"
+									[isSearchable]="true"
+									[isReset]="resetFlag"
+									[isPaginatedData]="true"
+									[isSubscript]="false"
+									[placeholder]="t('Add user')"></app-select>
+							</div>
+
+							<app-button (clicked)="addMemberToTeamList()" [elementId]="'add-team-user'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("Add to Team") }}</span>
+							</app-button>
+						</div>
+
+						<div class="border-l border-accent-200 pt-[2px] pl-[8px] pr-[8px] justify-self-end">
+							<app-button
+								(clicked)="onTeamMemberRemove()"
+								[color]="'warn'"
+								[elementId]="'add-team-user'"
+								[size]="'md'"
+								[variant]="'icon'">
+								<app-icon [icon]="'delete'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+				</ng-container>
+				<div class="h-full overflow-auto">
+					<app-generic-table
+						(rowSelectionChanged)="onTeamMemberSelect($event)"
+						[checkboxPosition]="'end'"
+						[columns]="teamListColumns"
+						[data]="teamUserList"
+						[elementId]="'oa-ums-oa-team-users-list'"
+						[length]="(totalItems$ | async) || totalItems"
+						[isLoading]="isLoading"
+						[isMultiSelectable]="true"
+						[isPaginatorVisible]="false"
+						[isRowSelectable]="true"
+						[rowSelectionComparatorFn]="rowSelectorComparatorFn"
+            [isPaginationOnFrontEnd]="true"
+						[isRowSelectionCheckboxHidden]="!((isEditMode && teamDetails) || !teamDetails)"
+						class="h-full"></app-generic-table>
+				</div>
+			</div>
+		</div>
+	</app-card>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-set
+			[list]="row.isActiveUser ? t('Active') : t('Inactive')"
+			[size]="'sm'"
+			[status]="row.isActiveUser ? 'success' : 'error'"></app-chip-set>
+	</ng-template>
+	<ng-template #profilePicTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [displayType]="'image'" [data]="row"></app-person>
+	</ng-template>
+	<ng-template #nameTemplate let-col="colDef" let-index="index" let-row>
+		<app-person [data]="row"></app-person>
+	</ng-template>
+</ng-container>

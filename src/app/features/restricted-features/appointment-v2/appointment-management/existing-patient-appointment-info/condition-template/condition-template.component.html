@@ -1,0 +1,27 @@
+<ng-container *transloco="let t; read: 'corpPharmacyCatalog'">
+	<span class="cursor-pointer px-1" (click)="chip.inEditMode = true" *ngIf="!chip.inEditMode">
+		<ng-container *ngIf="chip.value === '/'; else newChip">
+			{{ chip.value }}
+		</ng-container>
+		<ng-template #newChip>
+			<app-chip [status]="'purple'" [size]="chipSize">
+				{{ chip.value }}
+			</app-chip>
+		</ng-template>
+	</span>
+	<app-input-text
+		[matTooltip]="t('enter_to_add_cond')"
+    [isDisabled]="isDisabled"
+		*ngIf="chip.inEditMode"
+		class="block !w-fit"
+		[size]="'sm'"
+		[elementId]="'cond-chip-' + index"
+		[classField]="'borderless'"
+		[placeholder]="chip.value"
+		[isSubscript]="false"
+		[isInitiallyFocused]="true"
+		[control]="chipFormControl"
+		(blurEvent)="chip.inEditMode = false"
+		(keyupEnterEvent)="updateChipValue($event, chip.field); chip.inEditMode = false">
+	</app-input-text>
+</ng-container>

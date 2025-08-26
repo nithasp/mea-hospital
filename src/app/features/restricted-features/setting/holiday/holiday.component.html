@@ -1,0 +1,13 @@
+<ng-container *transloco="let t; read: 'common'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Holiday") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('General Admin') }, { label: t('Holiday') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<router-outlet></router-outlet>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

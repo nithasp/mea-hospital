@@ -1,0 +1,9 @@
+<app-block-info>
+	<div slotBlockTitle>Filters Combo</div>
+	<div class="demo-block">
+		<app-filters-combo
+			[activeFilter]="activeFilter"
+			[filtersConfig]="filtersComboList"
+			(filtersChanged)="handleFilters($event)"></app-filters-combo>
+	</div>
+</app-block-info>

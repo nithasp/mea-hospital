@@ -1,0 +1,21 @@
+<div *ngIf="isLoading && isBackdrop" class="loader-content-backdrop"></div>
+<div *ngIf="isLoading" class="loader-content-inner {{ classRoot }}">
+	<mat-spinner
+		*ngIf="type === 'spinner'"
+		[color]="color"
+		[diameter]="diameter"
+		[mode]="$any(mode)"
+		[strokeWidth]="strokeWidth"
+		[title]="'mat-spinner'"
+		[value]="value">
+	</mat-spinner>
+
+	<mat-progress-bar
+		*ngIf="type === 'bar'"
+		[bufferValue]="bufferValue"
+		[color]="color"
+		[mode]="$any(mode)"
+		[value]="value">
+	</mat-progress-bar>
+</div>
+<!--<ng-content></ng-content>-->

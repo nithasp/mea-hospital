@@ -1,0 +1,25 @@
+:root .mat-mdc-menu-panel.mat-mdc-menu-panel.filter-menu {
+	@apply min-w-[338px];
+	.filter-option-wrapper {
+		@apply px-sm py-xs max-h-[380px] overflow-auto flex flex-col space-y-3;
+	}
+
+	.filter-menu__search-box {
+		@apply flex items-center border-b border-[--input-border-color-default];
+		// .filter-menu__search-box-field {
+		// 	@apply grow;
+		// }
+	}
+
+	.filter-menu__search-box-field {
+		.mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline .mdc-notched-outline__leading,
+		.mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline .mdc-notched-outline__notch,
+		.mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline .mdc-notched-outline__trailing {
+			border-color: transparent;
+		}
+	}
+
+	.filter-menu__action {
+		@apply flex gap-x-sm border-t border-[--hr] p-xs justify-between;
+	}
+}

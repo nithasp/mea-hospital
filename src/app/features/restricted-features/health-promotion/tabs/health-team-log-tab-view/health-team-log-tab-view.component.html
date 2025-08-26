@@ -1,0 +1,8 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-page-layout-base>
+    <div class="health-team-log">
+      <app-generic-table [showPaginator]="false" [isResultItemCountVisible]="true" [elementId]="'health-team-log'" [columns]="columns"
+        [data]="dataList" [isLoading]="isLoading" [isRowHover]="true"></app-generic-table>
+    </div>
+  </app-page-layout-base>
+</ng-container>

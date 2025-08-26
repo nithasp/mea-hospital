@@ -1,0 +1,118 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{
+				seedConfigurationIdUlid
+					? isEditMode
+						? t("Edit Seed Configuration")
+						: t("View Seed Configuration")
+					: t("Add Seed Configuration")
+			}}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Seed Configuration'), url: ['..'] },
+						{ label: seedConfigurationIdUlid ? (isEditMode ? t('Edit') : t('View')) : t('Add') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<app-error-handler>
+				<div class="flex flex-col gap-lg">
+					<app-card [classRoot]="'flex flex-col'">
+						<app-block-info>
+							<div slotBlockTitle>{{ t("Seed Configuration") }}</div>
+							<ng-container *ngIf="!isLoading; else loader">
+								<div
+									class=""
+									[ngClass]="
+										seedConfigurationIdUlid && !isEditMode
+											? 'grid grid-cols-4 gap-y-6 gap-x-4'
+											: 'grid-form grid-cols-4 gap-form'
+									">
+									<ng-container *ngIf="seedConfigurationIdUlid && !isEditMode; else seedConfigurationForm">
+										<app-text-info [elementId]="'tep-id'" [title]="t('Template Configuration')">
+											{{ seedConfigurationFormGroup.controls.templateIdConfiguration.value | isEmpty }} </app-text-info
+										><app-text-info [elementId]="'tep-id'" [title]="t('Template Configuration')">
+											{{ seedConfigurationFormGroup.controls.templateIdConfiguration.value | isEmpty }} </app-text-info
+										><app-text-info [elementId]="'tep-id'" [title]="t('Template Configuration')">
+											{{ seedConfigurationFormGroup.controls.templateIdConfiguration.value | isEmpty }} </app-text-info
+										><app-text-info [elementId]="'tep-id'" [title]="t('Template Configuration')">
+											{{ seedConfigurationFormGroup.controls.templateIdConfiguration.value | isEmpty }} </app-text-info
+										><app-text-info [elementId]="'tep-id'" [title]="t('Template Configuration')">
+											{{ seedConfigurationFormGroup.controls.templateIdConfiguration.value | isEmpty }}
+										</app-text-info>
+									</ng-container>
+
+									<ng-template #seedConfigurationForm>
+										<app-input-text
+											[control]="seedConfigurationFormGroup.controls.title"
+											[elementId]="'title'"
+											[errorRequired]="t('requiredErrorMessage')"
+											[label]="t('Title')"
+											[placeholder]="t(placeholderText)"></app-input-text>
+										<app-input-text
+											[control]="seedConfigurationFormGroup.controls.templateIdConfiguration"
+											[elementId]="'title'"
+											[errorRequired]="t('requiredErrorMessage')"
+											[label]="t('See Template name')"
+											[placeholder]="t(placeholderText)"></app-input-text>
+										<app-input-text
+											[control]="seedConfigurationFormGroup.controls.resetFrequency"
+											[elementId]="'title'"
+											[errorRequired]="t('requiredErrorMessage')"
+											[label]="t('FreQuency Number')"
+											[placeholder]="t(placeholderText)"></app-input-text>
+										<app-select
+											[apiCall]="religion"
+											[control]="seedConfigurationFormGroup.controls.idUlid"
+											[elementId]="'patient-religion'"
+											[errorRequired]="t('requiredErrorMessage')"
+											[isAsyncData]="true"
+											[placeholder]="t('Frequency Unit')"></app-select>
+										<app-input-radio
+											[control]="seedConfigurationFormGroup.controls.isActive"
+											[data]="appRoleStatus"
+											[elementId]="'team-type'"
+											[errorRequired]="t('requiredErrorMessage')"></app-input-radio>
+										<app-text-info
+											*ngIf="seedConfigurationIdUlid && !isEditMode"
+											[elementId]="'equipment'"
+											[title]="t('Assigned Equipment')"></app-text-info>
+									</ng-template>
+								</div>
+							</ng-container>
+						</app-block-info>
+					</app-card>
+					<div class="actions flex justify-end gap-cta">
+						<ng-container *ngIf="(seedConfigurationIdUlid && isEditMode) || !seedConfigurationIdUlid; else viewAction">
+							<app-button (clicked)="back()" [elementId]="'hos-room-can-btn'" type="button" variant="basic">
+								<span>{{ t("Cancel") }}</span>
+							</app-button>
+							<app-button
+								(clicked)="addOrEditSeedConfiguration()"
+								[elementId]="'hos-room-save-btn'"
+								[isDisabled]="isSubmitting"
+								[isLoading]="isSubmitting"
+								type="button">
+								<span>{{ t("Save") }}</span>
+								<app-icon [icon]="'check'"></app-icon>
+							</app-button>
+						</ng-container>
+
+						<ng-template #viewAction>
+							<app-button (clicked)="back()" [elementId]="'hos-room-back-btn'" type="button">
+								<app-icon [icon]="'arrow-left'"></app-icon>
+								<span>{{ t("Back") }}</span>
+							</app-button>
+						</ng-template>
+					</div>
+				</div>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+</ng-template>

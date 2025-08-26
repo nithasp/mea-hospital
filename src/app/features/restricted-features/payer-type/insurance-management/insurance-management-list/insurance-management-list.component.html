@@ -1,0 +1,117 @@
+<ng-container *transloco="let t; read: 'payerInsuranceManagement'">
+	<app-error-handler (reloadPage)="loadInsuranceItemList()" [errorHandlerConfig]="errorHandlerConfig">
+		<app-card [classRoot]="'card-table'">
+			<app-block-info [isBlockContent]="false">
+				<span slotBlockTitle>{{ t("company_list") }}:</span>
+			</app-block-info>
+			<div class="card-top-bar">
+				<div class="flex items-center gap-xs">
+					<app-page-filters
+						(filtersChanged)="handleFilters($event)"
+						[filterConfig]="filterConfig"
+						[filterFormData]="sessionFilterData"
+						(filtersEmpty)="isFilterEmpty = $event"
+						[listingTileEnum]="listingTileEnum.PAYER_TYPE_INSURANCE_MANAGEMENT_MGTM">
+					</app-page-filters>
+					<div class="mx-2">
+						<app-input-slide-toggle
+							[control]="showIsActive"
+							[title]="t('active_items_only')"
+							(toggleChange)="isShowActiveList()"></app-input-slide-toggle>
+					</div>
+				</div>
+				<div class="card-cta">
+					<app-button [color]="'accent'" (clicked)="openInsuranceItemCreate(false)">
+						<app-icon [icon]="'add-new'"></app-icon>
+						<span>{{ t("add_new") }}</span>
+					</app-button>
+				</div>
+			</div>
+
+			<app-generic-table
+				[cellTemplate]="{
+          status: statusTemplate,
+          action: viewActionTemplate,
+          contact_details_list: contactPersonTemplate,
+        }"
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				[columns]="columns"
+				[data]="insuranceItemList"
+				[isFilterEmpty]="isFilterEmpty"
+				[isResultItemCountVisible]="true"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[length]="totalItems"
+				[pageIndex]="pageNumber - 1">
+			</app-generic-table>
+		</app-card>
+	</app-error-handler>
+
+	<ng-template #contactPersonTemplate let-col="colDef" let-index="index" let-row>
+		<app-button
+			class="ml-1"
+			[variant]="'flat'"
+			[color]="'accent'"
+			[size]="'xs'"
+			[popoverTriggerFor]="viewContactPersons"
+			popoverTriggerOn="click">
+			<app-icon class="text-primary-default" [icon]="'family'" [size]="'xs'"></app-icon>
+			<p class="text-small">Show</p>
+			<app-icon class="text-primary-default" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+		</app-button>
+		<app-popover
+			#viewContactPersons="popover"
+			[fixedWidth]="450"
+			[isCustomHTML]="true"
+			[focusTrapAutoCaptureEnabled]="false"
+			[position]="['below', 'center']"
+			[classList]="'popover-radius-md'">
+			<app-contact-details-popover [contactPersons]="row.contact_details_list"></app-contact-details-popover>
+		</app-popover>
+	</ng-template>
+
+	<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[size]="'md'"
+			[activeStatusIcon]="'status'"
+			[activeStatusIconShow]="true"
+			[activeStatusText]="row.is_active === 1 ? t('active') : t('inactive')"
+			[activeStatus]="row.is_active === 1 ? statusEnum.active : statusEnum.inactive"
+			[isClickable]="false"></app-chip-status>
+	</ng-template>
+
+	<ng-template #viewActionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex gap-2 items-center">
+			<app-button [variant]="'icon'" [color]="'primary'" [size]="'sm'" (clicked)="onViewActionClick(row)">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+			<app-button
+				[isDisabled]="row.is_active === -1"
+				*ngIf="row.is_active !== -1"
+				[color]="'primary'"
+				[matMenuTriggerFor]="menuOptions"
+				[variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button [variant]="'menuItem'" (clicked)="openInsuranceItemCreate(true, row)">
+					<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("edit") }}</span>
+				</app-button>
+
+				<app-button [variant]="'menuItem'" (clicked)="historyLogClicked()">
+					<app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("history_log") }}</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+
+	<div>
+		<app-insurance-management-view
+			#insuranceManagementViewComponent
+			(drawerActionButtons)="insuranceItemViewActionEvent($event)"></app-insurance-management-view>
+		<app-insurance-management-history-logs #HistoryLogComponent> </app-insurance-management-history-logs>
+	</div>
+</ng-container>

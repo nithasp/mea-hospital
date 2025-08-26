@@ -1,0 +1,187 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="flex flex-col">
+		<div class="bg-card">
+			<app-block-info>
+				<div slotBlockTitle class="py-sm">{{ t("diagnosis_doctor_note") }}:</div>
+			</app-block-info>
+
+			<section class="grid gap-form">
+				<ng-container>
+					<!-- 
+            <app-cascade-select
+						[elementId]="'principleDiagnosis'"
+						[parentControl]="ORRequestDiagnosis.controls.principal_diagnosis.controls.medical_code_parent"
+						[childControl]="ORRequestDiagnosis.controls.principal_diagnosis.controls.medical_code_child"
+						[parentApi]="principaDiagnosisParentApi"
+						[placeholder]="t('principal_diagnosis')"
+						[parentFilters]="principalDoctorParentFilters"
+						[childApi]="principalDiagnosisChildApi"
+						[childFilters]="principalDoctorChildFilters"
+						(selectionChanged)="principalDiagnosisSelectionChanged($event)"
+						[childTitle]="t('child_code_list')"
+						[parentTitle]="t('medical_code_list')"
+						[childOptionTemplateRef]="childOptionTemplate"
+						[parentOptionTemplateRef]="parentOptionTemplate"
+						[isParentCheckBoxHidden]="true"
+						[isCheckBoxHidden]="true"
+						[isChildSelectionMultiple]="false"
+						[fixedHeight]="350"
+						[borderStyle]="'!border'"
+						[fixedWidth]="700"
+						[parentContainerWidth]="'w-1/3'"
+						[childContainerWidth]="'w-2/3'"
+						[isChildSearchable]="true"
+						[heightClass]="'h-[22rem] max-h-[22rem]'"
+						[showOutlineLable]="true"
+						[isDisplayDropdownIcon]="true"
+            [labelTemplateRef]="principleDiagnosisLabelTempalate">
+					</app-cascade-select>
+          -->
+          <app-text-info [title]="t('principal_diagnosis') ">
+            <app-chip-set *ngIf ="ORRequestDiagnosisData?.principal_diagnosis" [showToolTip]="true" [list]="ORRequestDiagnosisData?.principal_diagnosis" [size]="'md'" [isClickable]="false" [status]="'neutral'" [displayedChipCount] = "3"></app-chip-set>
+          </app-text-info>  
+				</ng-container>
+
+				<ng-container>
+					<!--<app-cascade-select
+						[elementId]="'preAdmission'"
+						[parentControl]="ORRequestDiagnosis.controls.pre_admission_diagnosis.controls.medical_code_parent"
+						[childControl]="ORRequestDiagnosis.controls.pre_admission_diagnosis.controls.medical_code_child"
+						[parentApi]="principaDiagnosisParentApi"
+						[placeholder]="t('pre_admission_comorbidity')"
+						[parentFilters]="preAdmissionDoctorParentFilters"
+						[childApi]="principalDiagnosisChildApi"
+						[childFilters]="preAdmissionDoctorChildFilters"
+						(selectionChanged)="preAdmissionSelectionChanged($event)"
+						[childTitle]="t('child_code_list')"
+						[parentTitle]="t('medical_code_list')"
+						[childOptionTemplateRef]="childOptionTemplate"
+						[parentOptionTemplateRef]="parentOptionTemplate"
+						[isParentCheckBoxHidden]="true"
+						[isChildSelectionMultiple]="true"
+						[fixedHeight]="350"
+						[borderStyle]="'!border'"
+						[fixedWidth]="700"
+						[parentContainerWidth]="'w-1/3'"
+						[childContainerWidth]="'w-2/3'"
+						[isChildSearchable]="true"
+						[showOutlineLable]="true"
+						[heightClass]="'h-[22rem] max-h-[22rem]'"
+						[isDisplayDropdownIcon]="true"
+            [labelTemplateRef]="preDiagnosisLabelTempalate">
+					</app-cascade-select>-->
+          <app-text-info [title]="t('pre_admission_comorbidity') ">
+            <app-chip-set *ngIf ="ORRequestDiagnosisData?.pre_admission_comorbiditys" [showToolTip]="true" [list]="ORRequestDiagnosisData?.pre_admission_comorbiditys" [size]="'md'" [isClickable]="false" [status]="'neutral'" [displayedChipCount] = "3"></app-chip-set>
+          </app-text-info>  
+				</ng-container>
+				<ng-container>
+          <!-- <app-cascade-select
+						[elementId]="'otherDiagnosis'"
+						[parentControl]="ORRequestDiagnosis.controls.other_diagnosis.controls.medical_code_parent"
+						[childControl]="ORRequestDiagnosis.controls.other_diagnosis.controls.medical_code_child"
+						[parentApi]="principaDiagnosisParentApi"
+						[parentDefaultSelectedValue]="
+							ORRequestDiagnosis.controls.other_diagnosis.controls.medical_code_parent.value
+						"
+						[placeholder]="t('other_diagnosis')"
+						[parentFilters]="otherDoctorParentFilters"
+						[childApi]="principalDiagnosisChildApi"
+						[childFilters]="otherDoctorChildFilters"
+						[borderStyle]="'!border'"
+						(selectionChanged)="otherDiagnosisSelectionChanged($event)"
+						[childTitle]="t('child_code_list')"
+						[parentTitle]="t('medical_code_list')"
+						[childOptionTemplateRef]="childOptionTemplate"
+						[parentOptionTemplateRef]="parentOptionTemplate"
+						[fixedHeight]="350"
+						[fixedWidth]="700"
+						[isParentCheckBoxHidden]="true"
+						[isChildSelectionMultiple]="true"
+						[parentContainerWidth]="'w-1/3'"
+						[childContainerWidth]="'w-2/3'"
+						[isChildSearchable]="true"
+						[showOutlineLable]="true"
+						[heightClass]="'h-[22rem] max-h-[22rem]'"
+						[isDisplayDropdownIcon]="true"
+            [labelTemplateRef]="otherDiagnosisLabelTempalate">
+					</app-cascade-select>-->
+          <app-text-info [title]="t('other_diagnosis')">
+            <app-chip-set *ngIf ="ORRequestDiagnosisData?.other_diagnosis" [showToolTip]="true" [list]="ORRequestDiagnosisData?.other_diagnosis" [size]="'md'" [isClickable]="false" [status]="'neutral'" [displayedChipCount] = "3"></app-chip-set>
+          </app-text-info>  
+				</ng-container>
+
+				<ng-container>
+					<app-search-shortcut
+						[shortcutType]="shortcutEnum.DOCTOR_NOTE"
+						[isManageSize]="false"
+						[title]="t('Search Shortcut')"
+						(shortcutNoteClick)="onShortcutNoteClick($event)">
+					</app-search-shortcut>
+				</ng-container>
+
+				<ng-container>
+					<div class="w-full py-1">
+						<app-input-textarea
+							[control]="ORRequestDiagnosis.controls.pre_op_problem"
+							[maxLength]="300"
+							[label]="t('pre_op_problems')"
+							[rows]="5"
+							[placeholder]="t('pre_op_problems_placeholder')"></app-input-textarea>
+					</div>
+				</ng-container>
+
+				<ng-container>
+					<div class="w-full py-1">
+						<app-input-textarea
+							[control]="ORRequestDiagnosis.controls.pre_op_care_note"
+							[maxLength]="300"
+							[label]="t('pre_op_care_note')"
+							[rows]="5"
+							[placeholder]="t('pre_op_care_note_placeholder')"></app-input-textarea>
+					</div>
+				</ng-container>
+			</section>
+		</div>
+	</div>
+</ng-container>
+
+<ng-template let-item="data" #childOptionTemplate>
+	<div class="flex flex-col gap-xxs">
+		<span>{{ item.data.code_id }}</span>
+		<app-text-badge [status]="'primary'" [tooltip]="item.data.english_name" [classRoot]="'!justify-start truncate'">{{ item.data.english_name }}</app-text-badge>
+	</div>
+</ng-template>
+
+<ng-template let-item="data" #parentOptionTemplate>
+	<div class="flex flex-col gap-xxs">
+		<span>{{ item.data.code_id }}</span>
+		<app-text-badge [status]="'primary'">{{ item.data.code_name }}</app-text-badge>
+	</div>
+</ng-template>
+
+<ng-template #diagnosisLabelTemplate let-parentItem="parent" let-childrenItem="children" let-type="type">
+  <span>
+    {{ (parentItem?.value  | isEmpty) + " : " }}
+  </span>
+  <app-chip-set
+    [isClickable]="false"
+    [list]="formattedDiagnosisData.get(type) ?? []"
+    [displayedChipCount]="3"
+    [showToolTip]="true"
+    [customClass]="'!max-w-[15rem]'"
+    [size]="'md'"
+    appStopPropagation>
+  </app-chip-set>
+</ng-template>
+
+<ng-template let-parentItem="parent" let-childrenItem="children" #principleDiagnosisLabelTempalate>
+	<ng-container *ngTemplateOutlet="diagnosisLabelTemplate; context: {parent: parentItem, children: childrenItem, type: 'principle'}"></ng-container>
+</ng-template>
+
+<ng-template let-parentItem="parent" let-childrenItem="children" #preDiagnosisLabelTempalate>
+	<ng-container *ngTemplateOutlet="diagnosisLabelTemplate; context: {parent: parentItem, children: childrenItem, type: 'pre_admission'}"></ng-container>
+</ng-template>
+
+<ng-template let-parentItem="parent" let-childrenItem="children" #otherDiagnosisLabelTempalate>
+	<ng-container *ngTemplateOutlet="diagnosisLabelTemplate; context: {parent: parentItem, children: childrenItem, type: 'other'}"></ng-container>
+</ng-template>

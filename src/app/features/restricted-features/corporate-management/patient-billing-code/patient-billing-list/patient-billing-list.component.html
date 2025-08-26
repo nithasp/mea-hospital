@@ -1,0 +1,101 @@
+<ng-container *transloco="let t; read: 'corpPatientBillingCode'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+		</app-header>
+		<app-page>
+			<app-error-handler (reloadPage)="loadPatientBillingList()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<div class="flex items-center gap-xs">
+							<app-page-filters
+								(filtersChanged)="handleFilters($event)"
+								[filterConfig]="filterConfig"
+								[filterFormData]="sessionFilterData"
+								(filtersEmpty)="isFilterEmpty = $event"
+								[listingTileEnum]="listingTileEnum.CORPORATE_MANAGEMENT_PATIENT_BILLING_CODE">
+							</app-page-filters>
+							<div class="mx-2">
+								<app-input-slide-toggle
+									[control]="showIsActive"
+									[title]="t('active_items_only')"
+									(toggleChange)="isShowActiveList()"></app-input-slide-toggle>
+							</div>
+						</div>
+						<div class="card-cta">
+							<app-button (clicked)="openBulkUpload()" [color]="'accent'">
+								<app-icon [icon]="'bulk-upload'"></app-icon>
+								<span>{{ t("bulk_upload") }}</span>
+							</app-button>
+							<app-button [color]="'primary'" (clicked)="openPatientBillingCreate()">
+								<app-icon [icon]="'add-new'"></app-icon>
+								<span>{{ t("add_new") }}</span>
+							</app-button>
+						</div>
+					</div>
+
+					<app-generic-table
+						[cellTemplate]="{
+							status: statusTemplate,
+							action: viewActionTemplate,
+						}"
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="PatientBillingList"
+						[isFilterEmpty]="isFilterEmpty"
+						[isResultItemCountVisible]="true"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[length]="totalItems"
+						[pageIndex]="pageNumber - 1">
+					</app-generic-table>
+				</app-card>
+			</app-error-handler>
+
+			<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusIcon]="'status'"
+					[activeStatusIconShow]="true"
+					[activeStatusText]="row.is_active === 1 ? t('active') : t('inactive')"
+					[activeStatus]="row.is_active === 1 ? statusEnum.active : statusEnum.inactive"
+					[isClickable]="false"></app-chip-status>
+			</ng-template>
+
+			<ng-template #viewActionTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex gap-2 items-center">
+					<app-button [variant]="'flat'" [color]="'primary'" [size]="'sm'" (clicked)="onViewActionClick(row)">
+						<app-icon [icon]="'plan-details'"></app-icon>
+						<span>{{ t("view") }}</span>
+					</app-button>
+					<app-button
+						[isDisabled]="row.is_active === -1"
+						*ngIf="row.is_active !== -1"
+						[color]="'primary'"
+						[matMenuTriggerFor]="menuOptions"
+						[variant]="'icon'">
+						<app-icon [icon]="'more'"></app-icon>
+					</app-button>
+					<mat-menu #menuOptions="matMenu">
+						<app-button [variant]="'menuItem'" (clicked)="onEditClicked(row)">
+							<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("edit") }}</span>
+						</app-button>
+
+						<app-button [variant]="'menuItem'">
+							<app-icon [icon]="'history'" [size]="'sm'"></app-icon>
+							<span class="text-accent-500">{{ t("history_log") }}</span>
+						</app-button>
+					</mat-menu>
+				</div>
+			</ng-template>
+
+			<div></div>
+
+			<app-patient-billing-view
+				#itemViewComponent
+				(drawerActionButtons)="itemViewActionEvent($event)"></app-patient-billing-view>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

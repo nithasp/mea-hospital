@@ -1,0 +1,56 @@
+import { IConcurrencyRequestV2 } from "../base/IConcurrencyV2";
+
+import { IEnumData } from "./IEnumData";
+
+export interface IMedicalCertificateDriverLicense extends IConcurrencyRequestV2 {
+	visit_uuid: string;
+	book_number: string;
+	number: string;
+	patient_uuid: string;
+	patient_name: string;
+	patient_name_local: string;
+	identification_card_number: string;
+	patient_address: string;
+	patient_address_local: string;
+	chronic_disease: number;
+	chronic_disease_details: string;
+	chronic_disease_details_local: string;
+	accident_and_surgery: number;
+	accident_and_surgery_details: string;
+	accident_and_surgery_details_local: string;
+	epilepsy: number;
+	epilepsy_details: string;
+	epilepsy_details_local: string;
+	other_history: string;
+	other_history_local: string;
+	examination_location: string;
+	examination_location_local: string;
+	doctor_uuid: string;
+	doctor_name: string;
+	doctor_name_local: string;
+	professional_number: string;
+	medical_practice_place: string;
+	medical_practice_place_local: string;
+	doctor_address: string;
+	doctor_address_local: string;
+	on_current_date: string;
+	visit_date: string;
+	weight: number;
+	height: number;
+	blood_pressure_systolic: number;
+	blood_pressure_diastolic: number;
+	heart_rate: number;
+	general_physical_condition: number;
+	general_physical_condition_details: string;
+	general_physical_condition_details_local: string;
+	other_disease: string;
+	other_disease_local: string;
+	doctor_summary: string;
+	doctor_summary_local: string;
+	languageId: number | null;
+	view_language: IEnumData;
+	other_history_hospital: number;
+	other_history_hospital_details: string;
+	admission_number: string | null;
+	admission_id: number | null;
+}

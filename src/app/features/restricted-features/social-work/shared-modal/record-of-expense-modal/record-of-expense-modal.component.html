@@ -1,0 +1,107 @@
+<ng-container *transloco="let t; read: 'socialWork'">
+	<app-modal
+		(submitted)="submitHandler()"
+		[isLoading]="isSubmitting"
+		[title]="'บันทึกรายการค่าใช้จ่าย'"
+		[isDefaultActionVisible]="!isViewMode">
+		<!-- <app-text-title>{{ t("Department Details") }}</app-text-title> -->
+		<form [formGroup]="formGroup" *ngIf="!isViewMode; else expenseViewMode">
+			<div class="grid-form grid-cols-6 gap-form">
+				<!-- TODO: update to date input -->
+				<!-- <app-input-date-range
+					[control]="formGroup.controls.dateRange"
+					[placeholder]="'Select Range'"
+					[label]="'วันที่เข้ารักษา - วันที่ออกจาก รพ.'"></app-input-date-range> -->
+
+				<app-input-date
+					[maxDate]="formGroup.controls.discharged_date.value"
+					[control]="formGroup.controls.admitted_date"
+					(dateChanged)="calculateRegisterDateDiff()"
+					(dateReset)="resetDateDiff()"
+					[label]="'วันที่เข้ารักษา'"
+					[errorRequired]="'Date is required'"
+					class="col-span-2"
+					[placeholder]="'วันที่เข้ารักษา'"></app-input-date>
+				<app-input-date
+					[minDate]="formGroup.controls.admitted_date.value"
+					[control]="formGroup.controls.discharged_date"
+					(dateChanged)="calculateRegisterDateDiff()"
+					(dateReset)="resetDateDiff()"
+					[label]="'วันที่ออกจาก รพ.'"
+					class="col-span-2"
+					[placeholder]="'วันที่ออกจาก รพ.'"></app-input-date>
+
+				<app-text-info [title]="t('จำนวนวัน')" class="col-span-2">{{
+					formGroup.controls.total_date.getRawValue() | isEmpty
+				}}</app-text-info>
+
+				<app-select
+					[control]="formGroup.controls.hospital_id"
+					[isAsyncData]="false"
+					[isSearchable]="true"
+					[label]="'รพ. ที่เข้ารักษา'"
+					[options]="searchHospitalOption"
+					class="w-full col-span-6"
+					[placeholder]="'รพ. ที่เข้ารักษา'"></app-select>
+
+				<app-input-textarea
+					[control]="formGroup.controls.detail"
+					[label]="'รายละเอียด'"
+					class="col-span-6"
+					[placeholder]="'รายละเอียด'"></app-input-textarea>
+				<app-input-text
+					[control]="formGroup.controls.amount"
+					[type]="'number'"
+					[minLimit]="0"
+					[label]="'จำนวนเงิน'"
+					class="col-span-3"
+					[placeholder]="'จำนวนเงิน'"></app-input-text>
+				<app-input-text
+					[control]="formGroup.controls.future_amount"
+					[type]="'number'"
+					[minLimit]="0"
+					[label]="'ค่ารักษาพยาบาลในอนาคต'"
+					class="col-span-3"
+					[placeholder]="'ค่ารักษาพยาบาลในอนาคต'"></app-input-text>
+			</div>
+		</form>
+		<ng-template #expenseViewMode>
+			<div class="grid grid-cols-2 gap-y-md gap-x-md">
+				<app-text-info [title]="t('วันที่เข้ารักษา - วันที่ออกจาก รพ.')">{{
+					modalData.admitted_date
+						? modalData.discharged_date
+							? formatToThaiDate(modalData.admitted_date) + " - " + formatToThaiDate(modalData.discharged_date)
+							: modalData.admitted_date + " - ไม่ระบุ"
+						: (null | isEmpty)
+				}}</app-text-info>
+				<app-text-info [title]="t('จำนวนวัน')">{{ modalData.total_date | isEmpty }}</app-text-info>
+				<app-text-info [title]="t('รพ. ที่เข้ารักษา')" class="w-full col-span-2">{{
+					modalData.hospital.code + " - " + modalData.hospital.name | isEmpty
+				}}</app-text-info>
+				<app-text-info [title]="t('รายละเอียด')" class="w-full col-span-2">{{
+					modalData.detail | isEmpty
+				}}</app-text-info>
+				<app-text-info [title]="t('จำนวนเงิน')"
+					>{{
+						modalData.amount !== null || modalData.amount !== undefined
+							? modalData.amount
+								? numberToCurrency(modalData.amount)
+								: (null | isEmpty)
+							: (null | isEmpty)
+					}}
+					บาท</app-text-info
+				>
+				<app-text-info [title]="t('ค่ารักษาพยาบาลในอนาคต')"
+					>{{
+						modalData.future_amount !== null || modalData.future_amount !== undefined
+							? modalData.future_amount
+								? numberToCurrency(modalData.future_amount)
+								: (null | isEmpty)
+							: (null | isEmpty)
+					}}
+					บาท</app-text-info
+				>
+			</div>
+		</ng-template>
+	</app-modal>
+</ng-container>

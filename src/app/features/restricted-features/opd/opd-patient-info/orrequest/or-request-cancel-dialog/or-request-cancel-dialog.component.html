@@ -1,0 +1,31 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-dialog
+		[templateContent]="contant"
+		[descriptionClass]="'text-body2 font-normal text-accent-default'"
+		[templateFooter]="footer"
+		[description]="data.description ? (data.description | async) : t('Are you sure want to Delete?')"
+		[icon]="data.icon ? data.icon : 'delete'"
+		[title]="data.title ? (data.title | async) : t('Delete')">
+	</app-dialog>
+
+	<ng-template #contant>
+		<app-input-textarea
+			[isRequired]="true"
+			[control]="reasonControl"
+			[label]="t('Reason')"
+			[placeholder]="t('Reason')"></app-input-textarea>
+	</ng-template>
+	<ng-template #footer>
+		<app-button [mat-dialog-close]="false" [type]="'button'" [color]="'accent'">
+			<span>{{ t("Discard") }}</span>
+		</app-button>
+		<app-button
+			(clicked)="onDeleteClicked(true)"
+			[isDisabled]="reasonControl.invalid"
+			[isLoading]="isDeleting"
+			[color]="'warn'">
+			<app-icon [icon]="'cancel'"></app-icon>
+			<span>{{ t("Continue deleting") }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

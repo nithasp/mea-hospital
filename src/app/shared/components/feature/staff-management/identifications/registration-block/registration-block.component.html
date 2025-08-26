@@ -1,0 +1,21 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-block-info>
+		<div slotBlockTitle>{{ t("Other Registration Details") }}</div>
+		<div *ngIf="isEditMode" slotBlockCta>
+			<app-button (clicked)="openRegistrationModal(true, false)" variant="icon">
+				<app-icon [icon]="'add-new'"></app-icon>
+			</app-button>
+		</div>
+		<div class="flex flex-col gap-sm">
+			<ng-container *ngIf="isEditMode; else showRegistrationForm">
+				<app-registration-card
+					(deleteClicked)="deleteIdentification($event)"
+					(editClicked)="openRegistrationModal(true, true, $event)"
+					[viewData]="savedRegistration"></app-registration-card>
+			</ng-container>
+			<ng-template #showRegistrationForm>
+				<app-registration-form></app-registration-form>
+			</ng-template>
+		</div>
+	</app-block-info>
+</ng-container>

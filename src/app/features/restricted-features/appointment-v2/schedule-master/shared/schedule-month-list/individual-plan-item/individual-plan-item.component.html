@@ -1,0 +1,64 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+	<section class="border-b border-b-accent-300 border-l-2 border-l-cyan-default">
+		<div class="flex items-center gap-xs my-3">
+			<app-icon [icon]="'status'" [size]="'3xl'" [classRoot]="'text-cyan-default'"></app-icon>
+			<span>{{
+				(eventData?.meta?.start_time | commonTime : "HH:mm") +
+					" - " +
+					(eventData?.meta?.end_time | commonTime : "HH:mm")
+			}}</span>
+
+			<app-chip [status]="'cyan'">
+				{{ eventData?.meta?.schedule_name }}
+			</app-chip>
+
+			<ng-container *ngIf="isOffDuty">
+				<app-chip
+					[status]="'error'"
+					[iconSuffix]="eventData?.meta?.off_duty_note ? 'info' : ''"
+					[iconSuffixMessage]="eventData?.meta?.off_duty_note ? eventData?.meta?.off_duty_note : ''"
+				>
+					{{ t("off_duty") }}
+				</app-chip>
+			</ng-container>
+
+			<ng-container *ngIf="isHoliday">
+				<app-chip
+					[status]="'success'"
+					[iconSuffix]="(eventData?.meta?.holiday_title || eventData?.meta?.local_holiday_title) ? 'info' : ''"
+					[iconSuffixMessage]="eventData?.meta?.holiday_title ? (eventData?.meta?.holiday_title | translateData : eventData?.meta?.local_holiday_title) : ''"
+				>{{ t("holiday") }}</app-chip>
+			</ng-container>
+		</div>
+
+		<div class="flex gap-xxs items-center ml-16 pb-3">
+			<app-icon [icon]="'department'" [classRoot]="'text-accent-400'"></app-icon>
+			<span class="truncate text-accent-400">
+				{{ eventData?.meta?.department_name }}
+			</span>
+			<app-icon [icon]="'patient-location'" [classRoot]="'text-accent-400'"></app-icon>
+			<span class="truncate text-accent-400">
+				{{ eventData?.meta?.station_name }}
+			</span>
+
+      <section class="flex items-center gap-xs cursor-pointer" (click)="openAptList($event)">
+        <div class="flex items-center gap-sm bg-accent-100 rounded p-xxs w-fit">
+          <app-icon [icon]="'date-range'" [classRoot]="'text-primary-default'"></app-icon>
+          {{ eventData?.meta?.total }}
+        </div>
+
+        <div class="flex items-center gap-sm bg-accent-100 rounded p-xxs w-fit">
+          <app-icon [icon]="'verify-check'" [classRoot]="'text-cyan-default'"></app-icon>
+          {{ eventData?.meta?.confirmed }}
+        </div>
+
+        <div class="flex items-center gap-sm bg-accent-100 rounded p-xxs w-fit">
+          <app-icon [icon]="'cancel'" [classRoot]="'text-warn-default'"></app-icon>
+          {{ eventData?.meta?.cancelled }}
+        </div>
+      </section>
+
+			<span>{{ t("note") + " : " + (eventData?.meta?.note | isEmpty) }}</span>
+		</div>
+	</section>
+</ng-container>

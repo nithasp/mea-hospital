@@ -1,0 +1,9 @@
+:host {
+  ::ng-deep {
+    mat-panel-title {
+      div {
+        width: 100%;
+      }
+    }
+  }
+}

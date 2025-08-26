@@ -1,0 +1,49 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+	<app-dialog
+		[icon]="'decline-status'"
+		[status]="'error'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('cancel_return')"
+    [description]="data.category === 'Supply' ? t('cancel_return_desc',  {itemId:data.rowData.supply_item_id}) :  t('cancel_return_desc',  {itemId:data.rowData.medication_item_id}) "
+    >
+	</app-dialog>
+
+  <ng-template #content>
+    <span class="text-accent-400">{{t('Cancel Order(s)')}}1</span>
+    <div class="h-[40px] w-full bg-yellow-100 rounded border-l-[3px] border-solid border-yellow-300 p-2">
+      <div class="flex justify-between w-full items-center">
+        <ng-container *ngIf="data.category === 'Medication'">
+          <div class="flex gap-2 items-center">
+            <app-icon [icon]="'info'" [size]="'sm'" [classRoot]="'!text-yellow-default'"></app-icon>
+            <span class="font-semibold text-accent-900"> {{data.rowData.medication_item_name}}</span>
+          </div>
+          <div>
+            <span class="text-yellow-600 font-bold"> {{data.rowData.medication_item_id}}</span>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="data.category === 'Supply'">
+          <div class="flex gap-2 items-center">
+            <app-icon [icon]="'info'" [size]="'sm'" [classRoot]="'!text-yellow-default'"></app-icon>
+            <span class="font-semibold text-accent-900"> {{data.rowData.supply_item_name}}</span>
+          </div>
+          <div>
+            <span class="text-yellow-600 font-bold"> {{data.rowData.supply_item_id}}</span>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+    <hr class="w-full">
+  </ng-template>
+
+	<ng-template #footer>
+    <app-button (clicked)="onClose()" [color]="'accent'" type="button">
+      <span>{{ t("dismiss") }}</span>
+    </app-button>
+    <app-button (clicked)="onCancelReturn()"  [color]="'warn'" >
+      <app-icon [icon]="'cancel'" ></app-icon>
+      <span>{{ t("cancel") }}</span>
+    </app-button>
+
+
+	</ng-template>

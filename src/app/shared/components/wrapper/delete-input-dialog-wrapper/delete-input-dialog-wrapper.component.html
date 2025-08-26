@@ -1,0 +1,37 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-dialog
+		[templateContent]="contant"
+		[descriptionClass]="'text-body2 font-normal text-accent-default'"
+		[templateFooter]="footer"
+		[description]="data.description ? (data.description | async) : t('Are you sure want to Delete?')"
+    [icon]="data.icon ?? 'cancel'"
+    [status]="data.iconStatus ?? 'error'"
+		[title]="data.title ? (data.title | async) : t('Delete')">
+	</app-dialog>
+
+	<ng-template #contant>
+		<app-input-textarea
+			[isRequired]="true"
+			[control]="data.reasonControl"
+      [errorRequired]="data.requiredErrorMessage"
+			[label]="data.reasonLabel ? (data.reasonLabel | async) : t('reason')"
+      [maxLength]="100"
+			[placeholder]="t('enter_reason')"></app-input-textarea>
+	</ng-template>
+	<ng-template #footer>
+    <app-button [color]="'accent'" [mat-dialog-close]="false">
+      <span class="text-accent-500">{{t( (data.closeBtnText) ?? 'close')}}</span>
+    </app-button>
+		<app-button
+			(clicked)="onDeleteClicked()"
+			[isDisabled]="isDeleting || !data.reasonControl.value"
+			[isLoading]="isDeleting"
+      [status]="data.cancelButtonConfig?.cancelBtnColor ?? 'none'"
+			[color]="'warn'">
+			<app-icon *ngIf="data.cancelButtonConfig?.showCancelBtnIcon" 
+        [icon]="data.cancelButtonConfig?.cancelBtnIcon ?? 'cancel'">
+      </app-icon>
+			<span>{{  t(data.cancelButtonConfig?.cancelBtnText ?? 'Cancel')}}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

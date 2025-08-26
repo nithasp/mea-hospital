@@ -1,0 +1,44 @@
+<form [formGroup]="familyHistoryInputTableForm" class="flex flex-col gap-3">
+	<app-table-base [columns]="columns" [isBorder]="true" *ngIf="familyHistoryInputTableForm.controls as control">
+		<tr *ngFor="let diseaseControl of control.diseaseList.controls; trackBy: trackByIndex; index as index">
+			<td>{{ index + 1 }}</td>
+			<td>
+        <app-input-text
+					[type]="'text'"
+					[control]="diseaseControl"
+					[placeholder]="'Enter a name of past disease'"
+					[classField]="'borderless input-w-sm inc-dec-remover'"
+					[elementId]="'family-history-input-table-data'"
+					[isSubscript]="false">
+				</app-input-text>
+      </td>
+			<td>
+				<app-button
+					(clicked)="removeHistory(index)"
+					[size]="'sm'"
+					[variant]="'flat'"
+					[status]="'neutral'"
+					classRoot="square-action-button">
+					<app-icon [icon]="'cross'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+				</app-button>
+			</td>
+		</tr>
+	</app-table-base>
+
+	<section class="flex flex-row items-center justify-end text-accent-400 gap-3">
+		<span class="flex flex-row items-center">
+			<app-icon [icon]="'info'" [size]="'xs'" class=""></app-icon>
+			Click “Add” or press “Enter” to add another current medication
+		</span>
+		<div class="divider"></div>
+		<app-button
+			[elementId]="'add-item-btn'"
+			[size]="'md'"
+			[color]="'accent'"
+			[customClass]="'w-full'"
+			(clicked)="onAddNewItem()">
+			<app-icon [icon]="'add-new'"></app-icon>
+			Add More
+		</app-button>
+	</section>
+</form>

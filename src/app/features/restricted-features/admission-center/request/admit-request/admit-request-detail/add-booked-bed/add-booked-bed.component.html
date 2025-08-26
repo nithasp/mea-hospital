@@ -1,0 +1,113 @@
+<ng-container *transloco="let t; read: 'admissionCenter'">
+	<ng-container>
+		<app-dialog
+			[icon]="'book-bed'"
+			[isTitleCenter]="true"
+			[isClose]="true"
+			[isTitleWithIcon]="true"
+			[isLoading]="isLoading"
+			[isDialogFooter]="true"
+			[templateContent]="content"
+			[templateFooter]="footer">
+		</app-dialog>
+		<ng-template #content>
+			<section class="header border-b border-hr pt-3 pb-3">
+				<p class="text-h6 font-bold text-accent-500">{{ "Booked Bed" }}</p>
+				<span class="font-light">{{ "Please review bed details before booking" }}</span>
+			</section>
+
+			<section class="description">
+				<div class="grid-form grid-cols-3 gap-xs py-1">
+					<p class="text-body2">
+						<span class="text-primary-900 font-medium mr-1"> {{ t("hospital") }}:</span>
+						<span>{{ bedData.hospital | isEmpty }}</span>
+					</p>
+					<p class="text-body2">
+						<span class="text-primary-900 font-medium mr-1"> {{ t("building") }}: </span>
+						<span>{{ bedData.building | isEmpty }}</span>
+					</p>
+					<p class="text-body2">
+						<span class="text-primary-900 font-medium mr-1"> {{ t("floor") }}: </span>
+						<span>{{ bedData.floor_name | isEmpty }}</span>
+					</p>
+					<p class="text-body2">
+						<span class="text-primary-900 font-medium mr-1"> {{ t("department") }}: </span>
+						<span>{{ bedData.department_name | isEmpty }}</span>
+					</p>
+					<p class="text-body2">
+						<span class="text-primary-900 font-medium mr-1"> {{ t("ward") }}: </span>
+						<span>{{ bedData.ward_name | isEmpty }}</span>
+					</p>
+					<p class="text-body2">
+						<span class="text-primary-900 font-medium mr-1"> {{ t("nurse_station") }}: </span>
+						<span>{{ bedData.station_name | isEmpty }}</span>
+					</p>
+					<p class="text-body2">
+						<span class="text-primary-900 font-medium mr-1"> {{ t("room_type") }}: </span>
+						<span>{{ bedData.room_type | isEmpty }}</span>
+					</p>
+
+					<p class="text-body2">
+						<span class="text-primary-900 font-medium mr-1"> {{ t("room_no") }}: </span>
+						<span>{{ bedData.room_number | isEmpty }}</span>
+					</p>
+					<p class="text-body2">
+						<span class="text-primary-900 font-medium mr-1"> {{ t("bed_no") }}: </span>
+						<span>{{ bedData.bed_no | isEmpty }}</span>
+					</p>
+				</div>
+				<div class="my-2">
+					<app-input-textarea
+						[maxLength]="300"
+						[control]="bookBedFormGroup.controls.note"
+						[elementId]="'doc-note'"
+						[label]="t('booked_bed_note')"></app-input-textarea>
+				</div>
+				<div class="grid-form grid-cols-1 w-full">
+					<div class="relative">
+						<!-- <app-button
+							class="z-[1] right-[10px] mt-4 absolute bg-white"
+							[size]="'xs'"
+							[elementId]="'con-per-add-more'"
+							[variant]="'stroked'">
+							<app-icon [icon]="'download'" [size]="'sm'"></app-icon>
+							<span class="text-black">{{ t("consent_form") }}</span>
+						</app-button> -->
+
+						<app-file-upload-v2
+							[acceptedFileTypes]="['application/pdf']"
+							[allowMultiple]="false"
+							[isRequired]="false"
+							(fileProcessed)="fileProcessed($event)"
+              (fileRemoved)="fileRemoved($event)"
+							[uploadDocuments]="'(Max file size - 40 KB)'"
+							[maxFileUploadSize]="'40KB'"
+							[isReset]="fileReset"
+              (isLoaded)="fileUploadLoading = $event"
+							[uploadEndPoint]="uploadDocumentEnum.ADMISSION_CENTER_BOOK_BED"
+							type="default">
+						</app-file-upload-v2>
+					</div>
+				</div>
+			</section>
+		</ng-template>
+		<ng-template #footer>
+			<ng-container>
+				<div class="flex w-full justify-between border-t border-hr pt-3 pb-3">
+					<div class="mx-1 flex items-center">
+						<app-icon class="text-primary-default" [icon]="'info'" [size]="'sm'"></app-icon>
+						<span class="text-body2 pl-1">{{ t("After book bed Admission number will be generated") }}</span>
+					</div>
+					<div class="cta">
+						<app-button class="mx-2" [color]="'accent'" (clicked)="close()">
+							<span class="text-accent-500">{{ t("cancel") }}</span>
+						</app-button>
+						<app-button (clicked)="onSubmitWard()" [isLoading]="isLoading" [isDisabled]="fileUploadLoading">
+							<span>{{ t("book_bed") }}</span>
+						</app-button>
+					</div>
+				</div>
+			</ng-container>
+		</ng-template>
+	</ng-container>
+</ng-container>

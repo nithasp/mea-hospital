@@ -1,0 +1,76 @@
+<ng-container *transloco="let t; read: 'shared'">
+  <section>
+    <div class="grid grid-cols-3 -ml-[5px] gap-3 items-center">
+        <app-input-checkbox
+            (selectionChanged)="onSelectOpd($event)"
+            [color]="'primary'"
+            [label]="t('opd')"
+            [isChecked]="true"
+            [classLabel]="'-ml-[2px]'">
+        </app-input-checkbox>
+        <app-input-checkbox
+            [color]="'primary'"
+            [isChecked]="true"
+            (selectionChanged)="onSelectIpd($event)"
+            [label]="t('ipd')"
+            [classLabel]="'-ml-[2px]'">
+        </app-input-checkbox>
+        <div class="flex justify-end items-center">
+            <app-filters-combo
+                [filtersConfig]="filtersComboList"
+                (filtersChanged)="handleComboFilters($event)"
+                [buttonTemplate]="filterButton">
+            </app-filters-combo>
+            <ng-template #filterButton>
+                <app-icon class="text-primary-default" icon="tune" [size]="'sm'"></app-icon>
+            </ng-template>
+        </div>
+    </div>
+    <hr />
+</section>
+
+
+	<section>
+		<div class="mt-2 w-40 min-w-full">
+			<ng-container *ngIf="currentVisit?.idUlid">
+				<div class="text-accent-400 text-body3 ps-2 mb-2">{{ t("current_visit") }}</div>
+				<app-patient-review-visit-card
+					[visitData]="currentVisit"
+					(loadVisitTreatments)="onLoadVisitTreatments($event)"
+					[isCurrentVisit]="visitId === currentVisit.visitIdUlid"></app-patient-review-visit-card>
+			</ng-container>
+		</div>
+	</section>
+
+	<div class="h-full overflow-auto">
+		<ng-container *ngIf="!isLoading; else loader">
+			<ng-container *ngIf="oldVisitList?.length; else noResultTemplate">
+				<div class="h-full overflow-auto grid grid-rows-[auto_1fr]">
+					<ng-container *ngIf="oldVisitList?.length">
+						<div class="text-accent-400 text-body3 my-2">
+							{{ t("previous_visit") }}
+						</div>
+						<section class="h-[calc(100vh-18.5rem)] overflow-auto">
+							<ng-container *ngFor="let visit of oldVisitList; let i = index">
+								<div class="mt-2 cursor-pointer">
+									<app-patient-review-visit-card
+										[visitData]="visit"
+										(loadVisitTreatments)="onLoadVisitTreatments($event)"
+										[isCurrentVisit]="visitId === visit.visitIdUlid"></app-patient-review-visit-card>
+								</div>
+							</ng-container>
+						</section>
+					</ng-container>
+				</div>
+			</ng-container>
+		</ng-container>
+	</div>
+
+    <ng-template #noResultTemplate>
+      <app-block-empty icon="warning"></app-block-empty>
+    </ng-template>
+
+    <ng-template #loader>
+      <app-loader-content type="bar" [isLoading]="true"></app-loader-content>
+    </ng-template>
+  </ng-container>

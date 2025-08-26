@@ -1,0 +1,7 @@
+:host {
+  ::ng-deep {
+    .mat-expansion-panel-body {
+      @apply p-0 #{!important};
+    }
+  }
+}

@@ -1,0 +1,60 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="bg-card" [formGroup]="examinationNoteForm">
+		<div *ngIf="isViewOnly; else editDoctorNote">
+			<div class="p-4">
+				<div *ngFor="let each of docNoteArrayValues; let ind = index">
+          <ng-container *ngIf="each.doctor_note">
+            <div class="flex flex-col py-2">
+              <span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.doctor_note }}</span>
+            </div>
+            <app-update-at-info-v2
+              [border]="'!px-0'"
+              [updatedAt]="each.updated_at"
+              [updatedBy]="each.updated_by_name"></app-update-at-info-v2>
+          </ng-container>
+				</div>
+			</div>
+		</div>
+		<ng-template #editDoctorNote>
+			<div class="p-4">
+				<div *ngFor="let each of filteredDoctorNotes; let ind = index">
+					<div class="flex flex-col py-2">
+						<span class="text-body2 text-accent-500 whitespace-pre-line">{{ each.doctor_note }}</span>
+					</div>
+					<app-update-at-info-v2
+						[border]="'!px-0'"
+						[updatedAt]="each.updated_at"
+						[updatedBy]="each.updated_by_name"></app-update-at-info-v2>
+				</div>
+				<div *ngIf="doctorNoteFormArray.length">
+					<app-search-shortcut
+						[shortcutType]="shortcutEnum.DOCTOR_NOTE"
+						[isManageSize]="false"
+						[compactMode]="true"
+						[title]="t('Search Shortcut')"
+						(shortcutNoteClick)="onDocNoteClick($event)">
+					</app-search-shortcut>
+					<div class="w-full">
+						<app-input-textarea
+							[control]="getFormControlByIndex(0, 'doctor_note')"
+							[maxLength]="300"
+							[label]="t('doctor_note')"
+							[rows]="5"
+							[placeholder]="t('enter_doctor_note')"></app-input-textarea>
+					</div>
+					<app-update-at-info-v2
+						[border]="'!px-0'"
+						[updatedAt]="loggedUserNotes?.updated_at"
+						[updatedBy]="loggedUserNotes?.updated_by_name"></app-update-at-info-v2>
+				</div>
+				<div class="multiple-entry-btn" *ngIf="!isLoggedUserHaveNotes && !doctorNoteFormArray.length">
+					<span class="border-l-2 border-accent-200 h-6"></span>
+					<app-button [color]="'accent'" (clicked)="addNoteFormControl()">
+						<app-icon [icon]="'plus'"></app-icon>
+						<span>{{ t("add") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</ng-template>
+	</div>
+</ng-container>

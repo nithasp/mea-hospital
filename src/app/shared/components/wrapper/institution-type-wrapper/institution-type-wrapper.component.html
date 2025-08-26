@@ -1,0 +1,32 @@
+<ng-container *transloco="let t">
+	<div class="grid-form grid-cols-2 gap-form">
+		<app-input-radio
+			(selectionChanged)="parentMsoTypeChanged($event)"
+			[control]="parentMsoTypeId"
+			[data]="radioMSOType"
+			[elementId]="'type'"
+			[isSubscript]="false"
+			[label]="t('Institution type')">
+		</app-input-radio>
+
+		<app-select
+			(selectionChanged)="onInstitutionChanged($event)"
+			[isDisabled]="disableHospitalSelect"
+			[apiCall]="
+				parentMsoTypeLabel.value === msoTypeEnum.HOSPITAL
+					? hospitalsDropdown
+					: parentMsoTypeLabel.value === msoTypeEnum.CLINIC
+					? clinicDropdown
+					: null
+			"
+			[isAsyncData]="true"
+			[isPaginatedData]="true"
+			[isRequired]="isInstitutionRequired"
+			[notFoundText]="!parentMsoTypeId.value ? t('Please select Institution type') : ''"
+			[isReset]="institutionResetFlag"
+			[isEdit]="institutionEditFlag"
+			[control]="institutionId"
+			[elementId]="'institution-name'"
+			[placeholder]="t('Hospital/Clinic')"></app-select>
+	</div>
+</ng-container>

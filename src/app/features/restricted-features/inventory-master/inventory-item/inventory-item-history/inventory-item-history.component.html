@@ -1,0 +1,41 @@
+<ng-container *transloco="let t; read: 'inventoryMasterInventoryItem'">
+  <ng-container *ngIf="!isLoading; else loader">
+    <!-- <section class="flex">
+      <div class="bg-white rounded-xxs">
+        <app-button [variant]="'stroked'"
+          (clicked)="routeToBack()">
+          <app-icon icon="arrow-left"
+            [classRoot]="'text-primary-default'"></app-icon>
+          <span class="text-black">{{ t("back") }}</span>
+        </app-button>
+      </div>
+    </section> -->
+
+    <app-card [classRoot]="'mt-4'">
+      <section class="p-4">
+        <span class="text-h7 text-primary-900 mb-2">{{t('inventory_history') + " :"}}</span>
+        <div class="flex items-center gap-md pt-6">
+          <span class="text-h7 text-primary-900 whitespace-nowrap">{{t('choose_to_display') + " :"}}</span>
+          <app-tab [getActiveTab]="true"
+            [isNoPaddingBody]="true"
+            (currentActiveTab)="selectedTab = +$event"
+            [classRoot]="'tab-boxed'"
+            [class]="'w-full'"
+            [tabs]="tabs"></app-tab>
+        </div>
+        <div *ngIf="selectedTab == 0">
+          <app-purchase-history [itemId]="itemId"></app-purchase-history>
+        </div>
+        <div *ngIf="selectedTab == 1">
+          <app-dispense-history [itemId]="itemId"></app-dispense-history>
+        </div>
+      </section>
+    </app-card>
+  </ng-container>
+
+  <ng-template #loader>
+    <app-loader-content [isLoading]="true"
+      class="min-h-[200px]"></app-loader-content>
+  </ng-template>
+  
+</ng-container>

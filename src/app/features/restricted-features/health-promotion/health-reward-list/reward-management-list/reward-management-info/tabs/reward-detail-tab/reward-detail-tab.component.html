@@ -1,0 +1,74 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-card [classRoot]="'flex flex-col card-overflow-header'">
+		<form [formGroup]="formGroup">
+			<app-block-info>
+				<div slotBlockTitle>{{ t("Add new reward") }}</div>
+				<div class="flex gap-form mb-5">
+					<div class="border-r border-r-hr pr-sm space-y-md">
+						<app-avatar [src]="imageUrl" [size]="'xxxl'" slotProfileImage></app-avatar>
+					</div>
+					<div class="grid-form grid-cols-2 gap-form flex-1">
+						<app-text-info class="mb-7" [title]="t('Reward Code')">
+							{{ formGroup.get("product_code")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-7" [title]="t('Reward Name')">
+							{{ formGroup.get("product_name")?.getRawValue() | isEmpty }}
+						</app-text-info>
+						<app-text-info class="mb-7" [title]="t('Description')">
+							{{ formGroup.get("detail")?.getRawValue() | isEmpty }}
+						</app-text-info>
+					</div>
+				</div>
+				<div class="flex gap-form">
+					<div class="grid-form grid-cols-6 gap-form flex-1">
+						<app-text-info class="col-span-2 mb-7" [title]="t('Status')">
+							{{ renderStatusName(formGroup.get("status")?.getRawValue()) | isEmpty }}
+						</app-text-info>
+						<app-text-info class="col-span-2 mb-7" [title]="t('Reward Type')">
+							{{ renderRewardTypeName(formGroup.get("reward_type_id")?.getRawValue()) | isEmpty }}
+						</app-text-info>
+						<app-text-info class="col-span-2 mb-7" [title]="t('Reward Value')">
+							{{ formGroup.get("amount")?.getRawValue() | isEmpty }}
+							{{ t("Bath") }}
+						</app-text-info>
+
+						<app-text-info class="col-span-2 mb-7" [title]="t('Reward Exchange')">
+							{{ renderRewardExchangeName(formGroup.get("reward_exchange_id")?.getRawValue()) | isEmpty }}
+						</app-text-info>
+
+						<app-text-info class="col-span-2 mb-7" [title]="t('Number of MEA Coin')">
+							{{ formGroup.get("mea_coin")?.getRawValue() | isEmpty }}
+							{{ t("MEA Coin") }}
+						</app-text-info>
+
+						<app-text-info [title]="t('Set Exchange')">
+							<app-input-checkbox
+								[control]="formGroup.controls.limited_exchange"
+								[color]="'primary'"
+								[isChecked]="false"
+								[isDisabled]="true"
+								[label]="t('Limited Exchange')"></app-input-checkbox>
+						</app-text-info>
+						<app-text-info class="mb-7" [title]="t('Limited Exchange Count')">
+							{{ formGroup.get("count_limited_exchange")?.getRawValue() | isEmpty }}
+							{{ t("Time/People") }}
+						</app-text-info>
+					</div>
+				</div>
+			</app-block-info>
+			<app-block-info>
+				<div slotBlockTitle>{{ t("Rewards in stock") }}</div>
+				<app-card [classRoot]="'flex flex-col card-overflow-header'">
+					<app-generic-table
+						[showPaginator]="false"
+						[isResultItemCountVisible]="true"
+						[elementId]="'reward-list'"
+						[columns]="columns"
+						[data]="rewardStockList"
+						[isLoading]="isLoading"
+						[isRowHover]="true"></app-generic-table>
+				</app-card>
+			</app-block-info>
+		</form>
+	</app-card>
+</ng-container>

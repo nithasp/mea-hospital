@@ -1,0 +1,14 @@
+<app-dialog [templateFooter]="footer" [description]="description" [icon]="'delete'" [status]="'error'" [title]="title">
+</app-dialog>
+
+<!-- [Footer template] -->
+<ng-template #footer>
+	<app-button [mat-dialog-close]="'cancel'" [type]="'button'" [variant]="'stroked'">
+		<app-icon [icon]="'cancel'"></app-icon>
+		<span>Cancel</span>
+	</app-button>
+	<app-button [mat-dialog-close]="'delete'" [color]="'warn'">
+		<app-icon [icon]="'delete'"></app-icon>
+		<span>Delete</span>
+	</app-button>
+</ng-template>

@@ -1,0 +1,109 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <app-error-handler (reloadPage)="reload()" [errorHandlerConfig]="errorHandlerConfig">
+    <section class="bg-white min-h-[220px]">
+      <app-block-info [classRoot]="'w-full'" [isCustomContent]="true">
+        <div slotBlockTitle>
+          <span>{{ t("physical_exam_and_history") }}</span>
+        </div>
+        <div slotBlockCta class="flex items-center gap-2">
+          <app-button *ngIf="ipdAdmissionNotePhysicalExamAndHistoryForm?.value?.id" elementId="print" [color]="'accent'"
+            [size]="'sm'" (clicked)="onPrint()">
+            <app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+            <span> {{ t('print') }}</span>
+          </app-button>
+        </div>
+
+        <ng-container *ngIf="!isLoading; else loaderTemplate">
+          <form *ngIf="ipdAdmissionNotePhysicalExamAndHistoryForm.controls as control" class="flex flex-col gap-1"
+            [class.read-only]="currentUser.medType?.label !== StaffTypeEnum.DOCTOR && !currentUser.isSuperAdmin"
+            [formGroup]="ipdAdmissionNotePhysicalExamAndHistoryForm">
+            <div class="physical-history-card">
+              <div class="admission-date-time flex items-center gap-xs">
+                <label for="admission-date-time" class="text-label2 text-primary-900 whitespace-nowrap"> {{
+                  t('admission_date_and_time')
+                  }}</label>
+                <div id="admission-date-time-block" class="inline-flex gap-2 items-center flex-grow">
+                  <app-input-date class="w-40" elementId="admission-date" suffixIcon="calendar-add-on"
+                    suffixIconClass="text-primary-default" [control]="control.admissionDate"
+                    [label]="t('admission_date')" [placeholder]="t('admission_date')" [isSubscript]="false">
+                  </app-input-date>
+                  <app-input-time class="w-40" [control]="control.admissionTime" [format]="24"
+                    [label]="t('admission_time')" [placeholder]="t('admission_time')"
+                    [isSubscript]="false"></app-input-time>
+                </div>
+              </div>
+              <div class="vital-sign-block">
+								<section class="flex gap-xs items-center">
+									<label for="vital-sign" class="text-label2 text-primary-900 whitespace-nowrap"> {{ t('vital_sign')
+										}}</label>
+									<div id="vital-sign" class="inline-flex gap-2 items-center flex-grow">
+										<app-input-text class="w-24" elementId="temp" [control]="control.vitalSignTemp" [type]="'number'"
+											[label]="t('temp') + '(°c) : '" [placeholder]="'°c'" [isSubscript]="false"
+											(blurEvent)="onChangeValue(control.vitalSignTemp?.value, 'temperature')" [classField]="fieldRangeExceed['temperature']
+																					? 'error-border-highlight input-w-sm inc-dec-remover'
+																					: 'input-w-sm inc-dec-remover'">
+										</app-input-text>
+										<app-input-text class="w-24" elementId="pr" [control]="control.vitalSignPr" [type]="'number'"
+											[label]="t('pr') + '(bpm) : '" [placeholder]="t('bpm')" [isSubscript]="false"
+											(blurEvent)="onChangeValue(control.vitalSignPr?.value, 'pulseRate')" [classField]="fieldRangeExceed['pulseRate']
+																				? 'error-border-highlight input-w-sm inc-dec-remover'
+																				: 'input-w-sm inc-dec-remover'">
+										</app-input-text>
+										<app-input-text class="w-24" elementId="rr" [control]="control.vitalSignRr" [type]="'number'"
+											[label]="t('rr') + '/(min) : '" [placeholder]="'/ ' + t('min')" [isSubscript]="false"
+											(blurEvent)="onChangeValue(control.vitalSignRr?.value, 'respiratoryRate')" [classField]="fieldRangeExceed['respiratoryRate']
+																				? 'error-border-highlight input-w-sm inc-dec-remover'
+																				: 'input-w-sm inc-dec-remover'">
+										</app-input-text>
+										<div class="mm-form-field floating-label-container w-40 p-1.5 required h-9"
+											[class.invalid-form]="fieldRangeExceed['bpSystolic'] || fieldRangeExceed['bpDiastolic']"
+											appInputFloatingLabel>
+											<label class="z-50">{{ t('bp') + '(mm HG) : ' }}</label>
+											<div class="relative w-full">
+												<input id="family-history-and-personal-habit-drinking-quit-duration-month" type="number" [placeholder]="'0'"
+													[formControl]="control.vitalSignBpSystolic" class="mm-form-field-details text-body2 inc-dec-remover !p-0"
+													(blur)="onChangeValue(control.vitalSignBpSystolic?.value, 'bpSystolic')" />
+											</div>
+											<div class="divider mx-1"></div>
+											<div class="relative w-full">
+												<input id="family-history-and-personal-habit-drinking-quit-duration-year" type="number" [placeholder]="'0'"
+													[formControl]="control.vitalSignBpDiastolic" class="mm-form-field-details text-body2 inc-dec-remover !p-0"
+													(blur)="onChangeValue(control.vitalSignBpDiastolic?.value, 'bpDiastolic')" />
+											</div>
+										</div>
+									</div>
+								</section>
+              </div>
+            </div>
+
+            <div class="px-4">
+              <app-chief-complaint-and-patient-illness
+                [form]="ipdAdmissionNotePhysicalExamAndHistoryForm"></app-chief-complaint-and-patient-illness>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <app-examination-diagnosis class="w-full" [diagnosisForms]="control.diagnosis"
+                [editable]="control.diagnosis.enabled"
+                [showActionButtons]="control.diagnosis.enabled"></app-examination-diagnosis>
+              <app-patient-history [form]="ipdAdmissionNotePhysicalExamAndHistoryForm"></app-patient-history>
+            </div>
+
+            <div class="inline-flex gap-2 p-2 items-center justify-end">
+              <label class="whitespace-nowrap text-label2 text-primary-900">{{ t('Record By') + ' : ' }}</label>
+              <app-select class="w-64" [elementId]="'doctor-list'" [isAsyncData]="true" [isSearchable]="true"
+                [control]="control.recordBy" [apiCall]="doctorListApi" [label]="t('name')"
+                [placeholder]="t('input_name')" [isSubscript]="false" [isSetDefaultValue]="true"
+                [setInitialValueAsDefault]="true" (selectionChanged)="onRecordByChanges($event)"
+                (getInitialValueSet)="onRecordByInitialValueSet($event)">
+              </app-select>
+            </div>
+          </form>
+        </ng-container>
+      </app-block-info>
+    </section>
+  </app-error-handler>
+
+  <ng-template #loaderTemplate>
+    <app-loader-content [isLoading]="true" [color]="'primary'" [classRoot]="'h-40'"></app-loader-content>
+  </ng-template>
+</ng-container>

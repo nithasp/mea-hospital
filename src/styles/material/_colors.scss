@@ -1,0 +1,431 @@
+// ===================================================
+// Material Background/Foreground custom colors
+// Common for all themes based on Light/Dark mode
+// ===================================================
+
+// Light mode config
+$light-mode-background: (
+	// Default configs
+	status-bar: #e0e0e0,
+	app-bar: #f5f5f5,
+	background: #f3f4f6,
+	hover: rgba(0, 0, 0, 0.04),
+	card: white,
+	dialog: white,
+	disabled-button: rgba(0, 0, 0, 0.12),
+	raised-button: white,
+	focused-button: rgba(0, 0, 0, 0.12),
+	selected-button: #e0e0e0,
+	selected-disabled-button: #bdbdbd,
+	disabled-button-toggle: #eeeeee,
+	unselected-chip: #e0e0e0,
+	disabled-list-option: #eeeeee,
+	tooltip: #616161,
+	// Custom configs
+	hr: #f3f4f6,
+	hr-darker: #e5e7eb,
+	highlight: #f5fcff,
+	orange-highlight: rgba(250, 152, 29, 0.15),
+	card-light: rgba(0, 0, 0, 0.02)
+);
+$light-mode-foreground: (
+	// Default configs
+	base: black,
+	divider: #f3f4f6,
+	dividers: #f3f4f6,
+	disabled: rgba(0, 0, 0, 0.38),
+	disabled-button: rgba(0, 0, 0, 0.26),
+	disabled-text: rgba(0, 0, 0, 0.38),
+	elevation: black,
+	hint-text: #6b7280,
+	secondary-text: rgba(0, 0, 0, 0.54),
+	icon: rgba(0, 0, 0, 0.54),
+	icons: rgba(0, 0, 0, 0.54),
+	text: #111827,
+	slider-min: rgba(0, 0, 0, 0.87),
+	slider-off: rgba(0, 0, 0, 0.26),
+	slider-off-active: rgba(0, 0, 0, 0.38),
+	// Custom configs
+);
+
+// Dark mode config
+$dark-mode-background: (
+	// Default configs
+	status-bar: black,
+	app-bar: #212121,
+	background: #303030,
+	hover: rgba(255, 255, 255, 0.04),
+	card: #424242,
+	dialog: #424242,
+	disabled-button: rgba(255, 255, 255, 0.12),
+	raised-button: #424242,
+	focused-button: rgba(255, 255, 255, 0.12),
+	selected-button: #212121,
+	selected-disabled-button: #424242,
+	disabled-button-toggle: black,
+	unselected-chip: #616161,
+	disabled-list-option: rgba(255, 255, 255, 0.12),
+	tooltip: #616161,
+	// Custom configs
+	hr: #303030,
+	hr-darker: #303030,
+	highlight: #202020,
+	card-light: rgba(0, 0, 0, 0.02)
+);
+$dark-mode-foreground: (
+	// Default configs
+	base: white,
+	divider: rgba(255, 255, 255, 0.12),
+	dividers: rgba(255, 255, 255, 0.12),
+	disabled: rgba(255, 255, 255, 0.5),
+	disabled-button: rgba(255, 255, 255, 0.3),
+	disabled-text: rgba(255, 255, 255, 0.5),
+	elevation: black,
+	hint-text: rgba(255, 255, 255, 0.5),
+	secondary-text: rgba(255, 255, 255, 0.7),
+	icon: white,
+	icons: white,
+	text: white,
+	slider-min: white,
+	slider-off: rgba(255, 255, 255, 0.3),
+	slider-off-active: rgba(255, 255, 255, 0.3),
+	// Custom configs
+);
+
+// ===================================================
+// Color Palettes
+// ===================================================
+
+// Brand/Primary palette
+$brand-palette: (
+	// 25: #e5f6ff,
+	50: #e5fcff,
+	100: #ccfaff,
+	200: #99efff,
+	300: #66deff,
+	400: #3fc9ff,
+	500: #00a8ff,
+	600: #0082db,
+	700: #0061b7,
+	800: #004593,
+	900: #00317a,
+	contrast: (
+		// 25: #000000,
+		50: #000000,
+		100: #000000,
+		200: #000000,
+		300: #000000,
+		400: #ffffff,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff
+	)
+);
+
+// Gray/Accent palette
+$gray-palette: (
+	// 50: #f9fafb,
+	100: #f4f4f4,
+	200: #ebebeb,
+	300: #bdbdbd,
+	400: #7c7c7c,
+	500: #262626,
+	600: #201b1c,
+	700: #000000,
+	800: #000000,
+	900: #000000,
+	contrast: (
+		// 50: #000000,
+		100: #000000,
+		200: #000000,
+		300: #000000,
+		400: #ffffff,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff
+	)
+);
+
+// Red/Warn palette
+$red-palette: (
+	50: #fef2f2,
+	100: #fee6d9,
+	200: #fdc7b4,
+	300: #faa18e,
+	400: #f57d71,
+	500: #ef4444,
+	600: #cd313f,
+	700: #ac223a,
+	800: #a8071a,
+	900: #820014,
+	contrast: (
+		100: #000000,
+		200: #000000,
+		300: #000000,
+		400: #000000,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff
+	)
+);
+
+// Cyan palette
+$cyan-palette: (
+  50: #D9FEE680,
+	100: #cefbec,
+	200: #9ff8e1,
+	300: #6cecd6,
+	400: #46dacd,
+	500: #13c2c2,
+	600: #0d99a6,
+	700: #09758b,
+	800: #065470,
+	900: #033e5d,
+	contrast: (
+		50: #000000,
+		100: #000000,
+		200: #000000,
+		300: #000000,
+		400: #000000,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff
+	)
+);
+
+// Blue palette
+$blue-palette: (
+	100: #d1f2ff,
+	200: #a3e0ff,
+	300: #75c9ff,
+	400: #52b3ff,
+	500: #198fff,
+	600: #126fdb,
+	700: #0c52b7,
+	800: #073a93,
+	900: #04297a,
+	contrast: (
+		100: #000000,
+		200: #000000,
+		300: #000000,
+		400: #000000,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff
+	)
+);
+
+// Yellow palette
+$yellow-palette: (
+	100: #fff1a3,
+	200: #ffe77a,
+	300: #ffd952,
+	400: #ffc929,
+	500: #ffb800,
+	600: #eb9800,
+	700: #b36e00,
+	800: #8c5200,
+	900: #663800,
+	contrast: (
+		100: #000000,
+		200: #000000,
+		300: #000000,
+		400: #000000,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff
+	)
+);
+
+// Purple palette
+$purple-palette: (
+	100: #ecd5fc,
+	200: #d6acfa,
+	300: #b880f1,
+	400: #9b5ee3,
+	500: #722ed1,
+	600: #5821b3,
+	700: #411796,
+	800: #2d0e79,
+	900: #1f0864,
+	contrast: (
+		100: #000000,
+		200: #000000,
+		300: #000000,
+		400: #000000,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff
+	)
+);
+
+/*
+  Old palettes
+*/
+// Green palette
+$green-palette: (
+	// 50: #f0fdf4,
+	100: #dcfce7,
+	200: #bbf7d0,
+	300: #86efac,
+	400: #4ade80,
+	500: #22c55e,
+	600: #16a34a,
+	700: #15803d,
+	800: #166534,
+	900: #14532d,
+	contrast: (
+		// 50: #000000,
+		100: #000000,
+		200: #000000,
+		300: #000000,
+		400: #000000,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff
+	)
+);
+
+// Orange palette
+$orange-palette: (
+	50: #feead2,
+	100: #fde0bb,
+	200: #fdd6a5,
+	300: #fcc177,
+	400: #fbad4a,
+	500: #fa981d,
+	600: #c87a17,
+	700: #965b11,
+	800: #643d0c,
+	900: #4b2e09,
+	contrast: (
+		// 50: #000000,
+		100: #000000,
+		200: #000000,
+		300: #000000,
+		400: #000000,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff
+	)
+);
+
+// Blue palette
+$light-blue-palette: (
+	// 50: #f0f9ff,
+	100: #e0f2fe,
+	200: #bae6fd,
+	300: #7dd3fc,
+	400: #38bdf8,
+	500: #0ea5e9,
+	600: #0284c7,
+	700: #0369a1,
+	800: #075985,
+	900: #0c4a6e,
+	contrast: (
+		// 50: #000000,
+		100: #000000,
+		200: #000000,
+		300: #000000,
+		400: #000000,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff
+	)
+);
+
+// Amber palette
+$amber-palette: (
+	// 50: #fffbeb,
+	100: #fef3c7,
+	200: #fde68a,
+	300: #fcd34d,
+	400: #fbbf24,
+	500: #f59e0b,
+	600: #d97706,
+	700: #b45309,
+	800: #92400e,
+	900: #78350f,
+	contrast: (
+		// 50: #000000,
+		100: #000000,
+		200: #000000,
+		300: #000000,
+		400: #000000,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff
+	)
+);
+
+// Pink palette
+$pink-palette: (
+	// 50: #fdf2f8,
+	100: #fce7f3,
+	200: #fbcfe8,
+	300: #f9a8d4,
+	400: #f472b6,
+	500: #ec4899,
+	600: #db2777,
+	700: #be185d,
+	800: #9d174d,
+	900: #831843,
+	contrast: (
+		// 50: #000000,
+		100: #000000,
+		200: #000000,
+		300: #000000,
+		400: #000000,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff
+	)
+);
+
+
+$beige-palette: (
+  100: #f7e9db, 
+  200: #FFE9D3, // Light beige background
+  300: #f19a4b,  // Light orange
+  400: #d4752b,
+  500: #FF6E1D,
+  600: #D9510D,
+
+  // Dark orange
+  contrast: (
+    100: #3b3b3b,
+		200: #3b3b3b,
+		300: #3b3b3b,
+		400: #3b3b3b,
+		500: #ffffff,
+		600: #ffffff,
+		700: #ffffff,
+		800: #ffffff,
+		900: #ffffff// White text (used in waiting/on-hold sections)
+  )
+);
+

@@ -1,0 +1,282 @@
+:root {
+	// [Mat tabs]
+	.mat-mdc-tab-group {
+    &.body-content-hidden {
+      .mat-mdc-tab-body-wrapper {
+        @apply hidden;
+      }
+    }
+
+		&.mat-mdc-tab-group-stretch-tabs {
+			& > .mat-mdc-tab-header {
+				.mat-mdc-tab {
+					@apply grow-0;
+				}
+			}
+		}
+	}
+
+	.mat-mdc-tab {
+		.nav-tab-text-label {
+			color: inherit;
+		}
+	}
+
+	.mat-mdc-tab-body-content {
+		@apply p-md;
+	}
+
+	// [Custom tabs]
+	.tabs-root,
+	.mat-mdc-tab-list {
+		@apply px-0;
+
+		.nav-tab-list,
+		.mat-mdc-tab-labels {
+			@apply flex relative;
+
+			.mdc-tab,
+			.nav-tab {
+				@apply inline-flex justify-center items-center px-sm min-w-0 cursor-pointer text-body3;
+				@apply text-accent-default;
+				height: var(--tab-height);
+			}
+
+			.mdc-tab__content,
+			.nav-tab-content {
+				@apply flex gap-xxs justify-center items-center pointer-events-auto;
+				@apply relative z-[5];
+			}
+
+			.nav-tab-text-label {
+				@apply inline-flex items-center gap-base whitespace-nowrap leading-none;
+			}
+
+			.mdc-tab-indicator,
+			.nav-tab-indicator {
+				--mdc-tab-indicator-active-indicator-color: var(--tab-indicator-color);
+
+				@apply flex justify-center w-full h-full pointer-events-none z-[1];
+				@apply absolute top-0 left-0;
+
+				.mdc-tab-indicator__content,
+				.nav-tab-indicator-content {
+					@apply self-end w-full border-t;
+					@apply opacity-0;
+					border-color: var(--mdc-tab-indicator-active-indicator-color);
+				}
+			}
+
+			.mdc-tab.mdc-tab--active,
+			.nav-tab.active {
+				@apply font-medium text-primary-default;
+
+				.mdc-tab-indicator,
+				.nav-tab-indicator {
+					.mdc-tab-indicator__content,
+					.nav-tab-indicator-content {
+						@apply opacity-100;
+					}
+				}
+			}
+		}
+
+		&.tab-boxed {
+			.nav-tab-list {
+				@apply px-base gap-base rounded-xxs;
+				background-color: var(--highlight);
+
+				.mdc-tab,
+				.nav-tab {
+					@apply rounded border border-transparent text-body2;
+					height: var(--tab-boxed-height);
+				}
+
+				.mdc-tab-indicator,
+				.nav-tab-indicator {
+					@apply hidden;
+				}
+
+				.mdc-tab.mdc-tab--active,
+				.nav-tab.active {
+					@apply shadow bg-card border-primary-100 font-medium;
+				}
+			}
+		}
+
+		&.tab-block {
+			@apply p-0;
+
+			.nav-tab-list {
+				@apply gap-sm p-0;
+
+				.mdc-tab,
+				.nav-tab {
+					@apply border-0 px-xs bg-card rounded-xxs font-medium;
+					height: var(--tab-block-height);
+				}
+
+				.mdc-tab-indicator,
+				.nav-tab-indicator {
+					@apply hidden;
+				}
+
+				.icon-host {
+					@apply flex justify-center items-center rounded-full bg-accent-100 text-accent-400;
+					width: 30px;
+					height: 30px;
+				}
+
+				.nav-tab-text-label {
+					@apply gap-xs;
+				}
+
+				.mdc-tab.mdc-tab--active,
+				.nav-tab.active {
+					@apply font-medium bg-primary-default text-primary-contrast;
+
+					.icon-host {
+						@apply bg-primary-600 text-primary-contrast;
+					}
+				}
+			}
+		}
+	}
+
+  .card-side-bar-complex {
+    .mat-mdc-tab-body-content {
+      @apply px-0;
+    }
+  }
+
+	.mat-mdc-tab-list {
+		@apply px-xs;
+	}
+
+	// [Custom classes]
+	.tab-content-multiline {
+		@apply flex flex-col gap-xxs;
+	}
+
+	.tab-text-highlighted {
+		@apply text-h6 leading-none;
+	}
+
+	.tab-card {
+		.tabs-root,
+		.mat-mdc-tab-list {
+			@apply border-b border-hr;
+		}
+
+		.nav-tab-list,
+		.mat-mdc-tab-labels {
+			@apply -mb-px;
+		}
+
+		//[custom tab class in opd patient medical detail ]
+		&.medical-detail-tab-card {
+			@apply grid grid-rows-[1fr_auto] h-full;
+			.mat-mdc-tab-header {
+				@apply overflow-visible;
+			}
+
+			.mat-mdc-tab .mdc-tab__text-label {
+				@apply text-accent-500;
+			}
+
+			.mdc-tab.mdc-tab--active {
+				.mdc-tab__text-label {
+					@apply text-primary-500;
+				}
+			}
+		}
+	}
+
+	.tab-pills {
+		& > .mat-mdc-tab-header {
+			.mat-mdc-tab-list {
+				@apply py-xs;
+
+				.mdc-tab {
+					@apply border-0 px-xs bg-card rounded-xxs font-medium;
+
+					&.mdc-tab--active {
+						--mat-tab-header-active-label-text-color: var(--primary-contrast);
+						--mat-tab-header-active-hover-label-text-color: var(--primary-contrast);
+						--mat-tab-header-active-focus-label-text-color: var(--primary-contrast);
+
+						@apply font-medium bg-primary-default text-primary-contrast;
+
+						.mdc-tab-indicator {
+							@apply hidden;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	.tab-vertical {
+		&.mat-mdc-tab-group {
+			@apply flex-row;
+		}
+
+		& > .mat-mdc-tab-header {
+			.mat-mdc-tab-list {
+				.mat-mdc-tab-labels {
+					@apply flex-col gap-xxs;
+
+					.mdc-tab__content {
+						@apply flex-1 justify-start;
+					}
+				}
+			}
+			.mat-mdc-tab {
+				.mdc-tab__text-label {
+					@apply text-left;
+				}
+			}
+		}
+
+		& > .mat-mdc-tab-body-wrapper {
+			@apply flex-1;
+		}
+	}
+
+	.tab-boxed {
+		& > .mat-mdc-tab-header {
+			.mat-mdc-tab-list {
+				@apply p-0;
+			}
+
+			.mat-mdc-tab-labels {
+				@apply inline-flex;
+				@apply p-base gap-base rounded-xxs;
+				background-color: var(--highlight);
+			}
+
+			.mdc-tab {
+				@apply border border-solid border-transparent p-xs rounded-xxs font-medium;
+				height: var(--tab-boxed-height);
+			}
+
+			.mdc-tab-indicator {
+				@apply hidden;
+			}
+
+			.mdc-tab.mdc-tab--active {
+				@apply shadow bg-card border-primary-100 font-medium;
+			}
+		}
+		& > .mat-mdc-tab-body-wrapper {
+		}
+	}
+}
+
+// custom tab
+.stroked-button-tab {
+	@apply flex items-center gap-x-xxs text-accent-default px-1.5 py-1 border border-transparent rounded cursor-pointer;
+	&.active {
+		@apply bg-white text-primary-default border border-blue-100;
+	}
+}

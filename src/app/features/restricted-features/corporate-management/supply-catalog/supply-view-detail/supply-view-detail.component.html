@@ -1,0 +1,33 @@
+<ng-container *transloco="let t; read: 'corpSupplyCatalog'">
+	<div class="form-view-drawer mt-4">
+		<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("detail") }}:</span>
+
+		<div class="col-span-2 flex">
+			<span class="font-medium mx-2">{{ t("category") }}&nbsp;:</span>
+			<span>{{ viewModel.category_obj.category_name | isEmpty }}</span>
+			<span class="font-medium mx-4">{{ t("sub_category") }}&nbsp;:</span>
+			<span>{{ viewModel.sub_category_obj.category_name | isEmpty }}</span>
+			<span class="font-medium mx-4">{{ t("type") }}&nbsp;:</span>
+			<span>{{ viewModel.supply_type_obj.supply_type | isEmpty }}</span>
+		</div>
+
+		<ng-container *ngIf="false">
+			<section class="col-span-2 flex flex-col">
+				<span class="font-medium mx-2">{{ t("order_message") }}&nbsp;:</span>
+				<span class="mx-2">{{ viewModel.order_confirm_text | isEmpty }}</span>
+			</section>
+
+			<div class="flex">
+				<span class="font-medium mx-2">{{ t("hospital_status") }}&nbsp;:</span>
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusIcon]="'status'"
+					[activeStatusIconShow]="true"
+					[activeStatusText]="viewModel.item_in_hospital ? t('on') : t('off')"
+					[activeStatus]="viewModel.item_in_hospital ? statusEnum.active : statusEnum.inactive"
+					[isClickable]="false"></app-chip-status>
+			</div>
+		</ng-container>
+	</div>
+	<hr class="col-span-full gap-primary" />
+</ng-container>

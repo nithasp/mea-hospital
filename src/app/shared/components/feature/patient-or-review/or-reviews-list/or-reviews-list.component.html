@@ -1,0 +1,153 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-error-handler (reloadPage)="loadORreviewsItemList()" [errorHandlerConfig]="errorHandlerConfig">
+		<div class="flex justify-between content-center mb-2">
+			<div class="flex items-center">
+				<app-page-filters
+					(filtersChanged)="handleFilters($event)"
+					[filterConfig]="filterConfig"
+					[filterFormData]="sessionFilterData"
+					(filtersReset)="pageFilterReset($event)"
+					(filtersEmpty)="isFilterEmpty = $event">
+				</app-page-filters>
+				<div *ngIf="filtersComboList.length">
+					<app-filters-combo
+						[activeFilter]="activeFilter"
+						[filtersConfig]="filtersComboList"
+						[filtersReset]="resetBtnFilter.value"
+						(filtersChanged)="handleComboFilters($event)"></app-filters-combo>
+				</div>
+				<!-- <app-page-filters-compact
+					[filterConfig]="filterConfig"
+					(filtersChanged)="handleFilters($event)"
+					(filtersEmpty)="handleIsFilterEmpty($event)"
+					[filterFormData]="sessionFilterData"></app-page-filters-compact> -->
+			</div>
+			<div class="card-cta">
+				<!-- ? download -->
+				<!-- <app-button (clicked)="downloadFile()" [variant]="'stroked'" [size]="'md'" [classRoot]="'mb-3 !bg-white'">
+					<app-icon [icon]="'excel'" [size]="'sm'"></app-icon>
+					<span>{{ t("Download") }}</span>
+				</app-button> -->
+			</div>
+		</div>
+		<app-generic-table
+			[cellTemplate]="{
+				surgery_note: surgerynotetemplate,
+				action: viewActionTemplate,
+				or_request_status: OrRequestStatusTemplate,
+				or_apt_status: OrAptStatusTemplate,
+				view_note: viewnotetemplate
+			}"
+			(pageChanged)="pageChanged($event)"
+			(sortChanged)="sortChanged($event)"
+			[columns]="columns"
+			[data]="ORreviewsItemList"
+			[isFilterEmpty]="isFilterEmpty"
+			[isResultItemCountVisible]="true"
+			[isLoading]="isLoading"
+			[isRowHover]="true"
+			[length]="totalItems"
+			[pageIndex]="pageNumber - 1">
+		</app-generic-table>
+	</app-error-handler>
+
+	<ng-template #OrRequestStatusTemplate let-col="colDef" let-index="index" let-row>
+		<app-or-request-status
+			[or_request_status]="row.or_request_status"
+			[cancel_request_note]="row.cancel_request_note"></app-or-request-status>
+	</ng-template>
+
+	<ng-template #OrAptStatusTemplate let-col="colDef" let-index="index" let-row>
+		<app-or-appointment-status
+			[or_apt_status]="row.or_apt_status"
+			[cancel_request_note]="row.cancel_request_note"></app-or-appointment-status>
+	</ng-template>
+
+	<ng-template #ORReviewstatusTemplate let-col="colDef" let-index="index" let-row>
+		<app-chip-status
+			[size]="'md'"
+			[activeStatusIcon]="col.fieldId === 'or_request_status' ? getReqStatus(row).icon : getServrtity(row).icon"
+			[activeStatusIconShow]="col.fieldId === 'priority_status' ? true : false"
+			[activeStatusText]="
+				col.fieldId === 'or_apt_status'
+					? getAptStatus(row).text
+					: col.fieldId === 'or_request_status'
+					? getReqStatus(row).text
+					: getServrtity(row).text
+			"
+			[activeStatus]="
+				col.fieldId === 'or_apt_status'
+					? getAptStatus(row).status
+					: col.fieldId === 'or_request_status'
+					? getReqStatus(row).status
+					: getServrtity(row).status
+			"
+			[isClickable]="false">
+		</app-chip-status>
+	</ng-template>
+
+	<ng-template #surgerynotetemplate let-col="colDef" let-index="index" let-row>
+		<app-button
+			[variant]="'basic'"
+			[color]="'primary'"
+			[size]="'sm'"
+			(clicked)="onViewActionClick(row)"
+			[isDisabled]="row.or_request_status !== ReqStatusEnum.Scheduled">
+			<app-icon [icon]="'note'"></app-icon>
+			<span>{{ t("view_note") }}</span>
+		</app-button>
+	</ng-template>
+	<!-- [isDisabled]="row.or_request_status !== ReqStatusEnum.Scheduled" -->
+	<ng-template #viewnotetemplate let-col="colDef" let-index="index" let-row>
+		<app-button [variant]="'basic'" [color]="'primary'" [size]="'sm'" (clicked)="onViewNote(row, $event)">
+			<app-icon [icon]="'plan-details'"></app-icon>
+			<span>{{ t("view_note") }}</span>
+		</app-button>
+	</ng-template>
+
+	<ng-template #viewActionTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex gap-2 items-center">
+			<app-button [color]="'accent'" [size]="'sm'" (clicked)="onViewActionClick(row)">
+				<app-icon [icon]="'eye-open'"></app-icon>
+			</app-button>
+
+			<app-button
+				[isDisabled]="row.is_active === -1"
+				*ngIf="row.is_active !== -1 && !isViewOnly"
+				[color]="'primary'"
+				[matMenuTriggerFor]="menuOptions"
+				[variant]="'icon'">
+				<app-icon [icon]="'more'"></app-icon>
+			</app-button>
+			<mat-menu #menuOptions="matMenu">
+				<app-button
+					[variant]="'menuItem'"
+					(clicked)="onEditClicked(row)"
+					[isDisabled]="row.or_request_status !== ORRequestStatusEnum.pending">
+					<app-icon [classRoot]="'!text-primary-default'" [icon]="'edit'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("Edit") }}</span>
+				</app-button>
+				<app-button
+					[variant]="'menuItem'"
+					(clicked)="onPrintORRequest(row)"
+					[isDisabled]="row.or_request_status !== ORRequestStatusEnum.pending">
+					<app-icon [classRoot]="'!text-primary-default'" [icon]="'print'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("Print") }}</span>
+				</app-button>
+				<app-button
+					[variant]="'menuItem'"
+					[isDisabled]="
+						row.or_request_status === ORRequestStatusEnum.completed ||
+						row.or_request_status === ORRequestStatusEnum.cancelled
+					"
+					(clicked)="deleteClicked(row.id)">
+					<app-icon [classRoot]="'!text-warn-default'" [icon]="'delete'" [size]="'sm'"></app-icon>
+					<span class="text-accent-500">{{ t("Delete") }}</span>
+				</app-button>
+			</mat-menu>
+		</div>
+	</ng-template>
+	<app-or-reviews-view-detail
+		#OrReviewsViewDetailComponent
+		(drawerActionButtons)="orReviewViewActionEvent($event)"></app-or-reviews-view-detail>
+</ng-container>

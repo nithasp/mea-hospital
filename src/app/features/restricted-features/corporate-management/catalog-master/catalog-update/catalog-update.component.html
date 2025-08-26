@@ -1,0 +1,46 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<breadcrumb-v2 slotHeaderBreadcrumb></breadcrumb-v2>
+		</app-header>
+
+		<app-page>
+			<app-error-handler (reloadPage)="getCatalogBasicInfo()" [errorHandlerConfig]="errorHandlerConfig">
+				<section class="flex justify-between">
+					<section class="w-fit bg-white mb-4">
+						<app-button (clicked)="goBack()" [variant]="'stroked'">
+							<app-icon icon="arrow-left" [classRoot]="'text-primary-default'"></app-icon>
+							<span class="text-black">{{ t("back") }}</span>
+						</app-button>
+					</section>
+					<section>
+						<app-button (clicked)="triggerTableFormValidation()">
+							<app-icon [icon]="'save'"></app-icon>
+							<span>{{ t("save") }}</span>
+						</app-button>
+					</section>
+				</section>
+
+				<ng-container *ngIf="!isLoading; else loader">
+					<form formGroup="catalogFormGroup">
+						<app-card>
+							<app-basic-info-form [catalogMasterFormControl]="catalogFormGroup"></app-basic-info-form>
+						</app-card>
+
+						<router-outlet></router-outlet>
+					</form>
+
+					<ng-container *ngIf="radiologyCatalogId">
+						<app-card>
+							<app-update-at-info-v2 [updatedAt]="updatedAt" [updatedBy]="updatedByName"></app-update-at-info-v2>
+						</app-card>
+					</ng-container>
+				</ng-container>
+
+				<ng-template #loader>
+					<app-loader-content [isLoading]="isLoading" class="min-h-[200px]"></app-loader-content>
+				</ng-template>
+			</app-error-handler>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

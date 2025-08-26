@@ -1,0 +1,30 @@
+<ng-container *transloco="let t; read: 'shared'">
+  <div  class="flex items-center gap-x-1">
+  <span>฿ {{totalPrice ? totalPrice: '0.00'}}</span>
+    <app-icon [popoverTriggerFor]="popover1"
+    *ngIf="totalReimbursementPrice != 0"
+     [popoverTriggerOn]="'hover'"
+      [classRoot]="'text-accent-400'"
+       [icon]="'payment-info'"></app-icon>
+
+  </div>
+
+  <app-popover
+		#popover1="popover"
+    [classList]="'popover-dark-bg'"
+		[fixedWidth]="150"
+		[isCustomHTML]="true"
+		[focusTrapAutoCaptureEnabled]="false"
+		[position]="['below', 'before']">
+		<div class="p-1">
+			<div>
+        {{t('reimbursable')}} : {{totalReimbursementPrice}}
+      </div>
+			<div>
+				{{t('non_reimbursable')}} : {{totalNonReimbursementPrice}}
+			</div>
+		</div>
+	</app-popover>
+  
+
+</ng-container>

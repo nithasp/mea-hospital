@@ -1,0 +1,87 @@
+<app-modal
+	(canceled)="cancelHandler()"
+	(submitted)="submitHandler()"
+	[isLoading]="isProcessing"
+	[title]="'View Note'"
+	[templateFooter]="footer">
+	<app-card>
+		<!-- <app-tab-links [appearance]="'boxed'">
+			<app-tab-link
+				href="javascript:void(0);"
+				(click)="setActiveTab('surgeon', $event)"
+				[isActive]="activeTab === 'surgeon'">
+				<span>Surgeon Note</span>
+			</app-tab-link>
+			<app-tab-link
+				href="javascript:void(0);"
+				(click)="setActiveTab('anesthetist', $event)"
+				[isActive]="activeTab === 'anesthetist'">
+				<span>Anesthetist Note</span>
+			</app-tab-link>
+			<app-tab-link
+				href="javascript:void(0);"
+				(click)="setActiveTab('nurse', $event)"
+				[isActive]="activeTab === 'nurse'">
+				<span>Nurse Note</span>
+			</app-tab-link>
+		</app-tab-links> -->
+		<div class="tabs-root tab-boxed" appearance="'boxed'">
+			<mat-tab-group animationDuration="0ms">
+				<mat-tab label="First">
+					<section class="grid-container">
+						<div class="toolbar__control">print</div>
+						<div class="image__preview">
+							<img [src]="activeImages[currentlySelected]?.src" *ngIf="currentlySelected !== null" />
+						</div>
+
+						<div class="image__container__box my-2 mx-auto py-2">
+							<button (click)="prev()" [disabled]="currentlySelected === 0">Prev</button>
+							<div *ngFor="let image of activeImages; let index = index">
+								<div (click)="updateCurrentlySelected(index)">
+									<div class="image__container mx-1" [ngClass]="{ selected: currentlySelected === index }">
+										<img class="image" width="50px" [src]="image.src" />
+									</div>
+								</div>
+							</div>
+							<button (click)="next()" [disabled]="currentlySelected === activeImages.length - 1">Next</button>
+						</div>
+					</section>
+				</mat-tab>
+				<mat-tab label="Second">Content 2</mat-tab>
+				<mat-tab label="Third">Content 3</mat-tab>
+			</mat-tab-group>
+		</div>
+
+		<!-- <section class="grid-container">
+			<div class="toolbar__control">print</div>
+			<div class="image__preview">
+				<img [src]="activeImages[currentlySelected]?.src" *ngIf="currentlySelected !== null" />
+			</div>
+
+			<div class="image__container__box my-2 mx-auto py-2">
+				<button (click)="prev()" [disabled]="currentlySelected === 0">Prev</button>
+				<div *ngFor="let image of activeImages; let index = index">
+					<div (click)="updateCurrentlySelected(index)">
+						<div class="image__container mx-1" [ngClass]="{ selected: currentlySelected === index }">
+							<img class="image" width="50px" [src]="image.src" />
+						</div>
+					</div>
+				</div>
+				<button (click)="next()" [disabled]="currentlySelected === activeImages.length - 1">Next</button>
+			</div>
+		</section> -->
+	</app-card>
+</app-modal>
+
+<!-- [Footer template] -->
+<ng-template #footer>
+	<p>Recently updated on : 01-02-2023, 2:33 By John Doe</p>
+	<!-- <app-button [mat-dialog-close]="false" type="button" variant="basic">
+    <app-icon [icon]="'cancel'"></app-icon>
+    <span>Cancel</span>
+  </app-button>
+  <app-button (clicked)="submitHandlerTemplate()" [disabled]="isProcessing" [isProcessing]="isProcessing">
+    <span>Save</span>
+    <app-icon [icon]="'check'"></app-icon>
+  </app-button> -->
+</ng-template>

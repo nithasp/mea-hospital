@@ -1,0 +1,380 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<app-drawer [isDrawerHeader]="false" [classRoot]="'!w-[70%]'" #companyContractDrawer [isAutoFocus]="false">
+		<div class="flex h-screen flex-col justify-between">
+			<div class="grid place-content-start grid-cols-12">
+				<div class="col-span-2">
+					<app-inner-side-menu
+						[menuTabList]="menuTabList"
+						[menuInfoIcon]="false"
+						[menuFilterIcon]="false"
+						(menuTabChanged)="menuTabChanged($event)"></app-inner-side-menu>
+				</div>
+
+				<!-- View Corporate plan  -->
+				<div *ngIf="selectedMenuTab === 2" class="col-span-10">
+					<div class="drawer-header">
+						<div class="drawer-title">
+							<div class="flex items-center gap-xs">
+								<p class="text-h5">{{ t("View Corporate plan") }}</p>
+							</div>
+						</div>
+						<div class="flex items-center">
+							<app-button
+								*ngIf="showEdit"
+								[classRoot]="'mx-2'"
+								type="button"
+								color="accent"
+								(clicked)="actionButtonEvent('edit')">
+								<app-icon [icon]="'edit'"></app-icon>
+								<span>{{ t("Edit") }}</span>
+							</app-button>
+							<app-button (clicked)="toggleDrawer()" color="accent" [variant]="'icon'">
+								<app-icon class="text-muted" [icon]="'cross'" color="accent" [size]="'xl'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+					<app-update-at-info-v2 [updatedAt]="" [updatedBy]="" [border]="'border-t'"></app-update-at-info-v2>
+				</div>
+
+				<!-- View Employee List  -->
+				<div *ngIf="selectedMenuTab === 1" class="col-span-10">
+					<div class="drawer-header">
+						<div class="drawer-title">
+							<div class="flex items-center gap-xs">
+								<p class="text-h5">{{ t("View Employee List") }}</p>
+							</div>
+						</div>
+						<div class="flex items-center">
+							<app-button
+								*ngIf="showEdit"
+								[classRoot]="'mx-2'"
+								type="button"
+								color="accent"
+								(clicked)="actionButtonEvent('edit')">
+								<app-icon [icon]="'edit'"></app-icon>
+								<span>{{ t("Edit") }}</span>
+							</app-button>
+							<app-button (clicked)="toggleDrawer()" color="accent" [variant]="'icon'">
+								<app-icon class="text-muted" [icon]="'cross'" color="accent" [size]="'xl'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+
+					<div class="border-y border-hr pt-3 pb-3">
+						<div class="form-view-drawer">
+							<section class="col-span-2">
+								<app-page-filters
+									(filtersChanged)="handleFiltersSearch($event)"
+									[filterConfig]="filterConfigSearch"
+									[filterFormData]="sessionFilterData">
+								</app-page-filters>
+							</section>
+
+							<section class="col-span-2">
+								<app-generic-table
+									(pageChanged)="pageChanged($event)"
+									(sortChanged)="sortChanged($event)"
+									[cellTemplate]="{
+										employee: employee
+									}"
+									[columns]="columns"
+									[elementId]="'company-list'"
+									[data]="viewModalData.employee"
+									[pageIndex]="pageNumber - 1"
+									[isLoading]="isLoading"
+									[isRowHover]="true"
+									[length]="(totalItems$ | async) || totalItems"></app-generic-table>
+
+								<ng-template #employee let-col="colDef" let-index="index" let-row>
+									<div class="flex align-middle">
+										<span>
+											{{ row.employeeName }}
+											&nbsp;
+											<app-button [variant]="'basic'" [size]="'md'" [status]="'primary'">
+												<app-icon
+													[icon]="'national-id'"
+													[size]="'md'"
+													[message]="t('Citizen ID :') + row.citizenID + t('   Passport ID :') + row.passportID">
+												</app-icon>
+											</app-button>
+										</span>
+									</div>
+								</ng-template>
+							</section>
+						</div>
+					</div>
+
+					<app-update-at-info-v2 [updatedAt]="" [updatedBy]="" [border]="'border-t'"></app-update-at-info-v2>
+				</div>
+
+				<!-- View Information  -->
+				<div *ngIf="selectedMenuTab === 0" class="col-span-10">
+					<div class="drawer-header">
+						<div class="drawer-title">
+							<div class="flex items-center gap-xs">
+								<p class="text-h5">{{ t("View Information") }}</p>
+							</div>
+						</div>
+						<div class="flex items-center">
+							<app-button [classRoot]="'mx-2'" type="button" color="accent" (clicked)="actionButtonEvent('edit')">
+								<app-icon [icon]="'edit'"></app-icon>
+								<span>{{ t("Document company") }}</span>
+							</app-button>
+							<app-button
+								*ngIf="showEdit"
+								[classRoot]="'mx-2'"
+								type="button"
+								color="accent"
+								(clicked)="actionButtonEvent('edit')">
+								<app-icon [icon]="'edit'"></app-icon>
+								<span>{{ t("Edit") }}</span>
+							</app-button>
+							<app-button *ngIf="showDelete" [status]="'error'" (clicked)="actionButtonEvent('delete')" color="accent">
+								<app-icon [icon]="'delete'" [size]="'xl'"></app-icon>
+							</app-button>
+							<app-button (clicked)="toggleDrawer()" color="accent" [variant]="'icon'">
+								<app-icon class="text-muted" [icon]="'cross'" color="accent" [size]="'xl'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+					<div class="border-y border-hr pt-3 pb-3">
+						<div class="form-view-drawer">
+							<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("Basic Info") }}:</span>
+
+							<section>
+								<span class="font-medium mx-2">{{ t("Company ID") }}&nbsp;:</span>
+								<span>{{ viewModalData?.companyID }}</span>
+							</section>
+							<section>
+								<span class="font-medium mx-2">{{ t("Tax ID") }}&nbsp;:</span>
+								<span>{{ viewModalData?.taxID }}</span>
+							</section>
+
+							<section>
+								<span class="font-medium mx-2">{{ t("Company Name") }}&nbsp;:</span>
+								<span>{{ viewModalData?.companyName }}</span>
+							</section>
+							<section>
+								<span class="font-medium mx-2">{{ t("Payment Detail") }}&nbsp;:</span>
+								<span>{{ viewModalData?.paymentDetail }}</span>
+							</section>
+
+							<section>
+								<span class="font-medium mx-2">{{ t("Company Name TH") }}&nbsp;:</span>
+								<span>{{ viewModalData?.companyNameTH }}</span>
+							</section>
+							<section>
+								<span class="font-medium mx-2">{{ t("Credit Term") }}&nbsp;:</span>
+								<span>{{ viewModalData?.creditTerm }}</span>
+							</section>
+						</div>
+
+						<div class="form-view-drawer mt-4"></div>
+
+						<div class="form-view-drawer">
+							<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("Active status") }}:</span>
+
+							<section class="col-span-2">
+								<div class="flex items-center w-1/2">
+									<app-chip-status
+										[size]="'md'"
+										[activeStatusIcon]="'status'"
+										[activeStatusIconShow]="true"
+										[activeStatusText]="viewModalData?.isactiveStatus === 1 ? t('Active') : t('Inactive')"
+										[activeStatus]="viewModalData?.isactiveStatus === 1 ? statusEnum.active : statusEnum.inactive"
+										[isClickable]="false"></app-chip-status>
+									<span class="font-medium mx-2">{{ t("Start Date") }}&nbsp;:</span>
+									<span>
+										{{ viewModalData?.startDate }}
+									</span>
+								</div>
+							</section>
+
+							<section class="col-span-2 flex" *ngFor="let person of viewModalData?.contactPersons; let i = index">
+								<span class="font-medium mx-2">{{ t("Contact Person") }} ({{ i + 1 }}) &nbsp;:</span>
+								<span>{{ person?.contact_person }}</span>
+								<span class="font-medium mx-2">{{ t("Mobile") }} ({{ i + 1 }}) &nbsp;:</span>
+								<span>{{ person?.mobile_number }}</span>
+								<span class="font-medium mx-2">{{ t("Email") }} ({{ i + 1 }}) &nbsp;:</span>
+								<span>{{ person?.email }}</span>
+							</section>
+						</div>
+
+						<hr class="col-span-full gap-primary" />
+						<div class="form-view-drawer mt-4"></div>
+
+						<div class="form-view-drawer">
+							<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("Head Quarters") }}:</span>
+
+							<section class="col-span-2 flex flex-col">
+								<span class="font-medium mx-2">{{ t("Address") }}&nbsp;:</span>
+								<span class="mx-2">
+									{{ viewModalData?.headQuartersAddress?.address_line_one }}&nbsp;
+									{{ viewModalData?.headQuartersAddress?.address_line_two | isEmpty }}
+								</span>
+							</section>
+
+							<section>
+								<span class="font-medium mx-2">{{ t("Country") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.headQuartersAddress?.country }}
+								</span>
+							</section>
+							<section>
+								<span class="font-medium mx-2">{{ t("Postal Code") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.headQuartersAddress?.postal_code }}
+								</span>
+							</section>
+
+							<section class="col-span-2 flex">
+								<span class="font-medium mx-2">{{ t("Province(City)") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.headQuartersAddress?.province }}
+								</span>
+								<span class="font-medium mx-2">{{ t("District(Amphoe)") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.headQuartersAddress?.district }}
+								</span>
+								<span class="font-medium mx-2">{{ t("Sub-district (Tambon)") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.headQuartersAddress?.sub_district }}
+								</span>
+							</section>
+
+							<section>
+								<span class="font-medium mx-2">{{ t("Contact Telephone") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.headQuartersAddress?.contact }}
+								</span>
+							</section>
+							<section>
+								<span class="font-medium mx-2">{{ t("Email") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.headQuartersAddress?.email }}
+								</span>
+							</section>
+						</div>
+
+						<hr class="col-span-full gap-primary" />
+						<div class="form-view-drawer mt-4"></div>
+
+						<div class="form-view-drawer">
+							<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("Business Office") }}:</span>
+
+							<section class="col-span-2 flex flex-col">
+								<span class="font-medium mx-2">{{ t("Address") }}&nbsp;:</span>
+								<span class="mx-2">
+									{{ viewModalData?.businessAddress?.address_line_one }}&nbsp;
+									{{ viewModalData?.businessAddress?.address_line_two | isEmpty }}
+								</span>
+							</section>
+
+							<section>
+								<span class="font-medium mx-2">{{ t("Country") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.businessAddress?.country }}
+								</span>
+							</section>
+							<section>
+								<span class="font-medium mx-2">{{ t("Postal Code") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.businessAddress?.postal_code }}
+								</span>
+							</section>
+
+							<section class="col-span-2 flex">
+								<span class="font-medium mx-2">{{ t("Province(City)") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.businessAddress?.province }}
+								</span>
+								<span class="font-medium mx-2">{{ t("District(Amphoe)") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.businessAddress?.district }}
+								</span>
+								<span class="font-medium mx-2">{{ t("Sub-district (Tambon)") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.businessAddress?.sub_district }}
+								</span>
+							</section>
+
+							<section>
+								<span class="font-medium mx-2">{{ t("Contact Telephone") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.businessAddress?.contact }}
+								</span>
+							</section>
+							<section>
+								<span class="font-medium mx-2">{{ t("Email") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.businessAddress?.email }}
+								</span>
+							</section>
+						</div>
+
+						<hr class="col-span-full gap-primary" />
+						<div class="form-view-drawer mt-4"></div>
+
+						<div class="form-view-drawer">
+							<span class="col-span-2 font-medium text-primary-900 text-label1 mx-2">{{ t("Invoice Address") }}:</span>
+
+							<section class="col-span-2 flex flex-col">
+								<span class="font-medium mx-2">{{ t("Address") }}&nbsp;:</span>
+								<span class="mx-2">
+									{{ viewModalData?.invoiceAddress?.address_line_one }}&nbsp;
+									{{ viewModalData?.invoiceAddress?.address_line_two | isEmpty }}
+								</span>
+							</section>
+
+							<section>
+								<span class="font-medium mx-2">{{ t("Country") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.invoiceAddress?.country }}
+								</span>
+							</section>
+							<section>
+								<span class="font-medium mx-2">{{ t("Postal Code") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.invoiceAddress?.postal_code }}
+								</span>
+							</section>
+
+							<section class="col-span-2 flex">
+								<span class="font-medium mx-2">{{ t("Province(City)") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.invoiceAddress?.province }}
+								</span>
+								<span class="font-medium mx-2">{{ t("District(Amphoe)") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.invoiceAddress?.district }}
+								</span>
+								<span class="font-medium mx-2">{{ t("Sub-district (Tambon)") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.invoiceAddress?.sub_district }}
+								</span>
+							</section>
+
+							<section>
+								<span class="font-medium mx-2">{{ t("Contact Telephone") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.invoiceAddress?.contact }}
+								</span>
+							</section>
+							<section>
+								<span class="font-medium mx-2">{{ t("Email") }}&nbsp;:</span>
+								<span>
+									{{ viewModalData?.invoiceAddress?.email }}
+								</span>
+							</section>
+						</div>
+					</div>
+
+					<app-update-at-info-v2
+						[updatedAt]="viewModalData?.updated_at"
+						[updatedBy]="viewModalData?.updated_by_name"
+						[border]="'border-t'"></app-update-at-info-v2>
+				</div>
+			</div>
+		</div>
+	</app-drawer>
+</ng-container>

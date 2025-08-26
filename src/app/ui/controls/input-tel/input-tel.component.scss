@@ -1,0 +1,34 @@
+.tel-input .country-selector {
+	opacity: 1 !important;
+	top: -8px !important;
+}
+
+.mat-menu-panel.ngx-mat-tel-input-mat-menu-panel {
+	max-height: 250px;
+	overflow: auto;
+	max-width: 305px;
+	padding: 10px;
+}
+
+.mat-menu-panel.ngx-mat-tel-input-mat-menu-panel .country-list-button {
+	padding: 10px 24px;
+	min-height: initial;
+	font-size: 14px;
+
+	.icon-wrapper {
+		padding-right: 14px;
+	}
+}
+
+.ngx-mat-tel-input-mat-menu-panel input.country-search {
+	border: 1px solid var(--accent-300) !important;
+	border-radius: 10px;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+	height: 44px !important;
+
+	&:focus-visible {
+		border: 1px solid var(--accent-300);
+		outline: none;
+	}
+}

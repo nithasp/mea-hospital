@@ -1,0 +1,21 @@
+<section *transloco="let t; read: 'inventoryTransferStockIn'">
+  <app-dialog 
+    [isLoading]="isLoading" 
+    [icon]="'note-history'" 
+    [templateContent]="content" 
+    [title]="t('reject_history')">
+  </app-dialog>
+  <ng-template #content>
+    <app-generic-table 
+      [isLoading]="isLoading" 
+      [elementId]="'reject-table'" 
+      [class]="'max-h-[20rem]'"
+      [length]="rejectedItemList.length" 
+      [data]="rejectedItemList"
+      [columns]="rejectedItemColumns" 
+      [showPaginator]="false" 
+      [isResultItemCountVisible]="true">
+    </app-generic-table>
+
+  </ng-template>
+</section>

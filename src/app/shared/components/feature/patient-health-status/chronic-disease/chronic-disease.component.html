@@ -1,0 +1,54 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="flex flex-col h-full">
+		<div class="popover-header flex-shrink-0">
+			<div class="flex items-center gap-2">
+				<span class="inline-flex items-center justify-center h-[26px] w-[26px] rounded-full bg-yellow-500">
+					<app-icon [icon]="'hn-number'" [size]="'sm'" class="text-accent-500"></app-icon>
+				</span>
+				<span class="text-yellow-500">{{ t("Chronic Disease") }}</span>
+			</div>
+			<ng-content select="[popoverCloseAction]"></ng-content>
+		</div>
+		<div class="flex-grow overflow-y-auto">
+			<ng-container *ngIf="!isLoading; else loader">
+				<ng-container *ngIf="chronicDiseaseData?.length; else noRecordFound">
+					<div class="popover-body">
+						<div class="flex flex-col gap-y-3">
+							<app-block-info-detail *ngFor="let disease of chronicDiseaseData" [size]="'md'" [isElevated]="false">
+								<div>
+									<div class="flex justify-between">
+										<div>
+											<h3 class="text-body3 font-medium">{{ disease.title }}</h3>
+											<h3 class="text-body3 space-x-1">
+												<span class="text-accent-400">{{ t("Duration") }}</span> <span>{{ disease.duration }}</span>
+											</h3>
+										</div>
+										<!--								<div class="self-end">-->
+										<!--									<app-chip-set [list]="disease.codeType" [status]="'neutral'"></app-chip-set>-->
+										<!--								</div>-->
+									</div>
+									<hr class="inline-block my-1 w-full" />
+									<div class="space-y-2">
+										<div>
+											<h3 class="text-body3 text-accent-400">{{ t("Note") }}</h3>
+											<h3 class="text-body3">
+												{{ disease.note | isEmpty }}
+											</h3>
+										</div>
+									</div>
+								</div>
+							</app-block-info-detail>
+						</div>
+					</div>
+				</ng-container>
+			</ng-container>
+			<ng-template #noRecordFound>
+				<span> {{ t("No records available") }} </span>
+			</ng-template>
+		</div>
+	</div>
+</ng-container>
+
+<ng-template #loader>
+	<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+</ng-template>

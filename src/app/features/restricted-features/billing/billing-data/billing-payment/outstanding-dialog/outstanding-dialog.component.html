@@ -1,0 +1,37 @@
+<ng-container *transloco="let t; read: 'billing'">
+  <app-dialog [icon]="'payment-info'" [status]="'error'" [templateContent]="content" [templateFooter]="footer"
+    [title]="t('outstanding')" [description]="t('do_you_want_to_pay_this_bill_later')">
+
+    <ng-template #content>
+      <div class="border-accent-200 border-[1px] flex bg-warn-100 rounded-xs">
+        <span class="text-h6 pl-4 w-1/2 font-bold text-warn-default !bg-white">
+          {{t('remaining_amount')}}
+        </span>
+        <div class="text-right w-1/2 text-warn-default font-bold">
+          <span class="p-4 text-h6">
+            {{data.remaining_amount | formatPrice}}
+          </span>
+        </div>
+      </div>
+
+      <app-input-textarea [maxLength]="descMaxChar" [label]="t('reason')" [control]="reasonControl"
+        [placeholder]="t('input_text')">
+
+      </app-input-textarea>
+    </ng-template>
+
+    <ng-template #footer>
+      <app-button (clicked)="onClose()" [color]="'accent'" type="button">
+        <app-icon [icon]="'cancel'" [classRoot]="'primary-text-default'"></app-icon>
+        <span>{{ t("cancel") }}</span>
+      </app-button>
+      <app-button [color]="'warn'" (clicked)="addBillToOutstanding()">
+        <span>{{ t("outstanding") }}</span>
+      </app-button>
+
+    </ng-template>
+  </app-dialog>
+
+
+
+</ng-container>

@@ -1,0 +1,203 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-staff-wrapper>
+		<div class="flex flex-col gap-md">
+			<app-card [classRoot]="'flex flex-col'">
+				<ng-container *ngIf="staffBasicInfo && !isLoading; else loader">
+					<app-block-info>
+						<div slotBlockTitle>{{ t("Basic Info") }}</div>
+						<div slotBlockCta>
+							<app-button (clicked)="openBasicInfoModal()" *ngIf="staffBasicInfo && !isLoading" variant="icon">
+								<app-icon icon="edit"></app-icon>
+							</app-button>
+						</div>
+						<div class="flex space-x-lg">
+							<div class="h-[92px] w-[92px]">
+								<app-person [displayType]="'image'" [avatarSize]="'lg'" [data]="staffBasicInfo"></app-person>
+							</div>
+							<div class="grid grid-cols-4 gap-form grow">
+								<div class="flex items-baseline space-x-xs">
+									<div class="flex flex-col">
+										<span class="col-span-full text-accent-900 font-bold" *ngIf="staffBasicInfo.firstName">
+											<app-person
+												[data]="staffBasicInfo"
+												[nameDisplayType]="'fullNameWithInitialsEn'"
+												[forceChange]="true"></app-person>
+										</span>
+										<span class="col-span-full text-accent-900 font-bold" *ngIf="staffBasicInfo.firstName_th">
+											<app-person
+												[data]="staffBasicInfo"
+												[nameDisplayType]="'fullNameWithInitialsTh'"
+												[forceChange]="true"></app-person>
+										</span>
+									</div>
+									<app-chip-set [list]="t(staffType)"></app-chip-set>
+								</div>
+								<app-text-info [title]="t('Staff UID')" class="col-start-1">{{
+									staffBasicInfo.employmentNo | isEmpty
+								}}</app-text-info>
+								<app-text-info [title]="t('Staff ID')">{{ staffBasicInfo.staffId | isEmpty }}</app-text-info>
+								<app-text-info *ngIf="staffType === StaffTypeEnum.DOCTOR" [title]="t('Professional Number')">
+									<span>{{ staffBasicInfo.professionalNumber | isEmpty }}</span>
+								</app-text-info>
+								<app-text-info [title]="t('Blood Type')">{{ staffBasicInfo.bloodGroupValue | isEmpty }}</app-text-info>
+								<app-text-info [title]="t('RH Factor')">{{ staffBasicInfo.rhFactorValue | isEmpty }}</app-text-info>
+							</div>
+						</div>
+
+						<hr class="gap-primary" />
+						<div class="grid grid-cols-6 gap-form">
+							<app-text-info [title]="t('Date of Birth')">{{
+								staffBasicInfo.dob | commonDate | isEmpty
+							}}</app-text-info>
+
+							<app-age-info
+								[displayFormat]="ageDisplayFormatEnum.FULL"
+								[dob]="staffBasicInfo.dob"
+								[title]="t('Age')"></app-age-info>
+
+							<app-text-info [title]="t('Administrative Sex')">{{
+								staffBasicInfo.genderValue | isEmpty
+							}}</app-text-info>
+
+							<app-text-info [title]="t('Nationality')">{{ staffBasicInfo.nationalityValue | isEmpty }}</app-text-info>
+
+							<app-text-info [title]="t('Ethnicity')">{{ staffBasicInfo.ethnicityValue | isEmpty }}</app-text-info>
+							<app-text-info [title]="t('Religion')">{{ staffBasicInfo.religionValue | isEmpty }}</app-text-info>
+						</div>
+					</app-block-info>
+					<app-block-info>
+						<div slotBlockTitle>{{ t("Contact Info") }}</div>
+						<div slotBlockCta>
+							<app-button (clicked)="openContactInfoModal()" variant="icon">
+								<app-icon icon="edit"></app-icon>
+							</app-button>
+						</div>
+						<div class="grid grid-cols-3 gap-y-xs gap-x-md">
+							<div class="flex flex-col">
+								<app-text-title>{{ t("Phone") }}</app-text-title>
+								<div class="flex flex-col space-y-xs">
+									<app-block-info-detail
+										*ngFor="let contact of staffBasicInfo.contactDetails.phoneNumbers"
+										[classRoot]="'w-max block'"
+										[isElevated]="false">
+										<div class="flex space-x-xs items-center">
+											<app-text-info [classRoot]="'text-muted'" [title]="t(contact.phoneTypeValue)"></app-text-info>
+											<app-text-info class="text-body3">{{ contact.phoneNumberWithCountryCode }}</app-text-info>
+										</div>
+									</app-block-info-detail>
+								</div>
+							</div>
+
+							<div class="flex flex-col">
+								<app-text-title>{{ t("Email") }}</app-text-title>
+								<app-text-info [title]="t('Email')">{{ staffBasicInfo.contactDetails.email | isEmpty }}</app-text-info>
+							</div>
+
+							<div class="flex flex-col">
+								<app-text-title>{{ t("Social Media") }}</app-text-title>
+								<div class="flex flex-col space-y-xs">
+									<app-block-info-detail
+										*ngFor="let social of staffBasicInfo.contactDetails.socialMediaDetails"
+										[classRoot]="'w-max block'"
+										[isElevated]="false">
+										<div class="flex space-x-xs items-center">
+											<app-text-info
+												[classRoot]="'text-muted'"
+												[title]="t(social.socialMediaTypeValue)"></app-text-info>
+											<app-text-info class="text-body3">{{ social.id | isEmpty }}</app-text-info>
+										</div>
+									</app-block-info-detail>
+								</div>
+							</div>
+						</div>
+					</app-block-info>
+
+					<app-block-info>
+						<div slotBlockTitle>{{ t("Address") }}</div>
+						<div slotBlockCta>
+							<app-button (clicked)="openAddressModal(false)" variant="icon">
+								<app-icon icon="add-new"></app-icon>
+							</app-button>
+						</div>
+						<div class="flex flex-col gap-sm">
+							<app-block-info-detail *ngFor="let address of staffBasicInfo.addresses; let i = index" [size]="'md'">
+								<div class="flex flex-col">
+									<span class="text-muted text-body3 font-bold mb-1">{{
+										address.otherAddressType?.length ? t(address.otherAddressType) + " " + t("Address") : "-"
+									}}</span>
+									<app-text-info>{{ address | addressTranslation | isEmpty }}</app-text-info>
+								</div>
+								<div slotCardAction>
+									<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+										<app-icon [icon]="'more'"></app-icon>
+									</app-button>
+									<mat-menu #menuOptions="matMenu">
+										<app-button (clicked)="openAddressModal(true, i, address)" [variant]="'menuItem'">
+											<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500">{{ t("Edit") }}</span>
+										</app-button>
+										<app-button (clicked)="deleteAddress(i, address)" [variant]="'menuItem'">
+											<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500">{{ t("Delete") }}</span>
+										</app-button>
+									</mat-menu>
+								</div>
+							</app-block-info-detail>
+						</div>
+					</app-block-info>
+					<app-block-info>
+						<div slotBlockTitle>{{ t("Emergency Contact") }}</div>
+						<div slotBlockCta>
+							<app-button (clicked)="openRelativeContactPersonDetailModel(false)" variant="icon">
+								<app-icon icon="add-new"></app-icon>
+							</app-button>
+						</div>
+						<div class="grid grid-cols-6 gap-sm">
+							<app-block-info-detail
+								*ngFor="let emergencyContact of staffBasicInfo.emergencyContactDetails; let i = index"
+								[size]="'md'"
+								[isElevated]="false">
+								<div [matTooltip]="emergencyContact.name | isEmpty" matTooltipPosition="before">
+									<app-text-info [classRoot]="'line-clamp-1'">{{ emergencyContact.name | isEmpty }}</app-text-info>
+								</div>
+								<div [matTooltip]="emergencyContact.relatedPersonOtherLabel | isEmpty" matTooltipPosition="before">
+									<app-text-info [classRoot]="'line-clamp-1'">{{
+										emergencyContact.relatedPersonOtherLabel | isEmpty
+									}}</app-text-info>
+								</div>
+								<div>
+									<app-text-info [classRoot]="'whitespace-nowrap'">{{
+										emergencyContact.phoneWithCountryCode | isEmpty
+									}}</app-text-info>
+								</div>
+								<div slotCardAction>
+									<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+										<app-icon [icon]="'more'"></app-icon>
+									</app-button>
+									<mat-menu #menuOptions="matMenu">
+										<app-button
+											(clicked)="openRelativeContactPersonDetailModel(true, i, emergencyContact)"
+											[variant]="'menuItem'">
+											<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500">{{ t("Edit") }}</span>
+										</app-button>
+										<app-button (clicked)="deleteEmergencyContact(i, emergencyContact)" [variant]="'menuItem'">
+											<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+											<span class="text-accent-500">{{ t("Delete") }}</span>
+										</app-button>
+									</mat-menu>
+								</div>
+							</app-block-info-detail>
+						</div>
+					</app-block-info>
+					<app-entity-updated-at-info
+						[updatedAt]="latestUpdatedAt"
+						[updatedBy]="latestUpdatedBy"></app-entity-updated-at-info>
+				</ng-container>
+			</app-card>
+		</div>
+		<ng-template #loader>
+			<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+		</ng-template>
+	</app-staff-wrapper>
+</ng-container>

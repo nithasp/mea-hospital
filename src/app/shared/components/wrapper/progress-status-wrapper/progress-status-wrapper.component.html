@@ -1,0 +1,30 @@
+<ng-container *ngIf="isSaved === null || isSaved === undefined">
+	<ng-content></ng-content>
+</ng-container>
+
+<ng-container *ngIf="isSaving">
+	<app-loader></app-loader>
+</ng-container>
+
+<ng-container *ngIf="isSaved">
+	<app-icon [classRoot]="'text-green-default'" [icon]="'verified'"></app-icon>
+</ng-container>
+
+<ng-container *ngIf="errorMessage">
+	<span class="inline-flex">
+		<app-icon
+			[classRoot]="'text-warn-default'"
+			[icon]="'warning'"
+			[popoverTriggerFor]="popover"
+			class="popover-offset"
+			popoverTriggerOn="click">
+		</app-icon>
+		<app-popover
+			#popover="popover"
+			[closeOnPanelClick]="false"
+			[focusTrapAutoCaptureEnabled]="false"
+			[position]="['below', 'after']">
+			{{ errorMessage }}
+		</app-popover>
+	</span>
+</ng-container>

@@ -1,0 +1,63 @@
+<ng-container *transloco="let t; read: 'operation'">
+	<div class="gap-2">
+		<div class="bg-white mt-4">
+			<app-block-info>
+				<div slotBlockTitle class="py-sm">{{ t("document") }} :</div>
+				<div slotBlockCta>
+					<app-button [color]="'accent'" [size]="'sm'" class="px-2" (clicked)="onSave()">
+						<app-icon [icon]="'save'"></app-icon>
+						<span>{{ t("Save") }}</span>
+					</app-button>
+					<app-button [color]="'accent'" [size]="'sm'">
+						<app-icon [icon]="'print'"></app-icon>
+						<span>{{ t("print_template") }}</span>
+					</app-button>
+				</div>
+
+				<div class="w-full">
+					<div class="form-view-drawer-third">
+						<section class="flex justify-center bg-accent-100 w-[95%]">
+							<span class="font-medium text-primary-900 text-label1 mx-2">{{ t("pre_op") }}&nbsp;:</span>
+						</section>
+						<section class="flex justify-center bg-accent-100 w-[95%]">
+							<span class="font-medium text-primary-900 text-label1 mx-2">{{ t("intra_op") }}&nbsp;:</span>
+						</section>
+						<section class="flex justify-center bg-accent-100 w-[95%]">
+							<span class="font-medium text-primary-900 text-label1 mx-2">{{ t("post_op") }}&nbsp;:</span>
+						</section>
+						<section class="flex justify-center w-[95%]">
+							<div class="w-full">
+								<app-file-upload-pdf-image
+									[uploadDocumentEnum]="uploadDocumentEnum.OR_REQUEST_ANESTHETIST_PRE"
+									[isDuplicateCreate]="isDuplicateCreate"
+									[control]="baseInfoFormControl.controls.pre_files"
+									[maxSize]="2"
+									[maxUploads]="4"></app-file-upload-pdf-image>
+							</div>
+						</section>
+						<section class="flex justify-center w-[95%]">
+							<div class="w-full">
+								<app-file-upload-pdf-image
+									[uploadDocumentEnum]="uploadDocumentEnum.OR_REQUEST_ANESTHETIST_INTRA"
+									[isDuplicateCreate]="isDuplicateCreate"
+									[control]="baseInfoFormControl.controls.intra_files"
+									[maxSize]="2"
+									[maxUploads]="4"></app-file-upload-pdf-image>
+							</div>
+						</section>
+						<section class="flex justify-center w-[95%]">
+							<div class="w-full">
+								<app-file-upload-pdf-image
+									[uploadDocumentEnum]="uploadDocumentEnum.OR_REQUEST_ANESTHETIST_POST"
+									[isDuplicateCreate]="isDuplicateCreate"
+									[control]="baseInfoFormControl.controls.post_files"
+									[maxSize]="2"
+									[maxUploads]="4"></app-file-upload-pdf-image>
+							</div>
+						</section>
+					</div>
+				</div>
+			</app-block-info>
+		</div>
+	</div>
+</ng-container>

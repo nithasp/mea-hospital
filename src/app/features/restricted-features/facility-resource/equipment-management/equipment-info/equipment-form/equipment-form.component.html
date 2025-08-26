@@ -1,0 +1,355 @@
+<ng-container *transloco="let t; read: 'facilityResource'">
+	<app-card [classRoot]="'flex flex-col'">
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Equipment Details") }}</div>
+			<div slotBlockCta>
+				<app-button
+					*ngIf="equipmentIdUlid && !isEditMode && !isLoading"
+					variant="icon"
+					[elementId]="'equipment-pencil'"
+					[routerLink]="'../edit'">
+					<app-icon icon="edit"></app-icon>
+				</app-button>
+				<app-button
+					*ngIf="equipmentIdUlid && !isEditMode && !isLoading"
+					[color]="'accent'"
+					[matMenuTriggerFor]="menuOptions"
+					[variant]="'icon'">
+					<app-icon [icon]="'more'"></app-icon>
+				</app-button>
+				<mat-menu #menuOptions="matMenu">
+					<app-button (clicked)="openDeleteModal()" [variant]="'menuItem'">
+						<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500">{{ t("Delete") }}</span>
+					</app-button>
+				</mat-menu>
+			</div>
+			<ng-container *ngIf="!isLoading; else loader">
+				<div class="grid grid-cols-4 gap-md">
+					<ng-container *ngIf="equipmentIdUlid && !isEditMode; else equipmentForm">
+						<app-text-info [elementId]="'equipment-id'" [title]="t('Equipment ID')">
+							{{ equipmentFormGroup.controls.equipmentID.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'manufacturer-name'" [title]="t('Manufacturer Name')">
+							{{ equipmentFormGroup.controls.manufacturerName.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'equipment-name'" [title]="t('Equipment Name')">
+							{{ equipmentFormGroup.controls.equipmentName.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'equipment-type'" [title]="t('Equipment Type')">
+							{{ equipmentFormGroup.controls.equipmentTypeLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'serial-no'" [title]="t('Serial #')">
+							{{ equipmentFormGroup.controls.serialNo.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'purchase-date'" [title]="t('Purchase Date')">
+							{{ equipmentFormGroup.controls.purchaseDate.value | commonDate | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'equipment-status'" [title]="t('Equipment Status')">
+							{{ equipmentFormGroup.controls.equipmentStatusLabel.value | isEmpty }}
+						</app-text-info>
+					</ng-container>
+
+					<ng-template #equipmentForm>
+						<app-input-text
+							[control]="equipmentFormGroup.controls.equipmentID"
+							[elementId]="'equipment-id'"
+							[label]="t('Equipment ID')"></app-input-text>
+						<app-input-text
+							[control]="equipmentFormGroup.controls.manufacturerName"
+							[elementId]="'manufacturer-name'"
+							[label]="t('Manufacturer Name')"></app-input-text>
+						<app-input-text
+							(blurEvent)="onEquipmentNameBlur()"
+							[control]="equipmentFormGroup.controls.equipmentName"
+							[elementId]="'equipment-name'"
+							[label]="t('Equipment Name')">
+							<app-button
+								*ngIf="
+									isEquipmentNameExist && duplicateEquipments.length && equipmentFormGroup.controls.equipmentName.value
+								"
+								[tooltip]="t('Name already exists.')"
+								[variant]="'icon'"
+								[color]="'warn'"
+								slotSuffix>
+								<app-icon [icon]="'info'" [color]="'warn'"></app-icon>
+							</app-button>
+						</app-input-text>
+						<app-select
+							[apiCall]="types"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[isRequired]="true"
+							[control]="equipmentFormGroup.controls.equipmentTypeId"
+							[elementId]="'equipment-type'"
+							[placeholder]="t('Equipment Type')"></app-select>
+						<app-input-text
+							[control]="equipmentFormGroup.controls.serialNo"
+							[elementId]="'serial-no'"
+							[label]="t('Serial #')"></app-input-text>
+						<app-input-date
+							[control]="equipmentFormGroup.controls.purchaseDate"
+							[elementId]="'purchase-date'"
+							[label]="t('Purchase Date')"></app-input-date>
+						<app-select
+							[apiCall]="equipmentStatus"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[isRequired]="true"
+							[control]="equipmentFormGroup.controls.equipmentStatusId"
+							[elementId]="'equipment-status'"
+							[placeholder]="t('Equipment Status')"></app-select>
+					</ng-template>
+				</div>
+			</ng-container>
+		</app-block-info>
+
+		<app-block-info>
+			<div slotBlockTitle>{{ t("Maintenance Details") }}</div>
+			<div slotBlockCta class="flex items-center gap-x-xxs">
+				<span class="text-accent-400">{{ t("Sort") }} : </span>
+				<app-button
+					[elementId]="''"
+					[variant]="'stroked'"
+					[status]="'highlight'"
+					type="button"
+					[color]=""
+					[size]="'md'"
+					(clicked)="sortMaintainanceByDate()">
+					<span>{{ t("Date") }}</span>
+					<span class="flex items-center">
+						<app-icon
+							class="-mt-2 -mr-1"
+							[size]="'xs'"
+							[icon]="'arrow-up-filled'"
+							[isDisabled]="isDesc"
+							classRoot="{{ isDesc ? 'text-accent-400' : '' }}"></app-icon>
+						<app-icon
+							class="-mb-2 -ml-1"
+							[size]="'xs'"
+							[icon]="'arrow-down-filled'"
+							[isDisabled]="!isDesc"
+							classRoot="{{ !isDesc ? 'text-accent-400' : '' }}"></app-icon>
+					</span>
+				</app-button>
+			</div>
+			<ng-container *ngIf="!isLoading; else loader">
+				<div class="flex flex-col gap-form">
+					<app-card-inner
+						*ngFor="let maintenanceDetail of locallyAddedMaintenanceDetails; let i = index"
+						[classRoot]="i === editIndex ? 'card-highlighted' : ''"
+						class="pb-sm">
+						<div class="inline-flex items-center" slotCardTitle>
+							<strong>{{ t("Maintenance ID") }} ({{ maintenanceDetail.maintenanceID | isEmpty }})</strong>
+						</div>
+						<div slotCardCta>
+							<app-progress-status-wrapper
+								[errorMessage]="maintenanceDetail.errorMessage"
+								[isSaved]="maintenanceDetail.isSaved"
+								[isSaving]="maintenanceDetail.isSaving">
+								<app-button
+									*ngIf="!equipmentIdUlid || (equipmentIdUlid && isEditMode)"
+									(clicked)="editMaintenanceDetail(maintenanceDetail, i)"
+									[isDisabled]="i === editIndex"
+									[variant]="'icon'">
+									<app-icon [icon]="'edit'"></app-icon>
+								</app-button>
+								<app-button
+									*ngIf="!equipmentIdUlid || (equipmentIdUlid && isEditMode)"
+									(clicked)="removeMaintenanceDetail(maintenanceDetail, i)"
+									[color]="'warn'"
+									[variant]="'icon'">
+									<app-icon [icon]="'delete'"></app-icon>
+								</app-button>
+							</app-progress-status-wrapper>
+						</div>
+						<div class="grid grid-cols-3 gap-md py-md" slotCardContent>
+							<app-text-info [title]="t('Maintenance Date')">{{
+								maintenanceDetail.maintenanceDate | commonDate | isEmpty
+							}}</app-text-info>
+							<app-text-info [title]="t('Calibration')">
+								{{ (maintenanceDetail.calibration ? "Yes" : "No") | isEmpty }}
+							</app-text-info>
+							<app-text-info [title]="t('Service Status')">
+								{{ maintenanceDetail.serviceStatusLabel | isEmpty }}
+							</app-text-info>
+							<app-text-info class="col-span-full" [title]="t('Note')">{{
+								maintenanceDetail.serviceNotes | isEmpty
+							}}</app-text-info>
+							<ng-container *ngIf="maintenanceDetail.serviceDocuments?.length; else noImage">
+								<div class="col-span-full border-t border-hr pt-md">
+									<app-attachment-view
+										[attachments]="maintenanceDetail.serviceDocumentsView"
+										[showMultiple]="true"
+										[styleClass]="'w-14 h-14 rounded border border-accent-200 overflow-hidden'"></app-attachment-view>
+								</div>
+							</ng-container>
+							<ng-template #noImage>-</ng-template>
+						</div>
+					</app-card-inner>
+
+					<hr *ngIf="locallyAddedMaintenanceDetails.length" />
+
+					<app-form-action-wrapper
+						*ngIf="!equipmentIdUlid || (equipmentIdUlid && isEditMode)"
+						(formAdded)="addNewForm($event)"
+						(formReset)="resetForm()"
+						[group]="maintenanceFormGroup"
+						[validatorFnConfig]="equipmentFormValue"
+						[editIndex]="editIndex"
+						[showAddMoreOption]="true"
+						class="pt-sm">
+						<ng-container ngProjectAs="[form]">
+							<form [formGroup]="maintenanceFormGroup">
+								<div class="grid-form grid-cols-4 gap-form">
+									<app-input-text
+										[control]="maintenanceFormGroup.controls.maintenanceID"
+										[elementId]="'maintenance-id'"
+										[label]="t('Maintenance ID')"></app-input-text>
+									<app-input-date
+										[control]="maintenanceFormGroup.controls.maintenanceDate"
+										[elementId]="'maintenance-date'"
+										[isRequired]="true"
+										[label]="t('Maintenance Date')"></app-input-date>
+									<app-input-radio
+										[control]="maintenanceFormGroup.controls.calibration"
+										[data]="calibrationRadioConfig"
+										[elementId]="'calibration'"
+										[isRequired]="true"
+										[label]="t('Calibration')"></app-input-radio>
+									<app-select
+										[apiCall]="serviceStatus"
+										(selectionChanged)="onServiceStatusChange($event)"
+										[isAsyncData]="true"
+										[isPaginatedData]="true"
+										[isRequired]="true"
+										[control]="maintenanceFormGroup.controls.serviceStatusId"
+										[elementId]="'service-status'"
+										[placeholder]="t('Service Status')"></app-select>
+									<app-input-text
+										[control]="maintenanceFormGroup.controls.serviceNotes"
+										[elementId]="'service-notes'"
+										[label]="t('Service Notes')"
+										class="col-span-full"></app-input-text>
+									<div class="col-span-full">
+										<app-file-upload
+											(fileProcessed)="serviceFileProcessed($event)"
+											(fileRemoved)="serviceFileRemoved($event)"
+											[allowMultiple]="true"
+											[control]="maintenanceFormGroup.controls.serviceDocuments"
+											[isRequired]="false"
+											[isEdit]="isServiceImageEdit"
+											[isReset]="isServiceImageReset"
+											[uploadEndPoint]="uploadDocumentEnum.MAINTENANCE_DETAILS"
+											type="default"
+											[label]="t('MA Document')"></app-file-upload>
+									</div>
+								</div>
+							</form>
+						</ng-container>
+					</app-form-action-wrapper>
+				</div>
+			</ng-container>
+		</app-block-info>
+
+		<app-block-info>
+			<div slotBlockTitle>{{ t("MA (Maintenance Service Agreement/Warranty)") }}</div>
+			<ng-container *ngIf="!isLoading; else loader">
+				<ng-container *ngIf="equipmentIdUlid && !isEditMode; else maWarrantyForm">
+					<div class="grid grid-cols-5 gap-md">
+						<app-text-info [elementId]="'warranty-start-date'" [title]="t('MA Start Date')">
+							{{ maWarrantyFormGroup.controls.maStartDate.value | commonDate | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'warranty-end-date'" [title]="t('MA End Date')">
+							{{ maWarrantyFormGroup.controls.maEndDate.value | commonDate | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'warranty-price'" [title]="t('MA Price')">
+							{{ currencySymbol }}{{ maWarrantyFormGroup.controls.maPrice.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'warranty-count'" [title]="t('Maintenance Count per MA')">
+							{{ maWarrantyFormGroup.controls.maintenanceCountPerMA.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'warranty-status'" [title]="t('MA Status')">
+							{{ maWarrantyFormGroup.controls.maStatusLabel.value | isEmpty }}
+						</app-text-info>
+						<app-text-info [elementId]="'warranty-note'" [title]="t('MA Note')" class="col-span-full">
+							{{ maWarrantyFormGroup.controls.maNote.value | isEmpty }}
+						</app-text-info>
+
+						<ng-container *ngIf="maWarrantyFormGroup.controls.documents.value; else noImage">
+							<div class="col-span-full border-t border-hr pt-md">
+								<app-attachment-view
+									[attachments]="maWarrantyFormGroup.controls.documentsView.value"
+									[showMultiple]="true"
+									[styleClass]="'w-14 h-14 rounded border border-accent-200 overflow-hidden'"></app-attachment-view>
+							</div>
+						</ng-container>
+						<ng-template #noImage>-</ng-template>
+					</div>
+				</ng-container>
+				<ng-template #maWarrantyForm>
+					<div class="grid grid-cols-4 gap-form">
+						<div class="grid grid-cols-2 gap-form">
+							<app-input-date
+								[control]="maWarrantyFormGroup.controls.maStartDate"
+								[elementId]="'start-date'"
+								[isRequired]="true"
+								[label]="t('MA Start Date')"></app-input-date>
+							<app-input-date
+								[control]="maWarrantyFormGroup.controls.maEndDate"
+								[minDate]="maWarrantyFormGroup.controls.maStartDate.value"
+								[elementId]="'end-date'"
+								[isRequired]="true"
+								[label]="t('MA End Date')"></app-input-date>
+						</div>
+						<app-input-text
+							[type]="'number'"
+							[control]="maWarrantyFormGroup.controls.maPrice"
+							[elementId]="'warranty-price'"
+							[isRequired]="true"
+							[errorPattern]="t('Enter a number')"
+							[label]="t('MA Price')"></app-input-text>
+						<app-input-text
+							type="number"
+							[control]="maWarrantyFormGroup.controls.maintenanceCountPerMA"
+							[elementId]="'warranty-count'"
+							[label]="t('Maintenance Count per MA')"></app-input-text>
+						<app-select
+							[apiCall]="maStatus"
+							[isAsyncData]="true"
+							[isPaginatedData]="true"
+							[isRequired]="true"
+							[control]="maWarrantyFormGroup.controls.maStatusId"
+							[elementId]="'ma-status'"
+							[placeholder]="t('MA Status')"></app-select>
+						<app-input-text
+							[control]="maWarrantyFormGroup.controls.maNote"
+							[elementId]="'warranty-note'"
+							[label]="t('MA Note')"
+							class="col-span-full"></app-input-text>
+
+						<div class="col-span-full">
+							<app-file-upload
+								(fileProcessed)="fileProcessed($event)"
+								(fileRemoved)="fileRemoved($event)"
+								[allowMultiple]="true"
+								[control]="maWarrantyFormGroup.controls.documents"
+								[isRequired]="false"
+								[uploadEndPoint]="uploadDocumentEnum.WARRANTY_DETAILS"
+								type="default"
+								[label]="t('MA Document')"></app-file-upload>
+						</div>
+					</div>
+				</ng-template>
+			</ng-container>
+		</app-block-info>
+	</app-card>
+
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[200px]"></app-loader-content>
+	</ng-template>
+
+	<ng-template #noRecordsFound>
+		<app-block-empty icon="warning"></app-block-empty>
+	</ng-template>
+</ng-container>

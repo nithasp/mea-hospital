@@ -1,0 +1,124 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="flex items-center gap-x-xs">
+		<label>{{ todayDate.value + " :" }}</label>
+
+		<span *ngIf="status.value !== statusEnum.PROCEDURE_DONE" class="w-14 text-body3 text-center">
+			<ng-container *ngIf="startingTime.value === '00:00'; else startValueTemplate">
+				<div class="text-accent-400 text-center">Time</div>
+			</ng-container>
+			<ng-template #startValueTemplate>
+				{{ startingTime.value }}
+			</ng-template>
+		</span>
+
+		<app-input-text
+			*ngIf="status.value === statusEnum.PROCEDURE_DONE"
+			[control]="startingTime"
+			[isSubscript]="startingTime.errors ? true : false"
+			[errorPattern]="'invalid'"
+			[type]="'text'"
+      [isDisabled]="isViewOnly"
+			(focusEvent)="timeFocus()"
+			(blurEvent)="timeBlur()"
+			[size]="'sm'"
+			[placeholder]="'Time'"
+			[classField]="'!w-14 borderless'"
+			[listenValueChange]="true">
+		</app-input-text>
+
+		<app-icon [color]="'accent'" class="text-accent-300" [icon]="'minus'" [size]="'xs'"></app-icon>
+    <!-- <ng-container *ngIf="!isTimer && showCompleteDate">
+      <label>{{ todayDate.value + " :" }}</label>
+  </ng-container> -->
+
+		<span *ngIf="status.value !== statusEnum.PROCEDURE_DONE" class="w-14 text-body3 text-center">
+			<ng-container *ngIf="endingTime.value === '00:00'; else endValueTemplate">
+				<div class="text-accent-400 text-center">Duration</div>
+			</ng-container>
+			<ng-template #endValueTemplate>
+          {{ isTimer ? (endingTime.value | formatTime) : endingTime.value }}
+			</ng-template>
+		</span>
+
+		<ng-container *ngIf="isEndTimeEditable; else endTimingTemplate">
+			<app-input-text
+				*ngIf="status.value === statusEnum.PROCEDURE_DONE"
+				[control]="endingTime"
+				[isSubscript]="startingTime.errors ? true : false"
+				[type]="'text'"
+				[errorPattern]="'invalid'"
+				(focusEvent)="timeFocus()"
+				(blurEvent)="timeBlur(); isEndTimeEditable = false"
+				(keyupEnterEvent)="timeBlur();isEndTimeEditable = false"
+				[size]="'sm'"
+				[placeholder]="'Duration'"
+				[classField]="'!w-14 borderless'"
+        [isDisabled]="isViewOnly"
+				[listenValueChange]="true">
+			</app-input-text>
+		</ng-container>
+		<ng-template #endTimingTemplate>
+			<div
+				class="text-center cursor-pointer {{ isViewOnly ? 'text-accent-300 opacity-50 pointer-events-none' : 'inherit pointer-events-auto'}}"
+				(click)="isEndTimeEditable = true"
+				*ngIf="status.value === statusEnum.PROCEDURE_DONE">
+				{{ isTimer ? (endingTime.value | formatTime) : endingTime.value }}
+			</div>
+		</ng-template>
+
+		<ng-container [ngSwitch]="status.value">
+			<ng-container *ngSwitchCase="statusEnum.YET_TO_START || null">
+				<app-button [color]="'accent'" [isDisabled]="true" [size]="'sm'">
+					<span>Start</span>
+				</app-button>
+			</ng-container>
+			<ng-container *ngSwitchCase="statusEnum.START">
+				<app-button [isDisabled]="isViewOnly" (clicked)="StartTimerOrDate()" [size]="'sm'">
+					<span>Start</span>
+				</app-button>
+			</ng-container>
+			<ng-container *ngSwitchCase="statusEnum.PROCEDURE_STARTED">
+				<app-button [isDisabled]="isViewOnly" (clicked)="stopTimer()" [status]="'cyan'" [size]="'sm'">
+					<span>Done</span>
+				</app-button>
+			</ng-container>
+			<ng-container *ngSwitchCase="statusEnum.PROCEDURE_DONE || statusEnum.PROCEDURE_COMPLETED">
+        <app-button  [isDisabled]="true" [popoverTriggerOn]="'hover'"
+        [popoverTriggerFor]="donePopover"  [variant]="'basic'" [size]="'sm'">
+          <span class="text-cyan-default">Done</span>
+        </app-button>
+      </ng-container>
+    </ng-container>
+		<ng-container *ngIf="status.value !== statusEnum.PROCEDURE_COMPLETED && !isViewOnly">
+			<app-icon
+				(clicked)="resetDateorTimer()"
+				class="cursor-pointer -scale-x-100"
+				[icon]="'refresh'"
+				[classRoot]="status.value === statusEnum.PROCEDURE_DONE ? 'text-primary-default' : 'text-accent-300'"
+				[size]="'xs'">
+			</app-icon>
+		</ng-container>
+	</div>
+  <app-popover
+  #donePopover="popover"
+  [fixedWidth]="300"
+  [isCustomHTML]="true"
+  [classList]="'popover-radius-md'"
+  [position]="['below', 'center']"
+  [isPopoverVisible]="isPopoverOpen">
+
+  <div class="p-2 relative">
+    <button (click)="closePopover()" class="absolute top-2 right-2">
+      <app-icon [icon]="'cancel'" [size]="'sm'" [classRoot]="'text-accent-300'"></app-icon>
+    </button>
+
+    <div class="flex items-center">
+      <app-icon [icon]="'timer'" [size]="'xl'" [classRoot]="'text-blue-500'"></app-icon>
+      <h4 class="text-body2 font-bold ml-2">{{ t('duration') }}:</h4>
+      <span class="text-body3 ml-1">
+        {{ duration?.hours }} Hour : {{ duration?.minutes }} minute(s)
+      </span>
+    </div>
+  </div>
+</app-popover>
+</ng-container>

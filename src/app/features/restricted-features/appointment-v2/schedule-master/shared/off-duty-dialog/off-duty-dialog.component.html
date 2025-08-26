@@ -1,0 +1,94 @@
+<ng-container *transloco="let t; read: 'scheduleMaster'">
+
+    <app-dialog [icon]="'help'" [templateContent]="content" [isDialogFooter]="true" [templateFooter]="footer" 
+    [status]="'alert'"
+    [title]="t('off_duty_details')"
+    [description]="t('imp_details')">
+    </app-dialog>
+  
+    <ng-template class="max-h-none" #content>
+      <section class="description">
+        <hr>
+        <div *ngIf="setTimings">
+        <app-flag 
+          [isBold]="false"
+          [icon]="'warning-rounded'"
+            [status]="'error'" 
+            [title]="t('no_appointments_msg_take_off')">
+          </app-flag>
+        </div>
+        <div class="grid grid-cols-1 pt-md" *ngIf="setTimings">
+            <div class="font-semibold">
+              {{t('date')}}
+            </div>
+            <div class="flex gap-1">
+              <app-input-date [control]="createScheduleForm.controls.schedule_start_date" 
+              [minDate]="todayDate" (dateChanged)="onDateFromSelected($event, true)" 
+              [isSubscript]="false" [label]="t('from')" [placeholder]="t('from')" [size]="'md'" class="w-full"></app-input-date>
+              <app-input-date [control]="createScheduleForm.controls.schedule_end_date" [minDate]="createScheduleForm.controls.schedule_start_date.value" (dateChanged)="onDateToSelected($event, true)" [label]="t('to')" [placeholder]="t('to')"
+                [isSubscript]="false" [size]="'md'" class="w-full"></app-input-date>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-lg pt-md items-center" *ngIf="setTimings">
+          <div class="flex gap-1">
+            <span class="font-semibold">
+              {{t('all_day')}}
+            </span>
+            <app-input-slide-toggle [size]="'md'" [control]="createScheduleForm.controls.full_day_off" (toggleChange)="showItemToggle($event)">
+            </app-input-slide-toggle>
+          <!-- </div>
+          <div class="flex gap-1"> -->
+            <app-input-time 
+              [control]="createScheduleForm.controls.duty_start_time" 
+              [size]="'sm'" 
+              [label]="t('start')"
+              [isDisabled]="!!allDay.value" 
+              [format]="24"
+              [isSubscript]="false"
+              [placeholder]="'Select Time'"></app-input-time>
+            <app-input-time 
+              [control]="createScheduleForm.controls.duty_end_time"  
+              [isDisabled]="!!allDay.value"
+              [minTime]="createScheduleForm.controls.duty_start_time.value" 
+              [size]="'sm'" 
+              [label]="t('end')"
+              [format]="24"
+              [placeholder]="'Select Time'" 
+              [isSubscript]="false"></app-input-time>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 gap-lg pt-md">
+            <app-input-textarea
+            [control]="createScheduleForm.controls.off_duty_note"
+            class="w-full"
+            [label]="t('note')"
+            [placeholder]="t('type')"
+            [maxLength]="300"
+            [isSubscript]="true"></app-input-textarea>
+        </div>
+
+      </section>
+    </ng-template>
+  
+    <ng-template #footer>
+      <section class="flex flex-col gap-y-3">
+        <div class="flex flex-col items-end" *ngIf="!setTimings">
+          <div>{{ t("off_duty_affect_station_msg") }}</div>
+          <div>{{ t("off_duty_contact_admin_msg") }}</div>
+        </div>
+        
+        <div class="flex gap-xs items-center justify-end">
+          <app-button [color]="'accent'" (clicked)="onClose()" [isDisabled]="isLoading">
+            <app-icon [icon]="'cancel'"></app-icon>
+            <span>{{ t("Cancel") }}</span>
+          </app-button>
+          <app-button [color]="'primary'" (clicked)="checkAppointemnt()" [isDisabled]="isLoading" [isLoading]="isLoading">
+            <app-icon [icon]="'check'"></app-icon>
+            <span>{{ t("Confirm") }}</span>
+          </app-button>
+        </div>
+      </section>
+    </ng-template>
+  </ng-container>

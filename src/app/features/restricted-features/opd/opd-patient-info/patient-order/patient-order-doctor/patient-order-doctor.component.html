@@ -1,0 +1,28 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <div class="flex gap-x-sm justify-end iems-center">
+    <div class="w-[25%]">
+      <app-input-checkbox 
+        [isDisabled]="false" 
+        [isChecked]="false" 
+        [label]="t('on_behalf')"
+        [control]="onBehalfControl"
+        (selectionChanged)="onBehalfSelectionChange($event)">
+      </app-input-checkbox>
+    </div>
+    <div class="w-[40%]">
+      <app-select #doctorSelect 
+        [classRoot]="'no-floating-placeholder'" 
+        [size]="'xs'" 
+        [isSearchable]="true"
+        [isClearable]="false" 
+        [isSubscript]="false" 
+        [isAsyncData]="true" 
+        [apiCall]="doctorListApi"
+        [control]="doctorControl" 
+        [isDisabled]="false"
+        [placeholder]="t(' ')" 
+        (selectionChanged)="onSelectedDoctorChanges($event)">
+      </app-select>
+    </div>
+  </div>
+</ng-container>

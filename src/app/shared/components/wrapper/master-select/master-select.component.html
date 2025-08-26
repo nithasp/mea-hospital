@@ -1,0 +1,26 @@
+<ng-container *transloco="let t">
+	<app-select
+		(selectionChanged)="selectChange($event)"
+		[apiCall]="masterData"
+		[chipData]="chipData"
+		[control]="control"
+		[elementId]="elementId"
+		[headerText]="headerText"
+		[isAsyncData]="isAsyncData"
+		[isDisabled]="isDisabled"
+		[isInline]="isInline"
+		[isMultiple]="isMultiple"
+		[isReset]="isReset"
+		[isPaginatedData]="isPaginatedData"
+		[isRequired]="isRequired"
+		[isSearchable]="isSearchable"
+		[isSubscript]="isSubscript"
+		[classRoot]="classRoot"
+		[label]="t(label)"
+		[notFoundText]="notFoundText"
+		[options]="options"
+		[placeholder]="placeholder"
+		[size]="size"
+		class="col-start-1">
+	</app-select>
+</ng-container>

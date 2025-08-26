@@ -1,0 +1,23 @@
+<ng-container *transloco="let t; read: 'facilityResource'">
+	<app-dialog
+		[templateFooter]="footer"
+		[description]="
+			t(
+				'Once deleted, the room will become inactive and linked stations and equipment will be detached automatically. Are you sure you want to delete this room?'
+			)
+		"
+		[icon]="'delete'"
+		[status]="'error'"
+		[title]="t('Delete Room')">
+	</app-dialog>
+	<ng-template #footer>
+		<app-button [mat-dialog-close]="'cancel'" [type]="'button'" [variant]="'stroked'">
+			<app-icon [icon]="'cancel'"></app-icon>
+			<span>{{ t("Cancel") }}</span>
+		</app-button>
+		<app-button [mat-dialog-close]="'delete'" [color]="'warn'">
+			<app-icon [icon]="'delete'"></app-icon>
+			<span>{{ t("Delete") }}</span>
+		</app-button>
+	</ng-template>
+</ng-container>

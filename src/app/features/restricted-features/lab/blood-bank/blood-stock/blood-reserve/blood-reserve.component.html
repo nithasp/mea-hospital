@@ -1,0 +1,148 @@
+<section *transloco="let t; read: 'labBloodBank'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'blood'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('reserve_blood')">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<form class="border-y border-hr pt-3" [formGroup]="bloodReserveForm">
+			<app-flag
+				[class]="'w-full'"
+				[classRoot]="'!h-auto'"
+				[title]="t('Blood Information Summary')"
+				[icon]="'info'"
+				[status]="'info'"
+				[size]="'lg'"
+				[classTitle]="'text-foreground'"
+				[isBold]="false"
+				[flagBodyContet]="flagContent">
+			</app-flag>
+			<div class="grid-form grid-cols-2 gap-form mt-2">
+				<div class="text-label3 text-accent-500 col-span-full">{{ t("patient_profile") }} :</div>
+				<div class="col-span-full">
+					<div class="grid-form grid-cols-4 gap-form">
+						<app-select
+							#patientIdSelect
+							[isAsyncData]="true"
+							[apiCall]="patientIDFilterAPI"
+							[isSearchable]="true"
+							[isRequired]="true"
+							[isReload]="isPatientIdReload"
+							[control]="bloodReserveForm.controls.patient_id"
+							(selectionChanged)="patientIDValueChanges($event)"
+							class="col-span-1"
+							[label]="t('patient_id') + ' :'"
+							[placeholder]="t('patient_id') + ' :'">
+						</app-select>
+						<app-select
+							#patientNameSelect
+							[isAsyncData]="true"
+							[apiCall]="patientNameFilterAPI"
+							[isSearchable]="true"
+							[isRequired]="true"
+							[isReload]="isPatientNameReload"
+							[control]="bloodReserveForm.controls.patient_name"
+							(selectionChanged)="patientNameValueChanges($event)"
+							class="col-span-3"
+							[label]="t('patient_name') + ' :'"
+							[placeholder]="t('patient_name') + ' :'">
+						</app-select>
+					</div>
+				</div>
+				<app-select
+					[elementId]="'blood-group'"
+					[options]="bloodGroupOptions"
+					[isAsyncData]="false"
+					[isRequired]="true"
+					[control]="bloodReserveForm.controls.patient_blood_group"
+					[label]="t('blood_group') + ' :'"
+					[placeholder]="t('blood_group') + ' :'">
+				</app-select>
+				<app-select
+					[elementId]="'blood-rh'"
+					[options]="bloodRHOptions"
+					[isAsyncData]="false"
+					[isRequired]="true"
+					[control]="bloodReserveForm.controls.patient_blood_rh_factor"
+					[label]="t('blood_rh') + ' :'"
+					[placeholder]="t('blood_rh') + ' :'">
+				</app-select>
+				<div class="text-label3 text-accent-500 col-span-full">{{ t("reservation_trans_date") }} :</div>
+				<app-input-date
+					[elementId]="'reserved-date'"
+					[control]="bloodReserveForm.controls.reserved_date"
+					[minDate]="todayDate"
+					[label]="t('reserved_date') + ' :'">
+				</app-input-date>
+				<app-input-date
+					[elementId]="'transfusion-date'"
+					[control]="bloodReserveForm.controls.transfusion_date"
+					[minDate]="todayDate"
+					[label]="t('transfusion_date') + ' :'">
+				</app-input-date>
+				<app-input-textarea
+					[rows]="4"
+					[maxLength]="noteMaxChar"
+					[elementId]="'note'"
+					[isLength]="false"
+					[label]="t('note') + ' :'"
+					class="col-span-full"
+					[control]="bloodReserveForm.controls.reserved_note"
+					[placeholder]="t('enter_note') + ' :'">
+				</app-input-textarea>
+			</div>
+		</form>
+	</ng-template>
+
+	<ng-template class="max-h-none" #flagContent>
+		<div class="grid-form grid-cols-2 gap-form mt-2">
+			<div>
+				<span class="text-body3">{{ t("collected_date") }} : </span>
+				<span class="text-label3">{{ data.bloodStockInfo.collected_date }}</span>
+			</div>
+			<div>
+				<span class="text-body3">{{ t("expiry_date") }} : </span>
+				<span class="text-label3">{{ data.bloodStockInfo.expiry_date }}</span>
+			</div>
+			<div>
+				<span class="text-body3">{{ t("bag_type") }} : </span>
+				<span class="text-label3">{{ data.bloodStockInfo.bag_type.name }}</span>
+			</div>
+			<div>
+				<span class="text-body3">{{ t("blood_type") }} : </span>
+				<span class="text-label3">{{ data.bloodStockInfo.blood_type.item_name_english }}</span>
+			</div>
+			<div>
+				<span class="text-body3">{{ t("blood_group") }} : </span>
+				<span class="text-label3">{{ data.bloodStockInfo.blood_group.name }}</span>
+			</div>
+			<div>
+				<span class="text-body3">{{ t("blood_rh") }} : </span>
+				<span class="text-label3">{{ data.bloodStockInfo.blood_rh_factor.name }}</span>
+			</div>
+		</div>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex w-full mb-5 mr-4 justify-between">
+			<div class="text-body3 px-md border-accent-100 flex items-center gap-xxs text-muted py-xs">
+				<span
+					>{{ t("reserved_by") }} :
+					<app-person [data]="currentUser"></app-person>
+				</span>
+			</div>
+			<section class="flex gap-cta">
+				<app-button [mat-dialog-close]="false" [color]="'accent'">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("cancel") }}</span>
+				</app-button>
+				<app-button (clicked)="reserveBloodStock()" [isDisabled]="isLoading">
+					<span>{{ t("reserve") }}</span>
+				</app-button>
+			</section>
+		</div>
+	</ng-template>
+</section>

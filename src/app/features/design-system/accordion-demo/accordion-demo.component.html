@@ -1,0 +1,182 @@
+<app-block-info>
+	<div slotBlockTitle>Multi: True</div>
+	<div class="demo-block">
+		<app-accordion>
+			<app-expansion-panel>
+				<div slotTitle>Lorem ipsum dolor sit amet consectetur adipisicing elit</div>
+				Lorem ipsum dolor sit amet consectetur adipisicing elit. Dicta quisquam ratione ipsum nulla commodi fugiat quo
+				obcaecati accusantium beatae blanditiis, consequuntur facere labore iste rem pariatur quaerat voluptates quos
+				quis necessitatibus sed omnis expedita minus. Eius aut inventore tempore quae expedita nostrum vitae a
+				reprehenderit dicta, voluptatum illum consequatur natus?
+			</app-expansion-panel>
+			<app-expansion-panel [toggleLabel]="'Details'" [togglePosition]="'start'">
+				<div slotTitle>Title</div>
+				<div slotCta class="flex justify-center">
+					<div class="cta-group">
+						<app-button [size]="'md'" [variant]="'icon'">
+							<app-icon [icon]="'edit'"></app-icon>
+						</app-button>
+						<app-button [size]="'md'" [variant]="'icon'" [color]="'warn'">
+							<app-icon [icon]="'delete'"></app-icon>
+						</app-button>
+					</div>
+					<div class="cta-group">
+						<app-button [size]="'md'" [variant]="'icon'">
+							<app-icon [icon]="'drag-horizontal'"></app-icon>
+						</app-button>
+					</div>
+				</div>
+				Lorem ipsum dolor sit amet consectetur adipisicing elit. Dicta quisquam ratione ipsum nulla commodi fugiat quo
+				obcaecati accusantium beatae blanditiis, consequuntur facere labore iste rem pariatur quaerat voluptates quos
+				quis necessitatibus sed omnis expedita minus. Eius aut inventore tempore quae expedita nostrum vitae a
+				reprehenderit dicta, voluptatum illum consequatur natus?
+			</app-expansion-panel>
+			<app-expansion-panel [toggleLabel]="'Details'" [togglePosition]="'title'">
+				<div slotTitle class="flex items-start gap-2">
+					<div class="h-9 w-9 rounded-full bg-blue-100 flex items-center justify-center">
+						<div class="h-5 w-5 rounded-full border-2 border-blue-500 flex items-center justify-center">
+							<span class="text-blue-500 text-body3 font-bold">1</span>
+						</div>
+					</div>
+					<div>
+						<h3 class="text-body2 font-semibold text-blue-500">Self Pay</h3>
+						<p class="text-body3 text-muted">Credit Card (Visa •••• •••• •••• 9845)</p>
+					</div>
+				</div>
+				<div slotCta class="flex justify-center">
+					<div class="cta-group">
+						<app-button [size]="'md'" [variant]="'icon'">
+							<app-icon [icon]="'edit'"></app-icon>
+						</app-button>
+						<app-button [size]="'md'" [variant]="'icon'" [color]="'warn'">
+							<app-icon [icon]="'delete'"></app-icon>
+						</app-button>
+					</div>
+					<div class="cta-group">
+						<app-button [size]="'md'" [variant]="'icon'">
+							<app-icon [icon]="'drag-horizontal'" [classRoot]="'rotate-90'"></app-icon>
+						</app-button>
+					</div>
+				</div>
+				Lorem ipsum dolor sit amet consectetur adipisicing elit. Dicta quisquam ratione ipsum nulla commodi fugiat quo
+				obcaecati accusantium beatae blanditiis, consequuntur facere labore iste rem pariatur quaerat voluptates quos
+				quis necessitatibus sed omnis expedita minus. Eius aut inventore tempore quae expedita nostrum vitae a
+				reprehenderit dicta, voluptatum illum consequatur natus?
+			</app-expansion-panel>
+		</app-accordion>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Multi: False</div>
+	<div class="demo-block">
+		<!-- Note: isMulti is not working right now -->
+		<app-accordion [isMulti]="false">
+			<app-expansion-panel>
+				<div slotTitle>Title</div>
+				<div slotCta>
+					<div class="cta-group">
+						<app-button [size]="'md'" [variant]="'icon'">
+							<app-icon [icon]="'edit'"></app-icon>
+						</app-button>
+						<app-button [size]="'md'" [variant]="'icon'" [color]="'warn'">
+							<app-icon [icon]="'delete'"></app-icon>
+						</app-button>
+					</div>
+				</div>
+				Lorem ipsum dolor sit amet consectetur adipisicing elit. Dicta quisquam ratione ipsum nulla commodi fugiat quo
+				obcaecati accusantium beatae blanditiis, consequuntur facere labore iste rem pariatur quaerat voluptates quos
+				quis necessitatibus sed omnis expedita minus. Eius aut inventore tempore quae expedita nostrum vitae a
+				reprehenderit dicta, voluptatum illum consequatur natus?
+			</app-expansion-panel>
+			<app-expansion-panel>
+				<div slotTitle>Title</div>
+				<div slotCta>
+					<div class="cta-group">
+						<app-button [size]="'md'" [variant]="'icon'">
+							<app-icon [icon]="'edit'"></app-icon>
+						</app-button>
+					</div>
+				</div>
+				Lorem ipsum dolor sit amet consectetur adipisicing elit. Dicta quisquam ratione ipsum nulla commodi fugiat quo
+				obcaecati accusantium beatae blanditiis, consequuntur facere labore iste rem pariatur quaerat voluptates quos
+				quis necessitatibus sed omnis expedita minus. Eius aut inventore tempore quae expedita nostrum vitae a
+				reprehenderit dicta, voluptatum illum consequatur natus?
+			</app-expansion-panel>
+		</app-accordion>
+	</div>
+</app-block-info>
+
+<!-- <app-block-info>
+  <div slotBlockTitle>Mat Accordion</div>
+  <div class="demo-block">
+    <mat-accordion>
+      <div>
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              Title 1
+            </mat-panel-title>
+            <mat-panel-description>
+              <app-button [variant]="'icon'">
+                <app-icon [icon]="'edit'"></app-icon>
+              </app-button>
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+
+          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Odio deleniti deserunt molestias officiis
+            aliquam
+            incidunt aliquid, dolores, pariatur ex fugiat explicabo nemo vitae fugit iste, facere sapiente aspernatur
+            repudiandae reiciendis blanditiis doloremque laudantium nulla! Quidem aut quae, blanditiis, ad amet
+            eveniet
+            temporibus odit distinctio possimus dolore consectetur dolores esse harum.</p>
+
+        </mat-expansion-panel>
+      </div>
+      <div>
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              Title 2
+            </mat-panel-title>
+            <mat-panel-description>
+              <app-button [variant]="'icon'">
+                <app-icon [icon]="'edit'"></app-icon>
+              </app-button>
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+
+          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Odio deleniti deserunt molestias officiis
+            aliquam
+            incidunt aliquid, dolores, pariatur ex fugiat explicabo nemo vitae fugit iste, facere sapiente aspernatur
+            repudiandae reiciendis blanditiis doloremque laudantium nulla! Quidem aut quae, blanditiis, ad amet
+            eveniet
+            temporibus odit distinctio possimus dolore consectetur dolores esse harum.</p>
+
+        </mat-expansion-panel>
+      </div>
+      <div>
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              Title 3
+            </mat-panel-title>
+            <mat-panel-description>
+              <app-button [variant]="'icon'">
+                <app-icon [icon]="'edit'"></app-icon>
+              </app-button>
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+
+          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Odio deleniti deserunt molestias officiis
+            aliquam
+            incidunt aliquid, dolores, pariatur ex fugiat explicabo nemo vitae fugit iste, facere sapiente aspernatur
+            repudiandae reiciendis blanditiis doloremque laudantium nulla! Quidem aut quae, blanditiis, ad amet
+            eveniet
+            temporibus odit distinctio possimus dolore consectetur dolores esse harum.</p>
+
+        </mat-expansion-panel>
+      </div>
+    </mat-accordion>
+  </div>
+</app-block-info> -->

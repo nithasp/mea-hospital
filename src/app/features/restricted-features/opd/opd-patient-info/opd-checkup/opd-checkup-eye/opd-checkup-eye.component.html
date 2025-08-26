@@ -1,0 +1,69 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <section class="flex flex-col gap-lg" *ngIf="!isEnumLoading; else loader">
+
+    <section class="flex w-full flex-row gap-sm">
+      <app-eye-table-form [class]="'w-1/2'" 
+        [titleKey]="titleKeyEnum.DISTANCE_VISITON" 
+        [checkUpForm]="checkUpForm"
+        [scoreOptions]="scoreOptions"
+        [summaryOptions]="summaryOptions"
+        [colorBlindOptions]="colorBlindOptions"
+        [lightPerceptionOptions]="lightPerceptionOptions">
+      </app-eye-table-form>
+
+      <app-eye-table-form [class]="'w-1/2'" 
+        [titleKey]="titleKeyEnum.NEAR_VISION" 
+        [checkUpForm]="checkUpForm"
+        [scoreOptions]="scoreOptions"
+        [summaryOptions]="summaryOptions"
+        [colorBlindOptions]="colorBlindOptions"
+        [lightPerceptionOptions]="lightPerceptionOptions">
+      </app-eye-table-form>
+    </section>
+
+    <section class="flex w-full flex-row gap-sm">
+      <app-eye-table-form [class]="'w-1/2'" 
+        [titleKey]="titleKeyEnum.INTERMEDIATE_VISION" 
+        [checkUpForm]="checkUpForm"
+        [scoreOptions]="scoreOptions"
+        [summaryOptions]="summaryOptions"
+        [colorBlindOptions]="colorBlindOptions"
+        [lightPerceptionOptions]="lightPerceptionOptions">
+      </app-eye-table-form>
+
+      <app-eye-table-form [class]="'w-1/2'" 
+        [titleKey]="titleKeyEnum.EYE_PRESSURE" 
+        [checkUpForm]="checkUpForm"
+        [summaryOptions]="summaryOptions"
+        [colorBlindOptions]="colorBlindOptions"
+        [lightPerceptionOptions]="lightPerceptionOptions">
+      </app-eye-table-form>
+    </section>
+
+
+    <section class="flex w-full flex-row gap-sm">
+      <app-eye-table-form [class]="'w-1/2'" 
+        [titleKey]="titleKeyEnum.COLOR_BLINDNESS" 
+        [checkUpForm]="checkUpForm"
+        [scoreOptions]="scoreOptions"
+        [summaryOptions]="summaryOptions"
+        [colorBlindOptions]="colorBlindOptions"
+        [lightPerceptionOptions]="lightPerceptionOptions">
+      </app-eye-table-form>
+
+      <app-eye-table-form [class]="'w-1/2'" 
+        [titleKey]="titleKeyEnum.LIGHT_PERCEPTION" 
+        [checkUpForm]="checkUpForm"
+        [scoreOptions]="scoreOptions"
+        [summaryOptions]="summaryOptions"
+        [colorBlindOptions]="colorBlindOptions"
+        [lightPerceptionOptions]="lightPerceptionOptions">
+      </app-eye-table-form>
+    </section>
+
+  </section>
+
+  <ng-template #loader>
+		<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="true"></app-loader-content>
+	</ng-template>
+</ng-container>

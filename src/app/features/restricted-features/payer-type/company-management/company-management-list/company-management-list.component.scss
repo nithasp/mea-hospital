@@ -1,0 +1,35 @@
+.custom-card-top-bar {
+	padding: 8px 16px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	.card-start {
+		display: flex;
+		align-items: center;
+	}
+	.card-cta {
+		justify-content: space-between;
+		display: flex;
+		gap: 0 8px;
+	}
+}
+.popover-content-body {
+	.popover-content-header {
+		background: #f5fcff;
+		color: #0161b7;
+		padding: 4px;
+		margin-bottom: 3px;
+		border-radius: 4px;
+	}
+	.popover-content-row {
+		span {
+			overflow-x: scroll;
+			max-width: 140px;
+			height: 25px;
+			padding: 1px;
+		}
+	}
+}
+.text-small {
+	font-size: 12px;
+}

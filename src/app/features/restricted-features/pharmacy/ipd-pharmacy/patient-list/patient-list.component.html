@@ -1,0 +1,112 @@
+<ng-container *transloco="let t; read: 'pharmacy'">
+
+  <div class="h-full overflow-auto">
+		<app-card [classRoot]="'h-full'">
+
+			<div class="p-2 flex justify-between mt-2">
+        <div>
+          <app-page-filters
+            (filtersChanged)="handleFilters($event)"
+            [filterConfig]="filterConfig"
+            [filterFormData]="sessionFilterData"
+            [showFilterRefresh]="false"
+            (filtersEmpty)="onClearOrderList($event)"
+            [listingTileEnum]="listingTileEnum.IPD_PHARMACY_PATIENT_LIST">
+          </app-page-filters>
+        </div>
+
+				<div class="flex justify-end items-center">
+					<span class="text-accent-500 font-semibold">{{t('sort_by')}} : </span>
+					<app-button
+						[status]="'neutral'"
+						[size]="'sm'"
+						class="flex"
+						(clicked)="onSortClicked($event)">
+            <span class="font-semibold " *ngIf="orderDesc else olderTemplate">
+              {{t('latest')}}
+            </span>
+            <ng-template #olderTemplate>
+              <span class="font-semibold">
+                {{t('oldest')}}
+              </span>            
+            </ng-template>
+						<app-icon [icon]="orderDesc ? 'arrow-up' : 'arrow-down'" [size]="'sm'"></app-icon>
+					</app-button>
+				</div>
+
+			</div>
+			<div class="p-2 flex">
+				<app-select
+					[isAsyncData]="true"
+          [isV2Apis]="true"
+          [pageConfigV2]="wardSelectedPageConfig"
+          [apiCallV2]="wardListApi"
+					[isSubscript]="false"
+					[isSearchable]="false"
+					[control]="wardControl"
+					class="w-[65%]"
+					[label]="t('ward')"
+          (selectionChanged)="onWardChanges($event)"
+					[placeholder]="t('ward')">
+				</app-select>
+        <div class="ml-4">
+          <app-button
+           (clicked)="openGenerateOrder()"
+           [size]="'md'" 
+           
+           [isDisabled]="!wardControl.value" 
+           [classRoot]="'!bg-purple-100'">
+            <app-icon [icon]="'pending'" [class]="'text-purple-500'"></app-icon>
+            <span class="text-purple-500">{{t('generate_order')}}</span>
+          </app-button>
+        </div>
+			</div>
+
+			<app-generic-table
+				(pageChanged)="pageChanged($event)"
+				(sortChanged)="sortChanged($event)"
+				(rowClicked)="rowClicked($event)"
+				[columns]="columns"
+				[data]="patientOrderList"
+				[isFilterEmpty]="isFilterEmpty"
+				[isLoading]="isLoading"
+				[isRowHover]="true"
+				[length]="totalItems"
+				[pageIndex]="pageNumber - 1"
+        [isResultItemCountVisible]="true"
+				[rowClassFormatter]="rowClassFormatter"
+				class="h-full"
+        [cellTemplate]="{
+          cont: contTemplate,
+          generated_orders: contTemplate,
+          doctor_name:doctorTemplateRef
+        }">
+			</app-generic-table>
+      <ng-template #contTemplate let-col="colDef" let-index="index" let-row>
+        <ng-container *ngIf="row.generated_orders !== 'noContinuousOrders'; else noIcon">
+          <app-icon 
+            [icon]="'pending'"
+            [size]="'md'"
+            [isCustomColor]="true"
+            [ngClass]="getIconClass(row.generated_orders)">
+          </app-icon>
+        </ng-container>
+        <ng-template #noIcon>
+        </ng-template>
+      </ng-template>  
+      <ng-template #doctorTemplateRef let-col="colDef" let-index="index" let-row>
+       <div class="flex flex-col my-1">
+       <app-chip-set
+         [iconPrefix]="'doctor'"
+         [isClickable]="false"
+         [list]="row.doctor_name"
+         [iconColor]="'text-cyan-500'"
+       ></app-chip-set>
+     </div>
+
+    </ng-template>
+    
+    
+		</app-card>
+  </div>
+</ng-container>

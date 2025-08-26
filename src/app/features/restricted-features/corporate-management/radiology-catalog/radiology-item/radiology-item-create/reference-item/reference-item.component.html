@@ -1,0 +1,53 @@
+<ng-container *transloco="let t; read: 'corpRadiologyCatalog'">
+	<form>
+		<mat-card class="my-4 p-3">
+			<span class="font-medium text-primary-900 text-label2">{{ t("reference_item") }}:</span>
+			<div class="grid-form grid-cols-3 gap-form mt-2">
+				<section class="col-span-3 flex gap-form">
+					<app-input-text
+						[elementId]="'reference_code'"
+						class="w-1/2"
+						[label]="t('reference_code')"
+						[control]="referenceItemFormControl.controls.reference_code"
+						[placeholder]="t('reference_code')">
+					</app-input-text>
+					<app-input-text
+						[elementId]="'government_name'"
+						class="w-1/2"
+						[control]="referenceItemFormControl.controls.govt_name"
+						[label]="t('government_name')"
+						[placeholder]="t('government_name')">
+					</app-input-text>
+				</section>
+				<app-select
+					[isAsyncData]="true"
+					[isV2Apis]="true"
+					[pageConfigV2]="tmtFilter"
+					[apiCallV2]="tmtFilterApi"
+					[isSearchable]="true"
+					[control]="referenceItemFormControl.controls.tmt"
+					[showMultiLabelName]="false"
+					[showSubscriptChip]="false"
+					[showInlineChip]="true"
+					[isChipVisible]="true"
+					[isChipDataToggle]="true"
+					[label]="t('tmt')"
+					class="col-span-3"
+					[isMultiple]="true"
+					[placeholder]="t('tmt')"></app-select>
+				<app-input-text
+					[elementId]="'medco-code-id'"
+					[control]="referenceItemFormControl.controls.ahfs"
+					[label]="t('ahfs')"
+					[placeholder]="t('ahfs')">
+				</app-input-text>
+				<app-input-text
+					[elementId]="'medco-code-id'"
+					[control]="referenceItemFormControl.controls.ucef_code"
+					[label]="t('ucef_code')"
+					[placeholder]="t('ucef_code')">
+				</app-input-text>
+			</div>
+		</mat-card>
+	</form>
+</ng-container>

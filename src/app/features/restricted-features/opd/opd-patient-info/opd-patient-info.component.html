@@ -1,0 +1,42 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-page-layout-base>
+		<app-header slotMainHeader *ngIf="!hideHeader">
+			<span slotHeaderTitle>{{ t("Patient Data") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Patient List'), url: ['../../patient-list/all-patients'] },
+						{ label: t('Patient Data'), url: ['summary'], queryParams: { visitId } }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<app-sub-header slotPageHeader [classRoot]="'sub-header-profile'">
+				<app-patient-banner
+					(patientVisitResponse)="setCurrentPatient($event)"
+					[isAppointmentView]="true"
+					[visitId]="visitId"
+					(editClicked)="onEditPatient()"
+					[patientId]="patientId"/>
+			</app-sub-header>
+			<div class="grid grid-cols-[auto_1fr] gap-sm h-full overflow-auto" *ngIf="currentVisitDetail">
+				<div class="h-full bg-card overflow-auto">
+					<div class="grid grid-cols-[auto_172px] h-full overflow-auto">
+						<div class="h-full overflow-auto">
+							<app-patient-review
+                (selectedVisitChange)="onVisitIdChanges($event)"
+								[patientId]="patientId"
+								[visitId]="visitId"></app-patient-review>
+						</div>
+						<div class="h-full overflow-auto border-l border-hr">
+							<app-opd-patient-sidebar></app-opd-patient-sidebar>
+						</div>
+					</div>
+				</div>
+				<div class="h-full overflow-auto" *ngIf="!isLoading">
+					<router-outlet></router-outlet>
+				</div>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

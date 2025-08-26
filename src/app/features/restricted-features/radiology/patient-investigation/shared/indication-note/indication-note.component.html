@@ -1,0 +1,13 @@
+<div *transloco="let t; read: 'opd'">
+	<app-search-shortcut
+		[shortcutType]="shortcutEnum.NURSE_NOTE"
+		[isManageSize]="false"
+		[title]="t('Nurse Note Shortcut')"
+		(shortcutNoteClick)="onShortcutNoteClick($event)"></app-search-shortcut>
+	<app-input-textarea
+		[control]="noteEditorControl"
+		[elementId]="noteEditorControl.value"
+		[label]="noteLabel"
+		[placeholder]="'Note: Type something here...'">
+	</app-input-textarea>
+</div>

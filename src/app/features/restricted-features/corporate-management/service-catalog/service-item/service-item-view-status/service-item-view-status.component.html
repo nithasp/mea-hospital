@@ -1,0 +1,132 @@
+<ng-container *transloco="let t; read: 'corpServiceCatalog'">
+	<div class="form-view-drawer">
+		<section class="border-hr border-r py-4">
+			<span class="font-medium text-primary-900 text-label1 mx-2">{{ t("status") }}:</span>
+			<app-chip-status
+				[classRoot]="'mx-2'"
+				[size]="'md'"
+				[activeStatusIcon]="'status'"
+				[activeStatusIconShow]="true"
+				[activeStatusText]="viewModalData.is_active ? t('active') : t('inactive')"
+				[activeStatus]="viewModalData.is_active ? statusEnum.active : statusEnum.inactive"
+				[isClickable]="false"></app-chip-status>
+
+			<section class="mt-2">
+				<span class="font-medium mx-2">{{ t("start_date") }}&nbsp;:</span>
+				<span>{{ viewModalData.start_date | isEmpty }}</span>
+			</section>
+
+			<section class="mt-2">
+				<span class="font-medium text-primary-900 text-label1 mx-2">{{ t("diagnosis_code") }}:</span>
+				<section class="mt-2">
+					<span class="font-medium mx-2">{{ t("medical_code") }}&nbsp;:</span>
+					<span class="break-words">{{ medicalCodeParentList | isEmpty }}</span>
+
+					<span class="font-medium mx-2">{{ t("icd_code") }}&nbsp;:</span>
+					<span class="break-words">{{ medicalCodeChildList | isEmpty }}</span>
+				</section>
+			</section>
+
+			<section class="mt-2">
+				<span class="font-medium text-primary-900 text-label1 mx-2 mt-4">{{ t("billing_details") }}:</span>
+				<div class="mt-2 flex items-center">
+					<span class="font-medium mx-2">{{ t("income_type") }}&nbsp;:</span>
+					<span>{{ viewModalData.income_type | isEmpty }}</span>
+				</div>
+				<div class="mt-1">
+					<span class="font-medium mx-2">{{ t("account_code") }}&nbsp;:</span>
+					<span>{{ viewModalData.account_code.account_code | isEmpty }}</span>
+				</div>
+			</section>
+		</section>
+
+		<section class="py-4">
+			<span class="font-medium text-primary-900 text-label1 mx-2 col-span-2">{{ t("permission_item") }}:</span>
+
+			<div class="flex items-center w-7/12">
+				<span class="font-medium mx-2 flex-1">{{ t("permission_control") }}&nbsp;:</span>
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusIcon]="'status'"
+					[activeStatusIconShow]="true"
+					[activeStatusText]="viewModalData.permission_control ? t('on') : t('off')"
+					[activeStatus]="viewModalData.permission_control ? statusEnum.active : statusEnum.inactive"
+					[isClickable]="false"></app-chip-status>
+			</div>
+
+			<div class="flex items-center w-7/12">
+				<span class="font-medium mx-2 flex-1">{{ t("doctor_fee") }}&nbsp;:</span>
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusIcon]="'status'"
+					[activeStatusIconShow]="true"
+					[activeStatusText]="viewModalData.doctor_fee ? t('on') : t('off')"
+					[activeStatus]="viewModalData.doctor_fee ? statusEnum.active : statusEnum.inactive"
+					[isClickable]="false"></app-chip-status>
+			</div>
+
+			<div class="flex items-center w-7/12">
+				<span class="font-medium mx-2 flex-1">{{ t("commission") }}&nbsp;:</span>
+				<app-chip-status
+					[size]="'md'"
+					[activeStatusIcon]="'status'"
+					[activeStatusIconShow]="true"
+					[activeStatusText]="viewModalData.commission ? t('on') : t('off')"
+					[activeStatus]="viewModalData.commission ? statusEnum.active : statusEnum.inactive"
+					[isClickable]="false"></app-chip-status>
+			</div>
+
+			<div class="flex items-center">
+				<div class="flex items-center w-7/12">
+					<span class="font-medium mx-2 flex-1">{{ t("check_history") }}&nbsp;:</span>
+					<app-chip-status
+						[size]="'md'"
+						[activeStatusIcon]="'status'"
+						[activeStatusIconShow]="true"
+						[activeStatusText]="viewModalData.check_history ? t('on') : t('off')"
+						[activeStatus]="viewModalData.check_history ? statusEnum.active : statusEnum.inactive"
+						[isClickable]="false"></app-chip-status>
+				</div>
+				<div>
+					<span class="font-medium mx-1 flex-1">&nbsp;{{ t("check_day") }}&nbsp;</span>
+					<span>{{ viewModalData.check_history_day | isEmpty }}</span>
+					<span class="font-medium mx-1 flex-1">{{ viewModalData.check_history_time_unit_obj.name | isEmpty }}</span>
+				</div>
+			</div>
+
+			<div class="mt-4">
+				<span class="font-medium text-primary-900 text-label1 mx-2 col-span-2">{{ t("reference_item") }}:</span>
+
+				<section class="mt-2">
+					<span class="font-medium mx-2">{{ t("reference_code") }}&nbsp;:</span>
+					<span>{{ viewModalData.reference_code | isEmpty }}</span>
+				</section>
+				<section class="mt-2">
+					<span class="font-medium mx-2">{{ t("government_name") }}&nbsp;:</span>
+					<span>{{ viewModalData.govt_name | isEmpty }}</span>
+				</section>
+
+				<section class="col-span-2 flex items-center">
+					<span class="font-medium mx-2">{{ t("tmt") }}&nbsp;:</span>
+					<span>
+						<app-chip-set
+							[isClickable]="false"
+							[size]="'md'"
+							[list]="formatTmt(viewModalData.tmt_obj)"
+							[displayedChipCount]="getChipDisplayCount(viewModalData.tmt_obj)">
+						</app-chip-set>
+					</span>
+				</section>
+
+				<section class="mt-2">
+					<span class="font-medium mx-2">{{ t("ahfs") }}&nbsp;:</span>
+					<span>{{ viewModalData.ahfs | isEmpty }}</span>
+				</section>
+				<section class="mt-2">
+					<span class="font-medium mx-2">{{ t("ucef_code") }}&nbsp;:</span>
+					<span>{{ viewModalData.ucef_code | isEmpty }}</span>
+				</section>
+			</div>
+		</section>
+	</div>
+</ng-container>

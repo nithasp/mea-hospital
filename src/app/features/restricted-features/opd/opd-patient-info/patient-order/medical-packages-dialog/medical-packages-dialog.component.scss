@@ -1,0 +1,31 @@
+:host {
+	::ng-deep {
+		.active-medical-package {
+			// app-button:not([ng-reflect-variant="icon"]) {
+			// 	@apply hidden #{!important};
+			// }
+
+			td {
+				&.view-mode {
+					app-icon,
+					.ng-arrow-wrapper,
+					.form-field-subscript-wrapper {
+						@apply hidden #{!important};
+					}
+				}
+
+				.mat-mdc-checkbox .mdc-checkbox .mdc-checkbox__native-control[disabled]:checked ~ .mdc-checkbox__background {
+					@apply border-transparent #{!important};
+				}
+
+				.mat-mdc-checkbox
+					.mdc-checkbox
+					.mdc-checkbox__native-control:disabled
+					~ .mdc-checkbox__background
+					.mdc-checkbox__checkmark {
+					@apply text-transparent #{!important};
+				}
+			}
+		}
+	}
+}

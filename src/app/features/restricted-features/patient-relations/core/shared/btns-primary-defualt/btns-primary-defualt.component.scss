@@ -1,0 +1,64 @@
+.ic-white {
+	filter: invert(100%) sepia(100%) saturate(1%) hue-rotate(223deg) brightness(107%) contrast(101%);
+}
+
+.ic-blue {
+	filter: invert(46%) sepia(45%) saturate(2212%) hue-rotate(173deg) brightness(101%) contrast(107%);
+}
+
+.w-100 {
+	width: 100%;
+}
+
+button {
+	height: 32px;
+	border: 0;
+	line-height: 1rem;
+
+	&.btns {
+		background: #ffffff;
+		margin: 0 0.25rem;
+		border-radius: 4px;
+
+		&.btns-square {
+			font-size: 14px;
+			width: 24px;
+			height: 24px;
+			padding: 4px;
+			border: 1px solid rgba(0, 0, 0, 0.15);
+			margin: 0 0.15rem;
+
+			&:hover {
+				border-color: #3fc9ff;
+			}
+		}
+
+		&.btns-primary {
+			background: #00a8ff;
+			color: #ffffff;
+			padding: 8px 14px;
+
+			&:hover {
+				background: #3fc9ff;
+			}
+		}
+
+		&.btns-secondary {
+			background: rgba(0, 0, 0, 0.04);
+			border-radius: 4px;
+			padding: 8px 14px;
+		}
+
+		&.btns-default {
+			background: #ffffff;
+			border: 1px solid #ebebeb;
+			border-radius: 4px;
+			padding: 8px 14px;
+
+			&:hover,
+			&:active {
+				background-color: #f4f4f4;
+			}
+		}
+	}
+}

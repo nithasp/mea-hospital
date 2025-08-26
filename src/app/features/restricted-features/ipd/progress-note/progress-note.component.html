@@ -1,0 +1,43 @@
+<ng-container *transloco="let t; read: 'ipd'">
+  <section class="mt-4 bg-white">
+    <app-block-info [classRoot]="'w-full'">
+      <div slotBlockTitle>
+        <span>{{ t("progress_note") }}:</span>
+      </div>
+
+      <section class="mt-2">
+        <app-tab [tabs]="tabs" [getActiveTab]="true" [tabIndex]="currentTab === TAB.DOCTOR_NOTE_TAB ? 0 : 1"
+          (tabChanged)="tabChanges($event)">
+        </app-tab>
+      </section>
+    </app-block-info>
+  </section>
+
+  <section class="mt-4 multiple-entry-btn-darker-hr"
+    *ngIf="((currentUser.medType?.label === StaffTypeEnum.DOCTOR && currentTab === TAB.DOCTOR_NOTE_TAB && doctorNotesLength()) || (currentUser.medType?.label === StaffTypeEnum.NURSE && currentTab === TAB.NURSE_NOTE_TAB && nurseNotesLength()))">
+    <div class="divider"></div>
+    <app-button elementId="add-new-btn" color="accent" (clicked)="onAddNewNote()">
+      <app-icon [icon]="'plus'"></app-icon>
+      {{ t("add") }}
+    </app-button>
+  </section>
+
+  <ng-template #doctorProgreeNoteTabLabelTemplate>
+    <span class="inline-flex items-center gap-1 text-sm	">
+      <app-icon icon="doctor" size="md"></app-icon>
+      {{ t('doctor_note') }}
+    </span>
+  </ng-template>
+  <ng-template #doctorProgreeNoteTabContentTemplate>
+    <app-doctor-progress-note></app-doctor-progress-note>
+  </ng-template>
+  <ng-template #nurseProgreeNoteTabLabelTemplate>
+    <span class="inline-flex items-center gap-1 text-sm	">
+      <app-icon icon="doctor" size="md"></app-icon>
+      {{ t('nurse_note') }}
+    </span>
+  </ng-template>
+  <ng-template #nurseProgreeNoteTabContentTemplate>
+    <app-nurse-progress-note></app-nurse-progress-note>
+  </ng-template>
+</ng-container>

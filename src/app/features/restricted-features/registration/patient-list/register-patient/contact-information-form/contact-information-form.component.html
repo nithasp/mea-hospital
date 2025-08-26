@@ -1,0 +1,22 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<div class="grid grid-cols-2 gap-form">
+		<app-text-info *ngIf="!isEditAllowed" [title]="t('Email')">{{
+			patientContactDetails?.email | isEmpty
+		}}</app-text-info>
+		<app-input-text
+			*ngIf="isEditAllowed"
+			[elementId]="'patient-contact-email'"
+			[control]="emailControl"
+			[label]="t('Email')"
+			[placeholder]="t('Email')">
+		</app-input-text>
+		<hr class="col-span-full gap-form-field" />
+		<div class="col-span-2">
+			<app-contact-mobile-numbers-form
+				#contactMobileNumbersFormComponentRef
+				[isEditMode]="isEditAllowed"
+				[addedPatientMobileNumbers]="patientContactDetails?.contactNumbers"
+				[showAddMoreOption]="true"></app-contact-mobile-numbers-form>
+		</div>
+	</div>
+</ng-container>

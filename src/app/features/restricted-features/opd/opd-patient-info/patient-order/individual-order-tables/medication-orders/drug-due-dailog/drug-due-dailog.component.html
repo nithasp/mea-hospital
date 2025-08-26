@@ -1,0 +1,75 @@
+<section *transloco="let t; read: 'opd'">
+	<app-dialog
+		[icon]="'document'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t(defaultTitle)"
+		[isTitleAction]="false">
+	</app-dialog>
+
+	<ng-template #content>
+		<div class="flex justify-end gap-x-xs -mt-12">
+			<app-button [size]="'md'" type="button" color="accent" [variant]="'stroked'" (clicked)="isEdit = !isEdit">
+				<app-icon [icon]="!isEdit ? 'edit' : 'eye-open'" [size]="'sm'"></app-icon>
+				{{ t(!isEdit ? "Edit" : "View") }}
+			</app-button>
+			<app-button [size]="'md'" (clicked)="onConsentPrint()" *ngIf="data.mode === 'edit'">
+				<app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+				{{ t("Print") }}
+			</app-button>
+		</div>
+		<ng-container
+			*ngIf="data.isBothDrugControlType; else data.psychotropicAlert ? psychotropicTemplate : narcoticTemplate">
+			<div class="h-96">
+				<app-tab
+					[getActiveTab]="true"
+					(currentActiveTab)="onTabChange($event)"
+					[classRoot]="'tab-card'"
+					[tabs]="drugControlTab"></app-tab>
+			</div>
+		</ng-container>
+		<div class="flex items-center absolute bottom-0 left-42 my-2">
+			<span class="mr-1">
+				<app-icon [icon]="'history'"></app-icon>
+			</span>
+			<span>{{ "Created on : 01-02-2023, 2:33 AM By Dr. John Doe" }}</span>
+		</div>
+	</ng-template>
+
+	<ng-template #footer>
+		<div>
+			<app-button [mat-dialog-close]="false" type="button" variant="stroked" class="mr-2">
+				<app-icon [icon]="'cancel'"></app-icon>
+				<span>Cancel</span>
+			</app-button>
+			<app-button (clicked)="onSubmitPsychotropicAndNarcotic()" [isDisabled]="!isEdit">
+				<app-icon [icon]="'document'"></app-icon>
+				<span>Save</span>
+			</app-button>
+		</div>
+	</ng-template>
+</section>
+
+<section>
+	<ng-template #psychotropicTemplate>
+		<app-psychotropic-drug-form
+			[Title]="defaultTitle"
+			[isDisabled]="!isEdit"
+			[psychotropicPatientInfo]="psychotropicPatientInfoData"
+			[rowData]="mediacationRowData"
+			[doctorSignatureControl]="psychDoctorSignatureControl"></app-psychotropic-drug-form>
+	</ng-template>
+
+	<ng-template #narcoticTemplate>
+		<app-narcotic-drug
+			[Title]="defaultTitle"
+			[isDisabled]="!isEdit"
+			[narcoticPatientInfo]="psychotropicPatientInfoData"
+			[rowData]="mediacationRowData"
+			[doctorSignatureControl]="narcDoctorSignatureControl"></app-narcotic-drug>
+	</ng-template>
+</section>
+
+<!-- <ng-container>
+
+</ng-container> -->

@@ -1,0 +1,76 @@
+<div class="healthcare-center-dashboard">
+  <div class="container-wrapper">
+    <app-text-info class="text-[#111827] text-[28px] font-semibold">
+      กระดานประมวลผล
+    </app-text-info>
+    <div class="user-info mt-1">
+      <div class="user-info-wrapper grid grid-cols-4 gap-4">
+        <app-block-info-detail [isGrow]="true" [size]="'md'">
+          <div class="flex items-center justify-between p-4">
+            <div class="icon">
+              <img src="assets/icons/healthcare-center-dashboard-icon-1.svg" alt="healthcare-center-dashboard-icon" />
+            </div>
+            <div class="info font-semibold text-right">
+              <div class="text-[#202224b3]">Total User</div>
+              <div class="text-[#202224] mt-1">
+                <span class="text-[28px]">{{totalUser | number}}&nbsp;</span>
+                <span class="text-[16px]">คน</span>
+              </div>
+            </div>
+          </div>
+        </app-block-info-detail>
+        <app-block-info-detail [isGrow]="true" [size]="'md'">
+          <div class="flex items-center justify-between p-4">
+            <div class="icon">
+              <img src="assets/icons/healthcare-center-dashboard-icon-2.svg" alt="healthcare-center-dashboard-icon" />
+            </div>
+            <div class="info font-semibold text-right">
+              <div class="text-[#202224b3]">Average BMI</div>
+              <div class="text-[#202224] mt-1">
+                <span class="text-[28px]">{{avarageBmi}} &nbsp;</span>
+                <span class="text-[16px]">kg/m2</span>
+              </div>
+            </div>
+          </div>
+        </app-block-info-detail>
+        <app-block-info-detail [isGrow]="true" [size]="'md'">
+          <div class="flex items-center justify-between p-4">
+            <div class="icon">
+              <img src="assets/icons/healthcare-center-dashboard-icon-3.svg" alt="healthcare-center-dashboard-icon" />
+            </div>
+            <div class="info font-semibold text-right">
+              <div class="text-[#202224b3]">Overweight</div>
+              <div class="text-[#202224] mt-1">
+                <span class="text-[28px]">{{overweight}}&nbsp;</span>
+                <span class="text-[16px]">%</span>
+              </div>
+            </div>
+          </div>
+        </app-block-info-detail>
+        <app-block-info-detail [isGrow]="true" [size]="'md'">
+          <div class="flex items-center justify-between p-4">
+            <div class="icon">
+              <img src="assets/icons/healthcare-center-dashboard-icon-4.svg" alt="healthcare-center-dashboard-icon" />
+            </div>
+            <div class="info font-semibold text-right">
+              <div class="text-[#202224b3]">
+                Average
+                Happiness Score</div>
+              <div class="text-[#202224] mt-1">
+                <span class="text-[28px]">{{averageHappinessScore | number}}&nbsp;</span>
+              </div>
+            </div>
+          </div>
+        </app-block-info-detail>
+      </div>
+    </div>
+    <div class="graph grid grid-cols-[1.1fr_1fr] gap-6 py-6 mt-1">
+      <div class="walk-chart">
+        <app-walk-chart></app-walk-chart>
+      </div>
+      <div class="mission-chart">
+        <app-mission-chart></app-mission-chart>
+      </div>
+    </div>
+  </div>
+</div>

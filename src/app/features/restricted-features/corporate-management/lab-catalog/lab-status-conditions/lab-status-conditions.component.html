@@ -1,0 +1,258 @@
+<ng-container *transloco="let t; read: 'corporateManagement'">
+	<form>
+		<mat-card class="my-4 p-3">
+			<div class="grid-form grid-cols-2 gap-form">
+				<section>
+					<span class="font-medium text-primary-900 text-label2">{{ t("status") }}:</span>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-4'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("active_status") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									[control]="labStatusConditionsFormControl.controls.active_status"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'active_status_toggle'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent class="mt-4">
+							<!-- <div class="flex">
+            <app-input-radio
+            class=""
+            [isSubscript]="false"
+            [cssClass]="'!bg-[#ffff]'"
+            [isGrid]="true"
+            [isGridCols]="2"
+            [gridGap]="'sm'"
+            [isRadioChip]="true"
+            (selectionChanged)="onSelectedData($event)"
+            [data]="listRadio">
+            </app-input-radio>
+            </div> -->
+							<section class="grid-cols-1 gap-form grid-form">
+								<app-input-date
+									[classRoot]="'w-full '"
+									class="!bg-[#ffff]"
+									[control]="labStatusConditionsFormControl.controls.start_date"
+									[elementId]="'start-dt'"
+									[isSubscript]="labStatusConditionsFormControl.controls.start_date.errors ? true : false"
+									[label]="t('start_date')"
+									[maxDate]="startMaxDate">
+								</app-input-date>
+								<!-- <app-input-date
+            *ngIf="!this.no_expiry"
+            [elementId]="'end-dt'"
+            class="!bg-[#ffff]"
+            [isSubscript]="labStatusConditionsFormControl.controls.end_date.errors ? true : false"
+            [control]="labStatusConditionsFormControl.controls.end_date"
+            [minDate]="labStatusConditionsFormControl.controls.start_date.value || todayDate"
+            [isSubscript]="false"
+            [label]="t('end_date')">
+            </app-input-date> -->
+							</section>
+						</div>
+					</app-card-inner>
+					<!-- <section class="mt-4">
+          <app-input-text
+          [elementId]="'code'"
+          [control]="labStatusConditionsFormControl.controls.code_li"
+          [label]="t('code_list')"
+          [placeholder]="t('code_list')">
+          </app-input-text>
+        </section> -->
+					<section>
+						<span class="font-medium text-primary-900 text-label2">{{ t("billing_details") }}:</span>
+						<div class="mt-4">
+							<!-- <app-select
+          [isAsyncData]="true"
+          [isV2Apis]="true"
+          [apiCallV2]="incomeTypeFilterAPi"
+          [pageConfigV2]="incomeTypeFilter"
+          [label]="t('income_type')"
+          [placeholder]="t('income_type')"
+          [isSearchable]="true"
+          ></app-select> -->
+							<app-select
+								[isAsyncData]="true"
+								[isV2Apis]="true"
+								[pageConfigV2]="accountCodeFilter"
+								[control]="labStatusConditionsFormControl.controls.account_code"
+								[apiCallV2]="accountCodeFilterApi"
+								[label]="t('account_code')"
+								[placeholder]="t('account_code')"
+								[isSearchable]="true"></app-select>
+						</div>
+					</section>
+				</section>
+				<section>
+					<span class="font-medium text-primary-900 text-label2">{{ t("conditions") }}:</span>
+<!--					<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-4'">-->
+<!--						<div slotCardTitle class="flex justify-between w-full">-->
+<!--							<span>{{ t("permission_control") }}</span>-->
+<!--							<div>-->
+<!--								<app-input-slide-toggle-->
+<!--									[isChecked]="false"-->
+<!--									[control]="labStatusConditionsFormControl.controls.permission_control"-->
+<!--									[isToggleGray]="true"-->
+<!--									[size]="'sm'"-->
+<!--									[elementId]="'notification_toggle'">-->
+<!--								</app-input-slide-toggle>-->
+<!--							</div>-->
+<!--						</div>-->
+<!--						<div slotCardContent>-->
+<!--							<p class="text-label4 text-[#7C7C7C]">-->
+<!--								{{ actionsName === "GROUP" ? t("permission_control_tip_group") : t("permission_control_tip") }}-->
+<!--							</p>-->
+<!--						</div>-->
+<!--					</app-card-inner>-->
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-2'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("doctor_fee") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									[control]="labStatusConditionsFormControl.controls.doctor_fee"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<p class="text-label4 text-[#7C7C7C]">
+								{{ actionsName === "GROUP" ? t("doctor_fee_tip_group") : t("doctor_fee_tip") }}
+							</p>
+						</div>
+					</app-card-inner>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-2'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("commission") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									[control]="labStatusConditionsFormControl.controls.commission"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<p class="text-label4 text-[#7C7C7C]">
+								{{ actionsName === "GROUP" ? t("commission_tip_group") : t("commission_tip") }}
+							</p>
+						</div>
+					</app-card-inner>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-2'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("conceal_result") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									[control]="labStatusConditionsFormControl.controls.conceal_result"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<p class="text-label4 text-[#7C7C7C]">
+								{{ actionsName === "GROUP" ? t("conceal_result_tip_group") : t("conceal_result_tip") }}
+							</p>
+						</div>
+					</app-card-inner>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-2'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("check_history") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									(toggleChange)="toggleCheckHistory($event)"
+									[control]="labStatusConditionsFormControl.controls.check_history"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<div class="relative">
+								<app-input-text
+									[isDisabled]="disableHistory"
+									[classField]="'!bg-[#FFFFFF]'"
+									[elementId]="'check_history_day'"
+									[control]="labStatusConditionsFormControl.controls.check_history_day"
+									[isSubscript]="
+										labStatusConditionsFormControl.controls.check_history_day.errors &&
+										labStatusConditionsFormControl.controls.check_history_day.touched
+											? true
+											: false
+									"
+									[suffixTemplate]="turnaroundTimeUnitTemplate"
+									[label]="t('check_history_day')"
+									[placeholder]="t('check_history_day')">
+									<ng-template #turnaroundTimeUnitTemplate>
+										<app-select
+											[isDisabled]="disableHistory"
+											class="flex justify-end min-w-[120px] mr-[9px] border-l-0"
+											[isSubscript]="false"
+											[classRoot]="'w-[96%]'"
+											[isSetDefaultValue]="!isEdit"
+											[setInitialValueAsDefault]="!isEdit"
+											[isClearable]="false"
+											[isAsyncData]="false"
+											[control]="labStatusConditionsFormControl.controls.check_history_time_unit"
+											[options]="historyCheckTimeUnit"
+											[isSearchable]="false">
+										</app-select>
+									</ng-template>
+								</app-input-text>
+							</div>
+							<p class="text-label4 text-[#7C7C7C]">
+								{{ actionsName === "GROUP" ? t("check_history_tips_group") : t("check_history_tips") }}
+							</p>
+						</div>
+					</app-card-inner>
+					<app-card-inner [isElevated]="false" [classRoot]="'!bg-[#F4F4F4] mt-2'">
+						<div slotCardTitle class="flex justify-between w-full">
+							<span>{{ t("required_form") }}</span>
+							<div>
+								<app-input-slide-toggle
+									[isChecked]="false"
+									[control]="labStatusConditionsFormControl.controls.required_form_status"
+									[isToggleGray]="true"
+									[size]="'sm'"
+									[elementId]="'notification_toggle'"
+									(toggleChange)="toggleRequiredForm($event)">
+								</app-input-slide-toggle>
+							</div>
+						</div>
+						<div slotCardContent>
+							<app-select
+								[isDisabled]="disableRequiredForm"
+								[apiCallV2]="requiredFormApi"
+								[pageConfigV2]="requiredFormFilter"
+								[classRoot]="'!bg-[#FFFFFF]'"
+								[isAsyncData]="true"
+								[control]="labStatusConditionsFormControl.controls.required_form"
+								[showSuffix]="true"
+								[isSearchable]="true"
+								[isMultiple]="true"
+								[isV2Apis]="true"
+								[label]="t('document_form')"
+								[placeholder]="t('document_form')">
+							</app-select>
+							<app-button variant="basic">
+								<app-icon [icon]="'add-new'"></app-icon>
+								{{ t("add_document_item") }}
+							</app-button>
+						</div>
+					</app-card-inner>
+				</section>
+			</div>
+		</mat-card>
+	</form>
+</ng-container>

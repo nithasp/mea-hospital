@@ -1,0 +1,78 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-patient-info-layout
+		[addMultipleCard]="true"
+		[showCompleteVisit]="false"
+		[showAdmissionOrder]="true"
+		(saveAll)="saveAll()"
+		(bill)="onAdmit($event)"
+		[admitButtonText]="admitType"
+		[showMedProfile]="true">
+		<ng-container
+			*ngIf="{
+				facilityStationTypeEnum: facilityStationTypeEnum$ | async,
+				organizationId: organizationId$ | async,
+				priorityType: priorityType$ | async,
+				admitRequests: admitRequests$ | async,
+				loading: isLoadingBehaviorSubject$ | async
+			} as vm">
+			<div
+				class="flex flex-col gap-4"
+				*ngIf="
+					vm.admitRequests &&
+						vm.facilityStationTypeEnum?.facilityResourceType &&
+						vm.facilityStationTypeEnum?.stationType &&
+						vm.organizationId &&
+						vm.priorityType &&
+						!vm.loading;
+					else loader
+				">
+				<section class="max-h-full overflow-auto">
+					<ng-container *ngFor="let item of vm.admitRequests ?? []; index as index">
+						<app-admit-request-card
+							[data]="item | mapInputAdmitRequestCard"
+							(onEditClick)="onEditClick(item, index)"
+							(onDeleteClick)="onDelete(item, index)"></app-admit-request-card>
+					</ng-container>
+				</section>
+				<ng-container *ngIf="currentAdmitRequestData$ | async as currentAdmitRequestData">
+					<app-admit-request-create-edit
+						#adminRequest
+						*ngIf="!isViewOnly"
+						[initialData]="currentAdmitRequestData"
+						[facilityResourceType]="vm.facilityStationTypeEnum!.facilityResourceType"
+						[stationType]="vm.facilityStationTypeEnum!.stationType"
+						[organizationId]="vm.organizationId"
+						[urgentData]="vm.priorityType!"
+						(onAddClick)="onAdd($event)"
+						(onUpdateClick)="onSave($event)"
+						(onCancelClick)="onCancelClick($event)"></app-admit-request-create-edit>
+				</ng-container>
+				<app-block-empty
+					class="bg-white"
+					*ngIf="isViewOnly && vm.admitRequests?.length === 0"
+					[title]="'&nbsp;'"
+					[description]="t('no_admit_request')"
+					[icon]="'no-records'"
+					[iconSize]="'5xl'"
+					[iconStyle]="'flat'"
+					[status]="'none'">
+				</app-block-empty>
+			</div>
+		</ng-container>
+		<ng-container
+			*ngIf="{
+				admitRequests: admitRequests$ | async,
+				loading: isLoadingBehaviorSubject$ | async
+			} as vm">
+			<div class="flex flex-col gap-4" *ngIf="!isViewOnly && isShowAdmissionOrder">
+				<app-admission-orders #admissionOrdersComponent [editOrderData]="editOrderData"></app-admission-orders>
+			</div>
+		</ng-container>
+	</app-patient-info-layout>
+
+	<ng-template #loader>
+		<div class="h-4">
+			<app-loader-content [type]="'bar'" [color]="'primary'" [isLoading]="true"></app-loader-content>
+		</div>
+	</ng-template>
+</ng-container>

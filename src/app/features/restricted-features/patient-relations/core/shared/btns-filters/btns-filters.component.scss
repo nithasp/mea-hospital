@@ -1,0 +1,33 @@
+.filter-button {
+	width: 100px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	border: 1px solid #ebebeb;
+	border-radius: 4px;
+	height: 32px;
+
+	.icon-filter {
+		width: 12px;
+		height: 12px;
+		margin: 0 0.25rem;
+		filter: invert(46%) sepia(45%) saturate(2212%) hue-rotate(173deg) brightness(101%) contrast(107%);
+	}
+
+	.badge {
+		align-items: center;
+		width: 22px;
+		height: 18px;
+		border-radius: 4px;
+		background-color: #f5fcff;
+		color: #00a8ff;
+		font-size: 12px;
+	}
+
+	&:hover,
+	&.active {
+		background-color: #f5fcff;
+		border-color: #00a8ff;
+	}
+}

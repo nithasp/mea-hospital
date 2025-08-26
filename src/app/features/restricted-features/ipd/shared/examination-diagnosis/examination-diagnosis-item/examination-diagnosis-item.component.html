@@ -1,0 +1,78 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<section class="bg-primary-highlight p-4 flex flex-col gap-xs">
+		<div class="flex justify-between">
+			<div class="flex-1 flex items-center gap-xxs">
+				<app-chip-set list="{{ diagnosisFormGroup.value.medical_parent_name }}" [size]="'lg'"></app-chip-set>
+				<ng-container *ngIf="isViewMode; else diagnoseTypeTemplate">
+					<span>{{ t("type") + (diagnosisFormGroup.value.diagnosis_type_name | isEmpty) }}</span>
+				</ng-container>
+
+				<ng-template #diagnoseTypeTemplate>
+					<app-select
+						class="w-1/2"
+						[classRoot]="'bg-white no-floating-placeholder'"
+						[size]="'sm'"
+						[isSubscript]="false"
+						[isClearable]="false"
+						[placeholder]="t('diagnosis_type')"
+						[control]="diagnosisFormGroup.controls.diagnosis_type_id"
+						[options]="diagnosisTypes"
+						[defaultSelectionValue]="diagnosisTypes[0]?.data?.id"
+						(selectionChanged)="onDiagnosisTypeChange($event)"
+						[isAsyncData]="false"></app-select>
+				</ng-template>
+			</div>
+
+			<div *ngIf="editable && showActionButtons" class="flex gap-x-xxs items-center">
+				<app-button
+					*ngIf="diagnosisFormGroup.value.diagnosis_id"
+					[isLoading]="isFavoriteLoading"
+					[size]="'sm'"
+					[variant]="'basic'"
+					(clicked)="favoriteClicked()">
+					<app-icon
+						[icon]="diagnosisFormGroup.value.is_favourite ? 'star-fill' : 'star-outline'"
+						[size]="'sm'"
+						[classRoot]="
+							'cursor-pointer' + (diagnosisFormGroup.value.is_favourite ? ' text-yellow-default ' : '')
+						"></app-icon>
+				</app-button>
+
+				<app-button
+					[variant]="'dashed'"
+					[color]="'accent'"
+					[size]="'sm'"
+					[classRoot]="'!bg-highlight !border-primary-default'"
+					[matMenuTriggerFor]="menu">
+					<app-icon [icon]="'document'" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-accent-default">{{ t("note") }}</span>
+				</app-button>
+				<mat-menu #menu="matMenu" class="diagnosis-select-menu text-accent-800">
+					<app-examination-diagnosis-note
+						[NoteControl]="diagnosisFormGroup.controls.note"></app-examination-diagnosis-note>
+				</mat-menu>
+
+				<app-button [size]="'sm'" [variant]="'basic'" (clicked)="lockClicked()" [color]="isLocked ? 'warn' : 'accent'">
+					<app-icon [icon]="isLocked ? 'lock' : 'unlock'"></app-icon>
+				</app-button>
+
+				<ng-container *ngIf="!(isViewMode && isLocked)">
+					<app-button [isLoading]="isDeleting" [size]="'sm'" [variant]="'basic'" (clicked)="deleteDiagnosis()">
+						<app-icon [icon]="'cross'"></app-icon>
+					</app-button>
+				</ng-container>
+			</div>
+		</div>
+
+		<div class="text-label2 pl-2">
+			{{ diagnosisFormGroup.value.medical_code_name_id | isEmpty }} :
+			{{ diagnosisFormGroup.value.medical_code_name | isEmpty }}
+		</div>
+
+		<app-update-at-info-v2
+			*ngIf="diagnosisFormGroup.value.updated_by"
+			[classRoot]="'justify-end'"
+			[updatedBy]="diagnosisFormGroup.value.updated_by | isEmpty"
+			[updatedAt]="diagnosisFormGroup.value.updated_at | commonDateTime"></app-update-at-info-v2>
+	</section>
+</ng-container>

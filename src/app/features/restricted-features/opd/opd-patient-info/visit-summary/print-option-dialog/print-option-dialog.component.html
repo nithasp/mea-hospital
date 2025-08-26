@@ -1,0 +1,240 @@
+<app-modal
+	[title]="'Print Options'"
+	[isContentPaddingNone]="true"
+	[templateFooter]="footer"
+	[isDefaultActionVisible]="true"
+	[isContentScrollable]="true">
+	<div class="w-full overflow-auto">
+		<div class="grid grid-cols-6 bg-accent-200 h-full overflow-auto">
+			<div class="flex flex-col col-span-4 h-full overflow-auto">
+				<div class="h-full overflow-auto grid grid-rows-[auto_1fr] gap-y-sm">
+					<div class="pt-md px-md flex items-center justify-between">
+						<h4 class="text-h6 text-accent-default">Preview</h4>
+						<div>
+							<!-- TODO:add language picker -->
+							<app-button
+								[classRoot]="'btn-text'"
+								[matMenuTriggerFor]="menuLanguage"
+								[size]="'sm'"
+								[variant]="'basic'"
+								color="accent">
+								English
+								<app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+							</app-button>
+							<mat-menu #menuLanguage="matMenu">
+								<app-button [variant]="'menuItem'">English (UK)</app-button>
+								<app-button [variant]="'menuItem'">Thai</app-button>
+							</mat-menu>
+						</div>
+					</div>
+					<div class="overflow-auto h-full pb-md px-4">
+						<!-- TODO: Please app-visit-summary-report api integration -->
+						<app-card [classRoot]="'h-full p-sm'">
+							<span class="inline-block m-auto">Document Preview</span>
+							<!-- <app-visit-summary-report></app-visit-summary-report> -->
+						</app-card>
+					</div>
+				</div>
+			</div>
+			<div class="col-span-2 overflow-auto h-full">
+				<div class="h-full overflow-auto grid grid-rows-[auto_1fr]">
+					<div class="px-md flex items-center w-full gap-x-md">
+						<div>
+							<div class="status-circle status-info">
+								<span class="status-circle inner-circle">
+									<app-icon [icon]="'document'" [size]="'xl'"></app-icon>
+								</span>
+							</div>
+						</div>
+						<div class="grow">
+							<app-select
+								[isAsyncData]="false"
+								[label]="'label'"
+								[options]="options"
+								[classRoot]="'bg-white'"
+								class="w-full"
+								[isSubscript]="false">
+							</app-select>
+						</div>
+					</div>
+					<div class="overflow-auto p-4 bg-card">
+						<ul>
+							<li>
+								<app-input-checkbox
+									[color]="'primary'"
+									[isChecked]="true"
+									[label]="'V/S / Nurse Note'"></app-input-checkbox>
+							</li>
+							<li>
+								<app-input-checkbox
+									[color]="'primary'"
+									[isChecked]="true"
+									[label]="'CC, PI, PE, Dx'"
+									[isIndeterminate]="true"></app-input-checkbox>
+								<ul class="pl-lg py-base">
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Chief Complaint'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Present Illness'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Physical Examination'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Systematic Review'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Diagnosis'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Doctor Note'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<app-input-checkbox
+									[color]="'primary'"
+									[isChecked]="true"
+									[label]="'Patient Order'"
+									[isIndeterminate]="true"></app-input-checkbox>
+								<ul class="pl-lg py-base">
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Medication Package'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Medication'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Radiology'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Lab'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Diagnosis'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Blood Request'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Procedure'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Supply'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Custom'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+								</ul>
+							</li>
+							<li>
+								<app-input-checkbox
+									[color]="'primary'"
+									[isChecked]="true"
+									[label]="'Appointment All'"
+									[isIndeterminate]="true"></app-input-checkbox>
+								<ul class="pl-lg py-base">
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Appointment 1'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Appointment 2'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+									<li>
+										<app-input-checkbox
+											[color]="'primary'"
+											[isChecked]="true"
+											[label]="'Appointment 3'"
+											[classLabel]="'text-body3'"></app-input-checkbox>
+									</li>
+								</ul>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</app-modal>
+
+<ng-template #footer>
+	<ng-container>
+		<app-button [mat-dialog-close]="true" type="button" [color]="'accent'">
+			<app-icon [icon]="'cancel'"></app-icon>
+			<span>Cancel</span>
+		</app-button>
+		<app-button>
+			<app-icon [icon]="'print'"></app-icon>
+			<span>Print</span>
+		</app-button>
+	</ng-container>
+</ng-template>

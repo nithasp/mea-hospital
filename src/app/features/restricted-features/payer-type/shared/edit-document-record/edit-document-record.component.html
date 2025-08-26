@@ -1,0 +1,58 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<app-modal
+		[isLoading]="isLoading"
+		[isDefaultHeaderVisible]="false"
+		[templateHeader]="header"
+		[templateFooter]="footer"
+		[isContentPaddingNone]="true">
+		<div>
+			<form class="border-y border-hr p-4">
+				<div class="flex flex-col">
+					<div>
+						<p class="text-accent-500 text-h6">{{ t("edit_record_details") }} :</p>
+					</div>
+					<app-input-text
+						[elementId]="'record-name'"
+						[label]="t('record_name')"
+						[placeholder]="t('record_name')"
+						[class]="'mt-2 w-6/12'">
+					</app-input-text>
+					<div class="flex flex-row gap-md mt-2">
+						<app-input-date [elementId]="'date'" [label]="t('date_time')" [class]="'w-6/12'"> </app-input-date>
+						<app-select
+							[isAsyncData]="false"
+							[label]="'label'"
+							[options]="[]"
+							[placeholder]="t('uploaded_by')"
+							[class]="'w-6/12'">
+						</app-select>
+					</div>
+					<app-input-textarea [label]="t('note')" [placeholder]="t('note')"></app-input-textarea>
+					<app-upload-image [class]="'w-full'"></app-upload-image>
+				</div>
+			</form>
+		</div>
+	</app-modal>
+
+	<ng-template #header>
+		<div class="p-4 flex items-center justify-between">
+			<div class="text-h5 font-semibold">{{ t("document_record") }}</div>
+			<div>
+				<app-button [status]="'white'" [size]="'sm'" [mat-dialog-close]="false">
+					<app-icon [icon]="'cross'" [classRoot]="'text-accent-default'"></app-icon>
+				</app-button>
+			</div>
+		</div>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex gap-cta mr-2">
+			<app-button [mat-dialog-close]="false" [size]="'md'" [color]="'accent'">
+				<span>{{ t("cancel") }}</span>
+			</app-button>
+			<app-button [size]="'md'" class="ml-2">
+				<span>{{ t("save") }}</span>
+			</app-button>
+		</div>
+	</ng-template>
+</ng-container>

@@ -1,0 +1,21 @@
+<mat-drawer-container class="drawer-container" [class.without-backdrop]="!isBackdrop">
+	<mat-drawer
+		(closed)="drawerClosed()"
+		#drawer
+		[mode]="mode"
+		[position]="position"
+		[autoFocus]="isAutoFocus"
+		class="drawer-root {{ classRoot }}">
+		<div class="drawer-header" *ngIf="isDrawerHeader">
+			<div class="drawer-title">
+				<ng-content select="[slotDrawerHeader]"></ng-content>
+			</div>
+			<app-button [classRoot]="'btn-close'" [color]="'warn'" [size]="'sm'" [variant]="'icon'" (clicked)="close()">
+				<app-icon [icon]="'close'" [size]="'xxs'"></app-icon>
+			</app-button>
+		</div>
+		<div class="drawer-content {{contentClass}}">
+			<ng-content></ng-content>
+		</div>
+	</mat-drawer>
+</mat-drawer-container>

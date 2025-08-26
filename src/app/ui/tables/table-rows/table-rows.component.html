@@ -1,0 +1,24 @@
+<table class="w-full table-base" style="border-radius: 4px">
+	<tbody>
+		<tr *ngFor="let row of tableData">
+			<th
+				[attr.colspan]="row.header.colSpan"
+				[attr.rowspan]="row.header.rowSpan"
+				class="bg-primary-highlight text-primary-900">
+				{{ row.header.content }}
+			</th>
+			<ng-container *ngFor="let cell of row.data">
+				<th
+					*ngIf="cell.type === 'header'"
+					[attr.colspan]="cell.colSpan"
+					[attr.rowspan]="cell.rowSpan"
+					class="bg-primary-highlight text-primary-900 text-left">
+					{{ cell.content }}
+				</th>
+				<td *ngIf="cell.type !== 'header'" [attr.colspan]="cell.colSpan" [attr.rowspan]="cell.rowSpan">
+					{{ cell.content }}
+				</td>
+			</ng-container>
+		</tr>
+	</tbody>
+</table>

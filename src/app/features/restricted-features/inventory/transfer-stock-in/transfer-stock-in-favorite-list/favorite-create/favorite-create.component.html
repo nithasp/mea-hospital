@@ -1,0 +1,148 @@
+<section *transloco="let t; read: 'inventoryTransferStockIn'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[status]="'danger'"
+		[icon]="'star-fill'"
+    [dialogContentClass]="'!max-h-none'"
+		[templateHeader]="header"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('favorites')"
+		[isTitleWithIcon]="true">
+	</app-dialog>
+
+	<ng-template #header>
+		<div>
+			{{ t("favorites_description") }}
+		</div>
+	</ng-template>
+
+	<ng-template #content>
+    <section class="flex flex-col gap-sm !h-[calc(68vh)]">
+      <div>
+        <app-input-text 
+          [elementId]="'favorites-tittle'" 
+          [isLoading]="isGetByLoading" 
+          [control]="trStockInFavoriteForm.controls.favorite_name"
+          [placeholder]="t('add_tittle_name')"
+          [isRequired]="true" 
+          [isInitiallyFocused]="true">
+        </app-input-text>
+      </div>
+      <hr />
+      <div>
+        <p class="text-h7 text-blue-900"> {{ t('transfer_request_items') + ' :' }}</p>
+        <ng-container *ngIf="isLoading">
+          <app-loader-content 
+            [isLoading]="isLoading" [isBackdrop]="true"
+            class="!absolute top-0 left-0 z-[1000]">
+          </app-loader-content>
+        </ng-container>
+    
+        <app-card [classRoot]="'mt-4 generic-table !max-h-[calc(54vh)] !flex'">
+          <app-generic-form-table 
+            [class]="'mt-2 !max-h-[calc(47vh)] overflow-auto'" 
+            [isLoading]="isGetByLoading" 
+            [columns]="columns"
+            [rawData]="formValues" 
+            [formData]="rowsData" 
+            [showPaginator]="false" 
+            [cellTemplate]="{
+              id: idTemplate,
+              item_name: itemNameTemplate,
+              required_qty: reqQtyTemplate,
+              delete_row: deleteTemplate
+            }">
+          </app-generic-form-table>
+        </app-card>
+
+        <div class="flex mt-4 items-center gap-x-sm">
+          <div class="flex-1"></div>
+          <div class="flex items-center gap-x-sm">
+            <span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+              <app-icon [classRoot]="'mr-[4px] text-primary-default'" [icon]="'info'"></app-icon>
+              <span>{{ t("add_more_hint") }}</span>
+            </span>
+            <app-button (clicked)="addRow()" [elementId]="'favorite-add-more'" [color]="'accent'">
+              <app-icon [icon]="'plus'" [classRoot]="'text-primary-default'"></app-icon>
+              <span>{{ t("add_more") }}</span>
+            </app-button>
+          </div>
+        </div>
+    
+      </div>
+    </section>
+    <hr />
+	</ng-template>
+
+  <ng-template #idTemplate let-col="colDef" let-index="index" let-row>
+    <span>{{ index + 1 }}</span>
+  </ng-template>
+  
+  <ng-template #itemNameTemplate let-col="colDef" let-index="index" let-row>
+    <div>
+      <app-select
+        [size]="'sm'"
+        [elementId]="'item-name-'+index"
+        [control]="row.controls.item_id"
+        [isAsyncData]="true"
+        [isRequired]="true"
+        [excludeSelectedItems]="true"
+        [isV2Apis]="true"
+        [apiCallV2]="itemNameListApi"
+        [pageConfigV2]="itemNameFilter"
+        [isSearchable]="true"
+        [isChipVisible]="false"
+        [isSetDefaultValue]="false"
+        [setInitialValueAsDefault]="false"
+        [label]="t('search_item_id_name')"
+        [classRoot]="'no-floating-placeholder borderless'"
+        [placeholder]="t('search_item_id_name')"
+        [isSubscript]="false"
+        (selectionChanged)="onItemNameValueChanged($event, index)"
+        >
+      </app-select>
+    </div>
+  </ng-template>
+
+  <ng-template #reqQtyTemplate let-col="colDef" let-index="index" let-row>
+    <div>
+      <app-input-text 
+        [size]="'sm'"
+        [class]="'w-full'"
+        [elementId]="'required-qty'" 
+        [control]="row.controls.required_qty"
+        [type]="'number'" 
+        [classField]="'inc-dec-remover w-full'"
+        [label]="t('qty')"
+        [isSubscript]="false">
+      </app-input-text>
+    </div>
+  </ng-template>
+
+  <ng-template #deleteTemplate let-col="colDef" let-index="index" let-row>
+    <div *ngIf="index > 0">
+      <app-icon 
+        (clicked)="removeRow(index, row.id)" 
+        [icon]="'cross'"
+        [classRoot]="'text-primary-default cursor-pointer'">
+      </app-icon>
+    </div>
+  </ng-template>
+
+	<ng-template #footer>
+		<section class="flex gap-cta">
+			<app-button [color]="'accent'" (clicked)="routeToBack()">
+				<app-icon [icon]="'arrow-left'"></app-icon>
+				<span>{{ t("back_to_favorites") }}</span>
+			</app-button>
+			<app-button
+				(clicked)="saveFavoriteItems()"
+				[isDisabled]="!(totalOrderCount > 0) || isLoading || isSaving"
+				[isLoading]="isSaving">
+				<app-icon [icon]="'save'"></app-icon>
+				<span>{{ t("save_change") }}</span>
+			</app-button>
+		</section>
+	</ng-template>
+</section>

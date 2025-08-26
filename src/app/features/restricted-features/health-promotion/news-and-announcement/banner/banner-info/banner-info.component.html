@@ -1,0 +1,82 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-page-layout-base>
+    <app-header slotMainHeader>
+      <span slotHeaderTitle>{{ t("Banner") }}</span>
+      <div slotHeaderBreadcrumb>
+        <app-breadcrumb [items]="[
+          { label: t('Health Community'), url: ['..'] },
+          { label: t('news_announcement_sub_title') }
+        ]"></app-breadcrumb>
+      </div>
+    </app-header>
+    <app-page>
+      <app-card [classRoot]="'flex flex-col card-overflow-header'">
+        <form [formGroup]="formGroupBanner">
+          <app-block-info *ngIf="!isViewMode; else viewMode">
+            <div slotBlockTitle>
+              {{ isEditMode ? t("edit_banner") : t("Add Banner") }}
+            </div>
+            <div class="grid-form grid-cols-4 gap-form flex-1">
+              <app-input-text [control]="formGroupBanner.controls.title" class="col-span-3"
+                [label]="t('Title')"></app-input-text>
+              <app-select [control]="formGroupBanner.controls.status" [isAsyncData]="false" [label]="t('Status')"
+                [options]="statusOptions" [placeholder]="t('Status')"></app-select>
+              <app-input-text [control]="formGroupBanner.controls.description" class="col-span-3"
+                [label]="t('Description')" [placeholder]="t('Description')"></app-input-text>
+              <app-input-text [control]="formGroupBanner.controls.mea_coin" [type]="'number'"
+                [hint]="t('MEA Coin Help Text')" [minLimit]="0" [label]="t('MEA Coin Amount')"
+                [placeholder]="t('MEA Coin Amount')"></app-input-text>
+            </div>
+            <div class="grid-form grid-cols-5 gap-form flex-1 mt-2">
+              <app-input-date [maxDate]="formGroupBanner.controls.end_date.value" [isDisabled]="isDisabledDateAndTime"
+                [control]="formGroupBanner.controls.start_date" [label]="t('Start Publish Date')"
+                [errorRequired]="'Date is required'" [placeholder]="t('Start Publish Date')"></app-input-date>
+              <app-input-time [isDisabled]="isDisabledDateAndTime"
+                [control]="formGroupBanner.controls.start_publish_time" [format]="24" [label]="t('Start Publish Time')"
+                [errorRequired]="'Time is required'" [placeholder]="t('Start Publish Time')"></app-input-time>
+              <app-input-date [minDate]="formGroupBanner.controls.start_date.value" [isDisabled]="isDisabledDateAndTime"
+                [control]="formGroupBanner.controls.end_date" [label]="t('End Publish Date')"
+                [errorRequired]="'Date is required'" [placeholder]="t('End Publish Date')"></app-input-date>
+              <app-input-time [isDisabled]="isDisabledDateAndTime" [control]="formGroupBanner.controls.end_publish_time"
+                [format]="24" [label]="t('End Publish Time')" [errorRequired]="'Time is required'"
+                [placeholder]="t('End Publish Time')"></app-input-time>
+              <app-text-info [title]="t('Publishing Schedule')">
+                <app-input-checkbox [control]="formGroupBanner.controls.flag" [color]="'primary'"
+                  [label]="t('Never Expires')"></app-input-checkbox>
+              </app-text-info>
+              <app-text-info class="col-span-full" [title]="t('Attach a Picture')">
+                <app-upload-image (imageUploaded)="handleImageUploaded($event)" [uploadUrl]="uploadMultipleImgUrl"
+                  [imageValueList]="pictureImages"
+                  [isSingleUploadImage]="isSingleUploadImage"
+                  >
+                </app-upload-image>
+              </app-text-info>
+              <app-input-text [control]="formGroupBanner.controls.link_video" class="col-span-full"
+                [label]="t('Destination Link')"
+                [placeholder]="t('Destination Link')"></app-input-text>      
+            </div>
+          </app-block-info>
+          <ng-template #viewMode>
+            <app-banner-info-view [formGroupBanner]="formGroupBanner" [statusOptions]="statusOptions"
+              [pictureImages]="pictureImages">
+            </app-banner-info-view>
+          </ng-template>
+        </form>
+      </app-card>
+      <div class="flex justify-between space-x-sm mt-3">
+        <div>
+          <app-button (clicked)="handleClickBack()" type="button" variant="stroked">
+            <app-icon icon="arrow-left"></app-icon>
+            <span>{{ t("Back") }}</span>
+          </app-button>
+        </div>
+        <div *ngIf="!isViewMode" slotBlockCta class="demo-block">
+          <app-button (clicked)="handleClickSave()" [isLoading]="isProcessing">
+            <app-icon [icon]="'check'"></app-icon>
+            <span>{{ t("Save") }}</span>
+          </app-button>
+        </div>
+      </div>
+    </app-page>
+  </app-page-layout-base>
+</ng-container>

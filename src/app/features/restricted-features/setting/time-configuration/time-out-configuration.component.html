@@ -1,0 +1,60 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Timeout Config") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Setting') }, { label: 'Timeout Config' }]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+			<app-card>
+				<app-block-info>
+					<div slotBlockTitle>{{ t("Timeout Config") }}</div>
+					<ng-container *ngIf="!isFetchingDetails; else loader">
+						<div class="grid grid-cols-4 gap-4">
+							<div>
+								<span class="text-muted text-label3">{{ t("Sign-out Timer") }}</span>
+								<app-input-slide-toggle
+									[control]="timeoutConfigForm.controls.isTimeOutCnf"
+									[isChecked]="timeoutConfigForm.controls.isTimeOutCnf.value"
+									[isToggleGray]="true"
+									[size]="'md'"></app-input-slide-toggle>
+							</div>
+							<ng-container *ngIf="timeoutConfigForm.controls.isTimeOutCnf.value">
+								<div class="group-select-with-label">
+									<app-group-select-search
+										[isAsyncData]="false"
+										[isSearchable]="false"
+										[showSearchIcon]="false"
+										[group]="timeoutConfigForm.controls.timeOutDuration"
+										[isDropdownPanel]="true"
+										[isPaginatedData]="false"
+										[isClearable]="true"
+										[label]="t('Time Before Automatic Sign-out')"
+										[placeholder]="t('Enter Time')"
+										[dropdownSide]="'right'"
+										[type]="'number'"
+										[items]="configTime"
+										[classRoot]="'justify-between'">
+									</app-group-select-search>
+								</div>
+							</ng-container>
+						</div>
+					</ng-container>
+					<ng-template #loader>
+						<app-loader-content [isLoading]="true" class="min-h-[20px]"></app-loader-content>
+					</ng-template>
+				</app-block-info>
+			</app-card>
+			<div class="p-2 mt-2 flex items-center justify-between gap-4 bg-white">
+				<app-entity-updated-at-info
+					[updatedAt]="recordedAt"
+					[updatedBy]="recordedBy"
+					[borderColor]="'border-transparent'"></app-entity-updated-at-info>
+				<app-button (clicked)="onSave()" [isLoading]="isSaving" [isDisabled]="isSaving || isFetchingDetails">{{
+					t("Save")
+				}}</app-button>
+			</div>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

@@ -1,0 +1,172 @@
+<ng-container *transloco="let t; read: 'wardSetup'">
+	<app-dialog
+		[icon]="'ward'"
+		[isTitleCenter]="true"
+		[isClose]="true"
+		[isTitleWithIcon]="true"
+		[isLoading]="true"
+		[isDialogFooter]="true"
+		[templateContent]="content"
+		[templateFooter]="footer">
+	</app-dialog>
+	<ng-template #content>
+		<section class="header border-b border-hr pt-3 pb-3">
+			<p class="text-h6 font-bold text-accent-500">{{ t("add_view_edit_ward") }}</p>
+			<span class="font-light">{{ t("title_ward_description") }}</span>
+		</section>
+		<section class="content border-b border-hr h-full">
+			<div class="grid-form grid-cols-3 gap-form-sm">
+				<app-select
+					#hospital
+					[isAsyncData]="false"
+					[label]="t('hospital')"
+					[isRequired]="true"
+					[apiCall]="hospitalListApi"
+					[isAsyncData]="true"
+					[isSearchable]="true"
+					[isSetDefaultValue]="true"
+					[setInitialValueAsDefault]="true"
+					[control]="wardFormGroup.controls.hospital_uuid"
+					(selectionChanged)="hospitalSelectionChanges($event)"
+					(getInitialValueSet)="onHospitalInitialValueSet($event)"
+					[placeholder]="t('hospital')"
+					class="w-full">
+				</app-select>
+				<app-select
+					#building
+					[isAsyncData]="false"
+					[label]="t('building')"
+					[isSearchable]="false"
+					[options]="buildingOption"
+					[isRequired]="true"
+					[isAsyncData]="false"
+					[control]="wardFormGroup.controls.building_uuid"
+					(selectionChanged)="buildingSelection($event)"
+					[isReset]="resetBuildingFlag"
+					[elementId]="'building'"
+					[placeholder]="t('building')"
+					class="w-full">
+				</app-select>
+				<app-select
+					#floor
+					[isAsyncData]="false"
+					[label]="t('floor')"
+					[isRequired]="true"
+					[control]="wardFormGroup.controls.floor_uuid"
+					[isSearchable]="false"
+					[options]="floorOption"
+					[isReset]="resetFloorFlag"
+					[placeholder]="t('floor')"
+					(selectionChanged)="floortSelectedChanges($event)"
+					class="w-full">
+				</app-select>
+
+				<app-select
+					#department
+					[apiCall]="useDepartmentApi"
+					[control]="wardFormGroup.controls.department_uuid"
+					(selectionChanged)="departmentSelectedChanges($event)"
+					[isAsyncData]="false"
+					[isRequired]="true"
+					[label]="t('department')"
+					[elementId]="'department'"
+					[placeholder]="t('department')"
+					[isReset]="resetDepartmentFlag"
+					class="w-full">
+				</app-select>
+				<app-input-text
+					[label]="t('ward_name')"
+					[control]="wardFormGroup.controls.ward_name"
+					[placeholder]="t('ward_name')"
+					class="w-full">
+				</app-input-text>
+
+				<app-text-info [title]="t('ward_id')"> {{ wardData.rowId | isEmpty }}</app-text-info>
+			</div>
+
+			<div class="grid-form grid-cols-3 gap-form-sm mt-2">
+				<app-select
+					#station
+					[label]="t('nurse_station')"
+					[apiCall]="nurseStationApi"
+					[isAsyncData]="false"
+					[isRequired]="true"
+					[control]="wardFormGroup.controls.station_uuid"
+					(selectionChanged)="stationSelectedChanges($event)"
+					[isSearchable]="false"
+					[placeholder]="t('nurse_station')"
+					[isReset]="resetStationFlag"
+					class="w-full">
+				</app-select>
+				<div class="grid grid-cols-subgrid gap-form-sm col-span-2">
+					<div class="col-start-1">
+						<app-input-text
+							[label]="t('note')"
+							[control]="wardFormGroup.controls.note"
+							[placeholder]="t('input_text')"
+							class="w-full">
+						</app-input-text>
+					</div>
+				</div>
+			</div>
+
+			<section class="outlet my-1">
+				<p class="font-medium text-primary-900 w-full mb-2">{{ t("outlet") }} :</p>
+				<div class="grid-form grid-cols-3 gap-form-sm">
+					<app-select
+						[isAsyncData]="true"
+						[label]="t('phamacy_outlet')"
+						[isRequired]="true"
+						[isSearchable]="true"
+						[isV2Apis]="true"
+						[apiCallV2]="getOutletsPharmacy"
+						[pageConfigV2]="pageConfigPharmacy"
+						[control]="wardFormGroup.controls.pharmacy_outlet"
+						(selectionChanged)="pharmaSelectedChanges($event)"
+						[placeholder]="t('phamacy_outlet')"
+						class="w-full">
+					</app-select>
+					<app-select
+						[isAsyncData]="true"
+						[label]="t('lab_outlet')"
+						[isSearchable]="true"
+						[isV2Apis]="true"
+						[apiCallV2]="getOutletsLab"
+						[pageConfigV2]="pageConfigLab"
+						[control]="wardFormGroup.controls.lab_outlet"
+						[placeholder]="t('lab_outlet')"
+						class="w-full">
+					</app-select>
+					<app-select
+						[isAsyncData]="true"
+						[label]="t('radiology_outlet')"
+						[isSearchable]="true"
+						[control]="wardFormGroup.controls.radiology_outlet"
+						[isV2Apis]="true"
+						[apiCallV2]="getOutletsRadiology"
+						[pageConfigV2]="pageConfigRadiology"
+						[placeholder]="t('radiology_outlet')"
+						class="w-full">
+					</app-select>
+
+					<div class="bg-accent-100 rounded-xs py-2">
+						<app-input-slide-toggle
+							[labelPosition]="'before'"
+							[control]="wardFormGroup.controls.is_active"
+							[title]="t('active_status')"></app-input-slide-toggle>
+					</div>
+				</div>
+			</section>
+		</section>
+	</ng-template>
+	<ng-template #footer>
+		<ng-container class="border-t border-hr pt-3 pb-3">
+			<app-button [color]="'accent'" (clicked)="close()">
+				<span class="text-accent-500">{{ t("cancel") }}</span>
+			</app-button>
+			<app-button (clicked)="onSubmitWard()">
+				<span>{{ t("save") }}</span>
+			</app-button>
+		</ng-container>
+	</ng-template>
+</ng-container>

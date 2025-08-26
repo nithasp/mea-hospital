@@ -1,0 +1,59 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+	<div class="form-view-drawer mt-4">
+		<span class="col-span-2 font-medium text-primary-900 text-label1">{{ t("ingredient") }}:</span>
+		<section class="col-span-2">
+			<app-generic-table
+				[columns]="valueColumns"
+				[data]="viewModalData.ingredient_list"
+				[elementId]="'lab-result'"
+				[showPaginator]="false"
+				[cellTemplate]="{
+					ingredient_id: ingredientIdCellTemplate,
+					ingredient_name: ingredientNameCellTemplate,
+					nutrition_value: nutritionValueCellTemplate,
+					quantity: quantityCellTemplate,
+					unit: unitCellTemplate,
+					calorie: calorieCellTemplate
+				}">
+			</app-generic-table>
+
+			<ng-template #ingredientIdCellTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex flex-row gap-2 w-1/2 justify-between">
+					<span>{{ row.ingredient_id || 0 }}</span>
+				</div>
+			</ng-template>
+			<ng-template #ingredientNameCellTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex flex-row gap-2 w-1/2 justify-between">
+					<span>{{ row.ingredient_name || 0 }}</span>
+				</div>
+			</ng-template>
+			<ng-template #nutritionValueCellTemplate let-col="colDef" let-index="index" let-row>
+        <span *ngIf="row?.nutrition_value_list">
+          <app-chip-set
+            [isClickable]="false"
+            [size]="'md'"
+            [list]="formatKeyWords(row)"
+            [displayedChipCount]="getChipDisplayCount(row.nutrition_value_list)">
+          </app-chip-set>
+        </span>
+       
+			</ng-template>
+			<ng-template #quantityCellTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex flex-row gap-2 w-1/2 justify-between">
+					<span>{{ row.quantity || 0 }}</span>
+				</div>
+			</ng-template>
+			<ng-template #unitCellTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex flex-row gap-2 w-1/2 justify-between">
+					<span>{{ row.unit.unit_english || 0 }}</span>
+				</div>
+			</ng-template>
+			<ng-template #calorieCellTemplate let-col="colDef" let-index="index" let-row>
+				<div class="flex flex-row gap-2 w-1/2 justify-between">
+					<span>{{ row.calorie || 0 }}</span>
+          <span class="mr-2"> {{ t("kcal") }}  </span>
+				</div>
+			</ng-template>
+		</section>
+	</div>
+</ng-container>

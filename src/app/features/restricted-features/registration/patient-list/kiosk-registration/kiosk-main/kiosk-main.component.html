@@ -1,0 +1,58 @@
+<ng-container *transloco="let t; read: 'kiosk'">
+	<div class="card-top-bar" style="display: flex; align-items: center; justify-content: space-between; height: 80px">
+		<div class="card-cta" style="margin-left: auto">
+			<p>{{ t("Language") }} :</p>
+			<app-button
+				[classRoot]="'btn-text'"
+				[matMenuTriggerFor]="menuLanguage"
+				[size]="'sm'"
+				[variant]="'basic'"
+				color="accent">
+				{{ activeLanguage | isEmpty }}
+				<app-icon [classRoot]="'text-primary-default'" [icon]="'drop-down'" [size]="'xs'"></app-icon>
+			</app-button>
+			<mat-menu #menuLanguage="matMenu">
+				<app-button [variant]="'menuItem'" (click)="onLangChange(TranslationLanguageEnum.ENGLISH)">
+					{{ t("ENGLISH") }}
+				</app-button>
+				<app-button [variant]="'menuItem'" (click)="onLangChange(TranslationLanguageEnum.THAI)">
+					{{ t("THAI") }}
+				</app-button>
+			</mat-menu>
+		</div>
+
+		<div
+			style="
+				position: absolute;
+				left: 50%;
+				transform: translateX(-50%);
+				height: 80px;
+				display: flex;
+				align-items: center;
+			">
+			<img src="assets/images/register-logo.png" alt="Logo" style="max-height: 100%" />
+		</div>
+	</div>
+
+	<div class="flex items-center justify-center h-full">
+		<div [ngSwitch]="currentRoute">
+			<div *ngSwitchCase="routes.GUILD_SLIP">
+				<app-guide-slip-patient (updateRoute)="updateRoute($event)"></app-guide-slip-patient>
+			</div>
+			<div *ngSwitchCase="routes.INFORMATION">
+				<app-information-patient (updateRoute)="updateRoute($event)"></app-information-patient>
+			</div>
+			<div *ngSwitchCase="routes.NOT_FOUND">
+				<app-not-found-patient (updateRoute)="updateRoute($event)"></app-not-found-patient>
+			</div>
+			<div *ngSwitchCase="routes.MAIN">
+				<app-check-patient (updateRoute)="updateRoute($event)"></app-check-patient>
+				<!--				<app-guide-slip-patient (updateRoute)="updateRoute($event)"></app-guide-slip-patient>-->
+			</div>
+			<div *ngSwitchDefault>
+				<app-check-patient (updateRoute)="updateRoute($event)"></app-check-patient>
+			</div>
+		</div>
+	</div>
+	<ng-container></ng-container>
+</ng-container>

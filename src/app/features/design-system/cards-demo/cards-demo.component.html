@@ -1,0 +1,173 @@
+<app-block-info>
+	<div slotBlockTitle>Payment Card</div>
+	<div class="demo-block">
+		<app-block-info-detail [isGrow]="true" [size]="'md'">
+			<div class="flex flex-col space-y-[6px] pr-sm">
+				<app-text-badge [status]="'primary'">
+					<span class="font-bold flex items-center"> <span class="badge-series">1</span>Self Pay </span>
+				</app-text-badge>
+				<span class="text-body3">Self Pay</span>
+			</div>
+			<div slotCardAction>
+				<div class="pl-xs">
+					<app-button [size]="'sm'" [variant]="'icon'">
+						<app-icon [icon]="'drag-horizontal'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+		</app-block-info-detail>
+
+		<app-block-info-detail [isGrow]="true" [size]="'md'">
+			<div class="flex flex-col space-y-[6px] pr-sm">
+				<app-text-badge [status]="'primary'">
+					<span class="font-bold flex items-center"> <span class="badge-series">2</span>C.C.</span>
+				</app-text-badge>
+				<span class="text-body3">PTT Public Company Limited</span>
+			</div>
+			<div slotCardAction>
+				<div class="pl-xs">
+					<app-button [size]="'sm'" [variant]="'icon'">
+						<app-icon [icon]="'drag-horizontal'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+		</app-block-info-detail>
+
+		<app-block-info-detail [isGrow]="true" [size]="'md'">
+			<div class="flex flex-col space-y-[6px] pr-sm">
+				<app-text-badge [status]="'primary'">
+					<span class="font-bold flex items-center"> <span class="badge-series">3</span>Insurance</span>
+				</app-text-badge>
+				<span class="text-body3">Bangkok Life Asssurance</span>
+			</div>
+			<div slotCardAction>
+				<div class="pl-xs">
+					<app-button [size]="'sm'" [variant]="'icon'">
+						<app-icon [icon]="'drag-horizontal'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+		</app-block-info-detail>
+
+		<app-block-info-detail [isGrow]="true" [size]="'md'">
+			<div class="flex flex-col space-y-[6px] pr-sm">
+				<app-text-badge [status]="'primary'">
+					<span class="font-bold flex items-center"> <span class="badge-series">4</span>Employer pays</span>
+				</app-text-badge>
+				<span class="text-body3">Employer A</span>
+			</div>
+			<div slotCardAction>
+				<div class="pl-xs">
+					<app-button [size]="'sm'" [variant]="'icon'">
+						<app-icon [icon]="'drag-horizontal'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+		</app-block-info-detail>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Payment Card Full Size</div>
+	<div class="demo-form">
+		<app-block-info-detail [isGrow]="true" [size]="'md'">
+			<div class="flex flex-col space-y-[6px] pr-sm">
+				<app-text-badge [status]="'primary'">
+					<span class="font-bold flex items-center"> <span class="badge-series">1</span>Self Pay </span>
+				</app-text-badge>
+				<span class="text-body3">Self Pay</span>
+			</div>
+			<div slotCardAction>
+				<div class="pl-xs">
+					<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+						<app-icon [icon]="'more'"></app-icon>
+					</app-button>
+					<app-button [size]="'sm'" [variant]="'icon'">
+						<app-icon [icon]="'drag-horizontal'"></app-icon>
+					</app-button>
+				</div>
+				<mat-menu #menuOptions="matMenu">
+					<app-button [variant]="'menuItem'">
+						<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500 font-semibold">Edit</span>
+					</app-button>
+				</mat-menu>
+			</div>
+		</app-block-info-detail>
+
+		<app-block-info-detail [isGrow]="true" [size]="'md'">
+			<div class="flex flex-col space-y-[6px] pr-sm">
+				<app-text-badge [status]="'primary'">
+					<span class="font-bold flex items-center"> <span class="badge-series">2</span>C.C.</span>
+				</app-text-badge>
+				<span class="text-body3">PTT Public Company Limited</span>
+			</div>
+			<div slotCardAction>
+				<div class="pl-xs">
+					<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+						<app-icon [icon]="'more'"></app-icon>
+					</app-button>
+					<app-button [size]="'sm'" [variant]="'icon'">
+						<app-icon [icon]="'drag-horizontal'"></app-icon>
+					</app-button>
+				</div>
+				<mat-menu #menuOptions="matMenu">
+					<app-button [variant]="'menuItem'">
+						<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500 font-semibold">Edit</span>
+					</app-button>
+				</mat-menu>
+			</div>
+		</app-block-info-detail>
+
+		<app-block-info-detail [isGrow]="true" [size]="'md'">
+			<div class="flex flex-col space-y-[6px] pr-sm">
+				<app-text-badge [status]="'primary'">
+					<span class="font-bold flex items-center"> <span class="badge-series">3</span>Insurance</span>
+				</app-text-badge>
+				<span class="text-body3">Bangkok Life Asssurance</span>
+			</div>
+			<div slotCardAction>
+				<div class="pl-xs">
+					<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+						<app-icon [icon]="'more'"></app-icon>
+					</app-button>
+					<app-button [size]="'sm'" [variant]="'icon'">
+						<app-icon [icon]="'drag-horizontal'"></app-icon>
+					</app-button>
+				</div>
+				<mat-menu #menuOptions="matMenu">
+					<app-button [variant]="'menuItem'">
+						<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500 font-semibold">Edit</span>
+					</app-button>
+				</mat-menu>
+			</div>
+		</app-block-info-detail>
+
+		<app-block-info-detail [isGrow]="true" [size]="'md'">
+			<div class="flex flex-col space-y-[6px] pr-sm">
+				<app-text-badge [status]="'primary'">
+					<span class="font-bold flex items-center"> <span class="badge-series">4</span>Employer pays</span>
+				</app-text-badge>
+				<span class="text-body3">Employer A</span>
+			</div>
+			<div slotCardAction>
+				<div class="pl-xs">
+					<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+						<app-icon [icon]="'more'"></app-icon>
+					</app-button>
+					<app-button [size]="'sm'" [variant]="'icon'">
+						<app-icon [icon]="'drag-horizontal'"></app-icon>
+					</app-button>
+				</div>
+				<mat-menu #menuOptions="matMenu">
+					<app-button [variant]="'menuItem'">
+						<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500 font-semibold">Edit</span>
+					</app-button>
+				</mat-menu>
+			</div>
+		</app-block-info-detail>
+	</div>
+</app-block-info>

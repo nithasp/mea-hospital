@@ -1,0 +1,133 @@
+
+.filter-box {
+	
+	min-height: fit-content;
+	position: relative;
+	padding-bottom: 3rem;
+
+	hr {
+		color: #bdbdbd;
+	}
+
+	a {
+		color: #00a8ff;
+	}
+}
+
+.dropdown-filter,
+.datetime-filter {
+	cursor: pointer;
+	position: absolute;
+	background: #ffffff;
+	height: fit-content;
+	box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1), 0px 4px 6px -2px rgba(0, 0, 0, 0.05);
+	border-radius: 8px;
+	z-index: 103;
+
+	a {
+		color: #00a8ff;
+	}
+}
+
+.dropdown-filter {
+	top: 45px;
+	left: 315px;
+	width: 300px;
+}
+
+.datetime-filter {
+	top: 40px;
+	left: 273px;
+	width: 245px;
+	padding: 0 0.5rem;
+
+	span {
+		display: flex;
+		align-items: center;
+		margin: 0.5rem 0;
+
+		.dateoption {
+			margin-left: 8px;
+		}
+	}
+}
+
+.dateTime-filter-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	border-top: 1px solid #e8e8e8;
+	padding: 0.5rem 0;
+	margin-top: 0.5rem;
+}
+
+.filter-footer {
+	position: absolute;
+	bottom: 7px;
+	left: 20px;
+	width: 260px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+
+  .btn-health-cancel {
+    margin-right: 4px;
+  }
+}
+
+.status-option {
+	padding: 0.75rem 1.25rem 0.25rem;
+}
+
+.checkbox-group {
+	display: grid;
+	align-items: center;
+	margin-top: 0.5rem;
+
+	span {
+		display: flex;
+		align-items: center;
+
+		input {
+			margin-right: 8px;
+			cursor: pointer;
+		}
+
+		label {
+			margin: 0.25rem 0;
+		}
+
+		.checkbox-caption {
+	 
+			width: 100%;
+			padding: 0.25rem 0.65rem;
+			border-radius: 4px;
+
+			 
+		}
+	}
+
+	&.scroll-shadows {
+		max-height: 180px;
+		overflow-x: scroll;
+	}
+}
+
+.truncate {
+	box-sizing: unset;
+	max-width: 250px;
+	display: block;
+	white-space: nowrap;
+	margin: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	float: left;
+	clear: both;
+}
+
+.c-black {
+	color: #262626;
+	padding: 0px 8px;
+	background-color: #f4f4f4;
+	border-radius: 4px;
+}

@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; read: 'corpCatalogMaster'">
+  <ng-container *ngIf="form.controls as controls">
+    <app-input-text [control]="controls.frequency_time_text" [placeholder]="t('ipd_standard_time')"
+      [classField]="'borderless'" [elementId]="'frequency-ipd-standard-time'" [suffixTemplate]="suffixTemplate"
+      [isReadOnly]="true">
+      <ng-template #suffixTemplate>
+        <app-button [color]="'primary'" [size]="'sm'" [variant]="'icon'" [popoverTriggerFor]="notesPopover"
+          [popoverTriggerOn]="'click'" (clicked)="viewNote()">
+          <app-icon [icon]="'time'"></app-icon>
+        </app-button>
+        <app-popover #notesPopover="popover" [fixedWidth]="400" [isPopoverVisible]="isPopoverOpen" [isCustomHTML]="true"
+          [focusTrapAutoCaptureEnabled]="false" [position]="['below', 'center']" [classList]="'popover-radius-xs'"
+          [closeOnBackdropClick]="false">
+          <div class="flex flex-col">
+            <div class="flex flex-col gap-2 p-2 pt-4">
+              <div class="inline-flex justify-between items-center">
+                <app-input-checkbox elementId="rpa" class="px-2" [control]="controls.is_prn" [label]="t('prn')"
+                  (selectionChanged)="isPrnChanges(controls, $event)"></app-input-checkbox>
+                <app-button size="sm" variant="stroked" [isDisabled]="controls.is_prn.value ?? false" (clicked)="onAddFrequencyTime(controls.frequency_time)">
+                  <app-icon [icon]="'plus'"></app-icon>
+                  {{ t("add_more") }}
+                </app-button>
+              </div>
+              <div *ngFor="let controlFrequencyTime of controls.frequency_time.controls; let indexFrequencyTime = index"
+                class="inline-flex gap-4 w-full items-center justify-between">
+                <app-input-time class="{{ controls.frequency_time.controls.length === 1 ? 'mr-[58px]' : '' }} flex-grow"
+                  [control]="controlFrequencyTime" [format]="24" [label]="t('time') + ' : '"
+                  [hoursOnly]="true"
+                  [isDisabled]="controlFrequencyTime.disabled" [isSubscript]="false">
+                </app-input-time>
+                <app-button *ngIf="controls.frequency_time.controls.length > 1" variant="basic"
+                  (clicked)="onDeleteFrequencyTime(controls.frequency_time, indexFrequencyTime)">
+                  <app-icon [icon]="'cross'"></app-icon>
+                </app-button>
+              </div>
+            </div>
+            <div class="py-xs px-md flex flex-row justify-end">
+              <div class="flex flex-row gap-2">
+                <app-button size="sm" [color]="'accent'" (clicked)="closePopover()">
+                  {{ t("Cancel") }}
+                </app-button>
+                <app-button size="sm" (clicked)="onSave()">
+                  {{ t("Apply") }}
+                </app-button>
+              </div>
+            </div>
+          </div>
+        </app-popover>
+      </ng-template>
+    </app-input-text>
+  </ng-container>
+</ng-container>

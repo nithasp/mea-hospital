@@ -1,0 +1,81 @@
+<ng-container *transloco="let t; read: 'corpRadiologyCatalog'">
+	<app-drawer [isDrawerHeader]="false" [classRoot]="'!w-[70%]'" #radiologyItemDrawer [isAutoFocus]="false">
+		<div class="flex h-screen flex-col justify-between" *ngIf="viewModalData && viewModalData.id">
+			<div class="grid place-content-start grid-cols-12">
+				<div class="col-span-2 border-r-2 border-accent-100">
+					<div class="relative h-full">
+						<div>
+							<!--TODO - need to remove height here-->
+							<div class="drawer-header h-[69px]">
+								<div class="drawer-title">
+									<div class="flex items-center gap-xs">
+										<p class="text-h5">{{ t("menu") }}</p>
+									</div>
+								</div>
+							</div>
+							<hr />
+							<div *ngFor="let eachTab of menuTabList; let i = index">
+								<div
+									class="p-2 mx-1 my-2 cursor-pointer"
+                  (click)="updateCurrentTab(i)"
+                  [ngClass]="{'active-menu': i == currentTab}"
+									>
+									{{ eachTab.title | async }}
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-span-10">
+					<div class="drawer-header">
+						<div class="drawer-title">
+							<div class="flex items-center gap-xs">
+								<p *ngIf="currentTab == 0" class="text-h5">{{ t("view_radiology_item") }}</p>
+                <p *ngIf="currentTab == 1" class="text-h5">{{ t("view_pricing") }}</p>
+							</div>
+						</div>
+						<div class="flex items-center">
+							<app-button
+								*ngIf="showEdit"
+								[classRoot]="'mx-2'"
+								type="button"
+								color="accent"
+								(clicked)="actionButtonEvent('edit')">
+								<app-icon [icon]="'edit'"></app-icon>
+								<span>{{ t("edit") }}</span>
+							</app-button>
+							<app-button *ngIf="showDelete" [status]="'error'" (clicked)="actionButtonEvent('delete')" color="accent">
+								<app-icon [icon]="'delete'" [size]="'xl'"></app-icon>
+							</app-button>
+							<app-button (clicked)="toggleDrawer()" color="accent" [variant]="'icon'">
+								<app-icon class="text-muted" [icon]="'cross'" color="accent" [size]="'xl'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+					<div class="border-y border-hr pt-3 pb-3">
+            <ng-container *ngIf="currentTab == 0">
+              <app-radiology-view-basic [actionName]="'item'" [viewModalData]="viewModalData"> </app-radiology-view-basic>
+
+              <hr class="col-span-full gap-primary" />
+
+              <app-radiology-view-modality [viewModalData]="viewModalData"></app-radiology-view-modality>
+
+						  <hr class="col-span-full mt-4" />
+
+						  <app-radiology-view-status [viewModalData]="viewModalData"></app-radiology-view-status>
+					
+              <app-update-at-info-v2
+                [updatedAt]="viewModalData.updated_at"
+                [updatedBy]="viewModalData.updated_by_name"
+                [border]="'border-t'"></app-update-at-info-v2>
+            </ng-container>
+
+            <ng-container *ngIf="currentTab == 1">
+              <app-base-pricing-view [catalogRoute]="getRoute" [itemId]="itemId" [isModuleFrom]="pricingModuleEnum.RADIOLOGY_ITEM"></app-base-pricing-view>
+            </ng-container>
+					</div>
+				</div>
+			</div>
+		</div>
+	</app-drawer>
+</ng-container>

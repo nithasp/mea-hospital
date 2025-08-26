@@ -1,0 +1,13 @@
+<ng-container *transloco="let t; read: 'cms'">
+	<button class="btns btns-defualt filter-button fw-500 bordered" [class.active]="isOpen" (click)="toggleFilter()">
+		{{ t("Filter") }}
+		<span class="badge" [hidden]="count === 0">+{{ count }}</span>
+		<div class="icon-filter">
+			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+				<path
+					d="M3.33333 8.66667H12.6667V7.33333H3.33333M2 4V5.33333H14V4M4.66667 12H11V10.6667H4.66667V12Z"
+					fill="#00A8FF" />
+			</svg>
+		</div>
+	</button>
+</ng-container>

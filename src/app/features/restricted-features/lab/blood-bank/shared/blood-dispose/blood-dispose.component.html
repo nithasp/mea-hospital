@@ -1,0 +1,70 @@
+<section *transloco="let t; read: 'labBloodBank'">
+	<app-dialog
+		[isLoading]="isLoading"
+		[icon]="'delete'"
+		[status]="'error'"
+		[templateContent]="content"
+		[templateFooter]="footer"
+		[title]="t('disposed')">
+	</app-dialog>
+
+	<ng-template class="max-h-none" #content>
+		<form class="border-y border-hr pt-3" [formGroup]="bloodDisposeForm">
+			<div class="grid-form grid-cols-2 gap-form mt-2">
+				<app-select
+					[elementId]="'reason'"
+					[options]="reasonOptions"
+					[isAsyncData]="false"
+					[isRequired]="true"
+					[control]="bloodDisposeForm.controls.disposed_reason"
+					class="col-span-full"
+					[label]="t('reason') + ' :'"
+					[placeholder]="t('reason') + ' :'">
+				</app-select>
+				<app-input-date
+					[elementId]="'disposed-date'"
+					[control]="bloodDisposeForm.controls.disposed_date"
+					[maxDate]="todayDate"
+					[label]="t('disposed_date') + ' :'">
+				</app-input-date>
+				<app-input-text
+					[elementId]="'disposed-time'"
+					[control]="bloodDisposeForm.controls.disposed_time"
+					[label]="t('disposed_time') + ' :'"
+					[type]="'time'"
+					[placeholder]="t('disposed_time')">
+				</app-input-text>
+				<app-input-textarea
+					[rows]="4"
+					[maxLength]="noteMaxChar"
+					[elementId]="'note'"
+					[isLength]="false"
+					[label]="t('note') + ' :'"
+					class="col-span-full"
+					[control]="bloodDisposeForm.controls.disposed_note"
+					[placeholder]="t('enter_note')">
+				</app-input-textarea>
+			</div>
+		</form>
+	</ng-template>
+
+	<ng-template #footer>
+		<div class="flex w-full mb-5 mr-4 justify-between">
+			<div class="text-body3 px-md border-accent-100 flex items-center gap-xxs text-muted py-xs">
+				<span
+					>{{ t("disposed_by") }} :
+					<app-person [data]="currentUser"></app-person>
+				</span>
+			</div>
+			<section class="flex gap-cta">
+				<app-button (clicked)="disposeBloodStock()" [color]="'warn'" [isDisabled]="isLoading">
+					<span>{{ t("disposed") }}</span>
+				</app-button>
+				<app-button (clicked)="onClose()" [color]="'accent'">
+					<app-icon [icon]="'cancel'"></app-icon>
+					<span>{{ t("cancel") }}</span>
+				</app-button>
+			</section>
+		</div>
+	</ng-template>
+</section>

@@ -1,0 +1,119 @@
+<ng-container *transloco="let t; read: 'payerType'">
+	<form [formGroup]="baseInfoFormControl">
+		<span class="font-medium text-primary-900 text-label2">{{ t("basic_info") }}:</span>
+
+		<div class="grid-form grid-cols-2 gap-form mt-6">
+			<app-text-info [title]="t('company_name')">{{ companyName | isEmpty }}</app-text-info>
+
+			<app-input-text
+				[elementId]="'plan_code'"
+				[control]="baseInfoFormControl.controls.plan_code"
+				[label]="t('plan_code') + ':'"
+				[placeholder]="t('plan_code')">
+			</app-input-text>
+
+			<app-input-text
+				[elementId]="'plan_name'"
+				[control]="baseInfoFormControl.controls.plan_name"
+				[label]="t('plan_name') + ':'"
+				[placeholder]="t('plan_name')">
+			</app-input-text>
+
+			<app-input-text
+				[elementId]="'plan_name_local'"
+				[control]="baseInfoFormControl.controls.plan_name_local"
+				[label]="t('plan_name_local') + ':'"
+				[placeholder]="t('plan_name_local')">
+			</app-input-text>
+
+				<app-input-radio
+					[label]="t('price_parameter') + ':'"
+					[control]="baseInfoFormControl.controls.price_parameter"
+					[data]="priceParameterList"
+					[hint]="t('total_billable_calculated_on_price_params')"></app-input-radio>
+
+      <div class="flex justify-between">
+        <app-input-radio
+          [label]="t('reimbursement_model') + ':'"
+          [control]="baseInfoFormControl.controls.reimbursement_model"
+          [data]="reimbursementModelList">
+        </app-input-radio>
+        <app-select
+        [isAsyncData]="false"
+        [label]="t('account_code')"
+        [options]="accountCodeList"
+        [control]="baseInfoFormControl.controls.account_code"
+        [placeholder]="t('account_code')"
+        class="w-1/2">
+      </app-select>
+      </div>
+
+		
+
+			<app-input-textarea
+				[control]="baseInfoFormControl.controls.note"
+				[label]="t('note') + ':'"
+				[rows]="7"
+				[placeholder]="t('enter_note')">
+			</app-input-textarea>
+
+			<app-card-inner [isElevated]="false" [classRoot]="'!bg-accent-100'">
+				<div slotCardTitle class="flex justify-between w-full">
+					<span>{{ t("active_plan_status") }}</span>
+					<div>
+						<app-input-slide-toggle
+							[isChecked]="false"
+							[isDisable]="true"
+							[control]="baseInfoFormControl.controls.is_active"
+							[isToggleGray]="true"
+							[size]="'sm'"
+							(selectionChanged)="onActiveStatusPlanChange()"
+							[elementId]="'active_status_toggle'">
+						</app-input-slide-toggle>
+					</div>
+				</div>
+				<div slotCardContent class="mt-4">
+					<div class="flex">
+						<app-input-radio
+							[isSubscript]="false"
+							[cssClass]="'!bg-white'"
+							[isGrid]="true"
+							[isGridCols]="2"
+							[gridGap]="'sm'"
+							[isDisabled]="!baseInfoFormControl.controls.is_active.value"
+							[isRadioChip]="true"
+							[control]="baseInfoFormControl.controls.is_expiry"
+							[data]="listRadio"
+							(selectionChanged)="onActiveStatusPlanChange()">
+						</app-input-radio>
+					</div>
+					<section class="flex gap-x-sm">
+						<app-input-date
+							[classRoot]="'w-full'"
+							class="!bg-white"
+							[isClearHidden]="true"
+							[control]="baseInfoFormControl.controls.start_date"
+							[elementId]="'start-dt'"
+							[isSubscript]="baseInfoFormControl.controls.start_date.errors ? true : false"
+							[isDisabled]="!baseInfoFormControl.controls.is_active.value"
+							[label]="t('start_date') + ':'"
+							[placeholder]="t('start_date')"
+							[maxDate]="baseInfoFormControl.controls.end_date.value">
+						</app-input-date>
+						<app-input-date
+							*ngIf="baseInfoFormControl.controls.is_expiry.value === 'Y'"
+							[elementId]="'end-dt'"
+							class="!bg-white"
+							[isSubscript]="baseInfoFormControl.controls.end_date.errors ? true : false"
+							[control]="baseInfoFormControl.controls.end_date"
+							[minDate]="baseInfoFormControl.controls.start_date.value || todayDate"
+							[isDisabled]="!baseInfoFormControl.controls.is_active.value"
+							[placeholder]="t('end_date')"
+							[label]="t('end_date') + ':'">
+						</app-input-date>
+					</section>
+				</div>
+			</app-card-inner>
+		</div>
+	</form>
+</ng-container>

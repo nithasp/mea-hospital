@@ -1,0 +1,54 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+  <app-page-layout-base>
+    <app-header slotMainHeader>
+      <span slotHeaderTitle>{{ t("Competitions Management System") }}</span>
+      <div slotHeaderBreadcrumb>
+        <app-breadcrumb [items]="[
+						{ label: t('Health Community'), url: ['..'] },
+						{ label: t('Competitions Management') }
+					]"></app-breadcrumb>
+      </div>
+    </app-header>
+    <app-page>
+      <div class="mb-sm" slotPageSubHeader>
+        <app-tab-links [appearance]="'boxed'" class="inline-flex">
+          <app-tab-link-v2 *ngFor="let item of listTab" [isActive]="activeTab === item.key"
+            (clicked)="handleClickTab(item.key)">
+            <span>{{ t(item.name) }}</span>
+          </app-tab-link-v2>
+        </app-tab-links>
+      </div>
+
+      <app-card [classRoot]="'flex flex-col card-overflow-header'">
+        <div class="employee-info">
+          <app-employee-info [formGroupEmp]="formGroupEmp"></app-employee-info>
+        </div>
+        <div class="tab-content">
+          <app-exercise-information-tab-view
+            *ngIf="activeTab === communityHealthTabEnum.EXERCISE_INFORMATION"
+            [exerciseData]="exerciseData"
+            [surveyData]="surveyData"
+            [happyData]="happyData"
+            ></app-exercise-information-tab-view>
+          <app-health-information-tab-view
+            *ngIf="activeTab === communityHealthTabEnum.HEALTH_INFORMATION"
+            [healthData]="healthData"
+            ></app-health-information-tab-view>
+          <app-redemption-information-tab-view
+            *ngIf="activeTab === communityHealthTabEnum.REDEMPTION_INFORMATION"
+            [redeemRewardData]="redeemRewardData"
+            ></app-redemption-information-tab-view>
+        </div>
+      </app-card>
+
+      <div class="flex justify-between space-x-sm mt-3">
+        <div>
+          <app-button (clicked)="handleClickBack()" type="button" variant="stroked">
+            <app-icon icon="arrow-left"></app-icon>
+            <span>{{ t("Back") }}</span>
+          </app-button>
+        </div>
+      </div>
+    </app-page>
+  </app-page-layout-base>
+</ng-container>

@@ -1,0 +1,365 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="my-2">
+		<ng-container [ngSwitch]="checkHistoryFlag">
+			<ng-container *ngSwitchCase="1">
+				<app-flag
+					*ngIf="notifyFlagVisible"
+					[status]="'yellow'"
+					[icon]="'info'"
+					[title]="t('duplicate_order_same_visit', { item: checkedItemName })"
+					[classTitle]="'text-accent-default'"
+					[isBold]="false"
+					[isClosable]="true"
+					(closeClicked)="notifyFlagVisible = false"></app-flag>
+			</ng-container>
+
+			<ng-container *ngSwitchCase="-1">
+				<app-flag
+					*ngIf="notifyFlagVisible"
+					[status]="'error'"
+					[icon]="'info'"
+					[title]="t('document_attached', { document_name: '' })"
+					[classTitle]="'text-accent-default'"
+					[isBold]="false"></app-flag>
+			</ng-container>
+		</ng-container>
+	</div>
+	<app-individual-order-tables
+    [isMasterPackage] = "isMasterPackage"
+		[requestPrint]="true"
+		[catalogId]="'radiology'"
+		[title]="'radiology'"
+		[titleIcon]="'x-ray-symbol'"
+		[itemsCount]="rowsData.length"
+		[on_behalf]="rowsData"
+		[mode]="mode"
+		[componentFrom]="componentFrom"
+		(addRowClicked)="addRow()"
+		(deleteRowClicked)="deleteRow($event)"
+		(deleteCatalogClicked)="deleteCatalog($event)">
+		<ng-container slotTable>
+			<app-generic-form-table
+				class="mt-2 catalog-form-table"
+				[isLoading]="isLoading"
+				[columns]="columns"
+				[rawData]="formValues"
+				[formData]="rowsData"
+				[showPaginator]="false"
+				[isFullBorder]="true"
+				[rowDisabler]="radiologyDisabler"
+        [isRowSelectable]="isRowSelectable"
+        [isRowClickDisabled]="true"
+				[cellTemplate]="{
+          radiology_id: investigationName,
+          modality_name: valueTemplate,
+          instruction: instructionTemplate,
+          order_id: valueTemplate,
+          order_type: orderTypeTemplate,
+          start_date: startDateTemplate,
+          note: noteTemplate,
+          ordered_by: orderedByTemplate,
+          severity_id: severityTemplate,
+          quantity: quantityTemplate,
+          unit_price: unitPriceTemplate,
+          price: priceTemplate,
+        }"
+        [rowSelectionFormatter]="rowSelectionFormatter"
+        (rowSelectionChanged)="onRowSelectionChanged($event)">
+			</app-generic-form-table>
+		</ng-container>
+	</app-individual-order-tables>
+
+	<ng-template #investigationName let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="isEditMode(row); else viewInvestigationName">
+			<div class="flex items-center gap-x-sm">
+				<ng-container [ngSwitch]="row?.controls?.order_alert?.value">
+					<ng-container *ngSwitchCase="1">
+						<app-icon
+							[icon]="'info'"
+							[mode]="'popover'"
+							[popoverTriggerOn]="'hover'"
+							[message]="t('duplicate_order_tt')"
+							[popoverClass]="'popover-radius-sm popover-dark-bg'"
+							[popoverPrefixIcon]="'status'"
+							[popoverPrefixIconClass]="'text-yellow-default'"
+							class="rounded-full p-1 bg-yellow-100"
+							[classRoot]="'text-yellow-default'"></app-icon>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="-1">
+						<app-icon
+							[icon]="'info'"
+							[mode]="'popover'"
+							[popoverTriggerOn]="'hover'"
+							[message]="t('blocked_order_tt')"
+							[popoverClass]="'popover-radius-sm popover-dark-bg'"
+							[popoverPrefixIcon]="'status'"
+							[popoverPrefixIconClass]="'text-red-default'"
+							class="rounded-full p-1 bg-red-100"
+							[classRoot]="'text-red-default'"></app-icon>
+					</ng-container>
+				</ng-container>
+
+				<app-select
+					[isAsyncData]="true"
+					[control]="row?.controls?.radiology_id"
+					[defaultSelectionValue]="row?.controls?.radiology_id?.value"
+					[isReload]="row?.controls?.is_reload?.value"
+					[excludeSelectedItems]="true"
+					[isEditableSearchTerm]="true"
+					[isV2Apis]="true"
+					[apiCallV2]="radiologyItemApi"
+					[pageConfigV2]="radiologyItemFilter"
+					[isSearchable]="true"
+					[groupBy]="SelectModalityGroupBy"
+					[optionTemplateRef]="optionTemplateRef"
+					[labelTemplateRef]="labelTemplateRef"
+					[label]="t('drug_control')"
+					[classRoot]="'no-floating-placeholder borderless custom-label-auto-height'"
+					[showSideChecked]="true"
+					[isChipVisible]="false"
+					[isSetDefaultValue]="false"
+					[setInitialValueAsDefault]="false"
+					[placeholder]="t('search_investigation')"
+					[isClearable]="mode === 'add'"
+					(selectionChanged)="selectionChanged($event, index)"
+					class="flex-1">
+					<ng-template let-index="index" let-item="data" let-search="search" ng-option-tmp #optionTemplateRef>
+						<div class="flex flex-row items-center justify-between">
+							<span class="w-2/3 truncate">{{ item.value }}</span>
+							<span class="truncate text-primary-500 text-bold">{{ item.data.item_id }}</span>
+						</div>
+					</ng-template>
+
+					<ng-template let-index="index" let-item="data" let-search="search" ng-label-tmp #labelTemplateRef>
+						<div class="flex flex-col">
+							<span class="text-body3">{{ item.value }}</span>
+							<span class="text-primary-500 text-bold text-body4">{{ item?.data?.item_id }}</span>
+						</div>
+					</ng-template>
+				</app-select>
+				<app-chip-set *ngIf="orderOrigin === 'Admit'" class="pr-2" [list]="'Admit'"></app-chip-set>
+			</div>
+		</ng-container>
+
+		<ng-template #viewInvestigationName>
+			<div class="flex flex-col px-3">
+				<span class="text-body3">{{ row.controls.radiology_item_name.value }}</span>
+				<span class="text-primary-500 text-bold text-body4">{{ row.controls.radiology_item_id.value }}</span>
+			</div>
+		</ng-template>
+	</ng-template>
+
+	<ng-template #valueTemplate let-col="colDef" let-index="index" let-row>
+		{{ row?.controls[col.fieldId]?.value | isEmpty }}
+	</ng-template>
+
+	<ng-template #orderedByTemplate let-col="colDef" let-index="index" let-row>
+		{{ row.controls.created_by.value | isEmpty }}
+	</ng-template>
+
+	<ng-template #instructionTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+		<ng-container *ngIf="isEditMode(row); else instructionViewTemplate">
+			<app-editable-table-cell
+				[control]="row?.controls?.instruction"
+				(onBlurEvent)="valueUpdated(index)"></app-editable-table-cell>
+		</ng-container>
+		<ng-template #instructionViewTemplate>
+			{{ row.controls.instruction.value }}
+		</ng-template>
+	</ng-template>
+
+	<ng-template #orderTypeTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container>
+			<app-chip-status
+				[list]="orderTypeList"
+				[size]="'md'"
+				[activeStatusText]="getOrderTypeValue(row.controls.ipd_order_type)"
+				[activeStatus]="orderTypeColor.get(getOrderTypeValue(row.controls.ipd_order_type)) ?? 'success'"
+				(selectionChanged)="changeOrderType($event, index)">
+			</app-chip-status>
+		</ng-container>
+	</ng-template>
+
+	<ng-template #startDateTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container>
+			<ng-container *ngIf="getOrderTypeValue(row.controls.ipd_order_type) === orderTypeEnum.CONTINUE">
+				<div class="flex flex-row gap-2 items-center w-[60%]">
+					<app-input-date
+						[classField]="'input-w-sm'"
+						[elementId]="col.fieldId + index"
+						[control]="row.controls.ipd_start_date"
+						[minDate]="currentDate"
+						[isRequired]="true"
+						[label]="t(' ')">
+					</app-input-date>
+					<h6 class="mb-3 text-accent-500">{{ t("to_smallcase") }}</h6>
+					<app-input-date
+						[classField]="'input-w-sm'"
+						[elementId]="col.fieldId + index"
+						[control]="row.controls.ipd_end_date"
+						[minDate]="currentDate"
+						[isRequired]="true"
+						[label]="t(' ')">
+					</app-input-date>
+				</div>
+			</ng-container>
+			<ng-container
+				*ngIf="
+					getOrderTypeValue(row.controls.ipd_order_type) === orderTypeEnum.ONE_DAY ||
+					getOrderTypeValue(row.controls.ipd_order_type) === orderTypeEnum.STATS
+				">
+				<div class="flex flex-row gap-2 items-center">
+					<app-input-date
+						[classField]="'input-w-sm'"
+						[elementId]="col.fieldId + index"
+						[control]="row.controls.ipd_start_date"
+						[minDate]="currentDate"
+						[isRequired]="true"
+						[label]="t(' ')">
+					</app-input-date>
+					<app-input-time
+						[classField]="'input-w-sm'"
+						[elementId]="col.fieldId + 'time' + index"
+						[label]="t(' ')"
+						[control]="row.controls.ipd_start_time">
+					</app-input-time>
+				</div>
+			</ng-container>
+			<ng-container *ngIf="getOrderTypeValue(row.controls.ipd_order_type) === orderTypeEnum.HOME_MED">
+				{{ "-" }}
+			</ng-container>
+		</ng-container>
+	</ng-template>
+
+	<ng-template #noteTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container>
+			<app-note-popover
+				[control]="row.controls.ipd_note"
+				[isFormBased]="true"
+				[isShortcutRequired]="true"
+				[shortcutEnum]="shortcutEnum.PATIENT_ORDER">
+			</app-note-popover>
+		</ng-container>
+	</ng-template>
+
+	<ng-template #priceTemplate let-col="colDef" let-index="index" let-row>
+		<div class="flex flex-row justify-between">
+			<app-price-info *ngIf="!isMasterPackage"
+        [isMasterPackage] = "isMasterPackage"
+				[patientUuid]="currentPatientVisit.patientIdUlid"
+				[visitUuid]="currentPatientVisit.visitIdUlid"
+				[catalogType]="'Radiology'"
+				[visitOrderType]="visitOrderType"
+				[control]="row.controls.price"
+				[reimbursementPrice]="row.controls.opd_reimbursement_price.value || 0"
+				[selfPay]="row.controls.self_pay.value"
+				[quantity]="1"
+				(selfPayPriceUpdated)="calculateTotalSelfPayPrice($event, index)"
+				[itemPriceControl]="visitOrderType === 'OPD' ? row.controls.item_opd_price : row.controls.item_ipd_price"
+				[itemId]="row.controls.radiology_id.value"
+        [isCustomPrice]="isCustomPrice"></app-price-info>
+
+        <app-price-info *ngIf="isMasterPackage"		
+        [isMasterPackage] = "isMasterPackage"	
+				[catalogType]="'Radiology'"
+				[visitOrderType]="visitOrderType"
+				[control]="row?.controls?.price"
+				[reimbursementPrice]="row?.controls?.opd_reimbursement_price?.value || 0"
+				[selfPay]="row?.controls?.self_pay?.value"
+				[quantity]="row?.controls?.radiology_item_quantity?.value"
+        [unitPrice]="row?.controls?.radiology_item_unit_price?.value"
+				(selfPayPriceUpdated)="calculateTotalSelfPayPrice($event, index)"
+				[itemPriceControl]="visitOrderType === 'OPD' ? row.controls.item_opd_price : row.controls.item_ipd_price"
+				[itemId]="row.controls.radiology_id.value"
+        [isCustomPrice]="isCustomPrice"></app-price-info>
+
+      <div class="grid grid-cols-2" *ngIf="isMasterPackage">
+        	<app-icon (clicked)="deleteRow(index)" [icon]="'cross'" [classRoot]="'text-primary-default cursor-pointer'"></app-icon>
+      </div>
+
+			<div class="grid grid-cols-2" *ngIf="!isViewOnly && !isMasterPackage">
+				<ng-container [ngSwitch]="row?.controls?.order_item_status?.value">
+					<ng-container *ngSwitchCase="patientOrderStatus.PENDING">
+						<app-icon [icon]="'order-pending-filled'" [classRoot]="'text-yellow-default'"></app-icon>
+						<app-delete-patient-order
+							*ngIf="isEditMode(row)"
+							[mode]="mode"
+							[orderItemId]="row.controls.order_item_id.value"
+							[module]="'radiology'"
+              [medicalPackageItemId]="row?.controls?.medical_package_item_id?.value"
+              [medicalPackageType]="MedicalOrderTypeEnum.MEDICAL_ORDER_TYPE_RADIOLOGY"
+							(deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="patientOrderStatus.CONFIRMED">
+						<app-icon class="col-span-full" [icon]="'check-circle'" [classRoot]="'text-cyan-default'"></app-icon>
+					</ng-container>
+
+					<ng-container *ngSwitchCase="patientOrderStatus.CANCELLED">
+						<app-button
+							[tooltip]="row?.controls?.cancel_reason?.value"
+							class="col-span-full !pointer-events-auto"
+							[variant]="'icon'"
+							[status]="'error'"
+							[size]="'sm'">
+							<app-icon [icon]="'info'" [size]="'sm'"></app-icon>
+						</app-button>
+					</ng-container>
+
+					<ng-container *ngSwitchDefault>
+						<app-delete-patient-order
+							*ngIf="mode === 'edit' || rowsData.length > 1"
+							[mode]="mode"
+							[orderItemId]="row?.controls?.order_item_id?.value"
+							[module]="'radiology'"
+              [medicalPackageItemId]="row?.controls?.medical_package_item_id?.value"
+              [medicalPackageType]="MedicalOrderTypeEnum.MEDICAL_ORDER_TYPE_RADIOLOGY"
+							(deleteTriggered)="deleteRow(index, row.controls.order_item_id.value)"></app-delete-patient-order>
+					</ng-container>
+				</ng-container>
+			</div>
+		</div>
+	</ng-template>
+
+  <ng-template #quantityTemplate let-col="colDef" let-index="index" let-row let-isEditing="false">
+    <app-editable-table-cell      
+    [control]="row.controls.radiology_item_quantity"
+    [inputType]="'number'"
+    (updateClicked)="valueUpdated(index)"
+    (valueChanged)="onQuantityValueChanged(index)">
+  </app-editable-table-cell>   
+  </ng-template>
+
+  <ng-template #unitPriceTemplate let-col="colDef" let-index="index" let-row>
+    {{ row?.controls?.radiology_item_unit_price?.value | formatPrice }}
+  </ng-template>
+
+	<ng-template #severityTemplate let-col="colDef" let-index="index" let-row>
+		<ng-container *ngIf="isEditMode(row); else severityViewTemplate">
+			<ng-container *ngIf="!!severityList.length">
+				<app-chip-status
+					[list]="severityList"
+					[size]="'md'"
+					[activeStatusText]="getActiveSeverity(row.controls.severity_id.value).value"
+					[activeStatus]="getActiveSeverity(row.controls.severity_id.value).status ?? 'success'"
+					[activeStatusIconShow]="true"
+					[activeStatusIcon]="getActiveSeverity(row.controls.severity_id.value).iconPrefix ?? 'priority-normal'"
+					(selectionChanged)="changeSeverity($event, index)">
+				</app-chip-status>
+			</ng-container>
+		</ng-container>
+
+		<ng-template #severityViewTemplate>
+			<app-chip-status
+				[size]="'md'"
+				[isClickable]="false"
+				[activeStatusText]="getActiveSeverity(row.controls?.severity_id?.value)?.value ?? 0"
+				[activeStatus]="getActiveSeverity(row.controls?.severity_id?.value)?.status ?? 'success'"
+				[activeStatusIconShow]="true"
+				[activeStatusIcon]="getActiveSeverity(row.controls?.severity_id?.value)?.iconPrefix ?? 'priority-normal'"
+				(selectionChanged)="changeSeverity($event, index)">
+			</app-chip-status>
+		</ng-template>
+	</ng-template>
+</ng-container>

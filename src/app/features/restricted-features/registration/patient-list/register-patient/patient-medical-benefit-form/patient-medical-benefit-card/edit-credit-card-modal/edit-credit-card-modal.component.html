@@ -1,0 +1,48 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-modal [templateHeader]="header" [isDefaultHeaderVisible]="false" [templateFooter]="footer">
+		<ng-template #header>
+			<div class="p-sm flex items-center justify-between border-b border-hr">
+				<div class="text-primary-900 text-body1 font-semibold">{{ t("Edit Credit Card") }}</div>
+				<div>
+					<app-button [status]="'white'" [size]="'sm'" (clicked)="onClose()">
+						<app-icon [icon]="'cross'" [classRoot]="'text-accent-default'"></app-icon>
+					</app-button>
+				</div>
+			</div>
+		</ng-template>
+		<ng-template #footer>
+			<div class="pt-sm pb-base flex items-center justify-end border-t border-hr grow gap-x-sm">
+				<app-button [variant]="'stroked'" (clicked)="onClose()">
+					<app-icon [icon]="'cancel'" [classRoot]="'text-primary-default'"></app-icon>
+					<span class="text-accent-default">{{ t("Cancel") }}</span>
+				</app-button>
+				<app-button [variant]="'flat'" [color]="'primary'" (clicked)="onSave()">
+					<app-icon [icon]="'add-new'" [classRoot]="'text-primary-contrast'"></app-icon>
+					<span class="text-primary-contrast">{{ t("Save") }}</span>
+				</app-button>
+			</div>
+		</ng-template>
+		<div class="grid grid-cols-2 gap-form">
+			<app-input-text
+				[maskPattern]="'0000 0000 0000 0000'"
+				class="col-span-2"
+				[label]="t('Credit Card Number')"
+				[isCustomValidator]="false"
+				[errorMinLength]="t('Please enter more than 8 digit Credit Card Number')"
+				[errorMaxLength]="t('Please enter less than 16 digit Credit Card Number')"
+				[control]="cardDetailForm.controls.cardNumber"></app-input-text>
+			<app-input-text
+				[maskPattern]="'00/00'"
+				[label]="t('Expiry Date')"
+				[errorPattern]="t('Invalid Expiry Date')"
+				[control]="cardDetailForm.controls.expiry"></app-input-text>
+			<app-input-text
+				[label]="t('CVV')"
+				[control]="cardDetailForm.controls.cvv"
+				[maxLength]="3"
+				[errorMinLength]="t('Please enter 3 digit CVV')"
+				[errorPattern]="t('Please enter digit only')"
+				type="text"></app-input-text>
+		</div>
+	</app-modal>
+</ng-container>

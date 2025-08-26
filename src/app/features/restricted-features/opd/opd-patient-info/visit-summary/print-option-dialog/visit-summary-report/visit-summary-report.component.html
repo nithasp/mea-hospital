@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en" *transloco="let t; read: 'registration'">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Document</title>
+	</head>
+	<style>
+		@page {
+			margin: 5mm;
+		}
+
+		.table-footer-space {
+			height: 5px;
+		}
+
+		@media print {
+			thead {
+				display: table-header-group;
+			}
+
+			tfoot {
+				display: table-footer-group;
+			}
+
+			body {
+				margin: 0;
+			}
+
+			.page-header,
+			.page-header-space {
+				height: 242px;
+			}
+
+			.page-header {
+				position: fixed;
+				top: 0;
+				width: 100%;
+			}
+
+			.page-footer {
+				position: fixed;
+				bottom: 0;
+				width: 100%;
+				background: #fff;
+			}
+
+			.page-footer {
+				height: 50px;
+			}
+
+			.page-footer-space {
+				height: 30px;
+			}
+
+			.table-footer-space {
+				height: 5px;
+			}
+
+			.display-table-header-group {
+				display: table-header-group;
+			}
+
+			.page-break {
+				page-break-after: always;
+			}
+		}
+	</style>
+	<body style="background-color: #ffff; color: #262626">
+		<div>
+			<span style="font-family: 'IBM Plex Sans Thai', sans-serif">
+				<!-- Header Block -->
+				<div class="page-header">
+					<table cellpadding="3" style="border-collapse: collapse; width: 100%; padding: 0; table-layout: fixed">
+						<tbody>
+							<tr>
+								<td>
+									<div
+										class=""
+										style="padding: 0 10px; align-items: center; justify-content: space-between; display: flex">
+										<div class="" style="flex-grow: 1">
+											<div style="font-size: 12px">
+												<span class="" style="font-weight: 700"> Ratchaphruek Hospital </span>
+											</div>
+											<div style="padding: 2px 0; font-size: 9.5px" class="">
+												<div style="display: flex; gap: 2px">
+													<span>+66 43 333 555 </span>
+													<span> &#x2022; info&#64;rph.co.th </span>
+												</div>
+											</div>
+											<div style="padding: 2px 0; font-size: 9.5px" class="">
+												<span
+													>456 หมู่ที่ 14 Mittraphap Rd, Nai Mueang, Mueang Khon Kaen District, Khon Kaen 40000,
+													Thailand</span
+												>
+											</div>
+										</div>
+										<div class="" style="text-align: right">
+											<!-- <img alt="" height="70"
+                         src="https://dev.alyssa.global/assets/images/hospitals/pat-rangsit-hospital.png" /> -->
+											<img alt="124" height="42" src="/assets/images/hospital-logo-placeholder.png" />
+										</div>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<td>
+									<div style="overflow: hidden; margin-top: 5px">
+										<table
+											cellpadding="1"
+											style="border-collapse: collapse; width: 100%; padding: 0; table-layout: fixed">
+											<thead>
+												<tr
+													style="border-bottom: 2px solid rgba(0, 0, 0, 0.5); border-top: 1px solid rgba(0, 0, 0, 0.5)">
+													<th align="left" style="padding: 14px; width: 400px; font-size: 20px" colspan="4">
+														<strong>Visit Summary (28-07-2023)</strong>
+													</th>
+													<th align="right" style="text-align: right">
+														<div style="display: flex; justify-content: end"></div>
+													</th>
+												</tr>
+											</thead>
+											<tbody class="" style="background-color: #f4f4f4">
+												<tr style="border-bottom: 1px solid #c3c3c3">
+													<td colspan="5">
+														<table style="width: 100%">
+															<tbody>
+																<tr>
+																	<td style="padding: 6px 0px">
+																		<div style="align-items: center; justify-content: space-between; display: flex">
+																			<div class="" style="flex-basis: 50%; border-right: 1px solid #bdbdbd">
+																				<div class="" style="align-items: center; display: flex">
+																					<div style="padding-left: 10px">
+																						<div
+																							class="profile-pic-wrapper"
+																							style="
+																								height: 50px;
+																								width: 50px;
+																								overflow: hidden;
+																								border: 1px solid #c3c3c3;
+																							">
+																							<img
+																								src="/assets/images/user-profile.png"
+																								alt="user-profile"
+																								style="height: 100%; width: 100%" />
+																						</div>
+																					</div>
+																					<div class="" style="flex-grow: 1">
+																						<div class="" style="padding: 0 10px">
+																							<div
+																								class=""
+																								style="justify-content: space-between; font-size: 12px; display: flex">
+																								<span class="" style="font-weight: 700; flex-basis: 100%">
+																									Miss. Marvin Othong Saum
+																								</span>
+																							</div>
+																						</div>
+																						<div class="" style="padding: 0 10px; font-size: 9.5px">
+																							<div
+																								class=""
+																								style="padding: 0px 0; justify-content: space-between; display: flex">
+																								<span class="" style="flex-basis: 50%">Patient ID</span>
+																								<span
+																									class=""
+																									style="text-align: right; font-weight: 500; flex-basis: 50%">
+																									23-20121
+																								</span>
+																							</div>
+																						</div>
+																						<div class="" style="padding: 0 10px; font-size: 9.5px">
+																							<div
+																								class=""
+																								style="padding: 0px 0; justify-content: space-between; display: flex">
+																								<span class="" style="flex-basis: 50%">Age / Date of Birth</span>
+																								<span
+																									class=""
+																									style="text-align: right; font-weight: 500; flex-basis: 50%">
+																									<span style="display: flex; justify-content: end; gap: 5px">
+																										23 y (03-03-2000)
+																									</span>
+																								</span>
+																							</div>
+																						</div>
+																						<div class="" style="padding: 0 10px; font-size: 9.5px">
+																							<div
+																								class=""
+																								style="padding: 0px 0; justify-content: space-between; display: flex">
+																								<span class="" style="flex-basis: 50%">Visit Date & Time</span>
+																								<span
+																									class=""
+																									style="text-align: right; font-weight: 500; flex-basis: 50%">
+																									28-07-2023, 11:45
+																								</span>
+																							</div>
+																						</div>
+																						<div class="" style="padding: 0 10px; font-size: 9.5px">
+																							<div
+																								class=""
+																								style="padding: 0px 0; justify-content: space-between; display: flex">
+																								<span class="" style="flex-basis: 50%">Drug Allergy</span>
+																								<span
+																									class=""
+																									style="text-align: right; font-weight: 500; flex-basis: 50%">
+																									more detail
+																								</span>
+																							</div>
+																						</div>
+																					</div>
+																				</div>
+																			</div>
+																			<div class="" style="padding: 0 10px; flex-basis: 50%; font-size: 9.5px">
+																				<div
+																					class=""
+																					style="padding: 0px 0; justify-content: space-between; display: flex">
+																					<span class="" style="flex-basis: 50%">Visit no.</span>
+																					<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%">
+																						V00426289
+																					</span>
+																				</div>
+																				<div
+																					class=""
+																					style="padding: 0px 0; justify-content: space-between; display: flex">
+																					<span class="" style="flex-basis: 50%">Department</span>
+																					<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%">
+																						Department Name
+																					</span>
+																				</div>
+																				<div
+																					class=""
+																					style="padding: 0px 0; justify-content: space-between; display: flex">
+																					<span class="" style="flex-basis: 50%">Doctor</span>
+																					<span class="" style="text-align: right; font-weight: 500; flex-basis: 50%">
+																						Oliver De Vries
+																					</span>
+																				</div>
+																			</div>
+																		</div>
+																	</td>
+																</tr>
+															</tbody>
+														</table>
+													</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<!-- Patient info Block -->
+				<!-- <table style="width: 100%">
+				<thead>
+					<tr>
+						<td>
+							<div class="page-header-space"></div>
+						</td>
+					</tr>
+				</thead>
+				<tbody>
+
+				</tbody>
+			</table> -->
+
+				<table style="width: 100%" cellpadding="0">
+					<thead>
+						<tr>
+							<td>
+								<div class="page-header-space"></div>
+							</td>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td style="page-break-inside: auto; padding: 0 3px">
+								<!-- Vital Sign -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Vital Sign :
+											</td>
+										</tr>
+										<tr>
+											<td style="padding: 10px 12px">
+												<table style="width: 100%; border-collapse: collapse">
+													<thead>
+														<tr style="font-size: 9.5px; background-color: #f4f4f4">
+															<th style="padding: 4px; text-align: left; font-weight: 500">Date & Time</th>
+															<th style="padding: 4px; text-align: left; font-weight: 500; white-space: nowrap">
+																BP(mm Hg)
+															</th>
+															<th style="padding: 4px; text-align: left; font-weight: 500">Temp(°c)</th>
+															<th style="padding: 4px; text-align: left; font-weight: 500">PR(bpm)</th>
+															<th style="padding: 4px; text-align: left; font-weight: 500">RR/min</th>
+															<th style="padding: 4px; text-align: left; font-weight: 500; white-space: nowrap">
+																O2 Sat(%)
+															</th>
+															<th style="padding: 4px; text-align: left; font-weight: 500">Height(CM.)</th>
+															<th style="padding: 4px; text-align: left; font-weight: 500">Weight(kg.)</th>
+															<th style="padding: 4px; text-align: left; font-weight: 500">BMI</th>
+															<th style="padding: 4px; text-align: left; font-weight: 500">BSA</th>
+															<th style="padding: 4px; text-align: left; font-weight: 500">Note</th>
+														</tr>
+													</thead>
+													<tbody>
+														<tr style="font-size: 9.5px; font-weight: 400; border-bottom: 1px solid #ebebeb">
+															<td style="padding: 8px 4px; text-align: left; white-space: nowrap">26-05-2023 11:52</td>
+															<td style="padding: 8px 4px; text-align: left">111/99</td>
+															<td style="padding: 8px 4px; text-align: left">36</td>
+															<td style="padding: 8px 4px; text-align: left">88</td>
+															<td style="padding: 8px 4px; text-align: left">12</td>
+															<td style="padding: 8px 4px; text-align: left">99</td>
+															<td style="padding: 8px 4px; text-align: left">170</td>
+															<td style="padding: 8px 4px; text-align: left">40</td>
+															<td style="padding: 8px 4px; text-align: left">20.41</td>
+															<td style="padding: 8px 4px; text-align: left">-</td>
+															<td style="padding: 8px 4px; text-align: left">VitalSignsNote</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<!-- Nurse Note -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Nurse Note :
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<table style="width: 100%">
+													<tbody>
+														<tr>
+															<td style="padding: 6px 10px; font-size: 9.5px">
+																<span> Swelling Tongue and diffulculty breathing </span>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<!-- Cheif Complaint -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Chief Complaint
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<table style="width: 100%">
+													<tbody>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="font-weight: 500">18/06/2023 15:10 #1 By : Doctor Oliver De Vries</div>
+																<div>
+																	A design system for enterprise-level products. Create an efficient and enjoyable work
+																	experience.
+																</div>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<!-- Present Illness -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Present Illness
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<table style="width: 100%">
+													<tbody>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="font-weight: 500">18/06/2023 15:10 #1 By : Doctor Oliver De Vries</div>
+																<div>
+																	A design system for enterprise-level products. Create an efficient and enjoyable work
+																	experience.
+																</div>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<!-- Physical Examination -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Physical Examination
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<table style="width: 100%">
+													<tbody>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="font-weight: 500">Titlename : LoremLoremLorem</div>
+																<div>
+																	A design system for enterprise-level products. Create an efficient and enjoyable work
+																	experience.
+																</div>
+															</td>
+														</tr>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	gap: 10px;
+																	flex-wrap: wrap;
+																	align-items: center;
+																	justify-content: center;
+																">
+																<div style="height: 200px; width: 142px">
+																	<img
+																		src="/assets/images/dummy-physical-examination.jpg"
+																		alt="user-profile"
+																		style="height: 100%; width: 100%" />
+																</div>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<!-- Systematic Review -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Systematic Review
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<table style="width: 100%">
+													<tbody>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="font-weight: 500">Physical health check</div>
+															</td>
+														</tr>
+														<tr>
+															<td style="padding: 0px 6px 6px 6px">
+																<table style="width: 100%">
+																	<tbody>
+																		<tr style="font-size: 9.5px">
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'minus'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'minus'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'minus'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																		</tr>
+																		<tr style="font-size: 9.5px">
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'minus'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'minus'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'check-light'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																		</tr>
+																		<tr style="font-size: 9.5px">
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'check-light'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'check-light'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'check-light'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																		</tr>
+																		<tr style="font-size: 9.5px">
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'check-light'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'check-light'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'check-light'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																		</tr>
+																		<tr style="font-size: 9.5px">
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'minus'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'minus'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'minus'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																		</tr>
+																		<tr style="font-size: 9.5px">
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'check-light'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'check-light'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																			<td>
+																				<div style="display: flex; align-items: center; gap: 8px">
+																					<app-icon [icon]="'minus'"></app-icon>
+																					<span>Lorem Ipsum is simply dummy</span>
+																				</div>
+																			</td>
+																		</tr>
+																	</tbody>
+																</table>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<!-- Diagnosis -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Diagnosis
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<table style="width: 100%">
+													<tbody>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="display: flex; align-items: center; gap: 8px">
+																	<span
+																		style="
+																			display: inline-block;
+																			background-color: #f4f4f4;
+																			padding: 1px 4px;
+																			border-radius: 2px;
+																		"
+																		>ICD10</span
+																	>
+																	<span style="font-weight: 500">Principal Diagnosis</span>
+																</div>
+																<div style="display: flex; align-items: center; gap: 8px">
+																	<span style="font-weight: 500">A006 :</span>
+																	<span>Amoebiasis Note DiagnosisNoteDiagnosisNote ...</span>
+																</div>
+															</td>
+														</tr>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="display: flex; align-items: center; gap: 8px">
+																	<span
+																		style="
+																			display: inline-block;
+																			background-color: #f4f4f4;
+																			padding: 1px 4px;
+																			border-radius: 2px;
+																		"
+																		>ICD10</span
+																	>
+																	<span style="font-weight: 500">Complications</span>
+																</div>
+																<div style="display: flex; align-items: center; gap: 8px">
+																	<span style="font-weight: 500">A064 :</span>
+																	<span>Amoebic liver abscess</span>
+																</div>
+															</td>
+														</tr>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="display: flex; align-items: center; gap: 8px">
+																	<span
+																		style="
+																			display: inline-block;
+																			background-color: #f4f4f4;
+																			padding: 1px 4px;
+																			border-radius: 2px;
+																		"
+																		>ICD10</span
+																	>
+																	<span style="font-weight: 500">Chronic Disease</span>
+																</div>
+																<div style="display: flex; align-items: center; gap: 8px">
+																	<span style="font-weight: 500">E120 :</span>
+																	<span>Malnutrition-related diabetes mellitus at with coma</span>
+																</div>
+															</td>
+														</tr>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="display: flex; align-items: center; gap: 8px">
+																	<span
+																		style="
+																			display: inline-block;
+																			background-color: #f4f4f4;
+																			padding: 1px 4px;
+																			border-radius: 2px;
+																		"
+																		>ICD10</span
+																	>
+																	<span style="font-weight: 500">External Cause(s) of Injury</span>
+																</div>
+																<div style="display: flex; align-items: center; gap: 8px">
+																	<span style="font-weight: 500">E120 :</span>
+																	<span>Malnutrition-related diabetes mellitus at with coma</span>
+																</div>
+															</td>
+														</tr>
+														<tr>
+															<td style="padding: 6px 10px; font-size: 9.5px">
+																A design system for enterprise-level products design system for enterprise-level
+																products. Create an efficient and enjoyable work experience.
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<!-- Doctor Note -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Doctor Note
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<table style="width: 100%">
+													<tbody>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="font-weight: 500">18/06/2023 15:10 By : Doctor Oliver De Vries</div>
+																<div>
+																	A design system for enterprise-level products design system for enterprise-level
+																	products. Create an efficient and enjoyable work experience.
+																</div>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<!-- Medication : 2 -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Medication : 2
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<table style="width: 100%">
+													<tbody>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="font-weight: 500">18/06/2023 15:10 By : Doctor Oliver De Vries</div>
+																<div>
+																	Note : Note for medication orders Note for medication orders Note for medication
+																	orders
+																</div>
+															</td>
+														</tr>
+														<tr>
+															<td style="padding: 10px 12px">
+																<table style="width: 100%; border-collapse: collapse">
+																	<thead>
+																		<tr style="font-size: 9.5px; background-color: #f4f4f4">
+																			<th style="padding: 4px; font-weight: 500; text-align: left; width: 35%">
+																				Medication Name
+																			</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left">Usage Template</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left">
+																				Dur / Qty / Pharmacy Outlet
+																			</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left; width: 75px">
+																				Price
+																			</th>
+																		</tr>
+																	</thead>
+																	<tbody>
+																		<tr style="font-size: 9.5px; font-weight: 400; border-bottom: 1px solid #ebebeb">
+																			<td style="padding: 4px; text-align: left">
+																				<div style="display: flex; align-items: center; justify-content: space-between">
+																					<div>
+																						<span>Paracab-paracetamol</span> <br />
+																						<span>(500mg)Tab</span>
+																					</div>
+																					<div></div>
+																				</div>
+																			</td>
+																			<td style="padding: 4px; text-align: left">
+																				กิน 1 เม็ด ทุก 4-6 ชั่วโมง เมื่อมีอาการ
+																			</td>
+																			<td style="padding: 4px; text-align: left">5 Days / 30 Tabs / Outlet: 105</td>
+																			<td style="padding: 4px; text-align: left">฿450.00</td>
+																		</tr>
+																		<tr style="font-size: 9.5px; font-weight: 400; border-bottom: 1px solid #ebebeb">
+																			<td style="padding: 4px; text-align: left">
+																				<div style="display: flex; align-items: center; justify-content: space-between">
+																					<div>
+																						<span>Paracab-paracetamol</span> <br />
+																						<span>(500mg)Tab</span>
+																					</div>
+																					<div
+																						style="
+																							display: flex;
+																							align-items: center;
+																							gap: 2px;
+																							background-color: #ebebeb;
+																							padding: 1px 4px;
+																							border-radius: 2px;
+																						">
+																						<img
+																							src="/assets/images/priority-high.svg"
+																							alt=""
+																							height="10px"
+																							width="10px" />
+																						<span>Stats</span>
+																					</div>
+																				</div>
+																			</td>
+																			<td style="padding: 4px; text-align: left">
+																				กิน 1 เม็ด ทุก 4-6 ชั่วโมง เมื่อมีอาการ
+																			</td>
+																			<td style="padding: 4px; text-align: left">5 Days / 30 Tabs / Outlet: 105</td>
+																			<td style="padding: 4px; text-align: left">฿450.00</td>
+																		</tr>
+																	</tbody>
+																</table>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<!-- Medication : 1 -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Medication : 1
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<table style="width: 100%">
+													<tbody>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="font-weight: 500">18/06/2023 15:10 By : Doctor Oliver De Vries</div>
+																<div>
+																	Note : Note for medication orders Note for medication orders Note for medication
+																	orders
+																</div>
+															</td>
+														</tr>
+														<tr>
+															<td style="padding: 10px 12px">
+																<table style="width: 100%; border-collapse: collapse">
+																	<thead>
+																		<tr style="font-size: 9.5px; background-color: #f4f4f4">
+																			<th style="padding: 4px; font-weight: 500; text-align: left; width: 35%">
+																				Medical Package Name
+																			</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left; width: 50px">
+																				OPD Visit
+																			</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left">Package Items</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left; width: 100px">
+																				Package ID
+																			</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left; width: 75px">
+																				Price
+																			</th>
+																		</tr>
+																	</thead>
+																	<tbody>
+																		<tr style="font-size: 9.5px; font-weight: 400; border-bottom: 1px solid #ebebeb">
+																			<td style="padding: 4px; text-align: left">HDmall ผู้มีภาวะมีบุตรยาก</td>
+																			<td style="padding: 4px; text-align: left">1/8</td>
+																			<td style="padding: 4px; text-align: left">10 Lab items +3 more types</td>
+																			<td style="padding: 4px; text-align: left">ONPRO66013</td>
+																			<td style="padding: 4px; text-align: left">฿450.00</td>
+																		</tr>
+																	</tbody>
+																</table>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<!-- Radiology : 1 -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Radiology : 1
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<table style="width: 100%">
+													<tbody>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="font-weight: 500">18/06/2023 15:10 By : Doctor Oliver De Vries</div>
+																<div>Note : -</div>
+															</td>
+														</tr>
+														<tr>
+															<td style="padding: 10px 12px">
+																<table style="width: 100%; border-collapse: collapse">
+																	<thead>
+																		<tr style="font-size: 9.5px; background-color: #f4f4f4">
+																			<th style="padding: 4px; font-weight: 500; text-align: left">
+																				Modality / Body Part
+																			</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left">Order No.</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left; width: 80px">
+																				Priority Status
+																			</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left; width: 35%">
+																				Instruction
+																			</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left; width: 75px">
+																				Price
+																			</th>
+																		</tr>
+																	</thead>
+																	<tbody>
+																		<tr style="font-size: 9.5px; font-weight: 400; border-bottom: 1px solid #ebebeb">
+																			<td style="padding: 4px; text-align: left">MRI abdomen</td>
+																			<td style="padding: 4px; text-align: left">95025412</td>
+																			<td style="padding: 4px; text-align: left">
+																				<div
+																					style="
+																						display: inline-flex;
+																						align-items: center;
+																						gap: 2px;
+																						background-color: #ebebeb;
+																						padding: 1px 4px;
+																						border-radius: 2px;
+																					">
+																					<img
+																						src="/assets/images/priority-normal.svg"
+																						alt=""
+																						height="10px"
+																						width="10px" />
+																					<span>Normal</span>
+																				</div>
+																			</td>
+																			<td style="padding: 4px; text-align: left">Specific Instruction for using MRI</td>
+																			<td style="padding: 4px; text-align: left">฿4,500.00</td>
+																		</tr>
+																	</tbody>
+																</table>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<!-- Lab : 1 -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Lab : 1
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<table style="width: 100%">
+													<tbody>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="font-weight: 500">18/06/2023 15:10 By : Doctor Oliver De Vries</div>
+																<div>Note : -</div>
+															</td>
+														</tr>
+														<tr>
+															<td style="padding: 10px 12px">
+																<table style="width: 100%; border-collapse: collapse">
+																	<thead>
+																		<tr style="font-size: 9.5px; background-color: #f4f4f4">
+																			<th style="padding: 4px; font-weight: 500; text-align: left">
+																				Investigation Name
+																			</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left">Order No.</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left; width: 80px">
+																				Priority Status
+																			</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left">Item Name</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left">Instruction</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left; width: 75px">
+																				Price
+																			</th>
+																		</tr>
+																	</thead>
+																	<tbody>
+																		<tr style="font-size: 9.5px; font-weight: 400; border-bottom: 1px solid #ebebeb">
+																			<td style="padding: 4px; text-align: left">CBC</td>
+																			<td style="padding: 4px; text-align: left">95025412</td>
+																			<td style="padding: 4px; text-align: left">
+																				<div
+																					style="
+																						display: inline-flex;
+																						align-items: center;
+																						gap: 2px;
+																						background-color: #ebebeb;
+																						padding: 1px 4px;
+																						border-radius: 2px;
+																					">
+																					<img
+																						src="/assets/images/priority-normal.svg"
+																						alt=""
+																						height="10px"
+																						width="10px" />
+																					<span>Normal</span>
+																				</div>
+																			</td>
+																			<td style="padding: 4px; text-align: left">
+																				Cholesteral Triglyceride HDL-c LD...
+																			</td>
+																			<td style="padding: 4px; text-align: left">Specific Instruction for CBC</td>
+																			<td style="padding: 4px; text-align: left">฿4,500.00</td>
+																		</tr>
+																	</tbody>
+																</table>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+								<!-- Blood : 1 -->
+								<table style="width: 100%; page-break-inside: avoid">
+									<tbody>
+										<tr>
+											<td
+												style="padding: 3px 10px; font-size: 12px; font-weight: 600; background-color: #ebebeb"
+												class="bg-gray-dark">
+												Blood : 1
+											</td>
+										</tr>
+										<tr>
+											<td>
+												<table style="width: 100%">
+													<tbody>
+														<tr>
+															<td
+																style="
+																	display: flex;
+																	flex-direction: column;
+																	gap: 6px;
+																	padding: 6px 10px;
+																	font-size: 9.5px;
+																">
+																<div style="font-weight: 500">18/06/2023 15:10 By : Doctor Oliver De Vries</div>
+																<div>Note : -</div>
+															</td>
+														</tr>
+														<tr>
+															<td style="padding: 10px 12px">
+																<table style="width: 100%; border-collapse: collapse">
+																	<thead>
+																		<tr style="font-size: 9.5px; background-color: #f4f4f4">
+																			<th style="padding: 4px; font-weight: 500; text-align: left">Item Name</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left">Qty</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left">Blood Group</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left">Rh(D) Group</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left">Priority Status</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left">Test List</th>
+																			<th style="padding: 4px; font-weight: 500; text-align: left; width: 75px">
+																				Price
+																			</th>
+																		</tr>
+																	</thead>
+																	<tbody>
+																		<tr style="font-size: 9.5px; font-weight: 400; border-bottom: 1px solid #ebebeb">
+																			<td style="padding: 4px; text-align: left">Pack Red Cells (prc)</td>
+																			<td style="padding: 4px; text-align: left">50 Unit</td>
+																			<td style="padding: 4px; text-align: left">A</td>
+																			<td style="padding: 4px; text-align: left">Rh-</td>
+																			<td style="padding: 4px; text-align: left">
+																				<div
+																					style="
+																						display: inline-flex;
+																						align-items: center;
+																						gap: 2px;
+																						background-color: #ebebeb;
+																						padding: 1px 4px;
+																						border-radius: 2px;
+																					">
+																					<img src="/assets/images/info.svg" alt="" height="10px" width="10px" />
+																					<span>Emergency-Initial</span>
+																				</div>
+																			</td>
+																			<td style="padding: 4px; text-align: left">
+																				<div style="display: inline-flex; align-items: center; gap: 6px">
+																					<span>ABO Cell Grouping: </span>
+																					<div style="background-color: #ebebeb; padding: 1px 2px; border-radius: 2px">
+																						<span>7/7 items</span>
+																					</div>
+																				</div>
+																			</td>
+																			<td style="padding: 4px; text-align: left">฿4,500.00</td>
+																		</tr>
+																	</tbody>
+																</table>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td>
+												<div class="table-footer-space"></div>
+											</td>
+										</tr>
+									</tfoot>
+								</table>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+
+				<!-- Footer Block -->
+				<div class="page-footer">
+					<!-- <div style="padding:6px 10px; font-size: 9.5px" class="bg-gray-dark">
+          <div style="display: flex; gap: 6px;">
+            <span style="min-width: 50px;">Remark:</span>
+            <span class="">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sit vitae in facilisi
+              posuere accumsan, gravida tortor tristique.</span>
+          </div>
+        </div> -->
+					<div>
+						<div class="" style="gap: 2px; display: flex; justify-content: space-between; align-items: stretch">
+							<div class="" style="padding: 6px 0px; background-color: #f4f4f4; flex-grow: 1">
+								<div class="" style="font-size: 9.5px; display: flex; align-items: center">
+									<div
+										class=""
+										style="display: flex; align-items: center; padding: 0 10px; border-right: 1px solid #4e5d70">
+										<div>Printed By</div>
+										<div class="" style="font-weight: 500; padding: 0 6px">Hardi Houston</div>
+									</div>
+									<div class="" style="display: flex; align-items: center; padding: 0 10px">
+										<div>Printed Date</div>
+										<div class="px-6" style="font-weight: 500; padding: 0 6px">17-06-2023, 10:10 AM</div>
+									</div>
+								</div>
+							</div>
+							<div
+								class=""
+								style="
+									display: flex;
+									align-items: center;
+									padding: 0 10px;
+									background-color: #f4f4f4;
+									font-size: 9.5px;
+								">
+								<div class="" style="display: flex; align-items: center">
+									<div>Page#</div>
+									<div class="" style="font-weight: 700; padding: 0 6px">1</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</span>
+		</div>
+	</body>
+</html>

@@ -1,0 +1,8 @@
+::ng-deep {
+	.bulk-upload-panel {
+		.mdc-dialog .mat-mdc-dialog-content {
+			max-height: none;
+			min-height: calc(82vh);
+		}
+	}
+}

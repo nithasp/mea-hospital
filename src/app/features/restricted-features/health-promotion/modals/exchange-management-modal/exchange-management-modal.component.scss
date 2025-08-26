@@ -1,0 +1,7 @@
+::ng-deep {
+	app-exchange-management-modal {
+		mat-dialog-actions.mat-mdc-dialog-actions.mat-mdc-dialog-actions-align-end {
+			@apply justify-between;
+		}
+	}
+}

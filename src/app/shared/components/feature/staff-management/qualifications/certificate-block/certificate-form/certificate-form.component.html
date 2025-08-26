@@ -1,0 +1,57 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-certificate-card
+		(deleteClicked)="deleteClickHandler($event)"
+		(editClicked)="editClickHandler($event)"
+		[editIndex]="editIndex"
+		[formData]="locallyAddedCertificates"
+		mode="edit"></app-certificate-card>
+
+	<hr *ngIf="locallyAddedCertificates.length" class="mb-md" />
+	<app-form-action-wrapper
+		(formAdded)="addNewForm($event)"
+		(formReset)="resetForm()"
+		[group]="certificateFormGroup"
+		[validatorFnConfig]="certificateFormValue"
+		[editIndex]="editIndex"
+		[showAddMoreOption]="showAddMoreOption">
+		<ng-container ngProjectAs="[form]">
+			<form [formGroup]="certificateFormGroup">
+				<div class="flex space-x-lg">
+					<div class="grid-form grid-cols-2 gap-form mb-sm w-4/6">
+						<app-input-text
+							[control]="certificateFormGroup.controls.title"
+							[elementId]="'staff-cert-name'"
+							[label]="t('Certificate Name')"></app-input-text>
+						<app-input-text
+							[control]="certificateFormGroup.controls.number"
+							[elementId]="'staff-cert-num'"
+							[label]="t('Certificate Number')"></app-input-text>
+						<app-input-date
+							[control]="certificateFormGroup.controls.issueDate"
+							[elementId]="'staff-cert-isdt'"
+							[label]="t('Certificate Issue Date')"
+							[maxDate]="todayDate"></app-input-date>
+						<app-input-date
+							[control]="certificateFormGroup.controls.expireDate"
+							[elementId]="'staff-cert-exdt'"
+							[label]="t('Certificate Expiry Date')"
+							[minDate]="certificateFormGroup.controls.issueDate.value"></app-input-date>
+					</div>
+					<div class="grow">
+						<app-file-upload
+							(fileProcessed)="fileProcessed($event)"
+							(fileRemoved)="fileRemoved($event)"
+							[allowMultiple]="true"
+							[control]="certificateFormGroup.controls.documents"
+							[isEdit]="imageEdit"
+							[isRequired]="false"
+							[isReset]="resetImagePond"
+							[uploadEndPoint]="uploadImageEnum.STAFF_CERTIFICATE"
+							type="default"
+							[label]="t('Upload Certificates')"></app-file-upload>
+					</div>
+				</div>
+			</form>
+		</ng-container>
+	</app-form-action-wrapper>
+</ng-container>

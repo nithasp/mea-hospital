@@ -1,0 +1,180 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<ng-container *ngIf="viewData?.length || formData?.length">
+		<ng-container *ngIf="mode === 'view'; else showLocalData">
+			<div class="flex flex-col gap-md">
+				<app-card-inner *ngFor="let relativePerson of viewData; let i = index">
+					<div
+						class="flex space-y-1"
+						slotCardTitle
+						[ngClass]="{
+							'flex-col w-full my-1': relationEntity === relationEntityEnum.PATIENT
+						}">
+						<ng-container *ngIf="relationEntity === relationEntityEnum.CONTACT">
+							<span class="text-body3">{{ relativePerson.name | isEmpty }}</span>
+							<span class="text-body3">{{ relativePerson.relationValue | isEmpty }}</span>
+						</ng-container>
+						<ng-container *ngIf="relationEntity === relationEntityEnum.PATIENT">
+							<span class="flex items-center">
+								<span class="text-body2">{{
+									(activeLanguage === translationLanguageEnum.ENGLISH
+										? relativePerson.fullName || relativePerson.fullName_th
+										: activeLanguage === translationLanguageEnum.THAI
+										? relativePerson.fullName_th || relativePerson.fullName
+										: null
+									) | isEmpty
+								}}</span>
+								<app-text-badge class="ml-xxs" [status]="'primary'" [size]="'sm'">
+									{{ relativePerson.relatedPersonOtherLabel | isEmpty }}
+								</app-text-badge>
+								<app-text-badge *ngIf="relativePerson.isPrimaryRelation" [status]="'primary'" class="ml-xs">{{
+									t("Primary")
+								}}</app-text-badge>
+							</span>
+						</ng-container>
+						<span class="{{ relationEntity === relationEntityEnum.PATIENT ? 'text-body2' : 'text-body3' }}">{{
+							relativePerson.phoneWithCountryCode | isEmpty
+						}}</span>
+						<span class="{{ relationEntity === relationEntityEnum.PATIENT ? 'text-body2' : 'text-body3' }}">{{
+							relativePerson.citizenId | isEmpty
+						}}</span>
+						<div class="pt-xxs border-t border-accent-200" *ngIf="bindAddress">
+							<ng-container>
+								<div class="pt-xxs">{{ t("Address") }}</div>
+								<div class="text-accent-500 font-medium">
+									{{ relativePerson.address | addressTranslation | isEmpty }}
+								</div>
+							</ng-container>
+						</div>
+						<div class="pt-xxs border-t border-accent-200" *ngIf="relationEntity === relationEntityEnum.PATIENT">
+							<span class="text-body3 text-muted" *ngIf="relationEntity === relationEntityEnum.PATIENT">{{
+								relativePerson.note | isEmpty
+							}}</span>
+						</div>
+					</div>
+					<div slotCardCta>
+						<ng-container *ngIf="relationEntity === relationEntityEnum.CONTACT">
+							<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+								<app-icon [icon]="'more'"></app-icon>
+							</app-button>
+							<mat-menu #menuOptions="matMenu">
+								<app-button (clicked)="onEditClicked(i, relativePerson)" [variant]="'menuItem'">
+									<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+									<span class="text-accent-500">{{ t("Edit") }}</span>
+								</app-button>
+							</mat-menu>
+						</ng-container>
+					</div>
+				</app-card-inner>
+			</div>
+		</ng-container>
+		<ng-template #showLocalData>
+			<div class="flex gap-md" [ngClass]="{ 'flex-col': relationEntity === relationEntityEnum.PATIENT }">
+				<app-block-info-detail
+					[size]="'md'"
+					*ngFor="let relativePerson of formData; let i = index"
+					[classRoot]="i === editIndex ? 'card-highlighted' : ''"
+					[isElevated]="relationEntity === relationEntityEnum.PATIENT"
+					[isGrow]="relationEntity === relationEntityEnum.PATIENT"
+					[isCardBorderNone]="true">
+					<div class="flex flex-col space-y-1 pr-sm">
+						<div class="flex items-center justify-between">
+							<span
+								class="flex"
+								[ngClass]="{ 'flex-col space-y-[6px]': relationEntity === relationEntityEnum.CONTACT }">
+								<span *ngIf="relationEntity === relationEntityEnum.CONTACT" class="'text-body3'">{{
+									relativePerson.name | isEmpty
+								}}</span>
+								<span *ngIf="relationEntity === relationEntityEnum.PATIENT" class="'text-body2 text-accent-500 '">{{
+									(activeLanguage === translationLanguageEnum.ENGLISH
+										? relativePerson.fullName || relativePerson.fullName_th
+										: activeLanguage === translationLanguageEnum.THAI
+										? relativePerson.fullName_th || relativePerson.fullName
+										: null
+									) | isEmpty
+								}}</span>
+								<span class="{{ relationEntity === relationEntityEnum.PATIENT ? 'text-body2' : 'text-body3' }}">
+									<ng-container *ngIf="relationEntity === relationEntityEnum.CONTACT">
+										{{ relativePerson.relation | isEmpty }}
+									</ng-container>
+									<app-text-badge
+										class="ml-xxs"
+										[status]="'primary'"
+										[size]="'sm'"
+										*ngIf="relationEntity === relationEntityEnum.PATIENT">
+										{{ relativePerson.relation | isEmpty }}
+									</app-text-badge>
+									<app-text-badge *ngIf="relativePerson.isPrimaryRelation" [status]="'primary'" class="ml-xs">{{
+										t("Primary")
+									}}</app-text-badge>
+								</span>
+							</span>
+							<ng-container *ngIf="relationEntity === relationEntityEnum.PATIENT">
+								<div *ngIf="isEditAllowed" class="flex justify-start items-center gap-2 pl-xxs border-l border-hr">
+									<app-button
+										(clicked)="onEditClicked(i, relativePerson)"
+										[isDisabled]="i === editIndex"
+										[variant]="'icon'">
+										<app-icon [icon]="'edit'"></app-icon>
+									</app-button>
+									<app-button (clicked)="onDeleteClicked(i)" [color]="'warn'" [variant]="'icon'">
+										<app-icon [icon]="'delete'"></app-icon>
+									</app-button>
+								</div>
+							</ng-container>
+						</div>
+						<span
+							class="{{
+								relationEntity === relationEntityEnum.PATIENT
+									? 'text-body2 text-accent-500 border-b border-hr pb-xxs'
+									: 'text-body3'
+							}}"
+							[ngClass]="{ 'font-medium': relationEntity === relationEntityEnum.PATIENT }"
+							>{{ relativePerson.phoneNumberWithCountryCode | isEmpty }}</span
+						>
+						<span
+							class="{{
+								relationEntity === relationEntityEnum.PATIENT
+									? 'text-body2 text-accent-500 border-b border-hr pb-xxs'
+									: 'text-body3'
+							}}"
+							*ngIf="relationEntity === relationEntityEnum.PATIENT"
+							[ngClass]="{ 'font-medium': relationEntity === relationEntityEnum.PATIENT }"
+							>{{ relativePerson.citizenCardNo | isEmpty }}</span
+						>
+						<ng-container *ngIf="bindAddress">
+							<div class="pt-xxs">{{ t("Address") }}</div>
+							<div class="text-accent-500 font-medium">
+								{{ relativePerson.address | addressTranslation | isEmpty }}
+							</div>
+						</ng-container>
+						<div class="pt-xxs border-t border-accent-200" *ngIf="relationEntity === relationEntityEnum.PATIENT">
+							<span class="text-body3 text-muted">{{ relativePerson.note | isEmpty }}</span>
+						</div>
+					</div>
+					<div slotCardAction>
+						<ng-container *ngIf="relationEntity === relationEntityEnum.CONTACT">
+							<div class="pl-xs">
+								<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+									<app-icon [icon]="'more'"></app-icon>
+								</app-button>
+							</div>
+							<mat-menu #menuOptions="matMenu">
+								<app-button
+									(clicked)="onEditClicked(i, relativePerson)"
+									[isDisabled]="i === editIndex"
+									[variant]="'menuItem'">
+									<app-icon [icon]="'edit'"></app-icon>
+									<span class="text-accent-500">{{ t("Edit") }}</span>
+								</app-button>
+								<app-button (clicked)="onDeleteClicked(i)" [variant]="'menuItem'">
+									<app-icon [icon]="'delete'"></app-icon>
+									<span class="text-accent-500">{{ t("Delete") }}</span>
+								</app-button>
+							</mat-menu>
+						</ng-container>
+					</div>
+				</app-block-info-detail>
+			</div>
+		</ng-template>
+	</ng-container>
+</ng-container>

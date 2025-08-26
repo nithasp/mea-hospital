@@ -1,0 +1,53 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="signature-pad-wrapper {{ classRoot }} {{ isTopContent ? 'space-y-sm' : '' }}">
+		<div *ngIf="isTopContent">
+			<ng-content select="[slotTopContent]"></ng-content>
+		</div>
+		<div class="signature-pad-content">
+			<div class="signature-pad-toolbar" *ngIf="!editMode">
+				<ng-container *ngIf="isAutoSwitch">
+					<app-input-slide-toggle
+						[title]="t('Auto :')"
+						[isChecked]="true"
+						[size]="'sm'"
+						[labelPosition]="'before'"></app-input-slide-toggle>
+				</ng-container>
+				<app-button [variant]="'icon'" [size]="'sm'" class="inline-flex">
+					<app-icon [icon]="'pen-highlight'" [size]="'sm'"></app-icon>
+				</app-button>
+				<app-button [variant]="'icon'" [size]="'sm'" class="inline-flex">
+					<app-icon [icon]="'picture'" [size]="'sm'" [classList]="'text-accent-400'"></app-icon>
+				</app-button>
+				<app-button
+					(click)="onUndo()"
+					[size]="'sm'"
+					[variant]="'icon'"
+					[isDisabled]="(signaturePad && signaturePad.isEmpty()) || false"
+					class="inline-flex">
+					<app-icon [classList]="'text-accent-400'" [icon]="'undo'" [size]="'sm'"></app-icon>
+				</app-button>
+				<app-button
+					(click)="onRedo()"
+					[size]="'sm'"
+					[variant]="'icon'"
+					[isDisabled]="!undoedData.length"
+					class="inline-flex">
+					<app-icon [classList]="'text-accent-400'" [icon]="'redo'" [size]="'sm'"></app-icon>
+				</app-button>
+				<app-button (click)="onClear()" [size]="'sm'" [variant]="'icon'" class="inline-flex">
+					<app-icon [classList]="'text-accent-400'" [icon]="'brush'" [size]="'sm'"></app-icon>
+				</app-button>
+			</div>
+			<div class="signature-draw-pad">
+				<ng-container *ngIf="dataURL">
+					<div class="p-xxs">
+						<img [src]="dataURL" alt="signature-dummy" class="h-[250px] w-full" />
+					</div>
+				</ng-container>
+				<ng-container *ngIf="!dataURL">
+					<canvas id="signature-pad" class="signature-pad" height="250" #signatureCanvas></canvas>
+				</ng-container>
+			</div>
+		</div>
+	</div>
+</ng-container>

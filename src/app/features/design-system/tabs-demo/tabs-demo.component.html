@@ -1,0 +1,141 @@
+<app-tab [classRoot]="'tab-card'" [tabs]="tabs"></app-tab>
+
+<app-block-info>
+	<div slotBlockTitle>Mat Tab</div>
+	<div class="demo-block">
+		<div class="flex-1">
+			<app-tab [tabs]="tabs"></app-tab>
+		</div>
+	</div>
+</app-block-info>
+
+<!-- Tab templates -->
+<ng-template #tab1>
+	<app-card-inner>
+		<div slotCardTitle>Corporate Company Contract</div>
+		<div slotCardContent>
+			Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ab, eveniet est tenetur facere esse exercitationem
+			eligendi explicabo autem debitis deserunt accusamus, velit qui necessitatibus possimus. Similique velit quae illo
+			explicabo.
+		</div>
+	</app-card-inner>
+</ng-template>
+
+<ng-template #tab2Label> Custom Label Template</ng-template>
+<ng-template #tab2>
+	<app-card-inner>
+		<div slotCardContent>
+			Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquam accusamus facere corporis distinctio suscipit
+			porro, sapiente, adipisci magnam dolorem dolor perspiciatis cum eum modi, ipsa quos? Rerum qui itaque voluptates
+			excepturi ad, cumque libero recusandae exercitationem sapiente dolores atque, impedit tempora sint dignissimos
+			optio deserunt vitae quae architecto praesentium aut.
+		</div>
+	</app-card-inner>
+</ng-template>
+<ng-template #tab3>
+	<app-card-inner>
+		<div slotCardContent>
+			Lorem ipsum dolor sit amet consectetur adipisicing elit. Cumque provident modi quo praesentium nulla accusantium
+			doloribus possimus laborum deleniti assumenda?
+		</div>
+	</app-card-inner>
+</ng-template>
+
+<!-- Tab links -->
+<app-block-info>
+	<div slotBlockTitle>Tab links: Underlined</div>
+	<div class="demo-block">
+		<app-tab-links>
+			<app-tab-link [isActive]="true" link="link-1">
+				<span>Tab link 1</span>
+			</app-tab-link>
+			<app-tab-link link="link-2">
+				<span>Tab link 2</span>
+			</app-tab-link>
+			<app-tab-link link="link-3">
+				<span>Tab link 3</span>
+			</app-tab-link>
+		</app-tab-links>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Tab links: Boxed</div>
+	<div class="demo-block">
+		<app-tab-links [appearance]="'boxed'">
+			<app-tab-link [isActive]="true" link="link-1">
+				<span>Tab link 1</span>
+			</app-tab-link>
+			<app-tab-link link="link-2">
+				<span>Tab link 2</span>
+			</app-tab-link>
+			<app-tab-link link="link-3">
+				<span>Tab link 3</span>
+			</app-tab-link>
+		</app-tab-links>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Tab links: Card</div>
+	<div class="demo-block -m-2 p-2 bg-background">
+		<app-tab-links [appearance]="'block'">
+			<app-tab-link [isActive]="true" link="link-1" [icon]="'placeholder'">
+				<div class="tab-content-multiline">
+					<span>Tab link 1</span>
+					<span class="tab-text-highlighted">200</span>
+				</div>
+			</app-tab-link>
+			<app-tab-link link="link-2" [icon]="'placeholder'">
+				<div class="tab-content-multiline">
+					<span>Tab link 3</span>
+					<span class="tab-text-highlighted">333</span>
+				</div>
+			</app-tab-link>
+			<app-tab-link link="link-3">
+				<div class="tab-content-multiline">
+					<span>Tab link 3</span>
+					<span class="tab-text-highlighted">333</span>
+				</div>
+			</app-tab-link>
+			<app-tab-link link="link-4">
+				<span>Tab link 4</span>
+			</app-tab-link>
+			<app-tab-link link="link-5" [icon]="'placeholder'">
+				<span>Tab link 5</span>
+			</app-tab-link>
+		</app-tab-links>
+	</div>
+</app-block-info>
+
+<app-block-info>
+	<div slotBlockTitle>Tab links: Card</div>
+	<div class="demo-block -m-2 p-2 bg-background">
+		<app-tab-links [appearance]="'block'">
+			<app-tab-link [isActive]="true" link="link-1" [icon]="'placeholder'">
+				<div class="tab-content-multiline">
+					<span>Tab link 1</span>
+					<span class="tab-text-highlighted">200</span>
+				</div>
+			</app-tab-link>
+			<app-tab-link link="link-2" [icon]="'placeholder'">
+				<div class="tab-content-multiline">
+					<span>Tab link 3</span>
+					<span class="tab-text-highlighted">333</span>
+				</div>
+			</app-tab-link>
+			<app-tab-link link="link-3">
+				<div class="tab-content-multiline">
+					<span>Tab link 3</span>
+					<span class="tab-text-highlighted">333</span>
+				</div>
+			</app-tab-link>
+			<app-tab-link link="link-4">
+				<span>Tab link 4</span>
+			</app-tab-link>
+			<app-tab-link link="link-5" [icon]="'placeholder'">
+				<span>Tab link 5</span>
+			</app-tab-link>
+		</app-tab-links>
+	</div>
+</app-block-info>

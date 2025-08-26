@@ -1,0 +1,160 @@
+<!-- eslint-disable prettier/prettier -->
+<ng-container *transloco="let t; read: 'appointment'">
+	<app-page-layout-base>
+		<!-- <app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Master Plan") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[{ label: t('Master Plan'), url: ['..'] }, { label: t('Create Master Plan') }]"></app-breadcrumb>
+			</div>
+		</app-header> -->
+		<app-page [spacing]="!TypeHeader">
+			<app-sub-header *ngIf="!TypeHeader" slotPageHeader [classRoot]="'sub-header-profile'">
+				<!-- ? staff Type -->
+				<app-header-staff-schedule
+					[profileImageSrc]="'/assets/images/header-img-placeholder.png'"
+					[status]="true"
+					[doctorName]="'Dr. Janett Shawn'"
+					[staffId]="'DR111101222111'"
+					[specialties]="['Orthopedic', 'Neurology', 'Cardiology', 'Gastroenterology', 'Dermatology']"
+					[stations]="['Station A', 'Station B', 'Station C', 'Station E', 'Station F']">
+					<div slotProfileNotes>
+						General Notes : A design system for enterprise-level products. Create an efficient and enjoyable work
+						experience.
+					</div>
+					<div slotProfileCTA>
+						<div class="flex gap-cta items-center">
+							<app-button [variant]="'icon'" [size]="'sm'">
+								<app-icon [icon]="'edit'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+				</app-header-staff-schedule>
+			</app-sub-header>
+			<!-- TODO::: ? station Type
+			<app-sub-header *ngIf="!TypeHeader" slotPageHeader [classRoot]="'sub-header-profile'">
+				<app-header-station-schedule
+					[status]="true"
+					[labName]="'Lab PRH 1'"
+					[labId]="'LBPRH000112'"
+					[departments]="['Orthopedic']">
+					<div slotProfileNotes>
+						General Notes : A design system for enterprise-level products. Create an efficient and enjoyable work
+						experience.
+					</div>
+					<div slotProfileCTA>
+						<div class="flex gap-cta items-center">
+							<app-button [variant]="'icon'" [size]="'sm'">
+								<app-icon [icon]="'edit'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+				</app-header-station-schedule>
+			</app-sub-header>-->
+			<!-- ? equipment Type
+			<app-sub-header *ngIf="!TypeHeader" slotPageHeader [classRoot]="'sub-header-profile'">
+				<app-header-equipment-schedule
+					[status]="true"
+					[equipmentName]="'HemoDializer'"
+					[equipmentId]="'HESTRERLDGG'"
+					[locations]="['MCH - Peadeatric']">
+					<div slotProfileNotes>
+						General Notes : A design system for enterprise-level products. Create an efficient and enjoyable work
+						experience.
+					</div>
+					<div slotProfileCTA>
+						<div class="flex gap-cta items-center">
+							<app-button [variant]="'icon'" [size]="'sm'">
+								<app-icon [icon]="'edit'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+				</app-header-equipment-schedule>
+			</app-sub-header>
+      -->
+			<!-- TODO:: refactors? -->
+			<div class="flex items-baseline justify-between mt-3 mx-4" slotPageHeader>
+				<!-- Status Block ? -->
+				<div class="status-block">
+					<mat-card>
+						<mat-card-content class="custom-card-status">
+							<div>
+								<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+									<rect width="30" height="30" rx="15" fill="#00A8FF" />
+									<path
+										d="M12.4004 16.2006C12.234 16.2006 12.0924 16.1422 11.9756 16.0254C11.8588 15.9086 11.8004 15.767 11.8004 15.6006C11.8004 15.4342 11.8588 15.2926 11.9756 15.1758C12.0924 15.059 12.234 15.0006 12.4004 15.0006C12.5668 15.0006 12.7084 15.059 12.8252 15.1758C12.942 15.2926 13.0004 15.4342 13.0004 15.6006C13.0004 15.767 12.942 15.9086 12.8252 16.0254C12.7084 16.1422 12.5668 16.2006 12.4004 16.2006ZM15.0004 16.2006C14.834 16.2006 14.6924 16.1422 14.5756 16.0254C14.4588 15.9086 14.4004 15.767 14.4004 15.6006C14.4004 15.4342 14.4588 15.2926 14.5756 15.1758C14.6924 15.059 14.834 15.0006 15.0004 15.0006C15.1668 15.0006 15.3084 15.059 15.4252 15.1758C15.542 15.2926 15.6004 15.4342 15.6004 15.6006C15.6004 15.767 15.542 15.9086 15.4252 16.0254C15.3084 16.1422 15.1668 16.2006 15.0004 16.2006ZM17.6004 16.2006C17.434 16.2006 17.2924 16.1422 17.1756 16.0254C17.0588 15.9086 17.0004 15.767 17.0004 15.6006C17.0004 15.4342 17.0588 15.2926 17.1756 15.1758C17.2924 15.059 17.434 15.0006 17.6004 15.0006C17.7668 15.0006 17.9084 15.059 18.0252 15.1758C18.142 15.2926 18.2004 15.4342 18.2004 15.6006C18.2004 15.767 18.142 15.9086 18.0252 16.0254C17.9084 16.1422 17.7668 16.2006 17.6004 16.2006ZM10.6004 21.4006C10.2671 21.4006 9.98386 21.2811 9.75079 21.0422C9.51719 20.8033 9.40039 20.5227 9.40039 20.2006V11.4006C9.40039 11.0785 9.51719 10.7979 9.75079 10.559C9.98386 10.3201 10.2671 10.2006 10.6004 10.2006H11.8004V8.60059H13.0004V10.2006H17.0004V8.60059H18.2004V10.2006H19.4004C19.7337 10.2006 20.0169 10.3201 20.25 10.559C20.4836 10.7979 20.6004 11.0785 20.6004 11.4006V20.2006C20.6004 20.5227 20.4836 20.8033 20.25 21.0422C20.0169 21.2811 19.7337 21.4006 19.4004 21.4006H10.6004ZM10.6004 20.2006H19.4004V14.2006H10.6004V20.2006ZM10.6004 13.0006H19.4004V11.4006H10.6004V13.0006Z"
+										fill="white" />
+								</svg>
+							</div>
+							<div class="tab-content-multiline">
+								<span class="tab-text-title">Total Appointment</span>
+								<span class="tab-text-highlighted">0</span>
+							</div>
+						</mat-card-content>
+					</mat-card>
+					<mat-card>
+						<mat-card-content class="custom-card-status">
+							<div>
+								<svg width="30" height="32" viewBox="0 0 30 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+									<rect width="30" height="30" rx="15" fill="#13C2C2" />
+									<path
+										d="M20.3337 11L13.0003 18.3333L9.66699 15"
+										stroke="white"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round" />
+								</svg>
+							</div>
+							<div class="tab-content-multiline">
+								<span class="tab-text-title">Confirmed Appointment</span>
+								<span class="tab-text-highlighted">0</span>
+							</div>
+						</mat-card-content>
+					</mat-card>
+					<mat-card>
+						<mat-card-content class="custom-card-status">
+							<div>
+								<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+									<rect width="30" height="30" rx="15" fill="#EF4444" />
+									<path
+										d="M14.9997 20.333C12.0597 20.333 9.66634 17.9397 9.66634 14.9997C9.66634 12.0597 12.0597 9.66634 14.9997 9.66634C17.9397 9.66634 20.333 12.0597 20.333 14.9997C20.333 17.9397 17.9397 20.333 14.9997 20.333ZM14.9997 8.33301C11.313 8.33301 8.33301 11.313 8.33301 14.9997C8.33301 18.6863 11.313 21.6663 14.9997 21.6663C18.6863 21.6663 21.6663 18.6863 21.6663 14.9997C21.6663 11.313 18.6863 8.33301 14.9997 8.33301ZM16.7263 12.333L14.9997 14.0597L13.273 12.333L12.333 13.273L14.0597 14.9997L12.333 16.7263L13.273 17.6663L14.9997 15.9397L16.7263 17.6663L17.6663 16.7263L15.9397 14.9997L17.6663 13.273L16.7263 12.333Z"
+										fill="white" />
+								</svg>
+							</div>
+							<div class="tab-content-multiline">
+								<span class="tab-text-title">Canceled Appointment</span>
+								<span class="tab-text-highlighted">0</span>
+							</div>
+						</mat-card-content>
+					</mat-card>
+				</div>
+				<!-- Status Block ? -->
+				<div class="flex items-center">
+					<div class="bg-white-button mx-1">
+						<app-button [color]="'accent'" [variant]="'stroked'">
+							<app-icon [icon]="'eye-open'"></app-icon>
+							<span>Version Plan</span>
+						</app-button>
+					</div>
+					<div class="bg-white-button mx-1">
+						<app-button [color]="'accent'" [variant]="'stroked'">
+							<app-icon [icon]="'date-range'"></app-icon>
+							<span>Templete</span>
+						</app-button>
+					</div>
+					<div class="mx-1">
+						<app-button [variant]="'flat'">
+							<app-icon [icon]="'add-new'"></app-icon>
+							<span>Master Plan</span>
+						</app-button>
+					</div>
+				</div>
+			</div>
+
+			<app-all-view></app-all-view>
+		</app-page>
+	</app-page-layout-base>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[500px]"></app-loader-content>
+	</ng-template>
+</ng-container>

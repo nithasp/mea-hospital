@@ -1,0 +1,42 @@
+<div class="custom-card-top-bar">
+	<div (click)="onFilterClick()">
+		<app-page-filters-compact
+			(filtersChanged)="onHandleFilters($event)"
+			[showSearchBox]="false"
+			(filtersEmpty)="config.pageFiltersCompact.filtersEmpty = $event"
+			[filterConfig]="config.pageFiltersCompact.filterConfig"
+			[filterFormData]="config.pageFiltersCompact.sessionFilterData"
+			[listingTileEnum]="config.pageFiltersCompact.listingTileEnum">
+		</app-page-filters-compact>
+	</div>
+	<app-filter-checkbox
+		filterName="{{ config.visitTypeFilter.filterName }}"
+		[filterItems]="config.visitTypeFilter.filterItems"
+		[title]="config.visitTypeFilter.title"
+		[supTitle]="config.visitTypeFilter.supTitle"
+		[isFilterOpen]="currentOpenFilter === config.visitTypeFilter.filterName"
+		(filterToggled)="onItemFilterToggled($event)"
+		(filterApply)="onItemFilterApply($event)"
+		class="mx-1">
+	</app-filter-checkbox>
+	<app-filter-dropdown
+		filterName="{{ config.departmentFilter.filterName }}"
+		[title]="config.departmentFilter.title"
+		[supTitle]="config.departmentFilter.supTitle"
+		[optionTitle]="config.departmentFilter.optionTitle"
+		[filterItems]="config.departmentFilter.filterItems"
+		[isFilterOpen]="currentOpenFilter === config.departmentFilter.filterName"
+		(filterToggled)="onItemFilterToggled($event)"
+		(filterApply)="onItemFilterApply($event)"
+		class="mx-1"></app-filter-dropdown>
+	<app-filter-checkbox
+		filterName="{{ config.investigationFilter.filterName }}"
+		[filterItems]="config.investigationFilter.filterItems"
+		[title]="config.investigationFilter.title"
+		[supTitle]="config.investigationFilter.supTitle"
+		[isFilterOpen]="currentOpenFilter === config.investigationFilter.filterName"
+		(filterToggled)="onItemFilterToggled($event)"
+		(filterApply)="onItemFilterApply($event)"
+		class="mx-1">
+	</app-filter-checkbox>
+</div>

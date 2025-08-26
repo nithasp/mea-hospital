@@ -1,0 +1,14 @@
+/* Styles for the mat-tab labels to give a boxed appearance */
+.mat-tab-labels .mat-tab-label {
+  border: 1px solid #ccc; /* Border color can be adjusted */
+  padding: 10px; /* Adjust padding as needed */
+  border-radius: 4px; /* Optional: for rounded corners */
+  margin-right: 8px; /* Space between tabs */
+  background-color: #f7f7f7; /* Light grey background, change as needed */
+}
+
+/* Active tab styling */
+.mat-tab-labels .mat-tab-label-active {
+  border-color: #106cc8; /* Highlight color for active tab */
+  background-color: white; /* Lighter or different background for active tab */
+}

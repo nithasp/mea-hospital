@@ -1,0 +1,42 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<div class="py-2 px-4 flex items-center justify-between bg-card">
+		<div class="flex items-center gap-x-base">
+			<span class="text-body3 font-medium whitespace-nowrap"> {{ t("Appointment Note") }} : </span>
+			<div class="basis-1/7">
+				<div
+					class="text-ellipsis line-clamp-1"
+					[innerHTML]="visitNote ? visitNote : '-'"
+					[popoverTriggerFor]="visitNotePopover"
+					popoverTriggerOn="hover"></div>
+				<app-popover
+					#visitNotePopover="popover"
+					[focusTrapAutoCaptureEnabled]="false"
+					[fixedWidth]="250"
+					[position]="['below', 'center']">
+					<div [innerHTML]="visitNote ? visitNote : '-'"></div>
+				</app-popover>
+			</div>
+			<app-button [size]="'sm'" [variant]="'stroked'" [strokedInverse]="true" (clicked)="openAppointmentNoteDialog()">
+				<app-icon [icon]="'note'" [size]="'sm'" [classRoot]="'text-primary-default'"></app-icon>
+				<span class="text-primary-default">{{ t("Show All") }}</span>
+			</app-button>
+		</div>
+		<ng-container *ngIf="!isDoctorOPD && isShowDoctor && !isViewOnly">
+			<app-button [size]="'sm'" [status]="'cyan'" [matMenuTriggerFor]="menu">
+				<span>{{ t("Send to Doctor") }}</span>
+			</app-button>
+			<mat-menu #menu="matMenu" class="queue-select-menu text-accent-800">
+				<app-forward-to-doctor
+					[selectedDoctor]="visitDetail?.doctor?.idUlid"
+					[visitId]="visitId"
+					[queueId]="visitDetail.queueId"
+					[queueSlot]="visitDetail.nurseStationQueueSlot"
+					[organizationId]="organizationId"
+					[stationUuid]="visitDetail.nurseStationId"
+					[checkInDoctor]="visitDetail.doctorName"
+          [showNoDoctorOption]="visitDetail.visitTypeValue === OpdVisitTypeEnum.PREVENTIVE_MEDICINE"
+					(doctorSelected)="onDoctorSelected($event)"></app-forward-to-doctor>
+			</mat-menu>
+		</ng-container>
+	</div>
+</ng-container>

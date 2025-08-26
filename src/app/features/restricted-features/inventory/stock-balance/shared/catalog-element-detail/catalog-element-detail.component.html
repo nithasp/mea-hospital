@@ -1,0 +1,188 @@
+<ng-container *transloco="let t; read: 'inventoryStockBalance'">
+  <app-accordion class="py-2">
+    <app-expansion-panel [expanded]="false" headerClass="!bg-[#F5FCFF]" classRoot="border-none">
+      <div slotTitle class="text-blue-900 text-h7">{{ t("catalog_element_details") + " : " }}</div>
+      <section class="mx-4 grid grid-cols-4 gap-y-4">
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('item_id') + ' : '"
+          >
+          {{viewModelData?.item_id | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('item_name') + ' : '"
+          >
+          {{viewModelData?.item_name | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-2">
+          <app-text-info
+          [title]="t('item_name_local') + ' : '"
+          >
+          {{viewModelData?.item_name_local | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('inventory_type') + ' : '"
+          >
+          {{viewModelData?.inventory_type | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('category') + ' : '"
+          >
+          {{viewModelData?.category | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('sub_category') + ' : '"
+          >
+          {{viewModelData?.sub_category | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('budget_type') + ' : '"
+          >
+          {{viewModelData?.budget_type | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('abc_ved') + ' : '"
+          >
+          {{viewModelData?.abc_ved | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('remaining_shelf_life') + ' : '"
+          >
+          {{viewModelData?.remaining_shelf_life | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('dispensing_unit') + ' : '"
+          >
+          {{viewModelData?.dispensing_unit | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('stock_status') + ' : '"
+          >
+          {{viewModelData?.stock_status_name | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('reference_price') + ' : '"
+          >
+          {{viewModelData?.reference_price | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('cost_type') + ' : '"
+          >
+          {{viewModelData?.cost_type_name | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('item_cost') + ' : '"
+          >
+          {{viewModelData?.item_cost | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('inventory_price') + ' : '"
+          >
+          {{viewModelData?.inventory_price | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('item_status') + ' : '"
+          >
+          {{viewModelData?.item_status_name | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-3">
+          <app-text-info
+          [title]="t('active_status')"
+          >
+          <app-chip-status [activeStatusText]="viewModelData?.is_active ? 'Active' : 'Inactive'"
+            [activeStatus]="viewModelData?.is_active ? statusEnum.active : statusEnum.inactive" [isClickable]="false"></app-chip-status>
+          </app-text-info>
+        </section>
+
+        <section class="col-span-full">
+          <app-text-info
+          [title]="t('item_note') + ' : '"
+          >
+          {{viewModelData?.note | isEmpty}}
+          </app-text-info>
+        </section>
+
+		    <span class="col-span-full font-medium text-primary-900 text-label1">{{ t("erp_connect") }}:</span>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('erp_item_code') + ' : '"
+          >
+          {{viewModelData?.erp_item_code | isEmpty}} / {{viewModelData?.erp_item_name | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('erp_group_id') + ' : '"
+          >
+          {{viewModelData?.erp_item_group_id | isEmpty}} / {{viewModelData?.erp_item_group_name | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('su_du') + ' : '"
+          >
+          {{viewModelData?.unit_su | isEmpty}} : {{viewModelData?.unit_du | isEmpty}}
+          </app-text-info>
+        </section>
+
+        <section class="col-span-1">
+          <app-text-info
+          [title]="t('erp_cost') + ' : '"
+          >
+          {{viewModelData?.erp_cost | isEmpty}}
+          </app-text-info>
+        </section>
+      </section>
+    </app-expansion-panel>
+  </app-accordion>
+</ng-container>
+

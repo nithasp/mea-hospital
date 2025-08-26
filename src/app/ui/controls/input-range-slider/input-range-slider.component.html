@@ -1,0 +1,47 @@
+<ng-container *transloco="let t; read: 'ui'">
+	<div class="slider-root {{ classRoot }}">
+		<app-text-title  *ngIf="showSliderTitle" classRoot="text-primary-500 gap-x-base" [spacingBottom]="'0'">
+			{{ sliderTitle }}
+		</app-text-title>
+
+		<div class="slider-wrapper" *ngIf="showInputBoxes && showSlider">
+			<ngx-slider
+				[(value)]="minValue"
+				[(highValue)]="maxValue"
+				[options]="sliderOptionConfig"
+				(valueChange)="onSliderValueChanged($event)"></ngx-slider>
+		</div>
+
+		<div *ngIf="!showInputBoxes" class="flex items-center gap-4">
+			<span>{{minValueControl.value ?? '0'}}&nbsp;{{t('hours')}}</span>
+			<div class="slider-wrapper">
+				<div class="flex justify-between">
+					<span>{{t('half_day_charges')}}</span> <span>{{t('full_day_charges')}}</span>
+				</div>
+				<ngx-slider [(value)]="minValue" [options]="sliderOptionConfig"
+					(valueChange)="onSliderValueChanged($event)"></ngx-slider>
+			</div>
+		</div>
+	</div>
+	<div class="flex justify-start items-center gap-xs" *ngIf="showInputBoxes">
+		<div class="w-[42%]">
+			<app-input-text
+				(blurEvent)="onInputBlur('MIN_VALUE')"
+				[type]="'number'"
+				[label]="minInputBoxTitle"
+				[placeholder]="currencySymbol + ' ' + sliderStartRange"
+				[control]="minValueControl"></app-input-text>
+		</div>
+		<div class="w-[8%] mb-4 text-label1">
+			<span>&#10230;</span>
+		</div>
+		<div class="w-[42%]">
+			<app-input-text
+				(blurEvent)="onInputBlur('MAX_VALUE')"
+				[type]="'number'"
+				[label]="maxInputBoxTitle"
+				[placeholder]="currencySymbol + ' ' + sliderEndRange"
+				[control]="maxValueControl"></app-input-text>
+		</div>
+	</div>
+</ng-container>

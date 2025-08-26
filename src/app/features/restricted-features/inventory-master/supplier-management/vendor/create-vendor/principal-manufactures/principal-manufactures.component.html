@@ -1,0 +1,282 @@
+<ng-container *transloco="let t; read: 'inventoryMasterSupplier'">
+	<app-card [classRoot]="'p-4 mt-4'">
+		<p class="font-bold text-primary-900 text-label2 mb-4">{{ t("principal") }} :</p>
+		<!-- // TODO:: add viewModal for VendorData -->
+		<ng-container *ngIf="viewMode && viewData; else formDefault">
+			<ng-container *ngIf="viewData.vendor_principal && viewData.vendor_principal.length > 0; else noDataTemplate">
+				<div
+					*ngFor="let principal of viewData.vendor_principal; let i = index; trackBy: trackByFunction"
+					class="grid-form grid-cols-6 gap-form">
+					<app-text-info
+						[elementId]="'supplier_id'"
+						[isSubscript]="true"
+						[title]="t('supplier_id') + ':'"
+						class="col-auto">
+						<span class="text-accent-900"> {{ principal?.principal_id?.supplier_id | isEmpty }}</span>
+					</app-text-info>
+
+					<app-text-info
+						[elementId]="'principal_name'"
+						[isSubscript]="true"
+						[title]="t('principal_name') + ':'"
+						class="w-full col-span-4">
+						<span class="text-accent-900"> {{ principal.principal_id?.supplier_name | isEmpty }}</span>
+					</app-text-info>
+
+					<app-text-info
+						[elementId]="'principal_contact_person_id'"
+						[isSubscript]="true"
+						[title]="t('contact_person') + ':'"
+						class="col-auto">
+						<span class="text-accent-900"> {{ principal.principal_contact_person?.person_name | isEmpty }}</span>
+					</app-text-info>
+				</div>
+			</ng-container>
+		</ng-container>
+		<ng-template #formDefault>
+			<form [formGroup]="vendorForm">
+				<div formArrayName="principal">
+					<div
+						*ngFor="let principal of principals.controls; let i = index"
+						[formGroupName]="i"
+						class="grid-form grid-cols-6 gap-form">
+						<app-select
+							#principal
+							[elementId]="'supplier-id'"
+							[control]="getPrincipalsControl(i, 'principal_id')"
+							[apiCallV2]="principleListApiById"
+							[isV2Apis]="true"
+							[size]="'md'"
+							[label]="t('supplier_id') + ':'"
+							[isAsyncData]="true"
+							[isMultiple]="false"
+							[isSearchable]="false"
+							class="w-full"
+							[placeholder]="t('supplier_id')"
+							[isSubscript]="true"
+							[customErrorMessage]="t('item_already_added')"
+							[isSetDefaultValue]="true"
+							[clearOnBlur]="false"
+							(selectionChanged)="selectionChanges($event, 'principal', i)">
+						</app-select>
+						<app-select
+							#principal
+							[elementId]="'principal_name'"
+							[customErrorMessage]="t('item_already_added')"
+							[size]="'md'"
+							[label]="t('principal_name') + ':'"
+							[control]="getPrincipalsControl(i, 'principal_name_id')"
+							[apiCallV2]="principleListApiByName"
+							[isV2Apis]="true"
+							[isAsyncData]="true"
+							[isMultiple]="false"
+							[isSearchable]="true"
+							[showSideChecked]="true"
+							[showSubscriptChip]="false"
+							[optionTemplateRef]="principalNameOption1TemplateRef"
+							class="w-full col-span-4"
+							[placeholder]="t('principal_name')"
+							[isSetDefaultValue]="true"
+							[clearOnBlur]="false"
+							(selectionChanged)="selectionChanges($event, 'principal', i)">
+						</app-select>
+						<ng-template
+							let-index="index"
+							let-item="data"
+							let-search="search"
+							ng-option-tmp
+							#principalNameOption1TemplateRef>
+							<div class="leading-6">
+								<p class="pl-4 pt-1">{{ item.value }}</p>
+								<span class="pl-4 pb-1 text-primary-default font-semibold">{{ item.data.supplier_type?.name }}</span>
+							</div>
+						</ng-template>
+						<div class="flex">
+							<app-select
+								[elementId]="'contact-person'"
+								[control]="getPrincipalsControl(i, 'principal_contact_person_id')"
+								[size]="'md'"
+								[label]="t('contact_person') + ':'"
+								[options]="supplierContactPersonsOptions"
+								[isAsyncData]="false"
+								[isMultiple]="false"
+								[isSearchable]="false"
+								class="w-full mr-2"
+								[placeholder]="t('contact_person')"
+								[isSetDefaultValue]="true">
+							</app-select>
+
+							<app-button
+								[isDisabled]="i === 0"
+								class="mt-2"
+								[size]="'sm'"
+								[color]="'accent'"
+								(clicked)="removePrincipal(i, principal)">
+								<app-icon [size]="'sm'" [icon]="'cross'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+				</div>
+			</form>
+		</ng-template>
+		<div class="multiple-entry-btn" *ngIf="!viewMode">
+			<span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px] text-accent-300'" [icon]="'info'"></app-icon>
+				<span class="text-accent-300">{{ t("principal_manufacture_form_add_info") }}.</span>
+			</span>
+			<app-button [color]="'accent'" (clicked)="addPrincipal()">
+				<app-icon [icon]="'plus'"></app-icon>
+				<span>{{ t("add") }}</span>
+			</app-button>
+		</div>
+	</app-card>
+
+	<!-- ? Manufacture //TDO: refactors -->
+	<app-card [classRoot]="'p-4 mt-4'">
+		<p class="font-bold text-primary-900 text-label2 mb-4">{{ t("manufacturer") }} :</p>
+		<ng-container *ngIf="viewMode && viewData; else formwDefault">
+			<ng-container
+				*ngIf="viewData.vendor_manufacturer && viewData.vendor_manufacturer.length > 0; else noDataTemplate">
+				<div
+					*ngFor="let manufacture of viewData.vendor_manufacturer; let i = index; trackBy: trackByFunction"
+					class="grid-form grid-cols-6 gap-form">
+					<app-text-info
+						[elementId]="'supplier_id'"
+						[isSubscript]="true"
+						[title]="t('supplier_id') + ':'"
+						class="col-auto">
+						<span class="text-accent-900"> {{ manufacture?.manufacturer_id?.supplier_id | isEmpty }}</span>
+					</app-text-info>
+
+					<app-text-info
+						[elementId]="'manufacturer_name'"
+						[isSubscript]="true"
+						[title]="t('manufacturer_name') + ':'"
+						class="w-full col-span-4">
+						<span class="text-accent-900"> {{ manufacture.manufacturer_id?.supplier_name | isEmpty }}</span>
+					</app-text-info>
+
+					<app-text-info
+						[elementId]="'manufacturer_contact_person_id'"
+						[isSubscript]="true"
+						[title]="t('contact_person') + ':'"
+						class="col-auto">
+						<span class="text-accent-900"> {{ manufacture.manufacturer_contact_person?.person_name | isEmpty }}</span>
+					</app-text-info>
+				</div>
+			</ng-container>
+		</ng-container>
+		<ng-template #formwDefault>
+			<form [formGroup]="vendorForm">
+				<div formArrayName="manufacturer">
+					<div
+						*ngFor="let manufacture of manufactures.controls; let i = index"
+						[formGroupName]="i"
+						class="grid-form grid-cols-6 gap-form">
+						<app-select
+							#manufacturer
+							[elementId]="'m-supplier-id'"
+							[control]="getManufacturesControl(i, 'manufacturer_id')"
+							[size]="'md'"
+							[label]="t('supplier_id') + ':'"
+							[apiCallV2]="manufactureListApiByName"
+							[isV2Apis]="true"
+							[isAsyncData]="true"
+							[isMultiple]="false"
+							[isSearchable]="false"
+							[isSubscript]="true"
+							[customErrorMessage]="t('item_already_added')"
+							class="w-full"
+							[placeholder]="t('supplier_id')"
+							[isSetDefaultValue]="true"
+							(selectionChanged)="selectionChanges($event, 'manufacturer', i)">
+						</app-select>
+						<app-select
+							#manufacturer
+							[elementId]="'manufacturer_name'"
+							[size]="'md'"
+							[label]="t('manufacturer_name') + ':'"
+							[control]="getManufacturesControl(i, 'manufacturer_name_id')"
+							[apiCallV2]="manufactureListApiByIds"
+							[isV2Apis]="true"
+							[isAsyncData]="true"
+							[isMultiple]="false"
+							[isSearchable]="true"
+							[showSideChecked]="true"
+							[showSubscriptChip]="false"
+							[customErrorMessage]="t('item_already_added')"
+							[optionTemplateRef]="manufacturerNameOptionTemplateRef"
+							class="w-full col-span-4"
+							[placeholder]="t('manufacturer_name')"
+							[isSetDefaultValue]="true"
+							(selectionChanged)="selectionChanges($event, 'manufacturer', i)">
+						</app-select>
+						<ng-template
+							let-index="index"
+							let-item="data"
+							let-search="search"
+							ng-option-tmp
+							#manufacturerNameOptionTemplateRef>
+							<div class="leading-6">
+								<p class="pl-4 pt-1">{{ item.value }}</p>
+								<span class="pl-4 pb-1 text-primary-default font-semibold">{{ item.data.supplier_type?.name }}</span>
+							</div>
+						</ng-template>
+						<div class="flex">
+							<app-select
+								[elementId]="'manufacturer_contact_person_id'"
+								[control]="getManufacturesControl(i, 'manufacturer_contact_person_id')"
+								[size]="'md'"
+								[label]="t('contact_person') + ':'"
+								[options]="supplierContactPersonsOptions"
+								[isAsyncData]="false"
+								[isMultiple]="false"
+								[isSearchable]="false"
+								class="w-full mr-2"
+								[placeholder]="t('contact_person')">
+							</app-select>
+							<app-button
+								[isDisabled]="i === 0"
+								class="mt-2"
+								[size]="'sm'"
+								[color]="'accent'"
+								(clicked)="removeManufacture(i, manufacture)">
+								<app-icon [size]="'sm'" [icon]="'cross'"></app-icon>
+							</app-button>
+						</div>
+					</div>
+				</div>
+			</form>
+		</ng-template>
+		<div class="multiple-entry-btn" *ngIf="!viewMode">
+			<span class="flex items-center text-body3 border-r border-accent-200 pr-sm">
+				<app-icon [classRoot]="'mr-[4px] text-accent-300'" [icon]="'info'"></app-icon>
+				<span class="text-accent-300">{{ t("principal_manufacture_form_add_info") }}.</span>
+			</span>
+			<app-button [color]="'accent'" (clicked)="addManufacture()">
+				<app-icon [icon]="'plus'"></app-icon>
+				<span>{{ t("add") }}</span>
+			</app-button>
+		</div>
+	</app-card>
+
+	<ng-template #noDataTemplate>
+		<div class="grid-form grid-cols-6 gap-form">
+			<app-text-info [elementId]="'supplier_id'" [isSubscript]="true" [title]="t('supplier_id') + ':'" class="col-auto">
+				<span class="text-accent-900"> - </span>
+			</app-text-info>
+
+			<app-text-info [elementId]="'name'" [isSubscript]="true" [title]="t('name') + ':'" class="w-full col-span-4">
+				<span class="text-accent-900"> - </span>
+			</app-text-info>
+
+			<app-text-info
+				[elementId]="'contact_person'"
+				[isSubscript]="true"
+				[title]="t('contact_person') + ':'"
+				class="col-auto">
+				<span class="text-accent-900"> - </span>
+			</app-text-info>
+		</div>
+	</ng-template>
+</ng-container>

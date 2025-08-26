@@ -1,0 +1,167 @@
+<ng-container *transloco="let t; read: 'ipd'">
+	<!-- ? IPatientOrder -->
+	<div class="mt-2">
+		<app-block-info>
+			<div slotBlockTitle>
+				<div class="inline-flex gap-2 items-center p-2">
+					<app-button elementId="decrease-date-btn" color="accent" size="sm" (clicked)="decreaseDate()">
+						<app-icon [icon]="'arrow-left'"></app-icon>
+					</app-button>
+					<app-input-day-month-year
+						[customIcon]="'appointment'"
+						[viewMode]="CalendarView.Day"
+						[selectedDate]="viewDate"
+						[isSingleTab]="true"
+						(dateChanged)="inputDateChanged($event)"></app-input-day-month-year>
+					<app-button elementId="increase-date-btn" color="accent" size="sm" (clicked)="increaseDate()">
+						<app-icon [icon]="'arrow-right'"></app-icon>
+					</app-button>
+					<div class="flex items-center">
+						<span class="text-accent-400"> {{ t("order_type") }} :&nbsp;</span>
+						<app-chip-set
+							[classRoot]="'mr-2'"
+							[list]="catalogChips"
+							[displayedChipCount]="catalogChips.length"
+							[isClickable]="true"
+							(chipItemClicked)="selectingStatus($event)"
+							[size]="'lg'"></app-chip-set>
+					</div>
+					<div class="flex items-center">
+						<app-button [size]="'md'" [variant]="'icon'" [tooltip]="t('clear_filter')"  (clicked)="clearFilters()">
+							<app-icon [icon]="'refresh'"></app-icon>
+						</app-button>
+						<!-- <span class="text-small text-primary-600 cursor-pointer fw-300">
+							{{ t("clear_filter") }}
+						</span> -->
+					</div>
+				</div>
+			</div>
+			<div *ngIf="!isViewOnly" slotBlockCta class="flex justify-between items-center gap-2">
+				<app-button [color]="'primary'" [variant]="'basic'" [size]="'sm'" (click)="selectAllOrders()">
+					<span>{{ this.selectedAll ? t("clear_all") :  t("select_all")}}</span>
+				</app-button>
+				<app-button [isDisabled]="!isSelectedAcknowledgments" [color]="'primary'" (click)="sendAcknowledgments()">
+					<span>{{ t("acknowledge") }}</span>
+				</app-button>
+			</div>
+			<ng-container *ngIf="!isLoading; else loader">
+				<ng-container *ngIf="workListRadiologyOrder.length > 0">
+					<div class="mt-2">
+						<app-radiology-order-list
+							[itemType]="'radiology'"
+              [message]="message"
+							(selectedAcknowledge)="checkAcknowledge('radiology' , $event)"
+							[workListRadiologyOrder]="workListRadiologyOrder"
+              [selectedRadiologyTest]="selectedRadiologyTest"
+              [selectedTest]="selectedTestInRadiology"
+              (selectedTestEmit)="acknowledgeTest('radiology',$event)"
+							[rowSelectionFormatter]="rowRadiologySelectionFormatter"
+							[rowResourceSelection]="radiologyRowResourceSelection"
+              [isViewMode]="isViewOnly">
+						</app-radiology-order-list>
+					</div>
+				</ng-container>
+				<ng-container *ngIf="workListLabOrder.length > 0">
+					<div class="mt-2">
+						<app-lab-order-list
+							[itemType]="'lab'"
+              [message]="message"
+							(selectedAcknowledge)="checkAcknowledge('lab',$event)"
+							[workListLabOrder]="workListLabOrder"
+              (selectedTestEmit)="acknowledgeTest('lab',$event)"
+							[rowSelectionFormatter]="rowLabSelectionFormatter"
+							[rowResourceSelection]="labRowResourcesSelection"
+							[selectedTest]="selectedTestInLab"
+              [isViewMode]="isViewOnly">
+						</app-lab-order-list>
+					</div>
+				</ng-container>
+				<ng-container *ngIf="workListMedicationOrder.length > 0">
+					<div class="mt-2">
+						<app-medication-order-list
+							[itemType]="'medication'"
+              [message]="message"
+							[workListMedicationOrder]="workListMedicationOrder"
+							[rowSelectionFormatter]="rowMedicationSelectionFormatter"
+							[rowResourceSelection]="medicationRowResourcesSelection"
+							(emitCheckIn)="medicationCheckIn($event)"
+							(selectedAcknowledge)="checkAcknowledge('medication',$event)"
+              [isViewMode]="isViewOnly">
+						</app-medication-order-list>
+					</div>
+				</ng-container>
+				<ng-container *ngIf="workListSupplyOrder.length > 0">
+					<div class="mt-2">
+						<app-supply-order-list
+							[itemType]="'supply'"
+              [message]="message"
+							(selectedAcknowledge)="checkAcknowledge('supply',$event)"
+							[workListSupplyOrder]="workListSupplyOrder"
+							[rowSelectionFormatter]="rowSupplySelectionFormatter"
+							[rowResourceSelection]="supplyRowResourcesSelection"
+              [isViewMode]="isViewOnly">
+						</app-supply-order-list>
+					</div>
+				</ng-container>
+
+				<ng-container *ngIf="workListServiceOrder.length > 0">
+					<section class="my-1">
+						<app-procedure-service-order-list
+							[itemType]="'service'"
+              [message]="message"
+              [selectedDoneStatus]="selectedDoneStatus"
+							[selectedDone]="selectedDoneService"
+							(reloadPatientOrder)="getOrderList()"
+              (selectedDoneEmit)="acknowledgeTest('service' ,$event )"
+							(selectedAcknowledge)="checkAcknowledge('service',$event)"
+							[rowSelectionFormatter]="rowServicesSelectionFormatter"
+							[rowResourceSelection]="serviceRowResourcesSelection"
+							[workListServiceOrder]="workListServiceOrder"
+              [isViewMode]="isViewOnly"></app-procedure-service-order-list>
+					</section>
+				</ng-container>
+
+				<ng-container *ngIf="workNutritionMealOrder.length > 0">
+					<section class="my-1">
+						<app-nutrition-order-list
+							[itemType]="'nutrition'"
+              [message]="message"
+							(selectedAcknowledge)="checkAcknowledge('nutrition',$event)"
+							[rowSelectionFormatter]="rowNutritionSelectionFormatter"
+							[rowResourceSelection]="nutritionRowResourcesSelection"
+							[workNutritionMealOrder]="workNutritionMealOrder"
+              [isViewMode]="isViewOnly"></app-nutrition-order-list>
+					</section>
+				</ng-container>
+
+				<ng-container *ngIf="workCustomOrder.length > 0">
+					<section class="my-1">
+						<app-custom-order-list
+							[itemType]="'custom'"
+              [message]="message"
+							(selectedAcknowledge)="checkAcknowledge('custom',$event)"
+							[rowSelectionFormatter]="rowCustomSelectionFormatter"
+							[rowResourceSelection]="customRowResourcesSelection"
+							[workCustomOrder]="workCustomOrder"
+              [admissionOrderView]="isViewOnly"></app-custom-order-list>
+					</section>
+				</ng-container>
+
+				<ng-container *ngIf="workAutoChargeOrder.length > 0">
+					<section class="my-1">
+						<app-auto-charge [workAutoChargeOrder]="workAutoChargeOrder"></app-auto-charge>
+					</section>
+				</ng-container>
+				<ng-container *ngIf="patientWorkListOrder.length === 0">
+					<app-block-empty icon="warning"></app-block-empty>
+				</ng-container>
+			</ng-container>
+			<ng-template #loader>
+				<app-loader-content class="min-h-[500px]" [color]="'primary'" [isLoading]="true"></app-loader-content>
+			</ng-template>
+		</app-block-info>
+	</div>
+
+	<!-- ?? TODO:: change it when tab filter is done -->
+</ng-container>
+

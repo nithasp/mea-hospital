@@ -1,0 +1,36 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<div class="flex items-center">
+		<section class="grid grid-cols-4 gap-md flex-1">
+			<app-input-text
+				[control]="contactDetailsFormGroup.controls.contact_person"
+				[elementId]="'contact_person_' + index"
+				[label]="t('contact_person_count', { index: index + 1 })"
+				[placeholder]="t('contact_person_count', { index: index + 1 })">
+			</app-input-text>
+
+			<app-input-text
+				[control]="contactDetailsFormGroup.controls.company_role"
+				[elementId]="'company_role_' + index"
+				[label]="t('company_role_count', { index: index + 1 })"
+				[placeholder]="t('company_role_count', { index: index + 1 })">
+			</app-input-text>
+
+			<app-input-tel
+				(countryChanged)="setCountryCodeForPhoneNumber($event)"
+				[control]="contactDetailsFormGroup.controls.mobile_number"
+				[elementId]="'mobile_' + index"
+				[label]="t('mobile_count', { index: index + 1 })"
+				[placeholder]="t('mobile_count', { index: index + 1 })">
+			</app-input-tel>
+
+			<app-input-text
+				[control]="contactDetailsFormGroup.controls.email"
+				[elementId]="'email_' + index"
+				[label]="t('email_count', { index: index + 1 })"
+				[placeholder]="t('email_count', { index: index + 1 })">
+			</app-input-text>
+		</section>
+
+		<app-icon [classRoot]="'ml-xs text-accent-300'" [icon]="'cross'" (clicked)="deleteHandler()"></app-icon>
+	</div>
+</ng-container>

@@ -1,0 +1,149 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <div class="flex flex-row gap-x-sm items-center">
+    <app-cascade-select
+      [placeholder]="t('search_order')"
+      [heightClass]="'max-h-[50vh] h-[50vh]'"
+      class="w-[40%]"
+      [fixedWidth]="700"
+      [fixedHeight]="500"
+      [showCascade]="showCatalogSearch"
+      [parentTemp]="searchCatalogType"
+      (showCascadeClickAction)="catalogSearchClicked()"
+      [childTemp]="individualCatalogList">
+      <ng-template #searchCatalogType>
+        <div class="w-1/2 p-4">
+          <p class="text-body2">{{ t("order_type") }}</p>
+          <ng-container *ngFor="let catalog of catalogSearchParent; let i = index">
+            <section
+              (click)="onSelectSearchCatalog(i)"
+              class="cursor-pointer mt-2 flex w-full"
+              [ngClass]="{ 'catalog-selected': catalog.selected }">
+              <section class="flex items-center w-full ml-4">
+                <app-icon
+                  [icon]="catalog?.iconPrefix ?? ''"
+                  [size]="'lg'"
+                  class="text-primary-default"></app-icon>
+                <section class="flex w-full justify-between">
+                  <span class="text-label1 ml-2 w-full" [ngClass]="{ 'catalog-name': catalog.selected }">
+                    {{ catalog.value }}
+                  </span>
+                  <section class="flex items-center">
+                    <span>{{ catalog.count }}</span>
+                    <span class="ml-2">{{ t("item") }}</span>
+                    <app-icon [icon]="'next'" [size]="'lg'"></app-icon>
+                  </section>
+                </section>
+              </section>
+            </section>
+          </ng-container>
+        </div>
+      </ng-template>
+
+      <ng-template #individualCatalogList>
+        <div class="w-1/2 p-2">
+          <p class="text-body2">{{ t("order_item") }}</p>
+          <app-search-list
+            (selectionElement)="onSearchOrderSelected($event)"
+            [selectedParent]="selectedCatalogType"></app-search-list>
+        </div>
+      </ng-template>
+    </app-cascade-select>
+
+    <span>&nbsp;:&nbsp;</span>
+    <!-- It will include in app-chip-set component in future
+   [isDoctorDaignosis]="isDoctorDaignosis" -->
+    <app-chip-set
+      [list]="catalogChips"
+      [displayedChipCount]="catalogChips.length"
+      [isScrollChip]="true"
+      [isClickable]="true"
+      [iconColor]="'text-primary-default'"
+      [size]="'xxl'"
+      [scrollableChipWidth]="'100%'"
+      [isScrollIconFilled]="true"
+      (chipItemClicked)="catalogClicked($event)"
+      class="overflow-hidden"></app-chip-set>
+  </div>
+
+  <ng-container *ngIf="selectedCatalogs.length == 0; else newOrdersList">
+    <app-create-order-info></app-create-order-info>
+  </ng-container>
+
+  <ng-template #newOrdersList>
+    <div class="flex flex-col gap-y-lg">
+      <ng-container *ngFor="let catalog of selectedCatalogs" [ngSwitch]="catalog.value">
+        <div class="px-2">
+          <ng-container *ngSwitchCase="'Radiology'">
+            <app-radiology-orders
+              [previousOrders]="previousOrdersRadiology"
+              [radiologyForm]="patientOrderForm.controls.radiology"
+              [severityList]="severityList"
+              [shouldCheckHistory]="shouldCheckHistory"
+              [mode]="mode"
+              (deleteCatalogClicked)="removeCatalog($event)"></app-radiology-orders>
+          </ng-container>
+          
+          <ng-container *ngSwitchCase="'Lab'">
+            <app-lab-orders
+              [previousOrders]="previousOrdersLab"
+              [labForm]="patientOrderForm.controls.lab"
+              [severityList]="severityList"
+              [outletsList]="outletsList"
+              [shouldCheckHistory]="shouldCheckHistory"
+              [mode]="mode"
+              (deleteCatalogClicked)="removeCatalog($event)"></app-lab-orders>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="'Nutrition'">
+            <app-nutrion-meal-orders
+              [previousOrders]="previousOrdersLab"
+              [nutrionForm]="patientOrderForm.controls.nutrition"
+              [mode]="mode"
+              [previousOrders]="previousOrdersNutrition"
+              (deleteCatalogClicked)="removeCatalog($event)"></app-nutrion-meal-orders>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="'Procedure & Service'">
+            <app-procedure-order
+              [previousOrders]="previousOrdersService"
+              [procedureForm]="patientOrderForm.controls.procedure"
+              [severityList]="severityList"
+              [masterTypes]="masterTypes"
+              [staffTypes]="staffTypes"
+              [shouldCheckHistory]="shouldCheckHistory"
+              [mode]="mode"
+              (deleteCatalogClicked)="removeCatalog($event)"></app-procedure-order>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="'Supply'">
+            <app-supply-order
+              [previousOrders]="previousOrdersSupply"
+              [supplyForm]="patientOrderForm.controls.supply"
+              [outletsList]="outletsList"
+              [shouldCheckHistory]="shouldCheckHistory"
+              [mode]="mode"
+              (deleteCatalogClicked)="removeCatalog($event)"></app-supply-order>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="'Medication'">
+            <app-medication-orders
+              (blockOrder)="blockingOrder.emit($event)"
+              (orderNotificationListAdding)="medicationOrderConfirmation.emit($event)"
+              [previousOrders]="ordersMedication"
+              [medicationForm]="patientOrderForm.controls.medication"
+              [outletsList]="outletsList"
+              [shouldCheckHistory]="shouldCheckHistory"
+              [mode]="mode"
+              (deleteCatalogClicked)="removeCatalog($event)"></app-medication-orders>
+          </ng-container>
+
+          <ng-container *ngSwitchDefault>
+            <span>
+              {{ catalog.value }}
+            </span>
+          </ng-container>
+        </div>
+      </ng-container>
+    </div>
+  </ng-template>
+</ng-container>

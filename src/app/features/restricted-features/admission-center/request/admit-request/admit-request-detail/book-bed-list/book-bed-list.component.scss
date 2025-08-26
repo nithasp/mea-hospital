@@ -1,0 +1,19 @@
+.booked-bed-card-top-bar {
+	@apply flex flex-row justify-between my-4 flex-wrap gap-sm;
+
+	.card-filter {
+		@apply w-1/2;
+	}
+
+	.card-cta {
+		@apply justify-end flex items-center gap-cta;
+	}
+}
+
+@media (max-width: 1500px) {
+	.booked-bed-card-top-bar {
+		.card-filter, .card-cta {
+			@apply w-full
+		}
+	}
+}

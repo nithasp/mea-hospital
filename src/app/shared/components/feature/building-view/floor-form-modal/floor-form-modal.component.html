@@ -1,0 +1,14 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		(submitted)="saveFloor()"
+		[isLoading]="isSaving"
+		[title]="data.showAddMoreOption ? t('Add Floor') : t('Edit Floor')">
+		<div>
+			<app-floor-form
+				[msoIdUlid]="data.id"
+				[savedBuildingId]="data?.selectedBuilding?.idUlid"
+				[floorData]="data.selectedFloor"
+				[showAddMoreOption]="data.showAddMoreOption"></app-floor-form>
+		</div>
+	</app-modal>
+</ng-container>

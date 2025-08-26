@@ -1,0 +1,58 @@
+import { IConcurrencyRequestV2 } from "../base/IConcurrencyV2";
+
+import { ICorpCatalogLabClass } from "./ICorpCatalogLabClass";
+import { ICorpLabItemAndGroup } from "./ICropLabOrderItem";
+import { IEnumData } from "./IEnumData";
+import { IActiveMedicalPackage } from "./IPatientActiveMedicalPackage";
+import { IPatientOrderOutlet } from "./IPatientOrderOutlet";
+import { ISeverityEnum } from "./ISeverityEnum";
+
+export interface IPatientOrderLab extends IConcurrencyRequestV2 {
+	order_id: number;
+	child_item: string[];
+	instruction: string;
+	instruction_local: string;
+	order_item_id: number;
+	order_item_status: string;
+	turn_around_time: number;
+	turn_around_time_unit: number;
+	turn_around_time_unit_name: string;
+	price: number;
+	order_reason: string;
+	order_alert: number;
+	outlet: IPatientOrderOutlet;
+	lab_item_id: ICorpLabItemAndGroup;
+	lab_class_id: ICorpCatalogLabClass;
+	lab_type: string;
+	severity: ISeverityEnum;
+	lab_specimen_id: number;
+	ipd_order_type: string | any;
+	ipd_start_date: string;
+	ipd_start_time: string;
+	ipd_end_date: string;
+	end_date_time?: string;
+	ipd_note: string;
+	ipd_doctor_uuid: string;
+	ipd_is_on_behalf: boolean;
+	order_type: IEnumData;
+	isOpd?: boolean;
+	type: string;
+	is_off: number;
+	off_by: string;
+	off_by_name: string | null;
+	off_date_time: string;
+	start_date_time: string;
+	note: string;
+	on_behalf?: any;
+	self_pay: boolean;
+	item_opd_price: number;
+	item_ipd_price: number;
+	ipd_reimbursement_price: number;
+	opd_reimbursement_price: number;
+	billing_status?: IEnumData;
+	cancel_reason: string;
+	turn_around_unit_name: string;
+	lab_item_quantity?: number;
+	lab_item_unit_price?: number;
+	patient_medical_package_items?: IActiveMedicalPackage;
+}

@@ -1,0 +1,80 @@
+<ng-container transloco="let t; read: 'shared'">
+	<mat-dialog-content [class.mat-dialog-content-grid]="isContentScrollGrid" class="{{dialogContentClass}}">
+		<div [class.dialog-header-grid]="isContentScrollGrid" [class.header-bottom-padding-none]="!isHeaderBottomSpace">
+			<div class="dialog-top-bar">
+				<div>
+					<div *ngIf="isDialogHeader" class="flex items-center" [class.gap-x-md]="isTitleWithIcon">
+						<div *ngIf="showTitleIcon" class="dialog-status-circle status-{{ status }}">
+							<span class="dialog-status-circle inner-circle">
+								<app-icon [icon]="icon" [size]="'xl'"></app-icon>
+							</span>
+						</div>
+						<div *ngIf="isTitleWithIcon">
+							<ng-container [ngTemplateOutlet]="templateHeader">
+								<h5 class="dialog-title" [class.text-center]="isTitleCenter">
+									{{ title }}
+								</h5>
+							</ng-container>
+						</div>
+					</div>
+				</div>
+				<app-button
+					(clicked)="onClose()"
+					[color]="'accent'"
+					[mat-dialog-close]="false"
+					[size]="'md'"
+					[variant]="'icon'"
+					*ngIf="isClose">
+					<app-icon [icon]="closeButtonIcon" [size]="'sm'" class="text-accent-400"></app-icon>
+				</app-button>
+			</div>
+
+			<div class="dialog-top-bar" *ngIf="isTitleAction">
+				<div class="flex flex-row justify-between w-full {{ titleActionHeaderClass }}">
+					<h5 class="dialog-title" [class.text-center]="isTitleCenter">
+						{{ title }}
+					</h5>
+          <ng-container *ngIf="templateAction else defaultAction">
+            <ng-container [ngTemplateOutlet]="templateAction"></ng-container>
+          </ng-container>
+          <ng-template #defaultAction>
+            <div class="flex flex-row justify-between w-36">
+              <app-button [mat-dialog-close]="false" [size]="'md'" type="button" color="accent" [variant]="'stroked'" *>
+                <app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+                {{ "Edit" }}
+              </app-button>
+              <app-button [size]="'md'" (clicked)="onPrint()">
+                <app-icon [icon]="'print'" [size]="'sm'"></app-icon>
+                {{ "Print" }}
+              </app-button>
+            </div>
+          </ng-template>
+				</div>
+			</div>
+			<ng-container *ngIf="templateSubHeader">
+				<ng-container [ngTemplateOutlet]="templateSubHeader"></ng-container>
+			</ng-container>
+			<ng-container *ngIf="!isTitleAction">
+				<h5 class="dialog-title" [class.text-center]="isTitleCenter" *ngIf="!isTitleWithIcon">
+					{{ title }}
+				</h5>
+			</ng-container>
+		</div>
+		<div [class.dialog-content-grid]="isContentScrollGrid">
+			<div class="dialog-content flex flex-col gap-md">
+				<div class="{{ descriptionClass }}" [class.text-center]="isDescriptionCenter" *ngIf="description">
+					{{ description }}
+				</div>
+				<ng-container *ngIf="templateContent">
+					<ng-container [ngTemplateOutlet]="templateContent"></ng-container>
+				</ng-container>
+			</div>
+		</div>
+	</mat-dialog-content>
+
+	<mat-dialog-actions [align]="'end'" class="flex gap-cta" *ngIf="isDialogFooter">
+		<ng-container *ngIf="templateFooter">
+			<ng-container *ngTemplateOutlet="templateFooter"></ng-container>
+		</ng-container>
+	</mat-dialog-actions>
+</ng-container>

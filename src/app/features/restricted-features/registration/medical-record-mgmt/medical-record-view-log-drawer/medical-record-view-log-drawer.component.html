@@ -1,0 +1,113 @@
+<ng-container *transloco="let t; read: 'registration'">
+	<app-drawer #logDrawer [isAutoFocus]="false" [classRoot]="'log-history-drawer'" (closed)="onDrawerClose()">
+		<div slotDrawerHeader>
+			<span>{{ t("Log History") }}</span>
+		</div>
+
+		<div class="h-full overflow-auto grid grid-rows-[auto_1fr_auto]">
+			<div class="bg-white px-md py-xs shadow-sm z-10">
+				<app-page-filters-compact
+					[filterConfig]="filterConfig"
+					(filtersChanged)="handleFilters($event)"
+					[filterFormData]="sessionFilterData"
+					(filtersEmpty)="isFilterEmpty = $event"
+					[isManageSize]="true">
+					[isReset]="isResetFilter">
+				</app-page-filters-compact>
+			</div>
+			<ng-container *ngIf="!isLogsLoading; else loader">
+				<div class="overflow-auto" appOnScrollLoad [scrollEnum]="scrollEnum.MEDICAL_RECORD_MGMT_VIEW_LOG">
+					<div class="log-history-timeline-root" *ngFor="let medicalRecordReq of medicalRecordRequests">
+						<div class="log-history-timeline-line"></div>
+						<div class="log-history-timeline-list">
+							<div class="log-history-timeline-item">
+								<span class="log-history-timeline-dot"></span>
+								<app-expansion-panel [expanded]="isExpandedAll" [isTimeline]="true">
+									<div slotTitle class="flex items-center gap-x-sm">
+										<div class="h-8 w-8">
+											<app-person [displayType]="'image'" [data]="medicalRecordReq.patientDetail"></app-person>
+										</div>
+										<div>
+											<p class="text-body3">
+												<app-person [data]="medicalRecordReq.patientDetail"></app-person>
+											</p>
+											<p class="text-body3 text-muted">{{ medicalRecordReq.requestedAgo | isEmpty }}</p>
+										</div>
+									</div>
+									<div class="grid grid-cols-2 gap-md">
+										<div class="col-span-2">
+											<app-text-info [title]="t('Patient ID')">
+												<span class="text-body2">{{ medicalRecordReq.hnNo | isEmpty }}</span>
+											</app-text-info>
+										</div>
+										<div>
+											<app-text-info [title]="t('Request date & time')">
+												<span class="text-body2">{{
+													medicalRecordReq.startDate | commonDate : "dd-MM-YYYY h:mm a" | isEmpty
+												}}</span>
+											</app-text-info>
+										</div>
+										<div>
+											<app-text-info [title]="t('Return date & time')">
+												<span class="text-body2">{{
+													medicalRecordReq.endDate | commonDate : "dd-MM-YYYY h:mm a" | isEmpty
+												}}</span>
+											</app-text-info>
+										</div>
+										<div>
+											<app-text-info [title]="t('Duration')">
+												<span class="text-body2"
+													>{{ medicalRecordReq.durationOfBorrow | isEmpty }}
+													{{ medicalRecordReq.durationOfBorrow > 1 ? t("Days") : t("Day") }}</span
+												>
+											</app-text-info>
+										</div>
+										<div>
+											<app-text-info [title]="t('Department of Requester')">
+												<span class="text-body2">{{ medicalRecordReq.department | isEmpty }}</span>
+											</app-text-info>
+										</div>
+										<div>
+											<app-text-info [title]="t('Nurse Station of Requester')">
+												<span class="text-body2">{{ medicalRecordReq.nurseStation | isEmpty }}</span>
+											</app-text-info>
+										</div>
+										<div>
+											<app-text-info [title]="t('Location of requester')">
+												<span class="text-body2">{{ medicalRecordReq?.location | isEmpty }}</span>
+											</app-text-info>
+										</div>
+									</div>
+								</app-expansion-panel>
+							</div>
+						</div>
+					</div>
+				</div>
+			</ng-container>
+			<div class="px-sm py-xs border-t border-hr-darker">
+				<div class="flex items-center justify-between">
+					<!-- TODO: Expand All & collapse All text make dynamic -->
+					<app-button
+						[type]="'button'"
+						[variant]="'basic'"
+						(clicked)="isExpandedAll = !isExpandedAll"
+						[isDisabled]="isLogsLoading">
+						<span>{{ !isExpandedAll ? t("Expand all") : t("Collapse all") }}</span>
+					</app-button>
+					<app-button variant="stroked" (clicked)="onPrintViewLog()" [isDisabled]="isLogsLoading">
+						<app-icon [icon]="'print'" [classRoot]="'text-primary-default'"></app-icon>
+						<span class="text-accent-default">{{ t("Print") }}</span>
+					</app-button>
+				</div>
+			</div>
+		</div>
+	</app-drawer>
+	<ng-template #loader>
+		<app-loader-content [isLoading]="true" class="min-h-[70px]"></app-loader-content>
+	</ng-template>
+	<div [hidden]="true">
+		<app-medical-record-log-history-print
+			[id]="'logHistory'"
+			[medicalLogs]="medicalRecordRequests"></app-medical-record-log-history-print>
+	</div>
+</ng-container>

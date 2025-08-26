@@ -1,0 +1,12 @@
+<ng-container *transloco="let t; read: 'shared'">
+	<app-modal
+		(submitted)="saveRegistration()"
+		[isDisabled]="isSaving"
+		[isLoading]="isSaving"
+		[title]="data.isEditMode ? t('Edit Other Registration') : t('Add Other Registration')">
+		<app-registration-form
+			[isEditMode]="data.isEditMode"
+			[isPopupView]="data.isPopupView"
+			[registrationData]="data.selectedRegistration"></app-registration-form>
+	</app-modal>
+</ng-container>

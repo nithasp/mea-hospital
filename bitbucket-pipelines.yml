@@ -1,0 +1,73 @@
+image: google/cloud-sdk:latest
+
+pipelines:
+  branches:
+    develop:
+      - step:
+          name: Install Dependencies
+          image: node:18  # Change to the Node.js version you need
+          script:
+            - npm install --force # or yarn install if you're using Yarn
+          artifacts:
+            - node_modules/**  # Store node_modules as an artifact
+      - step:
+          name: Qodana
+          size: 2x
+          caches:
+            - qodana
+          image: jetbrains/qodana-js
+          script:
+            - export QODANA_TOKEN=$QODANA_TOKEN  # Export the environment variable
+            - qodana --results-dir=$BITBUCKET_CLONE_DIR/.qodana --report-dir=$BITBUCKET_CLONE_DIR/.qodana/report --cache-dir=$BITBUCKET_CLONE_DIR/.qodana/cache
+          artifacts:
+            - .qodana/report
+      - step:
+          name: Build and Deploy
+          deployment: DEV
+          script:
+            # Authenticate to Google Cloud
+            - echo $GCLOUD_SERVICE_KEY > gcloud-service-key.json
+            - gcloud auth activate-service-account --key-file gcloud-service-key.json
+            - gcloud config set project alyssaglobal-1e548
+            - gcloud config set run/region asia-southeast1
+
+            # Deploy to Google Cloud Run
+            - gcloud run deploy web --source . --allow-unauthenticated --port 3000
+    uat-pmc:
+      - step:
+          name: Build and Deploy
+          deployment: UAT-PMC
+          script:
+            # Authenticate to Google Cloud
+            - echo $GCLOUD_SERVICE_KEY > gcloud-service-key.json
+            - gcloud auth activate-service-account --key-file gcloud-service-key.json
+            - gcloud config set project alyssaglobal-1e548
+            - gcloud config set run/region asia-southeast1
+
+            # Move files
+            - mv ./proxy-server/.env.uat-pmc ./proxy-server/.env
+            - mv ./Dockerfile-uat-pmc ./Dockerfile
+
+            # Deploy to Google Cloud Run
+            - gcloud run deploy web-uat-pmc --source . --allow-unauthenticated --port 3000
+    uat-mea:
+      - step:
+          name: Build and Deploy
+          deployment: UAT-MEA
+          script:
+            # Authenticate to Google Cloud
+            - echo $GCLOUD_SERVICE_KEY > gcloud-service-key.json
+            - gcloud auth activate-service-account --key-file gcloud-service-key.json
+            - gcloud config set project alyssaglobal-1e548
+            - gcloud config set run/region asia-southeast1
+
+            # Move files
+            - mv ./proxy-server/.env.uat-mea ./proxy-server/.env
+            - mv ./Dockerfile-uat-mea ./Dockerfile
+
+            # Deploy to Google Cloud Run
+            - gcloud run deploy web-uat-mea --source . --allow-unauthenticated --port 3000
+
+definitions:
+  caches:
+    qodana: .qodana/cache

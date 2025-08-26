@@ -1,0 +1,17 @@
+<ng-container *transloco="let t; read: 'healthPromotion'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("dashboard_title") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb
+					[items]="[
+						{ label: t('Health Community'), url: ['..'] },
+						{ label: t('dashboard_sub_title') }
+					]"></app-breadcrumb>
+			</div>
+		</app-header>
+		<app-page>
+       <router-outlet (activate)="activateRouteHandler($event)"></router-outlet>
+		</app-page>
+	</app-page-layout-base>
+</ng-container>

@@ -1,0 +1,140 @@
+<ng-container *transloco="let t; read: 'checkUpPatientList'">
+  <app-error-handler (reloadPage)="onPageReload()">
+    <div class="h-full overflow-auto">
+      <app-card [classRoot]="'card-table'">
+        <div class="card-top-bar">
+          <div class="inline-flex gap-xs items-center">
+            <app-page-filters-compact [filterConfig]="filterConfig"
+              [showSearchBox]="false"
+              (filtersChanged)="handleFilters($event)" />
+
+            <app-select *ngIf="isPreparedCheckList"
+              [control]="projectFormControl"
+              [apiCallV2]="projectListApi"
+              [isV2Apis]="true"
+              [showHeaderTemplate]="true"
+              [showAllSelectionChip]="true"
+              [showCheckbox]="true"
+              [isMultiple]="true"
+              [isChipVisible]="true"
+              [isAsyncData]="true"
+              [isSearchable]="true"
+              [label]="t('project')"
+              [placeholder]="t('project')"
+              [isSubscript]="false"
+              (selectionChanged)="projectSelectionChanges($event)" />
+
+            <app-select *ngIf="isPreparedOrPending"
+              [control]="departmentFormControl"
+              [apiCallV2]="departmentListApi"
+              [isV2Apis]="true"
+              [showHeaderTemplate]="true"
+              [showAllSelectionChip]="true"
+              [showCheckbox]="true"
+              [isMultiple]="true"
+              [isChipVisible]="true"
+              [isAsyncData]="true"
+              [isSearchable]="true"
+              [label]="t('department')"
+              [placeholder]="t('department')"
+              [isSubscript]="false"
+              (selectionChanged)="departmentSelectionChanges($event)" />
+
+            <app-input-date [control]="filterDateControl"
+              [placeholder]="t('date')"
+              [size]="'sm'"
+              [isSubscript]="false"
+              [isLabel]="false" />
+          </div>
+
+          <div *ngIf="isPreparedCheckList"
+            class="card-cta flex items-center">
+            <app-button [size]="'md'"
+              [color]="'accent'"
+              [isDisabled]="selectedRows.isEmpty()"
+              [isLoading]="isMultipleCheckInLoading"
+              (clicked)="patientCheckIn(selectedRows.selected)">
+              <span>{{ t('check_in_this_page', { count: selectedRows.selected.length }) }}</span>
+            </app-button>
+          </div>
+        </div>
+
+        <app-generic-table [columns]="columns"
+          [data]="data"
+          [length]="totalItems"
+          [showToolbar]="true"
+          [isLoading]="isLoading"
+          [pageIndex]="pageNumber - 1"
+          [columnHideable]="true"
+          [showColumnMenuButton]="true"
+          [columnChangeType]="'submit'"
+          [showColumnMenuFooter]="true"
+          [columnPinnable]="false"
+          [showColumnMenuHeader]="true"
+          [columnMenuHeaderText]="t('customize_table')"
+          [isResultItemCountVisible]="true"
+          (sortChanged)="sortChanged($event)"
+          (pageChanged)="pageChanged($event)"
+          [isRowSelectable]="isPreparedCheckList"
+          [rowSelected]="selectedRows.selected"
+          [rowSelectionFormatter]="rowSelectionFormatter"
+          (rowSelectionChanged)="handleRowsSelected($event)"
+          [cellTemplate]="{
+            payment_type: paymentTypeTemplate,
+            investigation: investigationTemplate,
+            action: actionTemplate,
+          }" />
+
+        <ng-template #paymentTypeTemplate
+          let-col="colDef"
+          let-index="index"
+          let-row>
+          <app-chip-set [displayedChipCount]="2"
+            [list]="row.payment_type"></app-chip-set>
+        </ng-template>
+
+        <ng-template #investigationTemplate
+          let-col="colDef"
+          let-index="index"
+          let-row>
+          <div class="flex gap-1">
+            <div class="flex items-center text-muted gap-1 p-1 bg-accent-100 rounded-[1px]">
+              <app-icon [icon]="'lab'"
+                [classRoot]="'text-muted'"></app-icon>
+              <span>{{ row?.lab_processed_order_count | isEmpty }} / {{ row?.lab_total_order_count | isEmpty }}</span>
+            </div>
+            <div class="flex items-center text-muted gap-1 p-1 bg-accent-100 rounded-[1px]">
+              <app-icon [icon]="'radiology'"></app-icon>
+              <span>{{ row?.radio_processed_order_count | isEmpty }} / {{ row?.radio_total_order_count | isEmpty }}</span>
+            </div>
+          </div>
+        </ng-template>
+
+        <ng-template #actionTemplate
+          let-col="colDef"
+          let-index="index"
+          let-row>
+          <div class="flex items-center gap-base justify-end">
+            <app-button *ngIf="isPreparedOrPending"
+              [variant]="'dashed'"
+              [color]="'primary'"
+              [classRoot]="'!border-primary-default'"
+              [size]="'sm'"
+              (clicked)="patientCheckIn([row])"
+              [isLoading]="row?.isPatientCheckIn"
+              [isDisabled]="row?.check_in_status === false">
+              <span>{{ t("check_in") }}</span>
+            </app-button>
+            <app-button *ngIf="row?.patient_uuid && row?.visit_uuid"
+              [variant]="'flat'"
+              [color]="'primary'"
+              [size]="'sm'"
+              (clicked)="navigateToPatientData(row)">
+              <span>{{ t("view") }}</span>
+            </app-button>
+          </div>
+        </ng-template>
+      </app-card>
+    </div>
+  </app-error-handler>
+</ng-container>

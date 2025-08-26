@@ -1,0 +1,82 @@
+<ng-container *transloco="let t; read: 'corpSetup'">
+	<app-page-layout-base>
+		<app-header slotMainHeader>
+			<span slotHeaderTitle>{{ t("Seed Configuration") }}</span>
+			<div slotHeaderBreadcrumb>
+				<app-breadcrumb [items]="[{ label: t('Seed Configuration') }]"></app-breadcrumb>
+			</div>
+		</app-header>
+
+		<app-page>
+			<!--<div *ngIf="id" class="mb-sm" slotPageSubHeader>
+				<app-tab-links [appearance]="'boxed'" [elementId]="'dep'" class="inline-flex">
+					<app-tab-link link="../info">
+						<span>{{
+							departmentEntity === departmentEntityEnum.HOSPITAL ? t("Hospital Info") : t("Clinic Info")
+						}}</span>
+					</app-tab-link>
+					<app-tab-link [badge]="buildingCount$ | async | number" link="../building">
+						<span>{{ t("Building") }}</span>
+					</app-tab-link>
+					<app-tab-link [badge]="departmentCount$ | async | number" link="../department">
+						<span>{{ t("Department") }}</span>
+					</app-tab-link>
+				</app-tab-links>
+			</div>-->
+			<app-error-handler (reloadPage)="loadSeedConfiguration()" [errorHandlerConfig]="errorHandlerConfig">
+				<app-card [classRoot]="'card-table'">
+					<div class="card-top-bar">
+						<div></div>
+						<div class="card-cta">
+							<app-button (clicked)="onAddSeedConfiguration()" [elementId]="'dep-add'" [color]="'accent'">
+								<app-icon [icon]="'add-new'"></app-icon>
+								{{ t("Add Seed Configuration") }}
+							</app-button>
+						</div>
+					</div>
+
+					<app-generic-table
+						(pageChanged)="pageChanged($event)"
+						(sortChanged)="sortChanged($event)"
+						[columns]="columns"
+						[data]="seedConfigurationList"
+						[pageIndex]="pageNumber - 1"
+						[isLoading]="isLoading"
+						[isRowHover]="true"
+						[elementId]="'seed-config-list'"
+						[isFilterEmpty]="isFilterEmpty"></app-generic-table>
+				</app-card>
+			</app-error-handler>
+		</app-page>
+		<ng-template #statusTemplate let-col="colDef" let-index="index" let-row>
+			<app-chip-status
+				[activeStatusText]="row.status ? t('Active') : t('Inactive')"
+				[activeStatus]="row.status ? 'active' : 'inactive'"
+				[list]="seedConfigurationStatus"></app-chip-status>
+		</ng-template>
+		<ng-template #seedConfigurationActionTemplate let-col="colDef" let-index="index" let-row>
+			<div class="table-cta">
+				<app-button
+					(clicked)="onActionButton(row, index, false)"
+					[elementId]="'team-eye-btn'"
+					[size]="'md'"
+					[variant]="'icon'">
+					<app-icon [icon]="'eye-open'"></app-icon>
+				</app-button>
+				<app-button [color]="'accent'" [matMenuTriggerFor]="menuOptions" [variant]="'icon'">
+					<app-icon [icon]="'more'"></app-icon>
+				</app-button>
+				<mat-menu #menuOptions="matMenu">
+					<app-button (clicked)="openSeedConfigurationModal(true, row)" [variant]="'menuItem'">
+						<app-icon [icon]="'edit'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500 font-semibold">{{ t("Edit") }}</span>
+					</app-button>
+					<app-button (clicked)="openDeleteModal(row)" [variant]="'menuItem'">
+						<app-icon [icon]="'delete'" [size]="'sm'"></app-icon>
+						<span class="text-accent-500 font-semibold">{{ t("Delete") }}</span>
+					</app-button>
+				</mat-menu>
+			</div>
+		</ng-template>
+	</app-page-layout-base>
+</ng-container>

@@ -1,0 +1,984 @@
+<ng-container *transloco="let t; read: 'report'">
+	<ng-container *ngIf="!isLoading; else loaderTemplate">
+		<form
+			*ngIf="adtAnReportFiltersForm.controls as controls"
+			class="flex flex-col gap-4 w-full"
+			[formGroup]="adtAnReportFiltersForm">
+			<ng-container [ngSwitch]="reportType">
+				<ng-container *ngSwitchCase="REPORT_OPTIONS.AN_REPORT">
+					<div class="flex flex-col gap-4">
+						<div class="inline-flex items-center gap-2">
+							<label for="appointment-date" class="text-label3 text-primary-900">{{
+								t("Admit Date&Time") + " : "
+							}}</label>
+							<app-input-radio
+								elementId="appointment-date"
+								[control]="controls.visitOrAdmitDateType"
+								[data]="dateChoicesRadioData"
+								[isTextNormal]="true"
+								[isSubscript]="false">
+							</app-input-radio>
+						</div>
+
+						<div class="grid grid-cols-7 gap-4" [ngSwitch]="controls.visitOrAdmitDateType.value">
+							<ng-container *ngSwitchCase="'Current Date'">
+								<div class="col-span-2">
+									<ng-container
+										[ngTemplateOutletContext]="{
+											control: controls.visitOrAdmitExactDate,
+											label: t('exact_date'),
+											id: 'visit-or-admit-exact-date',
+											isSubscript: true
+										}"
+										[ngTemplateOutlet]="exactDateTemplate">
+									</ng-container>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchCase="'Date Range'">
+								<div class="col-span-2">
+									<ng-container
+										[ngTemplateOutletContext]="{
+											control: controls.visitOrAdmitDateRange,
+											label: t('select_date_range'),
+											id: 'visit-or-admit-date-range',
+											isSubscript: true
+										}"
+										[ngTemplateOutlet]="dateRangeTemplate">
+									</ng-container>
+								</div>
+							</ng-container>
+							<app-input-time
+								[label]="t('start_time')"
+								[placeholder]="t('start_time')"
+								[control]="controls.visitOrAdmitStartTime"
+								[format]="24"
+								[maxTime]="
+									controls.visitOrAdmitDateType.value === 'Current Date'
+										? controls.visitOrAdmitEndTime.value
+										: controls.visitOrAdmitDateRange.value?.begin === controls.visitOrAdmitDateRange.value?.end
+										? controls.visitOrAdmitEndTime.value
+										: null
+								"
+								[isSubscript]="false"></app-input-time>
+							<app-input-time
+								[label]="t('end_time')"
+								[placeholder]="t('end_time')"
+								[control]="controls.visitOrAdmitEndTime"
+								[format]="24"
+								[minTime]="
+									controls.visitOrAdmitDateType.value === 'Current Date'
+										? controls.visitOrAdmitStartTime.value
+										: controls.visitOrAdmitDateRange.value?.begin === controls.visitOrAdmitDateRange.value?.end
+										? controls.visitOrAdmitStartTime.value
+										: null
+								"
+								[isSubscript]="false"></app-input-time>
+						</div>
+					</div>
+
+					<div class="flex flex-col gap-4">
+						<label for="location-fields" class="text-label3 text-primary-900">{{ t("Admitted By") + " : " }}</label>
+						<div class="grid grid-cols-4 gap-4 w-full">
+							<app-select
+								class="w-full"
+								[apiCall]="institutionApi"
+								[elementId]="'institution-select'"
+								[control]="controls.institutionUuid"
+								[isAsyncData]="true"
+								[isSearchable]="true"
+								[placeholder]="t('institution') + ' : '"
+								[isSubscript]="false"
+								(selectionChanged)="institutionSelectionChanges($event)">
+							</app-select>
+							<app-select
+								#departmentSelect
+								class="w-full"
+								[elementId]="'department-select'"
+								[control]="controls.departmentUuids"
+                [isReset]="isDepartmentReset"
+								[isAsyncData]="true"
+								[apiCall]="departmentListApi"
+								[label]="t('department') + ' : '"
+								[isSearchable]="true"
+								[placeholder]="t('department') + ' : '"
+								[isSubscript]="false"
+								[isMultiple]="true"
+								[isSelectedHidden]="true"
+								(selectionChanged)="departmentSelectionChanges($event)">
+							</app-select>
+
+							<app-select
+								class="w-full"
+								[elementId]="'ward-select'"
+								[control]="controls.wardIds"
+								[isSubscript]="false"
+								[isAsyncData]="true"
+								[isMultiple]="true"
+								[isV2Apis]="true"
+								[isSearchable]="true"
+								[isSelectedHidden]="true"
+								(selectionChanged)="wardSelectionChanges($event)"
+								[pageConfigV2]="wardSelectedPageConfig"
+								[apiCallV2]="wardListApi"
+								[label]="t('ward') + ' : '"
+								[placeholder]="t('ward') + ' : '">
+							</app-select>
+
+							<app-select
+								#doctorSelect
+								class="w-full"
+								[apiCall]="doctorListApi"
+								[elementId]="'doctor-select'"
+								[isAsyncData]="true"
+								[isSearchable]="true"
+								[control]="controls.doctorUuid"
+                [isReset]="isDoctorReset"
+								[placeholder]="t('requested_by_doctor') + ' : '"
+								[isSubscript]="false">
+							</app-select>
+						</div>
+
+						<div class="grid grid-cols-4 gap-4 w-full">
+							<app-select
+								class="w-full"
+								[elementId]="'patient-discharge-status'"
+								[apiCall]="patientStatusOnDischargeApi"
+								[control]="controls.patientStatusOnDischarge"
+								[isAsyncData]="true"
+								[isSearchable]="false"
+								[isMultiple]="true"
+								[placeholder]="t('Patient Status on Discharge') + ' : '"
+								[isSubscript]="false">
+							</app-select>
+							<app-select
+								class="w-full"
+								[elementId]="'discharge-type'"
+								[apiCall]="dischargeTypeApi"
+								[control]="controls.dischargeType"
+								[isAsyncData]="true"
+								[isSearchable]="false"
+								[placeholder]="t('Discharge type') + ' : '"
+								[isSubscript]="false">
+							</app-select>
+							<app-select
+								class="w-full"
+								[elementId]="'discharge-status'"
+								[isAsyncData]="true"
+								[isSearchable]="false"
+								[control]="controls.dischargeStatus"
+								[placeholder]="t('Discharge Status') + ' : '"
+								[isSubscript]="false">
+							</app-select>
+
+							<app-select
+								#doctorSelect
+								class="w-full"
+								[apiCall]="doctorListApi"
+								[elementId]="'doctor-select'"
+								[isAsyncData]="true"
+								[isMultiple]="true"
+								[isSearchable]="true"
+								[control]="controls.doctorUuids"
+                [isReset]="isDoctorReset"
+								[placeholder]="t('admitted_by_doctor') + ' : '"
+								[isSubscript]="false">
+							</app-select>
+						</div>
+					</div>
+
+					<!-- ? New Request -->
+					<div class="grid grid-cols-7 gap-4 mt-2">
+						<div class="relative col-span-2">
+							<div class="flex flex-col col-span-2 justify-end">
+								<label for="location-fields" class="text-label3 text-primary-900">{{
+									t("patient_type") + " : "
+								}}</label>
+								<div class="inline-flex flex-wrap gap-4 items-center">
+									<app-input-checkbox
+										class="whitespace-nowrap"
+										elementId="patient-type-all"
+										[control]="controls.patientTypeAll"
+										[label]="t('all')"></app-input-checkbox>
+									<app-input-checkbox
+										class="whitespace-nowrap"
+										elementId="patient-type-new-request"
+										[control]="controls.patientTypeNew"
+										[label]="t('new_patient')"></app-input-checkbox>
+									<app-input-checkbox
+										class="whitespace-nowrap"
+										elementId="patient-type-approved"
+										[control]="controls.patientTypeOld"
+										[label]="t('old_patient')"></app-input-checkbox>
+								</div>
+							</div>
+						</div>
+
+						<div class="col-span-2">
+							<div class="flex flex-col">
+								<label for="sex-fields" class="text-label3 text-primary-900">{{ t("sex") + " : " }}</label>
+								<div id="sex-fields" class="inline-flex gap-2">
+									<ng-container
+										formArrayName="genderTypes"
+										*ngFor="let genderTypeForm of controls.genderTypes.controls; let index = index">
+										<app-input-checkbox
+											class="whitespace-nowrap"
+											[elementId]="'gender-type-' + index"
+											[control]="genderTypeForm.controls.checked"
+											[label]="t(genderTypeForm.value.metaData!.label + '')"></app-input-checkbox>
+									</ng-container>
+								</div>
+							</div>
+						</div>
+
+						<div class="col-span-1">
+							<div class="flex flex-col justify-end">
+								<label for="bed-status-fields" class="text-label3 text-primary-900">{{
+									t("bed_transfer_request_status") + " : "
+								}}</label>
+								<div class="inline-flex flex-wrap gap-4 items-center">
+									<app-input-checkbox
+										class="whitespace-nowrap"
+										elementId="patient-type-all"
+										[control]="controls.bedTransferRequestStatus"
+										[label]="t('Transferred')"></app-input-checkbox>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- ? New Request -->
+
+					<div class="flex flex-col col-span-2 justify-end">
+						<label for="location-fields" class="text-label3 text-primary-900">{{ t("ward_status") + " : " }}</label>
+						<div class="inline-flex flex-wrap gap-4 items-center">
+							<app-input-checkbox
+								class="whitespace-nowrap"
+								elementId="wards-status-all"
+								[control]="controls.wardsStatusAll"
+								[label]="t('all')"></app-input-checkbox>
+							<ng-container
+								formArrayName="admitRequestStatuses"
+								*ngFor="let admitStatusForm of controls.admitRequestStatuses.controls; let index = index">
+								<app-input-checkbox
+									class="whitespace-nowrap"
+									[elementId]="'admit-status-' + index"
+									[control]="admitStatusForm.controls.checked"
+									[label]="t(admitStatusForm.value.metaData!.value + '')"></app-input-checkbox>
+							</ng-container>
+						</div>
+					</div>
+
+					<div class="grid grid-cols-7 gap-4">
+						<div class="flex flex-col gap-4 col-start-1 col-span-2">
+							<app-select
+								class="w-full"
+								[isV2Apis]="true"
+								[apiCallV2]="billingCodeApi"
+								[elementId]="'patient-billing-code-select'"
+								[control]="controls.patientBilling"
+								[isAsyncData]="true"
+								[isSearchable]="true"
+								[placeholder]="t('patient_billing_code') + ' : '"
+								[isSubscript]="false"
+								(selectionChanged)="billingCodeChanges($event)">
+							</app-select>
+						</div>
+
+						<div class="relative col-span-5">
+							<div class="flex flex-col absolute bottom-0">
+								<label for="location-fields" class="text-label3 text-primary-900">{{
+									t("billing_status") + " : "
+								}}</label>
+								<div class="inline-flex flex-wrap gap-2">
+									<app-input-checkbox
+										class="whitespace-nowrap"
+										elementId="billing-status-all"
+										[control]="controls.billingStatusAll"
+										[label]="t('all')"></app-input-checkbox>
+									<ng-container
+										formArrayName="billingStatuses"
+										*ngFor="let billingStatusForm of controls.billingStatuses.controls; let index = index">
+										<app-input-checkbox
+											class="whitespace-nowrap"
+											[elementId]="'billing-status-' + index"
+											[control]="billingStatusForm.controls.checked"
+											[label]="t(billingStatusForm.value.metaData!.label + '')"></app-input-checkbox>
+									</ng-container>
+								</div>
+							</div>
+						</div>
+
+						<app-select
+							#payorPlanSelect
+							class="w-full col-start-1 col-span-2"
+							[apiCallV2]="payorPlanListApi"
+							[isV2Apis]="true"
+							[elementId]="'payor-plan-name-select'"
+							[control]="controls.payorPlan"
+							[isAsyncData]="true"
+							[isSearchable]="true"
+							[label]="t('payor_plan_name') + ' : '"
+							[placeholder]="t('payor_plan_name') + ' : '"
+							[isSubscript]="false"
+							(selectionChanged)="payorPlanChanges($event)">
+						</app-select>
+
+						<div class="relative col-span-5">
+							<div class="flex flex-col h-9 absolute bottom-2">
+								<label for="payment-fields" class="text-label3 text-primary-900">{{ t("payment_type") + " : " }}</label>
+								<div id="payment-fields" class="inline-flex flex-wrap gap-2">
+									<ng-container
+										formArrayName="paymentTypes"
+										*ngFor="let paymentTypeForm of controls.paymentTypes.controls; let index = index">
+										<app-input-checkbox
+											*ngIf="currentLanguage$ | async as currentLanguage"
+											class="whitespace-nowrap"
+											[elementId]="'payment-type-' + index"
+											[control]="paymentTypeForm.controls.checked"
+											[label]="
+												currentLanguage === TranslationLanguageEnum.THAI
+													? paymentTypeForm.value.metaData!.thaiLabel
+													: paymentTypeForm.value.metaData!.label
+											"></app-input-checkbox>
+									</ng-container>
+								</div>
+							</div>
+						</div>
+					</div>
+				</ng-container>
+				<ng-container *ngSwitchCase="REPORT_OPTIONS.BED_OCCUPANCY_REPORT">
+					<div class="flex flex-col gap-4">
+						<label for="location-fields" class="text-label3 text-primary-900">{{ t("admitted_by") + " : " }}</label>
+						<div class="grid grid-cols-4 gap-4 w-full">
+							<app-select
+								class="w-full"
+								[apiCall]="institutionApi"
+								[elementId]="'institution-select'"
+								[control]="controls.institutionUuid"
+								[isAsyncData]="true"
+								[isSearchable]="true"
+								[placeholder]="t('institution') + ' : '"
+								[isSubscript]="false"
+								(selectionChanged)="institutionSelectionChanges($event)">
+							</app-select>
+							<app-select
+								#departmentSelect
+								class="w-full"
+								[elementId]="'department-select'"
+								[control]="controls.departmentUuids"
+                [isReset]="isDepartmentReset"
+								[isAsyncData]="true"
+								[apiCall]="departmentListApi"
+								[label]="t('department') + ' : '"
+								[isSearchable]="true"
+								[placeholder]="t('department') + ' : '"
+								[isSubscript]="false"
+								[isMultiple]="true"
+								[isSelectedHidden]="true"
+								(selectionChanged)="departmentSelectionChanges($event)">
+							</app-select>
+							<app-select
+								class="w-full"
+								[elementId]="'ward-select'"
+								[control]="controls.wardIds"
+								[isSubscript]="false"
+								[isAsyncData]="true"
+								[isMultiple]="true"
+								[isV2Apis]="true"
+								[isSearchable]="true"
+								[isSelectedHidden]="true"
+								(selectionChanged)="wardSelectionChanges($event)"
+								[pageConfigV2]="wardSelectedPageConfig"
+								[apiCallV2]="wardListApi"
+								[label]="t('ward') + ' : '"
+								[placeholder]="t('ward') + ' : '">
+							</app-select>
+						</div>
+						<div class="flex items-center justify-start gap-xl">
+							<div class="flex flex-col">
+								<label for="location-fields" class="text-label3 text-primary-900">{{
+									t("occupancy_status") + " : "
+								}}</label>
+								<div class="inline-flex gap-4 items-center">
+									<app-input-checkbox
+										class="whitespace-nowrap"
+										elementId="bed-occupancy-all"
+										[control]="controls.occupancyStatusAll"
+										[label]="t('all')"></app-input-checkbox>
+									<ng-container
+										formArrayName="occupancyStatuses"
+										*ngFor="let occupancyStatusForm of controls.occupancyStatuses.controls; let index = index">
+										<app-input-checkbox
+											class="whitespace-nowrap"
+											[elementId]="'bed-occupancy-' + index"
+											[control]="occupancyStatusForm.controls.checked"
+											[label]="t(occupancyStatusForm.value.metaData!.value + '')"></app-input-checkbox>
+									</ng-container>
+								</div>
+							</div>
+
+							<div class="flex flex-col">
+								<label for="location-fields" class="text-label3 text-primary-900">{{ t("bed_status") + " : " }}</label>
+								<div class="inline-flex gap-4 items-center">
+									<app-input-checkbox
+										class="whitespace-nowrap"
+										elementId="bed-status-all"
+										[control]="controls.bedStatusAll"
+										[label]="t('all')"></app-input-checkbox>
+									<ng-container
+										formArrayName="bedStatuses"
+										*ngFor="let bedStatusForm of controls.bedStatuses.controls; let index = index">
+										<app-input-checkbox
+											class="whitespace-nowrap"
+											[elementId]="'bed-status-' + index"
+											[control]="bedStatusForm.controls.checked"
+											[label]="t(bedStatusForm.value.metaData!.value + '')"></app-input-checkbox>
+									</ng-container>
+								</div>
+							</div>
+						</div>
+					</div>
+				</ng-container>
+				<ng-container *ngSwitchCase="REPORT_OPTIONS.ADMIT_STATISTICS_REPORT">
+					<div class="flex flex-col gap-4">
+						<div class="col-span-full flex flex-col gap-4">
+							<app-select
+								[elementId]="t('report_condition_by') + ':'"
+								[class]="'w-1/4'"
+								[isAsyncData]="false"
+								[isSubscript]="false"
+								[label]="t('report_condition_name')"
+								[placeholder]="t('Report Condition By')"
+								[options]="selectedAdmitStatisicReportOptions"
+								[control]="reportAdmitStatiscTypeFormControl">
+							</app-select>
+						</div>
+
+						<div class="inline-flex items-center gap-2">
+							<label for="appointment-date" class="text-label3 text-primary-900">{{
+								t("visit_date_and_time") + " : "
+							}}</label>
+							<app-input-radio
+								elementId="appointment-date"
+								[control]="controls.visitOrAdmitDateType"
+								[data]="dateChoicesRadioData"
+								[isTextNormal]="true"
+								[isSubscript]="false">
+							</app-input-radio>
+						</div>
+
+						<div class="grid grid-cols-8 gap-4" [ngSwitch]="controls.visitOrAdmitDateType.value">
+							<ng-container *ngSwitchCase="'Current Date'">
+								<div class="col-span-2">
+									<ng-container
+										[ngTemplateOutletContext]="{
+											control: controls.visitOrAdmitExactDate,
+											label: t('exact_date'),
+											id: 'visit-or-admit-exact-date',
+											isSubscript: true
+										}"
+										[ngTemplateOutlet]="exactDateTemplate">
+									</ng-container>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchCase="'Date Range'">
+								<div class="col-span-2">
+									<ng-container
+										[ngTemplateOutletContext]="{
+											control: controls.visitOrAdmitDateRange,
+											label: t('select_date_range'),
+											id: 'visit-or-admit-date-range',
+											isSubscript: true
+										}"
+										[ngTemplateOutlet]="dateRangeTemplate">
+									</ng-container>
+								</div>
+							</ng-container>
+
+							<app-select
+								class="w-full col-span-2"
+								[apiCall]="institutionApi"
+								[elementId]="'institution-select'"
+								[control]="controls.institutionUuid"
+								[isAsyncData]="true"
+								[isSearchable]="true"
+								[placeholder]="t('institution') + ' : '"
+								[isSubscript]="false"
+								(selectionChanged)="institutionSelectionChanges($event)">
+							</app-select>
+
+							<ng-container [ngSwitch]="selectedAdmitStatiscReports">
+								<ng-container *ngSwitchCase="ADMIT_STATISTIC_CONDITION_OPTIONS.DEPARTMENT">
+									<app-select
+										#departmentSelect
+										class="w-full col-span-2"
+										[elementId]="'department-select'"
+										[control]="controls.departmentUuids"
+                    [isReset]="isDepartmentReset"
+										[isAsyncData]="true"
+										[apiCall]="departmentListApi"
+										[label]="t('department') + ' : '"
+										[isSearchable]="true"
+										[placeholder]="t('department') + ' : '"
+										[isSubscript]="false"
+										[isMultiple]="true"
+										[isSelectedHidden]="true"
+										(selectionChanged)="departmentSelectionChanges($event)">
+									</app-select>
+								</ng-container>
+								<ng-container *ngSwitchCase="ADMIT_STATISTIC_CONDITION_OPTIONS.DEPARTMENT_AND_PAYOR_PLAN">
+									<app-select
+										#departmentSelect
+										class="w-full col-span-2"
+										[elementId]="'department-select'"
+										[control]="controls.departmentUuids"
+                    [isReset]="isDepartmentReset"
+										[isAsyncData]="true"
+										[apiCall]="departmentListApi"
+										[label]="t('department') + ' : '"
+										[isSearchable]="true"
+										[placeholder]="t('department') + ' : '"
+										[isSubscript]="false"
+										[isMultiple]="true"
+										[isSelectedHidden]="true"
+										(selectionChanged)="departmentSelectionChanges($event)">
+									</app-select>
+									<app-select
+										#payorPlanSelect
+										class="w-full col-span-2"
+										[apiCallV2]="payorPlanListApi"
+										[isV2Apis]="true"
+										[elementId]="'admit-payor-plan-name-select'"
+										[control]="controls.payorPlan"
+										[isAsyncData]="true"
+										[isSearchable]="true"
+										[label]="t('payor_plan_name') + ' : '"
+										[placeholder]="t('payor_plan_name') + ' : '"
+										[isSubscript]="false"
+										(selectionChanged)="payorPlanChanges($event)">
+									</app-select>
+								</ng-container>
+								<ng-container *ngSwitchCase="ADMIT_STATISTIC_CONDITION_OPTIONS.DEPARTMENT_AND_WARD">
+									<app-select
+										#departmentSelect
+										class="w-full col-span-2"
+										[elementId]="'department-select'"
+										[control]="controls.departmentUuids"
+                    [isReset]="isDepartmentReset"
+										[isAsyncData]="true"
+										[apiCall]="departmentListApi"
+										[label]="t('department') + ' : '"
+										[isSearchable]="true"
+										[placeholder]="t('department') + ' : '"
+										[isSubscript]="false"
+										[isMultiple]="true"
+										[isSelectedHidden]="true"
+										(selectionChanged)="departmentSelectionChanges($event)">
+									</app-select>
+									<app-select
+										class="w-full col-span-2"
+										[elementId]="'admit-ward-select'"
+										[control]="controls.wardIds"
+										[isSubscript]="false"
+										[isAsyncData]="true"
+										[isMultiple]="true"
+										[isV2Apis]="true"
+										[isSearchable]="true"
+										[isSelectedHidden]="true"
+										(selectionChanged)="wardSelectionChanges($event)"
+										[pageConfigV2]="wardSelectedPageConfig"
+										[apiCallV2]="wardListApi"
+										[label]="t('ward') + ' : '"
+										[placeholder]="t('ward') + ' : '">
+									</app-select>
+								</ng-container>
+								<ng-container *ngSwitchCase="ADMIT_STATISTIC_CONDITION_OPTIONS.DOCTOR_AND_WARD">
+									<app-select
+										#departmentSelect
+										class="w-full col-span-2"
+										[elementId]="'department-select'"
+										[control]="controls.departmentUuids"
+                    [isReset]="isDepartmentReset"
+										[isAsyncData]="true"
+										[apiCall]="departmentListApi"
+										[label]="t('department') + ' : '"
+										[isSearchable]="true"
+										[placeholder]="t('department') + ' : '"
+										[isSubscript]="false"
+										[isMultiple]="true"
+										[isSelectedHidden]="true"
+										(selectionChanged)="departmentSelectionChanges($event)">
+									</app-select>
+									<app-select
+										#stationSelect
+										class="w-full col-start-1 col-span-2"
+										[elementId]="'admit-station-select'"
+										[control]="controls.stationUuids"
+                    [isReset]="isStationReset"
+										[isAsyncData]="true"
+										[apiCall]="stationListApi"
+										[label]="t('station') + ' : '"
+										[isSearchable]="true"
+										[placeholder]="t('station') + ' : '"
+										[isSubscript]="false"
+										[isMultiple]="true"
+										[isSelectedHidden]="true"
+										(selectionChanged)="stationSelectionChanges($event)">
+									</app-select>
+
+									<app-select
+										#doctorSelect
+										class="w-full col-span-2"
+										[apiCall]="doctorListApi"
+										[elementId]="'admit-doctor-select'"
+										[control]="controls.doctorUuid"
+                    [isReset]="isDoctorReset"
+										[isAsyncData]="true"
+										[isSearchable]="true"
+										[placeholder]="t('doctor') + ' : '"
+										[isSubscript]="false">
+									</app-select>
+								</ng-container>
+								<!-- <ng-container *ngSwitchCase="ADMIT_STATISTIC_CONDITION_OPTIONS.EMPLOYEE_DEPARTMENT">
+									<app-select
+										#departmentSelect
+										class="w-full col-span-2"
+										[elementId]="'admit-employ-department-select'"
+										[control]="controls.departmentUuids"
+										[isAsyncData]="true"
+										[apiCall]="departmentListApi"
+										[label]="t('employee_department') + ' : '"
+										[isSearchable]="true"
+										[placeholder]="t('employee_department') + ' : '"
+										[isSubscript]="false"
+										[isMultiple]="true"
+										[isSelectedHidden]="true"
+										(selectionChanged)="departmentSelectionChanges($event)">
+									</app-select>
+								</ng-container> -->
+								<ng-container *ngSwitchCase="ADMIT_STATISTIC_CONDITION_OPTIONS.DISCHARGE_TYPE">
+									<app-select
+										class="w-full col-span-2"
+										[apiCall]="dischargeTypeApi"
+										[elementId]="'discharge-type-select'"
+										[control]="controls.dischargeType"
+										[isAsyncData]="true"
+										[isSearchable]="true"
+										[placeholder]="t('discharge_type') + ' : '"
+										[isSubscript]="false">
+									</app-select>
+								</ng-container>
+								<ng-container *ngSwitchCase="ADMIT_STATISTIC_CONDITION_OPTIONS.PATIENT_STATUS_ON_DISCHARGE">
+									<app-select
+										class="w-full col-span-2"
+										[apiCall]="patientStatusOnDischargeApi"
+										[elementId]="'patient-status-on-discharge-select'"
+										[control]="controls.patientStatusOnDischarge"
+										[isAsyncData]="true"
+										[isSearchable]="true"
+										[placeholder]="t('patient_status_on_discharge') + ' : '"
+										[isSubscript]="false">
+									</app-select>
+								</ng-container>
+								<ng-container *ngSwitchCase="ADMIT_STATISTIC_CONDITION_OPTIONS.WARD_WITH_LOS">
+									<app-select
+										class="w-full col-span-2"
+										[elementId]="'admit-ward-select'"
+										[control]="controls.wardIds"
+										[isSubscript]="false"
+										[isAsyncData]="true"
+										[isMultiple]="true"
+										[isV2Apis]="true"
+										[isSearchable]="true"
+										[isSelectedHidden]="true"
+										(selectionChanged)="wardSelectionChanges($event)"
+										[pageConfigV2]="wardSelectedPageConfig"
+										[apiCallV2]="wardListApi"
+										[label]="t('ward') + ' : '"
+										[placeholder]="t('ward') + ' : '">
+									</app-select>
+								</ng-container>
+							</ng-container>
+							<!-- end? -->
+						</div>
+						<div class="flex flex-col">
+							<label for="location-fields" class="text-label3 text-primary-900">{{ t("age_group") + " : " }}</label>
+							<div class="inline-flex flex-wrap gap-4 items-center">
+								<app-input-checkbox
+									class="whitespace-nowrap"
+									elementId="age-group-all"
+									[control]="controls.ageGroupAll"
+									[label]="t('all')"></app-input-checkbox>
+								<app-input-text
+									[elementId]="'age-group-from'"
+									[control]="controls.ageGroupFrom"
+									[isDisabled]="isDisableAgeGroup"
+									class="w-1/4"
+									[classField]="'inc-dec-remover'"
+									[type]="'number'"
+									[placeholder]="t('age_group_from') + ' : '"
+									[label]="t('age_group_from') + ' : '">
+								</app-input-text>
+								<span class="text-label3 text-accent-500">-</span>
+								<app-input-text
+									[elementId]="'age-group-to'"
+									[control]="controls.ageGroupTo"
+									[isDisabled]="isDisableAgeGroup"
+									class="w-1/4"
+									[classField]="'inc-dec-remover'"
+									[type]="'number'"
+									[placeholder]="t('age_group_to') + ' : '"
+									[label]="t('age_group_to') + ' : '">
+								</app-input-text>
+							</div>
+						</div>
+						<div class="flex flex-col">
+							<label class="text-label3 text-primary-900">{{ t("patient_type") + " : " }}</label>
+							<div class="inline-flex flex-wrap gap-4 items-center">
+								<app-input-checkbox
+									class="whitespace-nowrap"
+									elementId="patient-type-all"
+									[control]="controls.patientTypeAll"
+									[label]="t('all')"></app-input-checkbox>
+								<app-input-checkbox
+									class="whitespace-nowrap"
+									elementId="patient-type-new-request"
+									[control]="controls.patientTypeNew"
+									[label]="t('new_patient')"></app-input-checkbox>
+								<app-input-checkbox
+									class="whitespace-nowrap"
+									elementId="patient-type-approved"
+									[control]="controls.patientTypeOld"
+									[label]="t('old_patient')"></app-input-checkbox>
+							</div>
+						</div>
+					</div>
+				</ng-container>
+				<ng-container *ngSwitchCase="REPORT_OPTIONS.ADT_REPORT">
+					<div class="flex flex-col gap-4">
+						<div class="inline-flex items-center gap-2">
+							<label for="appointment-date" class="text-label3 text-primary-900">{{
+								t("admission_date_and_time") + " : "
+							}}</label>
+							<app-input-radio
+								elementId="appointment-date"
+								[control]="controls.visitOrAdmitDateType"
+								[data]="dateChoicesRadioData"
+								[isTextNormal]="true"
+								[isSubscript]="false">
+							</app-input-radio>
+						</div>
+
+						<div class="grid grid-cols-7 gap-4" [ngSwitch]="controls.visitOrAdmitDateType.value">
+							<ng-container *ngSwitchCase="'Current Date'">
+								<div class="col-span-2">
+									<ng-container
+										[ngTemplateOutletContext]="{
+											control: controls.visitOrAdmitExactDate,
+											label: t('exact_date'),
+											id: 'visit-or-admit-exact-date',
+											isSubscript: true
+										}"
+										[ngTemplateOutlet]="exactDateTemplate">
+									</ng-container>
+								</div>
+							</ng-container>
+							<ng-container *ngSwitchCase="'Date Range'">
+								<div class="col-span-2">
+									<ng-container
+										[ngTemplateOutletContext]="{
+											control: controls.visitOrAdmitDateRange,
+											label: t('select_date_range'),
+											id: 'visit-or-admit-date-range',
+											isSubscript: true
+										}"
+										[ngTemplateOutlet]="dateRangeTemplate">
+									</ng-container>
+								</div>
+							</ng-container>
+						</div>
+					</div>
+
+					<div class="flex flex-col gap-4">
+						<div class="grid grid-cols-4 gap-4 w-full">
+							<app-select
+								class="w-full"
+								[apiCall]="institutionApi"
+								[elementId]="'institution-select'"
+								[control]="controls.institutionUuid"
+								[isAsyncData]="true"
+								[isSearchable]="true"
+								[label]="t('requested_by_institution') + ' : '"
+								[placeholder]="t('requested_by_institution') + ' : '"
+								[isSubscript]="false"
+								(selectionChanged)="institutionSelectionChanges($event)">
+							</app-select>
+
+							<app-select
+								#departmentSelect
+								class="w-full"
+								[elementId]="'department-select'"
+								[control]="controls.departmentUuids"
+                [isReset]="isDepartmentReset"
+								[isAsyncData]="true"
+								[apiCall]="departmentListApi"
+								[label]="t('requested_by_department') + ' : '"
+								[isSearchable]="true"
+								[placeholder]="t('requested_by_department') + ' : '"
+								[isSubscript]="false"
+								[isMultiple]="true"
+								[isSelectedHidden]="true"
+								(selectionChanged)="departmentSelectionChanges($event)">
+							</app-select>
+
+							<app-select
+								#doctorSelect
+								class="w-full"
+								[apiCall]="doctorListApi"
+								[elementId]="'doctor-select'"
+								[isAsyncData]="true"
+								[isSearchable]="true"
+								[control]="controls.doctorUuid"
+                [isReset]="isDoctorReset"
+								[label]="t('requested_by_doctor') + ' : '"
+								[placeholder]="t('requested_by_doctor') + ' : '"
+								[isSubscript]="false">
+							</app-select>
+						</div>
+						<div class="grid grid-cols-4 gap-4 w-full">
+							<app-select
+								class="w-full"
+								[apiCall]="admittedInstitutionApi"
+								[elementId]="'admitted-institution-select'"
+								[control]="controls.admittedInstitutionUuid"
+								[isAsyncData]="true"
+								[isSearchable]="true"
+								[label]="t('admitted_by_institution') + ' : '"
+								[placeholder]="t('admitted_by_institution') + ' : '"
+								[isSubscript]="false"
+								(selectionChanged)="admittedInstitutionSelectionChanges($event)">
+							</app-select>
+
+							<app-select
+								#admittedDepartmentSelect
+								class="w-full"
+								[elementId]="'admitted-department-select'"
+								[control]="controls.admittedDepartmentUuids"
+                [isReset]="isDepartmentReset"
+								[isAsyncData]="true"
+								[apiCall]="admittedDepartmentListApi"
+								[label]="t('admitted_by_department') + ' : '"
+								[isSearchable]="true"
+								[placeholder]="t('admitted_by_department') + ' : '"
+								[isSubscript]="false"
+								[isMultiple]="true"
+								[isSelectedHidden]="true"
+								(selectionChanged)="admittedDepartmentSelectionChanges($event)">
+							</app-select>
+
+							<app-select
+								#admittedDoctorSelect
+								class="w-full"
+								[apiCall]="admittedDoctorListApi"
+								[elementId]="'admitted-doctor-select'"
+								[isAsyncData]="true"
+								[isSearchable]="true"
+								[control]="controls.admittedDoctorUuid"
+                [isReset]="isDoctorReset"
+								[label]="t('admitted_by_doctor') + ' : '"
+								[placeholder]="t('admitted_by_doctor') + ' : '"
+								[isSubscript]="false">
+							</app-select>
+						</div>
+					</div>
+
+					<div class="grid grid-cols-4 gap-4 w-full">
+						<div class="flex flex-col justify-end">
+							<label for="location-fields" class="text-label3 text-primary-900">{{
+								t("admission_type") + " : "
+							}}</label>
+							<div class="inline-flex flex-wrap gap-4 items-center">
+								<app-input-checkbox
+									class="whitespace-nowrap"
+									elementId="admission-type-all"
+									[control]="controls.admissionTypeStatusAll"
+									[label]="t('all')"></app-input-checkbox>
+								<ng-container
+									formArrayName="admissionTypeStatuses"
+									*ngFor="let admissionTypeStatusForm of controls.admissionTypeStatuses.controls; let index = index">
+									<app-input-checkbox
+										class="whitespace-nowrap"
+										[elementId]="'admission-type-' + index"
+										[control]="admissionTypeStatusForm.controls.checked"
+										[label]="t(admissionTypeStatusForm.value.metaData!.value + '')"></app-input-checkbox>
+								</ng-container>
+							</div>
+						</div>
+
+						<app-select
+							class="w-full"
+							[elementId]="'room-type-select'"
+							[control]="controls.roomTypeIds"
+							[isSubscript]="false"
+							[isAsyncData]="true"
+							[isMultiple]="true"
+							[isV2Apis]="true"
+							[isSearchable]="true"
+							[isSelectedHidden]="true"
+							(selectionChanged)="roomTypeSelectionChanges($event)"
+							[pageConfigV2]="roomTypePageConfig"
+							[apiCallV2]="roomTypeListApi"
+							[label]="t('room_type') + ' : '"
+							[placeholder]="t('room_type') + ' : '">
+						</app-select>
+					</div>
+
+					<div class="flex flex-col col-span-2 justify-end">
+						<label for="location-fields" class="text-label3 text-primary-900">{{ t("admit_status") + " : " }}</label>
+						<div class="inline-flex flex-wrap gap-4 items-center">
+							<app-input-checkbox
+								class="whitespace-nowrap"
+								elementId="admit-status-all"
+								[control]="controls.wardsStatusAll"
+								[label]="t('all')"></app-input-checkbox>
+							<ng-container
+								formArrayName="admitRequestStatuses"
+								*ngFor="let admitStatusForm of controls.admitRequestStatuses.controls; let index = index">
+								<app-input-checkbox
+									class="whitespace-nowrap"
+									[elementId]="'admit-status-' + index"
+									[control]="admitStatusForm.controls.checked"
+									[label]="t(admitStatusForm.value.metaData!.value + '')"></app-input-checkbox>
+							</ng-container>
+						</div>
+					</div>
+				</ng-container>
+			</ng-container>
+
+			<ng-template #dateRangeTemplate let-control="control" let-label="label" let-id="id" let-isSubscript="isSubscript">
+				<app-input-date-range
+					class="{{ isSubscript ? 'relative' : '' }}"
+					[elementId]="id"
+					[label]="label + ' : '"
+					[control]="control"
+					[maxDate]="control.value | getOneYearMaxDate"
+					[isSubscript]="isSubscript ?? false"></app-input-date-range>
+			</ng-template>
+
+			<ng-template #exactDateTemplate let-control="control" let-label="label" let-id="id" let-isSubscript="isSubscript">
+				<app-input-date
+					class="{{ isSubscript ? 'relative' : '' }}"
+					elementId="id"
+					suffixIcon="calendar-add-on"
+					[control]="control"
+					[label]="label + ' : '"
+					[maxDate]="todayDate"
+					[isSubscript]="isSubscript ?? false">
+				</app-input-date>
+			</ng-template>
+		</form>
+	</ng-container>
+	<ng-template #loaderTemplate>
+		<app-loader-content [isLoading]="isLoading" [color]="'primary'" [class]="'min-h-[200px]'"></app-loader-content>
+	</ng-template>
+</ng-container>
