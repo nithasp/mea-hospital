@@ -1,0 +1,22 @@
+<ng-container *transloco="let t; read: 'opd'">
+  <section class="flex flex-col gap-xs">
+    <div class="flex gap-xxs">
+      <app-icon [icon]="'status'" [classRoot]="'!text-primary-default'"></app-icon>
+      <span>{{ t("total_calorie", { calories: totalCalories, calorie_unit: ingredient_list?.[0]?.unit?.unit_english }) }}</span>
+    </div>
+
+    <span>{{ t("ingredient_detail") }}</span>
+
+    <ng-container *ngFor="let ingredient of ingredient_list">
+      <div class="flex gap-xxs">
+        <app-icon [icon]="'status'" [classRoot]="'!text-primary-default'"></app-icon>
+        <span>
+          {{ ingredient?.ingredient_name | isEmpty }}
+          <ng-container *ngIf="ingredient?.calorie">
+            {{ " + " + ingredient?.calorie + " " + ingredient.unit.unit_english }}
+          </ng-container>
+        </span>
+      </div>
+    </ng-container>
+  </section>
+</ng-container>

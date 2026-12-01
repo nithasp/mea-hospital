@@ -1,7 +1,7 @@
 import { FormGroup } from "@angular/forms";
 import { DAYJS_DATE_FORMAT } from "@shared/constants/date-time";
 import { formatLocalDateTime, formatTime, parsePhoneNumber } from "@shared/functions";
-import { PhoneNumber } from "libphonenumber-js/types";
+import { PhoneNumber } from "libphonenumber-js";
 import { IAppointmentManagementDetailForm } from "../forms/appointment-management-detail.form";
 
 export interface IAppointmentManagementTempPatientPayload {

@@ -1,0 +1,137 @@
+<ng-container *transloco="let t; read: 'opd'">
+	<ng-container *ngIf="status === 'pending' || status === 'Open'  || status === 'Verify' || status === 'Prepare'  || status === 'Pass from'  || !status; else viewTemplate">
+		<div class="w-full flex gap-x-xxs items-baseline" [ngClass]="{ 'opacity-50 select-none pointer-events-none cursor-not-allowed': isDisabled}">
+			<app-select
+				class="w-[15%]"
+				[classRoot]="'bg-accent-100 down-arrow-selector'"
+				[size]="'sm'"
+				[control]="templateForm.controls.route_action_id"
+				[isSearchable]="false"
+				[isAsyncData]="false"
+				[options]="routesList"
+				[isRequired]="false"
+				[isClearable]="false"
+				[showSideChecked]="true"
+				[isChipVisible]="false"
+        [isSetDefaultValue]="false"
+        [setInitialValueAsDefault]="false"
+				[isSubscript]="false"
+				(selectionChanged)="valueUpdated()"
+				[labelTemplateRef]="labelTemplateRef"
+				[optionTemplateRef]="optionTemplateRef"
+				[optionGroupTemplateRef]="optionGroupTemplateRef"
+				[groupBy]="'action_list'"
+				[label]="t('route')">
+				<ng-template #labelTemplateRef ng-optgroup-tmp let-index="index" let-item="data" let-search="search">
+					{{ item.action_name }}
+				</ng-template>
+				<ng-template #optionGroupTemplateRef ng-optgroup-tmp let-index="index" let-item="data" let-search="search">
+					{{ item.route_name }}
+				</ng-template>
+				<ng-template #optionTemplateRef ng-option-tmp let-index="index" let-item="data" let-search="search">
+					{{ item.action_name }}
+				</ng-template>
+			</app-select>
+
+			<app-condition-template
+				[chip]="opdPreviewConditionList[0]"
+				[chipValue]="opdPreviewConditionList[0].value"
+				(valueUpdated)="updateChipValue($event, 0)">
+			</app-condition-template>
+
+			<div class="w-[22.5%] bg-accent-100 flex items-center px-2 py-1 gap-x-xxs">
+				<app-input-text
+					[control]="templateForm.controls.prescription_quantity"
+					[size]="'xs'"
+          [type]="'number'"
+					(blurEvent)="valueUpdated();quantityUpdated.emit()"
+					[classField]="'!w-8 bg-white inc-dec-remover'"
+					[isSubscript]="false"
+					[placeholder]="''"
+					[label]="''">
+				</app-input-text>
+
+				<span class="truncate">
+					{{ templateForm.controls.prescription_unit_name.value }}
+				</span>
+			</div>
+
+			<app-condition-template
+				*ngIf="mode === 'add' || opdPreviewConditionList[1].value != '/'"
+				[chip]="opdPreviewConditionList[1]"
+				[chipValue]="opdPreviewConditionList[1].value"
+				(valueUpdated)="updateChipValue($event, 1)">
+			</app-condition-template>
+			<app-select
+				class="w-[22.5%]"
+				[classRoot]="'bg-accent-100 down-arrow-selector'"
+				[size]="'sm'"
+				[control]="templateForm.controls.frequency_id"
+				[isSearchable]="true"
+				[isAsyncData]="true"
+				[apiCallV2]="getFrequencyAutoCompleteOptions"
+				[isV2Apis]="true"
+				[pageConfigV2]="frequencyFilter"
+				[isRequired]="false"
+				[isClearable]="false"
+				[showSideChecked]="true"
+				[isChipVisible]="false"
+        [isSetDefaultValue]="false"
+        [setInitialValueAsDefault]="false"
+				[isSubscript]="false"
+				(selectionChanged)="frequencyUpdated($event);"
+				[label]="t('frequency')">
+			</app-select>
+
+			<app-condition-template
+				*ngIf="mode === 'add' || opdPreviewConditionList[2].value != '/'"
+				[chip]="opdPreviewConditionList[2]"
+				[chipValue]="opdPreviewConditionList[2].value"
+				(valueUpdated)="updateChipValue($event, 2)">
+			</app-condition-template>
+      
+			<app-cascade-select
+				class="w-[40%]"
+				[parentApi]="intakeFilterApi"
+				[parentFilters]="intakeFilter"
+				[parentControl]="templateForm.controls.intake_id"
+				[parentDefaultSelectedValue]="templateForm.controls.intake_id.value"
+				[childApi]="intakeOptionFilterApi"
+				[childFilters]="intakeOptionFilter"
+				[childControl]="templateForm.controls.intake_options"
+				[childDefaultSelectedValue]="templateForm.controls.intake_options.value"
+				[isChildSelectionMultiple]="true"
+				(valueUpdated)="valueUpdated()"
+				[labelTemplateRef]="intakeLabelTemplate">
+				<ng-template #intakeLabelTemplate let-parent="parent" let-children="children">
+					<div class="bg-accent-100 w-full px-2 h-8 flex justify-between items-center border border-accent-200">
+						<div class="truncate">
+							{{ getIntakeLabel(parent, children) }}
+						</div>
+						<app-icon [icon]="'drop-down'" [size]="'xs'"></app-icon>
+					</div>
+				</ng-template>
+			</app-cascade-select>
+    
+			<app-condition-template
+				*ngIf="mode === 'add' || opdPreviewConditionList[3].value != '/'"
+				[chip]="opdPreviewConditionList[3]"
+				[chipValue]="opdPreviewConditionList[3].value"
+				(valueUpdated)="updateChipValue($event, 3)">
+			</app-condition-template>
+      <ng-container *ngIf="showCancel">
+        <section class="h-full contents">
+          <app-icon
+            class="h-full !block"
+            [icon]="'cancel'"
+            [size]="'sm'"
+            [classRoot]="'text-accent-400 cursor-pointer'"
+            (clicked)="clearItem()"></app-icon>
+        </section>
+      </ng-container>
+		</div>
+	</ng-container>
+	<ng-template #viewTemplate>
+		<app-chip-set [isClickable]="false" [list]="formatKeywordData()" [displayedChipCount]="7"> </app-chip-set>
+	</ng-template>
+</ng-container>

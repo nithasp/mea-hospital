@@ -24,7 +24,7 @@ import { BlockEmptyComponent } from "../blocks/block-empty/block-empty.component
 import { AppointmentTemplateComponent } from "./appointment-template/appointment-template.component";
 import { DayRoomViewComponent } from "./day-room-view/day-room-view.component";
 import { EventBlankTemplateComponent } from "./event-blank-template/event-blank-template.component";
-import { CustomDateFormatter } from "./service/ custom-date-formatter.provider";
+import { CustomDateFormatter } from "./service/custom-date-formatter.provider";
 import { DayViewSchedulerCalendarUtils } from "./service/day-view-scheduler-calendar-utils.service";
 import { WeekRoomViewComponent } from "./week-room-view/week-room-view.component";
 import { ScheduleCalendarComponent } from "./schedule-calendar.component";
